@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon, type IconName } from './Icon';
 import { colors, lazyStyles, serif } from '../theme';
 
@@ -65,9 +65,14 @@ export const k = lazyStyles(() => StyleSheet.create({
   btnPrimary: { backgroundColor: colors.gold },
   btnDanger: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.danger },
   btnText: { color: colors.text, fontWeight: '700', fontSize: 14 },
-  banner: { backgroundColor: '#2A2112', borderColor: colors.goldDim, borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 14 },
+  banner: { backgroundColor: colors.bannerBg, borderColor: colors.goldDim, borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 14 },
   bannerTitle: { color: colors.dawn, fontWeight: '800', fontSize: 12, letterSpacing: 1, textTransform: 'uppercase' },
   bannerText: { color: colors.text, fontSize: 13, lineHeight: 19, marginTop: 4 },
   section: { color: colors.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 8 },
   empty: { color: colors.textDim, fontSize: 14, lineHeight: 21, paddingVertical: 8 },
 }));
+
+/** Lets a bottom sheet rise above the keyboard on iOS (a Modal does not resize by itself). Android relies on the window's adjustResize. Verify on a device. */
+export function SheetFrame({ children }: { children: React.ReactNode }) {
+  return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>{children}</KeyboardAvoidingView>;
+}

@@ -118,4 +118,31 @@ describe('App shell', () => {
     await fireEvent.press(screen.getByLabelText('Save reflection'));
     await screen.findByText('Grateful today', {}, { timeout: 2000 });
   });
+
+  // --- audit PR-02 / PR-06 / UX-04: navigation and state ---
+  it('Android Back goes up one level, then Home, and only then leaves the app', async () => {
+    const { BackHandler } = require('react-native');
+    const handlers: (() => boolean)[] = [];
+    const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_: string, h: () => boolean) => { handlers.push(h); return { remove: () => { const i = handlers.indexOf(h); if (i >= 0) handlers.splice(i, 1); } }; }) as never);
+    const back = () => handlers[handlers.length - 1]();
+    await openApp();
+    await fireEvent.press(screen.getByLabelText('Profile'));
+    await fireEvent.press(await screen.findByLabelText('Personal reflections'));
+    await screen.findByLabelText('New reflection');
+    await waitFor(() => expect(back()).toBe(true)); // sub-screen -> Profile menu
+    await screen.findByText(/Private by design/i);
+    expect(back()).toBe(true); // Profile menu -> Home
+    await waitFor(() => expect(session.tab).toBe('home'));
+    await waitFor(() => expect(back()).toBe(false)); // Home: let the OS leave the app
+    spy.mockRestore();
+  });
+
+  it('keeps a half-written Discover search when switching tabs and back', async () => {
+    await openApp();
+    await fireEvent.press(screen.getByLabelText('Discover'));
+    await fireEvent.changeText(await screen.findByLabelText('Search Discover'), 'jordan');
+    await fireEvent.press(screen.getByLabelText('Profile'));
+    await fireEvent.press(screen.getByLabelText('Discover'));
+    expect(screen.getByLabelText('Search Discover').props.value).toBe('jordan');
+  });
 });

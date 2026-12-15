@@ -1,3 +1,4 @@
+import { SheetFrame } from '../ui/kit';
 import { isPackReviewed } from '../content/review';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -31,6 +32,7 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
   const p = post?.pack;
   return (
     <Modal visible={!!post} animationType="slide" transparent onRequestClose={onClose}>
+<SheetFrame>
       <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close panel" />
       <View style={s.sheet}>
         <View style={s.grab} />
@@ -129,7 +131,8 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
           </ScrollView>
         )}
       </View>
-    </Modal>
+    </SheetFrame>
+</Modal>
   );
 }
 
@@ -147,6 +150,7 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
   };
   return (
     <Modal visible={!!post} animationType="slide" transparent onRequestClose={onClose}>
+<SheetFrame>
       <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close comments" />
       <View style={[s.sheet, { maxHeight: '60%' }]}>
         <View style={s.grab} />
@@ -167,7 +171,8 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
           </Pressable>
         </View>
       </View>
-    </Modal>
+    </SheetFrame>
+</Modal>
   );
 }
 

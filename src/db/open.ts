@@ -24,7 +24,7 @@ export function getRepository(): Promise<Repository> {
       const r = new Repository(adapt(db));
       await r.init(POSTS);
       return r;
-    })();
+    })().catch((e) => { repo = null; throw e; }); // audit PR-05: a failed open must not be cached forever
   }
   return repo;
 }
@@ -40,7 +40,7 @@ export function getStores(): Promise<Stores> {
       const wall = new LocalPrayerWall(repo.db);
       await wall.seedDemo();
       return { repo, library: new LibraryStore(repo.db), wall };
-    })();
+    })().catch((e) => { stores = null; throw e; });
   }
   return stores;
 }

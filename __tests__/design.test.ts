@@ -9,11 +9,20 @@ describe('design system', () => {
     expect(contrast(p.text, p.surface)).toBeGreaterThanOrEqual(7);
     expect(contrast(p.textDim, p.bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(p.textDim, p.surface)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(p.textFaint, p.bg)).toBeGreaterThanOrEqual(3.5); // decorative/secondary only
+    for (const bg of [p.bg, p.surface, p.surfaceHi]) expect(contrast(p.textFaint, bg)).toBeGreaterThanOrEqual(4.5); // audit UX-02: placeholders, counts and metadata use it
     expect(contrast(p.gold, p.bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(p.gold, p.surface)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(p.onGold, p.gold)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(p.danger, p.bg)).toBeGreaterThanOrEqual(4.5);
+  });
+  it.each(['dark', 'light'] as const)('%s: composed banner text and all claim-basis colours are readable (audit UX-01/02)', (scheme) => {
+    const p = PALETTES[scheme];
+    expect(contrast(p.text, p.bannerBg)).toBeGreaterThanOrEqual(7);
+    expect(contrast(p.dawn, p.bannerBg)).toBeGreaterThanOrEqual(4.5);
+    for (const c of [p.account, p.tradition, p.evidence, p.disputed, p.application]) for (const bg of [p.bg, p.surface, p.surfaceHi]) expect(contrast(c, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('no component hard-codes a banner background (it must come from the palette)', () => {
+    expect(readFileSync('src/ui/kit.tsx', 'utf8')).not.toMatch(/banner:\s*\{[^}]*#[0-9A-Fa-f]{6}/);
   });
   it('both palettes define the same keys', () => {
     expect(Object.keys(PALETTES.light).sort()).toEqual(Object.keys(PALETTES.dark).sort());

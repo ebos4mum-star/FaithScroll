@@ -1,3 +1,4 @@
+import { SheetFrame } from '../ui/kit';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
@@ -31,6 +32,7 @@ export function NoteSheet({ post, passage, repo, onClose, onChanged }: { post: P
 
   return (
     <Modal visible animationType="slide" transparent onRequestClose={onClose}>
+<SheetFrame>
       <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close notes" />
       <View style={s.sheet}>
         <View style={s.grab} />
@@ -83,7 +85,8 @@ export function NoteSheet({ post, passage, repo, onClose, onChanged }: { post: P
           )}
         </ScrollView>
       </View>
-    </Modal>
+    </SheetFrame>
+</Modal>
   );
 }
 

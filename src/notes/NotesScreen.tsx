@@ -1,3 +1,4 @@
+import { SheetFrame } from '../ui/kit';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { getRepository } from '../db/open';
@@ -162,6 +163,7 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
       </ScrollView>
 
       <Modal visible={restoreOpen} animationType="slide" transparent onRequestClose={() => setRestoreOpen(false)}>
+<SheetFrame>
         <Pressable style={s.scrim} onPress={() => setRestoreOpen(false)} />
         <View style={s.sheet}>
           <Text style={s.h1}>Restore from backup</Text>
@@ -173,7 +175,8 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
             <Btn label="Cancel" onPress={() => setRestoreOpen(false)} />
           </View>
         </View>
-      </Modal>
+      </SheetFrame>
+</Modal>
     </View>
   );
 }

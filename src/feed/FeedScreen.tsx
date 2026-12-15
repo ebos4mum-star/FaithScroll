@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, FlatList, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Button } from '../ui/kit';
 import type { Post } from '../types';
 import { getStores } from '../db/open';
 import type { LibraryStore } from '../db/library';
@@ -32,7 +33,7 @@ interface ViewToken {
 
 const VIEWABILITY = { itemVisiblePercentThreshold: 60 }; // YouTube policy: autoplay only when >50% visible
 
-export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChanged, prefsVersion = 0 }: { prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void }) {
+export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0 }: { onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void }) {
   const [items, setItems] = useState<FeedItem<Post>[]>([]);
   const [savedPrayers, setSavedPrayers] = useState<Set<string>>(new Set());
   const [states, setStates] = useState<Record<string, UserState>>({});
@@ -52,6 +53,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
   const signedIn = !!account;
   const [noteCounts, setNoteCounts] = useState<Record<string, number>>({});
   const [dbError, setDbError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [reload, setReload] = useState(0);
   const repo = useRef<Repository | null>(null);
   const lib = useRef<LibraryStore | null>(null);
   const listRef = useRef<FlatList<FeedItem<Post>>>(null);
@@ -84,15 +87,17 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
           setDismissed(prefs.notInterested);
           setNoteCounts(nc);
           setSavedPrayers(new Set(sp.map((x) => x.packId)));
+          setDbError(null);
+          setLoaded(true);
         }
       })
       .catch((e) => {
         // Fall back to the in-memory catalog so playback testing never depends on SQLite.
         setDbError(String(e?.message ?? e));
-        if (alive) setItems(POSTS.map((post) => ({ kind: 'post' as const, post })));
+        if (alive) { setItems(POSTS.map((post) => ({ kind: 'post' as const, post }))); setLoaded(true); }
       });
     return () => { alive = false; };
-  }, [prefsVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [prefsVersion, reload]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pause everything when the app leaves the foreground.
   useEffect(() => {
@@ -115,13 +120,14 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
   }, [items, activeIndex]);
 
   useEffect(() => {
-    if (!jumpTo || size.h === 0) return;
+    if (!jumpTo || size.h === 0 || items.length === 0) return;
     const i = items.findIndex((it) => it.kind === 'post' && it.post.id === jumpTo.postId);
     if (i >= 0) {
       listRef.current?.scrollToIndex({ index: i, animated: false });
       setActiveIndex(i);
     }
-  }, [jumpTo, items, size.h]);
+    onJumpConsumed?.(); // audit PR-03: a jump is applied once; later list changes must not scroll back to it
+  }, [jumpTo, items, size.h]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onViewable = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
     const first = viewableItems.find((v) => v.isViewable && v.index != null);
@@ -224,8 +230,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
               post={item}
               width={size.w}
               height={size.h}
-              mounted={shouldMount(index, activeIndex, DEFAULT_WINDOW)}
-              active={index === activeIndex && appActive && !sheetOpen && !paused}
+              mounted={!suspended && shouldMount(index, activeIndex, DEFAULT_WINDOW)}
+              active={index === activeIndex && appActive && !sheetOpen && !paused && !suspended}
               muted={muted}
               liked={!!states[item.id]?.liked}
               saved={!!states[item.id]?.saved}
@@ -247,10 +253,21 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
         />
       ) : (
         <View style={styles.center}>
-          <ActivityIndicator color={colors.gold} />
+          {loaded && size.h > 0 ? (
+            <View style={{ padding: 28, alignItems: 'center' }}>
+              <Text style={styles.emptyT} accessibilityRole="header">Nothing left to show</Text>
+              <Text style={styles.emptyP}>You have hidden every post, or the catalog is empty. You can bring your suggestions back at any time.</Text>
+              <Button label="Reset my suggestions" onPress={() => { void getStores().then((st) => savePrefs(st.repo, { notInterested: [] })).then(() => setReload((n) => n + 1)).catch(() => setReload((n) => n + 1)); }} />
+            </View>
+          ) : <ActivityIndicator color={colors.gold} accessibilityLabel="Loading" />}
         </View>
       )}
-      {dbError && <Text style={styles.dbErr}>SQLite unavailable ({dbError}); using in-memory catalog.</Text>}
+      {dbError && (
+        <View style={styles.dbBar} accessibilityRole="alert">
+          <Text style={styles.dbErr}>Your library could not be opened, so Home is showing the built-in catalog. Notes and saved items are unavailable until it opens.</Text>
+          <Pressable onPress={() => setReload((n) => n + 1)} accessibilityRole="button" accessibilityLabel="Try again"><Text style={styles.dbRetry}>Try again</Text></Pressable>
+        </View>
+      )}
       <InfoSheet allPosts={allPosts} onOpenPost={goTo} onPassageNote={(reference, post) => { setSheet(null); setPassageNote({ reference, post }); }} prayerSaved={!!sheet && savedPrayers.has(sheet.post.pack.id)} onTogglePrayer={() => sheet && void togglePrayer(sheet.post.pack.id)} post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kind) => setSheet((s) => (s ? { ...s, kind } : s))} onNote={() => { const p = sheet?.post ?? null; setSheet(null); setNotePost(p); }} />
       <NoteSheet post={null} passage={passageNote} repo={repo.current} onClose={() => setPassageNote(null)} onChanged={() => { void refreshCounts(); onNotesChanged(); }} />
       <NoteSheet post={notePost} repo={repo.current} onClose={() => setNotePost(null)} onChanged={() => { void refreshCounts(); onNotesChanged(); }} />
@@ -266,5 +283,9 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
 const styles = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  dbErr: { position: 'absolute', bottom: 4, left: 8, right: 8, color: colors.danger, fontSize: 10 },
+  dbBar: { position: 'absolute', top: 8, left: 8, right: 8, backgroundColor: colors.bannerBg, borderRadius: 12, padding: 10 },
+  dbErr: { color: colors.text, fontSize: 12, lineHeight: 17 },
+  dbRetry: { color: colors.gold, fontWeight: '700', fontSize: 13, marginTop: 6 },
+  emptyT: { color: colors.text, fontSize: 18, fontWeight: '700', marginBottom: 6, textAlign: 'center' },
+  emptyP: { color: colors.textDim, fontSize: 14, lineHeight: 20, textAlign: 'center', marginBottom: 12 },
 }));

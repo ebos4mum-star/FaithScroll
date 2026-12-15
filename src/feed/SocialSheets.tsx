@@ -1,3 +1,4 @@
+import { SheetFrame } from '../ui/kit';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Post } from '../types';
@@ -13,13 +14,15 @@ const msg = (e: unknown) => String((e as Error)?.message ?? e);
 function Shell({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+<SheetFrame>
       <Pressable style={s.scrim} onPress={onClose} accessibilityLabel={`Close ${title}`} />
       <View style={s.sheet}>
         <View style={s.grab} />
         <Text style={s.h1}>{title}</Text>
         {children}
       </View>
-    </Modal>
+    </SheetFrame>
+</Modal>
   );
 }
 

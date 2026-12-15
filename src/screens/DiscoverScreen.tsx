@@ -1,3 +1,4 @@
+import { useBackHandler } from '../state/back';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Post } from '../types';
@@ -16,13 +17,15 @@ import { useCommunity } from '../community/context';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
-export function DiscoverScreen({ onOpenPost, initial }: { onOpenPost: (postId: string) => void; initial?: { reference: string; nonce: number } | null }) {
+export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active = true }: { onOpenPost: (postId: string) => void; initial?: { reference: string; nonce: number } | null; onInitialConsumed?: () => void; active?: boolean }) {
   const [passage, setPassage] = useState<Passage | null>(() => (initial ? parseRef(initial.reference) : null));
   const [noteFor, setNoteFor] = useState<{ reference: string; post?: Post | null } | null>(null);
   const { community } = useCommunity();
   const [repo, setRepo] = useState<Repository | null>(null);
   useEffect(() => { getStores().then((s) => setRepo(s.repo)).catch(() => {}); }, []);
-  useEffect(() => { if (initial) { const p = parseRef(initial.reference); if (p) setPassage(p); } }, [initial?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Audit PR-02: the request is applied once and then cleared, so it can never replay over the person's own searching.
+  useEffect(() => { if (initial) { const p = parseRef(initial.reference); if (p) setPassage(p); onInitialConsumed?.(); } }, [initial?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
+  useBackHandler(active && !!passage, () => setPassage(null));
   const [posts, setPosts] = useState<Post[]>(POSTS);
   const [kind, setKind] = useState<FacetKind>('location');
   const [value, setValue] = useState<string | null>(null);

@@ -1,3 +1,4 @@
+import { useBackHandler } from '../state/back';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import type { Post } from '../types';
@@ -40,8 +41,9 @@ const MENU: [View_, string, string, IconName][] = [
   ['data', 'Export & restore', 'Back up everything you wrote', 'export'],
 ];
 
-export function ProfileScreen({ onOpenPost, onExperience, onOpenPrayerWall, notesVersion, muted, onMutedChange, onPrefsChanged }: { onOpenPost: (id: string) => void; onExperience: (reference: string) => void; onOpenPrayerWall: () => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
+export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenPrayerWall, notesVersion, muted, onMutedChange, onPrefsChanged }: { active?: boolean; onOpenPost: (id: string) => void; onExperience: (reference: string) => void; onOpenPrayerWall: () => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
   const [view, setView] = useState<View_>('menu');
+  useBackHandler(active && view !== 'menu', () => setView('menu'));
   const { community, session } = useCommunity();
   const [unread, setUnread] = useState(0);
   useEffect(() => { if (community.status === 'ready' && session) community.unreadCount().then(setUnread).catch(() => {}); else setUnread(0); }, [community, session, view]);

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StatusBar, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, BackHandler, Pressable, StatusBar, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './src/ui/Icon';
 import { FeedScreen } from './src/feed/FeedScreen';
@@ -14,6 +14,7 @@ import { POSTS } from './src/data/posts';
 import { interestOptions, loadPrefs, savePrefs, type Appearance } from './src/state/prefs';
 import { colors, lazyStyles, setScheme } from './src/theme';
 import { session } from './src/state/session';
+import { handleBack } from './src/state/back';
 import { CommunityProvider } from './src/community/context';
 
 /** Five tabs. There is deliberately no Create tab: FaithScroll does not host user media. */
@@ -52,6 +53,19 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   const [notesVersion, setNotesVersion] = useState(0);
   const [prefsVersion, setPrefsVersion] = useState(0);
   const [onboarding, setOnboarding] = useState<'loading' | 'show' | 'done'>('loading');
+  // Tabs that hold drafts or sub-navigation stay mounted once opened (audit PR-02/UX-04). Daily Faith is not retained: it owns a WebView.
+  const [visited, setVisited] = useState<Set<Tab>>(() => new Set([session.tab]));
+  useEffect(() => { setVisited((v) => (v.has(tab) ? v : new Set(v).add(tab))); }, [tab]);
+
+  // Android Back (audit PR-06): the open sub-screen first, then Home, and only from Home does Back leave the app.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (handleBack()) return true;
+      if (tab !== 'home') { setTab('home'); return true; }
+      return false;
+    });
+    return () => sub.remove();
+  }, [tab, setTab]);
 
   useEffect(() => {
     getStores().then(async (s) => { const p = await loadPrefs(s.repo); onAppearance(p.appearance); setOnboarding(p.onboarded ? 'done' : 'show'); }).catch(() => setOnboarding('done'));
@@ -92,12 +106,12 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
       <View style={{ flex: 1 }}>
         {/* Home stays mounted (scroll position kept); its players pause while another tab is open */}
         <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
-          <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} jumpTo={jump} prefsVersion={prefsVersion} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
+          <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} suspended={tab === 'daily'} jumpTo={jump} onJumpConsumed={() => setJump(null)} prefsVersion={prefsVersion} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
         </View>
-        {tab === 'discover' && <DiscoverScreen onOpenPost={openPost} initial={experience} />}
-        {tab === 'prayer' && <PrayerScreen />}
+        {visited.has('discover') && <View style={{ flex: 1, display: tab === 'discover' ? 'flex' : 'none' }}><DiscoverScreen active={tab === 'discover'} onOpenPost={openPost} initial={experience} onInitialConsumed={() => setExperience(null)} /></View>}
+        {visited.has('prayer') && <View style={{ flex: 1, display: tab === 'prayer' ? 'flex' : 'none' }}><PrayerScreen /></View>}
         {tab === 'daily' && <DailyFaithScreen active muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => {}} />}
-        {tab === 'profile' && <ProfileScreen onOpenPost={openPost} onOpenPrayerWall={() => setTab('prayer')} onExperience={(reference) => { setExperience({ reference, nonce: Date.now() }); setTab('discover'); }} notesVersion={notesVersion} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} />}
+        {visited.has('profile') && <View style={{ flex: 1, display: tab === 'profile' ? 'flex' : 'none' }}><ProfileScreen active={tab === 'profile'} onOpenPost={openPost} onOpenPrayerWall={() => setTab('prayer')} onExperience={(reference) => { setExperience({ reference, nonce: Date.now() }); setTab('discover'); }} notesVersion={notesVersion} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} /></View>}
       </View>
       <View style={styles.bar} accessibilityRole="tablist">
         {TABS.map((t) => {
