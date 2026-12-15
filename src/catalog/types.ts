@@ -15,6 +15,8 @@ export interface Manifest {
   items: ManifestItem[];
   /** Items intentionally withdrawn (unpublished/removed). Clients hide them everywhere, including bundled copies. */
   removed: { kind: ItemKind; id: string }[];
+  /** ISO time after which clients ignore this manifest (freeze/replay protection). The owner must re-sign before it passes. */
+  expiresAt?: string;
   /** sha256 over the sorted "kind:id:hash" lines of `items`; detects an inconsistent or truncated manifest. */
   setHash: string;
 }

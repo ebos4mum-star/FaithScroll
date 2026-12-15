@@ -38,6 +38,20 @@ const el = (p: Partial<React.ComponentProps<typeof EmbedPlayer>> = {}) => (
   <EmbedPlayer media={yt} width={320} height={180} active muted {...p} />
 );
 
+describe('EmbedPlayer privacy (audit SEC-13)', () => {
+  it('YouTube: no third-party cookies, non-persistent storage, privacy-enhanced domain', async () => {
+    await render(el());
+    expect(mockProps.thirdPartyCookiesEnabled).toBe(false);
+    expect(mockProps.incognito).toBe(true);
+    expect(mockProps.source.html).toContain('youtube-nocookie.com');
+  });
+  it('other providers keep the cookies their players need', async () => {
+    await render(el({ media: ig }));
+    expect(mockProps.thirdPartyCookiesEnabled).toBe(true);
+    expect(mockProps.incognito).toBe(false);
+  });
+});
+
 describe('EmbedPlayer lifecycle', () => {
   it('uses the Referer base URL and blocks off-provider navigation', async () => {
     await render(el());
@@ -45,7 +59,10 @@ describe('EmbedPlayer lifecycle', () => {
     expect(mockProps.onShouldStartLoadWithRequest({ url: 'https://www.youtube.com/embed/x' })).toBe(true);
     const open = jest.spyOn(Linking, 'openURL').mockImplementation(async () => undefined);
     expect(mockProps.onShouldStartLoadWithRequest({ url: 'https://evil.example/ad' })).toBe(false);
-    expect(open).toHaveBeenCalledWith('https://evil.example/ad');
+    expect(open).not.toHaveBeenCalled(); // an embed may not launch the browser by itself
+    expect(mockProps.onShouldStartLoadWithRequest({ url: 'http://www.youtube.com/embed/x' })).toBe(false); // no cleartext
+    expect(mockProps.onShouldStartLoadWithRequest({ url: 'intent://evil' })).toBe(false);
+    expect(mockProps.originWhitelist).toEqual(['https://*', 'about:*']);
     expect(mockProps.mediaPlaybackRequiresUserAction).toBe(false);
   });
 

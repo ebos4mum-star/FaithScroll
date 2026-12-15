@@ -1,3 +1,4 @@
+import { parseSignatureFile, verifyManifestSignature, type TrustedKey } from './signature';
 import type { LocationPack, Post, ScriptureLink, VerificationStatus } from '../types';
 import { parseRef } from '../scripture/ref';
 import type { TriviaQuestion } from '../data/trivia';
@@ -71,7 +72,10 @@ export function parseManifest(text: string): Manifest {
   return m as Manifest;
 }
 
-export interface SyncDeps { fetchText: (url: string) => Promise<string>; baseUrl: string; store: CatalogStore; appVersion: string; now?: () => number; concurrency?: number }
+export interface SyncDeps {
+  fetchText: (url: string) => Promise<string>; baseUrl: string;
+  /** Trusted Ed25519 public keys. Required unless `allowUnsigned` (development builds only). */
+  trustedKeys?: TrustedKey[]; allowUnsigned?: boolean; store: CatalogStore; appVersion: string; now?: () => number; concurrency?: number }
 export interface SyncResult { status: 'up-to-date' | 'updated' | 'offline' | 'rejected'; version: number; downloaded: number; removed: number; reason?: string }
 
 /** Incremental, atomic, integrity-checked catalog update. Any problem leaves the existing local catalog untouched. */
@@ -81,14 +85,24 @@ export async function syncCatalog(d: SyncDeps): Promise<SyncResult> {
   const base = safeExternalUrl(d.baseUrl.replace(/\/?$/, '/'));
   if (!base) return { status: 'rejected', version: local.version, downloaded: 0, removed: 0, reason: 'catalog URL must be https' };
   let manifest: Manifest;
+  const keys = d.trustedKeys ?? [];
+  if (!keys.length && !d.allowUnsigned) return { status: 'rejected', version: local.version, downloaded: 0, removed: 0, reason: 'no catalog signing key is configured in this build' };
   try {
-    manifest = parseManifest(await d.fetchText(base + 'manifest.json'));
+    const text = await d.fetchText(base + 'manifest.json');
+    if (keys.length) {
+      let sig;
+      try { sig = parseSignatureFile(await d.fetchText(base + 'manifest.sig.json')); } catch (e) { if (/fetch|network|timeout|abort|HTTP (?!404)/i.test(String((e as Error).message))) throw e; throw new Error('catalog is not signed'); }
+      if (!verifyManifestSignature(text, sig, keys)) throw new Error('catalog signature is not valid');
+    }
+    manifest = parseManifest(text);
   } catch (e) {
     const msg = String((e as Error).message);
     const net = /fetch|network|timeout|abort|offline|HTTP/i.test(msg);
     return { status: net ? 'offline' : 'rejected', version: local.version, downloaded: 0, removed: 0, reason: msg };
   }
   if (compareSemver(manifest.minAppVersion, d.appVersion) > 0) return { status: 'rejected', version: local.version, downloaded: 0, removed: 0, reason: 'update the app to read this catalog' };
+  if (manifest.expiresAt !== undefined && Date.parse(manifest.expiresAt) < now) return { status: 'rejected', version: local.version, downloaded: 0, removed: 0, reason: 'catalog has expired (the owner must re-publish)' };
+  if (manifest.version === local.version && local.setHash && manifest.setHash !== local.setHash) return { status: 'rejected', version: local.version, downloaded: 0, removed: 0, reason: 'conflicting catalog for the same version ignored' };
   if (manifest.version < local.version) return { status: 'rejected', version: local.version, downloaded: 0, removed: 0, reason: 'older catalog ignored' };
   if (manifest.version === local.version && manifest.setHash === local.setHash) { await d.store.markChecked(now); return { status: 'up-to-date', version: local.version, downloaded: 0, removed: 0 }; }
 

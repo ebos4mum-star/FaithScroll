@@ -6,6 +6,9 @@ const ID_RE = /^[\w-]{11}$/;
 /** Documented in the IFrame Player API `onError` reference. 100/101/150 = removed, private or embedding disabled. */
 const UNAVAILABLE_CODES = new Set([100, 101, 150]);
 
+/** Privacy-enhanced embed domain: YouTube sets no tracking cookies until the viewer plays (audit SEC-13). Verify on a device. */
+export const YT_PRIVACY_HOST = 'https://www.youtube-nocookie.com';
+
 export const youtube: ProviderAdapter = {
   id: 'youtube',
   displayName: 'YouTube',
@@ -53,6 +56,7 @@ export const youtube: ProviderAdapter = {
       mute: opts.muted ? 1 : 0,
       loop: opts.loop,
       origin: APP_ORIGIN,
+      host: YT_PRIVACY_HOST,
     });
     const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -64,7 +68,7 @@ var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe
 function onYouTubeIframeAPIReady(){
   var pv={playsinline:1,autoplay:C.autoplay,mute:C.mute,controls:1,rel:0,enablejsapi:1,origin:C.origin};
   if(C.loop){pv.loop=1;pv.playlist=C.videoId;}
-  player=new YT.Player('p',{videoId:C.videoId,width:'100%',height:'100%',playerVars:pv,events:{
+  player=new YT.Player('p',{host:C.host,videoId:C.videoId,width:'100%',height:'100%',playerVars:pv,events:{
     onReady:function(){post({p:'yt',t:'ready',muted:player.isMuted()});},
     onStateChange:function(e){post({p:'yt',t:'state',s:e.data});},
     onError:function(e){post({p:'yt',t:'error',c:e.data});}

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { LOCATIONS } from '../src/data/locations';
 import { CATALOG_POSTS } from '../src/data/posts';
 import { planCatalog } from '../src/admin/logic';
+import { signManifestText } from '../src/catalog/sign';
 import { OWNER_STATUSES, validateOwnerFile, type OwnerFile } from '../src/content/validate';
 import { parseManifest } from '../src/catalog/sync';
 import type { Manifest } from '../src/catalog/types';
@@ -36,7 +37,11 @@ export function saveFile(root: string, body: unknown): { ok: true } {
   atomic(join(dir, 'entries.json'), JSON.stringify(f, null, 2) + '\n');
   return { ok: true };
 }
-export function generate(root: string, write: boolean) {
+export function generate(root: string, write: boolean, opts: { unsignedDev?: boolean } = {}) {
+  let key: { pem: string; id: string } | null = null;
+  const keyFile = process.env.FAITHSCROLL_SIGNING_KEY_FILE;
+  if (keyFile) key = { pem: readFileSync(keyFile, 'utf8'), id: process.env.FAITHSCROLL_SIGNING_KEY_ID || 'k1' };
+  if (write && !key && !opts.unsignedDev) throw new Error('Refusing to write an unsigned catalog. Set FAITHSCROLL_SIGNING_KEY_FILE to your offline Ed25519 key (see docs/16-catalog-signing.md), or pass --unsigned-dev for local testing only.');
   const s = readState(root);
   const plan = planCatalog({ file: s.file, packIds: s.packs.map((p) => p.id), postIds: s.postIds, lookup, previous: s.dist, checkedOn: new Date().toISOString().slice(0, 10) });
   if (write && plan.ok && plan.catalog && plan.changed) {
@@ -46,8 +51,10 @@ export function generate(root: string, write: boolean) {
       mkdirSync(join(out, path, '..'), { recursive: true });
       atomic(join(out, path), text);
     }
+    if (key) atomic(join(out, 'manifest.sig.json'), JSON.stringify(signManifestText(plan.catalog.files['manifest.json'], key.pem, key.id)));
     atomic(join(out, 'manifest.json'), plan.catalog.files['manifest.json']); // manifest last: a half-written release is never visible
   }
   return { ok: plan.ok, changed: plan.changed, version: plan.version, summary: plan.summary, issues: plan.issues, written: write && plan.ok && plan.changed };
 }
 export function validateOnDisk(root: string) { const s = readState(root); return validateOwnerFile(s.file, s.packs.map((p) => p.id), s.postIds, lookup).issues; }
+export { generateSigningKey as newKey } from '../src/catalog/sign';

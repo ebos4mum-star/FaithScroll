@@ -108,8 +108,8 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
       if (req.url === 'about:blank' || req.url.startsWith(APP_ORIGIN)) return true;
       const u = safeParseUrl(req.url);
       if (u && u.protocol === 'https:' && adapter.allowedHosts.some((h) => hostMatches(u.hostname, h))) return true;
-      // Anything else (ad click-throughs, profile links) leaves the app's WebView.
-      if (u && (u.protocol === 'https:' || u.protocol === 'http:')) Linking.openURL(req.url).catch(() => {});
+      // Audit SEC-13: nothing outside the provider is loaded, and the embed can never open the user's browser by itself
+      // (ad redirects, tracking URLs). Opening a link is always the user's own tap on the app's "Open in …" button.
       return false;
     },
     [adapter],
@@ -168,7 +168,9 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
         bounces={false}
         overScrollMode="never"
         showsVerticalScrollIndicator={false}
-        thirdPartyCookiesEnabled
+        // YouTube is embedded on its privacy-enhanced domain and needs no third-party cookies. Meta and TikTok players may need them to load (verify on device).
+        thirdPartyCookiesEnabled={media.provider !== 'youtube'}
+        incognito={media.provider === 'youtube'}
         onMessage={onMessage}
         onShouldStartLoadWithRequest={allowNavigation}
         onError={() => dispatch({ type: 'EVENT', event: { type: 'error', code: 'webview-error', unavailable: false } })}

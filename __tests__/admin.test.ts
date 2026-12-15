@@ -131,7 +131,7 @@ describe('admin: catalog generation', () => {
     const db = memoryDb(); const repo = new Repository(db); await repo.init(CATALOG_POSTS);
     const store = new CatalogStore(db);
     const base = 'https://cdn.example.org/fs/';
-    const res = await syncCatalog({ fetchText: async (u) => { const b = files[u.slice(base.length)]; if (b === undefined) throw new Error('HTTP 404'); return b; }, baseUrl: base, store, appVersion: '1.0.0' });
+    const res = await syncCatalog({ fetchText: async (u) => { const b = files[u.slice(base.length)]; if (b === undefined) throw new Error('HTTP 404'); return b; }, baseUrl: base, store, appVersion: '1.0.0', allowUnsigned: true });
     expect(res.reason).toBeUndefined();
     expect(res).toMatchObject({ status: 'updated', version: 1, downloaded: 2 });
     expect((await repo.loadPosts()).some((x) => x.id === 'my-capernaum-2')).toBe(true);

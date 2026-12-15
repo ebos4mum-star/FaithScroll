@@ -11,7 +11,7 @@ export function setHashOf(items: { kind: string; id: string; hash: string }[]): 
  * Pure generator for a versioned static catalog. The output is plain files (manifest.json + items/…) that any static host can serve.
  * Item file names include the content hash, so they are immutable and cache-friendly.
  */
-export function buildCatalog(input: { posts: Post[]; trivia: TriviaQuestion[]; removed?: Manifest['removed']; version: number; now?: string; minAppVersion?: string }): CatalogFiles {
+export function buildCatalog(input: { posts: Post[]; trivia: TriviaQuestion[]; removed?: Manifest['removed']; version: number; now?: string; minAppVersion?: string; validDays?: number }): CatalogFiles {
   const files: Record<string, string> = {};
   const items: ManifestItem[] = [];
   const add = (body: ItemBody, id: string) => {
@@ -27,6 +27,7 @@ export function buildCatalog(input: { posts: Post[]; trivia: TriviaQuestion[]; r
   const removed = (input.removed ?? []).filter((r) => !ids.has(`${r.kind}:${r.id}`));
   const manifest: Manifest = {
     format: CATALOG_FORMAT, schema: CATALOG_SCHEMA, version: input.version, generatedAt: input.now ?? new Date().toISOString(),
+    expiresAt: new Date(Date.parse(input.now ?? new Date().toISOString()) + (input.validDays ?? 180) * 86400_000).toISOString(),
     minAppVersion: input.minAppVersion ?? '1.0.0', items: items.sort((a, b) => (a.kind + a.id).localeCompare(b.kind + b.id)), removed, setHash: setHashOf(items),
   };
   files['manifest.json'] = JSON.stringify(manifest, null, 2);

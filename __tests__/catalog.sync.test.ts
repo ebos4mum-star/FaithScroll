@@ -63,17 +63,17 @@ describe('catalog builder + sync', () => {
     const { repo, store } = await setup();
     const v1 = buildCatalog({ posts: [owner('extra-1'), owner('extra-2')], trivia: [], version: 1 });
     const log: string[] = [];
-    let r = await syncCatalog({ fetchText: hostFor(v1.files, log), baseUrl: BASE, store, appVersion: '1.0.0' });
+    let r = await syncCatalog({ fetchText: hostFor(v1.files, log), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true });
     expect(r).toMatchObject({ status: 'updated', downloaded: 2, version: 1 });
     expect((await repo.loadPosts()).map((p) => p.id)).toEqual(expect.arrayContaining([...CATALOG_POSTS.map((p) => p.id), 'extra-1', 'extra-2']));
 
     log.length = 0;
-    r = await syncCatalog({ fetchText: hostFor(v1.files, log), baseUrl: BASE, store, appVersion: '1.0.0' });
+    r = await syncCatalog({ fetchText: hostFor(v1.files, log), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true });
     expect(r.status).toBe('up-to-date'); expect(log).toEqual([BASE + 'manifest.json']);
 
     const v2 = buildCatalog({ posts: [owner('extra-1'), owner('extra-2', 'Edited title'), owner('extra-3')], trivia: [], version: 2 });
     log.length = 0;
-    r = await syncCatalog({ fetchText: hostFor({ ...v1.files, ...v2.files }, log), baseUrl: BASE, store, appVersion: '1.0.0' });
+    r = await syncCatalog({ fetchText: hostFor({ ...v1.files, ...v2.files }, log), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true });
     expect(r).toMatchObject({ status: 'updated', downloaded: 2, version: 2 });
     expect(log.length).toBe(3); // manifest + the 2 changed/new items only
     const posts = await repo.loadPosts();
@@ -87,7 +87,7 @@ describe('catalog builder + sync', () => {
     await repo.setUserState(target.id, { saved: true, liked: true });
     await lib.savePrayer(target.pack.id);
     const v1 = buildCatalog({ posts: [owner('extra-1')], trivia: [], version: 1, removed: [{ kind: 'post', id: target.id }] });
-    await syncCatalog({ fetchText: hostFor(v1.files), baseUrl: BASE, store, appVersion: '1.0.0' });
+    await syncCatalog({ fetchText: hostFor(v1.files), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true });
     expect((await repo.loadPosts()).some((p) => p.id === target.id)).toBe(false);
     expect((await repo.getNote(note.uid))!.body).toBe('My reflection on this place');
     expect((await repo.getNote(note.uid))!.postTitle).toBe(target.title);
@@ -95,17 +95,17 @@ describe('catalog builder + sync', () => {
     expect((await lib.savedPrayers())[0].packId).toBe(target.pack.id);
     // later version re-publishes it
     const v2 = buildCatalog({ posts: [owner('extra-1'), target], trivia: [], version: 2 });
-    await syncCatalog({ fetchText: hostFor(v2.files), baseUrl: BASE, store, appVersion: '1.0.0' });
+    await syncCatalog({ fetchText: hostFor(v2.files), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true });
     expect((await repo.loadPosts()).some((p) => p.id === target.id)).toBe(true);
     // dropped from the manifest entirely => treated as removed
     const v3 = buildCatalog({ posts: [target], trivia: [], version: 3 });
-    await syncCatalog({ fetchText: hostFor(v3.files), baseUrl: BASE, store, appVersion: '1.0.0' });
+    await syncCatalog({ fetchText: hostFor(v3.files), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true });
     expect((await repo.loadPosts()).some((p) => p.id === 'extra-1')).toBe(false);
   });
   it('adds and removes trivia', async () => {
     const { repo, store } = await setup();
     const q = { ...TRIVIA[0], id: 'new-q', question: 'A brand-new question for the catalog?' };
-    await syncCatalog({ fetchText: hostFor(buildCatalog({ posts: [], trivia: [q], version: 1, removed: [{ kind: 'trivia', id: TRIVIA[1].id }] }).files), baseUrl: BASE, store, appVersion: '1.0.0' });
+    await syncCatalog({ fetchText: hostFor(buildCatalog({ posts: [], trivia: [q], version: 1, removed: [{ kind: 'trivia', id: TRIVIA[1].id }] }).files), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true });
     const ids = (await repo.loadTrivia()).map((x) => x.id);
     expect(ids).toContain('new-q'); expect(ids).not.toContain(TRIVIA[1].id);
   });
@@ -113,32 +113,32 @@ describe('catalog builder + sync', () => {
     const { repo, store } = await setup();
     const good = buildCatalog({ posts: [owner('extra-1'), owner('extra-2')], trivia: [], version: 1 });
     const tampered = { ...good.files }; const p2 = good.manifest.items[1].path; tampered[p2] = tampered[p2].replace('A new owner story', 'Injected');
-    expect(await syncCatalog({ fetchText: hostFor(tampered), baseUrl: BASE, store, appVersion: '1.0.0' })).toMatchObject({ status: 'rejected' });
+    expect(await syncCatalog({ fetchText: hostFor(tampered), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true })).toMatchObject({ status: 'rejected' });
     expect((await store.state()).version).toBe(0);
     expect((await repo.loadPosts()).some((p) => p.id === 'extra-1')).toBe(false); // first item was valid but nothing was applied
 
     const evil = owner('evil-1'); (evil.media as { url: string }).url = 'javascript:alert(1)';
     const hostile = buildCatalog({ posts: [evil], trivia: [], version: 1 });
-    expect(await syncCatalog({ fetchText: hostFor(hostile.files), baseUrl: BASE, store, appVersion: '1.0.0' })).toMatchObject({ status: 'rejected' });
-    expect(await syncCatalog({ fetchText: hostFor(good.files), baseUrl: 'http://insecure.example/', store, appVersion: '1.0.0' })).toMatchObject({ status: 'rejected', reason: expect.stringMatching(/https/) });
+    expect(await syncCatalog({ fetchText: hostFor(hostile.files), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true })).toMatchObject({ status: 'rejected' });
+    expect(await syncCatalog({ fetchText: hostFor(good.files), baseUrl: 'http://insecure.example/', store, appVersion: '1.0.0', allowUnsigned: true })).toMatchObject({ status: 'rejected', reason: expect.stringMatching(/https/) });
     const future = buildCatalog({ posts: [], trivia: [], version: 1, minAppVersion: '9.0.0' });
-    expect(await syncCatalog({ fetchText: hostFor(future.files), baseUrl: BASE, store, appVersion: '1.0.0' })).toMatchObject({ status: 'rejected' });
-    expect(await syncCatalog({ fetchText: hostFor({ 'manifest.json': '{ nope' }), baseUrl: BASE, store, appVersion: '1.0.0' })).toMatchObject({ status: 'rejected' });
+    expect(await syncCatalog({ fetchText: hostFor(future.files), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true })).toMatchObject({ status: 'rejected' });
+    expect(await syncCatalog({ fetchText: hostFor({ 'manifest.json': '{ nope' }), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true })).toMatchObject({ status: 'rejected' });
   });
   it('stays fully usable offline and ignores downgrade attempts', async () => {
     const { repo, store } = await setup();
     const v2 = buildCatalog({ posts: [owner('extra-1')], trivia: [], version: 2 });
-    await syncCatalog({ fetchText: hostFor(v2.files), baseUrl: BASE, store, appVersion: '1.0.0' });
-    const offline = await syncCatalog({ fetchText: async () => { throw new Error('Network request failed (fetch)'); }, baseUrl: BASE, store, appVersion: '1.0.0' });
+    await syncCatalog({ fetchText: hostFor(v2.files), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true });
+    const offline = await syncCatalog({ fetchText: async () => { throw new Error('Network request failed (fetch)'); }, baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true });
     expect(offline.status).toBe('offline');
     expect((await repo.loadPosts()).some((p) => p.id === 'extra-1')).toBe(true); // educational text still available
     const v1 = buildCatalog({ posts: [], trivia: [], version: 1 });
-    expect((await syncCatalog({ fetchText: hostFor(v1.files), baseUrl: BASE, store, appVersion: '1.0.0' })).status).toBe('rejected');
+    expect((await syncCatalog({ fetchText: hostFor(v1.files), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true })).status).toBe('rejected');
     expect((await repo.loadPosts()).some((p) => p.id === 'extra-1')).toBe(true);
   });
   it('bundled reseeding does not erase downloaded content', async () => {
     const { repo, store } = await setup();
-    await syncCatalog({ fetchText: hostFor(buildCatalog({ posts: [owner('extra-1')], trivia: [], version: 1 }).files), baseUrl: BASE, store, appVersion: '1.0.0' });
+    await syncCatalog({ fetchText: hostFor(buildCatalog({ posts: [owner('extra-1')], trivia: [], version: 1 }).files), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true });
     await repo.init(CATALOG_POSTS.slice(0, 5)); // simulate an app update with different bundled content
     const ids = (await repo.loadPosts()).map((p) => p.id);
     expect(ids).toContain('extra-1'); expect(ids).toHaveLength(6);
@@ -153,7 +153,7 @@ describe('automatic catalog refresh', () => {
   it('is off without a catalog URL, throttled, and silent on failure', async () => {
     const { repo } = await setup();
     expect(catalogBaseUrl({})).toBeNull(); expect(catalogBaseUrl({ EXPO_PUBLIC_CATALOG_URL: 'http://x.test/' })).toBeNull();
-    const env = { EXPO_PUBLIC_CATALOG_URL: BASE };
+    const env = { EXPO_PUBLIC_CATALOG_URL: BASE, EXPO_PUBLIC_CATALOG_ALLOW_UNSIGNED: '1' };
     expect(await maybeSyncCatalog(repo, { env: {} })).toBeNull();
     const files = buildCatalog({ posts: [owner('auto-1')], trivia: [], version: 1 }).files;
     const calls: string[] = [];

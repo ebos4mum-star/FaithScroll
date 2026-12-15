@@ -1,6 +1,7 @@
 import { APP_VERSION } from '../appInfo';
 import type { Repository } from '../db/repository';
 import { CatalogStore } from './store';
+import { parseTrustedKeys } from './signature';
 import { httpTextFetcher, syncCatalog, type SyncResult } from './sync';
 
 const MIN_INTERVAL_MS = 12 * 3600_000;
@@ -20,6 +21,6 @@ export async function maybeSyncCatalog(repo: Repository, opts: { force?: boolean
   const st = await store.state();
   if (!opts.force && st.checkedAt && now - st.checkedAt < MIN_INTERVAL_MS) return null;
   try {
-    return await syncCatalog({ fetchText: opts.fetchText ?? httpTextFetcher(), baseUrl, store, appVersion: APP_VERSION, now: () => now });
+    return await syncCatalog({ fetchText: opts.fetchText ?? httpTextFetcher(), baseUrl, store, appVersion: APP_VERSION, trustedKeys: parseTrustedKeys((opts.env ?? process.env).EXPO_PUBLIC_CATALOG_PUBLIC_KEYS), allowUnsigned: (opts.env ?? process.env).EXPO_PUBLIC_CATALOG_ALLOW_UNSIGNED === '1', now: () => now });
   } catch { return null; }
 }

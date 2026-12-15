@@ -46,6 +46,7 @@ describe('embed sources', () => {
     expect(src.baseUrl).toMatch(/^https:\/\//);
     expect(src.html).toContain('"videoId":"5t6EEYsx81E"');
     expect(src.html).toContain('https://www.youtube.com/iframe_api');
+    expect(src.html).toContain('youtube-nocookie.com');
     expect(src.html).toContain('playsinline');
   });
   it('TikTok: uses documented player/v1 with attribution params on', () => {

@@ -17,7 +17,9 @@ await build({ ...common, entryPoints: ['admin/api.ts'], outfile: join(out, 'api.
 const api = await import(pathToFileURL(join(out, 'api.mjs')).href + '?t=' + Date.now());
 
 if (process.argv[2] === 'catalog') {
-  const r = api.generate(root, true);
+  if (process.argv[3] === 'keygen') { const k = api.newKey(); console.log(`Public key (put in EXPO_PUBLIC_CATALOG_PUBLIC_KEYS as k1:<this>):\n${k.publicKey}\n\nPrivate key (store OFFLINE, never commit; save as a .pem file outside the repository):\n${k.privatePem}`); process.exit(0); }
+  let r;
+  try { r = api.generate(root, true, { unsignedDev: process.argv.includes('--unsigned-dev') }); } catch (e) { console.error(String(e.message)); process.exit(1); }
   console.log(r.summary + (r.written ? `\nWrote content/dist/ (version ${r.version}). Upload that folder to any static host.` : ''));
   for (const i of r.issues.filter((x) => x.level === 'error')) console.error(`  ✗ ${i.entryId}: ${i.message}`);
   process.exit(r.ok ? 0 : 1);

@@ -13,12 +13,14 @@ import type { DayProgress, ReflectionRecord, ViewRecord } from '../db/library';
 import { AccountScreen } from './AccountScreen';
 import { SupportScreen } from './SupportScreen';
 import { GuidelinesScreen } from './GuidelinesScreen';
+import { LegalScreen } from './LegalScreen';
+import { LEGAL_DOCS } from '../legal/content';
 import { NotificationsScreen } from './NotificationsScreen';
 import { useCommunity } from '../community/context';
 import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '../ui/kit';
 import { colors, lazyStyles, serif } from '../theme';
 
-type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support' | 'notifications' | 'guidelines';
+type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support' | 'notifications' | 'guidelines' | 'safety' | 'privacy' | 'terms' | 'contact';
 const MENU: [View_, string, string, IconName][] = [
   ['notes', 'My Bible Notes', 'Private notes with Scripture references', 'notes'],
   ['saved', 'Saved posts', 'Posts you saved from Home', 'save'],
@@ -28,6 +30,10 @@ const MENU: [View_, string, string, IconName][] = [
   ['history', 'Viewing history', 'Used for on-device suggestions only', 'history'],
   ['notifications', 'Notifications', 'Replies, prayers and moderator notices (in-app only)', 'bell'],
   ['guidelines', 'Community guidelines', 'How we pray for and encourage one another', 'help'],
+  ['safety', 'Help & safety', 'Crisis resources and Prayer Wall safety', 'help'],
+  ['privacy', 'Privacy', 'What stays on your device and what does not', 'help'],
+  ['terms', 'Terms of use', 'Draft, pending owner approval', 'help'],
+  ['contact', 'Contact & appeals', 'Reach us, request removal, appeal a decision', 'help'],
   ['account', 'Community account', 'Optional — only for the Prayer Wall, comments and following', 'profile'],
   ['support', 'Support FaithScroll', 'Optional and voluntary — not active yet', 'like'],
   ['settings', 'Settings', 'Appearance, interests, language, trivia, developer tools', 'settings'],
@@ -46,6 +52,7 @@ export function ProfileScreen({ onOpenPost, onExperience, onOpenPrayerWall, note
 
   if (view === 'notifications') return <Sub title="Notifications" back={() => { setView('menu');  }}><NotificationsScreen onOpenPrayerWall={onOpenPrayerWall} onOpenPost={onOpenPost} onChanged={() => void community.unreadCount().then(setUnread).catch(() => {})} /></Sub>;
   if (view === 'guidelines') return <Sub title="Community guidelines" back={() => setView('menu')}><GuidelinesScreen /></Sub>;
+  if (view === 'safety' || view === 'privacy' || view === 'terms' || view === 'contact') return <Sub title={LEGAL_DOCS[view].title} back={() => setView('menu')}><LegalScreen doc={view} /></Sub>;
   if (view === 'support') return <Sub title="Support FaithScroll" back={() => setView('menu')}><SupportScreen /></Sub>;
   if (view === 'account') return <Sub title="Community account" back={() => setView('menu')}><AccountScreen /></Sub>;
   if (view === 'notes') return <Sub title="My Bible Notes" back={() => setView('menu')} flush><NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} onExperience={onExperience} /></Sub>;
