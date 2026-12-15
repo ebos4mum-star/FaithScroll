@@ -18,6 +18,32 @@ function memoryDb(): SqlDb {
   };
 }
 
+describe('Scripture links persistence (audit PR-01)', () => {
+  const links = [{ reference: 'Romans 8:28', relation: 'direct' as const }, { reference: 'John 3:16', relation: 'thematic' as const, note: 'Same theme' }];
+  const seed = POSTS.map((p, i) => (i === 0 ? { ...p, scriptureLinks: links } : p));
+  it('round-trips bundled scriptureLinks through SQLite', async () => {
+    const repo = new Repository(memoryDb());
+    await repo.init(seed);
+    const loaded = await repo.loadPosts();
+    expect(loaded[0].scriptureLinks).toEqual(links);
+    expect(loaded[1].scriptureLinks).toBeUndefined();
+  });
+  it('reseeds an install created at schema v4 so links appear without a manual reset', async () => {
+    const db = memoryDb();
+    const repo = new Repository(db);
+    await repo.init(POSTS);
+    await db.execAsync("UPDATE posts SET links_json = NULL");
+    await db.runAsync("DELETE FROM prefs WHERE key = 'content_version'");
+    await repo.init(seed);
+    expect((await repo.loadPosts())[0].scriptureLinks).toEqual(links);
+  });
+  it('refuses to open a database written by a newer app build', async () => {
+    const db = memoryDb();
+    await db.execAsync('PRAGMA user_version = 99');
+    await expect(new Repository(db).init(POSTS)).rejects.toThrow(/newer/);
+  });
+});
+
 describe('Repository (SQLite)', () => {
   it('seeds the catalog and returns it intact and ordered', async () => {
     const repo = new Repository(memoryDb());

@@ -107,3 +107,21 @@ describe('licensed passages and "no Bible" guarantees', () => {
     expect(total).toBeLessThan(20_000);
   });
 });
+
+describe('single-chapter books (audit CT-06)', () => {
+  const { parseRef, formatRef } = require('../src/scripture/ref');
+  it('reads "Obadiah 2" and "Jude 5-7" as verses of chapter 1', () => {
+    expect(formatRef(parseRef('Obadiah 2'))).toBe('Obadiah 1:2');
+    expect(formatRef(parseRef('Jude 5-7'))).toBe('Jude 1:5-7');
+    expect(formatRef(parseRef('3 John 4'))).toBe('3 John 1:4');
+  });
+  it('keeps "Jude 1" as the whole chapter and still accepts the explicit form', () => {
+    expect(parseRef('Jude 1')).toEqual({ book: 'Jude', chapter: 1 });
+    expect(formatRef(parseRef('Jude 1:3'))).toBe('Jude 1:3');
+  });
+  it('rejects verses past the end of a one-chapter book', () => {
+    expect(parseRef('Jude 1:50-99')).toBeNull();
+    expect(parseRef('Jude 26')).toBeNull();
+    expect(parseRef('Obadiah 22')).toBeNull();
+  });
+});

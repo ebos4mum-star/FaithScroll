@@ -6,8 +6,10 @@ import { DEPTH } from './depth';
  *  - account:  what the biblical text itself says
  *  - tradition: what a church/community tradition holds (not provable from the text)
  *  - evidence: what archaeology / ancient non-biblical sources support
- * Scripture entries are references plus an original summary, not quotations of any translation.
- * NOTE: content was drafted by an AI assistant and has NOT had theological or scholarly review.
+ * Scripture entries are references plus an original summary. Quotation marks are used only for very short, widely shared phrases;
+ * longer wording is paraphrased, and licensed passages live in `passage` fields with attribution (src/scripture/license.ts).
+ * NOTE: this content was drafted with AI assistance and has NOT had human theological, biblical or scholarly review.
+ * Nothing here is marked reviewed (`review` is absent). It is development content until named reviewers are recorded (docs/15).
  */
 type BasePack = Omit<LocationPack, 'story' | 'application' | 'topics' | 'prayerAnchors' | 'prayer' | 'category' | 'characters' | 'miracles' | 'events' | 'language'>;
 
@@ -24,8 +26,8 @@ const BASE: Record<string, BasePack> = {
     ],
     historicalContext: [
       { basis: 'evidence', text: 'Capernaum was a modest fishing and farming village on a road toward the Golan; excavations show small basalt-stone houses around courtyards.' },
-      { basis: 'evidence', text: 'The imposing white limestone synagogue visible today is generally dated to the 4th–5th century AD. Earlier black basalt foundations beneath it may belong to a first-century synagogue, though scholars debate this.' },
-      { basis: 'evidence', text: 'An octagonal Byzantine church was built over a room that had been honoured as a "house-church" from about the 1st–4th century, which is why many link it to Peter’s house; the identification remains an interpretation.' },
+      { basis: 'disputed', text: 'The imposing white limestone synagogue visible today is generally dated to the 4th–5th century AD. Some scholars propose that earlier black basalt foundations beneath it belong to a first-century synagogue; others disagree, and the question is debated.' },
+      { basis: 'disputed', text: 'An octagonal Byzantine church was built over a room that was honoured as a “house-church” in the early centuries. Many link it to Peter’s house, but that identification is an interpretation that some scholars question, and it cannot be demonstrated.' },
     ],
     spiritual: 'Capernaum shows God at work in ordinary places: a fishing village, a family kitchen, a crowded rooftop. The miracles here are rarely spectacles; they are acts of mercy for specific people. They invite us to bring the people and burdens of our own "ordinary" lives to Jesus, and to ask whether we are, like the friends of the paralysed man, willing to carry someone else to him.',
     scripture: [
@@ -35,6 +37,7 @@ const BASE: Record<string, BasePack> = {
       { reference: 'Matthew 11:23-24', summary: 'A sober warning: great privilege brings great responsibility.' },
     ],
     reflection: 'Who in your life might you "lower through the roof" to Jesus in prayer this week?',
+    reflectionQuestions: ['Whose need could you carry to Jesus today, the way the friends carried their companion?'],
   },
 
   feeding5000: {
@@ -60,6 +63,7 @@ const BASE: Record<string, BasePack> = {
       { reference: 'John 6:35', summary: 'Jesus names himself the bread of life.' },
     ],
     reflection: 'What small thing do you hold back because it seems too little to matter?',
+    reflectionQuestions: ['What do you have in your hands today that you could offer, however small?'],
   },
 
   galilee: {
@@ -74,7 +78,7 @@ const BASE: Record<string, BasePack> = {
     ],
     historicalContext: [
       { basis: 'evidence', text: 'The lake is about 21 km long and 13 km wide. Cool air funnelling down the surrounding hills can whip up sudden, violent storms, which matches the Gospel accounts.' },
-      { basis: 'evidence', text: 'First-century Galilee supported a large fishing industry; Josephus and archaeological remains of harbours and fish-salting sites confirm it.' },
+      { basis: 'evidence', text: 'First-century Galilee supported a large fishing industry; Josephus and archaeological remains of harbours and fish-salting sites support this picture.' },
       { basis: 'evidence', text: 'In 1986 a wooden fishing boat from roughly the 1st century BC–1st century AD was found in the lake mud. It shows what boats of Jesus’s time looked like; nothing connects it to Jesus himself, despite its popular nickname.' },
     ],
     spiritual: 'The lake is where fear meets the voice of Christ. In the storm, the disciples are not spared the wind, but they are not alone with it. Peter’s few steps on the water and his sinking show both the possibility and the fragility of faith, and Jesus’s reaching hand shows that rescue is nearer than failure.',
@@ -85,6 +89,7 @@ const BASE: Record<string, BasePack> = {
       { reference: 'John 21:1-14', summary: 'Breakfast on the shore with the risen Jesus.' },
     ],
     reflection: 'What is the "storm" you are in right now, and what would it mean to hear Jesus say "it is I; do not be afraid"?',
+    reflectionQuestions: ['Which fear has been steering your decisions, and what would trusting Jesus in the boat look like?'],
   },
 
   gethsemane: {
@@ -98,18 +103,19 @@ const BASE: Record<string, BasePack> = {
       { basis: 'tradition', text: 'Tradition honours a bedrock outcrop inside the Church of All Nations as the place of Jesus’s prayer, and eight very old olive trees in the garden as witnesses. The Gospels make no such claims.' },
     ],
     historicalContext: [
-      { basis: 'evidence', text: 'The slopes of the Mount of Olives were planted with olive groves and had oil presses in antiquity; the setting is historically plausible.' },
+      { basis: 'disputed', text: 'Olive groves and oil presses are attested on the slopes of the Mount of Olives in antiquity, which some scholars take to make the Gospel setting plausible; the exact location of the garden is uncertain.' },
       { basis: 'evidence', text: 'A 4th-century Byzantine church and a 12th-century Crusader chapel stood on or near the site; the present basilica (1924) was built over their remains.' },
-      { basis: 'evidence', text: 'Scientific testing reported in 2012 dated several of the garden’s ancient-looking olive trees to around the 12th century, so they are probably not first-century trees, although the root systems may be older.' },
+      { basis: 'disputed', text: 'Scientific testing reported in 2012 dated several of the garden’s ancient-looking olive trees to around the 12th century, so they are probably not first-century trees, although some suggest the root systems may be older. The age of the trees is uncertain.' },
     ],
     spiritual: 'Gethsemane is where the Son of God shows honest anguish and complete trust together. Jesus does not pretend the cup is easy; he asks for another way, then yields. For anyone who has prayed through fear or grief, it is permission to be honest with God, and a promise that Christ understands.',
     scripture: [
       { reference: 'Matthew 26:36-46', summary: 'Jesus prays in sorrow while the disciples sleep.' },
-      { reference: 'Luke 22:39-46', summary: 'An angel strengthens Jesus; his sweat is like drops of blood.' },
+      { reference: 'Luke 22:39-46', summary: 'Jesus prays in anguish. Verses 43–44 (an angel strengthening him, and his sweat like drops of blood) are missing from some early manuscripts, so many modern Bibles bracket or footnote them.' },
       { reference: 'Hebrews 4:15-16', summary: 'Jesus sympathises with our weakness; approach the throne of grace with confidence.' },
       { reference: 'Psalm 55:4-8', summary: 'A psalm of fear and wanting escape, spoken honestly to God.' },
     ],
     reflection: 'Where do you need to say "not my will, but yours", and what makes that hard?',
+    reflectionQuestions: ['Which part of your own will is hardest to surrender, and what would it cost to pray it honestly?'],
   },
 
   bethlehem: {
@@ -124,7 +130,7 @@ const BASE: Record<string, BasePack> = {
     ],
     historicalContext: [
       { basis: 'evidence', text: 'The first basilica was built in the 4th century under Emperor Constantine and consecrated around 339. After damage in the 6th century, Justinian’s builders replaced it; much of today’s structure reflects that rebuilding.' },
-      { basis: 'evidence', text: 'Many homes in the region were built in front of natural caves used for animals, so a cave-stable setting is plausible, though archaeology cannot confirm the exact spot.' },
+      { basis: 'disputed', text: 'Many homes in the region were built in front of natural caves used for animals, so some argue that a cave-stable setting is plausible, but archaeology cannot confirm the exact spot and it is a matter of tradition and interpretation.' },
       { basis: 'evidence', text: 'The Church of the Nativity and Pilgrimage Route was inscribed as a UNESCO World Heritage Site in 2012.' },
     ],
     spiritual: 'God enters the world not in a palace but in a small town, among animals and shepherds. Bethlehem means "house of bread", and the baby laid in a feeding trough is later called the bread of life. The story invites humility: the greatest gift arrives quietly and is first noticed by the lowly.',
@@ -135,6 +141,7 @@ const BASE: Record<string, BasePack> = {
       { reference: 'John 1:14', summary: 'The Word became flesh and lived among us.' },
     ],
     reflection: 'What would "making room" for Christ look like in your schedule this week?',
+    reflectionQuestions: ['Where could you make quiet room for Christ in a crowded season?'],
   },
 
   jordan: {
@@ -160,6 +167,7 @@ const BASE: Record<string, BasePack> = {
       { reference: '2 Kings 5:1-14', summary: 'Naaman washes seven times and is healed.' },
     ],
     reflection: 'Do you live more from "I must earn love" or from "I am already loved"?',
+    reflectionQuestions: ['What would it mean to listen for the voice that calls you beloved before you have done anything?'],
   },
 
   beatitudes: {
@@ -185,6 +193,7 @@ const BASE: Record<string, BasePack> = {
       { reference: 'Matthew 7:24-27', summary: 'Build your life on the rock of hearing and doing.' },
     ],
     reflection: 'Which Beatitude is hardest for you to believe right now?',
+    reflectionQuestions: ['What do the Beatitudes ask you to unlearn about strength and success?'],
   },
 
   jericho: {
@@ -199,7 +208,7 @@ const BASE: Record<string, BasePack> = {
     ],
     historicalContext: [
       { basis: 'evidence', text: 'Tell es-Sultan is among the oldest continuously settled places known, with occupation going back about 10,000 years and a massive Neolithic stone tower. UNESCO inscribed it in 2023.' },
-      { basis: 'evidence', text: 'Archaeologists disagree about whether the excavated Bronze Age walls relate to Joshua’s account. Garstang, Kenyon and later researchers reached different dates, and there is no scholarly consensus.' },
+      { basis: 'disputed', text: 'Archaeologists disagree about whether the excavated Bronze Age walls relate to Joshua’s account. Garstang, Kenyon and later researchers reached different dates, and there is no scholarly consensus.' },
       { basis: 'evidence', text: 'New Testament–era Jericho was a separate, Herodian winter-palace settlement near the Wadi Qelt, not the ancient mound.' },
     ],
     spiritual: 'Jericho is a city of reversals: walls that fall, an outsider named Rahab brought into God’s people, a hated tax collector invited to dinner, a blind beggar given sight. God’s power meets us where we are stuck, and Jesus calls people by name out of the tree they are hiding in.',
@@ -210,6 +219,7 @@ const BASE: Record<string, BasePack> = {
       { reference: 'Hebrews 11:30-31', summary: 'By faith the walls fell, and Rahab was welcomed.' },
     ],
     reflection: 'What "wall" in your life would you pray to see fall?',
+    reflectionQuestions: ['Where do you need patience to trust God before you see anything change?'],
   },
 
   jerusalem: {
@@ -224,7 +234,8 @@ const BASE: Record<string, BasePack> = {
     ],
     historicalContext: [
       { basis: 'evidence', text: 'The Western Wall is part of the retaining wall of the Temple Mount platform that Herod the Great enlarged. The Romans destroyed the Temple in AD 70, as described by Josephus and depicted on the Arch of Titus.' },
-      { basis: 'evidence', text: 'Excavations show the area of the Holy Sepulchre was a disused quarry with first-century tombs outside the city walls of Jesus’s day, consistent with the Gospel setting; Constantine’s church was built there in the 4th century.' },
+      { basis: 'evidence', text: 'Excavations show the area of the Holy Sepulchre was a disused quarry with first-century tombs outside the city walls of Jesus’s day, which many scholars consider consistent with the Gospel setting; Constantine’s church was built there in the 4th century.' },
+      { basis: 'disputed', text: 'A first-century tomb in Jerusalem containing ossuaries inscribed with the name Caiaphas has been identified by some scholars as that of the high priest’s family; the identification is debated and not accepted by everyone.' },
       { basis: 'evidence', text: 'The Pool of Siloam, the Pilate inscription (Caesarea) and the Caiaphas family tomb are examples of finds that connect the New Testament world to physical remains.' },
     ],
     spiritual: 'Jerusalem holds the great turning point of Scripture: the cross and the empty tomb. It is a city of both sorrow and hope, a place where human betrayal meets divine forgiveness. Pilgrims pray for its peace because it belongs to the story of every believer: "Pray for the peace of Jerusalem."',
@@ -235,6 +246,7 @@ const BASE: Record<string, BasePack> = {
       { reference: 'Acts 2:1-13', summary: 'The Holy Spirit comes at Pentecost.' },
     ],
     reflection: 'What does it mean to pray for the "peace of Jerusalem" in your own words?',
+    reflectionQuestions: ['Which burden for the world, or for your own city, will you bring to God in prayer this week?'],
   },
 
   cana: {
@@ -261,6 +273,7 @@ const BASE: Record<string, BasePack> = {
       { reference: 'Revelation 19:6-9', summary: 'The wedding supper of the Lamb.' },
     ],
     reflection: 'Where is your "wine" running low, and what would obeying Jesus’s word look like there?',
+    reflectionQuestions: ['What would you say if someone asked you what Jesus has changed in you?'],
   },
 };
 

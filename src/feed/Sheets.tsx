@@ -1,3 +1,4 @@
+import { isPackReviewed } from '../content/review';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Claim, Post } from '../types';
@@ -47,6 +48,9 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
             <Text style={s.meta}>{p.region} · {p.modernSetting}</Text>
             {kind === 'heritage' && (
               <>
+                <Text style={[s.meta, { marginBottom: 10 }]} accessibilityLabel={isPackReviewed(p) ? 'Reviewed teaching' : 'Teaching text pending expert review'}>
+                  {isPackReviewed(p) ? 'Reviewed by named reviewers.' : 'Pending expert review. Treat historical and archaeological notes as study aids, and check them against reliable sources.'}
+                </Text>
                 <View style={s.block}>
                   <Text style={s.h2}>The story</Text>
                   {p.story.map((para, i) => (

@@ -35,7 +35,7 @@ export const DEPTH: Record<string, Depth> = {
   },
   feeding5000: {
     story: [
-      'Jesus had withdrawn with his disciples to rest, but a crowd of thousands followed them around the lake on foot. Instead of sending them away, he taught and healed until the day ran late. The disciples urged him to dismiss the crowd to buy food; Jesus replied, "You give them something to eat."',
+      'Jesus had withdrawn with his disciples to rest, but a crowd of thousands followed them around the lake on foot. Instead of sending them away, he taught and healed until the day ran late. The disciples urged him to dismiss the crowd to buy food; Jesus answered that they should find a way to feed the people themselves.',
       'All they could find was a boy’s lunch: five barley loaves and two fish. Jesus had the people sit in groups on the green grass, gave thanks, broke the bread and handed it to the disciples to distribute. Everyone ate until satisfied, and twelve baskets of fragments were gathered afterward. In John’s account the people want to make him king by force, but he withdraws, and the next day he explains that he himself is the bread of life.',
       'The Gospels remember this meal for what it teaches about God’s character: he notices hunger, he works through what people offer, and he leaves more than enough. Early Christians saw in it a preview of the communion table and of the great banquet promised at the end of the age.',
     ],
@@ -111,7 +111,7 @@ export const DEPTH: Record<string, Depth> = {
   jordan: {
     story: [
       'John the Baptist was preaching in the wilderness near the Jordan, calling Israel to repent and be baptised for forgiveness. Crowds from Jerusalem and all Judea came to confess their sins. Then Jesus came from Galilee and asked John to baptise him. John tried to prevent him, saying, "I need to be baptised by you," but Jesus insisted that it was fitting to fulfil all righteousness.',
-      'As Jesus came up out of the water, the heavens opened, the Spirit of God descended like a dove and rested on him, and a voice from heaven said, "This is my beloved Son, with whom I am well pleased." Immediately afterward the Spirit led him into the desert to be tested. The same river had carried Israel into the Promised Land, and now it marks the beginning of a new exodus: from sin and death into life.',
+      'As Jesus came up out of the water, the heavens opened, the Spirit of God descended like a dove and rested on him, and a voice from heaven declared him the beloved Son, with whom the Father was well pleased. Immediately afterward the Spirit led him into the desert to be tested. The same river had carried Israel into the Promised Land, and now it marks the beginning of a new exodus: from sin and death into life.',
       'All four Gospels record this moment, and each stresses that Jesus’s ministry begins with the Father’s affirmation and the Spirit’s presence, not with a programme or a miracle.',
     ],
     application: [

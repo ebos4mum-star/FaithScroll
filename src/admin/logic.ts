@@ -118,12 +118,12 @@ export function textToTrivia(s: string): NonNullable<OwnerEntry['trivia']> {
 const NEXT: Record<OwnerStatus, OwnerStatus[]> = { draft: ['review'], review: ['draft', 'ready'], ready: ['unpublished'], unpublished: ['draft', 'review', 'ready'] };
 /** Allowed moves in the publishing workflow. Moving to `ready` (publish) additionally requires a clean validation. */
 export function canMove(from: OwnerStatus, to: OwnerStatus): boolean { return NEXT[from].includes(to); }
-export function tryMove(file: OwnerFile, id: string, to: OwnerStatus, packIds: string[], postIds: string[]): { ok: boolean; reason?: string; file: OwnerFile } {
+export function tryMove(file: OwnerFile, id: string, to: OwnerStatus, packIds: string[], postIds: string[], lookup?: (id: string) => LocationPack | undefined): { ok: boolean; reason?: string; file: OwnerFile } {
   const e = file.entries.find((x) => x.id === id);
   if (!e) return { ok: false, reason: 'entry not found', file };
   if (!canMove(e.status, to)) return { ok: false, reason: `cannot move from ${e.status} to ${to}`, file };
   if (to === 'ready' || to === 'review') {
-    const probe = validateOwnerFile({ version: 1, entries: [{ ...e, status: 'ready' }] }, packIds, postIds);
+    const probe = validateOwnerFile({ version: 1, entries: [{ ...e, status: to }] }, packIds, postIds, lookup);
     const errs = probe.issues.filter((i) => i.level === 'error');
     if (errs.length) return { ok: false, reason: errs.map((i) => i.message).join('; '), file };
   }
@@ -137,13 +137,14 @@ export interface Plan { ok: boolean; issues: Issue[]; catalog: CatalogFiles | nu
  * Unpublished entries (and anything that was in the previous release but is no longer published) become tombstones so apps hide them.
  */
 export function planCatalog(a: { file: OwnerFile; packIds: string[]; postIds: string[]; lookup: (id: string) => LocationPack | undefined; previous: Manifest | null; checkedOn: string; now?: string }): Plan {
-  const { issues, ready } = validateOwnerFile(a.file, a.packIds, a.postIds);
+  const { issues, ready } = validateOwnerFile(a.file, a.packIds, a.postIds, a.lookup);
   const blocking = issues.filter((i) => i.level === 'error');
   if (blocking.length) return { ok: false, issues, catalog: null, version: a.previous?.version ?? 0, changed: false, published: 0, withdrawn: 0, summary: `Blocked: ${blocking.length} validation error(s). Fix them first.` };
   const posts: Post[] = buildOwnerPosts(ready, a.lookup, a.checkedOn);
   const trivia: TriviaQuestion[] = ready.flatMap((e) => (e.trivia ?? []).map((q) => ({ ...q, packId: e.pack ?? e.newPack!.id! })));
   const currentIds = new Set([...posts.map((p) => `post:${p.id}`), ...trivia.map((q) => `trivia:${q.id}`)]);
   const removed = new Map<string, { kind: 'post' | 'trivia'; id: string }>();
+  for (const w of a.file.withdraw ?? []) removed.set(`post:${w}`, { kind: 'post', id: w });
   for (const e of a.file.entries) if (e.status === 'unpublished') { removed.set(`post:${e.id}`, { kind: 'post', id: e.id }); (e.trivia ?? []).forEach((q) => removed.set(`trivia:${q.id}`, { kind: 'trivia', id: q.id })); }
   for (const r of a.previous?.removed ?? []) removed.set(`${r.kind}:${r.id}`, r); // tombstones are permanent so old apps keep hiding them
   for (const i of a.previous?.items ?? []) if (!currentIds.has(`${i.kind}:${i.id}`)) removed.set(`${i.kind}:${i.id}`, { kind: i.kind, id: i.id });

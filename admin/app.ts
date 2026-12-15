@@ -4,10 +4,11 @@ import { LOCATIONS } from '../src/data/locations';
 import { analyzeUrl, bulkImport, canMove, linksToText, packToText, planCatalog, previewEmbedUrl, textToLinks, textToPack, textToTrivia, triviaToText, tryMove, type PackText } from '../src/admin/logic';
 import { formatRef, parseRef } from '../src/scripture/ref';
 import { PUBLIC_DOMAIN_TRANSLATIONS } from '../src/scripture/license';
+import type { LocationPack, PackReview } from '../src/types';
 import { OWNER_STATUSES, validateOwnerFile, type Issue, type OwnerEntry, type OwnerFile, type OwnerStatus } from '../src/content/validate';
 import type { Manifest } from '../src/catalog/types';
 
-interface State { file: OwnerFile; packs: { id: string; name: string; category: string }[]; postIds: string[]; dist: Manifest | null }
+interface State { file: OwnerFile; packs: { id: string; name: string; category: string; review?: PackReview }[]; postIds: string[]; dist: Manifest | null }
 const token = document.querySelector<HTMLMetaElement>('meta[name=admin-token]')!.content;
 let S: State; let sel: string | null = null; let filter: OwnerStatus | 'all' = 'all'; let dirty = false; let note = '';
 
@@ -24,7 +25,8 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, 
 }
 const ids = () => S.file.entries.map((e) => e.id);
 const packIds = () => S.packs.map((p) => p.id);
-const validate = (): Issue[] => validateOwnerFile(S.file, packIds(), S.postIds).issues;
+const lookupPack = (id: string) => { const p = S.packs.find((x) => x.id === id); return p ? ({ id: p.id, review: p.review } as LocationPack) : undefined; };
+const validate = (): Issue[] => validateOwnerFile(S.file, packIds(), S.postIds, lookupPack).issues;
 const cur = () => S.file.entries.find((e) => e.id === sel) ?? null;
 async function save() { await api('/api/entries', { method: 'PUT', body: JSON.stringify(S.file) }); dirty = false; note = 'Saved.'; render(); }
 const touch = () => { dirty = true; };
@@ -82,7 +84,7 @@ function renderMain() {
     h('div', { class: 'row' }, h('span', { class: 'b ' + e.status }, e.status === 'ready' ? 'published' : e.status), dirty ? h('span', { class: 'warn' }, 'unsaved changes') : null,
       h('div', { class: 'grow' }),
       ...OWNER_STATUSES.filter((s) => canMove(e.status, s)).map((s) => h('button', { onclick: () => {
-        const r = tryMove(S.file, e.id, s, packIds(), S.postIds);
+        const r = tryMove(S.file, e.id, s, packIds(), S.postIds, lookupPack);
         if (!r.ok) { note = `Cannot move to ${s}: ${r.reason}`; render(); return; }
         S.file = r.file; touch(); note = `Moved to ${s === 'ready' ? 'published' : s}. Save, then Generate catalog to release it.`; render();
       } }, s === 'ready' ? 'Publish' : s === 'unpublished' ? 'Unpublish' : `Move to ${s}`)),
@@ -97,6 +99,20 @@ function renderMain() {
   rights.addEventListener('change', () => { e.ownerConfirmedEmbedRights = rights.checked; touch(); });
   main.append(h('label', {}, rights, ' I have reviewed this provider’s embed terms and have any permission I need (required to publish)'));
 
+  // CT-01: human review attestations. Only enter these once the named person has actually done the review.
+  const mr = (e.mediaReview ??= { watchedBy: '', watchedOn: '', attributionConfirmed: false, embeddingRightsConfirmed: false });
+  const chk = (label: string, key: 'attributionConfirmed' | 'embeddingRightsConfirmed') => { const c = h('input', { type: 'checkbox', checked: mr[key], style: 'width:auto' }); c.addEventListener('change', () => { mr[key] = c.checked; touch(); }); return h('label', {}, c, ' ' + label); };
+  main.append(h('h2', {}, 'Human review (required to publish)'), h('p', { class: 'small' }, 'Record these only after a real person has done the review. Software never fills them in. Unreviewed items stay development-only and cannot enter a production catalog.'),
+    textField('Reviewer who WATCHED this media (name)', mr.watchedBy, (v) => (mr.watchedBy = v)), textField('Date watched (YYYY-MM-DD)', mr.watchedOn, (v) => (mr.watchedOn = v)),
+    chk('Creator attribution confirmed', 'attributionConfirmed'), chk('Embedding rights confirmed for this media', 'embeddingRightsConfirmed'));
+  if (e.newPack) {
+    const rv = (e.newPack.review ??= {});
+    for (const [k, label] of [['biblical', 'Biblical accuracy'], ['historical', 'Historical / archaeological'], ['theological', 'Theological']] as const) {
+      const cur = rv[k]; const set = (by: string, on: string) => { if (by || on) rv[k] = { by, on }; else delete rv[k]; touch(); };
+      main.append(textField(`${label} reviewer — name | YYYY-MM-DD`, cur ? `${cur.by} | ${cur.on}` : '', (v) => { const [by = '', on = ''] = v.split('|').map((x) => x.trim()); set(by, on); }));
+    }
+  }
+
   main.append(h('h2', {}, 'Heritage & teaching'));
   const mode = h('select', {}, h('option', { value: 'existing' }, 'Use an existing location pack'), h('option', { value: 'new' }, 'Write a new pack'));
   mode.value = e.pack ? 'existing' : 'new';
@@ -107,7 +123,7 @@ function renderMain() {
     sel2.value = e.pack; sel2.addEventListener('change', () => { e.pack = sel2.value; touch(); render(); }); main.append(sel2);
   } else {
     const t: PackText = packToText(e.newPack);
-    const sync = () => { e.newPack = textToPack(t); touch(); };
+    const sync = () => { const review = e.newPack?.review; e.newPack = { ...textToPack(t), ...(review ? { review } : {}) }; touch(); };
     const f = (k: keyof PackText, label: string, area = false) => textField(label, t[k], (v) => { t[k] = v; sync(); }, area);
     main.append(f('id', 'Pack id (lowercase-slug)'), f('name', 'Place name'), f('region', 'Region'), f('modernSetting', 'Modern setting'), f('category', 'Category (e.g. Miracles)'), f('language', 'Language (BCP-47, e.g. en)'),
       f('story', 'Story: original retelling, paragraphs separated by a blank line (≈100+ words)', true), f('heritage', 'Heritage claims, one per line: "account | tradition | evidence | disputed | application: text". account = what the Bible says · evidence = supported by archaeology/ancient sources · tradition = church tradition · disputed = scholars disagree (never state as fact) · application = spiritual application', true), f('historicalContext', 'Historical context claims (same format). Mark uncertain archaeological identifications as disputed and say who disputes them', true),

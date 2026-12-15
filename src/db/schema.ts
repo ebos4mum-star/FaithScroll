@@ -1,8 +1,8 @@
 import type { SqlDb } from './types';
 
 /** Bump when catalog content changes; content tables are rebuilt, user tables are preserved. */
-export const CONTENT_VERSION = 3;
-export const SCHEMA_VERSION = 4;
+export const CONTENT_VERSION = 4; // 4: bundled posts now persist scriptureLinks (PR-01), so existing installs must reseed
+export const SCHEMA_VERSION = 5;
 
 /** Changes whenever the shipped catalog (incl. owner entries) changes, so edits to content/entries.json reseed. */
 export function contentKey(seed: unknown): string {
@@ -159,10 +159,17 @@ CREATE TABLE IF NOT EXISTS catalog_items (
 );
 `;
 
+// v5 (audit PR-01): bundled posts keep their editor-defined passage links, so bundled and downloaded posts index identically.
+const V5 = `ALTER TABLE posts ADD COLUMN links_json TEXT;`;
+
+/** Thrown when the database was written by a newer app build; opening it with this build could corrupt it. */
+export class SchemaTooNewError extends Error { constructor(readonly found: number) { super(`Database schema ${found} is newer than this app supports (${SCHEMA_VERSION}).`); this.name = 'SchemaTooNewError'; } }
+
 export async function migrate(db: SqlDb): Promise<void> {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   const from = row?.user_version ?? 0;
+  if (from > SCHEMA_VERSION) throw new SchemaTooNewError(from);
   if (from < 1) {
     await db.execAsync(V1);
     await db.execAsync('PRAGMA user_version = 1');
@@ -193,6 +200,17 @@ export async function migrate(db: SqlDb): Promise<void> {
     await db.execAsync('BEGIN');
     try {
       await db.execAsync(V4);
+      await db.execAsync(`PRAGMA user_version = 4`);
+      await db.execAsync('COMMIT');
+    } catch (e) {
+      await db.execAsync('ROLLBACK');
+      throw e;
+    }
+  }
+  if (from < 5) {
+    await db.execAsync('BEGIN');
+    try {
+      await db.execAsync(V5);
       await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
       await db.execAsync('COMMIT');
     } catch (e) {

@@ -1,8 +1,9 @@
-import type { LocationPack, Post, ProviderId, ScriptureLink } from '../types';
+import type { LocationPack, MediaReview, Post, ProviderId, ScriptureLink } from '../types';
 import { parseRef } from '../scripture/ref';
 import { validatePassage } from '../scripture/license';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
+import { mediaReviewGaps, packReviewGaps } from './review';
 
 /** One owner-supplied item. See docs/10-content-workflow.md. */
 export type OwnerStatus = 'draft' | 'review' | 'ready' | 'unpublished';
@@ -25,8 +26,11 @@ export interface OwnerEntry {
   trivia?: Omit<TriviaQuestion, 'packId'>[];
   /** Precise Scripture-to-media connections beyond the pack's own passages: multiple books, chapters, verses and ranges. */
   scriptureLinks?: ScriptureLink[];
+  /** Required for `ready`: a named person watched the media and confirmed attribution and embedding rights. */
+  mediaReview?: MediaReview;
 }
-export interface OwnerFile { version: 1; entries: OwnerEntry[] }
+/** `withdraw` lists bundled sample post ids to hide in every app through a catalog tombstone (audit AD-03), e.g. if a creator asks for removal. */
+export interface OwnerFile { version: 1; entries: OwnerEntry[]; withdraw?: string[] }
 
 export interface Issue { entryId: string; level: 'error' | 'warning'; message: string }
 export const PLATFORM: Record<ProviderId, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
@@ -34,8 +38,8 @@ const SLUG = /^[a-z0-9][a-z0-9-]{1,60}$/;
 const REF = /^(?:[1-3]\s)?[A-Za-z][A-Za-z ]+\s\d+(?::\d+(?:[-–]\d+)?)?(?:[-–]\d+)?$/;
 const CLAIM_BASES = ['account', 'tradition', 'evidence', 'disputed', 'application'];
 const CERTAINTY = /\b(confirmed|proven|proved|definitive(ly)?|definitely|certainly|undoubtedly|beyond (any )?doubt|no doubt|conclusively|established fact)\b/i;
-const HEDGE = /\b(some|scholars?|debated?|disputed?|contested|uncertain|possibly|perhaps|may|might|could|suggest(s|ed)?|propos(e|es|ed)|identif(y|ies|ied)|tradition|claim(s|ed)?|argue[sd]?|alleged(ly)?|not (all|everyone))\b/i;
-const HEDGE_STRONG = /\b(disputed|contested|debated|uncertain|alleged(ly)?|unproven)\b/i;
+const HEDGE = /\b(some|scholars?|debated?|disputed?|contested|uncertain|possibly|perhaps|may|might|could|suggest(s|ed)?|propos(e|es|ed)|identif(y|ies|ied)|tradition|claim(s|ed)?|argue[sd]?|alleged(ly)?|not (all|everyone)|disagree[sd]?|consensus|question(s|ed)?|interpretation)\b/i;
+const HEDGE_STRONG = /\b(disputed|contested|debated?|disagree[sd]?|uncertain(ty)?|alleged(ly)?|unproven|no (scholarly )?consensus|interpretation|identification|identified by|plausible|probably|may belong|might belong|some scholars|scholars (propose|suggest|question)|cannot (be )?(prove[dn]?|confirm(ed)?))\b/i;
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 export function validatePack(p: NonNullable<OwnerEntry['newPack']>, id: string, out: Issue[]) {
@@ -97,10 +101,11 @@ function validateTrivia(e: OwnerEntry, out: Issue[]) {
 }
 
 /** Pure validation. Draft entries only need an id; ready entries must be complete. Never touches the network. */
-export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], catalogPostIds: string[]): { issues: Issue[]; ready: OwnerEntry[] } {
+export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], catalogPostIds: string[], packLookup?: (id: string) => LocationPack | undefined): { issues: Issue[]; ready: OwnerEntry[] } {
   const issues: Issue[] = [];
   const ready: OwnerEntry[] = [];
   const ids = new Set(catalogPostIds);
+  for (const w of file.withdraw ?? []) if (!catalogPostIds.includes(w)) issues.push({ entryId: w, level: 'error', message: 'withdraw: not a bundled post id' });
   const packs = new Set(catalogPackIds);
   file.entries.forEach((e) => { if (e.status === 'ready' && e.newPack?.id) packs.add(e.newPack.id); });
   for (const e of file.entries) {
@@ -123,6 +128,12 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
     if (e.newPack) validatePack(e.newPack, e.id, issues);
     if (e.trivia) validateTrivia(e, issues);
     validateLinks(e, issues);
+    // CT-01: nothing is published without recorded human review (the review itself is done by people, not by this code).
+    if (e.status === 'ready') {
+      mediaReviewGaps(e.mediaReview).forEach((g) => err(`not reviewed: needs ${g}`));
+      const pk = e.newPack ? (e.newPack as LocationPack) : e.pack ? packLookup?.(e.pack) : undefined;
+      if (pk) packReviewGaps(pk).forEach((g) => err(`pack "${pk.id}" not reviewed: needs ${g}`));
+    }
     // `review` entries get the full checks (so reviewers see problems) but are never published.
     if (e.status === 'review') { if (!issues.some((i) => i.entryId === e.id && i.level === 'error')) warn('in review: passes validation, not yet published'); continue; }
     if (m && !issues.slice(before).length && !issues.some((i) => i.entryId === e.id && i.level === 'error')) ready.push(e);
@@ -144,6 +155,7 @@ export function buildOwnerPosts(ready: OwnerEntry[], lookup: (id: string) => Loc
       verification: { status: 'unverified' as const, checkedOn, method: 'Supplied by the owner; embeddability not yet confirmed. Check on a device.' },
       biblicalLocation: pack.name,
       pack,
+      ...(e.mediaReview ? { mediaReview: e.mediaReview } : {}),
       ...(e.scriptureLinks?.length ? { scriptureLinks: e.scriptureLinks.map((l) => ({ reference: l.reference.trim(), relation: l.relation, ...(l.note?.trim() ? { note: l.note.trim() } : {}) })) } : {}),
     };
   });

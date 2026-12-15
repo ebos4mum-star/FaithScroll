@@ -7,6 +7,8 @@ export interface Passage {
   endChapter?: number; endVerse?: number;
 }
 
+/** Verse counts for the five one-chapter books only: structural metadata so typos such as "Jude 1:50" are caught. No Bible text. */
+const SINGLE_CHAPTER_VERSES: Record<string, number> = { Obadiah: 21, Philemon: 25, '2 John': 13, '3 John': 14, Jude: 25 };
 const TAIL = /^(\d+)(?::(\d+))?(?:\s*[-–—]\s*(\d+)(?::(\d+))?)?$/;
 /** Parses "John 3:16", "1 Kings 3", "ps 23:1-6", "Mark 1:21-28", "Acts 2:42-3:10", "Genesis". Returns null for anything not a valid reference. */
 export function parseRef(input: string): Passage | null {
@@ -20,7 +22,17 @@ export function parseRef(input: string): Passage | null {
   if (!info) return null;
   const tm = TAIL.exec(m[2].replace(/\s+/g, ''));
   if (!tm) return null;
-  const [, a, b, c, d] = tm;
+  let [, a, b, c, d] = tm;
+  // Single-chapter books: "Jude 5" and "Obadiah 1-4" mean verses of chapter 1 (audit CT-06). "Jude 1" stays the whole chapter.
+  if (info.chapters === 1 && b === undefined && !(a === '1' && c === undefined)) {
+    if (d !== undefined) return null;
+    [b, c] = [a, c]; a = '1';
+  }
+  const maxVerse = SINGLE_CHAPTER_VERSES[info.name];
+  if (maxVerse) {
+    const ev = c !== undefined && d === undefined ? parseInt(c, 10) : b !== undefined && c === undefined ? parseInt(b, 10) : 0;
+    if (parseInt(b ?? '0', 10) > maxVerse || ev > maxVerse) return null;
+  }
   const ch = parseInt(a, 10);
   if (ch < 1 || ch > info.chapters) return null;
   if (b === undefined) {

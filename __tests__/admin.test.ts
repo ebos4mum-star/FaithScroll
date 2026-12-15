@@ -21,10 +21,14 @@ function memoryDb(): SqlDb {
 }
 
 const packIds = Object.keys(LOCATIONS);
-const lookup = (id: string) => LOCATIONS[id as keyof typeof LOCATIONS];
+const REVIEWED = { by: 'Test Reviewer', on: '2027-01-01' };
+// Fixture: treats bundled packs as reviewed so catalog mechanics can be tested. The real packs are NOT reviewed (see content.test.ts).
+const lookup = (id: string) => ({ ...LOCATIONS[id as keyof typeof LOCATIONS], review: { biblical: REVIEWED, historical: REVIEWED, theological: REVIEWED } });
 const entry = (o: Partial<OwnerEntry> = {}): OwnerEntry => ({
   id: 'my-capernaum-2', status: 'ready', url: 'https://www.youtube.com/watch?v=5t6EEYsx81E', title: 'Capernaum, a second look', creator: { name: 'A Creator' },
   ownerConfirmedEmbedRights: true, pack: 'capernaum',
+  // TEST FIXTURE ONLY: fictional reviewer; real attestations are recorded by the owner.
+  mediaReview: { watchedBy: 'Test Reviewer', watchedOn: '2027-01-01', attributionConfirmed: true, embeddingRightsConfirmed: true },
   trivia: [{ id: 'cap-x1', question: 'Where did Jesus make his home?', options: ['Capernaum', 'Jericho', 'Nain', 'Cana'], correctIndex: 0, explanation: 'Matthew calls Capernaum his own town, where he taught and healed.', reference: 'Matthew 9:1' }], ...o,
 });
 const file = (...entries: OwnerEntry[]): OwnerFile => ({ version: 1, entries });
@@ -135,7 +139,7 @@ describe('admin: catalog generation', () => {
 });
 
 describe('admin: scripture relations and claim classes', () => {
-  const withPack = (over: Record<string, unknown>) => entry({ pack: undefined, newPack: { ...(LOCATIONS.capernaum as object), id: 'cap-copy', reflectionQuestions: ['Where do you need to trust his word today?'], ...over } as never, trivia: undefined });
+  const withPack = (over: Record<string, unknown>) => entry({ pack: undefined, newPack: { ...(LOCATIONS.capernaum as object), id: 'cap-copy', review: { biblical: REVIEWED, historical: REVIEWED, theological: REVIEWED }, reflectionQuestions: ['Where do you need to trust his word today?'], ...over } as never, trivia: undefined });
   const errors = (e: OwnerEntry) => validateOwnerFile(file(e), packIds, []).issues.filter((i) => i.level === 'error').map((i) => i.message);
   it('a copy of a valid pack is valid (control)', () => { expect(errors(withPack({}))).toEqual([]); });
   it('refuses a disputed claim worded as certain fact', () => {
@@ -172,5 +176,16 @@ describe('admin: scripture relations and claim classes', () => {
     const scripture = [{ reference: 'John 3:16', summary: 'God loved the world.', passage: { text: 'For God so loved the world…', translation: 'World English Bible (WEB)', license: 'public-domain' as const, attribution: 'World English Bible, public domain.' } }];
     expect(textToPack(packToText({ ...LOCATIONS.capernaum, scripture })).scripture).toEqual(scripture);
     expect(textToLinks(linksToText([{ reference: 'Psalms 48', relation: 'thematic', note: 'a note that is long enough' }]))).toEqual([{ reference: 'Psalms 48', relation: 'thematic', note: 'a note that is long enough' }]);
+  });
+});
+
+describe('admin: withdrawing bundled sample posts (audit AD-03)', () => {
+  it('tombstones a bundled post and rejects unknown ids', () => {
+    const f: OwnerFile = { version: 1, entries: [], withdraw: ['capernaum'] };
+    const p = planCatalog({ file: f, packIds, postIds: ['capernaum'], lookup, previous: null, checkedOn: '2027-01-01' });
+    expect(p.ok).toBe(true);
+    expect(p.catalog!.manifest.removed).toContainEqual({ kind: 'post', id: 'capernaum' });
+    const bad = planCatalog({ file: { ...f, withdraw: ['nope'] }, packIds, postIds: ['capernaum'], lookup, previous: null, checkedOn: '2027-01-01' });
+    expect(bad.ok).toBe(false);
   });
 });

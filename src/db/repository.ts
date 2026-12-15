@@ -1,4 +1,4 @@
-import type { LocationPack, Post, ProviderId, MediaFormat } from '../types';
+import type { LocationPack, Post, ProviderId, MediaFormat, ScriptureLink } from '../types';
 import { contentKey, migrate } from './schema';
 import { CatalogStore } from '../catalog/store';
 import { TRIVIA, type TriviaQuestion } from '../data/trivia';
@@ -27,6 +27,7 @@ interface PostRow {
   verification_checked_on: string;
   verification_method: string;
   pack_json: string;
+  links_json: string | null;
 }
 
 export class Repository {
@@ -50,11 +51,11 @@ export class Repository {
       for (const p of seed) {
         await this.db.runAsync(
           `INSERT INTO posts (id, position, provider, format, media_id, media_url, title, creator_name, creator_url,
-             source_platform, biblical_location, verification_status, verification_checked_on, verification_method, pack_id)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+             source_platform, biblical_location, verification_status, verification_checked_on, verification_method, pack_id, links_json)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
           [p.id, pos++, p.media.provider, p.media.format, p.media.id, p.media.url, p.title, p.creator.name,
            p.creator.profileUrl ?? null, p.sourcePlatform, p.biblicalLocation, p.verification.status,
-           p.verification.checkedOn, p.verification.method, p.pack.id],
+           p.verification.checkedOn, p.verification.method, p.pack.id, p.scriptureLinks?.length ? JSON.stringify(p.scriptureLinks) : null],
         );
       }
       await this.setPref('content_version', key);
@@ -99,6 +100,7 @@ export class Repository {
       verification: { status: r.verification_status, checkedOn: r.verification_checked_on, method: r.verification_method },
       biblicalLocation: r.biblical_location,
       pack: JSON.parse(r.pack_json) as LocationPack,
+      ...parseLinks(r.links_json),
     }));
   }
 
@@ -287,6 +289,11 @@ function toNote(r: NoteRow): NoteRecord {
     biblicalLocation: r.biblical_location, scripture: safeList(r.scripture_json), topics: safeList(r.topics_json),
     body: r.body, createdAt: r.created_at, updatedAt: r.updated_at,
   };
+}
+
+function parseLinks(json: string | null | undefined): { scriptureLinks?: ScriptureLink[] } {
+  if (!json) return {};
+  try { const v = JSON.parse(json); return Array.isArray(v) && v.length ? { scriptureLinks: v as ScriptureLink[] } : {}; } catch { return {}; }
 }
 
 function likeEscape(s: string): string {

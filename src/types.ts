@@ -42,6 +42,13 @@ export interface ScriptureRef {
   summary: string;
 }
 
+/** A named human's attestation, recorded by the owner. Never filled in by software or inferred. */
+export interface ReviewSignoff { by: string; /** YYYY-MM-DD */ on: string }
+/** Editorial review of a pack's teaching text by qualified people. Absent = not reviewed ("development content"). */
+export interface PackReview { biblical?: ReviewSignoff; historical?: ReviewSignoff; theological?: ReviewSignoff }
+/** Attestation about the third-party media of one post. */
+export interface MediaReview { watchedBy: string; watchedOn: string; attributionConfirmed: boolean; embeddingRightsConfirmed: boolean }
+
 export interface LocationPack {
   id: string;
   name: string;
@@ -74,6 +81,8 @@ export interface LocationPack {
   reflection?: string;
   /** Optional extra questions for personal reflection (Daily Faith and the Heritage panel). */
   reflectionQuestions?: string[];
+  /** Human review sign-offs (CT-01). Without all three the pack is shown as pending review and cannot enter a production catalog. */
+  review?: PackReview;
 }
 
 export type VerificationStatus =
@@ -91,6 +100,8 @@ export interface Post {
   pack: LocationPack;
   /** Extra passage connections defined by the editor (multiple books, chapters, verses and ranges). */
   scriptureLinks?: ScriptureLink[];
+  /** A person watched the actual media and confirmed attribution and embedding rights (CT-01). Absent = development content. */
+  mediaReview?: MediaReview;
 }
 
 /** Normalised events every provider adapter must emit. */

@@ -17,7 +17,7 @@ export function readDist(root: string): Manifest | null {
 }
 export function readState(root: string) {
   const file = JSON.parse(readFileSync(join(root, 'content', 'entries.json'), 'utf8')) as OwnerFile;
-  return { file, packs: Object.values(LOCATIONS).map((p) => ({ id: p.id, name: p.name, category: p.category })), postIds: CATALOG_POSTS.map((p) => p.id), dist: readDist(root) };
+  return { file, packs: Object.values(LOCATIONS).map((p) => ({ id: p.id, name: p.name, category: p.category, review: p.review })), postIds: CATALOG_POSTS.map((p) => p.id), dist: readDist(root) };
 }
 /** Structural sanity only: drafts are allowed to be incomplete. A timestamped backup is kept before every write. */
 export function saveFile(root: string, body: unknown): { ok: true } {
@@ -50,4 +50,4 @@ export function generate(root: string, write: boolean) {
   }
   return { ok: plan.ok, changed: plan.changed, version: plan.version, summary: plan.summary, issues: plan.issues, written: write && plan.ok && plan.changed };
 }
-export function validateOnDisk(root: string) { const s = readState(root); return validateOwnerFile(s.file, s.packs.map((p) => p.id), s.postIds).issues; }
+export function validateOnDisk(root: string) { const s = readState(root); return validateOwnerFile(s.file, s.packs.map((p) => p.id), s.postIds, lookup).issues; }
