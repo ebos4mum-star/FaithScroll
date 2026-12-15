@@ -37,7 +37,9 @@
     "typecheck": "tsc --noEmit",
     "content:add": "node scripts/content.mjs add",
     "content:list": "node scripts/content.mjs list",
-    "content:check": "jest __tests__/content.test.ts"
+    "content:check": "jest __tests__/content.test.ts",
+    "admin": "node scripts/admin.mjs",
+    "catalog:build": "node scripts/admin.mjs catalog"
   },
   "private": true,
   "jest": {

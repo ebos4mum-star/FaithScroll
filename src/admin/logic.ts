@@ -1,0 +1,144 @@
+/**
+ * Pure logic behind the local admin dashboard (admin/ + scripts/admin.mjs). It runs unchanged in the browser UI, the local Node
+ * server and Jest, and it reuses the same validation and catalog builder the app and tests use. No network access.
+ */
+import type { LocationPack, Post } from '../types';
+import type { TriviaQuestion } from '../data/trivia';
+import { parseMediaUrl } from '../media/registry';
+import { buildOwnerPosts, PLATFORM, validateOwnerFile, type Issue, type OwnerEntry, type OwnerFile, type OwnerStatus } from '../content/validate';
+import { buildCatalog, setHashOf } from '../catalog/build';
+import type { CatalogFiles, Manifest } from '../catalog/types';
+
+const FORMAT_LABEL = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
+
+export interface UrlInfo { ok: boolean; provider?: string; platform?: string; format?: string; formatLabel?: string; id?: string; canonicalUrl?: string; error?: string }
+/** Provider + format detection for a pasted URL, using the same parsers the player uses. */
+export function analyzeUrl(url: string): UrlInfo {
+  const t = (url ?? '').trim();
+  if (!t) return { ok: false, error: 'Paste a link' };
+  if (!/^https:\/\//i.test(t)) return { ok: false, error: 'Links must start with https://' };
+  const m = parseMediaUrl(t);
+  if (!m) return { ok: false, error: 'Not a supported YouTube, TikTok, Instagram or Facebook link' };
+  return { ok: true, provider: m.provider, platform: PLATFORM[m.provider], format: m.format, formatLabel: FORMAT_LABEL[m.format], id: m.id, canonicalUrl: m.url };
+}
+
+/** Official YouTube embed URL for the admin preview. Other providers need their own scripts, so the preview links out instead. */
+export function previewEmbedUrl(url: string): string | null {
+  const m = parseMediaUrl(url);
+  return m?.provider === 'youtube' ? `https://www.youtube.com/embed/${encodeURIComponent(m.id)}` : null;
+}
+
+/* ---------- bulk import ---------- */
+export interface BulkResult { added: OwnerEntry[]; skipped: { line: string; reason: string }[] }
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+/**
+ * Bulk import creates DRAFTS only. Accepts one URL per line, CSV ("url,title,creator,creatorProfile,pack") or a JSON array of
+ * partial entries. Nothing imported is published until it passes full validation and is moved to ready.
+ */
+export function bulkImport(text: string, existingIds: string[], knownPacks: string[]): BulkResult {
+  const added: OwnerEntry[] = [];
+  const skipped: BulkResult['skipped'] = [];
+  const ids = new Set(existingIds);
+  const used = new Set<string>();
+  const seenUrls = new Set<string>();
+  const push = (r: { url?: string; title?: string; creator?: string; profile?: string; pack?: string; id?: string }, line: string) => {
+    const info = analyzeUrl(r.url ?? '');
+    if (!info.ok) { skipped.push({ line, reason: info.error! }); return; }
+    if (seenUrls.has(info.canonicalUrl!)) { skipped.push({ line, reason: 'duplicate link in this import' }); return; }
+    seenUrls.add(info.canonicalUrl!);
+    let id = r.id && /^[a-z0-9][a-z0-9-]{1,60}$/.test(r.id) ? r.id : `${info.provider}-${slug(info.id ?? '') || ids.size + added.length + 1}`;
+    for (let n = 2; ids.has(id) || used.has(id); n++) id = `${id.replace(/-\d+$/, '')}-${n}`;
+    used.add(id);
+    const pack = r.pack && knownPacks.includes(r.pack) ? r.pack : undefined;
+    added.push({ id, status: 'draft', url: info.canonicalUrl!, title: r.title?.trim() || '', creator: { name: r.creator?.trim() || '', profileUrl: r.profile?.trim() || undefined }, ownerConfirmedEmbedRights: false, ...(pack ? { pack } : {}) });
+  };
+  const t = text.trim();
+  if (t.startsWith('[')) {
+    try { (JSON.parse(t) as Record<string, unknown>[]).forEach((o, i) => push({ url: String(o.url ?? ''), title: o.title as string, creator: typeof o.creator === 'object' ? (o.creator as { name?: string })?.name : (o.creator as string), profile: (o.creator as { profileUrl?: string })?.profileUrl, pack: o.pack as string, id: o.id as string }, `#${i + 1}`)); }
+    catch { skipped.push({ line: '(json)', reason: 'could not read the JSON array' }); }
+    return { added, skipped };
+  }
+  for (const line of t.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))) {
+    const cells = line.includes(',') ? line.split(',').map((c) => c.trim().replace(/^"|"$/g, '')) : [line];
+    if (/^url$/i.test(cells[0])) continue; // CSV header
+    push({ url: cells[0], title: cells[1], creator: cells[2], profile: cells[3], pack: cells[4] }, line);
+  }
+  return { added, skipped };
+}
+
+/* ---------- text <-> entry mapping used by the form (lists as plain lines) ---------- */
+const lines = (s: string) => s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+const csv = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
+const claimsToText = (c: { basis: string; text: string }[] = []) => c.map((x) => `${x.basis}: ${x.text}`).join('\n');
+const textToClaims = (s: string) => lines(s).map((l) => { const m = /^(account|tradition|evidence)\s*:\s*(.*)$/i.exec(l); return { basis: (m ? m[1].toLowerCase() : 'account') as 'account' | 'tradition' | 'evidence', text: m ? m[2] : l }; });
+
+export interface PackText {
+  id: string; name: string; region: string; modernSetting: string; category: string; language: string; spiritual: string;
+  story: string; heritage: string; historicalContext: string; application: string; topics: string; characters: string; miracles: string; events: string;
+  scripture: string; prayer: string; prayerAnchors: string; reflection: string; reflectionQuestions: string;
+}
+export function packToText(p: Partial<LocationPack> = {}): PackText {
+  return {
+    id: p.id ?? '', name: p.name ?? '', region: p.region ?? '', modernSetting: p.modernSetting ?? '', category: p.category ?? '', language: p.language ?? 'en', spiritual: p.spiritual ?? '',
+    story: (p.story ?? []).join('\n\n'), heritage: claimsToText(p.heritage), historicalContext: claimsToText(p.historicalContext), application: (p.application ?? []).join('\n'),
+    topics: (p.topics ?? []).join(', '), characters: (p.characters ?? []).join(', '), miracles: (p.miracles ?? []).join(', '), events: (p.events ?? []).join(', '),
+    scripture: (p.scripture ?? []).map((s) => `${s.reference} | ${s.summary}`).join('\n'), prayer: p.prayer ?? '', prayerAnchors: (p.prayerAnchors ?? []).join('\n'),
+    reflection: p.reflection ?? '', reflectionQuestions: (p.reflectionQuestions ?? []).join('\n'),
+  };
+}
+export function textToPack(t: PackText): Partial<LocationPack> {
+  return {
+    id: t.id.trim(), name: t.name.trim(), region: t.region.trim(), modernSetting: t.modernSetting.trim(), category: t.category.trim(), language: t.language.trim() || 'en', spiritual: t.spiritual.trim(),
+    story: t.story.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean), heritage: textToClaims(t.heritage), historicalContext: textToClaims(t.historicalContext), application: lines(t.application),
+    topics: csv(t.topics), characters: csv(t.characters), miracles: csv(t.miracles), events: csv(t.events),
+    scripture: lines(t.scripture).map((l) => { const [reference, ...rest] = l.split('|'); return { reference: reference.trim(), summary: rest.join('|').trim() }; }),
+    prayer: t.prayer.trim(), prayerAnchors: lines(t.prayerAnchors), reflection: t.reflection.trim() || undefined, reflectionQuestions: lines(t.reflectionQuestions),
+  };
+}
+/** Trivia as lines: `id | question | option A ; option B ; … | correct option number (1-based) | explanation | reference`. */
+export function triviaToText(t: OwnerEntry['trivia'] = []): string { return t.map((q) => [q.id, q.question, q.options.join(' ; '), q.correctIndex + 1, q.explanation, q.reference].join(' | ')).join('\n'); }
+export function textToTrivia(s: string): NonNullable<OwnerEntry['trivia']> {
+  return lines(s).map((l) => { const [id, question, opts, n, explanation, reference] = l.split('|').map((x) => x.trim()); return { id: id ?? '', question: question ?? '', options: (opts ?? '').split(';').map((x) => x.trim()).filter(Boolean), correctIndex: (parseInt(n ?? '', 10) || 0) - 1, explanation: explanation ?? '', reference: reference ?? '' }; });
+}
+
+/* ---------- workflow ---------- */
+const NEXT: Record<OwnerStatus, OwnerStatus[]> = { draft: ['review'], review: ['draft', 'ready'], ready: ['unpublished'], unpublished: ['draft', 'review', 'ready'] };
+/** Allowed moves in the publishing workflow. Moving to `ready` (publish) additionally requires a clean validation. */
+export function canMove(from: OwnerStatus, to: OwnerStatus): boolean { return NEXT[from].includes(to); }
+export function tryMove(file: OwnerFile, id: string, to: OwnerStatus, packIds: string[], postIds: string[]): { ok: boolean; reason?: string; file: OwnerFile } {
+  const e = file.entries.find((x) => x.id === id);
+  if (!e) return { ok: false, reason: 'entry not found', file };
+  if (!canMove(e.status, to)) return { ok: false, reason: `cannot move from ${e.status} to ${to}`, file };
+  if (to === 'ready' || to === 'review') {
+    const probe = validateOwnerFile({ version: 1, entries: [{ ...e, status: 'ready' }] }, packIds, postIds);
+    const errs = probe.issues.filter((i) => i.level === 'error');
+    if (errs.length) return { ok: false, reason: errs.map((i) => i.message).join('; '), file };
+  }
+  return { ok: true, file: { ...file, entries: file.entries.map((x) => (x.id === id ? { ...x, status: to } : x)) } };
+}
+
+/* ---------- versioned static catalog generation ---------- */
+export interface Plan { ok: boolean; issues: Issue[]; catalog: CatalogFiles | null; version: number; changed: boolean; published: number; withdrawn: number; summary: string }
+/**
+ * Builds the next catalog release from the owner file. Fails closed: any validation error in a published/review entry blocks it.
+ * Unpublished entries (and anything that was in the previous release but is no longer published) become tombstones so apps hide them.
+ */
+export function planCatalog(a: { file: OwnerFile; packIds: string[]; postIds: string[]; lookup: (id: string) => LocationPack | undefined; previous: Manifest | null; checkedOn: string; now?: string }): Plan {
+  const { issues, ready } = validateOwnerFile(a.file, a.packIds, a.postIds);
+  const blocking = issues.filter((i) => i.level === 'error');
+  if (blocking.length) return { ok: false, issues, catalog: null, version: a.previous?.version ?? 0, changed: false, published: 0, withdrawn: 0, summary: `Blocked: ${blocking.length} validation error(s). Fix them first.` };
+  const posts: Post[] = buildOwnerPosts(ready, a.lookup, a.checkedOn);
+  const trivia: TriviaQuestion[] = ready.flatMap((e) => (e.trivia ?? []).map((q) => ({ ...q, packId: e.pack ?? e.newPack!.id! })));
+  const currentIds = new Set([...posts.map((p) => `post:${p.id}`), ...trivia.map((q) => `trivia:${q.id}`)]);
+  const removed = new Map<string, { kind: 'post' | 'trivia'; id: string }>();
+  for (const e of a.file.entries) if (e.status === 'unpublished') { removed.set(`post:${e.id}`, { kind: 'post', id: e.id }); (e.trivia ?? []).forEach((q) => removed.set(`trivia:${q.id}`, { kind: 'trivia', id: q.id })); }
+  for (const r of a.previous?.removed ?? []) removed.set(`${r.kind}:${r.id}`, r); // tombstones are permanent so old apps keep hiding them
+  for (const i of a.previous?.items ?? []) if (!currentIds.has(`${i.kind}:${i.id}`)) removed.set(`${i.kind}:${i.id}`, { kind: i.kind, id: i.id });
+  for (const k of currentIds) removed.delete(k); // republished
+  const probe = buildCatalog({ posts, trivia, removed: [...removed.values()], version: 0, now: a.now });
+  const prevHash = a.previous ? setHashOf(a.previous.items) : null;
+  const sameItems = a.previous && prevHash === probe.manifest.setHash && JSON.stringify([...(a.previous.removed ?? [])].sort((x, y) => (x.kind + x.id).localeCompare(y.kind + y.id))) === JSON.stringify([...probe.manifest.removed].sort((x, y) => (x.kind + x.id).localeCompare(y.kind + y.id)));
+  const version = a.previous ? (sameItems ? a.previous.version : a.previous.version + 1) : 1;
+  const catalog = buildCatalog({ posts, trivia, removed: [...removed.values()], version, now: a.now });
+  return { ok: true, issues, catalog, version, changed: !sameItems, published: posts.length, withdrawn: removed.size, summary: sameItems ? `No changes: catalog stays at version ${version}.` : `Catalog version ${version}: ${posts.length} post(s), ${trivia.length} trivia question(s), ${removed.size} withdrawn.` };
+}

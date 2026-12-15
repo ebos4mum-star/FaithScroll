@@ -2,6 +2,7 @@ import type { LocationPack, Post, ProviderId, MediaFormat } from '../types';
 import { contentKey, migrate } from './schema';
 import { CatalogStore } from '../catalog/store';
 import { TRIVIA, type TriviaQuestion } from '../data/trivia';
+import { OWNER_TRIVIA } from '../data/posts';
 import type { SqlDb } from './types';
 import type { NoteFacets, NoteQuery, NoteRecord, PostSnapshot } from '../notes/types';
 import { newUid } from '../notes/snapshot';
@@ -80,7 +81,7 @@ export class Repository {
   async loadTrivia(): Promise<TriviaQuestion[]> {
     const store = new CatalogStore(this.db);
     const [extra, gone] = await Promise.all([store.trivia(), store.removedIds('trivia')]);
-    const byId = new Map(TRIVIA.filter((q) => !gone.has(q.id)).map((q) => [q.id, q]));
+    const byId = new Map([...TRIVIA, ...OWNER_TRIVIA].filter((q) => !gone.has(q.id)).map((q) => [q.id, q]));
     for (const q of extra) byId.set(q.id, q);
     return [...byId.values()];
   }

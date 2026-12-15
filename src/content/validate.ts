@@ -1,10 +1,14 @@
 import type { LocationPack, Post, ProviderId } from '../types';
+import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
 
 /** One owner-supplied item. See docs/10-content-workflow.md. */
+export type OwnerStatus = 'draft' | 'review' | 'ready' | 'unpublished';
+export const OWNER_STATUSES: OwnerStatus[] = ['draft', 'review', 'ready', 'unpublished'];
 export interface OwnerEntry {
   id: string;
-  status: 'draft' | 'ready';
+  /** draft → review → ready (published) → unpublished. Only `ready` entries reach the app. */
+  status: OwnerStatus;
   url: string;
   title: string;
   creator: { name: string; profileUrl?: string };
@@ -15,6 +19,8 @@ export interface OwnerEntry {
   /** …or define a new one inline. */
   newPack?: Partial<LocationPack> & { id?: string };
   notes?: string;
+  /** Optional Bible trivia questions that go live with this entry. `packId` is filled from the entry's pack. */
+  trivia?: Omit<TriviaQuestion, 'packId'>[];
 }
 export interface OwnerFile { version: 1; entries: OwnerEntry[] }
 
@@ -50,6 +56,21 @@ export function validatePack(p: NonNullable<OwnerEntry['newPack']>, id: string, 
   if (!p.reflectionQuestions?.length) err('reflectionQuestions needs at least one question');
 }
 
+function validateTrivia(e: OwnerEntry, out: Issue[]) {
+  const err = (m: string) => out.push({ entryId: e.id, level: 'error', message: `trivia: ${m}` });
+  const seen = new Set<string>();
+  (e.trivia ?? []).forEach((q, i) => {
+    if (!q.id || !SLUG.test(q.id)) err(`[${i}] id must be a lowercase slug`);
+    else if (seen.has(q.id)) err(`[${i}] duplicate id ${q.id}`);
+    seen.add(q.id);
+    if (!q.question?.trim()) err(`[${i}] question is empty`);
+    if (!Array.isArray(q.options) || q.options.length !== 4 || new Set(q.options).size !== 4 || q.options.some((o) => !o?.trim())) err(`[${i}] needs exactly 4 distinct, non-empty options (the app rejects anything else)`);
+    else if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex >= q.options.length) err(`[${i}] correctIndex is out of range`);
+    if (!q.explanation?.trim() || q.explanation.trim().length < 20) err(`[${i}] explanation is required (at least 20 characters; answers always teach)`);
+    if (!REF.test(q.reference ?? '')) err(`[${i}] reference "${q.reference}" is not like "John 6:8-9"`);
+  });
+}
+
 /** Pure validation. Draft entries only need an id; ready entries must be complete. Never touches the network. */
 export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], catalogPostIds: string[]): { issues: Issue[]; ready: OwnerEntry[] } {
   const issues: Issue[] = [];
@@ -63,10 +84,11 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
     if (!e.id || !SLUG.test(e.id)) { err('id must be a lowercase slug such as "my-bethlehem-reel"'); continue; }
     if (ids.has(e.id)) { err('duplicate id'); continue; }
     ids.add(e.id);
-    if (e.status !== 'draft' && e.status !== 'ready') { err('status must be "draft" or "ready"'); continue; }
+    if (!OWNER_STATUSES.includes(e.status)) { err('status must be draft, review, ready or unpublished'); continue; }
     const m = e.url ? parseMediaUrl(e.url) : null;
     if (!m) err('url is not a supported YouTube, TikTok, Instagram or Facebook link (see docs/10 for accepted shapes)');
     if (e.status === 'draft') { warn('draft: not shown in the app'); continue; }
+    if (e.status === 'unpublished') { warn('unpublished: withdrawn from the app'); continue; }
     if (!e.title?.trim() || e.title.length > 120) err('title is required (max 120 characters; write your own wording, not the creator’s caption)');
     if (!e.creator?.name?.trim()) err('creator.name is required for attribution');
     if (!e.ownerConfirmedEmbedRights) err('ownerConfirmedEmbedRights must be true: confirm you have reviewed the provider’s embed terms and any permission you need');
@@ -74,6 +96,9 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
     if (e.pack && !packs.has(e.pack)) err(`pack "${e.pack}" does not exist`);
     const before = issues.length;
     if (e.newPack) validatePack(e.newPack, e.id, issues);
+    if (e.trivia) validateTrivia(e, issues);
+    // `review` entries get the full checks (so reviewers see problems) but are never published.
+    if (e.status === 'review') { if (!issues.some((i) => i.entryId === e.id && i.level === 'error')) warn('in review: passes validation, not yet published'); continue; }
     if (m && !issues.slice(before).length && !issues.some((i) => i.entryId === e.id && i.level === 'error')) ready.push(e);
   }
   return { issues, ready };

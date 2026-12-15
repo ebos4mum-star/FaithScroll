@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="admin-token" content="__TOKEN__">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://www.youtube.com; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:">
+<title>FaithScroll content dashboard</title>
+<style>
+:root{--bg:#14110d;--s:#1f1a14;--s2:#2b241b;--t:#f3ece0;--d:#b9ad99;--g:#d9a441;--r:#e5736a;--ok:#7fb878;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 system-ui,sans-serif;display:flex;height:100vh}
+aside{width:340px;border-right:1px solid #3a3226;overflow:auto;padding:12px;background:var(--s)}main{flex:1;overflow:auto;padding:20px 28px}
+h1{font:700 18px Georgia,serif;margin:0 0 4px}h2{font:700 12px system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--g);margin:22px 0 8px}
+input,select,textarea,button{font:inherit;color:var(--t);background:var(--s2);border:1px solid #4a3f30;border-radius:8px;padding:7px 9px}
+input,select,textarea{width:100%}textarea{min-height:70px;resize:vertical}label{display:block;color:var(--d);font-size:12px;margin:10px 0 3px}
+button{cursor:pointer}button.p{background:var(--g);color:#1a1409;border:0;font-weight:700}button.d{border-color:var(--r);color:var(--r)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}.item{padding:9px;border-radius:10px;cursor:pointer;margin-bottom:6px;background:var(--bg)}.item.on{outline:2px solid var(--g)}
+.b{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid #5a4d3a;color:var(--d);text-transform:uppercase;letter-spacing:.06em}.b.ready{color:var(--ok);border-color:var(--ok)}.b.review{color:var(--g);border-color:var(--g)}
+.err{color:var(--r)}.warn{color:var(--g)}.ok{color:var(--ok)}.card{background:var(--s);border-radius:14px;padding:16px;margin-top:12px}.small{font-size:12px;color:var(--d)}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}ul{padding-left:18px;margin:6px 0}
+</style></head><body><aside id="side"></aside><main id="main"><p class="small">Loading…</p></main><script src="/app.js"></script></body></html>

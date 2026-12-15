@@ -1,4 +1,5 @@
 import type { MediaRef, Post, ProviderId } from '../types';
+import type { TriviaQuestion } from './trivia';
 import { parseMediaUrl } from '../media/registry';
 import { LOCATIONS } from './locations';
 import { buildOwnerPosts, validateOwnerFile, type OwnerFile } from '../content/validate';
@@ -88,6 +89,8 @@ export const PROBES: { provider: ProviderId; url: string; note: string; oembedOk
 /** Owner-supplied entries (content/entries.json). Only complete `ready` entries are included; run `npm run content:check` to see problems. */
 const OWNER = validateOwnerFile(ownerFile as OwnerFile, Object.keys(LOCATIONS), CATALOG_POSTS.map((p) => p.id));
 export const OWNER_ISSUES = OWNER.issues;
+/** Trivia attached to published owner entries; the question's packId is the entry's pack. */
+export const OWNER_TRIVIA: TriviaQuestion[] = OWNER.ready.flatMap((e) => (e.trivia ?? []).map((q) => ({ ...q, packId: e.pack ?? e.newPack!.id! })));
 export const OWNER_POSTS: Post[] = buildOwnerPosts(OWNER.ready, (id) => LOCATIONS[id as keyof typeof LOCATIONS], CHECKED_ON);
 
 export const POSTS: Post[] = [...CATALOG_POSTS, ...OWNER_POSTS];
