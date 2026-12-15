@@ -11,10 +11,11 @@ import { loadPrefs, savePrefs, interestOptions, LANGUAGES, DEFAULT_PREFS, type P
 import { buildLibraryBackup, parseLibraryBackup } from '../library/backup';
 import type { DayProgress, ReflectionRecord, ViewRecord } from '../db/library';
 import { AccountScreen } from './AccountScreen';
+import { SupportScreen } from './SupportScreen';
 import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '../ui/kit';
 import { colors, lazyStyles, serif } from '../theme';
 
-type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account';
+type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support';
 const MENU: [View_, string, string, IconName][] = [
   ['notes', 'My Bible Notes', 'Private notes with Scripture references', 'notes'],
   ['saved', 'Saved posts', 'Posts you saved from Home', 'save'],
@@ -23,6 +24,7 @@ const MENU: [View_, string, string, IconName][] = [
   ['daily', 'Daily Faith history', 'Past Five Minutes journeys', 'daily'],
   ['history', 'Viewing history', 'Used for on-device suggestions only', 'history'],
   ['account', 'Community account', 'Optional — only for the Prayer Wall, comments and following', 'profile'],
+  ['support', 'Support FaithScroll', 'Optional and voluntary — not active yet', 'like'],
   ['settings', 'Settings', 'Appearance, interests, language, trivia, developer tools', 'settings'],
   ['data', 'Export & restore', 'Back up everything you wrote', 'export'],
 ];
@@ -34,6 +36,7 @@ export function ProfileScreen({ onOpenPost, notesVersion, muted, onMutedChange, 
   useEffect(() => { getStores().then(async (s) => { setStores(s); setPosts(await s.repo.loadPosts()); }).catch(() => {}); }, []);
   const name = (id: string) => posts.find((p) => p.pack.id === id)?.pack.name ?? id;
 
+  if (view === 'support') return <Sub title="Support FaithScroll" back={() => setView('menu')}><SupportScreen /></Sub>;
   if (view === 'account') return <Sub title="Community account" back={() => setView('menu')}><AccountScreen /></Sub>;
   if (view === 'notes') return <Sub title="My Bible Notes" back={() => setView('menu')} flush><NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} /></Sub>;
   if (view === 'menu') {
