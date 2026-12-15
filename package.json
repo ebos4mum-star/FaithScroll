@@ -52,7 +52,8 @@
     "web:build": "node scripts/build-web.mjs",
     "test:web": "node scripts/build-web.mjs --include-dev --out dist-web && node e2e/web.e2e.mjs dist-web",
     "catalog:rollback": "node scripts/admin.mjs catalog rollback",
-    "preview:build": "node scripts/build-preview.mjs"
+    "preview:build": "node scripts/build-preview.mjs",
+    "verify:supabase": "node scripts/verify-supabase.mjs"
   },
   "private": true,
   "jest": {

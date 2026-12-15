@@ -14,7 +14,7 @@ import { mediaReviewGaps, packReviewGaps } from '../src/content/review';
 import type { CoverImage } from '../src/types';
 import type { Claim, ScriptureLink, ScriptureRef } from '../src/types';
 
-interface State { rev: string; file: OwnerFile; packs: { id: string; name: string; category: string; review?: PackReview }[]; postIds: string[]; dist: Manifest | null }
+interface State { library?: (Partial<LocationPack> & { id: string })[]; rev: string; file: OwnerFile; packs: { id: string; name: string; category: string; review?: PackReview }[]; postIds: string[]; dist: Manifest | null }
 const token = document.querySelector<HTMLMetaElement>('meta[name=admin-token]')!.content;
 interface RbPlan { ok: boolean; summary: string; fromVersion: number; newVersion: number; changed: boolean; republished: string[]; added: string[]; removed: string[]; issues: Issue[] }
 interface Rel { version: number; generatedAt: string; published: number; current: boolean }
@@ -299,6 +299,17 @@ function renderMain() {
     sel2.value = e.pack; sel2.addEventListener('change', () => { e.pack = sel2.value; touch(); render(); }); main.append(sel2);
   } else {
     const np = (e.newPack ??= { language: 'en' }) as Partial<LocationPack> & { id?: string };
+    if (S.library?.length) {
+      const lib = h('select', { ariaLabel: 'Fill from library pack' }, h('option', { value: '' }, `Fill from the content library (${S.library.length} unreviewed drafts)…`), ...S.library.map((l) => h('option', { value: l.id }, `${l.name} — ${l.category}`)));
+      lib.addEventListener('change', () => {
+        const src = S.library!.find((l) => l.id === lib.value); if (!src) return;
+        const used = new Set(S.file.entries.map((x) => x.newPack?.id).filter(Boolean));
+        const copy = JSON.parse(JSON.stringify(src)) as Partial<LocationPack> & { id: string };
+        copy.id = used.has(copy.id) ? `${copy.id}-${e.id}`.slice(0, 60) : copy.id; delete copy.review;
+        e.newPack = copy; touch(); note = 'Library text copied in. It is an unreviewed draft: have it reviewed by named people, then attach real, rights-checked media.'; render();
+      });
+      main.append(field('Start from a prepared pack', lib));
+    }
     const T = (k: 'id' | 'name' | 'region' | 'modernSetting' | 'category' | 'language' | 'spiritual' | 'prayer' | 'reflection', label: string, area = false) => textField(label, (np[k] as string | undefined) ?? '', (v) => { (np as Record<string, unknown>)[k] = v; }, area);
     const L = (k: 'story' | 'application' | 'prayerAnchors' | 'reflectionQuestions') => (np[k] ?? []) as string[];
     const setL = (k: 'story' | 'application' | 'prayerAnchors' | 'reflectionQuestions') => (v: string[]) => { np[k] = v; };

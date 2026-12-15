@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generateKeyPairSync } from 'node:crypto';
@@ -13,6 +13,8 @@ import { pathToFileURL } from 'node:url';
 // Temp content folder with a throw-away signing key and three seeded releases (fictional reviewers) so the real dashboard never touches content/.
 const tmp = mkdtempSync(join(tmpdir(), 'fs-admin-'));
 mkdirSync(join(tmp, 'content'), { recursive: true });
+mkdirSync(join(tmp, 'content', 'library'), { recursive: true });
+copyFileSync('content/library/packs.json', join(tmp, 'content', 'library', 'packs.json'));
 writeFileSync(join(tmp, 'content', 'entries.json'), JSON.stringify({ version: 1, entries: [] }));
 writeFileSync(join(tmp, 'key.pem'), generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }));
 process.env.FAITHSCROLL_SIGNING_KEY_FILE = join(tmp, 'key.pem');
@@ -55,6 +57,8 @@ try {
   assert.ok(/steps? left|Ready to publish/.test(await cl.innerText()), 'checklist states what is left');
   await page.getByLabel('Image link (https)').fill('https://example.org/a.jpg');
   assert.ok(await page.getByText('Will not be shown yet. Missing:', { exact: false }).first().isVisible(), 'incomplete cover photograph is explained');
+  await page.getByLabel('Fill from library pack').selectOption('psalm-23');
+  assert.ok(await page.getByText('Library text copied in', { exact: false }).first().isVisible(), 'library pack copies into the entry');
   assert.deepEqual(errs, []);
   console.log('PASS  structured dashboard editor + publishing checklist + cover photograph rights');
 

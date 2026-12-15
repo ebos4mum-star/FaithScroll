@@ -19,9 +19,14 @@ export function readDist(root: string): Manifest | null {
 }
 /** Revision token of entries.json (audit AD-07): a save made from a stale copy is refused instead of silently overwriting. */
 export const revOf = (root: string) => createHash('sha256').update(readFileSync(join(root, 'content', 'entries.json'))).digest('hex').slice(0, 16);
+/** Unreviewed teaching packs prepared in advance (content/library/packs.json). They have no media: the owner attaches a real, rights-checked link in the dashboard. */
+export function readLibrary(root: string): Record<string, unknown>[] {
+  const p = join(root, 'content', 'library', 'packs.json');
+  try { return existsSync(p) ? (JSON.parse(readFileSync(p, 'utf8')) as Record<string, unknown>[]) : []; } catch { return []; }
+}
 export function readState(root: string) {
   const file = JSON.parse(readFileSync(join(root, 'content', 'entries.json'), 'utf8')) as OwnerFile;
-  return { rev: revOf(root), file, packs: Object.values(LOCATIONS).map((p) => ({ id: p.id, name: p.name, category: p.category, review: p.review })), postIds: CATALOG_POSTS.map((p) => p.id), dist: readDist(root) };
+  return { rev: revOf(root), file, packs: Object.values(LOCATIONS).map((p) => ({ id: p.id, name: p.name, category: p.category, review: p.review })), postIds: CATALOG_POSTS.map((p) => p.id), dist: readDist(root), library: readLibrary(root) };
 }
 /** Structural sanity only: drafts are allowed to be incomplete. A timestamped backup is kept before every write. */
 export function saveFile(root: string, body: unknown, baseRev?: string): { ok: true; rev: string } {
