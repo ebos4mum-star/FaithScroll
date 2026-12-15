@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, FlatList, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { shareLink } from '../web/share';
 import { Button } from '../ui/kit';
 import type { Post } from '../types';
 import { getStores } from '../db/open';
@@ -195,7 +196,18 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
     await repo.current?.setUserState(post.id, patch).catch(() => {});
   }, [signedIn, community]);
 
-  const share = (post: Post) => Share.share({ message: `${post.title}\n${post.media.url}`, url: post.media.url }).catch(() => {});
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  const share = (post: Post) => {
+    if (Platform.OS === 'web') {
+      void shareLink(location.origin, post.id, post.title).then((r) => {
+        if (r === 'shared') return;
+        setShareNote(r === 'copied' ? 'Link copied.' : 'Sharing is not available in this browser.');
+        setTimeout(() => setShareNote(null), 2500);
+      });
+      return;
+    }
+    Share.share({ message: `${post.title}\n${post.media.url}`, url: post.media.url }).catch(() => {});
+  };
 
   const sheetOpen = !!sheet || !!commentPost || !!notePost || !!morePost || !!passageNote;
 
@@ -266,6 +278,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
           ) : <ActivityIndicator color={colors.gold} accessibilityLabel="Loading" />}
         </View>
       )}
+      {shareNote && <View style={styles.toast} accessibilityRole="alert"><Text style={styles.dbErr}>{shareNote}</Text></View>}
       {dbError && (
         <View style={styles.dbBar} accessibilityRole="alert">
           <Text style={styles.dbErr}>Your library could not be opened, so Home is showing the built-in catalog. Notes and saved items are unavailable until it opens.</Text>
@@ -288,6 +301,7 @@ const styles = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   dbBar: { position: 'absolute', top: 8, left: 8, right: 8, backgroundColor: colors.bannerBg, borderRadius: 12, padding: 10 },
+  toast: { position: 'absolute', bottom: 24, alignSelf: 'center', backgroundColor: colors.bannerBg, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   dbErr: { color: colors.text, fontSize: 12, lineHeight: 17 },
   dbRetry: { color: colors.gold, fontWeight: '700', fontSize: 13, marginTop: 6 },
   emptyT: { color: colors.text, fontSize: 18, fontWeight: '700', marginBottom: 6, textAlign: 'center' },
