@@ -1,7 +1,8 @@
 import { useBackHandler } from '../state/back';
+import { shareText } from '../web/download';
 import { APP_VERSION } from '../appInfo';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
 import { POSTS } from '../data/posts';
@@ -234,7 +235,7 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
     // Audit PR-13: the backup is shared as text, and very large messages can be truncated by share targets. Warn instead of silently losing data.
     if (json.length > 400_000) setExportMsg(`Your backup is large (${Math.round(json.length / 1000)} KB). Some apps cut off long text. After sharing, paste the result into Restore on a spare copy to confirm it is complete.`);
     else setExportMsg(null);
-    await Share.share({ message: json, title: 'FaithScroll library backup' }).catch(() => {});
+    await shareText('FaithScroll library backup', json, 'faithscroll-library.json');
   };
   const restore = async () => {
     try {

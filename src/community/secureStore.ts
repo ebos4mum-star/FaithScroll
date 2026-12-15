@@ -57,8 +57,26 @@ export async function migrateLegacyTokens(prefs: LegacyPrefs, to: KeyValueStore,
   return moved;
 }
 
+/**
+ * Browser: there is no keychain. The session lives in this origin's localStorage (what supabase-js does by default), so it survives reloads.
+ * Trade-off (documented in docs/17): any script running on the site's origin could read it, which is why the site ships a strict CSP and no third-party scripts
+ * in the page itself (embeds run in separate frames). Falls back to memory if storage is blocked.
+ */
+export function webKeyValueStore(storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null = typeof localStorage === 'undefined' ? null : localStorage): KeyValueStore {
+  if (!storage) return memoryKeyValueStore();
+  const fallback = memoryKeyValueStore();
+  const key = (k: string) => `fs.auth.${safe(k)}`;
+  return {
+    async get(k) { try { return storage.getItem(key(k)); } catch { return fallback.get(k); } },
+    async set(k, v) { try { storage.setItem(key(k), v); } catch { await fallback.set(k, v); } },
+    async remove(k) { try { storage.removeItem(key(k)); } catch { /* ignore */ } await fallback.remove(k); },
+  };
+}
+
 /** Real backend, loaded lazily; returns the in-memory fallback if the native module is missing. */
 export function platformKeyValueStore(): KeyValueStore {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  if (require('react-native').Platform.OS === 'web') return webKeyValueStore();
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const S = require('expo-secure-store') as SecureBackend & { isAvailableAsync?: () => Promise<boolean> };

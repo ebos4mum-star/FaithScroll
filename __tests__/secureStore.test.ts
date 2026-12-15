@@ -83,3 +83,27 @@ describe('catalog holds', () => {
     expect(c.catalogHeld).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('web token storage', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { webKeyValueStore } = require('../src/community/secureStore');
+  it('persists in the provided browser storage and removes on sign-out', async () => {
+    const m = new Map<string, string>();
+    const store = webKeyValueStore({ getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });
+    await store.set('sb-token', 'abc');
+    expect([...m.keys()].every((k) => k.startsWith('fs.auth.'))).toBe(true);
+    expect(await store.get('sb-token')).toBe('abc');
+    await store.remove('sb-token');
+    expect(await store.get('sb-token')).toBeNull();
+  });
+  it('falls back to memory when storage throws (private mode)', async () => {
+    const boom = () => { throw new Error('blocked'); };
+    const store = webKeyValueStore({ getItem: boom, setItem: boom, removeItem: boom });
+    await store.set('k', 'v');
+    expect(await store.get('k')).toBe('v');
+  });
+  it('treats missing storage as memory', async () => {
+    const store = webKeyValueStore(null);
+    await store.set('k', 'v'); expect(await store.get('k')).toBe('v');
+  });
+});

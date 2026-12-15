@@ -1,11 +1,13 @@
 import React from 'react';
-import { Linking, Pressable, StyleSheet, Text } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text } from 'react-native';
 import { contactConfig, LEGAL_APPROVED, LEGAL_DOCS, LEGAL_DRAFT_NOTICE, type LegalDoc } from '../legal/content';
 import { Banner, Card } from '../ui/kit';
 import { colors, lazyStyles } from '../theme';
+import { clearEmbedConsent } from '../media/embedConsent';
 
 /** Renders one legal/safety document. Shows an unmistakable draft banner until the owner marks the text approved. */
 export function LegalScreen({ doc }: { doc: LegalDoc['id'] }) {
+  const [reset, setReset] = React.useState(false);
   const d = LEGAL_DOCS[doc];
   const c = contactConfig();
   const url = doc === 'privacy' ? c.privacyUrl : doc === 'terms' ? c.termsUrl : doc === 'contact' ? c.appealsUrl : null;
@@ -16,6 +18,9 @@ export function LegalScreen({ doc }: { doc: LegalDoc['id'] }) {
       {doc === 'contact' && (c.email
         ? <Pressable accessibilityRole="link" accessibilityLabel={`Email ${c.email}`} onPress={() => void Linking.openURL(`mailto:${c.email}`).catch(() => {})}><Card><Text style={st.link}>{c.email}</Text></Card></Pressable>
         : <Card><Text style={st.p}>No contact address is configured in this build yet. [OWNER: set EXPO_PUBLIC_SUPPORT_EMAIL.]</Text></Card>)}
+      {doc === 'privacy' && Platform.OS === 'web' && (
+        <Pressable accessibilityRole="button" accessibilityLabel="Forget my video choices" onPress={() => { clearEmbedConsent(); setReset(true); }}><Card><Text style={st.link}>{reset ? 'Done. Videos will ask before loading again.' : 'Forget my video choices (ask before loading again)'}</Text></Card></Pressable>
+      )}
       {url && <Pressable accessibilityRole="link" accessibilityLabel={`Open the full ${d.title} page`} onPress={() => void Linking.openURL(url).catch(() => {})}><Card><Text style={st.link}>Read the full {d.title.toLowerCase()} online</Text></Card></Pressable>}
     </>
   );

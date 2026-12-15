@@ -1,6 +1,7 @@
 import { SheetFrame } from '../ui/kit';
+import { shareText } from '../web/download';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { getRepository } from '../db/open';
 import type { Repository } from '../db/repository';
 import { POSTS } from '../data/posts';
@@ -60,11 +61,11 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
 
   const exportJson = async () => {
     if (!repo) return;
-    await Share.share({ title: 'FaithScroll notes backup', message: buildBackup(await repo.exportNotes()) }).catch(() => {});
+    await shareText('FaithScroll notes backup', buildBackup(await repo.exportNotes()), 'faithscroll-notes.json');
   };
   const exportText = async () => {
     if (!repo) return;
-    await Share.share({ title: 'My Bible Notes', message: notesToMarkdown(await repo.exportNotes()) }).catch(() => {});
+    await shareText('My Bible Notes', notesToMarkdown(await repo.exportNotes()), 'my-bible-notes.md');
   };
   const restore = async () => {
     if (!repo) return;
