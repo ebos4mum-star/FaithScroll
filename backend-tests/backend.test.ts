@@ -1,6 +1,7 @@
 /** Runs under `node --test` (real Postgres via PGlite), not Jest. Executed from __tests__/backend.test.ts. */
 import { describe, it, before as beforeAll, after as afterAll } from 'node:test';
 import { expect } from 'expect';
+import { readFileSync } from 'node:fs';
 import { makeDb, type TestDb } from './pg.ts';
 
 let t: TestDb;
@@ -211,5 +212,12 @@ describe('account deletion', () => {
     for (const tbl of ['profiles', 'prayer_requests', 'post_likes']) expect((await t.q(`select count(*)::int c from ${tbl} where ${tbl === 'profiles' ? 'id' : tbl === 'prayer_requests' ? 'author_id' : 'user_id'} = $1`, [a]))[0].c).toBe(0);
     expect((await t.q('select count(*)::int c from prayer_prayers where request_id = $1', [id]))[0].c).toBe(0);
     expect((await t.as(b, (q) => q('select id from prayer_wall where id = $1', [id])))).toEqual([]);
+  });
+});
+
+describe('spam heuristic parity', () => {
+  it('SQL content_risk() matches the shared vectors (also asserted against src/community/guard.ts in Jest)', async () => {
+    const vectors = JSON.parse(readFileSync(new URL('./risk-vectors.json', import.meta.url), 'utf8')) as [string, number][];
+    for (const [text, score] of vectors) expect([text, (await t.q('select content_risk($1) s', [text]))[0].s]).toEqual([text, score]);
   });
 });
