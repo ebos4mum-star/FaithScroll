@@ -2,7 +2,7 @@
 /** Browser UI of the local admin dashboard. All user data is written with textContent (never innerHTML). */
 import { LOCATIONS } from '../src/data/locations';
 import { checkConnection, configError, createRemoteApi, type RemoteConfig } from './remote';
-import { analyzeUrl, bulkImport, canMove, discoveryLinks, findDuplicate, moveEntry, planCatalog, previewEmbedUrl, rejectEntry, requestRevision, setFeatured, SUGGESTED_PLACES, tryMove } from '../src/admin/logic';
+import { analyzeUrl, approveEntry, bulkImport, canMove, discoveryLinks, findDuplicate, moveEntry, planCatalog, previewEmbedUrl, rejectEntry, requestRevision, setFeatured, SUGGESTED_PLACES, tryMove } from '../src/admin/logic';
 import { CATALOG_POSTS, DEV_LOCATION_POSTS } from '../src/data/posts';
 import { formatRef, parseRef } from '../src/scripture/ref';
 import { PUBLIC_DOMAIN_TRANSLATIONS } from '../src/scripture/license';
@@ -96,7 +96,7 @@ function renderSide() {
   const drawLinks = () => found.replaceChildren(...discoveryLinks(place.value + ' holy land').map((l) => h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer', style: 'display:block;padding:8px 0' }, `Search ${l.label} ↗`)));
   place.addEventListener('change', drawLinks); drawLinks();
   side.append(h('h2', {}, 'Discover'), h('div', { class: 'small' }, 'Opens each platform’s own public search. Open a video there, copy its link, and paste it under Add. FaithScroll never scrapes, downloads or re-hosts videos.'), place, found);
-  side.append(h('h2', {}, 'Entries'), h('div', { class: 'row' }, ...(['all', ...OWNER_STATUSES] as const).map((s) => h('button', { class: s === filter ? 'p' : '', onclick: () => { filter = s; render(); } }, s === 'all' ? `All ${S.file.entries.length}` : `${s === 'ready' ? 'published' : s} ${counts(s)}`))));
+  side.append(h('h2', {}, 'Entries'), h('div', { class: 'row' }, ...(['all', ...OWNER_STATUSES] as const).map((s) => h('button', { class: s === filter ? 'p' : '', onclick: () => { filter = s; render(); } }, s === 'all' ? `All ${S.file.entries.length}` : `${s === 'ready' ? 'published' : s === 'approved' ? 'approved, private' : s} ${counts(s)}`))));
   for (const e of S.file.entries.filter((x) => filter === 'all' || x.status === filter)) {
     const n = issues.filter((i) => i.entryId === e.id && i.level === 'error').length;
     side.append(h('div', { class: 'item' + (e.id === sel ? ' on' : ''), onclick: () => { sel = e.id; render(); } },
@@ -313,12 +313,13 @@ function renderMain() {
     h('div', { class: 'row' }, h('span', { class: 'b ' + e.status }, e.status === 'ready' ? 'published' : e.status), dirty ? h('span', { class: 'warn' }, 'unsaved changes') : null,
       h('div', { class: 'grow' }),
       ...OWNER_STATUSES.filter((s) => canMove(e.status, s)).map((s) => h('button', { onclick: () => {
+        if (s === 'approved') { const who = window.prompt('Approver’s name (kept privately). Approving does NOT publish.') ?? ''; const r = approveEntry(S.file, e.id, who, new Date().toISOString().slice(0, 10), packIds(), S.postIds, lookupPack); if (!r.ok) { note = `Not approved: ${r.reason}`; render(); return; } S.file = r.file; touch(); note = 'Approved and still private. Publish it when you are ready.'; render(); return; }
         if (s === 'rejected') { const why = window.prompt('Why is this entry rejected? (kept privately, shown only to staff)') ?? ''; const r = rejectEntry(S.file, e.id, why); if (!r.ok) { note = `Not rejected: ${r.reason}`; render(); return; } S.file = r.file; touch(); note = 'Rejected. It will never ship unless moved back to draft.'; render(); return; }
         if (s === 'draft' && e.status === 'review') { const why = window.prompt('What needs to change? (this note stays on the entry until it is resubmitted)') ?? ''; const r = requestRevision(S.file, e.id, why); if (!r.ok) { note = `Not sent back: ${r.reason}`; render(); return; } S.file = r.file; touch(); note = 'Sent back for revision with your note.'; render(); return; }
         const r = tryMove(S.file, e.id, s, packIds(), S.postIds, lookupPack);
         if (!r.ok) { note = `Cannot move to ${s}: ${r.reason}`; render(); return; }
         S.file = r.file; touch(); note = `Moved to ${s === 'ready' ? 'published' : s}. Save, then Generate catalog to release it.`; render();
-      } }, s === 'ready' ? 'Approve and publish' : s === 'unpublished' ? 'Unpublish' : s === 'rejected' ? 'Reject' : s === 'draft' && e.status === 'review' ? 'Send back for revision' : `Move to ${s}`)),
+      } }, s === 'ready' ? 'Publish' : s === 'approved' ? 'Approve (stays private)' : s === 'unpublished' ? 'Unpublish' : s === 'rejected' ? 'Reject' : s === 'draft' && e.status === 'review' ? 'Send back for revision' : `Move to ${s}`)),
       e.status === 'ready' ? btn(e.featured ? 'Unfeature' : 'Feature', () => { const r = setFeatured(S.file, e.id, !e.featured); if (!r.ok) { note = r.reason ?? ''; render(); return; } S.file = r.file; touch(); render(); }) : null,
       h('button', { class: 'p', onclick: () => void save().catch((x) => { note = String(x.message); render(); }) }, 'Save')));
   const dupOf = !isShow && e.url ? findDuplicate(e.url, S.file, [...DEV_LOCATION_POSTS, ...CATALOG_POSTS], e.id) : null;

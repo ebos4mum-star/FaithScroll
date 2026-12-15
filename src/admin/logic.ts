@@ -126,14 +126,16 @@ export function textToTrivia(s: string): NonNullable<OwnerEntry['trivia']> {
 }
 
 /* ---------- workflow ---------- */
-const NEXT: Record<OwnerStatus, OwnerStatus[]> = { draft: ['review', 'rejected'], review: ['draft', 'ready', 'rejected'], ready: ['unpublished'], unpublished: ['draft', 'review', 'ready'], rejected: ['draft'] };
+const NEXT: Record<OwnerStatus, OwnerStatus[]> = { draft: ['review', 'rejected'], review: ['draft', 'approved', 'rejected'], approved: ['review', 'draft', 'ready', 'rejected'], ready: ['unpublished'], unpublished: ['draft', 'review', 'ready'], rejected: ['draft'] };
 /** Allowed moves in the publishing workflow. Moving to `ready` (publish) additionally requires a clean validation. */
 export function canMove(from: OwnerStatus, to: OwnerStatus): boolean { return NEXT[from].includes(to); }
 export function tryMove(file: OwnerFile, id: string, to: OwnerStatus, packIds: string[], postIds: string[], lookup?: (id: string) => LocationPack | undefined): { ok: boolean; reason?: string; file: OwnerFile } {
   const e = file.entries.find((x) => x.id === id);
   if (!e) return { ok: false, reason: 'entry not found', file };
   if (!canMove(e.status, to)) return { ok: false, reason: `cannot move from ${e.status} to ${to}`, file };
-  if (to === 'ready' || to === 'review') {
+  if (to === 'approved') return { ok: false, reason: 'use the Approve action: it records who approved and when', file };
+  if (to === 'ready' && e.status === 'approved' && !e.approval?.by?.trim()) return { ok: false, reason: 'this entry has no approval record', file };
+  if (to === 'review' || to === 'ready') {
     const probe = validateOwnerFile({ version: 1, entries: [{ ...e, status: to }] }, packIds, postIds, lookup);
     const errs = probe.issues.filter((i) => i.level === 'error');
     if (errs.length) return { ok: false, reason: errs.map((i) => i.message).join('; '), file };
@@ -188,6 +190,21 @@ export function requestRevision(file: OwnerFile, id: string, note: string): Cura
   if (e.status !== 'review') return { ok: false, reason: 'only an entry in review can be sent back for revision', file };
   if (note.trim().length < 5) return { ok: false, reason: 'say what needs to change (5+ characters)', file };
   return { ok: true, file: edit(file, id, (x) => ({ ...x, status: 'draft', revisionNote: note.trim() })) };
+}
+/**
+ * Editorial approval is its own step and does NOT make anything public. It needs the content to pass every content check, plus the
+ * approver's name and the date. Publishing (approved → ready) is a separate action that additionally needs the media review and rights record.
+ */
+export function approveEntry(file: OwnerFile, id: string, by: string, on: string, packIds: string[], postIds: string[], lookup?: (id: string) => LocationPack | undefined): Curated {
+  const e = file.entries.find((x) => x.id === id);
+  if (!e) return { ok: false, reason: 'entry not found', file };
+  if (e.status !== 'review') return { ok: false, reason: 'only an entry in review can be approved', file };
+  if (!by.trim()) return { ok: false, reason: 'the approver’s name is required', file };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(Date.parse(on))) return { ok: false, reason: 'the approval date must look like 2026-12-15', file };
+  const probe = validateOwnerFile({ version: 1, entries: [{ ...e, status: 'review' }] }, packIds, postIds, lookup);
+  const errs = probe.issues.filter((i) => i.level === 'error');
+  if (errs.length) return { ok: false, reason: errs.map((i) => i.message).join('; '), file };
+  return { ok: true, file: edit(file, id, (x) => ({ ...x, status: 'approved', approval: { by: by.trim(), on }, revisionNote: undefined })) };
 }
 /** Only a published entry can be featured. Unpublishing or rejecting clears it. */
 export function setFeatured(file: OwnerFile, id: string, on: boolean): Curated {

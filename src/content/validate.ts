@@ -8,8 +8,9 @@ import { mediaReviewGaps, packReviewGaps } from './review';
 import { coverImageGaps } from './coverImage';
 
 /** One owner-supplied item. See docs/10-content-workflow.md. */
-export type OwnerStatus = 'draft' | 'review' | 'ready' | 'unpublished' | 'rejected';
-export const OWNER_STATUSES: OwnerStatus[] = ['draft', 'review', 'ready', 'unpublished', 'rejected'];
+/** `approved` = editorially approved but still PRIVATE. Only `ready` is public, and `ready` can only be reached from `approved` (or by republishing an unpublished entry). */
+export type OwnerStatus = 'draft' | 'review' | 'approved' | 'ready' | 'unpublished' | 'rejected';
+export const OWNER_STATUSES: OwnerStatus[] = ['draft', 'review', 'approved', 'ready', 'unpublished', 'rejected'];
 export interface OwnerEntry {
   id: string;
   /** draft → review → ready (published) → unpublished. Only `ready` entries reach the app. */
@@ -35,6 +36,8 @@ export interface OwnerEntry {
   mediaReview?: MediaReview;
   /** Reviewer's note when a draft is sent back for revision, or the reason an entry was rejected. Private editorial record. */
   revisionNote?: string;
+  /** Editorial approval record (private). Approval does NOT publish: a separate step makes the entry public. */
+  approval?: { by: string; on: string };
   /** Editors can feature a published entry (ranking boost in the app). */
   featured?: boolean;
 }
@@ -124,7 +127,7 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
     if (!e.id || !SLUG.test(e.id)) { err('id must be a lowercase slug such as "my-bethlehem-reel"'); continue; }
     if (ids.has(e.id)) { err('duplicate id'); continue; }
     ids.add(e.id);
-    if (!OWNER_STATUSES.includes(e.status)) { err('status must be draft, review, ready, unpublished or rejected'); continue; }
+    if (!OWNER_STATUSES.includes(e.status)) { err('status must be draft, review, approved, ready, unpublished or rejected'); continue; }
     const isShow = !!e.slides?.length;
     const m = isShow ? slideshowMedia(e.id, e.slides!) : e.url ? parseMediaUrl(e.url) : null;
     if (!isShow && !m) err('url is not a supported YouTube, TikTok, Instagram or Facebook link (see docs/10 for accepted shapes), and there are no slideshow photos');
@@ -149,7 +152,7 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
       if (pk) packReviewGaps(pk).forEach((g) => err(`pack "${pk.id}" not reviewed: needs ${g}`));
     }
     // `review` entries get the full checks (so reviewers see problems) but are never published.
-    if (e.status === 'review') { if (!issues.some((i) => i.entryId === e.id && i.level === 'error')) warn('in review: passes validation, not yet published'); continue; }
+    if (e.status === 'review' || e.status === 'approved') { if (!issues.some((i) => i.entryId === e.id && i.level === 'error')) warn(e.status === 'approved' ? 'approved: private until it is published' : 'in review: passes validation, not yet published'); continue; }
     if (m && !issues.slice(before).length && !issues.some((i) => i.entryId === e.id && i.level === 'error')) ready.push(e);
   }
   return { issues, ready };

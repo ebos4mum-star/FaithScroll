@@ -82,13 +82,15 @@ describe('admin: workflow', () => {
     expect(canMove('draft', 'review')).toBe(true);
     expect(canMove('ready', 'unpublished')).toBe(true);
   });
-  it('publishing requires a clean validation', () => {
-    const bad = file(entry({ status: 'review', ownerConfirmedEmbedRights: false }));
+  it('publishing requires approval first and a clean validation', () => {
+    expect(canMove('review', 'ready')).toBe(false);
+    const bad = file(entry({ status: 'approved', approval: { by: 'Reviewer', on: '2026-12-15' }, ownerConfirmedEmbedRights: false }));
     expect(tryMove(bad, 'my-capernaum-2', 'ready', packIds, []).ok).toBe(false);
-    const good = file(entry({ status: 'review' }));
+    const good = file(entry({ status: 'approved', approval: { by: 'Reviewer', on: '2026-12-15' } }));
     const r = tryMove(good, 'my-capernaum-2', 'ready', packIds, []);
     expect(r.ok).toBe(true);
     expect(r.file.entries[0].status).toBe('ready');
+    expect(tryMove(file(entry({ status: 'approved' })), 'my-capernaum-2', 'ready', packIds, []).reason).toMatch(/approval record/);
   });
   it('review entries are fully validated but never published', () => {
     const v = validateOwnerFile(file(entry({ status: 'review' })), packIds, []);

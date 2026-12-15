@@ -218,5 +218,80 @@ await test('Profile list screens open in a browser (confirmation dialogs are in-
     }
   });
 
+  // ---- Feed experience (REAL: our layout, paging, panels, persistence. NOT claimed: that any third-party video actually plays; see docs/25) ----
+  const consentAll = (ctx) => ctx.addInitScript(() => { try { localStorage.setItem('faithscroll.embedConsent.v1', JSON.stringify({ youtube: true, tiktok: true, instagram: true, facebook: true })); } catch { /* ignore */ } });
+  const pageHeight = 860;
+  // Real wheel input (the same path as a trackpad/mouse swipe), not scripted scrollTo, which the paging list ignores.
+  const scrollFeed = async (page, i) => {
+    const m = await page.evaluate(() => { const el = [...document.querySelectorAll('div')].find((d) => /(auto|scroll)/.test(getComputedStyle(d).overflowY) && d.scrollHeight > d.clientHeight * 3); return { top: el.scrollTop, h: el.clientHeight }; });
+    const delta = i * m.h - m.top;
+    if (delta) { await page.mouse.move(210, 300); await page.mouse.wheel(0, delta); }
+    await page.waitForTimeout(1300);
+  };
+  // Click the control belonging to the page the viewer is looking at (neighbouring pages are mounted just off screen).
+  const clickVisible = async (page, label) => {
+    const box = await page.evaluate((l) => { const e = [...document.querySelectorAll(`[aria-label="${l}"]`)].find((x) => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight && r.width > 0; }); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, label);
+    assert.ok(box, `no visible "${label}" control`);
+    await page.mouse.click(box.x, box.y);
+  };
+  const current = (page) => page.evaluate(() => {
+    const els = [...document.querySelectorAll('[aria-label^="Creator "]')].filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; });
+    return els.map((e) => e.getAttribute('aria-label')).join('|');
+  });
+
+  await test('feed: pages one at a time, never more than one live player, however far the viewer swipes (no overlapping audio)', async (page, ctx) => {
+    await consentAll(ctx);
+    await page.goto(url); await skipOnboarding(page);
+    const seen = new Set();
+    for (let i = 0; i < 6; i++) {
+      await scrollFeed(page, i);
+      const frames = await page.locator('iframe').count();
+      assert.ok(frames <= 1, `page ${i}: ${frames} live players`);
+      seen.add(await current(page));
+    }
+    assert.ok(seen.size >= 5, 'each swipe shows a different post: ' + [...seen].join(' / '));
+  });
+
+  await test('feed: panels (story, Scripture, prayer) open and close without losing the feed position; facts and reflection are reachable', async (page) => {
+    await page.goto(url); await skipOnboarding(page);
+    await scrollFeed(page, 2);
+    const before = await current(page);
+    assert.ok(before);
+    await clickVisible(page, 'Heritage');
+    await page.getByText('Interesting facts').waitFor();
+    assert.ok(await page.getByText('Reflect').first().isVisible().catch(() => false) || await page.getByText(/reflection/i).first().isVisible());
+    await page.getByRole('button', { name: 'Close panel' }).last().click();
+    await page.waitForTimeout(500);
+    assert.equal(await current(page), before, 'same post after closing the panel (got ' + await current(page) + ')');
+    await clickVisible(page, 'Prayer');
+    await page.getByRole('button', { name: /Save this prayer|Remove saved prayer/ }).waitFor();
+    await page.getByRole('button', { name: 'Close panel' }).last().click();
+    await page.waitForTimeout(500);
+    assert.equal(await current(page), before, 'same post after the prayer panel');
+  });
+
+  await test('feed: the viewer returns to where they stopped after a reload (viewing progress)', async (page) => {
+    await page.goto(url); await skipOnboarding(page);
+    await scrollFeed(page, 3);
+    const before = await current(page);
+    await page.waitForTimeout(1200); // the position is saved a moment after the viewer settles
+    await page.reload(); await page.waitForTimeout(4500);
+    assert.equal(await current(page), before, 'after reload: ' + await current(page));
+  });
+
+  await test('feed: Facebook and Instagram show an honest note and no dead mute button; YouTube and TikTok keep the sound control', async (page) => {
+    await page.goto(url); await skipOnboarding(page);
+    let sawFb = false, sawYt = false;
+    for (let i = 0; i < 10 && !(sawFb && sawYt); i++) {
+      await scrollFeed(page, i);
+      const who = await current(page);
+      const note = await page.getByTestId('playback-note').count();
+      const mute = await page.evaluate(() => [...document.querySelectorAll('[aria-label="Mute"],[aria-label="Unmute"]')].filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }).length);
+      if (/Page\)/.test(who)) { sawFb = true; assert.ok(note >= 1, 'Facebook note shown'); assert.equal(mute, 0, 'no mute button for Facebook'); }
+      if (/Christian Media Center|Holy Christian Places|christvisua|Patheos/.test(who)) { sawYt = true; assert.equal(note, 0); assert.ok(mute >= 1, 'mute button for YouTube'); }
+    }
+    assert.ok(sawFb && sawYt, 'both kinds were reached');
+  });
+
   return results;
 }

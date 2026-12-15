@@ -11,6 +11,7 @@ import { Slideshow } from '../media/Slideshow';
 import { pageLayout } from './layout';
 import type { SheetKind } from './Sheets';
 import { safeExternalUrl } from '../community/guard';
+import { playbackSupport } from '../media/support';
 
 const open = (u: string | undefined) => { const safe = u ? safeExternalUrl(u) : null; if (safe) openExternal(safe); };
 
@@ -47,6 +48,7 @@ function PostPageImpl(p: Props) {
   const { mediaW, mediaH } = pageLayout(p.width, p.height);
   const onStatus = useCallback((st: PlayerStatus) => setStatus(st), []);
   const m = p.post.media;
+  const support = playbackSupport(m);
 
   return (
     <View style={{ width: p.width, height: p.height, backgroundColor: colors.bg }}>
@@ -76,10 +78,13 @@ function PostPageImpl(p: Props) {
           <Pressable onPress={p.onMore} accessibilityRole="button" accessibilityLabel="More options" style={styles.mute} hitSlop={8}>
             <Icon name="more" size={16} />
           </Pressable>
-          <Pressable onPress={() => p.onMutedChange(!p.muted)} accessibilityRole="button" accessibilityLabel={p.muted ? 'Unmute' : 'Mute'} style={styles.mute} hitSlop={8}>
-            <Icon name={p.muted ? 'soundOff' : 'soundOn'} size={16} />
-          </Pressable>
+          {support.remoteMute && m.provider !== 'authorized' ? (
+            <Pressable onPress={() => p.onMutedChange(!p.muted)} accessibilityRole="button" accessibilityLabel={p.muted ? 'Unmute' : 'Mute'} accessibilityState={{ selected: !p.muted }} style={styles.mute} hitSlop={8}>
+              <Icon name={p.muted ? 'soundOff' : 'soundOn'} size={16} />
+            </Pressable>
+          ) : null}
         </View>
+        {support.note && p.active ? <Text style={styles.note} accessibilityRole="text" testID="playback-note">{support.note}</Text> : null}
         <Text style={styles.title} numberOfLines={2}>{p.post.title}</Text>
         {p.post.biblicalLocation ? <View style={styles.locRow}><Icon name="pin" size={12} color={colors.olive} /><Text style={styles.loc} numberOfLines={1}>{p.post.biblicalLocation}</Text></View> : null}
 
@@ -125,6 +130,7 @@ function Action(a: { quiet?: boolean; count?: number; icon: IconName; filled?: b
 const FORMAT_LABEL = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
 const styles = lazyStyles(() => StyleSheet.create({
+  note: { color: colors.textDim, fontSize: type.caption, lineHeight: 15, paddingHorizontal: space.xs },
   fmt: { color: colors.textDim, fontSize: type.caption },
   mute: { backgroundColor: colors.surfaceHi, borderRadius: radius.pill, minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' },
   locRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs },

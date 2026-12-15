@@ -56,3 +56,30 @@ describe('staff curation', () => {
     } else expect(probe.summary).toMatch(/Blocked/);
   });
 });
+
+import { approveEntry, tryMove } from '../src/admin/logic';
+describe('approval is separate from publishing', () => {
+  const rev = (extra: Partial<OwnerEntry> = {}): OwnerEntry => ({ id: 'aa-entry', status: 'review', url: 'https://www.youtube.com/watch?v=aaaaaaaaaaa', title: 'T', creator: { name: 'c' }, ownerConfirmedEmbedRights: true, pack: 'capernaum', ...extra });
+  const ids = Object.keys(LOCATIONS);
+  const lookup = (id: string) => LOCATIONS[id as keyof typeof LOCATIONS];
+  it('approving records who and when, and makes nothing public', () => {
+    const r = approveEntry(file(rev()), 'aa-entry', 'Dr Example', '2026-12-15', ids, [], lookup);
+    expect(r.ok).toBe(true);
+    expect(r.file.entries[0]).toMatchObject({ status: 'approved', approval: { by: 'Dr Example', on: '2026-12-15' } });
+    const v = validateOwnerFile(r.file, ids, [], lookup);
+    expect(v.ready).toHaveLength(0); // approved is still private
+    const plan = planCatalog({ file: r.file, packIds: ids, postIds: [], lookup, previous: null, checkedOn: '2026-12-15' });
+    expect(plan.published).toBe(0);
+  });
+  it('needs a name, a real date, and an entry in review', () => {
+    expect(approveEntry(file(rev()), 'aa-entry', ' ', '2026-12-15', ids, [], lookup).ok).toBe(false);
+    expect(approveEntry(file(rev()), 'aa-entry', 'X', 'yesterday', ids, [], lookup).ok).toBe(false);
+    expect(approveEntry(file(rev({ status: 'draft' })), 'aa-entry', 'X', '2026-12-15', ids, [], lookup).ok).toBe(false);
+    expect(approveEntry(file(rev({ title: '' })), 'aa-entry', 'X', '2026-12-15', ids, [], lookup).ok).toBe(false);
+  });
+  it('the generic mover cannot approve, and review cannot jump to published', () => {
+    expect(tryMove(file(rev()), 'aa-entry', 'approved', ids, [], lookup).ok).toBe(false);
+    expect(tryMove(file(rev()), 'aa-entry', 'ready', ids, [], lookup).ok).toBe(false);
+    expect(canMove('approved', 'review')).toBe(true);
+  });
+});

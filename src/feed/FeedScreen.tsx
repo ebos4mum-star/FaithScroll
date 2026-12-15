@@ -26,6 +26,10 @@ import type { Engagement } from '../community/types';
 import { MoreSheet, RemoteCommentSheet } from './SocialSheets';
 import { savePrefs } from '../state/prefs';
 import { withoutHeld } from '../catalog/holds';
+import { preconnectHosts } from '../media/support';
+import { hasEmbedConsent } from '../media/embedConsent';
+
+import { loadPosition, savePosition } from './position';
 
 interface ViewToken {
   index?: number | null;
@@ -82,6 +86,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
           notedPosts: new Set(Object.keys(nc)),
           views: Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { viewCount: v.viewCount, lastViewedAt: v.lastViewedAt, totalMs: v.totalMs }])),
         };
+        // Viewing progress: reopen the app where the viewer left off (kept on this device only).
+        if (!session.feedPostId) session.feedPostId = await loadPosition(r);
         if (alive) {
           setItems(interleaveTrivia(rankPosts(all, sig), trivia, new Set(Object.keys(answers)), prefs.triviaEnabled));
           setStates(st);
@@ -110,16 +116,37 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
 
   // After a palette change the shell remounts: return to the page the user was on.
   const restored = useRef(false);
+  // Viewing progress: the list MOUNTS at the saved post (initialScrollIndex), so there is no scroll-then-correct race while pages are measured.
+  const initialIndex = useRef<number | null>(null);
+  if (initialIndex.current === null && size.h > 0 && items.length > 0 && !jumpTo) {
+    const i = session.feedPostId ? items.findIndex((it) => it.kind === 'post' && it.post.id === session.feedPostId) : -1;
+    initialIndex.current = Math.max(0, i);
+  }
   useEffect(() => {
-    if (restored.current || jumpTo || !session.feedPostId || size.h === 0 || items.length === 0) return;
-    restored.current = true;
-    const i = items.findIndex((it) => it.kind === 'post' && it.post.id === session.feedPostId);
-    if (i > 0) { listRef.current?.scrollToIndex({ index: i, animated: false }); setActiveIndex(i); }
+    if (restored.current || jumpTo || size.h === 0 || items.length === 0) return;
+    restored.current = true; // from here on the position may be saved
+    if (initialIndex.current) setActiveIndex(initialIndex.current);
   }, [items, size.h, jumpTo]);
 
   useEffect(() => {
     const it = items[activeIndex];
-    if (it?.kind === 'post') session.feedPostId = it.post.id;
+    if (it?.kind !== 'post') return;
+    if (!restored.current && !jumpTo) return; // never overwrite the saved position with the first page before it has been restored
+    session.feedPostId = it.post.id;
+    const t = setTimeout(() => savePosition(repo.current, it.post.id), 250);
+    return () => clearTimeout(t);
+  }, [items, activeIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Lightweight preloading: warm the connection to the NEXT post's provider (web, and only after the viewer consented to that provider).
+  // Nothing is mounted or played ahead of time, so there is never a second audio source.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const next = items[activeIndex + 1];
+    if (next?.kind !== 'post' || !hasEmbedConsent(next.post.media.provider)) return;
+    for (const href of preconnectHosts(next.post.media)) {
+      if (document.head.querySelector(`link[rel="preconnect"][href="${href}"]`)) continue;
+      const l = document.createElement('link'); l.rel = 'preconnect'; l.href = href; document.head.appendChild(l);
+    }
   }, [items, activeIndex]);
 
   useEffect(() => {
@@ -225,6 +252,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
           disableIntervalMomentum
           showsVerticalScrollIndicator={false}
           getItemLayout={(_, i) => ({ length: size.h, offset: size.h * i, index: i })}
+          initialScrollIndex={initialIndex.current || undefined}
           onViewableItemsChanged={onViewable}
           viewabilityConfig={VIEWABILITY}
           windowSize={3}
