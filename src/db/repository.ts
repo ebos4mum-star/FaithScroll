@@ -248,6 +248,10 @@ export class Repository {
     return res;
   }
 
+  async prefKeys(prefix: string): Promise<string[]> {
+    const rows = await this.db.getAllAsync<{ key: string }>('SELECT key FROM prefs WHERE substr(key, 1, ?) = ?', [prefix.length, prefix]);
+    return rows.map((r) => r.key);
+  }
   async deletePref(key: string): Promise<void> {
     await this.db.runAsync('DELETE FROM prefs WHERE key = ?', [key]);
   }

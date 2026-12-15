@@ -91,7 +91,13 @@ async function body(): Promise<HTMLElement> {
     }
   } else if (tab === 'hidden') {
     const items: HiddenItem[] = await s.hidden(50);
-    if (!items.length) box.append(h('p', { class: 'small' }, 'Nothing is hidden or removed.'));
+    const held = await s.heldPosts();
+    for (const hp of held) {
+      const reason = h('input', { placeholder: 'Reason for releasing', ariaLabel: 'Reason' });
+      box.append(h('div', { class: 'card' }, h('span', { class: 'b' }, 'catalog post · held'), h('p', { class: 'small' }, `${hp.postId} — ${hp.reason} (${when(hp.heldAt)})`), reason,
+        h('button', { class: 'p', onclick: async () => { try { await s.releasePost(hp.postId, reason.value.trim()); say('Released.'); } catch (e) { say(String((e as Error).message), true); } render(); } }, 'Release')));
+    }
+    if (!items.length && !held.length) box.append(h('p', { class: 'small' }, 'Nothing is hidden, removed or held.'));
     for (const it of items) {
       const reason = h('input', { placeholder: 'Reason for restoring', ariaLabel: 'Reason' });
       box.append(h('div', { class: 'card' }, h('span', { class: 'b' }, `${it.targetType.replace('_', ' ')} · ${it.state}`), h('blockquote', {}, it.body), reason,

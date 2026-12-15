@@ -65,6 +65,8 @@ export interface CommunityService {
   addResponse(id: string, r: { kind: 'encouragement' | 'scripture'; body: string; scriptureRef?: string }): Promise<void>;
   // faith feed
   engagement(postIds: string[]): Promise<Record<string, Engagement>>;
+  /** Catalog post ids that moderators have put on hold (hidden everywhere until released). Public, no personal data. */
+  catalogHeld(): Promise<string[]>;
   setLike(postId: string, liked: boolean): Promise<void>;
   listComments(postId: string): Promise<CommentNode[]>;
   /** One page of top-level comments (oldest first, after `after`) with their replies. `next` is the cursor for the following page, or null at the end. */
@@ -107,4 +109,7 @@ export interface ModerationService {
   restrictUser(userId: string, kind: 'muted' | 'banned', until: string | null, reason?: string): Promise<void>;
   liftRestrictions(userId: string, reason?: string): Promise<void>;
   revealAuthor(requestId: string, reason: string): Promise<string>;
+  holdPost(postId: string, reason: string): Promise<void>;
+  releasePost(postId: string, reason: string): Promise<void>;
+  heldPosts(): Promise<{ postId: string; reason: string; heldAt: string }[]>;
 }

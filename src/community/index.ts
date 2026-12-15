@@ -20,7 +20,7 @@ export const nullCommunity: CommunityService = new Proxy({ status: 'unconfigured
 export interface KeyValueStore { get(k: string): Promise<string | null>; set(k: string, v: string): Promise<void>; remove(k: string): Promise<void> }
 
 let instance: CommunityService | null = null;
-/** Lazily creates the real client only when configured. Session tokens are kept in the on-device SQLite prefs. */
+/** Lazily creates the real client only when configured. Session tokens are kept in the OS secure store (see secureStore.ts), never in SQLite. */
 export async function getCommunity(store: KeyValueStore, env?: Record<string, string | undefined>): Promise<CommunityService> {
   if (instance) return instance;
   const cfg = communityConfig(env);

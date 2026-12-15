@@ -3,6 +3,8 @@ import { StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-na
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
 import { POSTS } from '../data/posts';
+import { withoutHeld } from '../catalog/holds';
+import { useCommunity } from '../community/context';
 import { loadPrefs, savePrefs, type Prefs, DEFAULT_PREFS } from '../state/prefs';
 import { buildJourney, isComplete, JOURNEY_STEPS, localDate, pickJourneyPack, STEP_LABEL, type JourneyStep } from '../daily/journey';
 import { applyReminder, expoReminderAdapter, parseTime } from '../daily/reminders';
@@ -12,6 +14,7 @@ import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '.
 import { colors, lazyStyles, serif } from '../theme';
 
 export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onChanged }: { active: boolean; muted: boolean; onMutedChange: (m: boolean) => void; onOpenPost: (id: string) => void; onChanged: () => void }) {
+  const { community } = useCommunity();
   const { width } = useWindowDimensions();
   const [stores, setStores] = useState<Stores | null>(null);
   const [posts, setPosts] = useState<Post[]>(POSTS);
@@ -34,7 +37,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
     let alive = true;
     (async () => {
       const s = await getStores();
-      const [p, pr] = await Promise.all([s.repo.loadPosts(), loadPrefs(s.repo)]);
+      const [p, pr] = await Promise.all([s.repo.loadPosts().then((ps) => withoutHeld(ps, community)), loadPrefs(s.repo)]);
       if (!alive) return;
       setStores(s); setPosts(p); setPrefs(pr); setTime(pr.reminder ?? '');
       let d = await s.library.getDay(today);

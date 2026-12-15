@@ -141,6 +141,9 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
     const rows = await ok<Row[]>(this.c.rpc('post_engagement', { ids: postIds }) as any);
     return Object.fromEntries(rows.map((r) => [r.post_id, { postId: r.post_id, likes: Number(r.likes), comments: Number(r.comments), likedByMe: !!r.liked_by_me }]));
   }
+  async catalogHeld(): Promise<string[]> {
+    return (await ok<Row[]>(this.c.rpc('catalog_held') as any)).map((r) => String(r.post_id));
+  }
   async setLike(postId: string, liked: boolean): Promise<void> {
     const uid = await this.uid();
     if (liked) await ok(this.c.from('post_likes').insert({ user_id: uid, post_id: postId }) as any).catch((e) => { if ((e as CommunityError).code !== 'duplicate') throw e; });
@@ -227,6 +230,9 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
   async pending() {
     return (await ok<Row[]>(this.c.rpc('mod_pending') as any)).map((r) => ({ targetType: r.target_type, targetId: r.target_id, body: r.body, authorId: r.author_id, createdAt: r.created_at }));
   }
+  async holdPost(postId: string, reason: string) { await ok(this.c.rpc('mod_hold_post', { p_post: postId, p_reason: reason }) as any); }
+  async releasePost(postId: string, reason: string) { await ok(this.c.rpc('mod_release_post', { p_post: postId, p_reason: reason }) as any); }
+  async heldPosts() { return (await ok<Row[]>(this.c.rpc('mod_held_posts') as any)).map((r) => ({ postId: String(r.post_id), reason: String(r.reason), heldAt: String(r.held_at) })); }
   async setStatus(type: any, id: string, status: any, reason = '') { await ok(this.c.rpc('mod_set_status', { p_type: type, p_id: id, p_status: status, p_reason: reason }) as any); }
   async resolveReport(reportId: string, action: any, reason = '') { await ok(this.c.rpc('mod_resolve_report', { p_report: reportId, p_action: action, p_reason: reason }) as any); }
   async restrictUser(userId: string, kind: any, until: string | null, reason = '') { await ok(this.c.rpc('mod_restrict_user', { p_user: userId, p_kind: kind, p_until: until, p_reason: reason }) as any); }

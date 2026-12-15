@@ -13,7 +13,7 @@ const A: Record<ModActionId, ModAction> = {
   mute: { id: 'mute', label: 'Mute author for 7 days', reasonMin: 3, help: 'They cannot post, comment or respond. Moderators may mute for up to 30 days.' },
   ban: { id: 'ban', label: 'Ban author', reasonMin: 3, adminOnly: true, danger: true, help: 'Permanent until lifted. Admin only.' },
   reveal: { id: 'reveal', label: 'Reveal anonymous author', reasonMin: 10, adminOnly: true, danger: true, help: 'Admin only. Needs a written reason and is permanently logged.' },
-  mark_post: { id: 'mark_post', label: 'Mark actioned (unpublish in the catalog dashboard)', reasonMin: 3, help: 'Catalog posts are unpublished with the content dashboard; this records the decision.' },
+  mark_post: { id: 'mark_post', label: 'Hold post (hide from the app)', reasonMin: 3, help: 'Apps stop showing this catalog post within about 10 minutes. Reversible from the Hidden tab; withdraw it permanently with the content dashboard.' },
 };
 
 /** What a person with `role` may do with a queue item. Anonymous authors are never listed, so author actions use the report itself. */

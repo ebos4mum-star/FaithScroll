@@ -23,6 +23,7 @@ import { creatorKey } from '../community/creator';
 import type { Engagement } from '../community/types';
 import { MoreSheet, RemoteCommentSheet } from './SocialSheets';
 import { savePrefs } from '../state/prefs';
+import { withoutHeld } from '../catalog/holds';
 
 interface ViewToken {
   index?: number | null;
@@ -66,7 +67,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
       .then(async ({ repo: r, library }) => {
         repo.current = r;
         lib.current = library;
-        const [all, st, nc, prefs, views, answers, sp, trivia] = await Promise.all([r.loadPosts(), r.getUserStates(), r.noteCountsByPost(), loadPrefs(r), library.viewStats(), library.triviaAnswers(), library.savedPrayers(), r.loadTrivia()]);
+        const [all, st, nc, prefs, views, answers, sp, trivia] = await Promise.all([r.loadPosts().then((ps) => withoutHeld(ps, community)), r.getUserStates(), r.noteCountsByPost(), loadPrefs(r), library.viewStats(), library.triviaAnswers(), library.savedPrayers(), r.loadTrivia()]);
         const sig = {
           ...emptySignals(Date.now()), interests: prefs.interests, language: prefs.language,
           liked: new Set(Object.entries(st).filter(([, v]) => v.liked).map(([k]) => k)),
@@ -91,7 +92,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
         if (alive) setItems(POSTS.map((post) => ({ kind: 'post' as const, post })));
       });
     return () => { alive = false; };
-  }, [prefsVersion]);
+  }, [prefsVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pause everything when the app leaves the foreground.
   useEffect(() => {

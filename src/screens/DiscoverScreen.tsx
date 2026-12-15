@@ -11,12 +11,15 @@ import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
 import { NoteSheet } from '../notes/NoteSheet';
 import type { Repository } from '../db/repository';
+import { withoutHeld } from '../catalog/holds';
+import { useCommunity } from '../community/context';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
 export function DiscoverScreen({ onOpenPost, initial }: { onOpenPost: (postId: string) => void; initial?: { reference: string; nonce: number } | null }) {
   const [passage, setPassage] = useState<Passage | null>(() => (initial ? parseRef(initial.reference) : null));
   const [noteFor, setNoteFor] = useState<{ reference: string; post?: Post | null } | null>(null);
+  const { community } = useCommunity();
   const [repo, setRepo] = useState<Repository | null>(null);
   useEffect(() => { getStores().then((s) => setRepo(s.repo)).catch(() => {}); }, []);
   useEffect(() => { if (initial) { const p = parseRef(initial.reference); if (p) setPassage(p); } }, [initial?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -25,7 +28,7 @@ export function DiscoverScreen({ onOpenPost, initial }: { onOpenPost: (postId: s
   const [value, setValue] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [sheet, setSheet] = useState<{ post: Post; kind: SheetKind } | null>(null);
-  useEffect(() => { getStores().then((s) => s.repo.loadPosts()).then(setPosts).catch(() => {}); }, []);
+  useEffect(() => { getStores().then((s) => s.repo.loadPosts()).then((ps) => withoutHeld(ps, community)).then(setPosts).catch(() => {}); }, [community]);
   const facets = useMemo(() => buildFacets(posts), [posts]);
   const search = useMemo(() => searchCatalog(posts, q), [posts, q]);
   const shown = value ? postsFor(posts, kind, value) : null;

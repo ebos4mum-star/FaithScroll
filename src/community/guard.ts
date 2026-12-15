@@ -70,6 +70,7 @@ const MESSAGES: [RegExp, CommunityErrorCode, string][] = [
   [/rate_limited/, 'rate_limited', 'You’re doing that a little too quickly. Please wait a moment and try again.'],
   [/rejected_spam/, 'rejected_spam', 'This looks like spam or a solicitation, so it can’t be posted.'],
   [/duplicate/, 'duplicate', 'You already posted this recently.'],
+  [/reserved_handle/, 'invalid', 'That name is reserved. Please choose another handle.'],
   [/restricted/, 'restricted', 'Your account is currently restricted from posting.'],
   [/profile_required/, 'profile_required', 'Please finish setting up your profile first.'],
   [/not_authenticated|JWT|invalid_grant/i, 'not_authenticated', 'Please sign in to do that.'],
