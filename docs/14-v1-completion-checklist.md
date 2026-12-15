@@ -2,7 +2,7 @@
 
 Legend: ✅ done and covered by automated tests in this repo · 🧪 works locally as a demonstration · 🔌 built and tested against a real Postgres engine but **not deployed** · 🌐 needs an external service, account or decision · ⚖️ unresolved commercial embedding permission · 📱 requires verification on a physical device.
 
-No TestFlight, simulator/emulator, native build, EAS, signing, store preparation, provisioning, deployment or paid service was used in Phase 4. Automated checks: `npm test` (Jest, including the real-Postgres backend suite) and `npm run typecheck`.
+No TestFlight, simulator/emulator, native build, EAS, signing, store preparation, provisioning, deployment or paid service was used in Phases 4–5. Automated checks: `npm test` (Jest, including the real-Postgres backend suite) and `npm run typecheck`.
 
 ## 1. Fully implemented (tested here)
 - Local-first app: five tabs, Home feed with 8 actions (Like, Comment, Save, Share, Note, Heritage, Scripture, Prayer), My Bible Notes, saved posts/prayers, reflections, viewing history, Discover, Daily Faith, Bible trivia, library export/restore, light/dark appearance, onboarding.
@@ -13,6 +13,14 @@ No TestFlight, simulator/emulator, native build, EAS, signing, store preparation
 - Privacy/security: personal data stays on-device by design; input validation, https-only URL handling, client rate limiter, error mapping; the dashboard is localhost-only with token + host checks.
 - Voluntary support architecture (inactive): provider interface, tiers, "Support FaithScroll" screen stating it is not active; tests assert no entitlements/paywalls/SDK/credentials.
 
+### Phase 5 additions
+- **Scripture-to-Experience** (✅): FaithScroll is a visual Bible-discovery app, **not a Bible reader**. It bundles **no Bible text, no complete Bible database, no Bible API, no translation selector and no Bible tab**. Scripture is *structural metadata only* (66 book names/aliases/chapter counts, a reference parser and an index over the catalog). Users search a book, chapter, verse, person or event (Discover) or tap "Experience this Scripture" in a post's Scripture panel and see related videos, pictures, heritage, historical explanations, prayers and reflections, grouped by chapter, with **direct** connections (the post's own references) clearly separated from **thematic** ones (with the reason shown), plus graceful empty states. Only per-post, owner-supplied quotations that are public-domain (WEB/KJV/ASV) or have recorded permission (≤1200 chars, verses/ranges only) are shown, with attribution. An optional external link ("Read the full chapter", external site) is the only route to a whole chapter.
+- **My Bible Notes** now also accept notes on a passage (no post needed); automatic Scripture references, optional media reference, search, filter, export (Markdown/JSON) and restore all work for them; everything stays on the device.
+- **Content dashboard**: multi-book/chapter/verse/range Scripture-to-media links (direct vs thematic, thematic needs a note), licensed-passage editor, five claim classes (biblical account, tradition, evidence, **disputed**, spiritual application). The validator requires disputed claims to be hedged and rejects certainty language in them, and rejects "disputed" wording inside evidence claims. Review/publish workflow unchanged.
+- **Moderator console** (✅ code, 🔌 not deployed): `npm run admin` → `/moderation`. Report queue, pending review, hidden/removed, audit history, hide/restore/dismiss, warnings, mutes/suspensions (moderators ≤30 days), permanent bans and **author reveal for anonymous requests (admins only, reason ≥10 chars, audited)**; every action needs a reason; anonymous authors never appear in queues. Uses the existing Supabase contracts (migration 0005), anon key + email OTP only (service-role keys are rejected); never reads private notes, reflections or history, which never leave devices.
+- **Community completion**: Prayer Wall and comment pagination ("Load more"; migration 0006 `post_comments_page`), loading/empty/error states with Refresh/Try again, in-app **Notifications inbox** (Profile → Notifications, read/unread, mark all read, unread badge, opens the request or post), **community guidelines** (Profile → Community guidelines; accepted once before posting/commenting), report and block flows, confirmed account deletion. No remote push, email service or realtime subscription was added.
+- **Final audit** (see §7).
+
 ## 2. Local demonstration only
 - Sample Prayer Wall requests (fictional) exist **only** behind an explicit "Show sample requests (fictional)" button, are labelled "Sample · demonstration only", and never carry counts. With no backend configured the Community tab says it is not live. Never presented as real activity.
 - Demo comments (labelled) when the community service is not configured.
@@ -20,7 +28,7 @@ No TestFlight, simulator/emulator, native build, EAS, signing, store preparation
 
 ## 3. Backend integrations — built, tested, **not deployed** 🔌
 Accounts (optional email code), profiles, public likes, comments/replies, follows (users and creators), public + anonymously-displayed prayer requests, "I prayed for you", encouragement and Scripture responses, answered prayers/testimonies, edit/delete, notifications, reports, blocks (including blocking an anonymous author without revealing them), spam/scam scoring, rate limits, duplicate rejection, mutes/bans, moderation RPCs with audit log, anonymous-author reveal with audit, account deletion. Verified by 23 SQL/integration tests on real Postgres (PGlite) and the TypeScript guard/service tests. Details: `docs/12`.
-Gaps to be honest about: **no moderator screen in the app** (RPCs + `ModerationService` only); prayer-wall pagination uses the service's `limit/before` but the screen loads the first page only; email delivery, push notifications and realtime updates are not wired (notifications are fetched when you open Account).
+Moderation is done in the local console (`/moderation`), not in the consumer app, by design. Email delivery, push notifications and realtime updates are **not** wired (in-app inbox is fetched on open/refresh). Migrations 0001–0006 are tested on a real Postgres engine but have not been applied to any hosted project.
 
 ## 4. External dependencies / owner decisions 🌐
 - Create and configure the Supabase project, auth email sender, moderator rows, env vars (`docs/12`).
@@ -35,6 +43,12 @@ Unchanged by this phase. Embedding is via each provider's official embed/player;
 
 ## 6. Needs physical-device verification 📱
 Everything that touches a WebView or native module: playback of every provider, autoplay/mute/unmute, slideshow swiping, provider controls and branding, feed scroll position after an appearance change, safe-area/notch layout, light/dark contrast, keyboard behaviour in the Prayer Wall and comment composers, SQLite upgrade from an earlier install (schema v3→v4), background catalog sync on a real network, deep-link opening of creator/original URLs. Procedure: `docs/07-physical-device-testing-guide.md`.
+
+## 7. Final audit (Phase 5)
+Searched the codebase for TODO/placeholder text, dead buttons, bundled-data shortcuts, raw `Linking.openURL` use, Bible-API/translation code, duplicated systems and privacy leaks.
+- Fixed: Notifications previously lived inline in Account (duplicate); now one inbox. Wall/comments loaded only the first page. Posting had no guidelines step. Dashboard moderation page used an ignored `frame-ancestors` meta (now `X-Frame-Options`/CSP headers). Moderator role overreach (bans/reveals) split to admins; reasons enforced by a trigger. Cana's debated site was shown as established evidence; now `disputed`.
+- Verified: external links go through `safeExternalUrl` or fixed provider hosts; the only Bible-related outbound link is the optional chapter link; bundled `POSTS` are only first-paint/offline fallbacks and are replaced by `repo.loadPosts()`; `scripts/content.mjs` TODO strings are intentional scaffold markers that the validator rejects.
+- Not changeable here: anything needing credentials, hosting or a device (sections 3, 4, 6). **Release preparation and V2 were not started.**
 
 ## Not started (V2, by instruction)
 Native media uploads, AI features, creator accounts/monetisation, subscriptions, direct messaging.

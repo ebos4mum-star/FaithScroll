@@ -32,5 +32,14 @@ items/trivia/<id>.<hash12>.json
 
 Publishing a release = upload `content/dist/` to any static host (object storage/CDN) and set `EXPO_PUBLIC_CATALOG_URL` at build time. **Not done**: no hosting was chosen or deployed.
 
+## Scripture relations, claim classes and passages (Phase 5)
+- FaithScroll ships **no Bible text**. Each entry may list `scriptureLinks` (book/chapter/verse or range, `direct` or `thematic`; thematic needs a ≥15-char note) so one post can relate to several books, chapters or ranges.
+- Optional per-post licensed quotation: translation must be WEB, KJV or ASV (or have recorded permission), ≤1200 chars, verse/range only.
+- Claim bases: `account` (what Scripture says), `tradition`, `evidence`, `disputed`, `application`. Disputed claims must be hedged and cannot use certainty words; evidence claims cannot read as disputed.
+- Workflow (draft → review → published → unpublished) and validation gates are unchanged.
+
+## Moderator console
+`npm run admin`, then open `/moderation` on the printed localhost address. Enter your Supabase project URL and **anon** key (service-role keys are refused), sign in with an email code, and work the report queue, pending review, hidden/removed items and the audit history. Not deployed or run against a live project here.
+
 ## Provider rights
 Embedding third-party media still depends on each provider's terms and on permission from the creator where required. The dashboard makes the owner tick a confirmation for every published entry; it cannot grant or verify rights. See `docs/02`.

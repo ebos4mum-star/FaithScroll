@@ -29,7 +29,7 @@ const modHtml = readFileSync(join(root, 'admin', 'moderation.html'), 'utf8');
 const token = randomBytes(16).toString('hex');
 const PORT = Number(process.env.ADMIN_PORT ?? 4173);
 const html = readFileSync(join(root, 'admin', 'index.html'), 'utf8').replace('__TOKEN__', token);
-const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type + '; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
+const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type + '; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'content-security-policy': "frame-ancestors 'none'" }); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
 const readBody = (req) => new Promise((ok, no) => { let n = 0; const c = []; req.on('data', (d) => { n += d.length; if (n > 5_000_000) { no(new Error('too large')); req.destroy(); } else c.push(d); }); req.on('end', () => ok(Buffer.concat(c).toString('utf8'))); req.on('error', no); });
 
 createServer(async (req, res) => {

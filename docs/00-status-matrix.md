@@ -58,3 +58,13 @@ Test count: 250 (12 suites).
 | Static catalog distribution + verified incremental sync (schema v4) | ✅ | ✅ 13 + admin round trip | Hosting + real network |
 | Local content dashboard + catalog generator | ✅ | ✅ logic tests + headless-browser smoke test | — |
 | Voluntary support (inactive architecture) | ✅ | ✅ no entitlements/SDK/credentials asserted | Payments decision (owner) |
+
+## Phase 5 additions
+| Area | Implemented | Verified (automated) | Needs device / external |
+|---|:--:|:--:|:--:|
+| Scripture-to-Experience (no Bible text/reader/API; optional external chapter link) | ✅ | ✅ parser/index/license tests + UI tests | Device layout |
+| Passage notes in My Bible Notes | ✅ | ✅ | — |
+| Dashboard Scripture links, licensed passages, 5 claim classes | ✅ | ✅ | — |
+| Moderator console + migration 0005 | ✅ | ✅ real Postgres + logic tests | Deploy; live project (owner) |
+| Pagination, notification inbox, guidelines gate, retry/refresh (migration 0006) | ✅ | ✅ | Live backend; keyboard on device |
+| Final audit | ✅ | see docs/14 §7 | — |

@@ -28,6 +28,13 @@ All authorization lives in Postgres (RLS on every table, `security definer` view
 ## Moderation
 Reports go to `reports`; `mod_queue` / `mod_pending` list work; `mod_set_status`, `mod_resolve_report`, `mod_restrict_user`, `mod_lift_restrictions` act and log to `mod_actions`. Roles come from `user_roles` (`moderator`, `admin`). **There is no moderator app screen in V1**: moderation is done with these RPCs (SQL editor or a script using `ModerationService`). The integration exists and is tested; a moderator UI is a V1.x item.
 
+### Phase 5 moderation changes (migrations 0005–0006)
+- Roles: moderators can hide/restore/dismiss/warn and mute ≤30 days; **admins only** make permanent bans and use `mod_reveal_author` (reason ≥10 chars, audited). `my_role()`, `mod_hidden`, `mod_warn_user`, `mod_user_summary`, `mod_audit` support the console.
+- A trigger on `mod_actions` requires a reason (≥3 chars) for every action except `report_dismiss`.
+- `mod_queue`/`mod_pending`/`mod_hidden` never return the author of an anonymous request.
+- `post_comments_page(post, limit, after)` pages root comments with their replies. Notifications and the wall support cursor paging.
+- Private notes, reflections and history are on-device only; no table or RPC holds them.
+
 ## Account deletion
 `delete_my_account()` removes the profile and all of the person's shared content, likes, follows, reports they filed and notifications, and the auth user. The Account screen has a confirmed delete. Local data is untouched.
 
