@@ -17,3 +17,8 @@ Test the link on your phone: the dashboard shows a preview straight from your li
 
 ## Reference library
 `content/library/packs.json` holds 16 unreviewed teaching drafts (places, miracles, characters, worship, testimonies, encouragement). In the dashboard use *Fill from library pack* to start from one. They are drafts: biblical, historical and theological reviewers must sign them before anything is published.
+
+## Source search tool and current candidates
+`content/sources/candidates.json` lists public videos found by search for the draft packs (19 so far, for Siloam, Bethesda, the Dead Sea Scrolls, Hezekiah's Tunnel, Magdala, the Cyrus Cylinder, the Arch of Titus and Capernaum). `npm run sources:check` asks YouTube's official oEmbed whether each one is public and embeddable and records the creator. **This is not a rights check.** Nothing in the file is approved.
+Six of them (including the Israel Museum's Great Isaiah Scroll video and Smarthistory's Arch of Titus video) already exist as **draft** entries in `content/entries.json`, each paired with its draft teaching pack. They stay drafts until a named person watches the video, confirms attribution and embedding rights, and biblical, historical and theological reviewers sign the pack. Reviewer names and permission evidence are recorded in the private content repository, never in this public repo.
+Photographs: no photographs have been sourced or confirmed yet. Add them in the dashboard once you have checked the licence of each image.

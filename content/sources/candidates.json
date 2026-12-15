@@ -1,0 +1,214 @@
+{
+ "note": "Candidate public videos found by search. Nothing here is approved: each needs a named person to watch it and confirm attribution and embedding rights before it can be used in a story. Contains no private data.",
+ "candidates": [
+  {
+   "pack": "pool-of-siloam",
+   "url": "https://www.youtube.com/watch?v=lkIh1y78-l0",
+   "check": {
+    "status": "embeddable",
+    "title": "Unseen in Over 2,000 Years: New Pool of Siloam Excavations",
+    "creator": "Sergio & Rhoda in Israel",
+    "creatorUrl": "https://www.youtube.com/@SnR",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "pool-of-siloam",
+   "url": "https://www.youtube.com/watch?v=e5cuB3jdg3o",
+   "check": {
+    "status": "embeddable",
+    "title": "Excavating the Pool of Siloam: The Biblical Site Under Jerusalem",
+    "creator": "Ambrose Discovery",
+    "creatorUrl": "https://www.youtube.com/@DiscoverywithAmbrose",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "pool-of-siloam",
+   "url": "https://www.youtube.com/watch?v=U8yjgdtKw0Q",
+   "check": {
+    "status": "embeddable",
+    "title": "Excavation of the Entire Siloam Pool Begins",
+    "creator": "Armstrong Institute of Biblical Archaeology",
+    "creatorUrl": "https://www.youtube.com/@armstronginstitute",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "pool-of-bethesda",
+   "url": "https://www.youtube.com/watch?v=Ihl6NuXUZAc",
+   "check": {
+    "status": "embeddable",
+    "title": "Church of Saint Anne & the Pool of Bethesda - History and Travel Guide",
+    "creator": "Rick n Jess Adventures",
+    "creatorUrl": "https://www.youtube.com/@RicknJessAdventures",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "pool-of-bethesda",
+   "url": "https://www.youtube.com/watch?v=4IKIxzHAH5Q",
+   "check": {
+    "status": "embeddable",
+    "title": "Church of St. Anne & Pool of Bethesda",
+    "creator": "Jerusalem Experience - Private Tours & Video Tours",
+    "creatorUrl": "https://www.youtube.com/@jerusalemexperience",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "pool-of-bethesda",
+   "url": "https://www.youtube.com/watch?v=k5Bj1V8irUU",
+   "check": {
+    "status": "embeddable",
+    "title": "Pool of Bethesda",
+    "creator": "Jerusalem Experience - Private Tours & Video Tours",
+    "creatorUrl": "https://www.youtube.com/@jerusalemexperience",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "dead-sea-scrolls",
+   "url": "https://www.youtube.com/watch?v=nJYYR-mRL5E",
+   "check": {
+    "status": "embeddable",
+    "title": "The Great Isaiah Scroll",
+    "creator": "The Israel Museum, Jerusalem",
+    "creatorUrl": "https://www.youtube.com/@israelmuseumjerusale",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "dead-sea-scrolls",
+   "url": "https://www.youtube.com/watch?v=Wc0byP4oEJA",
+   "check": {
+    "status": "embeddable",
+    "title": "\"Great Isaiah Scroll\" Exhibition at the Israel Museum in Jer",
+    "creator": "infolivetvenglish",
+    "creatorUrl": "https://www.youtube.com/@infolivetvenglish",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "dead-sea-scrolls",
+   "url": "https://www.youtube.com/watch?v=l0fUhJeCBCY",
+   "check": {
+    "status": "embeddable",
+    "title": "Shrine of the Book Museum - Home to the Great Isaiah Scroll in Israel",
+    "creator": "Randall Christopher Niles",
+    "creatorUrl": "https://www.youtube.com/@RCNiles",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "hezekiahs-tunnel",
+   "url": "https://www.youtube.com/watch?v=6I7vsYMxrkc",
+   "check": {
+    "status": "embeddable",
+    "title": "Hezekiah’s Tunnel and the Siloam Inscription",
+    "creator": "Gospel and Spade",
+    "creatorUrl": "https://www.youtube.com/@GospelandSpade",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "hezekiahs-tunnel",
+   "url": "https://www.youtube.com/watch?v=-7cFaPGS8_c",
+   "check": {
+    "status": "embeddable",
+    "title": "Hezekiah's Tunnel - Gihon Spring to Siloam Pool - City of David, Jerusalem - Story & Walkthrough",
+    "creator": "Restoration Down Under",
+    "creatorUrl": "https://www.youtube.com/@RestorationDownUnder",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "magdala-mary",
+   "url": "https://www.youtube.com/watch?v=AhwqttmMa8A",
+   "check": {
+    "status": "embeddable",
+    "title": "The Magdala Stone: A Carved Menorah from a First-Century Synagogue",
+    "creator": "Ancient Evidence Desk",
+    "creatorUrl": "https://www.youtube.com/@AncientEvidenceDesk",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "magdala-mary",
+   "url": "https://www.youtube.com/watch?v=qj1tZw5C2dM",
+   "check": {
+    "status": "embeddable",
+    "title": "Magdala: Hometown of Mary Magdalene",
+    "creator": "Israel Collective",
+    "creatorUrl": "https://www.youtube.com/@IsraelCollective",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "cyrus-cylinder",
+   "url": "https://www.youtube.com/watch?v=qi49isNJpXg",
+   "check": {
+    "status": "embeddable",
+    "title": "The Cyrus Cylinder: Affirming the decree for [all] exiled peoples to go home in the Persian Empire.",
+    "creator": "The Noble Groove",
+    "creatorUrl": "https://www.youtube.com/@thenoblegroove",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "cyrus-cylinder",
+   "url": "https://www.youtube.com/watch?v=Iahlxzb9z68",
+   "check": {
+    "status": "embeddable",
+    "title": "British Museum 4 (Cyrus Cylinder)",
+    "creator": "Dustin Serns",
+    "creatorUrl": "https://www.youtube.com/@DustinSerns",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "arch-of-titus",
+   "url": "https://www.youtube.com/watch?v=2Pz_p8Tf24g",
+   "check": {
+    "status": "embeddable",
+    "title": "Relief from the Arch of Titus, showing The Spoils of Jerusalem being brought into Rome",
+    "creator": "Smarthistory",
+    "creatorUrl": "https://www.youtube.com/@smarthistory-art-history",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "arch-of-titus",
+   "url": "https://www.youtube.com/watch?v=LPZunJHKvCs",
+   "check": {
+    "status": "embeddable",
+    "title": "Menorah on the Arch of Titus - Roman Forum",
+    "creator": "Michael Grobman",
+    "creatorUrl": "https://www.youtube.com/@MichaelGrobman",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "capernaum",
+   "url": "https://www.youtube.com/watch?v=WmxypF1gkQA",
+   "check": {
+    "status": "embeddable",
+    "title": "Explore the Ancient Synagogue in Capernaum Where Jesus Taught",
+    "creator": "The Land And The Bible",
+    "creatorUrl": "https://www.youtube.com/@TheLandAndTheBible",
+    "checkedOn": "2026-12-15"
+   }
+  },
+  {
+   "pack": "capernaum",
+   "url": "https://www.youtube.com/watch?v=FTzDWP6Q6Yw",
+   "check": {
+    "status": "embeddable",
+    "title": "The Archaeology of Capernaum: A Closer Look at Mark 1-2 (Part 1).",
+    "creator": "Associates for Biblical Research",
+    "creatorUrl": "https://www.youtube.com/@DiggingForTruth",
+    "checkedOn": "2026-12-15"
+   }
+  }
+ ]
+}

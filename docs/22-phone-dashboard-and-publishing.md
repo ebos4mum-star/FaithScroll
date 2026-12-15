@@ -1,5 +1,7 @@
 # Phone dashboard and publishing (Cloudflare + signed catalogs)
 
+> **ON HOLD (owner decision, 2026-12-15).** The private content repository, GitHub Actions publishing and Cloudflare Access are paused until the app and the first content library are ready. Everything built is preserved: the three Cloudflare Pages projects, the workflows, the phone dashboard and the private-repo template. Development continues on media, content and core features. Resume from the setup steps below when you are ready.
+
 The code repository is **public** (kept public until development is complete). Because of that, **nothing confidential lives in it**:
 
 | Where | What | Visibility |

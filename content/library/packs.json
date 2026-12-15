@@ -2874,5 +2874,656 @@
       "What betrayal do you find hard to forgive?",
       "Where can you see God working good through a hard season?"
     ]
+  },
+  {
+    "id": "paul-silas-prison-songs",
+    "name": "Paul and Silas: songs at midnight",
+    "region": "Macedonia",
+    "modernSetting": "Philippi, northern Greece",
+    "category": "Worship",
+    "story": [
+      "In the Roman colony of Philippi, Paul and Silas were arrested after a dispute over a slave girl, beaten with rods and thrown into the inner cell with their feet in stocks. Their backs were raw and their future was uncertain. Yet at midnight they were praying and singing hymns to God, while the other prisoners listened.",
+      "Suddenly a great earthquake shook the prison, the doors flew open and everyone's chains came loose. The jailer, thinking his prisoners had escaped, was about to take his own life, but Paul called out that they were all there. The jailer asked what he must do to be saved, and he and his household believed and were baptised that night. Worship in the dark became a witness."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Acts 16:22-34 describes the beating, the midnight singing, the earthquake and the jailer's conversion."
+      },
+      {
+        "basis": "account",
+        "text": "Philippians 1:3-6 shows Paul's later joy and gratitude toward the church in Philippi."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations at Philippi have uncovered the Roman forum, the main street known as the Via Egnatia and public buildings of the Roman colony, matching the setting of Acts 16."
+      },
+      {
+        "basis": "tradition",
+        "text": "A site in Philippi is traditionally pointed out as the prison of Paul, and a church was built there; the identification rests on tradition."
+      }
+    ],
+    "spiritual": "Paul and Silas show that praise can rise from the darkest places. Their songs did not wait for an escape; worship came first, and God worked through it to open doors, including the door of a stranger's heart.",
+    "application": [
+      "Sing or pray a hymn when you feel trapped.",
+      "Let your worship be heard by people near you who are in need.",
+      "Treat those who harm you with grace, as Paul did with the jailer."
+    ],
+    "topics": [
+      "Praise",
+      "Suffering",
+      "Witness",
+      "Conversion"
+    ],
+    "characters": [
+      "Paul",
+      "Silas",
+      "the jailer"
+    ],
+    "miracles": [
+      "Earthquake opens the prison"
+    ],
+    "events": [
+      "Paul and Silas in prison at Philippi"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "midnight",
+      "chains",
+      "sing"
+    ],
+    "scripture": [
+      {
+        "reference": "Acts 16:16-34",
+        "summary": "Paul and Silas in prison."
+      },
+      {
+        "reference": "Psalm 34:1-3",
+        "summary": "I will bless the Lord at all times."
+      },
+      {
+        "reference": "Philippians 4:4",
+        "summary": "Rejoice in the Lord always."
+      },
+      {
+        "reference": "Habakkuk 3:17-19",
+        "summary": "Rejoicing in the Lord despite loss."
+      }
+    ],
+    "prayer": "Lord, you were with Paul and Silas at midnight. When I feel trapped and in pain, teach me to sing and pray anyway. Let my worship be a witness to those who are listening, and break the chains that bind me. Thank you that you meet us in the darkest hours.",
+    "reflection": "Reflect on a midnight season where worship might change your heart.",
+    "reflectionQuestions": [
+      "What would it look like to sing in your present trouble?",
+      "Who might be listening to how you respond?"
+    ]
+  },
+  {
+    "id": "magnificat",
+    "name": "The Magnificat: Mary's song",
+    "region": "Galilee and Judea",
+    "modernSetting": "Ein Karem, near Jerusalem (traditional site)",
+    "category": "Worship",
+    "story": [
+      "After the angel told Mary she would bear the Son of God, she travelled to the hill country of Judea to visit her relative Elizabeth, who was also expecting a child. Elizabeth greeted her with joy, calling her blessed because she believed that what the Lord had said would be fulfilled. Mary responded with a song of praise.",
+      "Her song celebrates a God who looks with favour on the lowly, scatters the proud, brings down rulers, lifts up the humble and fills the hungry with good things. It echoes the song of Hannah centuries earlier and the promises to Abraham. A young woman from a small town sang of a revolution of mercy that would begin with her child."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Luke 1:39-45 records Mary's visit to Elizabeth and Elizabeth's blessing."
+      },
+      {
+        "basis": "account",
+        "text": "Luke 1:46-55 records Mary's song, often called the Magnificat from the first word of its Latin text."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "tradition",
+        "text": "Christian tradition places the Visitation at Ein Karem, where the Church of the Visitation stands, with the Magnificat inscribed in many languages on its courtyard walls."
+      },
+      {
+        "basis": "evidence",
+        "text": "The song draws on themes and phrases from the Old Testament, especially Hannah's prayer in 1 Samuel 2 and the Psalms, showing how Scripture shaped Mary's own words."
+      }
+    ],
+    "spiritual": "Mary's song teaches that worship is rooted in Scripture and in God's character: he lifts the lowly, feeds the hungry and keeps his promises. Her humility and praise invite us to join the song rather than only admire it.",
+    "application": [
+      "Memorise a few lines of Mary's song and pray them.",
+      "Praise God for how he lifts the lowly.",
+      "Remember that God often begins great work with ordinary people."
+    ],
+    "topics": [
+      "Praise",
+      "Humility",
+      "Promise",
+      "Justice"
+    ],
+    "characters": [
+      "Mary",
+      "Elizabeth"
+    ],
+    "miracles": [],
+    "events": [
+      "The Visitation"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "lowly",
+      "promise",
+      "hungry"
+    ],
+    "scripture": [
+      {
+        "reference": "Luke 1:39-56",
+        "summary": "Mary visits Elizabeth and sings."
+      },
+      {
+        "reference": "1 Samuel 2:1-10",
+        "summary": "Hannah's song, echoed by Mary."
+      },
+      {
+        "reference": "Psalm 113:5-9",
+        "summary": "God lifts the poor from the dust."
+      },
+      {
+        "reference": "Genesis 12:1-3",
+        "summary": "The promise to Abraham that Mary recalls."
+      }
+    ],
+    "prayer": "Lord, my soul magnifies you. You look on the lowly with favour and keep every promise you have made. Teach me to praise you with the words of Scripture, to love the hungry and the poor, and to trust that you begin great work with ordinary people. Thank you for your mercy that reaches every generation.",
+    "reflection": "Reflect on a time God lifted you up or fed you when you were empty.",
+    "reflectionQuestions": [
+      "Which line of the Magnificat speaks to you most?",
+      "How can you join God's care for the hungry and lowly?"
+    ]
+  },
+  {
+    "id": "man-born-blind",
+    "name": "The man born blind: one thing I know",
+    "region": "Judea",
+    "modernSetting": "Jerusalem, Pool of Siloam",
+    "category": "Testimonies",
+    "story": [
+      "As Jesus walked in Jerusalem he saw a man who had been blind from birth. His disciples asked whose sin had caused it, but Jesus said it was so that the works of God might be displayed in him. He made mud with his saliva, put it on the man's eyes and told him to wash in the Pool of Siloam. The man went, washed and came back seeing.",
+      "The neighbours asked how it happened, and the religious leaders questioned him again and again. His own parents were afraid to say much. The man simply testified to what he knew: he had been blind, and now he could see. When he met Jesus again, he said, Lord, I believe, and worshipped him. His honest, simple testimony still teaches how to speak about faith."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "John 9:1-12 records the healing and the washing at the Pool of Siloam."
+      },
+      {
+        "basis": "account",
+        "text": "John 9:24-38 records the questioning, the man's testimony and his worship of Jesus."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "The Pool of Siloam in Jerusalem was uncovered in 2004, a large stepped pool of the Second Temple period at the southern end of the City of David."
+      },
+      {
+        "basis": "evidence",
+        "text": "Hezekiah's Tunnel brings spring water into the Siloam area, so the pool was a central water source for the city."
+      }
+    ],
+    "spiritual": "The man did not have all the answers, but he told the truth about what Jesus had done. His story shows that a simple testimony, told honestly, is powerful, and that Jesus seeks out those who have been rejected.",
+    "application": [
+      "Tell what Jesus has done for you in your own plain words.",
+      "Do not be intimidated by people who demand a perfect explanation.",
+      "Seek out those who have been pushed out and stand with them."
+    ],
+    "topics": [
+      "Testimony",
+      "Healing",
+      "Belief",
+      "Sight"
+    ],
+    "characters": [
+      "Jesus",
+      "the man born blind"
+    ],
+    "miracles": [
+      "Healing of a man born blind"
+    ],
+    "events": [
+      "Healing at the Pool of Siloam"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "testimony",
+      "blind",
+      "see"
+    ],
+    "scripture": [
+      {
+        "reference": "John 9:1-41",
+        "summary": "The man born blind."
+      },
+      {
+        "reference": "Isaiah 42:6-7",
+        "summary": "A light to open blind eyes."
+      },
+      {
+        "reference": "Psalm 146:8",
+        "summary": "The Lord gives sight to the blind."
+      },
+      {
+        "reference": "1 Peter 3:15",
+        "summary": "Always be ready to give an answer for your hope."
+      }
+    ],
+    "prayer": "Jesus, light of the world, you gave sight to a man who had never seen. Thank you for what you have done in my life. Give me courage to share my testimony in simple, honest words, even when others question it. Open my eyes where I am still blind, and let me worship you.",
+    "reflection": "Reflect on what you can say plainly about what Jesus has done.",
+    "reflectionQuestions": [
+      "What one thing do you know that you did not know before?",
+      "Whom might your honest story encourage?"
+    ]
+  },
+  {
+    "id": "ten-lepers-gratitude",
+    "name": "One returned: the grateful leper",
+    "region": "Samaria and Galilee",
+    "modernSetting": "Border region between Galilee and Samaria",
+    "category": "Testimonies",
+    "story": [
+      "As Jesus travelled toward Jerusalem he entered a village on the border between Galilee and Samaria. Ten men with leprosy stood at a distance and called out for mercy, because the disease kept them apart from family and community. Jesus told them to go and show themselves to the priests, and as they went, they were cleansed.",
+      "Only one of them, a Samaritan, turned back when he saw he was healed. He praised God with a loud voice, fell at Jesus' feet and thanked him. Jesus asked where the other nine were, and told the man to get up and go, for his faith had made him well. The story shows how easily gratitude is forgotten, and how precious it is."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Luke 17:11-19 records the healing of the ten and the return of the Samaritan."
+      },
+      {
+        "basis": "account",
+        "text": "Leviticus 13:45-46 describes the isolation required of those with a skin disease."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "The Old Testament law required people with certain skin diseases to live outside the camp and to be examined by a priest, which explains why the ten stood at a distance and were told to see the priests."
+      },
+      {
+        "basis": "evidence",
+        "text": "Samaritans were a distinct community with a rival temple on Mount Gerizim, and Jews and Samaritans generally avoided one another in this period."
+      }
+    ],
+    "spiritual": "The grateful Samaritan shows that gratitude turns a gift into a relationship. He received healing, but he also returned to the giver, to worship and thank him, and Jesus honoured the outsider's faith.",
+    "application": [
+      "Say thank you to God by name for specific gifts.",
+      "Write a note of thanks to someone you have not thanked.",
+      "Notice when you have received good things and forgotten to turn back."
+    ],
+    "topics": [
+      "Gratitude",
+      "Healing",
+      "Outsiders",
+      "Faith"
+    ],
+    "characters": [
+      "Jesus",
+      "the Samaritan leper"
+    ],
+    "miracles": [
+      "Healing of ten lepers"
+    ],
+    "events": [
+      "Ten lepers cleansed"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "grateful",
+      "thank",
+      "mercy"
+    ],
+    "scripture": [
+      {
+        "reference": "Luke 17:11-19",
+        "summary": "Ten lepers healed."
+      },
+      {
+        "reference": "Psalm 103:1-5",
+        "summary": "Bless the Lord and forget not all his benefits."
+      },
+      {
+        "reference": "Psalm 107:1-2",
+        "summary": "Give thanks to the Lord, for he is good."
+      },
+      {
+        "reference": "1 Thessalonians 5:18",
+        "summary": "Give thanks in all circumstances."
+      }
+    ],
+    "prayer": "Merciful Jesus, you healed ten and welcomed the one who came back to thank you. Forgive me for the times I received your gifts and forgot to say thank you. Give me a grateful heart, quick to turn back and worship. Thank you for your mercy toward outsiders and for including me.",
+    "reflection": "Reflect on who or what you have forgotten to thank.",
+    "reflectionQuestions": [
+      "What gifts of God have you taken for granted?",
+      "Who deserves your thanks this week?"
+    ]
+  },
+  {
+    "id": "philippians-4-peace",
+    "name": "Philippians 4: the peace that guards your heart",
+    "region": "Macedonia",
+    "modernSetting": "Philippi, northern Greece",
+    "category": "Encouragement",
+    "story": [
+      "Paul wrote to the Christians in Philippi from prison, yet his letter is full of joy. Near the end he urges them: do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God. The promise attached is a peace beyond understanding that guards hearts and minds in Christ Jesus.",
+      "The context is not a calm one. Paul faced imprisonment and an uncertain outcome, and the church faced a quarrel between two women, Euodia and Syntyche, whom Paul gently urged to agree. The letter shows that peace is not the absence of difficulty but the presence of God, received through prayer, thankfulness and focusing the mind on what is true and lovely."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Philippians 4:4-9 urges rejoicing, gentleness, prayer without anxiety and thinking on what is true and good."
+      },
+      {
+        "basis": "account",
+        "text": "Philippians 4:10-13 shows Paul content in every circumstance because Christ gives him strength."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Philippi was a Roman colony in Macedonia whose forum, main road and public buildings have been excavated, the setting of a church whose members lived under Roman rule."
+      },
+      {
+        "basis": "evidence",
+        "text": "The letter itself says Paul was in chains for Christ, and the text names the guard and the imperial household as hearing the gospel (Philippians 1:12-13; 4:22)."
+      }
+    ],
+    "spiritual": "The peace Paul describes is a gift received by bringing worries to God and turning thanks into a habit. It guards the heart like a sentry rather than removing every problem.",
+    "application": [
+      "Turn each worry into a specific prayer with thanks.",
+      "Choose to dwell on what is true, noble and lovely.",
+      "Look for contentment in whatever circumstances you are in."
+    ],
+    "topics": [
+      "Peace",
+      "Anxiety",
+      "Prayer",
+      "Contentment"
+    ],
+    "characters": [
+      "Paul",
+      "Euodia",
+      "Syntyche"
+    ],
+    "miracles": [],
+    "events": [
+      "Paul writes from prison"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "thanksgiving",
+      "guard"
+    ],
+    "scripture": [
+      {
+        "reference": "Philippians 4:4-9",
+        "summary": "Rejoice, pray, and think on good things."
+      },
+      {
+        "reference": "Philippians 4:10-13",
+        "summary": "Content in every situation."
+      },
+      {
+        "reference": "1 Peter 5:7",
+        "summary": "Cast all your anxiety on him."
+      },
+      {
+        "reference": "Isaiah 26:3",
+        "summary": "You keep in perfect peace those whose minds are steadfast."
+      }
+    ],
+    "prayer": "Father, I bring my worries to you instead of carrying them alone. With thanksgiving I present my requests, trusting that your peace will guard my heart and mind in Christ Jesus. Teach me to dwell on what is true and good, and to be content whatever my circumstances. Thank you for the peace that surpasses understanding.",
+    "reflection": "Reflect on the worry you most need to turn into a prayer.",
+    "reflectionQuestions": [
+      "What anxiety could you turn into a prayer today?",
+      "What can you thank God for right now?"
+    ]
+  },
+  {
+    "id": "romans-8-nothing-separates",
+    "name": "Romans 8: nothing can separate us",
+    "region": "Rome",
+    "modernSetting": "Rome, Italy",
+    "category": "Encouragement",
+    "story": [
+      "Paul wrote to the church in Rome, a mixed community of Jewish and non-Jewish believers living at the heart of an empire. In chapter 8 he moves from no condemnation for those in Christ to the work of the Spirit, the hope of future glory and the promise that God works all things for the good of those who love him.",
+      "The chapter ends with a series of questions: if God is for us, who can be against us? Who will bring a charge against those whom God has chosen? He lists trouble, hardship, persecution, famine, danger and sword, and concludes that neither death nor life, nor anything in all creation, can separate believers from the love of God in Christ Jesus. It is one of the most assuring passages in Scripture."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Romans 8:1-4 declares that there is no condemnation for those in Christ Jesus."
+      },
+      {
+        "basis": "account",
+        "text": "Romans 8:31-39 declares that nothing in all creation can separate believers from the love of God."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Early Christian communities in Rome met in homes, and archaeological work in the city has uncovered catacombs and house-church sites that show believers living under the pressure of an empire."
+      },
+      {
+        "basis": "evidence",
+        "text": "Paul's greetings in Romans 16 name many individuals, showing a network of believers in Rome in the mid-first century."
+      }
+    ],
+    "spiritual": "Romans 8 anchors the believer's security in God's love rather than in performance. Suffering is real, but it cannot undo what God has secured in Christ, so hope can be steady even in the dark.",
+    "application": [
+      "Read Romans 8:31-39 aloud when you feel anxious or condemned.",
+      "Remember that nothing can separate you from God's love.",
+      "Offer encouragement to a believer who is suffering."
+    ],
+    "topics": [
+      "Love",
+      "Security",
+      "Suffering",
+      "Hope"
+    ],
+    "characters": [
+      "Paul"
+    ],
+    "miracles": [],
+    "events": [
+      "Paul writes to the Romans"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "condemnation",
+      "separate",
+      "love"
+    ],
+    "scripture": [
+      {
+        "reference": "Romans 8:1-4",
+        "summary": "No condemnation in Christ."
+      },
+      {
+        "reference": "Romans 8:28-30",
+        "summary": "God works for the good of those who love him."
+      },
+      {
+        "reference": "Romans 8:31-39",
+        "summary": "Nothing can separate us from God's love."
+      },
+      {
+        "reference": "Psalm 118:6",
+        "summary": "The Lord is with me; I will not be afraid."
+      }
+    ],
+    "prayer": "Father, thank you that there is no condemnation for those in Christ Jesus. When I feel afraid or unworthy, remind me that nothing can separate me from your love. Hold me in suffering, and let your love steady my heart. Help me to share this hope with someone who needs it.",
+    "reflection": "Reflect on what you fear could separate you from God's love.",
+    "reflectionQuestions": [
+      "What makes you doubt God's love for you?",
+      "Whom could you encourage with this promise?"
+    ]
+  },
+  {
+    "id": "psalm-121-help",
+    "name": "Psalm 121: my help comes from the Lord",
+    "region": "Judea",
+    "modernSetting": "Hills around Jerusalem",
+    "category": "Encouragement",
+    "story": [
+      "Psalm 121 is one of the songs pilgrims sang on their journey up to Jerusalem for the festivals. It begins with a question: I lift up my eyes to the hills, where does my help come from? The answer is clear: my help comes from the Lord, the maker of heaven and earth. The road was long and dangerous, and the hills held both shrines of other gods and the risk of bandits.",
+      "The psalm then describes the God who keeps his people. He will not let your foot slip; he who watches over you will not slumber. The Lord is your keeper, your shade at your right hand, protecting you by day and night, going out and coming in, now and for evermore. It is a travelling prayer of confidence."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Psalm 121:1-2 asks where help comes from and answers that it comes from the Lord."
+      },
+      {
+        "basis": "account",
+        "text": "Psalm 121:3-8 describes the Lord as the keeper who does not sleep and watches over coming and going."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Psalms 120 to 134 each carry the heading song of ascents, and many scholars connect them with pilgrims going up to Jerusalem for the festivals."
+      },
+      {
+        "basis": "disputed",
+        "text": "Some scholars suggest the opening question refers to the hills as dangerous places, while others propose it refers to the hills as a source of hope, and the exact sense of the line is debated."
+      }
+    ],
+    "spiritual": "Psalm 121 calls us to look beyond the obstacles to the One who keeps us. God does not sleep, so he is awake when we are weary and afraid, and his care covers every journey.",
+    "application": [
+      "Pray this psalm before you travel or begin a hard day.",
+      "Look up from your worries and name who God is.",
+      "Entrust the people you love to his keeping."
+    ],
+    "topics": [
+      "Protection",
+      "Pilgrimage",
+      "Trust",
+      "Keeping"
+    ],
+    "characters": [
+      "The psalmist"
+    ],
+    "miracles": [],
+    "events": [
+      "Pilgrim journeys to Jerusalem"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "help",
+      "slumber"
+    ],
+    "scripture": [
+      {
+        "reference": "Psalm 121:1-8",
+        "summary": "The Lord watches over your coming and going."
+      },
+      {
+        "reference": "Psalm 125:1-2",
+        "summary": "As the mountains surround Jerusalem, so the Lord surrounds his people."
+      },
+      {
+        "reference": "Isaiah 40:28-31",
+        "summary": "The Lord does not grow tired or weary."
+      },
+      {
+        "reference": "Deuteronomy 31:8",
+        "summary": "The Lord goes before you and will be with you."
+      }
+    ],
+    "prayer": "Lord, my help comes from you, maker of heaven and earth. When I am weary and afraid, remind me that you do not slumber. Keep my foot from slipping, shade me from what burns, and watch over my coming and going. I entrust the people I love to your keeping today and always.",
+    "reflection": "Reflect on what you need God to keep for you today.",
+    "reflectionQuestions": [
+      "Where do you most need God's keeping?",
+      "Whom do you want to entrust to his care?"
+    ]
+  },
+  {
+    "id": "lamentations-hope",
+    "name": "Lamentations 3: new mercies in ruins",
+    "region": "Judah",
+    "modernSetting": "Jerusalem",
+    "category": "Encouragement",
+    "story": [
+      "The book of Lamentations mourns the fall of Jerusalem to Babylon in 586 BC. The writer describes a city in ruins, hunger, loss and a sense that God has turned away. These are some of the most honest and painful poems in the Bible, and they give believers permission to grieve openly rather than hide their sorrow.",
+      "In the middle of chapter 3, the poet turns toward hope. Though he remembers his affliction, he calls to mind that the steadfast love of the Lord never ceases and his mercies never come to an end, they are new every morning, and great is his faithfulness. The writer waits quietly for the Lord, trusting that God will not cast off for ever."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Lamentations 3:19-24 turns from grief to remembering the steadfast love of the Lord."
+      },
+      {
+        "basis": "account",
+        "text": "Lamentations 3:25-33 says the Lord is good to those who wait for him and does not afflict from the heart."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Babylonian records and archaeology show that Jerusalem was destroyed in 586 BC, with burn layers and debris found in the City of David excavations that match the destruction the book mourns."
+      },
+      {
+        "basis": "tradition",
+        "text": "Jewish tradition attributes the book to the prophet Jeremiah, and it is read each year on the ninth of Av, a day of mourning for the temple."
+      }
+    ],
+    "spiritual": "Lamentations teaches that faith and grief can live together. Hope here is not denial of sorrow but a choice to remember God's steadfast love in the midst of it, trusting that his mercies renew each morning.",
+    "application": [
+      "Give yourself permission to lament honestly before God.",
+      "Write down one mercy you can name this morning.",
+      "Wait quietly for God's help rather than forcing an answer."
+    ],
+    "topics": [
+      "Lament",
+      "Hope",
+      "Faithfulness",
+      "Grief"
+    ],
+    "characters": [
+      "Jeremiah"
+    ],
+    "miracles": [],
+    "events": [
+      "The fall of Jerusalem"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "mercies",
+      "morning",
+      "faithfulness"
+    ],
+    "scripture": [
+      {
+        "reference": "Lamentations 3:19-26",
+        "summary": "New mercies every morning."
+      },
+      {
+        "reference": "Psalm 30:5",
+        "summary": "Weeping may stay for the night, but joy comes in the morning."
+      },
+      {
+        "reference": "Psalm 42:5",
+        "summary": "Why are you downcast, O my soul? Put your hope in God."
+      },
+      {
+        "reference": "Jeremiah 29:11",
+        "summary": "God's plans for hope and a future."
+      }
+    ],
+    "prayer": "Faithful Lord, I come with my grief and my questions. Your steadfast love never ends, and your mercies are new every morning. Teach me to lament honestly and to wait quietly for you. Help me name one mercy today, and hold me in your faithfulness when I cannot see the way forward.",
+    "reflection": "Reflect on the sorrow you need to bring to God honestly.",
+    "reflectionQuestions": [
+      "What grief do you need to give voice to?",
+      "What mercy can you name this morning?"
+    ]
   }
 ]

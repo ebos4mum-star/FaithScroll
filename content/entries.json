@@ -1,4 +1,478 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {
+      "id": "draft-dead-sea-scrolls",
+      "status": "draft",
+      "url": "https://www.youtube.com/watch?v=nJYYR-mRL5E",
+      "title": "The Great Isaiah Scroll: Scripture preserved",
+      "creator": {
+        "name": "The Israel Museum, Jerusalem",
+        "profileUrl": "https://www.youtube.com/@israelmuseumjerusale"
+      },
+      "ownerConfirmedEmbedRights": false,
+      "notes": "Draft from the source search. Embeddable per YouTube oEmbed; rights, human review and teaching-text sign-off still required.",
+      "newPack": {
+        "id": "dead-sea-scrolls",
+        "name": "The Dead Sea Scrolls: ancient Scripture preserved",
+        "region": "Judean Desert",
+        "modernSetting": "Qumran caves, near the Dead Sea",
+        "category": "Archaeological discoveries",
+        "story": [
+          "In 1947 a young Bedouin shepherd, searching for a lost animal, found jars containing ancient scrolls in a cave near the Dead Sea. Further caves in the area yielded thousands of fragments, written mostly in Hebrew, with some Aramaic and Greek. They include copies of nearly every book of the Hebrew Bible and many other writings from before and around the time of Jesus.",
+          "One of the best-known finds is the Great Isaiah Scroll, a nearly complete copy of Isaiah from the second century BC. It is a thousand years older than the earliest manuscripts previously known, yet it agrees closely with the text read today. The discovery gave believers fresh confidence that the Scriptures were carefully handed down."
+        ],
+        "heritage": [
+          {
+            "basis": "account",
+            "text": "Isaiah 40:8 states that the word of our God stands forever, a verse also found in the Isaiah scroll."
+          },
+          {
+            "basis": "account",
+            "text": "Luke 4:17-21 shows Jesus reading from the scroll of Isaiah in the synagogue."
+          }
+        ],
+        "historicalContext": [
+          {
+            "basis": "evidence",
+            "text": "The Dead Sea Scrolls were discovered between 1947 and 1956 in eleven caves near Qumran, and the Great Isaiah Scroll is displayed in the Shrine of the Book at the Israel Museum in Jerusalem."
+          },
+          {
+            "basis": "disputed",
+            "text": "Many scholars propose that the scrolls were linked to a Jewish community living at Qumran, often identified with the Essenes, but others suggest different origins, and the question remains debated."
+          }
+        ],
+        "spiritual": "The scrolls remind us that Scripture came to us through faithful generations who copied it with care. They also show the world of study and devotion in which Jesus and his first followers read and taught the Scriptures.",
+        "application": [
+          "Give thanks for the people who preserved Scripture over centuries.",
+          "Read a passage of Isaiah slowly and imagine it in a scroll.",
+          "Make time to study Scripture carefully rather than rushing."
+        ],
+        "topics": [
+          "Scripture",
+          "Preservation",
+          "Archaeology",
+          "Isaiah"
+        ],
+        "characters": [
+          "Isaiah"
+        ],
+        "miracles": [],
+        "events": [
+          "Discovery of the Dead Sea Scrolls"
+        ],
+        "language": "en",
+        "prayerAnchors": [
+          "preserved",
+          "generations"
+        ],
+        "scripture": [
+          {
+            "reference": "Isaiah 40:6-8",
+            "summary": "The word of God stands forever."
+          },
+          {
+            "reference": "Isaiah 53:1-12",
+            "summary": "A passage found in the Great Isaiah Scroll."
+          },
+          {
+            "reference": "Luke 4:16-21",
+            "summary": "Jesus reads from the Isaiah scroll."
+          },
+          {
+            "reference": "2 Timothy 3:16-17",
+            "summary": "All Scripture is inspired and useful."
+          }
+        ],
+        "prayer": "Faithful God, thank you for the generations who copied and preserved your word with care. Help me to read it with attention and to trust what it says. Let your word stand forever in my heart, and keep me hungry for it as the scribes were. Teach me to treasure what was handed down to me.",
+        "reflection": "Reflect on the long chain of people who carried Scripture to you.",
+        "reflectionQuestions": [
+          "Who first handed Scripture to you?",
+          "What passage would you like to study more slowly?"
+        ]
+      }
+    },
+    {
+      "id": "draft-arch-of-titus",
+      "status": "draft",
+      "url": "https://www.youtube.com/watch?v=2Pz_p8Tf24g",
+      "title": "The Arch of Titus: Jerusalem’s temple remembered in Rome",
+      "creator": {
+        "name": "Smarthistory",
+        "profileUrl": "https://www.youtube.com/@smarthistory-art-history"
+      },
+      "ownerConfirmedEmbedRights": false,
+      "notes": "Draft from the source search. Embeddable per YouTube oEmbed; rights, human review and teaching-text sign-off still required.",
+      "newPack": {
+        "id": "arch-of-titus",
+        "name": "The Arch of Titus: the fall of the temple remembered",
+        "region": "Rome",
+        "modernSetting": "Roman Forum, Rome, Italy",
+        "category": "Historical events",
+        "story": [
+          "Jesus once walked with his disciples past the great temple in Jerusalem, and when they admired its stones, he said that not one stone would be left on another. The words were deeply troubling. The temple was the centre of Jewish worship and the pride of the city, rebuilt and expanded by Herod the Great.",
+          "In AD 70, during a Jewish revolt against Rome, the army of Titus captured Jerusalem and destroyed the temple. The events marked a turning point for Judaism and for the first Christians, who saw in the destruction the fulfilment of Jesus' warning. Many believers had already fled the city, remembering his instructions to flee when they saw Jerusalem surrounded."
+        ],
+        "heritage": [
+          {
+            "basis": "account",
+            "text": "Luke 21:5-6 records Jesus' words that the temple stones would be thrown down."
+          },
+          {
+            "basis": "account",
+            "text": "Luke 21:20-24 warns of Jerusalem surrounded by armies and urges flight."
+          }
+        ],
+        "historicalContext": [
+          {
+            "basis": "evidence",
+            "text": "The Arch of Titus in Rome, built shortly after Titus' death, has a relief showing Roman soldiers carrying the temple's menorah and other treasures in a triumphal procession."
+          },
+          {
+            "basis": "evidence",
+            "text": "The first-century historian Josephus, who witnessed the siege, describes the burning of the temple in AD 70 in his work The Jewish War."
+          }
+        ],
+        "spiritual": "The fall of the temple shows that even the grandest religious structures are not permanent. Jesus pointed his followers beyond buildings to himself as the true temple, a place where God meets his people.",
+        "application": [
+          "Hold your religious traditions and buildings with open hands.",
+          "Listen to the warnings Jesus gave and take them seriously.",
+          "Remember that God dwells with his people, not only in buildings."
+        ],
+        "topics": [
+          "Temple",
+          "Prophecy",
+          "Jerusalem",
+          "Judgment"
+        ],
+        "characters": [
+          "Jesus",
+          "Titus"
+        ],
+        "miracles": [],
+        "events": [
+          "The destruction of Jerusalem in AD 70"
+        ],
+        "language": "en",
+        "prayerAnchors": [
+          "temple",
+          "warning"
+        ],
+        "scripture": [
+          {
+            "reference": "Luke 21:5-24",
+            "summary": "Jesus speaks of the temple's destruction."
+          },
+          {
+            "reference": "Matthew 24:1-2",
+            "summary": "Not one stone will be left."
+          },
+          {
+            "reference": "John 2:19-21",
+            "summary": "Jesus speaks of the temple of his body."
+          },
+          {
+            "reference": "Hebrews 8:1-2",
+            "summary": "Christ serves in the true tent."
+          }
+        ],
+        "prayer": "Lord Jesus, you spoke about the fall of the temple with sorrow and truth. Teach me to listen to your warnings and to hold buildings and traditions loosely. Be my temple and my meeting place with the Father, and keep my heart rooted in you when everything around me is shaken.",
+        "reflection": "Reflect on what you rely on that could be shaken.",
+        "reflectionQuestions": [
+          "What stones in your life feel permanent but are not?",
+          "How does knowing Jesus as the true temple change your worship?"
+        ]
+      }
+    },
+    {
+      "id": "draft-pool-of-siloam",
+      "status": "draft",
+      "url": "https://www.youtube.com/watch?v=U8yjgdtKw0Q",
+      "title": "Pool of Siloam: the pool where the blind man washed",
+      "creator": {
+        "name": "Armstrong Institute of Biblical Archaeology",
+        "profileUrl": "https://www.youtube.com/@armstronginstitute"
+      },
+      "ownerConfirmedEmbedRights": false,
+      "notes": "Draft from the source search. Embeddable per YouTube oEmbed; rights, human review and teaching-text sign-off still required.",
+      "newPack": {
+        "id": "pool-of-siloam",
+        "name": "The Pool of Siloam",
+        "region": "Jerusalem",
+        "modernSetting": "City of David, Jerusalem",
+        "category": "Archaeological discoveries",
+        "story": [
+          "In John 9 Jesus meets a man who had been blind from birth. He makes a paste with spit and clay, puts it on the man's eyes, and tells him to go and wash in the Pool of Siloam. The man goes, washes, and returns able to see, to the astonishment of his neighbours.",
+          "For many years, the exact location of the pool was uncertain. In 2004, repairs to a pipe in the City of David exposed ancient stone steps, and excavators uncovered a large stepped pool from the time of the Second Temple. The Gospel story is anchored in a real place that pilgrims once used for ritual purity."
+        ],
+        "heritage": [
+          {
+            "basis": "account",
+            "text": "John 9:1-12 says Jesus told the man to wash in the Pool of Siloam and that he returned seeing."
+          },
+          {
+            "basis": "account",
+            "text": "John adds that Siloam means sent, and uses the word for the sending of Jesus throughout the Gospel."
+          }
+        ],
+        "historicalContext": [
+          {
+            "basis": "evidence",
+            "text": "Excavations beginning in 2004 revealed a monumental stepped pool in the City of David, and coins and pottery from the layers beneath its plaster date its construction to the late Second Temple period."
+          },
+          {
+            "basis": "disputed",
+            "text": "Some scholars question whether the newly excavated pool is the very one John names, since an older pool fed by Hezekiah's water system also lay nearby; the matter is debated."
+          }
+        ],
+        "spiritual": "The pool shows how God meets people through ordinary water and an act of obedience. The man receives sight, and the story invites us to move from not seeing to seeing who Jesus is. It also warns that people can refuse to see what is plainly in front of them.",
+        "application": [
+          "Obey the small instruction you have been given, even if it seems odd.",
+          "Ask God to open your eyes to what he is doing around you.",
+          "Tell others plainly what Jesus has done for you, as the man did."
+        ],
+        "topics": [
+          "Sight",
+          "Healing",
+          "Obedience",
+          "Archaeology"
+        ],
+        "characters": [
+          "Jesus",
+          "The blind man"
+        ],
+        "miracles": [
+          "Healing of the man born blind"
+        ],
+        "events": [
+          "Rediscovery of the Pool of Siloam"
+        ],
+        "language": "en",
+        "prayerAnchors": [
+          "plainly",
+          "others",
+          "jesus"
+        ],
+        "scripture": [
+          {
+            "reference": "John 9:1-12",
+            "summary": "Jesus gives sight to a man born blind after he washes in the Pool of Siloam."
+          },
+          {
+            "reference": "John 9:35-38",
+            "summary": "The man comes to believe in Jesus."
+          },
+          {
+            "reference": "Isaiah 35:5",
+            "summary": "A prophecy that the eyes of the blind will be opened."
+          }
+        ],
+        "prayer": "Lord Jesus, you opened the eyes of a man who had never seen. Open my eyes to your presence and to your work in my life. Give me the humility to obey your simple instructions, and the courage to tell others plainly what you have done for me.",
+        "reflection": "Pause to ask where you most need Jesus' help to see.",
+        "reflectionQuestions": [
+          "What do you wish you could see more clearly right now?",
+          "What small act of obedience might God be asking of you?"
+        ]
+      }
+    },
+    {
+      "id": "draft-hezekiahs-tunnel",
+      "status": "draft",
+      "url": "https://www.youtube.com/watch?v=6I7vsYMxrkc",
+      "title": "Hezekiah’s Tunnel and the Siloam inscription",
+      "creator": {
+        "name": "Gospel and Spade",
+        "profileUrl": "https://www.youtube.com/@GospelandSpade"
+      },
+      "ownerConfirmedEmbedRights": false,
+      "notes": "Draft from the source search. Embeddable per YouTube oEmbed; rights, human review and teaching-text sign-off still required.",
+      "newPack": {
+        "id": "hezekiahs-tunnel",
+        "name": "Hezekiah's Tunnel and the Siloam Inscription",
+        "region": "Jerusalem",
+        "modernSetting": "City of David, Jerusalem",
+        "category": "Archaeological discoveries",
+        "story": [
+          "Around the end of the eighth century BC, Jerusalem faced the threat of an Assyrian siege. King Hezekiah strengthened the city's defences and ensured its water supply. The Bible says he stopped the water of the springs outside the city and directed it inside, preparing for the pressure of an attack.",
+          "Visitors can still walk through the long rock-cut tunnel that carries water from the Gihon Spring to a pool inside the city. In 1880 a Hebrew inscription was found inside the tunnel describing how two teams of workers dug toward each other and met. The text offers a rare glimpse of the engineering of ancient Judah."
+        ],
+        "heritage": [
+          {
+            "basis": "account",
+            "text": "2 Kings 20:20 and 2 Chronicles 32:30 credit Hezekiah with bringing water into the city through a conduit."
+          },
+          {
+            "basis": "account",
+            "text": "Isaiah 22:11 refers to a reservoir made for the water of the old pool."
+          }
+        ],
+        "historicalContext": [
+          {
+            "basis": "evidence",
+            "text": "A winding rock-cut tunnel about 530 metres long links the Gihon Spring to the Pool of Siloam area, and it can be walked today."
+          },
+          {
+            "basis": "evidence",
+            "text": "The Siloam Inscription, written in ancient Hebrew in the tunnel wall, describes the meeting of the two digging teams. It was removed in the nineteenth century and is now held in Istanbul."
+          },
+          {
+            "basis": "disputed",
+            "text": "Scholars debate the exact date of the tunnel; the biblical link to Hezekiah is widely accepted, but some propose a different period."
+          }
+        ],
+        "spiritual": "Hezekiah prepared wisely, but the Bible makes clear that deliverance came from God, not from engineering alone. The story holds together human preparation and trust in the Lord, and it shows that faith can lead us to act responsibly.",
+        "application": [
+          "Prepare with wisdom for the challenges ahead while trusting God with the outcome.",
+          "Take time to thank God for the quiet work of those who built things you rely on.",
+          "Pray before big decisions, as Hezekiah did in his crisis."
+        ],
+        "topics": [
+          "Trust",
+          "Preparation",
+          "Water",
+          "Archaeology"
+        ],
+        "characters": [
+          "Hezekiah"
+        ],
+        "miracles": [],
+        "events": [
+          "Assyrian threat to Jerusalem",
+          "Hezekiah brings water into the city"
+        ],
+        "language": "en",
+        "prayerAnchors": [
+          "pressure",
+          "prepare",
+          "outcome"
+        ],
+        "scripture": [
+          {
+            "reference": "2 Kings 20:20",
+            "summary": "Hezekiah makes a pool and a conduit and brings water into the city."
+          },
+          {
+            "reference": "2 Chronicles 32:30",
+            "summary": "Hezekiah closes the upper outlet of the Gihon spring and directs the water down to the city."
+          },
+          {
+            "reference": "2 Kings 19:14-19",
+            "summary": "Hezekiah brings the Assyrian threat to the Lord in prayer."
+          }
+        ],
+        "prayer": "Lord, you are my strength in every threat. Give me wisdom to prepare well and humility to trust you with the outcome. When pressure rises around me, teach me to bring my fear to you in prayer first, and to be thankful for the quiet work of others that sustains me.",
+        "reflection": "Think about how wisdom and trust work together.",
+        "reflectionQuestions": [
+          "What preparation is God asking of you, and what must you simply trust him with?",
+          "Who has quietly sustained you, and have you thanked them?"
+        ]
+      }
+    },
+    {
+      "id": "draft-magdala-mary",
+      "status": "draft",
+      "url": "https://www.youtube.com/watch?v=qj1tZw5C2dM",
+      "title": "Magdala: the hometown of Mary Magdalene",
+      "creator": {
+        "name": "Israel Collective",
+        "profileUrl": "https://www.youtube.com/@IsraelCollective"
+      },
+      "ownerConfirmedEmbedRights": false,
+      "notes": "Draft from the source search. Embeddable per YouTube oEmbed; rights, human review and teaching-text sign-off still required.",
+      "newPack": {
+        "id": "magdala-mary",
+        "name": "Mary Magdalene: first witness of the resurrection",
+        "region": "Galilee",
+        "modernSetting": "Migdal, on the western shore of the Sea of Galilee",
+        "category": "Characters",
+        "story": [
+          "Mary is called Magdalene in the Gospels, most likely because of her connection to Magdala, a fishing town on the western shore of the Sea of Galilee. Luke says that Jesus had freed her from seven demons, and that she travelled with him and supported his ministry with other women from their own resources. She stayed near the cross when many fled.",
+          "On the first Easter morning, John records that she came to the tomb and found it empty, and wept outside. Jesus spoke her name, and she recognised him. He sent her to tell the others, which made her the first witness to announce the risen Lord. Her story is about being known by name and sent with good news."
+        ],
+        "heritage": [
+          {
+            "basis": "account",
+            "text": "Luke 8:1-3 lists Mary called Magdalene among the women who followed and supported Jesus."
+          },
+          {
+            "basis": "account",
+            "text": "John 20:1-18 describes her at the tomb and Jesus calling her by name."
+          }
+        ],
+        "historicalContext": [
+          {
+            "basis": "evidence",
+            "text": "Excavations at Magdala beginning in 2009 uncovered a first-century synagogue, including a carved stone with an image of a menorah, in a town on the shore of the Sea of Galilee."
+          },
+          {
+            "basis": "disputed",
+            "text": "Popular tradition has often identified Mary Magdalene with the sinful woman of Luke 7, but the Gospels do not say so, and many scholars today treat them as different people."
+          }
+        ],
+        "spiritual": "Mary Magdalene was known, healed and sent. She shows that a life restored by Jesus can become a life of witness, and that the risen Lord meets people in their grief by calling them by name.",
+        "application": [
+          "Bring your sorrow to Jesus and listen for him to speak your name.",
+          "Tell someone this week what Jesus has done for you.",
+          "Support the work of Christ with your time and resources, as the women did."
+        ],
+        "topics": [
+          "Resurrection",
+          "Witness",
+          "Healing",
+          "Discipleship"
+        ],
+        "characters": [
+          "Mary Magdalene",
+          "Jesus"
+        ],
+        "miracles": [],
+        "events": [
+          "Mary meets the risen Jesus"
+        ],
+        "language": "en",
+        "prayerAnchors": [
+          "name",
+          "tomb",
+          "witness"
+        ],
+        "scripture": [
+          {
+            "reference": "Luke 8:1-3",
+            "summary": "Women who supported Jesus' ministry."
+          },
+          {
+            "reference": "John 19:25",
+            "summary": "Mary near the cross."
+          },
+          {
+            "reference": "John 20:1-18",
+            "summary": "Mary meets the risen Jesus."
+          },
+          {
+            "reference": "Mark 16:9",
+            "summary": "Mark's longer ending mentions Jesus appearing first to Mary."
+          }
+        ],
+        "prayer": "Risen Lord, you called Mary by name at the tomb and turned her sorrow into joy. Speak my name when I weep and cannot see you. Send me to share the good news with courage, and let my life be a witness to what you have done. Thank you that you know me and call me.",
+        "reflection": "Reflect on what it means that the risen Jesus calls you by name.",
+        "reflectionQuestions": [
+          "When have you felt Jesus speak to you personally?",
+          "Who needs to hear the news you have received?"
+        ]
+      }
+    },
+    {
+      "id": "draft-capernaum",
+      "status": "draft",
+      "url": "https://www.youtube.com/watch?v=WmxypF1gkQA",
+      "title": "The synagogue of Capernaum",
+      "creator": {
+        "name": "The Land And The Bible",
+        "profileUrl": "https://www.youtube.com/@TheLandAndTheBible"
+      },
+      "ownerConfirmedEmbedRights": false,
+      "notes": "Draft from the source search. Embeddable per YouTube oEmbed; rights, human review and teaching-text sign-off still required.",
+      "pack": "capernaum"
+    }
+  ]
 }

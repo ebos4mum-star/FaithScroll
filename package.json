@@ -54,7 +54,8 @@
     "catalog:rollback": "node scripts/admin.mjs catalog rollback",
     "preview:build": "node scripts/build-preview.mjs",
     "verify:supabase": "node scripts/verify-supabase.mjs",
-    "dashboard:build": "node scripts/build-dashboard.mjs"
+    "dashboard:build": "node scripts/build-dashboard.mjs",
+    "sources:check": "node scripts/source-check.mjs"
   },
   "private": true,
   "jest": {
