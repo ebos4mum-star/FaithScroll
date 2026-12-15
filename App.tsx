@@ -129,7 +129,8 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
       <StatusBar barStyle={scheme === 'light' ? 'dark-content' : 'light-content'} />
       {wide && <Rail tab={tab} setTab={setTab} />}
       {!online && <View style={styles.offline} accessibilityRole="alert"><Text style={styles.offlineText}>You’re offline. Stories, notes and saved items still work; videos, the community and updates need a connection.</Text></View>}
-      <View style={[{ flex: 1 }, wide && { maxWidth: tab === 'home' || tab === 'daily' ? 560 : 820, alignSelf: 'center', width: '100%' }]}>
+      <View style={[{ flex: 1 }, wide && { alignItems: 'center', backgroundColor: tab === 'home' ? '#0B0A08' : colors.bg }]}>
+      <View style={[{ flex: 1 }, wide && { width: '100%', maxWidth: tab === 'home' || tab === 'daily' ? 560 : 820 }]}>
         {/* Home stays mounted (scroll position kept); its players pause while another tab is open */}
         <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
           <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} suspended={tab === 'daily'} jumpTo={jump} onJumpConsumed={() => setJump(null)} prefsVersion={prefsVersion} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
@@ -138,6 +139,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
         {visited.has('prayer') && <View style={{ flex: 1, display: tab === 'prayer' ? 'flex' : 'none' }}><PrayerScreen /></View>}
         {tab === 'daily' && <DailyFaithScreen active muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => {}} />}
         {visited.has('profile') && <View style={{ flex: 1, display: tab === 'profile' ? 'flex' : 'none' }}><ProfileScreen active={tab === 'profile'} onOpenPost={openPost} onOpenPrayerWall={() => setTab('prayer')} onExperience={openScripture} notesVersion={notesVersion} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} /></View>}
+      </View>
       </View>
       {!wide && <View style={styles.bar} accessibilityRole="tablist">
         {TABS.map((t) => {

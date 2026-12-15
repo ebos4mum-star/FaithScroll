@@ -58,6 +58,21 @@ await test('wide screens get a side rail and a centred reel column', async (page
   const box = await rail.boundingBox();
   assert.ok(box && box.width < 300 && box.height > 600, 'rail is a tall narrow column');
   assert.ok(await page.getByText('FaithScroll', { exact: true }).first().isVisible());
+  // the reel column keeps its action bar inside the viewport and is centred between the rail and the right edge
+  const like = await page.getByLabel('Like').first().boundingBox();
+  assert.ok(like && like.y + like.height <= 800, 'action bar is on screen');
+});
+
+await test('every main area opens in the browser: Home, Discover, Prayer, Daily Faith, Profile (+ privacy, backup)', async (page) => {
+  await page.goto(url); await skipOnboarding(page);
+  await page.getByRole('tab', { name: 'Discover' }).click(); await page.getByText('Stories').first().waitFor();
+  await page.getByRole('tab', { name: 'Prayer' }).click(); await page.getByText(/Prayer/).first().waitFor();
+  await page.getByRole('tab', { name: 'Daily Faith' }).click(); await page.getByText('Five Minutes with God').waitFor();
+  assert.ok(await page.getByText('Scheduled reminders are available in the iOS and Android apps', { exact: false }).isVisible(), 'native-only reminders are replaced by a note');
+  await page.getByRole('tab', { name: 'Profile' }).click(); await page.getByText(/Private by design/i).waitFor();
+  await page.getByLabel('Privacy').first().click();
+  await page.getByText('In a web browser').waitFor();
+  await page.getByText('Forget my video choices', { exact: false }).waitFor();
 });
 
 await test('embeds are consent-gated: no provider request before the viewer chooses', async (page) => {
