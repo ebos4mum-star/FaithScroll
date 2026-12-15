@@ -9,6 +9,7 @@ import { DailyFaithScreen } from './src/screens/DailyFaithScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { Onboarding } from './src/screens/Onboarding';
 import { getStores } from './src/db/open';
+import { maybeSyncCatalog } from './src/catalog/auto';
 import { POSTS } from './src/data/posts';
 import { interestOptions, loadPrefs, savePrefs, type Appearance } from './src/state/prefs';
 import { colors, lazyStyles, setScheme } from './src/theme';
@@ -47,6 +48,14 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   useEffect(() => {
     getStores().then(async (s) => { const p = await loadPrefs(s.repo); onAppearance(p.appearance); setOnboarding(p.onboarded ? 'done' : 'show'); }).catch(() => setOnboarding('done'));
   }, [onAppearance]);
+
+  // Background catalog refresh (static files only; no-op unless a catalog URL is configured at build time).
+  useEffect(() => {
+    if (onboarding !== 'done') return;
+    let alive = true;
+    getStores().then((st) => maybeSyncCatalog(st.repo)).then((r) => { if (alive && r?.status === 'updated') setPrefsVersion((v) => v + 1); }).catch(() => {});
+    return () => { alive = false; };
+  }, [onboarding]);
 
   const openPost = useCallback((postId: string) => {
     setJump({ postId, nonce: Date.now() });

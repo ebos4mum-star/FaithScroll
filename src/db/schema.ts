@@ -2,7 +2,7 @@ import type { SqlDb } from './types';
 
 /** Bump when catalog content changes; content tables are rebuilt, user tables are preserved. */
 export const CONTENT_VERSION = 3;
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** Changes whenever the shipped catalog (incl. owner entries) changes, so edits to content/entries.json reseed. */
 export function contentKey(seed: unknown): string {
@@ -145,6 +145,20 @@ CREATE TABLE IF NOT EXISTS prayer_encouragements (
 CREATE INDEX IF NOT EXISTS idx_enc_req ON prayer_encouragements(request_id);
 `;
 
+// v4 (Phase 4): downloaded catalog items (posts, trivia) + tombstones. Never touched by bundled reseeding or by user-data features.
+const V4 = `
+CREATE TABLE IF NOT EXISTS catalog_items (
+  kind TEXT NOT NULL,
+  id TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  body TEXT,
+  removed INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (kind, id)
+);
+`;
+
 export async function migrate(db: SqlDb): Promise<void> {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
@@ -168,6 +182,17 @@ export async function migrate(db: SqlDb): Promise<void> {
     await db.execAsync('BEGIN');
     try {
       await db.execAsync(V3);
+      await db.execAsync(`PRAGMA user_version = 3`);
+      await db.execAsync('COMMIT');
+    } catch (e) {
+      await db.execAsync('ROLLBACK');
+      throw e;
+    }
+  }
+  if (from < 4) {
+    await db.execAsync('BEGIN');
+    try {
+      await db.execAsync(V4);
       await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
       await db.execAsync('COMMIT');
     } catch (e) {

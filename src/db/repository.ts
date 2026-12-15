@@ -1,5 +1,7 @@
 import type { LocationPack, Post, ProviderId, MediaFormat } from '../types';
 import { contentKey, migrate } from './schema';
+import { CatalogStore } from '../catalog/store';
+import { TRIVIA, type TriviaQuestion } from '../data/trivia';
 import type { SqlDb } from './types';
 import type { NoteFacets, NoteQuery, NoteRecord, PostSnapshot } from '../notes/types';
 import { newUid } from '../notes/snapshot';
@@ -67,7 +69,23 @@ export class Repository {
     return r?.n ?? 0;
   }
 
+  /** Bundled + downloaded catalog, minus anything withdrawn. Downloaded items override bundled ones with the same id. */
   async loadPosts(): Promise<Post[]> {
+    const store = new CatalogStore(this.db);
+    const [bundled, extra, gone] = await Promise.all([this.loadBundledPosts(), store.posts(), store.removedIds('post')]);
+    const byId = new Map(bundled.filter((p) => !gone.has(p.id)).map((p) => [p.id, p]));
+    for (const p of extra) byId.set(p.id, p);
+    return [...byId.values()];
+  }
+  async loadTrivia(): Promise<TriviaQuestion[]> {
+    const store = new CatalogStore(this.db);
+    const [extra, gone] = await Promise.all([store.trivia(), store.removedIds('trivia')]);
+    const byId = new Map(TRIVIA.filter((q) => !gone.has(q.id)).map((q) => [q.id, q]));
+    for (const q of extra) byId.set(q.id, q);
+    return [...byId.values()];
+  }
+
+  async loadBundledPosts(): Promise<Post[]> {
     const rows = await this.db.getAllAsync<PostRow>(
       `SELECT p.*, l.json AS pack_json FROM posts p JOIN location_packs l ON l.id = p.pack_id ORDER BY p.position`,
     );

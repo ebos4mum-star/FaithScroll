@@ -11,7 +11,7 @@ import { record } from '../diagnostics';
 import { PostPage } from './PostPage';
 import { CommentSheet, InfoSheet, type SheetKind } from './Sheets';
 import { NoteSheet } from '../notes/NoteSheet';
-import { TRIVIA } from '../data/trivia';
+
 import { rankPosts, emptySignals } from '../reco/engine';
 import { interleaveTrivia, type FeedItem } from '../daily/trivia';
 import { loadPrefs } from '../state/prefs';
@@ -52,7 +52,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
       .then(async ({ repo: r, library }) => {
         repo.current = r;
         lib.current = library;
-        const [all, st, nc, prefs, views, answers, sp] = await Promise.all([r.loadPosts(), r.getUserStates(), r.noteCountsByPost(), loadPrefs(r), library.viewStats(), library.triviaAnswers(), library.savedPrayers()]);
+        const [all, st, nc, prefs, views, answers, sp, trivia] = await Promise.all([r.loadPosts(), r.getUserStates(), r.noteCountsByPost(), loadPrefs(r), library.viewStats(), library.triviaAnswers(), library.savedPrayers(), r.loadTrivia()]);
         const sig = {
           ...emptySignals(Date.now()), interests: prefs.interests, language: prefs.language,
           liked: new Set(Object.entries(st).filter(([, v]) => v.liked).map(([k]) => k)),
@@ -61,7 +61,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
           views: Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { viewCount: v.viewCount, lastViewedAt: v.lastViewedAt, totalMs: v.totalMs }])),
         };
         if (alive) {
-          setItems(interleaveTrivia(rankPosts(all, sig), TRIVIA, new Set(Object.keys(answers)), prefs.triviaEnabled));
+          setItems(interleaveTrivia(rankPosts(all, sig), trivia, new Set(Object.keys(answers)), prefs.triviaEnabled));
           setStates(st);
           setNoteCounts(nc);
           setSavedPrayers(new Set(sp.map((x) => x.packId)));

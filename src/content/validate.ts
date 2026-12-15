@@ -24,7 +24,7 @@ const SLUG = /^[a-z0-9][a-z0-9-]{1,60}$/;
 const REF = /^(?:[1-3]\s)?[A-Za-z][A-Za-z ]+\s\d+(?::\d+(?:[-–]\d+)?)?(?:[-–]\d+)?$/;
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
-function validatePack(p: NonNullable<OwnerEntry['newPack']>, id: string, out: Issue[]) {
+export function validatePack(p: NonNullable<OwnerEntry['newPack']>, id: string, out: Issue[]) {
   const err = (m: string) => out.push({ entryId: id, level: 'error', message: `newPack: ${m}` });
   if (!p.id || !SLUG.test(p.id)) err('id must be a lowercase slug');
   for (const k of ['name', 'region', 'modernSetting', 'category', 'spiritual', 'prayer'] as const) if (!p[k] || !String(p[k]).trim()) err(`${k} is required`);
