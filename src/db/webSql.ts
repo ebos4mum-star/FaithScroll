@@ -38,7 +38,7 @@ export function sqlJsAdapter(db: SqlJsDatabase, persist: Persistence | null, deb
 /** IndexedDB persistence of the database file. Private data never leaves this browser profile. */
 export function indexedDbPersistence(name = 'faithscroll', key = 'db'): Persistence {
   const open = () => new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-  const tx = async <T,>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>) => { const d = await open(); return new Promise<T>((ok, no) => { const r = fn(d.transaction('files', mode).objectStore('files')); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); };
+  const tx = async <T,>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>) => { const d = await open(); return new Promise<T>((ok, no) => { const r = fn(d.transaction('files', mode).objectStore('files')); r.onsuccess = () => { ok(r.result); d.close(); }; r.onerror = () => { no(r.error); d.close(); }; }); };
   return {
     async load() { const v = await tx<unknown>('readonly', (s) => s.get(key)); return v instanceof Uint8Array ? v : v instanceof ArrayBuffer ? new Uint8Array(v) : null; },
     async save(bytes) { await tx('readwrite', (s) => s.put(bytes, key)); },

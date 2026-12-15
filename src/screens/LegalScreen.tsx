@@ -4,6 +4,8 @@ import { contactConfig, LEGAL_APPROVED, LEGAL_DOCS, LEGAL_DRAFT_NOTICE, type Leg
 import { Banner, Card } from '../ui/kit';
 import { colors, lazyStyles } from '../theme';
 import { clearEmbedConsent } from '../media/embedConsent';
+import { wipeBrowserData } from '../web/wipe';
+import { Alert } from '../ui/alert';
 
 /** Renders one legal/safety document. Shows an unmistakable draft banner until the owner marks the text approved. */
 export function LegalScreen({ doc }: { doc: LegalDoc['id'] }) {
@@ -20,6 +22,9 @@ export function LegalScreen({ doc }: { doc: LegalDoc['id'] }) {
         : <Card><Text style={st.p}>No contact address is configured in this build yet. [OWNER: set EXPO_PUBLIC_SUPPORT_EMAIL.]</Text></Card>)}
       {doc === 'privacy' && Platform.OS === 'web' && (
         <Pressable accessibilityRole="button" accessibilityLabel="Forget my video choices" onPress={() => { clearEmbedConsent(); setReset(true); }}><Card><Text style={st.link}>{reset ? 'Done. Videos will ask before loading again.' : 'Forget my video choices (ask before loading again)'}</Text></Card></Pressable>
+      )}
+      {doc === 'privacy' && Platform.OS === 'web' && (
+        <Pressable accessibilityRole="button" accessibilityLabel="Clear FaithScroll data from this browser" onPress={() => Alert.alert('Clear all FaithScroll data from this browser?', 'This signs you out here and permanently deletes the notes, reflections, saved items, history and settings stored in this browser. Your community account is not deleted. Export a backup first if you want to keep your notes.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Clear data', style: 'destructive', onPress: () => void wipeBrowserData().then(() => { if (typeof location !== 'undefined') location.assign('/'); }) }])}><Card><Text style={[st.link, { color: colors.danger }]}>Clear FaithScroll data from this browser (shared computers)</Text></Card></Pressable>
       )}
       {url && <Pressable accessibilityRole="link" accessibilityLabel={`Open the full ${d.title} page`} onPress={() => void Linking.openURL(url).catch(() => {})}><Card><Text style={st.link}>Read the full {d.title.toLowerCase()} online</Text></Card></Pressable>}
     </>

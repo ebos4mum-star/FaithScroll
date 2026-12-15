@@ -76,7 +76,7 @@ export function webKeyValueStore(storage: Pick<Storage, 'getItem' | 'setItem' | 
 /** Real backend, loaded lazily; returns the in-memory fallback if the native module is missing. */
 export function platformKeyValueStore(): KeyValueStore {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  if (require('react-native').Platform.OS === 'web') return webKeyValueStore();
+  if (require('react-native').Platform.OS === 'web') return require('./webSession').webSessionStore();
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const S = require('expo-secure-store') as SecureBackend & { isAvailableAsync?: () => Promise<boolean> };

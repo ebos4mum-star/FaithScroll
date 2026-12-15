@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert } from '../ui/alert';
 import { useCommunity } from '../community/context';
 import { PRAYER_CATEGORIES, REPORT_REASONS, type PrayerCategory, type PrayerResponse, type ReportReason, type WallFilter, type WallRequest } from '../community/types';
 import { checkText as check, isScriptureRef } from '../community/guard';

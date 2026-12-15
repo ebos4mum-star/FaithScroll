@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { clearAuthStorage, getKeepSignedIn, setKeepSignedIn } from '../community/webSession';
+import { Alert } from '../ui/alert';
 import { useCommunity } from '../community/context';
 import { checkHandle } from '../community/guard';
 import { Banner, Button, Card, Empty, Pill, Section } from '../ui/kit';
@@ -10,7 +12,9 @@ const msg = (e: unknown) => String((e as Error)?.message ?? e);
 
 /** Optional account. Guests never need this: notes, saved items, history and the private prayer list stay on the device. */
 export function AccountScreen() {
-  const { community, session, profile, refresh } = useCommunity();
+  const { community, session, profile, refresh, notice } = useCommunity();
+  const web = Platform.OS === 'web';
+  const [keep, setKeep] = useState(() => web && getKeepSignedIn());
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
@@ -41,6 +45,8 @@ export function AccountScreen() {
     return (
       <View>
         <Banner title="Optional" text="An account is only for community features (prayer wall, public likes and comments, following). Sign in with an email code — no password. Your notes, reflections, history and private prayers are never uploaded." />
+        {notice && <Banner title="Signed out" text={notice} />}
+        {web && <KeepSwitch keep={keep} onChange={(v) => { setKeepSignedIn(v); setKeep(v); }} />}
         <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Email address" />
         {!sent ? (
           <Button label="Email me a sign-in code" onPress={() => void run(async () => { await community.sendEmailCode(email.trim()); setSent(true); }, 'Code sent. Check your email.')} />
@@ -72,14 +78,28 @@ export function AccountScreen() {
         ))}
       </Section>
       <Section title="Account">
-        <Button label="Sign out" kind="ghost" onPress={() => void run(async () => { await community.signOut(); await refresh(); })} />
+        {web && <KeepSwitch keep={keep} onChange={(v) => { setKeepSignedIn(v); setKeep(v); }} />}
+        <Button label="Sign out" kind="ghost" onPress={() => void run(async () => { await community.signOut(); if (web) clearAuthStorage(); await refresh(); })} />
         <Button label="Delete my account" kind="danger" onPress={() => Alert.alert('Delete your account?', 'This permanently removes your profile, public requests, responses, comments, likes and follows from the community. Things stored only on this device are not affected.', [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Delete account', style: 'destructive', onPress: () => void run(async () => { await community.deleteAccount(); await refresh(); }, 'Your account was deleted.') },
+          { text: 'Delete account', style: 'destructive', onPress: () => void run(async () => { await community.deleteAccount(); if (web) clearAuthStorage(); await refresh(); }, 'Your account was deleted.') },
         ])} />
       </Section>
       {info && <Text style={st.ok}>{info}</Text>}
       {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
+    </View>
+  );
+}
+
+/** Browser only: by default the sign-in ends when the tab closes. Persisting it is a choice for your own device. */
+function KeepSwitch({ keep, onChange }: { keep: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <View style={{ marginVertical: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Switch value={keep} onValueChange={onChange} accessibilityLabel="Keep me signed in on this browser" />
+        <Text style={st.lead}>Keep me signed in on this browser</Text>
+      </View>
+      <Text style={st.fine}>{keep ? 'Stays signed in for up to 30 days on this browser. Turn this off on shared or public computers.' : 'Off: you are signed out when you close this tab, or after 30 minutes without activity. Recommended on shared computers.'}</Text>
     </View>
   );
 }

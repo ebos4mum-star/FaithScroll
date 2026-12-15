@@ -1,8 +1,10 @@
+import { Platform } from 'react-native';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getStores } from '../db/open';
 import { getCommunity, nullCommunity } from './index';
 import { migrateLegacyTokens, platformKeyValueStore } from './secureStore';
 import { GUIDELINES_VERSION } from './guidelines';
+import { clearAuthStorage, expiryReason, markSignedIn, noteActivity, readClock } from './webSession';
 import type { CommunityService, Profile, Session } from './types';
 
 export interface CommunityCtx {
@@ -15,8 +17,10 @@ export interface CommunityCtx {
   guidelinesOk: boolean;
   acceptGuidelines: () => Promise<void>;
   refresh: () => Promise<void>;
+  /** Set when the browser ended the session on its own (idle/age limit), so the account screen can say why. */
+  notice?: string | null;
 }
-export const CommunityContext = createContext<CommunityCtx>({ community: nullCommunity, session: null, profile: null, ready: true, guidelinesOk: true, acceptGuidelines: async () => {}, refresh: async () => {} });
+export const CommunityContext = createContext<CommunityCtx>({ community: nullCommunity, session: null, profile: null, ready: true, guidelinesOk: true, acceptGuidelines: async () => {}, refresh: async () => {}, notice: null });
 export const useCommunity = () => useContext(CommunityContext);
 
 /** Sign-in state is the only account data kept; tokens live in the OS secure store (see secureStore.ts). */
@@ -53,6 +57,27 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
   }, [load]);
 
   const refresh = useCallback(() => load(community), [community, load]);
-  const value = useMemo(() => ({ community, session, profile, ready, guidelinesOk, acceptGuidelines, refresh }), [community, session, profile, ready, guidelinesOk, acceptGuidelines, refresh]);
+
+  // Browser only: end the session after 30 minutes idle (or 30 days when "keep me signed in" is on). Phones keep the OS secure store behaviour.
+  const [notice, setNotice] = useState<string | null>(null);
+  const signedIn = !!session;
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !signedIn || typeof window === 'undefined') return;
+    markSignedIn();
+    let last = 0;
+    const bump = () => { const n = Date.now(); if (n - last > 15_000) { last = n; noteActivity(); } };
+    const events = ['pointerdown', 'keydown', 'scroll', 'visibilitychange'] as const;
+    events.forEach((e) => window.addEventListener(e, bump, { passive: true }));
+    const check = () => {
+      const why = expiryReason({ ...readClock(), now: Date.now() });
+      if (!why) return;
+      setNotice(why === 'idle' ? 'You were signed out after 30 minutes of inactivity.' : 'You were signed out after 30 days. Please sign in again.');
+      void community.signOut().catch(() => {}).finally(() => { clearAuthStorage(); void load(community); });
+    };
+    check();
+    const t = setInterval(check, 30_000);
+    return () => { events.forEach((e) => window.removeEventListener(e, bump)); clearInterval(t); };
+  }, [signedIn, community, load]);
+  const value = useMemo(() => ({ community, session, profile, ready, guidelinesOk, acceptGuidelines, refresh, notice }), [community, session, profile, ready, guidelinesOk, acceptGuidelines, refresh, notice]);
   return <CommunityContext.Provider value={value}>{children}</CommunityContext.Provider>;
 }
