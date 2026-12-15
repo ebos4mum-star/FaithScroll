@@ -56,3 +56,11 @@ Apps ship with a bundled starter catalog plus the **public** signing key. At mos
 - **In-feed authorized photo slideshow** (owner-supplied images with recorded rights, swipeable, with credit). The rights model exists (`CoverImage`), but a new post type touches parsing, catalog validation, the dashboard and the feed player. Proposed as the next engineering item; it needs no new infrastructure.
 - **Real playback verification** on iPhone/Android, including provider consent walls and age/region gates, is physical-device work and must be done by you or a tester (docs/07).
 - **Moderator console** (`admin/moderation.html`) is local-only like the dashboard.
+
+## Real-project status (project `omytcclzlksuoyilmhhg`)
+
+- Verified live: migrations 0001–0009 applied; `npm run verify:supabase` passes 11/11 against the real project (profiles, wall, anonymity, I Prayed for You, responses, likes/comments/follows, notifications, reporting/blocking, moderation as admin incl. audited author reveal, mute/lift, hold/release, account deletion).
+- Advisors: remaining findings are documented by-design (see migration 0008). Public sign-up is disabled (`disable_signup`).
+- Owner still required: custom SMTP (e.g. Resend free tier) so sign-in emails contain the 6-digit code; then grant yourself admin with
+  `insert into public.user_roles(user_id, role) values ('<your auth user id>', 'admin');` in the Supabase SQL editor after your first verified sign-in. Not yet done: your identity has not been verified.
+- Client wiring: set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as build variables (Cloudflare Pages / EAS). The anon key is public by design but is not committed. The service key must never be placed in any app build.

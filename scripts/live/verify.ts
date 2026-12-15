@@ -16,6 +16,7 @@ if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(URL) || !ANON || !SERVICE) 
 const results: [boolean, string, string?][] = [];
 const check = async (name: string, fn: () => Promise<void>) => { try { await fn(); results.push([true, name]); } catch (e) { results.push([false, name, String((e as Error).message ?? e)]); } };
 const must = (c: unknown, m: string) => { if (!c) throw new Error(m); };
+const at = async <T>(label: string, p: Promise<T>): Promise<T> => { try { return await p; } catch (e) { throw new Error(`${label}: ${(e as Error).message}`); } };
 const rejects = async (p: Promise<unknown> | PromiseLike<unknown>, m: string) => { let failed = false; try { const r = (await p) as { error?: unknown } | undefined; failed = !!(r && 'error' in r && r.error); } catch { failed = true; } must(failed, m); };
 
 const admin = createClient(URL, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -37,6 +38,8 @@ try {
   const A = await mk('a'); users.push(A.id);
   const B = await mk('b'); users.push(B.id);
   const C = await mk('c'); users.push(C.id);
+  const D = await mk('d'); users.push(D.id); // moderator/admin test account (role granted with the service key, as the owner will do)
+  { const r = await admin.from('user_roles').insert({ user_id: D.id, role: 'admin' }); if (r.error) console.log('role grant error:', r.error.message); } await D.svc.saveProfile({ handle: `vd_${stamp}`, displayName: 'Verifier Mod', bio: '' });
   let reqId = '', anonId = '', commentId = '';
 
   await check('profiles: save profile, handle is unique, other users cannot edit it', async () => {
@@ -44,7 +47,7 @@ try {
     await B.svc.saveProfile({ handle: `vb_${stamp}`, displayName: 'Verifier B', bio: '' });
     await C.svc.saveProfile({ handle: `vc_${stamp}`, displayName: 'Verifier C', bio: '' });
     await rejects(C.svc.saveProfile({ handle: `va_${stamp}`, displayName: 'Copycat', bio: '' }), 'duplicate handle must be refused');
-    await rejects(B.client.from('profiles').update({ display_name: 'Hacked' }).eq('id', A.id).select(), 'cannot edit another profile');
+    const upd = await B.client.from('profiles').update({ display_name: 'Hacked' }).eq('id', A.id).select(); must(!!upd.error || (upd.data ?? []).length === 0, 'B changed A profile');
     const r = await B.client.from('profiles').select('display_name').eq('id', A.id).maybeSingle();
     must(!r.data || r.data.display_name === 'Verifier A', 'profile of A was changed by B');
   });
@@ -84,14 +87,15 @@ try {
     must(row?.status === 'answered', 'request not answered');
   });
   await check('likes, comments with replies, follows (own rows only)', async () => {
-    await A.svc.setLike('verify-post', true); await B.svc.setLike('verify-post', true);
-    const eng = await A.svc.engagement(['verify-post']); must(eng['verify-post']?.likes === 2, 'like count should be 2');
-    await A.svc.addComment('verify-post', 'First comment for verification.');
-    commentId = (await B.svc.listComments('verify-post'))[0]?.id; must(commentId, 'comment missing');
-    await B.svc.addComment('verify-post', 'A reply.', commentId);
+    await at('A like', A.svc.setLike('verify-post', true)); await at('B like', B.svc.setLike('verify-post', true));
+    const eng = await at('engagement', A.svc.engagement(['verify-post'])); must(eng['verify-post']?.likes === 2, 'like count should be 2');
+    await at('comment', A.svc.addComment('verify-post', 'First comment for verification.'));
+    commentId = (await at('list comments', B.svc.listComments('verify-post')))[0]?.id; must(commentId, 'comment missing');
+    await at('reply', B.svc.addComment('verify-post', 'A reply.', commentId));
     await rejects(B.svc.deleteComment(commentId), 'B must not delete A comment');
     await rejects(B.client.from('post_likes').insert({ post_id: 'verify-post', user_id: A.id }), 'cannot like as another user');
-    await B.svc.follow({ type: 'creator', key: 'Verifier Creator' }); must((await B.svc.listFollowing()).length >= 1, 'follow missing');
+    await at('follow', B.svc.follow({ type: 'creator', key: 'youtube:verifier-creator' })); must((await B.svc.listFollowing()).length >= 1, 'follow missing');
+    await rejects(B.svc.follow({ type: 'creator', key: 'Not A Valid Key' }), 'malformed creator keys must be refused');
     await rejects(C.client.from('follows').insert({ follower_id: A.id, target_type: 'creator', target_id: 'x' }), 'cannot follow as another user');
   });
   await check('notifications: cannot be created or read by the wrong person', async () => {
@@ -106,6 +110,29 @@ try {
     await rejects(B.client.rpc('mod_reveal_author', { p_request: anonId }), 'non-moderators must not reveal authors');
     const reports = await B.client.from('reports').select('id').neq('reporter_id', B.id);
     must(!reports.data || reports.data.length === 0, 'B can read other people reports');
+  });
+  await check('moderation (as an admin): queue, hide, warn, mute/lift, reveal-author is audited, catalog hold/release', async () => {
+    must((await D.svc.myRole()) === 'admin', 'role not recognised');
+    must((await A.svc.myRole()) === null, 'ordinary user has a role');
+    const bad = (await B.svc.createRequest({ body: 'Verification request that will be reported.', category: 'Other', anonymous: true })).id;
+    await A.svc.report({ type: 'prayer_request', id: bad }, 'harassment', 'verification');
+    const q = await at('queue', D.svc.queue('open')); const item = q.find((x) => x.targetId === bad); must(item, 'report missing from queue');
+    await rejects(D.svc.revealAuthor(bad, ''), 'reveal without a written reason must be refused');
+    const who = await at('reveal', D.svc.revealAuthor(bad, 'Verification: confirm audit trail')); must(who === B.id, 'reveal returned the wrong account');
+    must((await D.svc.audit(20)).some((a) => /reveal/.test(a.action)), 'reveal was not audited');
+    await at('warn', D.svc.warnUser(B.id, 'Verification warning'));
+    must((await B.svc.listNotifications(20)).some((n) => n.kind === 'moderation'), 'warned user not notified');
+    await at('mute', D.svc.restrictUser(B.id, 'muted', new Date(Date.now() + 3600e3).toISOString(), 'Verification mute'));
+    await rejects(B.svc.createRequest({ body: 'Muted users must not post.', category: 'Other', anonymous: false }), 'muted user could post');
+    await at('lift', D.svc.liftRestrictions(B.id, 'Verification lift'));
+    await B.svc.createRequest({ body: 'After the mute is lifted the user can post again.', category: 'Other', anonymous: false });
+    await at('resolve', D.svc.resolveReport(item!.reportId, 'hide', 'Verification hide'));
+    must(!(await A.svc.listWall('all')).some((r) => r.id === bad), 'hidden request still visible to others');
+    await rejects(A.svc.warnUser(B.id, 'x'), 'ordinary user must not warn');
+    await at('hold', D.svc.holdPost('verify-held-post', 'Verification hold'));
+    must((await guest.catalogHeld()).includes('verify-held-post'), 'held catalog post not reported to guests');
+    await at('release', D.svc.releasePost('verify-held-post', 'Verification release'));
+    must(!(await guest.catalogHeld()).includes('verify-held-post'), 'released post still held');
   });
   await check('account deletion removes the account and its public content', async () => {
     await C.svc.deleteAccount();
