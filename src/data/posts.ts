@@ -53,8 +53,8 @@ const ROWS: Row[] = [
   { id: 'tt-galilee-2', title: 'Walking the shores of Galilee', url: 'https://www.tiktok.com/@cheeseballchick/video/7210121113467129134', creator: '@cheeseballchick', profile: 'https://www.tiktok.com/@cheeseballchick', pack: 'galilee', provider: 'tiktok' },
 ];
 
-const PLATFORM: Record<ProviderId, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
-const METHOD: Record<ProviderId, string> = { youtube: YT, tiktok: TT, facebook: FB, instagram: 'Meta Instagram oEmbed returned HTTP 200' };
+const PLATFORM: Record<ProviderId, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', authorized: 'Photo slideshow' };
+const METHOD: Record<ProviderId, string> = { youtube: YT, tiktok: TT, facebook: FB, instagram: 'Meta Instagram oEmbed returned HTTP 200', authorized: 'Owner-authorized images' };
 
 export const CATALOG_POSTS: Post[] = ROWS.map((r) => {
   const pack = LOCATIONS[r.pack];

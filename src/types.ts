@@ -1,6 +1,6 @@
 /** Core domain types for FaithScroll Phase 1. */
 
-export type ProviderId = 'youtube' | 'tiktok' | 'instagram' | 'facebook';
+export type ProviderId = 'youtube' | 'tiktok' | 'instagram' | 'facebook' | 'authorized';
 
 export type MediaFormat = 'video' | 'short' | 'reel' | 'photo' | 'carousel';
 
@@ -116,6 +116,8 @@ export interface Post {
   id: string;
   title: string;
   media: MediaRef;
+  /** Authorized photo slideshow (provider 'authorized'): 2–12 images, each with its own credit and recorded rights. Never fetched or re-hosted by us. */
+  slides?: CoverImage[];
   creator: { name: string; profileUrl?: string };
   sourcePlatform: string;
   verification: { status: VerificationStatus; checkedOn: string; method: string };

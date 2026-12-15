@@ -1,8 +1,9 @@
-import type { LocationPack, MediaReview, Post, ProviderId, ScriptureLink } from '../types';
+import type { CoverImage, LocationPack, MediaReview, Post, ProviderId, ScriptureLink } from '../types';
 import { parseRef } from '../scripture/ref';
 import { validatePassage } from '../scripture/license';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
+import { slideshowGaps, slideshowMedia } from './coverImage';
 import { mediaReviewGaps, packReviewGaps } from './review';
 import { coverImageGaps } from './coverImage';
 
@@ -13,7 +14,10 @@ export interface OwnerEntry {
   id: string;
   /** draft → review → ready (published) → unpublished. Only `ready` entries reach the app. */
   status: OwnerStatus;
+  /** A supported video/reel/post link. Leave empty for a photo slideshow (use `slides`). */
   url: string;
+  /** Authorized photo slideshow: 2–12 images, each with credit, licence and a named person who confirmed the rights. */
+  slides?: CoverImage[];
   title: string;
   creator: { name: string; profileUrl?: string };
   /** The owner attests they have reviewed the provider's embed terms and have any permission needed. Required for `ready`. */
@@ -34,7 +38,7 @@ export interface OwnerEntry {
 export interface OwnerFile { version: 1; entries: OwnerEntry[]; withdraw?: string[] }
 
 export interface Issue { entryId: string; level: 'error' | 'warning'; message: string }
-export const PLATFORM: Record<ProviderId, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
+export const PLATFORM: Record<ProviderId, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', authorized: 'Photo slideshow' };
 const SLUG = /^[a-z0-9][a-z0-9-]{1,60}$/;
 const REF = /^(?:[1-3]\s)?[A-Za-z][A-Za-z ]+\s\d+(?::\d+(?:[-–]\d+)?)?(?:[-–]\d+)?$/;
 const CLAIM_BASES = ['account', 'tradition', 'evidence', 'disputed', 'application'];
@@ -117,8 +121,11 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
     if (ids.has(e.id)) { err('duplicate id'); continue; }
     ids.add(e.id);
     if (!OWNER_STATUSES.includes(e.status)) { err('status must be draft, review, ready or unpublished'); continue; }
-    const m = e.url ? parseMediaUrl(e.url) : null;
-    if (!m) err('url is not a supported YouTube, TikTok, Instagram or Facebook link (see docs/10 for accepted shapes)');
+    const isShow = !!e.slides?.length;
+    const m = isShow ? slideshowMedia(e.id, e.slides!) : e.url ? parseMediaUrl(e.url) : null;
+    if (!isShow && !m) err('url is not a supported YouTube, TikTok, Instagram or Facebook link (see docs/10 for accepted shapes), and there are no slideshow photos');
+    if (isShow && e.url) err('give either a video link or slideshow photos, not both');
+    if (isShow && e.status === 'ready') slideshowGaps(e.slides).forEach((g) => err(`slideshow: ${g}`));
     if (e.status === 'draft') { warn('draft: not shown in the app'); continue; }
     if (e.status === 'unpublished') { warn('unpublished: withdrawn from the app'); continue; }
     if (!e.title?.trim() || e.title.length > 120) err('title is required (max 120 characters; write your own wording, not the creator’s caption)');
@@ -149,12 +156,13 @@ export function buildOwnerPosts(ready: OwnerEntry[], lookup: (id: string) => Loc
   for (const e of ready) if (e.newPack) own.set(e.newPack.id!, { ...(e.newPack as LocationPack), language: e.newPack.language ?? 'en' });
   return ready.map((e) => {
     const pack = e.newPack ? own.get(e.newPack.id!)! : own.get(e.pack!) ?? lookup(e.pack!)!;
-    const media = parseMediaUrl(e.url)!;
+    const media = e.slides?.length ? slideshowMedia(e.id, e.slides) : parseMediaUrl(e.url)!;
     return {
       id: e.id, title: e.title.trim(), media,
+      ...(e.slides?.length ? { slides: e.slides } : {}),
       creator: { name: e.creator.name.trim(), profileUrl: e.creator.profileUrl },
       sourcePlatform: PLATFORM[media.provider],
-      verification: { status: 'unverified' as const, checkedOn, method: 'Supplied by the owner; embeddability not yet confirmed. Check on a device.' },
+      verification: e.slides?.length ? { status: 'unverified' as const, checkedOn, method: 'Owner-authorized photographs; rights recorded per photo.' } : { status: 'unverified' as const, checkedOn, method: 'Supplied by the owner; embeddability not yet confirmed. Check on a device.' },
       biblicalLocation: pack.name,
       pack,
       ...(e.mediaReview ? { mediaReview: e.mediaReview } : {}),

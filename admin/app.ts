@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** Browser UI of the local admin dashboard. All user data is written with textContent (never innerHTML). */
 import { LOCATIONS } from '../src/data/locations';
+import { checkConnection, configError, createRemoteApi, type RemoteConfig } from './remote';
 import { analyzeUrl, bulkImport, canMove, planCatalog, previewEmbedUrl, tryMove } from '../src/admin/logic';
 import { formatRef, parseRef } from '../src/scripture/ref';
 import { PUBLIC_DOMAIN_TRANSLATIONS } from '../src/scripture/license';
@@ -9,22 +10,26 @@ import { OWNER_STATUSES, validateOwnerFile, type Issue, type OwnerEntry, type Ow
 import type { Manifest } from '../src/catalog/types';
 import { CLAIM_BASES, cleanList, cleanTrivia, emptyClaim, emptyLink, emptyPassage, emptyScripture, emptyTrivia, moveItem, referenceHint, removeAt, type Trivia } from '../src/admin/form';
 import { storyBody } from '../src/web/site';
-import { coverImageGaps } from '../src/content/coverImage';
+import { coverImageGaps, slideshowGaps, MAX_SLIDES } from '../src/content/coverImage';
 import { mediaReviewGaps, packReviewGaps } from '../src/content/review';
 import type { CoverImage } from '../src/types';
 import type { Claim, ScriptureLink, ScriptureRef } from '../src/types';
 
 interface State { library?: (Partial<LocationPack> & { id: string })[]; rev: string; file: OwnerFile; packs: { id: string; name: string; category: string; review?: PackReview }[]; postIds: string[]; dist: Manifest | null }
-const token = document.querySelector<HTMLMetaElement>('meta[name=admin-token]')!.content;
+const meta = (n: string) => document.querySelector<HTMLMetaElement>(`meta[name=${n}]`)?.content ?? '';
+const token = meta('admin-token');
+const REMOTE = meta('admin-mode') === 'remote';
+const CFG_KEY = 'faithscroll-dashboard-connection';
 interface RbPlan { ok: boolean; summary: string; fromVersion: number; newVersion: number; changed: boolean; republished: string[]; added: string[]; removed: string[]; issues: Issue[] }
 interface Rel { version: number; generatedAt: string; published: number; current: boolean }
 let releases: Rel[] = []; let rb: RbPlan | null = null;
 let S: State; let sel: string | null = null; let filter: OwnerStatus | 'all' = 'all'; let dirty = false; let note = '';
 
-const api = async (path: string, init: RequestInit = {}) => {
+const localApi = async (path: string, init: RequestInit = {}) => {
   const r = await fetch(path, { ...init, headers: { 'x-admin-token': token, 'content-type': 'application/json', ...(init.headers as Record<string, string> | undefined) } });
   const j = await r.json(); if (!r.ok) throw new Error(j.error ?? r.statusText); return j;
 };
+let api: (path: string, init?: RequestInit & { headers?: Record<string, string> }) => Promise<any> = localApi; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Child = string | Node | null | false | undefined;
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: Child[]): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
@@ -51,7 +56,7 @@ const touch = () => {
   dirty = true;
   // Keep the publishing checklist current while typing (no full re-render, so focus is kept).
   const e = cur(); const old = document.getElementById('publish-checklist');
-  if (e && old) old.replaceWith(checklist(e, validate().filter((i) => i.entryId === e.id), analyzeUrl(e.url).ok));
+  if (e && old) old.replaceWith(checklist(e, validate().filter((i) => i.entryId === e.id), (e.slides ? slideshowGaps(e.slides).length === 0 : analyzeUrl(e.url).ok)));
 };
 
 function renderSide() {
@@ -72,7 +77,7 @@ function renderSide() {
     S.file.entries.push(...r.added); touch(); bulk.value = '';
     note = `Imported ${r.added.length} draft(s)` + (r.skipped.length ? `; skipped ${r.skipped.length}: ${r.skipped.slice(0, 3).map((s) => s.reason).join(' / ')}` : ''); render();
   } }, 'Import as drafts');
-  side.append(h('h1', {}, 'FaithScroll content'), h('div', { class: 'small' }, 'Local only · nothing is uploaded'), h('h2', {}, 'Add'), urlIn, msg, h('div', { style: 'margin-top:8px' }, bulk, bulkBtn));
+  side.append(h('h1', {}, 'FaithScroll content'), h('div', { class: 'small' }, REMOTE ? 'Saved to your private repository' : 'Local only · nothing is uploaded'), ...(REMOTE ? [btn('Disconnect this device', () => window.dispatchEvent(new Event('faithscroll-disconnect')))] : []), h('h2', {}, 'Add'), urlIn, msg, btn('New photo slideshow', () => { let n = 1; while (ids().includes(`slideshow-${n}`)) n++; S.file.entries.push({ id: `slideshow-${n}`, status: 'draft', url: '', slides: [blankPhoto(), blankPhoto()], title: '', creator: { name: '' }, ownerConfirmedEmbedRights: false }); sel = `slideshow-${n}`; touch(); render(); }), h('div', { style: 'margin-top:8px' }, bulk, bulkBtn));
   side.append(h('h2', {}, 'Entries'), h('div', { class: 'row' }, ...(['all', ...OWNER_STATUSES] as const).map((s) => h('button', { class: s === filter ? 'p' : '', onclick: () => { filter = s; render(); } }, s === 'all' ? `All ${S.file.entries.length}` : `${s === 'ready' ? 'published' : s} ${counts(s)}`))));
   for (const e of S.file.entries.filter((x) => filter === 'all' || x.status === filter)) {
     const n = issues.filter((i) => i.entryId === e.id && i.level === 'error').length;
@@ -104,7 +109,7 @@ async function release(write: boolean) {
   if (dirty) await save();
   const r = await api('/api/generate' + (write ? '?write=1' : ''), { method: 'POST' });
   S = await api('/api/state'); await loadReleases();
-  note = r.summary + (r.written ? ' Written to content/dist/.' : '') + (r.issues.filter((i: Issue) => i.level === 'error').length ? ' ' + r.issues.filter((i: Issue) => i.level === 'error').map((i: Issue) => `${i.entryId}: ${i.message}`).join(' | ') : '');
+  note = r.summary + (r.written && !REMOTE ? ' Written to content/dist/.' : '') + (r.issues.filter((i: Issue) => i.level === 'error').length ? ' ' + r.issues.filter((i: Issue) => i.level === 'error').map((i: Issue) => `${i.entryId}: ${i.message}`).join(' | ') : '');
   render();
 }
 let fieldSeq = 0;
@@ -202,22 +207,45 @@ function signoff(label: string, rv: PackReview, k: keyof PackReview) {
   by.addEventListener('input', upd); on.addEventListener('input', upd);
   return h('div', {}, h('label', {}, `${label} — reviewer and date`), h('div', { class: 'row' }, h('div', { class: 'grow' }, by), on));
 }
+/** The fields that record one authorized photograph and who confirmed the rights. Shared by the cover photo and every slideshow photo. */
+function photoFields(ci: CoverImage, refresh: () => void): Node[] {
+  const t = (label: string, k: 'url' | 'alt' | 'credit' | 'licence' | 'sourceUrl' | 'confirmedBy' | 'confirmedOn') => textField(label, (ci[k] as string | undefined) ?? '', (v) => { if (v.trim() || k !== 'sourceUrl') (ci as unknown as Record<string, string>)[k] = v; else delete ci.sourceUrl; refresh(); });
+  const c = h('input', { type: 'checkbox', checked: ci.rightsConfirmed, style: 'width:auto' }); c.addEventListener('change', () => { ci.rightsConfirmed = c.checked; touch(); refresh(); });
+  return [t('Image link (https)', 'url'), t('Alt text (what the picture shows)', 'alt'), t('Credit line shown on the image', 'credit'), t('Licence or permission', 'licence'), t('Where the licence can be checked (link, optional)', 'sourceUrl'),
+    h('label', {}, c, ' A person has checked that this image may be used in FaithScroll'), t('Checked by (name)', 'confirmedBy'), t('Date checked (YYYY-MM-DD)', 'confirmedOn')];
+}
+const blankPhoto = (): CoverImage => ({ url: '', alt: '', credit: '', licence: '', rightsConfirmed: false, confirmedBy: '', confirmedOn: '' });
 /** Optional authorized cover photograph. Shown in the app only when every field is complete and the rights box is ticked. */
 function coverEditor(np: Partial<LocationPack>) {
-  const ci = (np.coverImage ??= { url: '', alt: '', credit: '', licence: '', rightsConfirmed: false, confirmedBy: '', confirmedOn: '' } as CoverImage);
+  const ci = (np.coverImage ??= blankPhoto());
   const status = h('div', { class: 'small' });
   const refresh = () => {
     const gaps = coverImageGaps(ci); const empty = !ci.url && !ci.alt && !ci.credit && !ci.licence;
     status.className = empty ? 'small' : gaps.length ? 'warn' : 'ok';
     status.textContent = empty ? 'No photograph: the original cover art is used.' : gaps.length ? 'Will not be shown yet. Missing: ' + gaps.join('; ') : 'Complete: this photograph will be shown on Discover.';
   };
-  const t = (label: string, k: 'url' | 'alt' | 'credit' | 'licence' | 'sourceUrl' | 'confirmedBy' | 'confirmedOn') => textField(label, (ci[k] as string | undefined) ?? '', (v) => { if (v.trim() || k !== 'sourceUrl') (ci as unknown as Record<string, string>)[k] = v; else delete ci.sourceUrl; refresh(); });
-  const c = h('input', { type: 'checkbox', checked: ci.rightsConfirmed, style: 'width:auto' }); c.addEventListener('change', () => { ci.rightsConfirmed = c.checked; touch(); refresh(); });
   refresh();
   return h('div', { class: 'card sub' }, h('b', {}, 'Cover photograph (optional)'),
     h('p', { class: 'small' }, 'Use only an image you own, have licensed or that is public domain. FaithScroll never fetches or copies images for you. Leave empty to use the original cover art.'),
-    t('Image link (https)', 'url'), t('Alt text (what the picture shows)', 'alt'), t('Credit line shown on the image', 'credit'), t('Licence or permission', 'licence'), t('Where the licence can be checked (link, optional)', 'sourceUrl'),
-    h('label', {}, c, ' A person has checked that this image may be used in FaithScroll'), t('Checked by (name)', 'confirmedBy'), t('Date checked (YYYY-MM-DD)', 'confirmedOn'), status);
+    ...photoFields(ci, refresh), status);
+}
+/** Authorized photo slideshow: 2–12 photos, each with its own credit, licence and a named person who confirmed the rights. */
+function slideshowEditor(e: OwnerEntry) {
+  const slides = e.slides!;
+  const status = h('div', { class: 'small', id: 'slide-status' });
+  const refresh = () => { const g = slideshowGaps(slides); status.className = g.length ? 'warn' : 'ok'; status.textContent = g.length ? 'Not ready to publish. Missing: ' + g.join('; ') : `Complete: ${slides.length} authorized photos.`; };
+  refresh();
+  const box = h('div', { class: 'card sub' }, h('b', {}, `Photo slideshow (${slides.length} of ${MAX_SLIDES} photos)`),
+    h('p', { class: 'small' }, 'Use only images you own, have licensed or that are public domain. FaithScroll never downloads or re-hosts them: the app loads each photo from the https link you give. Every photo is credited on screen.'));
+  slides.forEach((sl, i) => {
+    box.append(h('div', { class: 'card sub' }, h('b', {}, `Photo ${i + 1}`), ...photoFields(sl, refresh),
+      h('div', { class: 'row' },
+        i > 0 ? btn('Move earlier', () => { [slides[i - 1], slides[i]] = [slides[i], slides[i - 1]]; touch(); render(); }) : null,
+        i < slides.length - 1 ? btn('Move later', () => { [slides[i + 1], slides[i]] = [slides[i], slides[i + 1]]; touch(); render(); }) : null,
+        btn('Remove photo', () => { slides.splice(i, 1); touch(); render(); }))));
+  });
+  box.append(h('div', { class: 'row' }, slides.length < MAX_SLIDES ? btn('Add photo', () => { slides.push(blankPhoto()); touch(); render(); }) : null), status);
+  return box;
 }
 
 /** Publishing checklist: the order a story is prepared in, each step ticked from the entry itself. Software never ticks a human step on its own. */
@@ -255,7 +283,8 @@ function renderMain() {
   }
   const e = cur();
   if (!e) { main.append(h('p', { class: 'small' }, 'Paste a link on the left to begin, or pick an entry. Drafts can be incomplete; publishing requires every check to pass.')); return; }
-  const info = analyzeUrl(e.url);
+  const isShow = !!e.slides;
+  const info = isShow ? ({ ok: slideshowGaps(e.slides).length === 0 } as ReturnType<typeof analyzeUrl>) : analyzeUrl(e.url);
   const issues = validate().filter((i) => i.entryId === e.id);
   main.append(h('h1', {}, e.title || 'Untitled entry'),
     h('div', { class: 'row' }, h('span', { class: 'b ' + e.status }, e.status === 'ready' ? 'published' : e.status), dirty ? h('span', { class: 'warn' }, 'unsaved changes') : null,
@@ -270,7 +299,9 @@ function renderMain() {
   const badge = h('div', { class: info.ok ? 'ok' : 'err' }, info.ok ? `${info.platform} · ${info.formatLabel} · id ${info.id}` : info.error);
   u.addEventListener('change', () => { e.url = u.value.trim(); touch(); render(); });
   main.append(checklist(e, issues, info.ok));
-  main.append(h('h2', { id: 'sec-source' }, 'Source'), field('Link (YouTube, TikTok, Instagram or Facebook)', u), badge);
+  main.append(h('h2', { id: 'sec-source' }, 'Source'));
+  if (isShow) main.append(slideshowEditor(e), btn('Use a video link instead', () => { delete e.slides; touch(); render(); }));
+  else main.append(field('Link (YouTube, TikTok, Instagram or Facebook)', u), badge, btn('Make this a photo slideshow instead', () => { e.url = ''; e.slides = [blankPhoto(), blankPhoto()]; touch(); render(); }));
   main.append(textField('Your own title (not the creator’s caption)', e.title, (v) => (e.title = v)));
   main.append(textField('Creator name (attribution)', e.creator?.name ?? '', (v) => (e.creator = { ...e.creator, name: v })), textField('Creator profile link', e.creator?.profileUrl ?? '', (v) => (e.creator = { ...e.creator, profileUrl: v || undefined })));
   const rights = h('input', { type: 'checkbox', checked: !!e.ownerConfirmedEmbedRights, style: 'width:auto' });
@@ -342,6 +373,44 @@ function renderMain() {
   if (e.status === 'draft') main.append(h('p', {}, h('button', { class: 'd', onclick: () => { if (confirm('Delete this draft?')) { S.file.entries = S.file.entries.filter((x) => x !== e); sel = null; touch(); render(); } } }, 'Delete draft')));
 }
 function render() { renderSide(); renderMain(); note = note && !dirty ? note : note; }
-api('/api/state').then(async (s) => { S = s; await loadReleases(); render(); }).catch((e) => { document.getElementById('main')!.textContent = 'Could not load: ' + e.message; });
+async function boot() {
+  try { S = await api('/api/state'); await loadReleases(); render(); }
+  catch (e) { document.getElementById('main')!.textContent = 'Could not load: ' + (e as Error).message; if (REMOTE) { document.getElementById('main')!.append(h('p', {}, btn('Change connection', () => { forget(); void start(); }))); } }
+}
+const stored = (): RemoteConfig | null => { try { return JSON.parse(localStorage.getItem(CFG_KEY) ?? sessionStorage.getItem(CFG_KEY) ?? 'null'); } catch { return null; } };
+function forget() { localStorage.removeItem(CFG_KEY); sessionStorage.removeItem(CFG_KEY); }
+/** Phone mode: connect to the private content repository with a fine-grained token. The token stays on this device only. */
+function connectScreen(msg = '') {
+  document.getElementById('side')!.replaceChildren(h('h1', {}, 'FaithScroll content'), h('div', { class: 'small' }, 'Phone dashboard'));
+  const prev = stored();
+  const o = h('input', { value: prev?.owner ?? '', autocapitalize: 'none', autocomplete: 'off', placeholder: 'GitHub user or organisation' });
+  const r = h('input', { value: prev?.repo ?? 'FaithScroll', autocapitalize: 'none', autocomplete: 'off' });
+  const b = h('input', { value: prev?.branch ?? 'content', autocapitalize: 'none', autocomplete: 'off' });
+  const t = h('input', { type: 'password', autocomplete: 'off', placeholder: 'github_pat_…' });
+  const keep = h('input', { type: 'checkbox', checked: true, style: 'width:auto' });
+  const out = h('p', { class: 'small' }, msg);
+  const go = btn('Connect', async () => {
+    const cfg: RemoteConfig = { owner: o.value.trim(), repo: r.value.trim(), branch: b.value.trim(), token: t.value.trim() };
+    const bad = configError(cfg); if (bad) { out.className = 'err'; out.textContent = bad; return; }
+    out.className = 'small'; out.textContent = 'Checking…';
+    const chk = await checkConnection(cfg, (u, i) => fetch(u, i as RequestInit) as never).catch((e: Error) => ({ ok: false, message: e.message }));
+    if (!chk.ok) { out.className = 'err'; out.textContent = chk.message; return; }
+    forget(); (keep.checked ? localStorage : sessionStorage).setItem(CFG_KEY, JSON.stringify(cfg));
+    void start();
+  }, 'p');
+  document.getElementById('main')!.replaceChildren(h('h1', {}, 'Connect your content repository'),
+    h('p', { class: 'small' }, 'Your entries are saved to your private GitHub repository and published by a GitHub workflow that signs them. Create a fine-grained token limited to this one repository with “Contents: read and write” and “Actions: read and write”. The token is kept only on this device.'),
+    field('Owner', o), field('Repository', r), field('Branch', b), field('Token', t),
+    h('label', {}, keep, ' Remember on this device'), out, go);
+}
+async function start() {
+  if (!REMOTE) return boot();
+  const cfg = stored();
+  if (!cfg || configError(cfg)) return connectScreen();
+  api = createRemoteApi(cfg, (u, i) => fetch(u, i as RequestInit) as never) as typeof api;
+  window.addEventListener('faithscroll-disconnect', () => { forget(); void start(); }, { once: true });
+  return boot();
+}
+void start();
 window.addEventListener('beforeunload', (ev) => { if (dirty) ev.preventDefault(); });
 void planCatalog; // shared with the server; imported so the browser bundle type-checks the same API

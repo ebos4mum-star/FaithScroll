@@ -178,7 +178,7 @@ describe('My Bible Notes (SQLite)', () => {
       expect((await repo.listComments('cana')).map((c) => c.body)).toEqual(['old comment']);
       const n = await repo.createNote(snapshotFromPost(post('cana')), 'works after migration');
       expect((await repo.getNote(n.uid))!.body).toBe('works after migration');
-      expect((await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))!.user_version).toBe(5);
+      expect((await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))!.user_version).toBe(6);
     });
   });
 });

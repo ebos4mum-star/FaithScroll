@@ -1,4 +1,4 @@
-import type { CoverImage, LocationPack } from '../types';
+import type { CoverImage, LocationPack, MediaRef } from '../types';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -21,4 +21,21 @@ export function coverImageGaps(c: Partial<CoverImage> | undefined): string[] {
 export function usableCoverImage(pack: Pick<LocationPack, 'coverImage'> | undefined): CoverImage | null {
   const c = pack?.coverImage;
   return c && coverImageGaps(c).length === 0 ? c : null;
+}
+
+export const MIN_SLIDES = 2;
+export const MAX_SLIDES = 12;
+
+/** What is missing before a slideshow may be published: 2–12 slides, each completely authorized. Empty list = ready. */
+export function slideshowGaps(slides: Partial<CoverImage>[] | undefined): string[] {
+  if (!Array.isArray(slides) || slides.length < MIN_SLIDES) return [`at least ${MIN_SLIDES} photos`];
+  const gaps: string[] = [];
+  if (slides.length > MAX_SLIDES) gaps.push(`no more than ${MAX_SLIDES} photos`);
+  slides.slice(0, MAX_SLIDES).forEach((s, i) => coverImageGaps(s).forEach((g) => gaps.push(`photo ${i + 1}: ${g}`)));
+  return gaps;
+}
+
+/** The media reference for a slideshow post: no third-party player, the first photo is the canonical link. */
+export function slideshowMedia(id: string, slides: Pick<CoverImage, 'url'>[]): MediaRef {
+  return { provider: 'authorized', format: 'carousel', id, url: slides[0]?.url ?? '' };
 }

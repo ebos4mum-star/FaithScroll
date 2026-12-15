@@ -7,6 +7,7 @@ import type { PlayerStatus } from '../media/playerState';
 import { Icon, type IconName } from '../ui/Icon';
 import { colors, serif, lazyStyles, radius, space, type } from '../theme';
 import { MediaLoading } from '../media/MediaCard';
+import { Slideshow } from '../media/Slideshow';
 import { pageLayout } from './layout';
 import type { SheetKind } from './Sheets';
 import { safeExternalUrl } from '../community/guard';
@@ -50,7 +51,9 @@ function PostPageImpl(p: Props) {
   return (
     <View style={{ width: p.width, height: p.height, backgroundColor: colors.bg }}>
       <View style={{ height: mediaH, backgroundColor: colors.mediaBg, alignItems: 'center' }}>
-        {p.mounted ? (
+        {p.mounted && p.post.slides?.length ? (
+          <Slideshow slides={p.post.slides} width={mediaW} height={mediaH} active={p.active} title={p.post.title} />
+        ) : p.mounted ? (
           <EmbedPlayer media={m} width={mediaW} height={mediaH} active={p.active} muted={p.muted} onMutedChange={p.onMutedChange} onStatus={onStatus} onMetric={p.onMetric} />
         ) : (
           <View style={{ width: mediaW, height: mediaH }}><MediaLoading label="Getting ready…" /></View>
@@ -59,7 +62,7 @@ function PostPageImpl(p: Props) {
 
       <View style={styles.bar}>
         <View style={styles.attrRow}>
-          <Pressable onPress={() => open(m.url)} accessibilityRole="link" accessibilityLabel={`Open original ${m.format} on ${p.post.sourcePlatform}`} hitSlop={8} style={styles.platformBtn}>
+          <Pressable onPress={() => open(m.url)} accessibilityRole="link" accessibilityLabel={m.provider === 'authorized' ? 'Open the first photo' : `Open original ${m.format} on ${p.post.sourcePlatform}`} hitSlop={8} style={styles.platformBtn}>
             <Text style={styles.platform}>{p.post.sourcePlatform}</Text>
             <Icon name="external" size={11} color={colors.textDim} />
           </Pressable>

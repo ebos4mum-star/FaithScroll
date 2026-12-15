@@ -1,0 +1,53 @@
+# Publishes FaithScroll content: validates entries, signs the catalog and uploads it to Cloudflare Pages.
+# Started on purpose from the phone dashboard ("Publish") or from the GitHub Actions tab. It never runs on its own.
+# Needs these repository SECRETS (Settings → Secrets and variables → Actions). None of them is ever printed or stored in the repo:
+#   CATALOG_SIGNING_KEY     the PEM text of the Ed25519 private key (docs/16-catalog-signing.md)
+#   CLOUDFLARE_API_TOKEN    a token limited to "Cloudflare Pages: Edit"
+#   CLOUDFLARE_ACCOUNT_ID   your Cloudflare account id
+# and this repository VARIABLE:  CATALOG_PAGES_PROJECT  (the name of the Pages project that serves the catalog)
+name: Publish content
+on:
+  workflow_dispatch:
+concurrency:
+  group: publish-content
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.ref_name == 'content'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Check secrets are present
+        env:
+          K: ${{ secrets.CATALOG_SIGNING_KEY }}
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          P: ${{ vars.CATALOG_PAGES_PROJECT }}
+        run: |
+          for v in K T A P; do if [ -z "${!v}" ]; then echo "::error::A required secret or variable is missing (see the header of this workflow)."; exit 1; fi; done
+      - name: Validate, sign and generate the catalog
+        env:
+          KEY_PEM: ${{ secrets.CATALOG_SIGNING_KEY }}
+        run: |
+          umask 077
+          keyfile="$RUNNER_TEMP/catalog-signing.pem"
+          printf '%s\n' "$KEY_PEM" > "$keyfile"
+          FAITHSCROLL_SIGNING_KEY_FILE="$keyfile" npm run catalog:build
+          rm -f "$keyfile"
+      - name: Save the release record (no secrets are in these files)
+        run: |
+          git config user.name "faithscroll-publisher"
+          git config user.email "publisher@users.noreply.github.com"
+          git add content/dist content/releases
+          git diff --cached --quiet || git commit -m "Release catalog (published from the dashboard)"
+          git push origin HEAD:content
+      - name: Upload the catalog to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy content/dist --project-name "${{ vars.CATALOG_PAGES_PROJECT }}" --branch main

@@ -1,6 +1,6 @@
-import { coverImageGaps } from '../content/coverImage';
+import { coverImageGaps, slideshowGaps, slideshowMedia, MAX_SLIDES } from '../content/coverImage';
 import { parseSignatureFile, verifyManifestSignature, type TrustedKey } from './signature';
-import type { LocationPack, Post, ScriptureLink, VerificationStatus } from '../types';
+import type { CoverImage, LocationPack, Post, ScriptureLink, VerificationStatus } from '../types';
 import { parseRef } from '../scripture/ref';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
@@ -32,7 +32,14 @@ export function validateRemotePost(x: any): Post | null { // eslint-disable-line
   try {
     if (!x || typeof x.id !== 'string' || !SLUG.test(x.id) || typeof x.title !== 'string' || !x.title.trim() || x.title.length > 160) return null;
     if (typeof x.creator?.name !== 'string' || !x.creator.name.trim()) return null;
-    const media = parseMediaUrl(String(x.media?.url ?? ''));
+    let slides: CoverImage[] | undefined = undefined;
+    let media;
+    if (Array.isArray(x.slides) && x.slides.length) {
+      // Untrusted: every slide must be completely authorized or the whole post is dropped (never shown half-credited).
+      if (slideshowGaps(x.slides).length) return null;
+      slides = x.slides.slice(0, MAX_SLIDES).map((c: CoverImage) => ({ url: c.url, alt: c.alt.trim().slice(0, 300), credit: c.credit.trim().slice(0, 200), licence: c.licence.trim().slice(0, 200), ...(c.sourceUrl ? { sourceUrl: c.sourceUrl } : {}), rightsConfirmed: true, confirmedBy: c.confirmedBy.trim().slice(0, 120), confirmedOn: c.confirmedOn }));
+      media = slideshowMedia(x.id, slides!);
+    } else media = parseMediaUrl(String(x.media?.url ?? ''));
     if (!media) return null;
     const issues: Issue[] = [];
     // An incomplete cover image never blocks a story; it is simply not shown (usableCoverImage re-checks at display time).
@@ -42,7 +49,7 @@ export function validateRemotePost(x: any): Post | null { // eslint-disable-line
     const pack = { ...(x.pack as LocationPack), language: typeof x.pack.language === 'string' ? x.pack.language : 'en' };
     const status: VerificationStatus = x.verification?.status === 'oembed-verified' ? 'oembed-verified' : 'unverified';
     return {
-      id: x.id, title: x.title.trim(), media,
+      id: x.id, title: x.title.trim(), media, ...(slides ? { slides } : {}),
       creator: { name: x.creator.name.trim().slice(0, 120), profileUrl: safeExternalUrl(x.creator.profileUrl) ?? undefined },
       sourcePlatform: PLATFORM[media.provider],
       verification: { status, checkedOn: String(x.verification?.checkedOn ?? '').slice(0, 10), method: String(x.verification?.method ?? '').slice(0, 300) },

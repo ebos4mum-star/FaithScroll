@@ -44,3 +44,4 @@ admin/.build/
 content/.backup/
 dist-web/
 dist-preview/
+dist-dashboard/
