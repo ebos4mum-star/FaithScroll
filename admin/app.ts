@@ -13,6 +13,9 @@ import type { Claim, ScriptureLink, ScriptureRef } from '../src/types';
 
 interface State { rev: string; file: OwnerFile; packs: { id: string; name: string; category: string; review?: PackReview }[]; postIds: string[]; dist: Manifest | null }
 const token = document.querySelector<HTMLMetaElement>('meta[name=admin-token]')!.content;
+interface RbPlan { ok: boolean; summary: string; fromVersion: number; newVersion: number; changed: boolean; republished: string[]; added: string[]; removed: string[]; issues: Issue[] }
+interface Rel { version: number; generatedAt: string; published: number; current: boolean }
+let releases: Rel[] = []; let rb: RbPlan | null = null;
 let S: State; let sel: string | null = null; let filter: OwnerStatus | 'all' = 'all'; let dirty = false; let note = '';
 
 const api = async (path: string, init: RequestInit = {}) => {
@@ -69,12 +72,29 @@ function renderSide() {
       h('div', { class: 'small' }, `${e.id}${n ? ` · ${n} error(s)` : ''}`)));
   }
   side.append(h('h2', {}, 'Release'), h('button', { class: 'p', onclick: () => void release(false) }, 'Check catalog'), ' ', h('button', { onclick: () => void release(true) }, 'Generate catalog'));
+  side.append(h('h2', {}, 'Release history'), h('div', { class: 'small' }, 'Restoring an old release publishes it as a NEW, higher-numbered, freshly signed release. Apps never go backwards.'));
+  for (const r of releases) side.append(h('div', { class: 'item' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, `Version ${r.version}${r.current ? ' (live)' : ''}`), r.current ? null : btn('Restore…', () => void previewRollback(r.version), '', `Preview restoring version ${r.version}`)), h('div', { class: 'small' }, `${r.generatedAt.slice(0, 10)} · ${r.published} published`)));
   side.append(h('div', { class: 'small', style: 'margin-top:8px', id: 'rel' }, S.dist ? `Current release: version ${S.dist.version}, ${S.dist.items.length} items, ${S.dist.removed.length} withdrawn.` : 'No catalog generated yet.'));
+}
+async function loadReleases() { releases = await api('/api/releases').catch(() => []); }
+async function previewRollback(v: number) {
+  if (dirty) { note = 'Save or discard your unsaved changes before restoring a release.'; render(); return; }
+  try { rb = await api(`/api/rollback?version=${v}`, { method: 'POST' }); } catch (e) { rb = null; note = String((e as Error).message); }
+  render();
+}
+async function applyRollback() {
+  if (!rb) return;
+  const confirm = rb.republished.length ? '&confirm=1' : '';
+  try {
+    const r = await api(`/api/rollback?version=${rb.fromVersion}&write=1${confirm}`, { method: 'POST', headers: { 'x-base-rev': S.rev } });
+    note = r.written ? `Published version ${r.newVersion} (a restore of version ${rb.fromVersion}). Upload content/dist/ to your host.` : r.summary;
+  } catch (e) { note = String((e as Error).message); }
+  rb = null; S = await api('/api/state'); await loadReleases(); sel = null; render();
 }
 async function release(write: boolean) {
   if (dirty) await save();
   const r = await api('/api/generate' + (write ? '?write=1' : ''), { method: 'POST' });
-  S = await api('/api/state');
+  S = await api('/api/state'); await loadReleases();
   note = r.summary + (r.written ? ' Written to content/dist/.' : '') + (r.issues.filter((i: Issue) => i.level === 'error').length ? ' ' + r.issues.filter((i: Issue) => i.level === 'error').map((i: Issue) => `${i.entryId}: ${i.message}`).join(' | ') : '');
   render();
 }
@@ -174,6 +194,14 @@ function signoff(label: string, rv: PackReview, k: keyof PackReview) {
 function renderMain() {
   const main = document.getElementById('main')!; main.replaceChildren();
   if (note) main.append(h('div', { class: 'card' }, note));
+  if (rb) {
+    const names = (l: string[]) => l.map((k) => k.replace(/^post:/, '').replace(/^trivia:/, 'trivia ')).join(', ') || 'none';
+    main.append(h('div', { class: 'card' }, h('h2', {}, `Restore version ${rb.fromVersion}`), h('p', {}, rb.summary),
+      rb.ok && rb.changed ? h('div', {}, h('p', { class: 'small' }, `Goes live again or is added: ${names([...rb.added, ...rb.republished])}`), h('p', { class: 'small' }, `Taken down: ${names(rb.removed)}`)) : null,
+      rb.republished.length ? h('p', { class: 'warn' }, `Warning: ${names(rb.republished)} had been taken down since. Restoring puts them back in front of everyone. Only continue if that is intended (for example, it was not a creator or legal removal).`) : null,
+      ...rb.issues.filter((i) => i.level === 'error').map((i) => h('p', { class: 'err' }, `${i.entryId}: ${i.message}`)),
+      h('div', { class: 'row' }, rb.ok && rb.changed ? btn(rb.republished.length ? `Restore and republish as version ${rb.newVersion}` : `Restore as version ${rb.newVersion}`, () => void applyRollback(), 'p') : null, btn('Cancel', () => { rb = null; render(); }))));
+  }
   const e = cur();
   if (!e) { main.append(h('p', { class: 'small' }, 'Paste a link on the left to begin, or pick an entry. Drafts can be incomplete; publishing requires every check to pass.')); return; }
   const info = analyzeUrl(e.url);
@@ -251,6 +279,6 @@ function renderMain() {
   if (e.status === 'draft') main.append(h('p', {}, h('button', { class: 'd', onclick: () => { if (confirm('Delete this draft?')) { S.file.entries = S.file.entries.filter((x) => x !== e); sel = null; touch(); render(); } } }, 'Delete draft')));
 }
 function render() { renderSide(); renderMain(); note = note && !dirty ? note : note; }
-api('/api/state').then((s) => { S = s; render(); }).catch((e) => { document.getElementById('main')!.textContent = 'Could not load: ' + e.message; });
+api('/api/state').then(async (s) => { S = s; await loadReleases(); render(); }).catch((e) => { document.getElementById('main')!.textContent = 'Could not load: ' + e.message; });
 window.addEventListener('beforeunload', (ev) => { if (dirty) ev.preventDefault(); });
 void planCatalog; // shared with the server; imported so the browser bundle type-checks the same API

@@ -50,7 +50,8 @@
     "admin": "node scripts/admin.mjs",
     "catalog:build": "node scripts/admin.mjs catalog",
     "web:build": "node scripts/build-web.mjs",
-    "test:web": "node scripts/build-web.mjs --include-dev --out dist-web && node e2e/web.e2e.mjs dist-web"
+    "test:web": "node scripts/build-web.mjs --include-dev --out dist-web && node e2e/web.e2e.mjs dist-web",
+    "catalog:rollback": "node scripts/admin.mjs catalog rollback"
   },
   "private": true,
   "jest": {

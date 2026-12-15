@@ -9,7 +9,9 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const codeRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = codeRoot; // where the dashboard code lives
+const contentRoot = process.env.FAITHSCROLL_CONTENT_ROOT || codeRoot; // where content/ is read and written (tests point this at a temp folder)
 const out = join(root, 'admin', '.build');
 mkdirSync(out, { recursive: true });
 const common = { bundle: true, logLevel: 'error', loader: { '.json': 'json' }, absWorkingDir: root };
@@ -18,8 +20,19 @@ const api = await import(pathToFileURL(join(out, 'api.mjs')).href + '?t=' + Date
 
 if (process.argv[2] === 'catalog') {
   if (process.argv[3] === 'keygen') { const k = api.newKey(); console.log(`Public key (put in EXPO_PUBLIC_CATALOG_PUBLIC_KEYS as k1:<this>):\n${k.publicKey}\n\nPrivate key (store OFFLINE, never commit; save as a .pem file outside the repository):\n${k.privatePem}`); process.exit(0); }
+  if (process.argv[3] === 'rollback') {
+    const v = Number(process.argv[4]);
+    try {
+      const preview = api.planRollback(contentRoot, v);
+      console.log(preview.summary + (preview.republished.length ? `\nWill go live again: ${preview.republished.join(', ')}` : ''));
+      if (!process.argv.includes('--apply')) { console.log('Dry run. Add --apply (and --confirm-republish if items are listed above) to publish it as a new, signed release.'); process.exit(0); }
+      const r = api.rollback(contentRoot, v, { confirmRepublish: process.argv.includes('--confirm-republish'), unsignedDev: process.argv.includes('--unsigned-dev') });
+      console.log(r.written ? `Published version ${r.newVersion}. Upload content/dist/ to your host.` : 'Nothing to publish.');
+    } catch (e) { console.error(String(e.message)); process.exit(1); }
+    process.exit(0);
+  }
   let r;
-  try { r = api.generate(root, true, { unsignedDev: process.argv.includes('--unsigned-dev') }); } catch (e) { console.error(String(e.message)); process.exit(1); }
+  try { r = api.generate(contentRoot, true, { unsignedDev: process.argv.includes('--unsigned-dev') }); } catch (e) { console.error(String(e.message)); process.exit(1); }
   console.log(r.summary + (r.written ? `\nWrote content/dist/ (version ${r.version}). Upload that folder to any static host.` : ''));
   for (const i of r.issues.filter((x) => x.level === 'error')) console.error(`  ✗ ${i.entryId}: ${i.message}`);
   process.exit(r.ok ? 0 : 1);
@@ -46,9 +59,15 @@ createServer(async (req, res) => {
     if (url.pathname === '/app.js') return send(res, 200, readFileSync(join(out, 'app.js'), 'utf8'), 'text/javascript');
     if (!url.pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
     if (req.headers['x-admin-token'] !== token) return send(res, 401, { error: 'bad token' });
-    if (url.pathname === '/api/state' && req.method === 'GET') return send(res, 200, api.readState(root));
-    if (url.pathname === '/api/entries' && req.method === 'PUT') return send(res, 200, api.saveFile(root, JSON.parse(await readBody(req)), req.headers['x-base-rev']));
-    if (url.pathname === '/api/generate' && req.method === 'POST') return send(res, 200, api.generate(root, url.searchParams.get('write') === '1'));
+    if (url.pathname === '/api/state' && req.method === 'GET') return send(res, 200, api.readState(contentRoot));
+    if (url.pathname === '/api/entries' && req.method === 'PUT') return send(res, 200, api.saveFile(contentRoot, JSON.parse(await readBody(req)), req.headers['x-base-rev']));
+    if (url.pathname === '/api/releases' && req.method === 'GET') return send(res, 200, api.listReleases(contentRoot));
+    if (url.pathname === '/api/rollback' && req.method === 'POST') {
+      const v = Number(url.searchParams.get('version'));
+      if (url.searchParams.get('write') !== '1') return send(res, 200, api.planRollback(contentRoot, v));
+      return send(res, 200, api.rollback(contentRoot, v, { baseRev: req.headers['x-base-rev'], confirmRepublish: url.searchParams.get('confirm') === '1' }));
+    }
+    if (url.pathname === '/api/generate' && req.method === 'POST') return send(res, 200, api.generate(contentRoot, url.searchParams.get('write') === '1'));
     return send(res, 404, { error: 'not found' });
   } catch (e) { send(res, 400, { error: String(e?.message ?? e) }); }
 }).listen(PORT, '127.0.0.1', () => console.log(`FaithScroll content dashboard: http://127.0.0.1:${PORT}  (local only; Ctrl+C to stop)`));

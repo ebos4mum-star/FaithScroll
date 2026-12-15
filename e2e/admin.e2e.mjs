@@ -4,8 +4,22 @@ import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { generateKeyPairSync } from 'node:crypto';
+import { build } from 'esbuild';
+import { pathToFileURL } from 'node:url';
+// Temp content folder with a throw-away signing key and three seeded releases (fictional reviewers) so the real dashboard never touches content/.
+const tmp = mkdtempSync(join(tmpdir(), 'fs-admin-'));
+mkdirSync(join(tmp, 'content'), { recursive: true });
+writeFileSync(join(tmp, 'content', 'entries.json'), JSON.stringify({ version: 1, entries: [] }));
+writeFileSync(join(tmp, 'key.pem'), generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }));
+process.env.FAITHSCROLL_SIGNING_KEY_FILE = join(tmp, 'key.pem');
+await build({ entryPoints: ['e2e/seed.ts'], outfile: join(tmp, 'seed.mjs'), bundle: true, platform: 'node', format: 'esm', logLevel: 'error', loader: { '.json': 'json' } });
+(await import(pathToFileURL(join(tmp, 'seed.mjs')).href)).seed(tmp);
 const PORT = 4391;
-const srv = spawn('node', ['scripts/admin.mjs'], { env: { ...process.env, ADMIN_PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
+const srv = spawn('node', ['scripts/admin.mjs'], { env: { ...process.env, ADMIN_PORT: String(PORT), FAITHSCROLL_CONTENT_ROOT: tmp }, stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((ok) => srv.stdout.on('data', (d) => String(d).includes('http://') && ok()));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1300, height: 900 } });
@@ -37,6 +51,18 @@ try {
   assert.ok(await page.locator('iframe[title="Story preview"]').count() === 1, 'preview rendered from the shared story renderer');
   assert.deepEqual(errs, []);
   console.log('PASS  structured dashboard editor');
+
+  // release history + rollback through the real UI
+  await page.goto(`http://127.0.0.1:${PORT}/`);
+  await page.getByText('Release history').waitFor();
+  await page.getByLabel('Preview restoring version 2').click();
+  await page.getByText('Restore version 2').waitFor();
+  assert.ok(await page.getByText('had been taken down since', { exact: false }).isVisible(), 'republish warning shown');
+  await page.getByRole('button', { name: /Restore and republish as version 4/ }).click();
+  await page.getByText(/Published version 4/).waitFor();
+  assert.equal(JSON.parse(readFileSync(join(tmp, 'content', 'dist', 'manifest.json'), 'utf8')).version, 4);
+  assert.ok(JSON.parse(readFileSync(join(tmp, 'content', 'dist', 'manifest.sig.json'), 'utf8')).signature, 'rollback release is signed');
+  console.log('PASS  release history and signed rollback (new higher version)');
 } catch (e) { failed = true; console.log('FAIL  ' + e.message); }
 await browser.close(); srv.kill();
 process.exit(failed ? 1 : 0);
