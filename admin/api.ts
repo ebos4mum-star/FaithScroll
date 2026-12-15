@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { LOCATIONS } from '../src/data/locations';
-import { CATALOG_POSTS } from '../src/data/posts';
+import { CATALOG_POSTS, DEV_LOCATION_POSTS } from '../src/data/posts';
 import { planCatalog } from '../src/admin/logic';
 import { signManifestText } from '../src/catalog/sign';
 import { OWNER_STATUSES, validateOwnerFile, type OwnerFile } from '../src/content/validate';
@@ -26,7 +26,7 @@ export function readLibrary(root: string): Record<string, unknown>[] {
 }
 export function readState(root: string) {
   const file = JSON.parse(readFileSync(join(root, 'content', 'entries.json'), 'utf8')) as OwnerFile;
-  return { rev: revOf(root), file, packs: Object.values(LOCATIONS).map((p) => ({ id: p.id, name: p.name, category: p.category, review: p.review })), postIds: CATALOG_POSTS.map((p) => p.id), dist: readDist(root), library: readLibrary(root) };
+  return { rev: revOf(root), file, packs: Object.values(LOCATIONS).map((p) => ({ id: p.id, name: p.name, category: p.category, review: p.review })), postIds: [...DEV_LOCATION_POSTS, ...CATALOG_POSTS].map((p) => p.id), dist: readDist(root), library: readLibrary(root) };
 }
 /** Structural sanity only: drafts are allowed to be incomplete. A timestamped backup is kept before every write. */
 export function saveFile(root: string, body: unknown, baseRev?: string): { ok: true; rev: string } {

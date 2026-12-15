@@ -54,6 +54,8 @@ export function validateRemotePost(x: any): Post | null { // eslint-disable-line
       sourcePlatform: PLATFORM[media.provider],
       verification: { status, checkedOn: String(x.verification?.checkedOn ?? '').slice(0, 10), method: String(x.verification?.method ?? '').slice(0, 300) },
       biblicalLocation: pack.name, pack,
+      ...(x.featured === true ? { featured: true } : {}),
+      ...(Number.isFinite(x.rank) ? { rank: Math.max(0, Math.min(100000, Math.trunc(x.rank))) } : {}),
       ...(sanitizeLinks(x.scriptureLinks) ? { scriptureLinks: sanitizeLinks(x.scriptureLinks)! } : {}),
     };
   } catch { return null; }

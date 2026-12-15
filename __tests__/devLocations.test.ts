@@ -1,0 +1,66 @@
+import { DEV_LOCATION_POSTS, POSTS, CATALOG_POSTS } from '../src/data/posts';
+import { validatePack, type Issue } from '../src/content/validate';
+import { isPackReviewed } from '../src/content/review';
+import { publicPosts } from '../src/web/site';
+import { rankPosts, emptySignals } from '../src/reco/engine';
+import { findDuplicate, previewEmbedUrl } from '../src/admin/logic';
+import library from '../content/library/packs.json';
+
+describe('development location videos', () => {
+  it('has ten posts, real locations only, with official embeds from known providers', () => {
+    expect(DEV_LOCATION_POSTS).toHaveLength(10);
+    const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
+    // Honest platform mix actually delivered (docs/24): Instagram could not be sourced or verified.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 4, tiktok: 3, facebook: 3, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(10);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(10);
+  });
+  it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
+    const bad: string[] = [];
+    for (const p of DEV_LOCATION_POSTS) {
+      const out: Issue[] = [];
+      validatePack(p.pack, p.id, out);
+      out.filter((i) => i.level === 'error').forEach((i) => bad.push(`${p.id}: ${i.message}`));
+      expect(p.pack.country?.length).toBeGreaterThan(3);
+      expect((p.pack.interestingFacts ?? []).length).toBeGreaterThanOrEqual(3);
+      expect(p.pack.reflectionQuestions?.length).toBeGreaterThanOrEqual(2);
+      expect(p.creator.name).toBeTruthy();
+      expect(p.creator.profileUrl).toMatch(/^https:\/\//);
+      expect(p.pack.heritage.concat(p.pack.historicalContext).some((c) => c.basis === 'account')).toBe(true);
+      expect(p.pack.heritage.concat(p.pack.historicalContext).some((c) => c.basis === 'tradition' || c.basis === 'disputed')).toBe(true);
+    }
+    expect(bad).toEqual([]);
+  });
+  it('prayer anchors appear in the prayer and the teaching text', () => {
+    const bad: string[] = [];
+    for (const { pack: p, id } of DEV_LOCATION_POSTS) {
+      const text = [...p.story, ...p.heritage.map((c) => c.text), ...p.historicalContext.map((c) => c.text), p.spiritual, ...p.application, p.reflection ?? ''].join(' ').toLowerCase();
+      for (const a of p.prayerAnchors) { if (!text.includes(a.toLowerCase())) bad.push(`${id}: ${a} not in text`); if (!p.prayer.toLowerCase().includes(a.toLowerCase())) bad.push(`${id}: ${a} not in prayer`); }
+    }
+    expect(bad).toEqual([]);
+  });
+  it('stays development content: unreviewed, flagged devOnly, never public, never fabricated metrics', () => {
+    for (const p of DEV_LOCATION_POSTS) {
+      expect(p.devOnly).toBe(true);
+      expect(p.mediaReview).toBeUndefined();
+      expect(isPackReviewed(p.pack)).toBe(false);
+      expect(JSON.stringify(p)).not.toMatch(/views?Count|playCount|likes?Count/i);
+    }
+    expect(publicPosts(POSTS, {}).some((x) => x.post.devOnly)).toBe(false);
+    expect(POSTS.slice(0, 10).map((p) => p.id)).toEqual(DEV_LOCATION_POSTS.map((p) => p.id));
+  });
+  it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
+  it('the feed opens with the location videos for a new user', () => {
+    const first = rankPosts(POSTS, emptySignals()).slice(0, 10).map((p) => p.id);
+    expect(first.every((id) => id.startsWith('dev-'))).toBe(true);
+  });
+  it('duplicate detection sees them across link shapes', () => {
+    const d = findDuplicate('https://youtube.com/shorts/2hyRFNAJ2js?si=abc', { version: 1, entries: [] }, [...DEV_LOCATION_POSTS, ...CATALOG_POSTS]);
+    expect(d?.where).toBe('app');
+  });
+  it('previews use official embed URLs per platform', () => {
+    expect(previewEmbedUrl('https://www.tiktok.com/@a/video/7494510998678670598')).toBe('https://www.tiktok.com/player/v1/7494510998678670598');
+    expect(previewEmbedUrl('https://www.instagram.com/reel/Cabc123/')).toBe('https://www.instagram.com/reel/Cabc123/embed/');
+    expect(previewEmbedUrl('https://www.facebook.com/x/videos/1/')).toMatch(/^https:\/\/www\.facebook\.com\/plugins\/video\.php\?href=/);
+  });
+});

@@ -59,6 +59,7 @@ export function scorePost(p: Post, s: Signals, aff: Map<string, number>): number
   const v = s.views[p.id];
   if (!v) score += 2; // novelty
   else score -= Math.min(6, v.viewCount * 1.5) * Math.pow(0.5, Math.max(0, s.now - v.lastViewedAt) / (3 * DAY)) + 1;
+  if (p.featured) score += 6; // editors can feature a post (dashboard)
   return score;
 }
 
@@ -72,7 +73,7 @@ export function rankPosts(allPosts: Post[], s: Signals): Post[] {
   const scored = posts.map((p, i) => ({ p, i, sc: scorePost(p, s, aff) }));
   const out: Post[] = [];
   let last: string | null = null;
-  const pool = [...scored].sort((a, b) => b.sc - a.sc || a.i - b.i);
+  const pool = [...scored].sort((a, b) => b.sc - a.sc || (a.p.rank ?? 1e9) - (b.p.rank ?? 1e9) || a.i - b.i);
   while (pool.length) {
     let idx = pool.findIndex((x) => x.p.pack.id !== last);
     if (idx < 0) idx = 0;

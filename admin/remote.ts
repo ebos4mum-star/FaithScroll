@@ -5,7 +5,7 @@
  * "Publish content" GitHub Actions workflow, where the signing key is held as an encrypted secret). No secret is ever stored in this code.
  */
 import { LOCATIONS } from '../src/data/locations';
-import { CATALOG_POSTS } from '../src/data/posts';
+import { CATALOG_POSTS, DEV_LOCATION_POSTS } from '../src/data/posts';
 import { planCatalog } from '../src/admin/logic';
 import { OWNER_STATUSES, type OwnerFile } from '../src/content/validate';
 import type { Manifest } from '../src/catalog/types';
@@ -62,7 +62,7 @@ export function createRemoteApi(cfg: RemoteConfig, fetchImpl: FetchLike) {
     try { const d = await readFile('content/dist/manifest.json'); dist = d ? (JSON.parse(d.text) as Manifest) : null; } catch { dist = null; }
     let library: Record<string, unknown>[] = [];
     try { const l = await readFile('content/library/packs.json'); library = l ? JSON.parse(l.text) : []; } catch { library = []; }
-    return { rev: f.sha, file, packs: Object.values(LOCATIONS).map((p) => ({ id: p.id, name: p.name, category: p.category, review: p.review })), postIds: CATALOG_POSTS.map((p) => p.id), dist, library };
+    return { rev: f.sha, file, packs: Object.values(LOCATIONS).map((p) => ({ id: p.id, name: p.name, category: p.category, review: p.review })), postIds: [...DEV_LOCATION_POSTS, ...CATALOG_POSTS].map((p) => p.id), dist, library };
   }
   async function save(body: OwnerFile, baseRev?: string) {
     if (!body || body.version !== 1 || !Array.isArray(body.entries) || body.entries.length > 2000) throw new Error('not a FaithScroll entries file');

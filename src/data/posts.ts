@@ -3,6 +3,7 @@ import type { TriviaQuestion } from './trivia';
 import { parseMediaUrl } from '../media/registry';
 import { LOCATIONS } from './locations';
 import { buildOwnerPosts, validateOwnerFile, type OwnerFile } from '../content/validate';
+import { DEV_LOCATION_POSTS } from './devLocations';
 import ownerFile from '../../content/entries.json';
 
 const CHECKED_ON = '2026-12-15';
@@ -93,4 +94,6 @@ export const OWNER_ISSUES = OWNER.issues;
 export const OWNER_TRIVIA: TriviaQuestion[] = OWNER.ready.flatMap((e) => (e.trivia ?? []).map((q) => ({ ...q, packId: e.pack ?? e.newPack!.id! })));
 export const OWNER_POSTS: Post[] = buildOwnerPosts(OWNER.ready, (id) => LOCATIONS[id as keyof typeof LOCATIONS], CHECKED_ON);
 
-export const POSTS: Post[] = [...CATALOG_POSTS, ...OWNER_POSTS];
+/** The real-location videos come first in the development feed. They are devOnly and unreviewed. */
+export { DEV_LOCATION_POSTS };
+export const POSTS: Post[] = [...DEV_LOCATION_POSTS, ...CATALOG_POSTS, ...OWNER_POSTS];

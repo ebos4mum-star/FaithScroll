@@ -1,7 +1,7 @@
 import type { SqlDb } from './types';
 
 /** Bump when catalog content changes; content tables are rebuilt, user tables are preserved. */
-export const CONTENT_VERSION = 5; // 4: bundled posts now persist scriptureLinks (PR-01), so existing installs must reseed
+export const CONTENT_VERSION = 6; // 6: location packs carry country + interestingFacts; devOnly posts. 4: bundled posts now persist scriptureLinks (PR-01), so existing installs must reseed
 export const SCHEMA_VERSION = 6;
 
 /** Changes whenever the shipped catalog (incl. owner entries) changes, so edits to content/entries.json reseed. */

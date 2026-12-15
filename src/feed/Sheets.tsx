@@ -37,7 +37,7 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
         {p && post && (
           <ScrollView contentContainerStyle={s.content}>
             <Column>
-            <PubHeader eyebrow={kind === 'heritage' ? p.category : kind === 'scripture' ? 'Scripture' : 'Prayer'} title={p.name} place={`${p.region} · ${p.modernSetting}`}
+            <PubHeader eyebrow={kind === 'heritage' ? p.category : kind === 'scripture' ? 'Scripture' : 'Prayer'} title={p.name} place={`${p.country ? p.country + ' · ' : ''}${p.region} · ${p.modernSetting}`}
               note={kind === 'heritage' ? (reviewed ? 'Reviewed by named reviewers.' : 'Pending expert review. Treat historical and archaeological notes as study aids and check them against reliable sources.') : undefined} />
             {kind === 'heritage' && (
               <>
@@ -46,6 +46,13 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                 </PubSection>
                 <PubSection title="Biblical heritage"><ClaimBlock claims={p.heritage} /></PubSection>
                 <PubSection title="Historical context"><ClaimBlock claims={p.historicalContext} /></PubSection>
+                {!!p.interestingFacts?.length && (
+                  <PubSection title="Interesting facts">
+                    {p.interestingFacts.map((a, i) => (
+                      <View key={i} style={s.bullet}><View style={s.dot} /><Text style={s.bulletText}>{a}</Text></View>
+                    ))}
+                  </PubSection>
+                )}
                 <PubSection title="Spiritual meaning"><Para>{p.spiritual}</Para></PubSection>
                 <PubSection title="Living it today">
                   {p.application.map((a, i) => (

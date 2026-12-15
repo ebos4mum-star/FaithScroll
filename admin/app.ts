@@ -2,7 +2,8 @@
 /** Browser UI of the local admin dashboard. All user data is written with textContent (never innerHTML). */
 import { LOCATIONS } from '../src/data/locations';
 import { checkConnection, configError, createRemoteApi, type RemoteConfig } from './remote';
-import { analyzeUrl, bulkImport, canMove, planCatalog, previewEmbedUrl, tryMove } from '../src/admin/logic';
+import { analyzeUrl, bulkImport, canMove, discoveryLinks, findDuplicate, moveEntry, planCatalog, previewEmbedUrl, rejectEntry, requestRevision, setFeatured, SUGGESTED_PLACES, tryMove } from '../src/admin/logic';
+import { CATALOG_POSTS, DEV_LOCATION_POSTS } from '../src/data/posts';
 import { formatRef, parseRef } from '../src/scripture/ref';
 import { PUBLIC_DOMAIN_TRANSLATIONS } from '../src/scripture/license';
 import type { LocationPack, PackReview } from '../src/types';
@@ -65,8 +66,20 @@ function renderSide() {
   const counts = (s: OwnerStatus) => S.file.entries.filter((e) => e.status === s).length;
   const urlIn = h('input', { placeholder: 'Paste a video/post link to start a draft…', ariaLabel: 'New entry URL' });
   const msg = h('div', { class: 'small' });
+  // Instant detection while pasting: platform, format and whether the video is already in the dashboard or the app.
+  urlIn.addEventListener('input', () => {
+    const t = urlIn.value.trim();
+    if (!t || t.includes('\n')) { msg.textContent = ''; msg.className = 'small'; return; }
+    const info = analyzeUrl(t);
+    if (!info.ok) { msg.textContent = info.error ?? ''; msg.className = 'small err'; return; }
+    const dup = findDuplicate(t, S.file, [...DEV_LOCATION_POSTS, ...CATALOG_POSTS]);
+    msg.textContent = dup ? `Already ${dup.where === 'app' ? 'in the app' : 'in the dashboard'}: “${dup.title}”` : `${info.platform} · ${info.formatLabel} · new`;
+    msg.className = dup ? 'small warn' : 'small ok';
+  });
   urlIn.addEventListener('keydown', (ev) => {
     if ((ev as KeyboardEvent).key !== 'Enter') return;
+    const dup = urlIn.value.trim() && !urlIn.value.includes('\n') ? findDuplicate(urlIn.value.trim(), S.file, [...DEV_LOCATION_POSTS, ...CATALOG_POSTS]) : null;
+    if (dup) { msg.textContent = `Not added: this video is already ${dup.where === 'app' ? 'in the app' : 'in the dashboard'} (“${dup.title}”).`; msg.className = 'small err'; return; }
     const r = bulkImport(urlIn.value, ids(), packIds());
     if (!r.added.length) { msg.textContent = r.skipped[0]?.reason ?? 'Nothing to add'; msg.className = 'small err'; return; }
     S.file.entries.push(...r.added); sel = r.added[0].id; urlIn.value = ''; touch(); render();
@@ -78,12 +91,18 @@ function renderSide() {
     note = `Imported ${r.added.length} draft(s)` + (r.skipped.length ? `; skipped ${r.skipped.length}: ${r.skipped.slice(0, 3).map((s) => s.reason).join(' / ')}` : ''); render();
   } }, 'Import as drafts');
   side.append(h('h1', {}, 'FaithScroll content'), h('div', { class: 'small' }, REMOTE ? 'Saved to your private repository' : 'Local only · nothing is uploaded'), ...(REMOTE ? [btn('Disconnect this device', () => window.dispatchEvent(new Event('faithscroll-disconnect')))] : []), h('h2', {}, 'Add'), urlIn, msg, btn('New photo slideshow', () => { let n = 1; while (ids().includes(`slideshow-${n}`)) n++; S.file.entries.push({ id: `slideshow-${n}`, status: 'draft', url: '', slides: [blankPhoto(), blankPhoto()], title: '', creator: { name: '' }, ownerConfirmedEmbedRights: false }); sel = `slideshow-${n}`; touch(); render(); }), h('div', { style: 'margin-top:8px' }, bulk, bulkBtn));
+  const place = h('select', { ariaLabel: 'Place to search for' }, ...SUGGESTED_PLACES.map((p) => h('option', { value: p }, p)));
+  const found = h('div', {});
+  const drawLinks = () => found.replaceChildren(...discoveryLinks(place.value + ' holy land').map((l) => h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer', style: 'display:block;padding:8px 0' }, `Search ${l.label} ↗`)));
+  place.addEventListener('change', drawLinks); drawLinks();
+  side.append(h('h2', {}, 'Discover'), h('div', { class: 'small' }, 'Opens each platform’s own public search. Open a video there, copy its link, and paste it under Add. FaithScroll never scrapes, downloads or re-hosts videos.'), place, found);
   side.append(h('h2', {}, 'Entries'), h('div', { class: 'row' }, ...(['all', ...OWNER_STATUSES] as const).map((s) => h('button', { class: s === filter ? 'p' : '', onclick: () => { filter = s; render(); } }, s === 'all' ? `All ${S.file.entries.length}` : `${s === 'ready' ? 'published' : s} ${counts(s)}`))));
   for (const e of S.file.entries.filter((x) => filter === 'all' || x.status === filter)) {
     const n = issues.filter((i) => i.entryId === e.id && i.level === 'error').length;
     side.append(h('div', { class: 'item' + (e.id === sel ? ' on' : ''), onclick: () => { sel = e.id; render(); } },
-      h('div', { class: 'row' }, h('b', { class: 'grow' }, e.title || '(untitled)'), h('span', { class: 'b ' + e.status }, e.status === 'ready' ? 'published' : e.status)),
-      h('div', { class: 'small' }, `${e.id}${n ? ` · ${n} error(s)` : ''}`)));
+      h('div', { class: 'row' }, h('b', { class: 'grow' }, (e.featured ? '★ ' : '') + (e.title || '(untitled)')), h('span', { class: 'b ' + e.status }, e.status === 'ready' ? 'published' : e.status)),
+      h('div', { class: 'small' }, `${e.id}${n ? ` · ${n} error(s)` : ''}`),
+      filter === 'all' ? h('div', { class: 'row' }, btn('↑', () => { S.file = moveEntry(S.file, e.id, -1); touch(); render(); }, '', `Move ${e.title || e.id} up`), btn('↓', () => { S.file = moveEntry(S.file, e.id, 1); touch(); render(); }, '', `Move ${e.title || e.id} down`)) : null));
   }
   side.append(h('h2', {}, 'Release'), h('button', { class: 'p', onclick: () => void release(false) }, 'Check catalog'), ' ', h('button', { onclick: () => void release(true) }, 'Generate catalog'));
   side.append(h('h2', {}, 'Release history'), h('div', { class: 'small' }, 'Restoring an old release publishes it as a NEW, higher-numbered, freshly signed release. Apps never go backwards.'));
@@ -294,11 +313,17 @@ function renderMain() {
     h('div', { class: 'row' }, h('span', { class: 'b ' + e.status }, e.status === 'ready' ? 'published' : e.status), dirty ? h('span', { class: 'warn' }, 'unsaved changes') : null,
       h('div', { class: 'grow' }),
       ...OWNER_STATUSES.filter((s) => canMove(e.status, s)).map((s) => h('button', { onclick: () => {
+        if (s === 'rejected') { const why = window.prompt('Why is this entry rejected? (kept privately, shown only to staff)') ?? ''; const r = rejectEntry(S.file, e.id, why); if (!r.ok) { note = `Not rejected: ${r.reason}`; render(); return; } S.file = r.file; touch(); note = 'Rejected. It will never ship unless moved back to draft.'; render(); return; }
+        if (s === 'draft' && e.status === 'review') { const why = window.prompt('What needs to change? (this note stays on the entry until it is resubmitted)') ?? ''; const r = requestRevision(S.file, e.id, why); if (!r.ok) { note = `Not sent back: ${r.reason}`; render(); return; } S.file = r.file; touch(); note = 'Sent back for revision with your note.'; render(); return; }
         const r = tryMove(S.file, e.id, s, packIds(), S.postIds, lookupPack);
         if (!r.ok) { note = `Cannot move to ${s}: ${r.reason}`; render(); return; }
         S.file = r.file; touch(); note = `Moved to ${s === 'ready' ? 'published' : s}. Save, then Generate catalog to release it.`; render();
-      } }, s === 'ready' ? 'Publish' : s === 'unpublished' ? 'Unpublish' : `Move to ${s}`)),
+      } }, s === 'ready' ? 'Approve and publish' : s === 'unpublished' ? 'Unpublish' : s === 'rejected' ? 'Reject' : s === 'draft' && e.status === 'review' ? 'Send back for revision' : `Move to ${s}`)),
+      e.status === 'ready' ? btn(e.featured ? 'Unfeature' : 'Feature', () => { const r = setFeatured(S.file, e.id, !e.featured); if (!r.ok) { note = r.reason ?? ''; render(); return; } S.file = r.file; touch(); render(); }) : null,
       h('button', { class: 'p', onclick: () => void save().catch((x) => { note = String(x.message); render(); }) }, 'Save')));
+  const dupOf = !isShow && e.url ? findDuplicate(e.url, S.file, [...DEV_LOCATION_POSTS, ...CATALOG_POSTS], e.id) : null;
+  if (e.revisionNote) main.append(h('div', { class: 'warn', style: 'padding:8px 0' }, (e.status === 'rejected' ? 'Rejected: ' : 'Revision requested: ') + e.revisionNote));
+  if (dupOf) main.append(h('div', { class: 'err' }, `Duplicate: this video is already ${dupOf.where === 'app' ? 'in the app' : 'in the dashboard'} (“${dupOf.title}”). Reject or delete one of them.`));
   const u = h('input', { value: e.url });
   const badge = h('div', { class: info.ok ? 'ok' : 'err' }, info.ok ? `${info.platform} · ${info.formatLabel} · id ${info.id}` : info.error);
   u.addEventListener('change', () => { e.url = u.value.trim(); touch(); render(); });

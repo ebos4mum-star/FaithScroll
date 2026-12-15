@@ -181,7 +181,7 @@ describe('discover', () => {
   it('builds all six facets and filters posts', () => {
     const f = buildFacets(POSTS);
     for (const k of Object.keys(f) as (keyof typeof f)[]) expect(f[k].length).toBeGreaterThan(0);
-    expect(f.location).toHaveLength(10);
+    expect(f.location).toHaveLength(18); // 10 bundled sample places + 8 distinct development location packs
     const jesus = f.character.find((x) => x.value === 'Jesus')!;
     expect(postsFor(POSTS, 'character', 'Jesus')).toHaveLength(jesus.postIds.length);
   });

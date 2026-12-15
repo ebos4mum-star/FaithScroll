@@ -29,7 +29,12 @@ const errs = []; page.on('pageerror', (e) => errs.push(e.stack ?? e.message));
 let failed = false;
 try {
   await page.goto(`http://127.0.0.1:${PORT}/`);
-  await page.getByLabel('New entry URL').fill('https://www.youtube.com/watch?v=5t6EEYsx81E');
+  // Duplicate detection: a video already in the dashboard or bundled in the app is refused with an explanation, never added twice.
+  await page.getByLabel('New entry URL').fill('https://youtu.be/5t6EEYsx81E');
+  await page.getByText('Already in the').first().waitFor();
+  await page.getByLabel('New entry URL').press('Enter');
+  await page.getByText('Not added').waitFor();
+  await page.getByLabel('New entry URL').fill('https://www.youtube.com/watch?v=Zz9Zz9Zz9Zz');
   await page.getByLabel('New entry URL').press('Enter');
   await page.locator('select').filter({ hasText: 'Write a new pack' }).waitFor();
   await page.locator('select').filter({ hasText: 'Write a new pack' }).selectOption('new');

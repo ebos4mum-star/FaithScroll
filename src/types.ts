@@ -106,6 +106,10 @@ export interface LocationPack {
   review?: PackReview;
   /** Optional authorized cover photograph (see CoverImage). Absent = original tonal cover art. */
   coverImage?: CoverImage;
+  /** Country or territory of the place, shown beside the location name (e.g. "Israel"; use neutral wording for disputed territories). */
+  country?: string;
+  /** Short, checkable facts about the place. */
+  interestingFacts?: string[];
 }
 
 export type VerificationStatus =
@@ -127,6 +131,12 @@ export interface Post {
   scriptureLinks?: ScriptureLink[];
   /** A person watched the actual media and confirmed attribution and embedding rights (CT-01). Absent = development content. */
   mediaReview?: MediaReview;
+  /** Development content: shown in the dev feed only, never written to a published catalog, until reviewed and permitted. */
+  devOnly?: boolean;
+  /** Editorial: featured posts get a ranking boost. */
+  featured?: boolean;
+  /** Editorial order (lower = earlier) carried from the dashboard into the catalog. */
+  rank?: number;
 }
 
 /** Normalised events every provider adapter must emit. */

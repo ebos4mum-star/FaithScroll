@@ -22,10 +22,21 @@ export function analyzeUrl(url: string): UrlInfo {
   return { ok: true, provider: m.provider, platform: PLATFORM[m.provider], format: m.format, formatLabel: FORMAT_LABEL[m.format], id: m.id, canonicalUrl: m.url };
 }
 
-/** Official YouTube embed URL for the admin preview. Other providers need their own scripts, so the preview links out instead. */
+/**
+ * Official embed URL for the dashboard preview, one per platform (YouTube embed, TikTok player, Instagram /embed, Facebook video plugin).
+ * Nothing is downloaded or re-hosted. A platform may still refuse to play a given video in an embed; the preview then shows the platform's
+ * own message, and the entry's note should record the limitation.
+ */
 export function previewEmbedUrl(url: string): string | null {
   const m = parseMediaUrl(url);
-  return m?.provider === 'youtube' ? `https://www.youtube.com/embed/${encodeURIComponent(m.id)}` : null;
+  if (!m) return null;
+  switch (m.provider) {
+    case 'youtube': return `https://www.youtube.com/embed/${encodeURIComponent(m.id)}`;
+    case 'tiktok': return `https://www.tiktok.com/player/v1/${encodeURIComponent(m.id)}`;
+    case 'instagram': return `https://www.instagram.com/${m.format === 'reel' ? 'reel' : 'p'}/${encodeURIComponent(m.id)}/embed/`;
+    case 'facebook': return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(m.url)}&show_text=false`;
+    default: return null;
+  }
 }
 
 /* ---------- bulk import ---------- */
@@ -115,7 +126,7 @@ export function textToTrivia(s: string): NonNullable<OwnerEntry['trivia']> {
 }
 
 /* ---------- workflow ---------- */
-const NEXT: Record<OwnerStatus, OwnerStatus[]> = { draft: ['review'], review: ['draft', 'ready'], ready: ['unpublished'], unpublished: ['draft', 'review', 'ready'] };
+const NEXT: Record<OwnerStatus, OwnerStatus[]> = { draft: ['review', 'rejected'], review: ['draft', 'ready', 'rejected'], ready: ['unpublished'], unpublished: ['draft', 'review', 'ready'], rejected: ['draft'] };
 /** Allowed moves in the publishing workflow. Moving to `ready` (publish) additionally requires a clean validation. */
 export function canMove(from: OwnerStatus, to: OwnerStatus): boolean { return NEXT[from].includes(to); }
 export function tryMove(file: OwnerFile, id: string, to: OwnerStatus, packIds: string[], postIds: string[], lookup?: (id: string) => LocationPack | undefined): { ok: boolean; reason?: string; file: OwnerFile } {
@@ -128,6 +139,71 @@ export function tryMove(file: OwnerFile, id: string, to: OwnerStatus, packIds: s
     if (errs.length) return { ok: false, reason: errs.map((i) => i.message).join('; '), file };
   }
   return { ok: true, file: { ...file, entries: file.entries.map((x) => (x.id === id ? { ...x, status: to } : x)) } };
+}
+
+/* ---------- staff curation: discovery, duplicates, rejection, revision, featuring, ordering ---------- */
+export interface DiscoverySite { platform: string; label: string; url: string }
+/**
+ * Where staff can look for popular videos by hand. These are ordinary public search pages on each platform: FaithScroll never scrapes,
+ * downloads or reads them. Staff open one, copy a video's address, and paste it into "Add".
+ */
+export function discoveryLinks(query: string): DiscoverySite[] {
+  const q = encodeURIComponent(query.trim() || 'Holy Land');
+  const tag = encodeURIComponent((query.trim() || 'holyland').toLowerCase().replace(/[^a-z0-9]+/g, ''));
+  return [
+    { platform: 'YouTube', label: 'YouTube Shorts', url: `https://www.youtube.com/results?search_query=${q}&sp=EgIYAQ%253D%253D` },
+    { platform: 'TikTok', label: 'TikTok videos', url: `https://www.tiktok.com/search/video?q=${q}` },
+    { platform: 'Instagram', label: 'Instagram hashtag', url: `https://www.instagram.com/explore/tags/${tag}/` },
+    { platform: 'Facebook', label: 'Facebook videos', url: `https://www.facebook.com/search/videos/?q=${q}` },
+  ];
+}
+export const SUGGESTED_PLACES = ['Jerusalem', 'Bethlehem', 'Sea of Galilee', 'Jordan River', 'Nazareth', 'Mount of Olives', 'Garden of Gethsemane', 'Capernaum', 'Jericho', 'Dead Sea'];
+
+export interface Duplicate { where: 'dashboard' | 'app'; id: string; title: string; status?: OwnerStatus }
+const keyOf = (url: string) => { const m = parseMediaUrl(url); return m ? `${m.provider}:${m.id}` : null; };
+/** The same platform video is never added twice, whatever shape of link it came in (watch/shorts/youtu.be, mobile, tracking parameters…). */
+export function findDuplicate(url: string, file: OwnerFile, bundled: { id: string; title: string; media: { provider: string; id: string } }[] = [], exceptId?: string): Duplicate | null {
+  const k = keyOf(url);
+  if (!k) return null;
+  const e = file.entries.find((x) => x.id !== exceptId && x.url && keyOf(x.url) === k);
+  if (e) return { where: 'dashboard', id: e.id, title: e.title || '(untitled)', status: e.status };
+  const b = bundled.find((x) => x.id !== exceptId && `${x.media.provider}:${x.media.id}` === k);
+  return b ? { where: 'app', id: b.id, title: b.title } : null;
+}
+
+type Curated = { ok: boolean; reason?: string; file: OwnerFile };
+const edit = (file: OwnerFile, id: string, f: (e: OwnerEntry) => OwnerEntry): OwnerFile => ({ ...file, entries: file.entries.map((e) => (e.id === id ? f(e) : e)) });
+/** Reject: the entry never ships. A reason is required so staff remember why. */
+export function rejectEntry(file: OwnerFile, id: string, reason: string): Curated {
+  const e = file.entries.find((x) => x.id === id);
+  if (!e) return { ok: false, reason: 'entry not found', file };
+  if (!canMove(e.status, 'rejected')) return { ok: false, reason: `cannot reject an entry that is ${e.status}`, file };
+  if (reason.trim().length < 5) return { ok: false, reason: 'write a short reason (5+ characters)', file };
+  return { ok: true, file: edit(file, id, (x) => ({ ...x, status: 'rejected', featured: false, revisionNote: reason.trim() })) };
+}
+/** Send back for revision: returns to draft with the reviewer’s note, which stays visible until the entry is edited and resubmitted. */
+export function requestRevision(file: OwnerFile, id: string, note: string): Curated {
+  const e = file.entries.find((x) => x.id === id);
+  if (!e) return { ok: false, reason: 'entry not found', file };
+  if (e.status !== 'review') return { ok: false, reason: 'only an entry in review can be sent back for revision', file };
+  if (note.trim().length < 5) return { ok: false, reason: 'say what needs to change (5+ characters)', file };
+  return { ok: true, file: edit(file, id, (x) => ({ ...x, status: 'draft', revisionNote: note.trim() })) };
+}
+/** Only a published entry can be featured. Unpublishing or rejecting clears it. */
+export function setFeatured(file: OwnerFile, id: string, on: boolean): Curated {
+  const e = file.entries.find((x) => x.id === id);
+  if (!e) return { ok: false, reason: 'entry not found', file };
+  if (on && e.status !== 'ready') return { ok: false, reason: 'only a published entry can be featured', file };
+  return { ok: true, file: edit(file, id, (x) => ({ ...x, featured: on || undefined })) };
+}
+/** Move an entry up (-1) or down (+1) among its peers; the order is carried into the catalog as each post’s `rank`. */
+export function moveEntry(file: OwnerFile, id: string, dir: -1 | 1): OwnerFile {
+  const i = file.entries.findIndex((x) => x.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= file.entries.length) return file;
+  const entries = [...file.entries];
+  [entries[i], entries[j]] = [entries[j], entries[i]];
+  return { ...file, entries };
 }
 
 /* ---------- versioned static catalog generation ---------- */

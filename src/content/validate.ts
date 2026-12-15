@@ -8,8 +8,8 @@ import { mediaReviewGaps, packReviewGaps } from './review';
 import { coverImageGaps } from './coverImage';
 
 /** One owner-supplied item. See docs/10-content-workflow.md. */
-export type OwnerStatus = 'draft' | 'review' | 'ready' | 'unpublished';
-export const OWNER_STATUSES: OwnerStatus[] = ['draft', 'review', 'ready', 'unpublished'];
+export type OwnerStatus = 'draft' | 'review' | 'ready' | 'unpublished' | 'rejected';
+export const OWNER_STATUSES: OwnerStatus[] = ['draft', 'review', 'ready', 'unpublished', 'rejected'];
 export interface OwnerEntry {
   id: string;
   /** draft → review → ready (published) → unpublished. Only `ready` entries reach the app. */
@@ -33,6 +33,10 @@ export interface OwnerEntry {
   scriptureLinks?: ScriptureLink[];
   /** Required for `ready`: a named person watched the media and confirmed attribution and embedding rights. */
   mediaReview?: MediaReview;
+  /** Reviewer's note when a draft is sent back for revision, or the reason an entry was rejected. Private editorial record. */
+  revisionNote?: string;
+  /** Editors can feature a published entry (ranking boost in the app). */
+  featured?: boolean;
 }
 /** `withdraw` lists bundled sample post ids to hide in every app through a catalog tombstone (audit AD-03), e.g. if a creator asks for removal. */
 export interface OwnerFile { version: 1; entries: OwnerEntry[]; withdraw?: string[] }
@@ -120,7 +124,7 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
     if (!e.id || !SLUG.test(e.id)) { err('id must be a lowercase slug such as "my-bethlehem-reel"'); continue; }
     if (ids.has(e.id)) { err('duplicate id'); continue; }
     ids.add(e.id);
-    if (!OWNER_STATUSES.includes(e.status)) { err('status must be draft, review, ready or unpublished'); continue; }
+    if (!OWNER_STATUSES.includes(e.status)) { err('status must be draft, review, ready, unpublished or rejected'); continue; }
     const isShow = !!e.slides?.length;
     const m = isShow ? slideshowMedia(e.id, e.slides!) : e.url ? parseMediaUrl(e.url) : null;
     if (!isShow && !m) err('url is not a supported YouTube, TikTok, Instagram or Facebook link (see docs/10 for accepted shapes), and there are no slideshow photos');
@@ -128,6 +132,7 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
     if (isShow && e.status === 'ready') slideshowGaps(e.slides).forEach((g) => err(`slideshow: ${g}`));
     if (e.status === 'draft') { warn('draft: not shown in the app'); continue; }
     if (e.status === 'unpublished') { warn('unpublished: withdrawn from the app'); continue; }
+    if (e.status === 'rejected') { warn('rejected: not shown in the app'); continue; }
     if (!e.title?.trim() || e.title.length > 120) err('title is required (max 120 characters; write your own wording, not the creator’s caption)');
     if (!e.creator?.name?.trim()) err('creator.name is required for attribution');
     if (!e.ownerConfirmedEmbedRights) err('ownerConfirmedEmbedRights must be true: confirm you have reviewed the provider’s embed terms and any permission you need');
@@ -152,6 +157,8 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
 
 /** Builds Posts from validated entries. Existing packs are looked up; unknown packs throw (validate first). */
 export function buildOwnerPosts(ready: OwnerEntry[], lookup: (id: string) => LocationPack | undefined, checkedOn: string): Post[] {
+  // Editorial order: featured entries first, otherwise the order in the file (the dashboard can move entries up and down).
+  ready = [...ready.filter((e) => e.featured), ...ready.filter((e) => !e.featured)];
   const own = new Map<string, LocationPack>();
   for (const e of ready) if (e.newPack) own.set(e.newPack.id!, { ...(e.newPack as LocationPack), language: e.newPack.language ?? 'en' });
   return ready.map((e) => {
@@ -165,6 +172,8 @@ export function buildOwnerPosts(ready: OwnerEntry[], lookup: (id: string) => Loc
       verification: e.slides?.length ? { status: 'unverified' as const, checkedOn, method: 'Owner-authorized photographs; rights recorded per photo.' } : { status: 'unverified' as const, checkedOn, method: 'Supplied by the owner; embeddability not yet confirmed. Check on a device.' },
       biblicalLocation: pack.name,
       pack,
+      ...(e.featured ? { featured: true } : {}),
+      rank: ready.indexOf(e),
       ...(e.mediaReview ? { mediaReview: e.mediaReview } : {}),
       ...(e.scriptureLinks?.length ? { scriptureLinks: e.scriptureLinks.map((l) => ({ reference: l.reference.trim(), relation: l.relation, ...(l.note?.trim() ? { note: l.note.trim() } : {}) })) } : {}),
     };
