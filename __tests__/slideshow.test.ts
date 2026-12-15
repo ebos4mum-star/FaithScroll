@@ -79,3 +79,14 @@ describe('photo slideshows', () => {
     expect(validateRemotePost(one)).toBeNull();
   });
 });
+
+describe('public catalog never contains confidential editorial records', () => {
+  it('replaces reviewer names and drops evidence notes before publishing, while keeping the fact and date of review', () => {
+    const e = show({ mediaReview: { watchedBy: 'Private Person', watchedOn: '2027-01-02', attributionConfirmed: true, embeddingRightsConfirmed: true, evidence: 'Email from creator, private@example.org' }, notes: 'internal: ask about licence' });
+    const p = planCatalog({ file: { version: 1, entries: [e] }, packIds, postIds: [], lookup: (id: string) => ({ ...lookup(id), review: { biblical: { by: 'Dr Secret Name', on: '2027-03-04' }, historical: REVIEWED, theological: REVIEWED } }), previous: null, checkedOn: '2026-12-15', now: '2026-12-15T00:00:00Z' });
+    expect(p.ok).toBe(true);
+    const all = Object.values(p.catalog!.files).join('\n');
+    for (const secret of ['Private Person', 'Dr Secret Name', 'Test Reviewer', 'private@example.org', 'ask about licence']) expect(all).not.toContain(secret);
+    expect(all).toContain('Reviewer on file'); expect(all).toContain('2027-03-04'); expect(all).toContain('2027-01-02');
+  });
+});

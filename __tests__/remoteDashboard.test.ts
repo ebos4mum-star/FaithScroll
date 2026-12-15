@@ -1,7 +1,7 @@
 /** The phone dashboard's GitHub data layer, against a fake GitHub (no network). */
 import { checkConnection, configError, createRemoteApi, type FetchLike, type RemoteConfig } from '../admin/remote';
 
-const cfg: RemoteConfig = { owner: 'someone', repo: 'FaithScroll', branch: 'content', token: 'github_pat_' + 'x'.repeat(30) };
+const cfg: RemoteConfig = { owner: 'someone', repo: 'FaithScroll-content', branch: 'main', token: 'github_pat_' + 'x'.repeat(30) };
 const b64 = (s: string) => Buffer.from(s, 'utf8').toString('base64');
 
 function fakeGithub(entries: unknown, opts: { dist?: unknown; failDispatch?: number } = {}) {
@@ -34,9 +34,9 @@ describe('phone dashboard: connection settings', () => {
   it.each([
     [{ ...cfg, owner: 'a/b' }], [{ ...cfg, repo: '../x' }], [{ ...cfg, branch: 'a..b' }], [{ ...cfg, token: 'short' }], [{ ...cfg, token: 'has space ' + 'x'.repeat(30) }],
   ])('rejects %j', (c) => { expect(configError(c)).not.toBeNull(); });
-  it('flags a public repository so unpublished drafts are not exposed by accident', async () => {
+  it('refuses a public repository so confidential editorial records are never saved publicly', async () => {
     const f: FetchLike = async () => ({ ok: true, status: 200, json: async () => ({ private: false }) });
-    expect((await checkConnection(cfg, f)).message).toMatch(/PUBLIC/);
+    const pub = await checkConnection(cfg, f); expect(pub.ok).toBe(false); expect(pub.message).toMatch(/PUBLIC/);
     expect((await checkConnection(cfg, async () => ({ ok: true, status: 200, json: async () => ({ private: true }) }))).isPrivate).toBe(true);
     expect((await checkConnection(cfg, async () => ({ ok: false, status: 401, json: async () => ({}) }))).ok).toBe(false);
   });
@@ -47,8 +47,8 @@ describe('phone dashboard: GitHub-backed data layer', () => {
     const g = fakeGithub(empty); const api = createRemoteApi(cfg, g.f);
     const s: any = await api('/api/state'); // eslint-disable-line @typescript-eslint/no-explicit-any
     expect(s.file.entries).toEqual([]); expect(s.rev).toBe('sha-1'); expect(s.packs.length).toBeGreaterThan(5); expect(s.dist).toBeNull();
-    for (const c of g.calls) { expect(c.url.startsWith('https://api.github.com/repos/someone/FaithScroll/')).toBe(true); expect(c.auth).toBe(`Bearer ${cfg.token}`); }
-    expect(g.calls.every((c) => c.url.includes('ref=content') || c.method !== 'GET' || !c.url.includes('/contents/'))).toBe(true);
+    for (const c of g.calls) { expect(c.url.startsWith('https://api.github.com/repos/someone/FaithScroll-content/')).toBe(true); expect(c.auth).toBe(`Bearer ${cfg.token}`); }
+    expect(g.calls.every((c) => c.url.includes('ref=main') || c.method !== 'GET' || !c.url.includes('/contents/'))).toBe(true);
   });
   it('saves with a revision check, and refuses a stale copy (another device edited)', async () => {
     const g = fakeGithub(empty); const api = createRemoteApi(cfg, g.f);
@@ -77,7 +77,7 @@ describe('phone dashboard: GitHub-backed data layer', () => {
     const r: any = await api('/api/generate?write=1', { method: 'POST' }); // first release of an empty catalog is still a valid release
     expect(r.written).toBe(true); expect(r.summary).toMatch(/Publishing started/);
     const d = g.calls.find((c) => c.url.includes('/actions/workflows/publish-content.yml/dispatches'))!;
-    expect(d.method).toBe('POST'); expect(d.body).toEqual({ ref: 'content' });
+    expect(d.method).toBe('POST'); expect(d.body).toEqual({ ref: 'main' });
     const failing = fakeGithub(empty, { failDispatch: 404 });
     await expect(createRemoteApi(cfg, failing.f)('/api/generate?write=1', { method: 'POST' })).rejects.toThrow(/publish-content\.yml/);
   });

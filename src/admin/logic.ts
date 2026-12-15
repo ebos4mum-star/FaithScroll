@@ -2,7 +2,7 @@
  * Pure logic behind the local admin dashboard (admin/ + scripts/admin.mjs). It runs unchanged in the browser UI, the local Node
  * server and Jest, and it reuses the same validation and catalog builder the app and tests use. No network access.
  */
-import type { ClaimBasis, LicensedPassage, LocationPack, Post, ScriptureLink } from '../types';
+import type { CoverImage, ClaimBasis, LicensedPassage, LocationPack, Post, ScriptureLink } from '../types';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
 import { buildOwnerPosts, PLATFORM, validateOwnerFile, type Issue, type OwnerEntry, type OwnerFile, type OwnerStatus } from '../content/validate';
@@ -136,11 +136,27 @@ export interface Plan { ok: boolean; issues: Issue[]; catalog: CatalogFiles | nu
  * Builds the next catalog release from the owner file. Fails closed: any validation error in a published/review entry blocks it.
  * Unpublished entries (and anything that was in the previous release but is no longer published) become tombstones so apps hide them.
  */
+/** What every reviewer attestation becomes in the PUBLIC catalog. The real names and notes stay in the private content repository. */
+export const REVIEWER_ON_FILE = 'Reviewer on file';
+/**
+ * The published catalog is public. It carries the fact and date of each human review but never reviewer names, evidence notes or
+ * owner notes: those are confidential editorial records kept only in the private content repository.
+ */
+export function publicPost(p: Post): Post {
+  const so = (x?: { by: string; on: string }) => (x ? { by: REVIEWER_ON_FILE, on: x.on } : undefined);
+  const rv = p.pack.review;
+  const review = rv ? { ...(rv.biblical ? { biblical: so(rv.biblical)! } : {}), ...(rv.historical ? { historical: so(rv.historical)! } : {}), ...(rv.theological ? { theological: so(rv.theological)! } : {}) } : undefined;
+  const m = p.mediaReview;
+  const { mediaReview: _m, ...rest } = p; void _m;
+  const anon = (c: CoverImage): CoverImage => ({ ...c, confirmedBy: REVIEWER_ON_FILE });
+  return { ...rest, ...(p.slides ? { slides: p.slides.map(anon) } : {}), pack: { ...p.pack, ...(review ? { review } : {}), ...(p.pack.coverImage ? { coverImage: anon(p.pack.coverImage) } : {}) }, ...(m ? { mediaReview: { watchedBy: REVIEWER_ON_FILE, watchedOn: m.watchedOn, attributionConfirmed: m.attributionConfirmed, embeddingRightsConfirmed: m.embeddingRightsConfirmed } } : {}) };
+}
+
 export function planCatalog(a: { file: OwnerFile; packIds: string[]; postIds: string[]; lookup: (id: string) => LocationPack | undefined; previous: Manifest | null; checkedOn: string; now?: string }): Plan {
   const { issues, ready } = validateOwnerFile(a.file, a.packIds, a.postIds, a.lookup);
   const blocking = issues.filter((i) => i.level === 'error');
   if (blocking.length) return { ok: false, issues, catalog: null, version: a.previous?.version ?? 0, changed: false, published: 0, withdrawn: 0, summary: `Blocked: ${blocking.length} validation error(s). Fix them first.` };
-  const posts: Post[] = buildOwnerPosts(ready, a.lookup, a.checkedOn);
+  const posts: Post[] = buildOwnerPosts(ready, a.lookup, a.checkedOn).map(publicPost);
   const trivia: TriviaQuestion[] = ready.flatMap((e) => (e.trivia ?? []).map((q) => ({ ...q, packId: e.pack ?? e.newPack!.id! })));
   const currentIds = new Set([...posts.map((p) => `post:${p.id}`), ...trivia.map((q) => `trivia:${q.id}`)]);
   const removed = new Map<string, { kind: 'post' | 'trivia'; id: string }>();

@@ -1,6 +1,7 @@
 # Builds the FaithScroll web app and uploads it to the Cloudflare Pages project faithscroll-app (https://faithscroll-app.pages.dev/).
 # Secret: CLOUDFLARE_API_TOKEN (Pages: Edit). The Supabase anon key is PUBLIC by design (security comes from row-level security),
-# so it is stored as a repository VARIABLE: EXPO_PUBLIC_SUPABASE_ANON_KEY. The signing PUBLIC key is read from content/signing-public-key.txt.
+# so it is stored as a repository VARIABLE: EXPO_PUBLIC_SUPABASE_ANON_KEY. The catalog PUBLIC key (shown by the private repo's
+# "Create signing key" run) is stored as the repository VARIABLE CATALOG_PUBLIC_KEY.
 # Never put the service key or the catalog private key anywhere in this workflow.
 name: Deploy web app
 on:
@@ -12,7 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { ref: content }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -26,8 +26,8 @@ jobs:
           SITE_ORIGIN: https://faithscroll-app.pages.dev
         run: |
           set -euo pipefail
-          [ -f content/signing-public-key.txt ] || { echo "::error::Run 'Create signing key' first."; exit 1; }
-          export EXPO_PUBLIC_CATALOG_PUBLIC_KEYS="k1:$(cat content/signing-public-key.txt)"
+          [ -n "${{ vars.CATALOG_PUBLIC_KEY }}" ] || { echo "::error::Set the CATALOG_PUBLIC_KEY variable first (from the Create signing key run)."; exit 1; }
+          export EXPO_PUBLIC_CATALOG_PUBLIC_KEYS="k1:${{ vars.CATALOG_PUBLIC_KEY }}"
           npm run web:build
       - name: Upload to Cloudflare Pages
         env:

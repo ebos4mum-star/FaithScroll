@@ -109,5 +109,7 @@ export async function checkConnection(cfg: RemoteConfig, fetchImpl: FetchLike): 
   if (r.status === 401) return { ok: false, message: 'GitHub rejected the token.' };
   if (!r.ok) return { ok: false, message: r.status === 404 ? 'Repository not found, or the token cannot see it.' : `GitHub error ${r.status}.` };
   const j = await r.json();
-  return { ok: true, isPrivate: !!j.private, message: j.private ? 'Connected.' : 'Connected, but this repository is PUBLIC: drafts you save will be visible to everyone. Use a private repository for unpublished content.' };
+  // Entries hold confidential editorial records (reviewer names, permission evidence, drafts). They must never go to a public repository.
+  if (!j.private) return { ok: false, isPrivate: false, message: 'This repository is PUBLIC. The dashboard only connects to a PRIVATE repository, because entries contain reviewer names and permission records. Create a private content repository and use that.' };
+  return { ok: true, isPrivate: true, message: 'Connected.' };
 }

@@ -24,10 +24,10 @@ await page.route('https://api.github.com/**', async (route) => {
   assert.equal(r.headers().authorization, `Bearer ${TOKEN}`);
   const json = (status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: JSON.stringify(body) });
   if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
-  if (/\/repos\/me\/FaithScroll$/.test(url)) return json(200, { private: true });
+  if (/\/repos\/me\/FaithScroll-content$/.test(url)) return json(200, { private: true });
   if (url.includes('/contents/content/entries.json') && m === 'GET') return json(200, { content: Buffer.from(text).toString('base64'), sha });
   if (url.includes('/contents/') && m === 'GET') return json(404, { message: 'Not Found' });
-  if (url.includes('/contents/content/entries.json') && m === 'PUT') { const b = JSON.parse(r.postData()); assert.equal(b.branch, 'content'); assert.equal(b.sha, sha); text = Buffer.from(b.content, 'base64').toString('utf8'); sha = 'sha-2'; puts.push(JSON.parse(text)); return json(200, { content: { sha } }); }
+  if (url.includes('/contents/content/entries.json') && m === 'PUT') { const b = JSON.parse(r.postData()); assert.equal(b.branch, 'main'); assert.equal(b.sha, sha); text = Buffer.from(b.content, 'base64').toString('utf8'); sha = 'sha-2'; puts.push(JSON.parse(text)); return json(200, { content: { sha } }); }
   if (url.includes('/dispatches')) { dispatched++; return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } }); }
   return json(404, {});
 });
@@ -35,7 +35,7 @@ let failed = false;
 try {
   await page.goto(`http://127.0.0.1:${port}/`);
   await page.getByText('Connect your content repository').waitFor();
-  await page.getByLabel('Owner').fill('me'); await page.getByLabel('Token').fill(TOKEN);
+  await page.getByLabel('Owner').fill('me'); await page.getByLabel('Repository').fill('FaithScroll-content'); await page.getByLabel('Token').fill(TOKEN);
   await page.getByRole('button', { name: 'Connect' }).click();
   await page.getByRole('button', { name: 'New photo slideshow' }).waitFor();
   await page.getByRole('button', { name: 'New photo slideshow' }).click();

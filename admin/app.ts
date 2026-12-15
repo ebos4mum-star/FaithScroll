@@ -388,8 +388,8 @@ function connectScreen(msg = '') {
   document.getElementById('side')!.replaceChildren(h('h1', {}, 'FaithScroll content'), h('div', { class: 'small' }, 'Phone dashboard'));
   const prev = stored();
   const o = h('input', { value: prev?.owner ?? '', autocapitalize: 'none', autocomplete: 'off', placeholder: 'GitHub user or organisation' });
-  const r = h('input', { value: prev?.repo ?? 'FaithScroll', autocapitalize: 'none', autocomplete: 'off' });
-  const b = h('input', { value: prev?.branch ?? 'content', autocapitalize: 'none', autocomplete: 'off' });
+  const r = h('input', { value: prev?.repo ?? 'FaithScroll-content', autocapitalize: 'none', autocomplete: 'off' });
+  const b = h('input', { value: prev?.branch ?? 'main', autocapitalize: 'none', autocomplete: 'off' });
   const t = h('input', { type: 'password', autocomplete: 'off', placeholder: 'github_pat_…' });
   const keep = h('input', { type: 'checkbox', checked: true, style: 'width:auto' });
   const out = h('p', { class: 'small' }, msg);
@@ -403,7 +403,7 @@ function connectScreen(msg = '') {
     void start();
   }, 'p');
   document.getElementById('main')!.replaceChildren(h('h1', {}, 'Connect your content repository'),
-    h('p', { class: 'small' }, 'Your entries are saved to your private GitHub repository and published by a GitHub workflow that signs them. Create a fine-grained token limited to this one repository with “Contents: read and write” and “Actions: read and write”. The token is kept only on this device.'),
+    h('p', { class: 'small' }, 'Your entries (including reviewer names and rights notes) are saved to your PRIVATE content repository, never to the public code repository, and published by a workflow in that repository that signs them. Create a fine-grained token limited to this one repository with “Contents: read and write” and “Actions: read and write”. The token is kept only on this device.'),
     field('Owner', o), field('Repository', r), field('Branch', b), field('Token', t),
     h('label', {}, keep, ' Remember on this device'), out, go);
 }
