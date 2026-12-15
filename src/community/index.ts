@@ -1,5 +1,6 @@
 import { CommunityError, type CommunityService } from './types';
 import type { SupabaseCommunity } from './supabase';
+import { createDemoCommunity } from './demo';
 
 export * from './types';
 export * from './guard';
@@ -23,6 +24,8 @@ let instance: CommunityService | null = null;
 /** Lazily creates the real client only when configured. Session tokens are kept in the OS secure store (see secureStore.ts), never in SQLite. */
 export async function getCommunity(store: KeyValueStore, env?: Record<string, string | undefined>): Promise<CommunityService> {
   if (instance) return instance;
+  // Private preview build only: an in-page fictional community so every social feature can be tried without a server.
+  if (process.env.EXPO_PUBLIC_PREVIEW === '1') { return (instance = createDemoCommunity()); }
   const cfg = communityConfig(env);
   if (!cfg) return (instance = nullCommunity);
   const { createClient } = await import('@supabase/supabase-js');

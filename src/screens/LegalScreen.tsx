@@ -1,3 +1,4 @@
+import { openExternal } from '../web/openExternal';
 import React from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text } from 'react-native';
 import { contactConfig, LEGAL_APPROVED, LEGAL_DOCS, LEGAL_DRAFT_NOTICE, type LegalDoc } from '../legal/content';
@@ -26,7 +27,7 @@ export function LegalScreen({ doc }: { doc: LegalDoc['id'] }) {
       {doc === 'privacy' && Platform.OS === 'web' && (
         <Pressable accessibilityRole="button" accessibilityLabel="Clear FaithScroll data from this browser" onPress={() => Alert.alert('Clear all FaithScroll data from this browser?', 'This signs you out here and permanently deletes the notes, reflections, saved items, history and settings stored in this browser. Your community account is not deleted. Export a backup first if you want to keep your notes.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Clear data', style: 'destructive', onPress: () => void wipeBrowserData().then(() => { if (typeof location !== 'undefined') location.assign('/'); }) }])}><Card><Text style={[st.link, { color: colors.danger }]}>Clear FaithScroll data from this browser (shared computers)</Text></Card></Pressable>
       )}
-      {url && <Pressable accessibilityRole="link" accessibilityLabel={`Open the full ${d.title} page`} onPress={() => void Linking.openURL(url).catch(() => {})}><Card><Text style={st.link}>Read the full {d.title.toLowerCase()} online</Text></Card></Pressable>}
+      {url && <Pressable accessibilityRole="link" accessibilityLabel={`Open the full ${d.title} page`} onPress={() => openExternal(url)}><Card><Text style={st.link}>Read the full {d.title.toLowerCase()} online</Text></Card></Pressable>}
     </>
   );
 }

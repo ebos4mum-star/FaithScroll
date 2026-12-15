@@ -171,15 +171,15 @@ await test('shared-browser privacy: "Clear data" erases the library, tokens, cac
   await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(800);
   await page.evaluate(() => { localStorage.setItem('fs.auth.sb-token', 'x'); sessionStorage.setItem('fs.auth.sb-token', 'x'); localStorage.setItem('faithscroll.embedConsent.v1', '{"youtube":true}'); });
   await page.getByRole('tab', { name: 'Profile' }).click(); await page.getByLabel('Privacy').first().click();
-  page.once('dialog', (d) => d.accept());
   await page.getByLabel('Clear FaithScroll data from this browser').click();
+  await page.locator('#fs-dialog button').last().click();
   await page.getByText('Welcome to FaithScroll').waitFor({ timeout: 10000 });
   const left = await page.evaluate(async () => ({ ls: Object.keys(localStorage), ss: Object.keys(sessionStorage), caches: await caches.keys(), dbs: (await indexedDB.databases?.())?.map((d) => d.name) ?? [] }));
   assert.deepEqual(left.ls.filter((k) => /^fs\.|faithscroll/.test(k)), []);
   assert.deepEqual(left.ss, []);
 });
 
-await test('Profile list screens open in a browser (confirm dialogs use window.confirm via src/ui/alert)', async (page) => {
+await test('Profile list screens open in a browser (confirmation dialogs are in-page, via src/ui/alert)', async (page) => {
   await page.goto(url); await skipOnboarding(page);
   await page.getByRole('tab', { name: 'Profile' }).click(); await page.getByLabel('Viewing history').click();
   await page.getByText(/history/i).first().waitFor();

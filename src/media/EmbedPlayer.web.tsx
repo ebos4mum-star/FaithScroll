@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { MediaCard, MediaLoading } from './MediaCard';
+import { openExternal } from '../web/openExternal';
+import { IS_PREVIEW } from '../web/preview';
 import { View } from 'react-native';
 import { colors } from '../theme';
 import type { MediaRef, PlayerEvent } from '../types';
@@ -124,8 +126,15 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
     run(active ? 'play' : 'pause');
   }, [active, muted, state.status === 'ready', caps.remotePlayPause, caps.remoteMute, run]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const open = () => { try { window.open(media.url, '_blank', 'noopener,noreferrer'); } catch { /* ignore */ } };
+  const open = () => openExternal(media.url);
 
+  if (IS_PREVIEW) {
+    return (
+      <MediaCard width={width} height={height} testID="embed-preview" eyebrow="Private preview" title={`Watch on ${adapter.displayName}`}
+        body={`This preview runs inside a viewer that blocks embedded players, so the video opens on ${adapter.displayName}. In the real web and mobile apps it plays right here after you tap Play.`}
+        cta={`Open on ${adapter.displayName}`} onPress={open} />
+    );
+  }
   if (!consent || !frameSpec) {
     return (
       <MediaCard width={width} height={height} testID="embed-consent" eyebrow={`Hosted by ${adapter.displayName}`} title={`Play from ${adapter.displayName}`}

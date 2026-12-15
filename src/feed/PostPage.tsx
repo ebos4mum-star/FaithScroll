@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { openExternal } from '../web/openExternal';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import { EmbedPlayer, type PlayerMetric } from '../media/EmbedPlayer';
 import type { PlayerStatus } from '../media/playerState';
@@ -10,7 +11,7 @@ import { pageLayout } from './layout';
 import type { SheetKind } from './Sheets';
 import { safeExternalUrl } from '../community/guard';
 
-const open = (u: string | undefined) => { const safe = u ? safeExternalUrl(u) : null; if (safe) Linking.openURL(safe).catch(() => {}); };
+const open = (u: string | undefined) => { const safe = u ? safeExternalUrl(u) : null; if (safe) openExternal(safe); };
 
 interface Props {
   post: Post;

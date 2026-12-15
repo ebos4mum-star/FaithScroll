@@ -1,3 +1,4 @@
+import { openExternal } from '../web/openExternal';
 import React, { useMemo } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
@@ -26,7 +27,7 @@ export function ScriptureExplorer({ passage, posts, onOpenPost, onPassage, onNot
       <Text style={st.title} accessibilityRole="header">{exp.label}</Text>
       <View style={st.row}>
         {onNote && <Pill icon="note" label="Write a note on this passage" onPress={() => onNote(passage)} />}
-        {link && <Pill icon="external" label="Read the full chapter (external site)" onPress={() => void Linking.openURL(link).catch(() => {})} />}
+        {link && <Pill icon="external" label="Read the full chapter (external site)" onPress={() => openExternal(link)} />}
       </View>
       <Text style={st.fine}>FaithScroll does not contain the Bible text. The link opens a third-party website in your browser.</Text>
 

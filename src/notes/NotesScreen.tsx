@@ -1,6 +1,7 @@
 import { SheetFrame } from '../ui/kit';
 import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
+import { openExternal } from '../web/openExternal';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { getRepository } from '../db/open';
@@ -148,7 +149,7 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
               {!inCatalog && !isPassageNote(n) && <Text style={s.warn}>This post is no longer in the app. Your note and its references are kept.</Text>}
               <View style={s.row}>
                 {inCatalog ? <Btn label="Go to post" onPress={() => onOpenPost(n.postId)} /> : null}
-                {isPassageNote(n) ? (onExperience ? <Btn label="Experience this Scripture" onPress={() => onExperience(n.scripture[0] ?? n.postTitle)} /> : null) : <Btn label="Open original ↗" onPress={() => { const u = safeExternalUrl(n.mediaUrl); if (u) Linking.openURL(u).catch(() => {}); }} />}
+                {isPassageNote(n) ? (onExperience ? <Btn label="Experience this Scripture" onPress={() => onExperience(n.scripture[0] ?? n.postTitle)} /> : null) : <Btn label="Open original ↗" onPress={() => { const u = safeExternalUrl(n.mediaUrl); if (u) openExternal(u); }} />}
                 <Btn label="Edit" onPress={() => setEditing(n.uid)} />
               </View>
             </View>

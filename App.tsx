@@ -16,6 +16,7 @@ import { colors, lazyStyles, serif, setScheme, space, type, radius } from './src
 import { session } from './src/state/session';
 import { handleBack } from './src/state/back';
 import { CommunityProvider } from './src/community/context';
+import { IS_PREVIEW } from './src/web/preview';
 import { initialRoute, isWeb, useBrowserNav } from './src/web/useBrowserNav';
 import { useOnline } from './src/web/useOnline';
 import type { Route } from './src/web/routes';
@@ -106,7 +107,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
     setTab('discover');
     setFocus({ kind: 'scripture', reference });
   }, [setTab]);
-  useBrowserNav({ tab, setTab, openPost, openScripture, focus, enabled: onboarding === 'done' });
+  useBrowserNav({ tab, setTab, openPost, openScripture, focus, enabled: onboarding === 'done' && !IS_PREVIEW });
 
   if (onboarding !== 'done') {
     return (
@@ -128,6 +129,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
     <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar barStyle={scheme === 'light' ? 'dark-content' : 'light-content'} />
       {wide && <Rail tab={tab} setTab={setTab} />}
+      {IS_PREVIEW && <View style={styles.preview} accessibilityRole="summary"><Text style={styles.previewText}>Private preview · community is a fictional demo and resets on reload</Text></View>}
       {!online && <View style={styles.offline} accessibilityRole="alert"><Text style={styles.offlineText}>You’re offline. Stories, notes and saved items still work; videos, the community and updates need a connection.</Text></View>}
       <View style={[{ flex: 1 }, wide && { alignItems: 'center', backgroundColor: tab === 'home' ? '#0A0907' : colors.bg }]}>
       <View style={[{ flex: 1 }, wide && { width: '100%', maxWidth: tab === 'home' ? 560 : 900 }]}>
@@ -181,6 +183,8 @@ const styles = lazyStyles(() => StyleSheet.create({
   label: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
   labelOn: { color: colors.gold, fontWeight: '700' },
   offline: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, backgroundColor: colors.bannerBg, paddingVertical: space.xs, paddingHorizontal: space.md },
+  preview: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 9, backgroundColor: colors.oliveSoft, paddingVertical: 2, paddingHorizontal: space.md, opacity: 0.95 },
+  previewText: { color: colors.olive, fontSize: 10.5, textAlign: 'center', fontWeight: '700', letterSpacing: 0.3 },
   offlineText: { color: colors.text, fontSize: type.caption, textAlign: 'center' },
   rail: { width: 220, paddingTop: space.xl, paddingHorizontal: space.md, gap: space.xs, borderRightColor: colors.line, borderRightWidth: StyleSheet.hairlineWidth, backgroundColor: colors.surface },
   brand: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', letterSpacing: -0.2, paddingHorizontal: space.md, paddingBottom: space.lg },

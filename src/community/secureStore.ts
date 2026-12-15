@@ -62,7 +62,7 @@ export async function migrateLegacyTokens(prefs: LegacyPrefs, to: KeyValueStore,
  * Trade-off (documented in docs/17): any script running on the site's origin could read it, which is why the site ships a strict CSP and no third-party scripts
  * in the page itself (embeds run in separate frames). Falls back to memory if storage is blocked.
  */
-export function webKeyValueStore(storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null = typeof localStorage === 'undefined' ? null : localStorage): KeyValueStore {
+export function webKeyValueStore(storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null = (() => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } })()): KeyValueStore {
   if (!storage) return memoryKeyValueStore();
   const fallback = memoryKeyValueStore();
   const key = (k: string) => `fs.auth.${safe(k)}`;

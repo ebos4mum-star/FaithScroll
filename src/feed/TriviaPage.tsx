@@ -9,7 +9,7 @@ export function TriviaPage({ q, width, height, onAnswer, onSkip }: { q: TriviaQu
   const answered = chosen !== null;
   return (
     <View style={[s.page, { width, height }]}>
-      <Text style={s.kicker}>A QUIET QUESTION · OPTIONAL</Text>
+      <Text style={s.kicker}>A quiet question · optional</Text>
       <Text style={s.q} accessibilityRole="header">{q.question}</Text>
       {q.options.map((o, i) => {
         const right = answered && i === q.correctIndex;
@@ -38,13 +38,13 @@ export function TriviaPage({ q, width, height, onAnswer, onSkip }: { q: TriviaQu
   );
 }
 const s = lazyStyles(() => StyleSheet.create({
-  page: { backgroundColor: colors.sky, padding: space.xl, justifyContent: 'center' },
-  kicker: { color: colors.dawn, fontSize: type.caption, letterSpacing: 1.6, fontWeight: '800', marginBottom: space.md },
+  page: { backgroundColor: colors.oliveSoft, padding: space.xl, justifyContent: 'center', alignItems: 'stretch' },
+  kicker: { color: colors.olive, fontSize: type.caption, letterSpacing: 1.6, fontWeight: '700', textTransform: 'uppercase', marginBottom: space.md },
   q: { color: colors.text, fontFamily: serif, fontSize: type.title, lineHeight: 32, marginBottom: space.lg },
-  opt: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md, marginBottom: space.sm },
+  opt: { borderWidth: 1.5, borderColor: 'transparent', backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, minHeight: 52, marginBottom: space.sm },
   optText: { color: colors.text, fontSize: type.bodyLg },
   expl: { marginTop: space.sm },
-  result: { color: colors.dawn, fontWeight: '800', fontSize: type.bodyLg },
+  result: { color: colors.olive, fontFamily: serif, fontWeight: '600', fontSize: type.title },
   explText: { color: colors.text, fontSize: type.bodyLg, lineHeight: 23, marginTop: space.xs },
   ref: { color: colors.gold, marginTop: space.sm, fontSize: type.body },
   hint: { color: colors.textFaint, marginTop: space.md, fontSize: type.caption },
