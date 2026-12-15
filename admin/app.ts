@@ -8,12 +8,12 @@ import type { LocationPack, PackReview } from '../src/types';
 import { OWNER_STATUSES, validateOwnerFile, type Issue, type OwnerEntry, type OwnerFile, type OwnerStatus } from '../src/content/validate';
 import type { Manifest } from '../src/catalog/types';
 
-interface State { file: OwnerFile; packs: { id: string; name: string; category: string; review?: PackReview }[]; postIds: string[]; dist: Manifest | null }
+interface State { rev: string; file: OwnerFile; packs: { id: string; name: string; category: string; review?: PackReview }[]; postIds: string[]; dist: Manifest | null }
 const token = document.querySelector<HTMLMetaElement>('meta[name=admin-token]')!.content;
 let S: State; let sel: string | null = null; let filter: OwnerStatus | 'all' = 'all'; let dirty = false; let note = '';
 
 const api = async (path: string, init: RequestInit = {}) => {
-  const r = await fetch(path, { ...init, headers: { 'x-admin-token': token, 'content-type': 'application/json' } });
+  const r = await fetch(path, { ...init, headers: { 'x-admin-token': token, 'content-type': 'application/json', ...(init.headers as Record<string, string> | undefined) } });
   const j = await r.json(); if (!r.ok) throw new Error(j.error ?? r.statusText); return j;
 };
 type Child = string | Node | null | false | undefined;
@@ -28,7 +28,7 @@ const packIds = () => S.packs.map((p) => p.id);
 const lookupPack = (id: string) => { const p = S.packs.find((x) => x.id === id); return p ? ({ id: p.id, review: p.review } as LocationPack) : undefined; };
 const validate = (): Issue[] => validateOwnerFile(S.file, packIds(), S.postIds, lookupPack).issues;
 const cur = () => S.file.entries.find((e) => e.id === sel) ?? null;
-async function save() { await api('/api/entries', { method: 'PUT', body: JSON.stringify(S.file) }); dirty = false; note = 'Saved.'; render(); }
+async function save() { const r = await api('/api/entries', { method: 'PUT', body: JSON.stringify(S.file), headers: { 'x-base-rev': S.rev } }); S.rev = r.rev; dirty = false; note = 'Saved.'; render(); }
 const touch = () => { dirty = true; };
 
 function renderSide() {

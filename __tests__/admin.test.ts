@@ -189,3 +189,50 @@ describe('admin: withdrawing bundled sample posts (audit AD-03)', () => {
     expect(bad.ok).toBe(false);
   });
 });
+
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+describe('dashboard concurrency (audit AD-07)', () => {
+  const setup = () => {
+    // The dashboard API is TypeScript-only and node-targeted; load it lazily so Jest does not bundle node:crypto signing for the app.
+    const api = require('../admin/api');
+    const root = mkdtempSync(join(tmpdir(), 'fs-admin-'));
+    mkdirSync(join(root, 'content'), { recursive: true });
+    writeFileSync(join(root, 'content', 'entries.json'), JSON.stringify({ version: 1, entries: [] }));
+    return { api, root };
+  };
+  it('refuses a save made from a stale copy and accepts one from the current revision', () => {
+    const { api, root } = setup();
+    const s = api.readState(root);
+    const edited = { ...s.file, entries: [{ id: 'new-one', status: 'draft', url: 'https://www.youtube.com/watch?v=5t6EEYsx81E', title: '', creator: { name: '' } }] };
+    const saved = api.saveFile(root, edited, s.rev);
+    expect(saved.rev).not.toBe(s.rev);
+    expect(() => api.saveFile(root, { ...s.file, withdraw: [] }, s.rev)).toThrow(/changed since you opened it/);
+    expect(JSON.parse(readFileSync(join(root, 'content', 'entries.json'), 'utf8')).entries).toHaveLength(1);
+    expect(() => api.saveFile(root, edited, saved.rev)).not.toThrow();
+  });
+  it('refuses to write an unsigned catalog without an explicit development flag', () => {
+    const { api, root } = setup();
+    delete process.env.FAITHSCROLL_SIGNING_KEY_FILE;
+    expect(() => api.generate(root, true)).toThrow(/unsigned catalog/i);
+    expect(() => api.generate(root, false)).not.toThrow(); // a dry run needs no key
+  });
+  it('writes a manifest signature that the app verifies, and the written catalog can be synced', async () => {
+    const { api, root } = setup();
+    const { generateSigningKey } = require('../src/catalog/sign');
+    const { verifyManifestSignature, parseSignatureFile, parseTrustedKeys } = require('../src/catalog/signature');
+    const key = generateSigningKey();
+    writeFileSync(join(root, 'key.pem'), key.privatePem);
+    writeFileSync(join(root, 'content', 'entries.json'), JSON.stringify({ version: 1, entries: [], withdraw: ['capernaum'] }));
+    process.env.FAITHSCROLL_SIGNING_KEY_FILE = join(root, 'key.pem');
+    try {
+      const r = api.generate(root, true);
+      expect(r.written).toBe(true);
+      const manifest = readFileSync(join(root, 'content', 'dist', 'manifest.json'), 'utf8');
+      const sig = parseSignatureFile(readFileSync(join(root, 'content', 'dist', 'manifest.sig.json'), 'utf8'));
+      expect(verifyManifestSignature(manifest, sig, parseTrustedKeys(`k1:${key.publicKey}`))).toBe(true);
+      expect(JSON.parse(manifest).removed).toContainEqual({ kind: 'post', id: 'capernaum' });
+    } finally { delete process.env.FAITHSCROLL_SIGNING_KEY_FILE; }
+  });
+});

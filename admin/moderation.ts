@@ -4,6 +4,8 @@
  * Access control is entirely server-side (roles in Postgres). Nothing here can read personal notes, reflections or viewing history: they are never uploaded.
  * The sign-in session lives in this tab only (sessionStorage) and is gone when the tab closes. All data is rendered with textContent.
  */
+import { CATALOG_POSTS } from '../src/data/posts';
+const POST_TITLES = new Map(CATALOG_POSTS.map((p) => [p.id, p.title]));
 import { createClient } from '@supabase/supabase-js';
 import { SupabaseCommunity } from '../src/community/supabase';
 import type { AuditEntry, HiddenItem, ModRole, QueueItem } from '../src/community/types';
@@ -75,7 +77,7 @@ async function body(): Promise<HTMLElement> {
     const q = await s.queue('open');
     if (!q.length) box.append(h('p', { class: 'small' }, 'No open reports.'));
     for (const it of q) box.append(h('div', { class: 'card' }, h('div', { class: 'row' }, h('span', { class: 'b' }, it.targetType.replace('_', ' ')), h('span', { class: 'b' }, it.reason), h('span', { class: 'small' }, `${it.reportCount} report(s) · ${when(it.createdAt)}`), it.targetState ? h('span', { class: 'b' }, it.targetState) : null),
-      it.targetBody ? h('blockquote', {}, it.targetBody) : h('p', { class: 'small' }, it.targetType === 'post' ? `Catalog post: ${it.targetId}` : '(content no longer available)'),
+      it.targetBody ? h('blockquote', {}, it.targetBody) : h('p', { class: 'small' }, it.targetType === 'post' ? `Catalog post: “${POST_TITLES.get(it.targetId) ?? 'not in this build'}” (${it.targetId}) — “Hold post” hides it in apps within about 10 minutes; withdraw it permanently from the content dashboard.` : '(content no longer available)'),
       it.details ? h('p', { class: 'small' }, `Reporter note: ${it.details}`) : null,
       it.targetType === 'prayer_request' && !it.targetAuthor ? h('p', { class: 'small' }, 'Author identity is restricted. Moderators can still act on the request; only an admin can reveal the account, with a written reason.') : null,
       actionPanel(it)));

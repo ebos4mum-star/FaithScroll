@@ -65,7 +65,7 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
       {canPost && !composing && <Button label="＋ Share a prayer request" onPress={() => setComposing(true)} />}
       {composing && (
         <Card><GuidelinesGate>
-          <Text style={st.lead}>This will be visible to the community. Please do not include phone numbers, addresses or other private details.</Text>
+          <Text style={st.lead}>This will be visible to the community. Please do not include phone numbers, addresses or other private details. If you are in crisis or in danger, please contact your local emergency number or a crisis line (Profile → Help & safety) rather than waiting for replies.</Text>
           <TextInput value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Prayer request text" />
           <View style={st.row}>{PRAYER_CATEGORIES.map((c) => <Pill key={c} label={c} on={cat === c} onPress={() => setCat(c)} />)}</View>
           <View style={st.switchRow}><Text style={st.lead}>Show as “Anonymous”</Text><Switch value={anon} onValueChange={setAnon} accessibilityLabel="Show as anonymous" /></View>

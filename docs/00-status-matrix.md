@@ -46,7 +46,7 @@ See `docs/08-phase-2-product.md` for the full table. Summary: schema v3 + stores
 | Local-only notifications config (no `aps-environment`) | ✅ | ✅ `expo prebuild` output inspected | Permission prompt, delivery |
 | Owner content workflow (`content/entries.json`, CLI, validator) | ✅ | ✅ 18 tests | Playback of each owner link |
 | TestFlight config (privacy manifest, splash, EAS profiles) | ✅ | ✅ prebuild generated | Native build, signing, upload |
-Test count: 250 (12 suites).
+Test counts change often; run `npm test` (Jest, including the real-PostgreSQL suite) for current numbers. See docs/15-remediation-checklist.md.
 
 ## Phase 4 additions (see `docs/14-v1-completion-checklist.md` for the full master list)
 | Area | Implemented | Verified (automated) | Needs device / external |

@@ -19,15 +19,15 @@
 - **Swipe conflict risk:** a vertical drag that starts on a WebView may be captured by the embed (especially on Android). Mitigation in place: WebView scroll disabled for YouTube/TikTok, and the info panel below the player is a large native paging surface. Real behaviour untested; a dedicated swipe strip beside the player may be needed (must also not overlay the player).
 - **Fullscreen:** native fullscreen from the provider player may bypass our paging/state; untested.
 - **Short links** (`vm.tiktok.com`, `fb.watch`) need resolving; only full URLs are accepted.
-- Likes/saves/comments are single-device demo state; shares send the original URL only.
+- Likes/saves are on-device. Public likes and comments exist only when the community backend is configured and you are signed in; a guest’s likes stay private on the device and never become public. Shares send the original URL only.
 - **Notes:** backup is JSON text via the OS share sheet (no file picker/import-from-file, to avoid new dependencies); restore is by pasting. Search is plain `LIKE`, not ranked or stemmed. Editing a note does not update its saved references (by design). If a catalog post's `id` changes, "Go to post" will not find it (the note still shows its saved references and original URL).
 - Notes UI is untested with a real keyboard, long notes, or large font sizes.
 
 ## Content limitations
-- All educational text (story, heritage, context, meaning, application, prayers) was **drafted by an AI assistant and has not had theological, historical or scholarly review.** Depth is enforced by tests (word counts, anchors) but accuracy is not. Facts flagged for review: Egeria dating, Gethsemane tree-dating study, Cana/Khirbet Qana archaeology, Capernaum synagogue dating, Jericho wall debate, UNESCO inscription years.
+- All educational text (story, heritage, context, meaning, application, prayers) was **drafted with AI assistance and has not had theological, historical or scholarly review.** Nothing is marked reviewed; the app labels it “Pending expert review” and the dashboard/validator refuse to publish new content without named reviewers (`review` sign-offs, docs/15). Depth is enforced by tests (word counts, anchors) but accuracy is not. Facts flagged for review: Egeria dating, Gethsemane tree-dating study, Cana/Khirbet Qana archaeology, Capernaum synagogue dating, Jericho wall debate, UNESCO inscription years.
 - Third-party video **content was not watched or vetted**; titles and wording are original, but a video could contradict our panels or contain unsuitable material.
 - Scripture is given as references and paraphrased summaries; no translation text is bundled (licence-safe, but users must open their Bible).
-- English only; no accessibility audit beyond labels/roles; emoji used as icons (replace with a vector icon set in Phase 2).
+- English only; no VoiceOver/TalkBack audit has been done (labels, roles and 44 pt targets are in place); icons come from one vector family.
 
 ## Engineering limitations
 - `expo install` / Expo Go compatibility could not be checked (api.expo.dev blocked); dependency versions were set manually (`react-native-webview@14.0.1`, `expo-sqlite@58.0.19`). Run `npx expo-doctor` on a networked machine.

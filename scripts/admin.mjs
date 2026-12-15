@@ -47,7 +47,7 @@ createServer(async (req, res) => {
     if (!url.pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
     if (req.headers['x-admin-token'] !== token) return send(res, 401, { error: 'bad token' });
     if (url.pathname === '/api/state' && req.method === 'GET') return send(res, 200, api.readState(root));
-    if (url.pathname === '/api/entries' && req.method === 'PUT') return send(res, 200, api.saveFile(root, JSON.parse(await readBody(req))));
+    if (url.pathname === '/api/entries' && req.method === 'PUT') return send(res, 200, api.saveFile(root, JSON.parse(await readBody(req)), req.headers['x-base-rev']));
     if (url.pathname === '/api/generate' && req.method === 'POST') return send(res, 200, api.generate(root, url.searchParams.get('write') === '1'));
     return send(res, 404, { error: 'not found' });
   } catch (e) { send(res, 400, { error: String(e?.message ?? e) }); }

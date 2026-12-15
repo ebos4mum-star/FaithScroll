@@ -7,7 +7,7 @@ Nothing in this repository provisions, deploys or contacts a Supabase project. W
 |---|---|
 | Bible notes, personal reflections, viewing history, saved posts/prayers, recommendation preferences, private prayer list, "not interested" and followed-creator lists, library backups | Profile (handle, display name, bio), public prayer requests, "I prayed", encouragement/Scripture responses, answered-prayer testimonies, public likes, comments/replies, follows, reports, blocks, notifications |
 
-Sign-in is an optional email one-time code. The session token is kept in the on-device SQLite prefs (`sb.*` keys).
+Sign-in is an optional email one-time code. The session token is kept in the OS secure store (iOS Keychain / Android Keystore-backed `expo-secure-store`, chunked), never in SQLite. Tokens left in the old `sb.*` prefs by earlier builds are moved and deleted on first start (`src/community/secureStore.ts`). Without the native module (e.g. web) the session is in memory only. Migration `0007_hardening.sql` adds the audit fixes (SEC-01…SEC-14).
 
 ## Schema (`supabase/migrations/0001…0004`)
 `profiles`, `user_roles`, `user_restrictions`, `follows` (user or creator key `provider:handle`), `post_likes`, `comments` (one level of replies), `prayer_requests`, `prayer_prayers`, `prayer_responses` (`encouragement` | `scripture` + reference), `notifications` (written only by triggers), `blocks`, `reports`, `mod_actions` (audit log), `rate_events`.

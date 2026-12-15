@@ -1,3 +1,5 @@
+> **Historical (Phase 2).** Statements below such as "no backend" describe Phase 2 only. See docs/12 and docs/15 for the current state.
+
 # 08 · Phase 2 — local-first product (what was built and how far it is verified)
 
 Evidence levels as in `00-status-matrix.md`. **Nothing here has run on a phone or emulator.** No backend, no remote AI, no paid API, no uploads, no Supabase.

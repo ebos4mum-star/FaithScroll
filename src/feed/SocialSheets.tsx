@@ -39,7 +39,7 @@ export function MoreSheet(p: {
   const close = () => { setView('menu'); p.onClose(); };
   const report = async (reason: ReportReason) => {
     if (!post) return;
-    try { setErr(null); await p.community.report({ type: 'post', id: post.id }, reason); setMsgOk('Thank you. Moderators will review this.'); setView('menu'); } catch (e) { setErr(msg(e)); }
+    try { setErr(null); await p.community.report({ type: 'post', id: post.id }, reason); setMsgOk(reason === 'self_harm' ? 'Thank you. Moderators will review this. If someone may be in danger, contact your local emergency number now; see Profile → Help & safety for crisis lines.' : 'Thank you. Moderators will review this.'); setView('menu'); } catch (e) { setErr(msg(e)); }
   };
   return (
     <Shell visible={!!post} onClose={close} title={view === 'related' ? 'Related posts' : view === 'report' ? 'Report this post' : 'More'}>

@@ -189,3 +189,34 @@ describe('pagination and inbox', () => {
     for (let i = 1; i <= 3; i++) { await B.createRequest({ body: `Paging prayer ${i}: please pray for the journey`, category: 'Guidance', anonymous: false }).catch(() => {}); }
   });
 });
+
+// NOTE: these adapter tests run SupabaseCommunity over the repository's PostgREST *look-alike* (shim.ts) against REAL PostgreSQL (PGlite)
+// and the REAL migrations. They prove our SQL and our adapter agree; they do not exercise real PostgREST, GoTrue, JWT/RLS-in-HTTP or Supabase's default grants.
+describe('catalog post reports reach a real moderation workflow (audit PR-10)', () => {
+  it('a report becomes a hold, clients hide the post, release restores it, and everything is audited', async () => {
+    const reader = await t.user('h_reader'); const mod = await t.user('h_mod', { role: 'moderator' }); const nobody = await t.user('h_nobody');
+    const R = svc(reader), M = svc(mod), N = svc(nobody), anon = svc(null);
+    await R.report({ type: 'post', id: 'capernaum' }, 'misinformation', 'The video contradicts the notes');
+    const item = (await M.queue()).find((x) => x.targetType === 'post' && x.targetId === 'capernaum')!;
+    expect(item).toBeTruthy();
+    await expect(N.holdPost('capernaum', 'not a moderator')).rejects.toMatchObject({ code: 'forbidden' });
+    expect(await anon.catalogHeld()).toEqual([]);
+    await M.resolveReport(item.reportId, 'hide', 'Held pending review of the video');
+    expect(await anon.catalogHeld()).toEqual(['capernaum']); // even signed-out apps learn it
+    expect((await M.heldPosts()).map((h) => h.postId)).toEqual(['capernaum']);
+    await expect(N.heldPosts()).rejects.toMatchObject({ code: 'forbidden' });
+    await M.releasePost('capernaum', 'Video checked: fine');
+    expect(await anon.catalogHeld()).toEqual([]);
+    const audit = (await M.audit(20)).map((e) => e.action);
+    expect(audit).toEqual(expect.arrayContaining(['report_hide']));
+  });
+  it('a user report can only be dismissed, muted or banned (never "hidden"), so it cannot silently do nothing', async () => {
+    const reporter = await t.user('u_rep'); const target = await t.user('u_target'); const mod = await t.user('u_mod', { role: 'moderator' });
+    await svc(reporter).report({ type: 'user', id: target }, 'other', 'Offensive display name');
+    const M = svc(mod);
+    const item = (await M.queue()).find((x) => x.targetType === 'user' && x.targetId === target)!;
+    await expect(M.resolveReport(item.reportId, 'hide', 'x')).rejects.toBeTruthy();
+    await M.resolveReport(item.reportId, 'mute_user', 'Display name breaks guidelines');
+    expect((await M.userSummary(target)).restrictions.length).toBeGreaterThan(0);
+  });
+});
