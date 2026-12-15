@@ -93,29 +93,34 @@ function Sub({ title, back, children, flush }: { title: string; back: () => void
   );
 }
 
-function useLoad<T>(fn: () => Promise<T>, init: T): [T, () => void] {
+/** Loads a list from local storage. A failure is shown with a Try again button instead of an empty list that looks like "nothing saved" (audit PR-05). */
+function useLoad<T>(fn: () => Promise<T>, init: T): [T, () => void, React.ReactNode] {
   const [v, setV] = useState<T>(init);
+  const [failed, setFailed] = useState(false);
   const ref = useRef(fn);
   ref.current = fn;
-  const load = useCallback(() => { ref.current().then(setV).catch(() => {}); }, []);
+  const load = useCallback(() => { ref.current().then((x) => { setFailed(false); setV(x); }).catch(() => setFailed(true)); }, []);
   useEffect(load, [load]); // once on mount; callers call the returned reload() after changes
-  return [v, load];
+  const err = failed ? <Banner title="Couldn't load this list" text="Your library could not be read from this device. Nothing was deleted." action={{ label: 'Try again', onPress: load }} /> : null;
+  return [v, load, err];
 }
 
 function Saved({ stores, posts, onOpenPost, back }: { stores: Stores; posts: Post[]; onOpenPost: (id: string) => void; back: () => void }) {
-  const [ids] = useLoad(async () => Object.entries(await stores.repo.getUserStates()).filter(([, s]) => s.saved).map(([id]) => id), [] as string[]);
+  const [ids, , loadErr] = useLoad(async () => Object.entries(await stores.repo.getUserStates()).filter(([, s]) => s.saved).map(([id]) => id), [] as string[]);
   const list = posts.filter((p) => ids.includes(p.id));
   return (
     <Sub title="Saved posts" back={back}>
+      {loadErr}
       {!list.length && <Empty text="Tap Save under any post in Home and it will appear here." />}
       {list.map((p) => <Pressable key={p.id} onPress={() => onOpenPost(p.id)} accessibilityRole="button"><Card><Text style={st.menuT}>{p.title}</Text><Text style={st.menuD}>{p.sourcePlatform} · {p.biblicalLocation}</Text></Card></Pressable>)}
     </Sub>
   );
 }
 function SavedPrayers({ stores, posts, back }: { stores: Stores; posts: Post[]; back: () => void }) {
-  const [list, reload] = useLoad(() => stores.library.savedPrayers(), [] as { packId: string; savedAt: number }[]);
+  const [list, reload, loadErr] = useLoad(() => stores.library.savedPrayers(), [] as { packId: string; savedAt: number }[]);
   return (
     <Sub title="Saved prayers" back={back}>
+      {loadErr}
       {!list.length && <Empty text="Open Prayer under any post and tap “Save this prayer”." />}
       {list.map((sp) => {
         const pack = posts.find((p) => p.pack.id === sp.packId)?.pack;
@@ -132,9 +137,10 @@ function SavedPrayers({ stores, posts, back }: { stores: Stores; posts: Post[]; 
   );
 }
 function History({ stores, posts, onOpenPost, back }: { stores: Stores; posts: Post[]; onOpenPost: (id: string) => void; back: () => void }) {
-  const [list, reload] = useLoad(() => stores.library.listHistory(), [] as ViewRecord[]);
+  const [list, reload, loadErr] = useLoad(() => stores.library.listHistory(), [] as ViewRecord[]);
   return (
     <Sub title="Viewing history" back={back}>
+      {loadErr}
       <Text style={st.menuD}>Only on this device. It shapes your suggestions and is never sent anywhere.</Text>
       {!!list.length && <Button label="Clear viewing history" kind="danger" onPress={() => Alert.alert('Clear history?', 'Suggestions will start fresh.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Clear', style: 'destructive', onPress: async () => { await stores.library.clearHistory(); reload(); } }])} />}
       {!list.length && <Empty text="Nothing yet. Posts you spend a moment on appear here." />}
@@ -146,20 +152,22 @@ function History({ stores, posts, onOpenPost, back }: { stores: Stores; posts: P
   );
 }
 function DailyHistory({ stores, name, back }: { stores: Stores; name: (id: string) => string; back: () => void }) {
-  const [list] = useLoad(() => stores.library.listDays(90), [] as DayProgress[]);
+  const [list, , loadErr] = useLoad(() => stores.library.listDays(90), [] as DayProgress[]);
   return (
     <Sub title="Daily Faith history" back={back}>
+      {loadErr}
       {!list.length && <Empty text="Visit Daily Faith to begin your first journey." />}
       {list.map((d) => <Card key={d.date} style={{ paddingVertical: 12 }}><Text style={st.menuT}>{d.date} · {name(d.packId)}</Text><Text style={st.menuD}>{d.completedAt ? 'Completed' : `${Object.values(d.steps).filter(Boolean).length}/5 steps`}</Text></Card>)}
     </Sub>
   );
 }
 function Reflections({ stores, name, back }: { stores: Stores; name: (id: string) => string; back: () => void }) {
-  const [list, reload] = useLoad(() => stores.library.listReflections(), [] as ReflectionRecord[]);
+  const [list, reload, loadErr] = useLoad(() => stores.library.listReflections(), [] as ReflectionRecord[]);
   const [text, setText] = useState('');
   const [edit, setEdit] = useState<{ uid: string; body: string } | null>(null);
   return (
     <Sub title="Personal reflections" back={back}>
+      {loadErr}
       <TextInput value={text} onChangeText={setText} multiline placeholder="Write a private reflection…" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="New reflection" />
       <Button label="Save reflection" disabled={!text.trim()} onPress={async () => { await stores.library.createReflection({ kind: 'free', prompt: 'Free reflection', body: text }); setText(''); reload(); }} />
       {list.map((r) => (

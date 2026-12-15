@@ -108,6 +108,35 @@ describe('App shell', () => {
     expect(screen.queryByText(/streak/i)).toBeNull();
   });
 
+  it('PR-05: a failed library read shows an error with Try again, not an empty list', async () => {
+    await openApp();
+    const lib = (mockStores as { library: { listHistory: () => Promise<unknown[]> } }).library;
+    const real = lib.listHistory.bind(lib);
+    let fail = true;
+    lib.listHistory = () => (fail ? Promise.reject(new Error('disk')) : real());
+    await fireEvent.press(screen.getByLabelText('Profile'));
+    await fireEvent.press(await screen.findByLabelText('Viewing history'));
+    await screen.findByText(/Couldn't load this list/);
+    fail = false;
+    await fireEvent.press(screen.getByLabelText('Try again'));
+    await waitFor(() => expect(screen.queryByText(/Couldn't load this list/)).toBeNull());
+  });
+
+  it('ARC-04 (web build only): the offline banner appears when the browser goes offline', async () => {
+    const { renderHook, act } = require('@testing-library/react-native');
+    const { useOnline } = require('../src/web/useOnline');
+    const listeners: Record<string, () => void> = {};
+    const w = { addEventListener: (n: string, f: () => void) => { listeners[n] = f; }, removeEventListener: () => {} };
+    (global as unknown as { window: unknown }).window = w;
+    const { result } = await renderHook(() => useOnline());
+    expect(result.current).toBe(true);
+    await act(async () => listeners.offline());
+    expect(result.current).toBe(false);
+    await act(async () => listeners.online());
+    expect(result.current).toBe(true);
+    delete (global as unknown as { window?: unknown }).window;
+  });
+
   it('Profile exposes the spiritual library and keeps data on-device', async () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Profile'));

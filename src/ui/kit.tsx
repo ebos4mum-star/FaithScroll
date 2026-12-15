@@ -32,11 +32,12 @@ export function Button({ label, onPress, kind = 'primary', disabled }: { label: 
     </Pressable>
   );
 }
-export function Banner({ title, text }: { title: string; text: string }) {
+export function Banner({ title, text, action }: { title: string; text: string; action?: { label: string; onPress: () => void } }) {
   return (
     <View style={k.banner} accessibilityRole="alert">
       <Text style={k.bannerTitle}>{title}</Text>
       <Text style={k.bannerText}>{text}</Text>
+      {action && <Pressable onPress={action.onPress} accessibilityRole="button" accessibilityLabel={action.label} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={[k.bannerTitle, { color: colors.gold }]}>{action.label}</Text></Pressable>}
     </View>
   );
 }

@@ -17,6 +17,7 @@ import { session } from './src/state/session';
 import { handleBack } from './src/state/back';
 import { CommunityProvider } from './src/community/context';
 import { initialRoute, isWeb, useBrowserNav } from './src/web/useBrowserNav';
+import { useOnline } from './src/web/useOnline';
 import type { Route } from './src/web/routes';
 
 /** Width from which the web build shows a side rail and a centred reel column instead of a phone layout. */
@@ -34,6 +35,10 @@ export const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'daily', label: 'Daily Faith', icon: 'daily' },
   { id: 'profile', label: 'Profile', icon: 'profile' },
 ];
+
+// Accessibility policy (UX-06): text follows the system/browser font size up to 1.6x so layouts stay usable; beyond that it stops growing.
+const TextAny = Text as unknown as { defaultProps?: { maxFontSizeMultiplier?: number } };
+TextAny.defaultProps = { ...TextAny.defaultProps, maxFontSizeMultiplier: 1.6 };
 
 /** Resolves the saved appearance (system/light/dark) and remounts the shell when the palette changes. */
 export default function App() {
@@ -60,6 +65,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   const [jump, setJump] = useState<{ postId: string; nonce: number } | null>(() => (boot?.kind === 'post' ? { postId: boot.postId, nonce: 1 } : null));
   const [focus, setFocus] = useState<Route | null>(boot && boot.kind !== 'tab' ? boot : null);
   const { width } = useWindowDimensions();
+  const online = useOnline();
   const wide = isWeb && width >= WIDE_BREAKPOINT;
   const [notesVersion, setNotesVersion] = useState(0);
   const [prefsVersion, setPrefsVersion] = useState(0);
@@ -122,6 +128,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
     <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar barStyle={scheme === 'light' ? 'dark-content' : 'light-content'} />
       {wide && <Rail tab={tab} setTab={setTab} />}
+      {!online && <View style={styles.offline} accessibilityRole="alert"><Text style={styles.offlineText}>You’re offline. Stories, notes and saved items still work; videos, the community and updates need a connection.</Text></View>}
       <View style={[{ flex: 1 }, wide && { maxWidth: tab === 'home' || tab === 'daily' ? 560 : 820, alignSelf: 'center', width: '100%' }]}>
         {/* Home stays mounted (scroll position kept); its players pause while another tab is open */}
         <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
@@ -171,6 +178,8 @@ const styles = lazyStyles(() => StyleSheet.create({
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingTop: 4 },
   label: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
   labelOn: { color: colors.gold, fontWeight: '800' },
+  offline: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, backgroundColor: colors.bannerBg, paddingVertical: 6, paddingHorizontal: 12 },
+  offlineText: { color: colors.text, fontSize: 12, textAlign: 'center' },
   rail: { width: 220, paddingTop: 24, paddingHorizontal: 12, gap: 4, borderRightColor: colors.line, borderRightWidth: StyleSheet.hairlineWidth, backgroundColor: colors.surface },
   brand: { color: colors.gold, fontSize: 20, fontWeight: '800', paddingHorizontal: 12, paddingBottom: 18 },
   railItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, minHeight: 48, borderRadius: 12 },
