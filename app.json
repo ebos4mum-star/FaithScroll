@@ -84,7 +84,14 @@
       "package": "app.faithscroll.prototype"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "FaithScroll",
+      "shortName": "FaithScroll",
+      "description": "Watch the Bible come alive",
+      "backgroundColor": "#0B0A08",
+      "themeColor": "#0B0A08"
     },
     "backgroundColor": "#0B0A08",
     "plugins": [

@@ -1,18 +1,9 @@
-import * as SQLite from 'expo-sqlite';
+import { openDatabase } from './driver';
 import { POSTS } from '../data/posts';
 import { Repository } from './repository';
 import type { SqlDb } from './types';
 import { LibraryStore } from './library';
 import { LocalPrayerWall } from '../prayer/store';
-
-function adapt(db: SQLite.SQLiteDatabase): SqlDb {
-  return {
-    execAsync: (sql) => db.execAsync(sql),
-    runAsync: (sql, p = []) => db.runAsync(sql, p),
-    getAllAsync: <T,>(sql: string, p: (string | number | null)[] = []) => db.getAllAsync<T>(sql, p),
-    getFirstAsync: <T,>(sql: string, p: (string | number | null)[] = []) => db.getFirstAsync<T>(sql, p),
-  };
-}
 
 let repo: Promise<Repository> | null = null;
 
@@ -20,8 +11,7 @@ let repo: Promise<Repository> | null = null;
 export function getRepository(): Promise<Repository> {
   if (!repo) {
     repo = (async () => {
-      const db = await SQLite.openDatabaseAsync('faithscroll.db');
-      const r = new Repository(adapt(db));
+      const r = new Repository(await openDatabase());
       await r.init(POSTS);
       return r;
     })().catch((e) => { repo = null; throw e; }); // audit PR-05: a failed open must not be cached forever
