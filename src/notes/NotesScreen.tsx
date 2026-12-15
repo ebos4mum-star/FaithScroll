@@ -1,5 +1,6 @@
 import { SheetFrame } from '../ui/kit';
 import { shareText } from '../web/download';
+import { pickBackupText } from '../web/pickFile';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { getRepository } from '../db/open';
@@ -155,7 +156,7 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
         })}
 
         <Text style={s.h2}>Backup & export</Text>
-        <Text style={s.sub}>Exports go through your device’s share sheet; choose where to keep them. Nothing is uploaded by FaithScroll.</Text>
+        <Text style={s.sub}>Exports are saved as a file you choose where to keep (share sheet on phones, download in a browser). Nothing is uploaded by FaithScroll.</Text>
         <View style={s.row}>
           <Btn label="Backup (JSON)" onPress={exportJson} />
           <Btn label="Export (readable)" onPress={exportText} />
@@ -172,6 +173,7 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
           <TextInput value={restoreText} onChangeText={setRestoreText} multiline placeholder='{"format":"faithscroll-notes", …}' placeholderTextColor={colors.textFaint} style={[s.search, { minHeight: 140 }]} autoCapitalize="none" autoCorrect={false} textAlignVertical="top" accessibilityLabel="Backup text" />
           {message && <Text style={s.msg}>{message}</Text>}
           <View style={s.row}>
+            <Btn label="Choose backup file…" onPress={() => { pickBackupText().then((t) => { if (t !== null) setRestoreText(t); }).catch((e: Error) => setMessage(e.message)); }} />
             <Btn label="Restore" onPress={restore} />
             <Btn label="Cancel" onPress={() => setRestoreOpen(false)} />
           </View>

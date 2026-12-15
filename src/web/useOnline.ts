@@ -1,13 +1,29 @@
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 
-/** Browser connectivity (online/offline events). Native builds report true: no network-state module is installed (documented in docs/17). */
-export function useOnline(): boolean {
-  const [on, setOn] = useState(() => (typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean' ? true : navigator.onLine));
+/** Minimal surface of expo-network (injectable for tests). It reads the OS connectivity state; it makes no network requests of its own. */
+export interface NetworkBackend {
+  getNetworkStateAsync(): Promise<{ isConnected?: boolean; isInternetReachable?: boolean }>;
+  addNetworkStateListener(l: (s: { isConnected?: boolean; isInternetReachable?: boolean }) => void): { remove(): void };
+}
+export const isOnlineState = (s: { isConnected?: boolean; isInternetReachable?: boolean }) => s.isConnected !== false && s.isInternetReachable !== false;
+
+/** Connectivity: browser online/offline events on the web, expo-network (OS state, no probing requests) on iOS and Android. */
+export function useOnline(os: string = Platform.OS, backend?: NetworkBackend): boolean {
+  const [on, setOn] = useState(() => (typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean' || os !== 'web' ? true : navigator.onLine));
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
-    const up = () => setOn(true), down = () => setOn(false);
-    window.addEventListener('online', up); window.addEventListener('offline', down);
-    return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); };
-  }, []);
+    if (os === 'web') {
+      if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+      const up = () => setOn(true), down = () => setOn(false);
+      window.addEventListener('online', up); window.addEventListener('offline', down);
+      return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); };
+    }
+    let net: NetworkBackend | null = backend ?? null;
+    if (!net) { try { net = require('expo-network') as NetworkBackend; } catch { return; } }
+    let alive = true;
+    net.getNetworkStateAsync().then((s) => { if (alive) setOn(isOnlineState(s)); }).catch(() => {});
+    const sub = net.addNetworkStateListener((s) => setOn(isOnlineState(s)));
+    return () => { alive = false; sub?.remove?.(); };
+  }, [os, backend]);
   return on;
 }

@@ -1,5 +1,6 @@
 import { useBackHandler } from '../state/back';
 import { shareText } from '../web/download';
+import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
@@ -240,10 +241,9 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
   const exportAll = async () => {
     const [notes, reflections, sp, st_, daily, mine] = await Promise.all([stores.repo.exportNotes(), stores.library.listReflections(), stores.library.savedPrayers(), stores.repo.getUserStates(), stores.library.listDays(1000), stores.wall.myRequests()]);
     const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine });
-    // Audit PR-13: the backup is shared as text, and very large messages can be truncated by share targets. Warn instead of silently losing data.
-    if (json.length > 400_000) setExportMsg(`Your backup is large (${Math.round(json.length / 1000)} KB). Some apps cut off long text. After sharing, paste the result into Restore on a spare copy to confirm it is complete.`);
-    else setExportMsg(null);
-    await shareText('FaithScroll library backup', json, 'faithscroll-library.json');
+    // PR-13: delivered as a real file (share sheet / download), so size is no longer a truncation risk. Text sharing is only the fallback.
+    const how = await shareText('FaithScroll library backup', json, 'faithscroll-library.json');
+    setExportMsg(how === 'text' ? 'File sharing is unavailable here, so the backup was shared as text. Very long text can be cut off by some apps; use Restore on a spare copy to confirm it is complete.' : how === 'failed' ? 'Could not export. Nothing was changed.' : how === 'download' ? 'Backup downloaded.' : null);
   };
   const restore = async () => {
     try {
@@ -264,6 +264,7 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
       {exportMsg && <Text style={st.menuD} accessibilityLiveRegion="polite">{exportMsg}</Text>}
       <Section title="Restore">
         <TextInput value={paste} onChangeText={setPaste} multiline placeholder="Paste a FaithScroll library backup here" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Backup text" />
+        <Button label="Choose backup file…" kind="ghost" onPress={() => { pickBackupText().then((t) => { if (t !== null) setPaste(t); }).catch((e: Error) => setMsg(e.message)); }} />
         <Button label="Restore (merges, never deletes)" disabled={!paste.trim()} onPress={restore} />
         {msg && <Text style={st.menuD} accessibilityLiveRegion="polite">{msg}</Text>}
       </Section>

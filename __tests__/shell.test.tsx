@@ -128,7 +128,7 @@ describe('App shell', () => {
     const listeners: Record<string, () => void> = {};
     const w = { addEventListener: (n: string, f: () => void) => { listeners[n] = f; }, removeEventListener: () => {} };
     (global as unknown as { window: unknown }).window = w;
-    const { result, unmount } = await renderHook(() => useOnline());
+    const { result, unmount } = await renderHook(() => useOnline('web'));
     expect(result.current).toBe(true);
     await act(async () => listeners.offline());
     expect(result.current).toBe(false);
