@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Local content dashboard. Binds to 127.0.0.1 only; nothing leaves your machine.
-//   npm run admin              start at http://127.0.0.1:4173
+//   npm run admin              start at http://127.0.0.1:4173 (content) and /moderation (moderator console)
 //   npm run catalog:build      generate content/dist/ from the published entries (no UI)
 import { build } from 'esbuild';
 import { createServer } from 'node:http';
@@ -24,6 +24,8 @@ if (process.argv[2] === 'catalog') {
 }
 
 await build({ ...common, entryPoints: ['admin/app.ts'], outfile: join(out, 'app.js'), platform: 'browser', format: 'iife', target: 'es2020', minify: true });
+await build({ ...common, entryPoints: ['admin/moderation.ts'], outfile: join(out, 'moderation.js'), platform: 'browser', format: 'iife', target: 'es2020', minify: true });
+const modHtml = readFileSync(join(root, 'admin', 'moderation.html'), 'utf8');
 const token = randomBytes(16).toString('hex');
 const PORT = Number(process.env.ADMIN_PORT ?? 4173);
 const html = readFileSync(join(root, 'admin', 'index.html'), 'utf8').replace('__TOKEN__', token);
@@ -37,6 +39,8 @@ createServer(async (req, res) => {
     if (host !== `127.0.0.1:${PORT}` && host !== `localhost:${PORT}`) return send(res, 403, { error: 'forbidden host' });
     const url = new URL(req.url ?? '/', 'http://x');
     if (url.pathname === '/') return send(res, 200, html, 'text/html');
+    if (url.pathname === '/moderation') return send(res, 200, modHtml, 'text/html');
+    if (url.pathname === '/moderation.js') return send(res, 200, readFileSync(join(out, 'moderation.js'), 'utf8'), 'text/javascript');
     if (url.pathname === '/app.js') return send(res, 200, readFileSync(join(out, 'app.js'), 'utf8'), 'text/javascript');
     if (!url.pathname.startsWith('/api/')) return send(res, 404, { error: 'not found' });
     if (req.headers['x-admin-token'] !== token) return send(res, 401, { error: 'bad token' });

@@ -197,6 +197,18 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
   async queue(status: 'open' | 'actioned' | 'dismissed' = 'open'): Promise<QueueItem[]> {
     return (await ok<Row[]>(this.c.rpc('mod_queue', { p_status: status }) as any)).map((r) => ({ reportId: r.report_id, targetType: r.target_type, targetId: r.target_id, reason: r.reason, details: r.details, createdAt: r.created_at, reportCount: Number(r.report_count), targetBody: r.target_body ?? null, targetAuthor: r.target_author ?? null, targetState: r.target_state ?? null }));
   }
+  async myRole() { const r = await ok<string | null>(this.c.rpc('my_role') as any); return r === 'admin' || r === 'moderator' ? r : null; }
+  async warnUser(userId: string, reason: string) { await ok(this.c.rpc('mod_warn_user', { p_user: userId, p_reason: reason }) as any); }
+  async userSummary(userId: string) {
+    const r = await ok<Row>(this.c.rpc('mod_user_summary', { p_user: userId }) as any);
+    return { handle: r.handle ?? null, joined: r.joined ?? null, warnings: Number(r.warnings ?? 0), restrictions: r.restrictions ?? [], reportsAgainst: Number(r.reports_against ?? 0) };
+  }
+  async audit(limit = 50, before?: string) {
+    return (await ok<Row[]>(this.c.rpc('mod_audit', { p_limit: limit, p_before: before ?? null }) as any)).map((r) => ({ id: r.id, moderatorHandle: r.moderator_handle ?? null, action: r.action, targetType: r.target_type, targetId: r.target_id, reason: r.reason, createdAt: r.created_at }));
+  }
+  async hidden(limit = 50) {
+    return (await ok<Row[]>(this.c.rpc('mod_hidden', { p_limit: limit }) as any)).map((r) => ({ targetType: r.target_type, targetId: r.target_id, body: r.body, state: r.state, authorId: r.author_id ?? null, createdAt: r.created_at }));
+  }
   async pending() {
     return (await ok<Row[]>(this.c.rpc('mod_pending') as any)).map((r) => ({ targetType: r.target_type, targetId: r.target_id, body: r.body, authorId: r.author_id, createdAt: r.created_at }));
   }

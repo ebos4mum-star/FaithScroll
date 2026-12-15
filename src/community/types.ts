@@ -85,9 +85,19 @@ export interface CommunityService {
 }
 
 export interface QueueItem { reportId: string; targetType: string; targetId: string; reason: string; details: string; createdAt: string; reportCount: number; targetBody: string | null; targetAuthor: string | null; targetState: string | null }
+export type ModRole = 'admin' | 'moderator' | null;
+export interface AuditEntry { id: string; moderatorHandle: string | null; action: string; targetType: string; targetId: string; reason: string; createdAt: string }
+export interface HiddenItem { targetType: string; targetId: string; body: string; state: string; authorId: string | null; createdAt: string }
+export interface UserSummary { handle: string | null; joined: string | null; warnings: number; restrictions: { kind: string; until: string | null; reason: string }[]; reportsAgainst: number }
 export interface ModerationService {
+  /** 'admin' | 'moderator' | null. Used only to decide what to show; the database re-checks every action. */
+  myRole(): Promise<ModRole>;
+  warnUser(userId: string, reason: string): Promise<void>;
+  userSummary(userId: string): Promise<UserSummary>;
+  audit(limit?: number, before?: string): Promise<AuditEntry[]>;
+  hidden(limit?: number): Promise<HiddenItem[]>;
   queue(status?: 'open' | 'actioned' | 'dismissed'): Promise<QueueItem[]>;
-  pending(): Promise<{ targetType: string; targetId: string; body: string; authorId: string; createdAt: string }[]>;
+  pending(): Promise<{ targetType: string; targetId: string; body: string; authorId: string | null; createdAt: string }[]>;
   setStatus(type: 'comment' | 'prayer_request' | 'prayer_response', id: string, status: 'visible' | 'hidden' | 'removed', reason?: string): Promise<void>;
   resolveReport(reportId: string, action: 'dismiss' | 'hide' | 'remove' | 'mute_user' | 'ban_user', reason?: string): Promise<void>;
   restrictUser(userId: string, kind: 'muted' | 'banned', until: string | null, reason?: string): Promise<void>;

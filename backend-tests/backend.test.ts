@@ -44,15 +44,16 @@ describe('profiles', () => {
 
 describe('prayer wall: anonymity with accountability', () => {
   it('hides the author from others but keeps it for the author and logged moderator access', async () => {
-    const author = await t.user('anon_author'); const other = await t.user('reader'); const mod = await t.user('mod1', { role: 'moderator' });
+    const author = await t.user('anon_author'); const other = await t.user('reader'); const mod = await t.user('mod1', { role: 'admin' }); const plainMod = await t.user('mod1b', { role: 'moderator' });
     const [{ id }] = await t.as(author, (q) => q(...req()));
     const view = await t.as(other, (q) => q('select * from prayer_wall where id = $1', [id]));
     expect(view[0]).toMatchObject({ author_id: null, author_handle: null, author_display: 'Anonymous', anonymous: true, is_mine: false });
     expect(await t.as(other, (q) => q('select * from prayer_requests where id = $1', [id]))).toEqual([]);
     expect((await t.as(author, (q) => q('select author_id from prayer_requests where id = $1', [id])))[0].author_id).toBe(author);
     await expect(t.as(other, (q) => q('select mod_reveal_author($1, $2)', [id, 'curious']))).rejects.toThrow(/forbidden/);
-    await expect(t.as(mod, (q) => q('select mod_reveal_author($1, $2)', [id, '']))).rejects.toThrow(/reason_required/);
-    expect((await t.as(mod, (q) => q('select mod_reveal_author($1, $2) as a', [id, 'scam report'])))[0].a).toBe(author);
+    await expect(t.as(plainMod, (q) => q('select mod_reveal_author($1, $2)', [id, 'investigating a scam report']))).rejects.toThrow(/forbidden/); // moderators cannot unmask
+    await expect(t.as(mod, (q) => q('select mod_reveal_author($1, $2)', [id, 'short']))).rejects.toThrow(/reason_required/);
+    expect((await t.as(mod, (q) => q('select mod_reveal_author($1, $2) as a', [id, 'investigating a scam report'])))[0].a).toBe(author);
     expect((await t.q(`select count(*)::int c from mod_actions where action='reveal_author'`))[0].c).toBe(1);
   });
   it('shows the handle when the author chose to be public', async () => {
@@ -129,10 +130,10 @@ describe('spam, scams and rate limits', () => {
   it('requires a profile and honours bans', async () => {
     const ghost = t.uuid(); await t.q('insert into auth.users(id) values ($1)', [ghost]);
     await expect(t.as(ghost, (q) => q(...req()))).rejects.toThrow(/profile_required/);
-    const a = await t.user('ban_target'); const m = await t.user('mod_ban', { role: 'moderator' });
+    const a = await t.user('ban_target'); const m = await t.user('mod_ban', { role: 'admin' });
     await t.as(m, (q) => q(`select mod_restrict_user($1, 'banned', null, 'spam')`, [a]));
     await expect(t.as(a, (q) => q(...req('Trying to post while banned from the community')))).rejects.toThrow(/restricted/);
-    await t.as(m, (q) => q('select mod_lift_restrictions($1)', [a]));
+    await t.as(m, (q) => q(`select mod_lift_restrictions($1, 'appeal accepted')`, [a]));
     await t.as(a, (q) => q(...req('Back after the restriction was lifted by a moderator')));
   });
 });
@@ -185,6 +186,7 @@ describe('blocking, reporting and moderation', () => {
     await expect(t.as(null, (q) => q('select * from mod_queue()'))).rejects.toThrow();
     const queue = await t.as(mod, (q) => q('select * from mod_queue()'));
     expect(queue[0]).toMatchObject({ target_type: 'comment', target_id: id, target_author: author });
+    await expect(t.as(mod, (q) => q(`select mod_set_status('comment', $1, 'visible', '')`, [id]))).rejects.toThrow(/reason_required/);
     await t.as(mod, (q) => q(`select mod_resolve_report($1, 'hide', 'harassment confirmed')`, [queue[0].report_id]));
     expect(await t.as(rep, (q) => q(`select * from post_comments('jericho')`))).toEqual([]);
     expect((await t.as(author, (q) => q(`select data from notifications where kind='moderation'`)))[0].data).toEqual({ status: 'hidden' });
@@ -196,7 +198,7 @@ describe('blocking, reporting and moderation', () => {
     const a = await t.user('pend_a', { old: false }); const mod = await t.user('pend_mod', { role: 'moderator' });
     const [{ id }] = await t.as(a, (q) => q(...req('Could you please pray for me? Details at https://example.org/help')));
     expect((await t.as(mod, (q) => q('select * from mod_pending()'))).some((r) => r.target_id === id)).toBe(true);
-    await t.as(mod, (q) => q(`select mod_set_status('prayer_request', $1, 'visible', 'ok')`, [id]));
+    await t.as(mod, (q) => q(`select mod_set_status('prayer_request', $1, 'visible', 'reviewed and approved')`, [id]));
     expect(await t.as(mod, (q) => q('select id from prayer_wall where id = $1', [id]))).toHaveLength(1);
   });
 });

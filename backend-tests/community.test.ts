@@ -4,6 +4,7 @@ import { expect } from 'expect';
 import { build } from 'esbuild';
 import { makeDb, type TestDb } from './pg.ts';
 import { shimClient } from './shim.ts';
+import type { SupabaseCommunity as SC } from '../src/community/supabase.ts';
 
 let t: TestDb;
 let SupabaseCommunity: any;
@@ -14,7 +15,7 @@ before(async () => {
   ({ SupabaseCommunity } = await import(url));
 });
 after(async () => { await t.db.close(); });
-const svc = (uid: string | null) => new SupabaseCommunity(shimClient(t, uid));
+const svc = (uid: string | null): SC => new SupabaseCommunity(shimClient(t, uid));
 
 describe('SupabaseCommunity against real Postgres', () => {
   it('profiles: save, validate handle, get', async () => {
@@ -78,7 +79,7 @@ describe('SupabaseCommunity against real Postgres', () => {
   });
 
   it('follows, blocking, reporting and the moderator workflow', async () => {
-    const a = await t.user('s_a'); const b = await t.user('s_b'); const m = await t.user('s_mod', { role: 'moderator' });
+    const a = await t.user('s_a'); const b = await t.user('s_b'); const m = await t.user('s_mod', { role: 'admin' });
     const A = svc(a), B = svc(b), M = svc(m);
     await A.follow({ type: 'creator', key: 'youtube:HolyLandTravel' }); await A.follow({ type: 'user', key: b }); await A.follow({ type: 'user', key: b });
     expect((await A.listFollowing()).length).toBe(2);
@@ -88,10 +89,10 @@ describe('SupabaseCommunity against real Postgres', () => {
     await A.report({ type: 'prayer_request', id: r.id }, 'scam', 'asks for money'); await A.report({ type: 'prayer_request', id: r.id }, 'scam');
     await expect(A.queue()).rejects.toMatchObject({ code: 'forbidden' });
     const q = await M.queue();
-    expect(q[0]).toMatchObject({ targetType: 'prayer_request', targetId: r.id, reason: 'scam', targetAuthor: b });
+    expect(q[0]).toMatchObject({ targetType: 'prayer_request', targetId: r.id, reason: 'scam', targetAuthor: null }); // anonymous authors are never listed
     await M.resolveReport(q[0].reportId, 'ban_user', 'solicitation');
     await expect(B.createRequest({ body: 'Posting again after being banned today', category: 'Other', anonymous: true })).rejects.toMatchObject({ code: 'restricted' });
-    await M.liftRestrictions(b);
+    await M.liftRestrictions(b, 'appeal accepted');
     await A.block(b); expect(await A.listBlocked()).toEqual([b]);
     expect((await A.listNotifications()).length).toBeGreaterThanOrEqual(0);
     await A.unblock(b); expect(await A.listBlocked()).toEqual([]);
@@ -99,7 +100,7 @@ describe('SupabaseCommunity against real Postgres', () => {
     expect((await A.listWall('all')).some((x: any) => x.id === r.id)).toBe(false);
     await expect(svc(b).blockRequestAuthor(r.id)).rejects.toMatchObject({ code: 'forbidden' });
     await A.unblock(b);
-    expect(await M.revealAuthor(r.id, 'investigating scam report')).toBe(b);
+    expect(await M.revealAuthor(r.id, 'investigating scam report from two members')).toBe(b);
   });
 
   it('maps backend errors to friendly codes and deletes accounts', async () => {
@@ -110,5 +111,45 @@ describe('SupabaseCommunity against real Postgres', () => {
     await expect(A.addComment('jordan', 'WhatsApp me for a gift card https://spam.example')).rejects.toMatchObject({ code: 'invalid' });
     await A.deleteAccount();
     expect((await t.q('select count(*)::int c from auth.users where id = $1', [a]))[0].c).toBe(0);
+  });
+});
+
+describe('moderator console', () => {
+  it('separates roles, requires reasons, warns, restores and keeps an audit trail', async () => {
+    const author = await t.user('c_author'); const rep = await t.user('c_rep'); const mod = await t.user('c_mod', { role: 'moderator' }); const adm = await t.user('c_adm', { role: 'admin' }); const nobody = await t.user('c_nobody');
+    const A = svc(author), R = svc(rep), M = svc(mod), D = svc(adm), N = svc(nobody);
+    expect(await M.myRole()).toBe('moderator'); expect(await D.myRole()).toBe('admin'); expect(await N.myRole()).toBe(null); expect(await svc(null).myRole().catch(() => null)).toBe(null);
+    await expect(N.audit()).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(N.hidden()).rejects.toMatchObject({ code: 'forbidden' });
+    const req = await A.createRequest({ body: 'Console test: please pray for my exam this week', category: 'Guidance', anonymous: true });
+    await R.report({ type: 'prayer_request', id: req.id }, 'harassment');
+    const q = await M.queue();
+    expect(q.find((x) => x.targetId === req.id)?.targetAuthor).toBeNull(); // moderators never see the anonymous account
+    expect((await M.pending()).every((p) => p.targetId !== req.id || p.authorId === null)).toBe(true);
+    await expect(M.revealAuthor(req.id, 'I would like to know who this is')).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(M.setStatus('prayer_request', req.id, 'hidden', '')).rejects.toBeTruthy(); // a reason is mandatory
+    await M.setStatus('prayer_request', req.id, 'hidden', 'targets a named person');
+    expect((await M.hidden()).some((h) => h.targetId === req.id && h.state === 'hidden' && h.authorId === null)).toBe(true);
+    await M.setStatus('prayer_request', req.id, 'visible', 'restored after review');
+    expect((await M.hidden()).some((h) => h.targetId === req.id)).toBe(false);
+    // warn → user is told in-app; summary counts it; audit shows it
+    await M.warnUser(author, 'please keep requests free of names');
+    expect((await M.userSummary(author)).warnings).toBe(1);
+    expect((await A.listNotifications()).some((n) => n.kind === 'moderation' && (n.data as { warning?: boolean }).warning === true)).toBe(true);
+    await expect(M.warnUser(adm, 'nope')).rejects.toMatchObject({ code: 'forbidden' }); // staff cannot be warned/restricted through the console
+    // mute: moderators may mute briefly; permanent bans are admin-only
+    const soon = new Date(Date.now() + 86_400_000).toISOString();
+    await M.restrictUser(author, 'muted', soon, 'cool-off');
+    await expect(M.restrictUser(author, 'muted', null, 'forever')).rejects.toBeTruthy();
+    await expect(M.restrictUser(author, 'banned', null, 'spam')).rejects.toMatchObject({ code: 'forbidden' });
+    await M.liftRestrictions(author, 'resolved');
+    await D.restrictUser(author, 'banned', null, 'repeated scams');
+    await D.liftRestrictions(author, 'appeal accepted');
+    const audit = await M.audit(50);
+    for (const a of ['hidden', 'visible', 'warn', 'muted', 'banned', 'lift_restrictions']) expect(audit.some((e) => e.action.includes(a))).toBe(true);
+    expect(audit.every((e) => e.reason !== undefined && e.moderatorHandle)).toBe(true);
+    expect(JSON.stringify(audit)).not.toMatch(/@|password|token/i);
+    expect(await D.revealAuthor(req.id, 'two reports of harassment against this request')).toBe(author);
+    expect((await D.audit(5))[0].action).toBe('reveal_author');
   });
 });
