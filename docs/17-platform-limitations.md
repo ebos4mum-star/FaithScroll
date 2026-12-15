@@ -30,9 +30,9 @@ One Expo codebase builds iOS, Android and the web. **Nothing is deployed.** No n
 | Check | Kind | Result at this commit |
 |---|---|---|
 | `npx tsc --noEmit` | compile | clean |
-| `npx jest` | automated: unit/UI (mocked native modules, real sql.js and real Node SQLite where stated) | 460 tests, 30 suites pass |
+| `npx jest` | automated: unit/UI (mocked native modules, real sql.js and real Node SQLite where stated) | 492 tests, 35 suites pass |
 | Backend `node --test` | real PostgreSQL engine (PGlite) behind a hand-written PostgREST look-alike | 43 pass |
-| `npm run test:web` (Playwright, Chromium) | **real browser** against the exported static site: onboarding and IndexedDB persistence, tab URLs and Back/Forward, direct URLs, wide layout, every main area, consent-gated embeds (no provider request before consent), story pages with JavaScript disabled, offline reload through the service worker | 9 of 9 pass |
+| `npm run test:web` (Playwright, Chromium) | **real browser** against the exported static site: onboarding and IndexedDB persistence, tab URLs and Back/Forward, direct URLs, wide layout, every main area, consent-gated embeds (no provider request before consent), story pages with JavaScript disabled, offline reload through the service worker | 16 of 16 pass in Chromium (adds CSP, embed isolation, SW privacy, clear-data wipe, accessibility/keyboard, responsive sizes); Firefox and WebKit skipped, not installed |
 | `node e2e/admin.e2e.mjs` | real browser against the local dashboard (never saves) | pass |
 | Android JS export (`expo export --platform android`) | bundles for Hermes; no native build | OK |
 | Web export (`expo export --platform web`) | bundles | OK |
@@ -41,13 +41,13 @@ One Expo codebase builds iOS, Android and the web. **Nothing is deployed.** No n
 
 - **Provider playback is unverified.** The consent card, iframe sandbox and bridge are tested; actual YouTube/TikTok/Instagram/Facebook playback in a browser was not (the sandbox has no access to those hosts for playback). Expect: YouTube works muted-autoplay after consent; browsers may block autoplay with sound (we never bypass this, the viewer taps); TikTok/Instagram/Facebook embeds may show their own login or cookie prompts and give no state events.
 - Placeholder referrer domain (`APP_ORIGIN`) is replaced by the page's own origin on the web, but YouTube error 153 behaviour on a real domain is untested.
-- **Auth tokens in localStorage** are readable by any script on the site's origin. Mitigations: strict CSP in `_headers`, no third-party scripts in the page. A browser has no equivalent of the iOS Keychain.
+- **Session tokens in a browser** are readable by script running on this origin. Default is tab-only storage with idle expiry; persistence is opt-in. See `docs/18-web-security-and-native-dependencies.md`. A browser has no equivalent of the iOS Keychain.
 - Private data lives in this browser profile only. Clearing site data erases it; export a backup. Private/incognito windows lose it on close. Different browsers or devices do not share notes (by design).
 - IndexedDB snapshots are written on a short debounce and on page hide; a browser crash within that window can lose the last few seconds of edits.
 - Scheduled daily reminders: native only. Browser push needs a push service and is not built.
 - Service-worker offline use covers the app shell, bundled content, and catalog files fetched earlier. Videos, Prayer Wall and live community data need a connection.
 - Pre-rendered story pages reflect the content at build time; republish the site after a catalog release. The sandbox stays free of a public domain, so canonical URLs use `https://faithscroll.app` unless `--origin`/`SITE_ORIGIN` is set.
-- Safari/Firefox, tablets and real phone browsers were not run; only Chromium. iOS Safari PWA install and storage eviction rules need a device.
+- Only Chromium was run. The e2e suite loops over Chromium, Firefox and WebKit but Firefox and WebKit are **not installed here**, so they print `SKIP` and are not claimed as tested (`E2E_BROWSERS` selects browsers). Tablets and real phone browsers were not run; iOS Safari PWA install and storage eviction need a device.
 - The web app talks to the same Supabase backend and signed catalog, which are **not deployed** here; community features on the web have only been exercised against the fake backend and the real-Postgres adapter tests.
 
 ## 5. Needs a person, lawyer, device, credentials or infrastructure
@@ -56,5 +56,5 @@ One Expo codebase builds iOS, Android and the web. **Nothing is deployed.** No n
 - Domain, hosting, HTTPS, deploying `dist-web/`, deploying a Supabase project and applying migrations 0001-0007, catalog signing key custody and public key configuration (`EXPO_PUBLIC_CATALOG_PUBLIC_KEYS`), `EXPO_PUBLIC_*` values.
 - A separate origin for any browser moderator console (the current console is local-only; hosting it publicly is not recommended without a new access design).
 - Physical-device test passes (docs/07), screen-reader passes, cross-browser passes.
-- Owner approval for native dependencies that would close PR-13 (file export) and native ARC-04 (network state).
-- Open engineering: AD-08 (rollback UI for catalog releases; backups exist on disk), UX-07 (spacing/type tokens), UX-04 (sub-screen state across a palette change).
+- Native file export and network detection are now implemented with owner-approved dependencies (docs/18); they are tested with mocked native modules and still need a device pass.
+- AD-08 and UX-07 are done. Remaining engineering decision: UX-04 (sub-screen state across a palette change).

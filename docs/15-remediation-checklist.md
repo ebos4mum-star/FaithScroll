@@ -10,10 +10,10 @@ Evidence is in this repository. "Mocked" tests use fakes. `backend-tests/` run t
 
 | Status | Count |
 |---|---|
-| Resolved (tested) | 34 |
+| Resolved (tested) | 38 |
 | Resolved in code; verification gate remains | 5 |
-| Partially resolved | 12 |
-| Open (deferred engineering) | 2 |
+| Partially resolved | 10 |
+| Open (deferred engineering) | 0 |
 | Decision / accepted | 7 |
 | Needs human, legal, device or infrastructure action | 10 |
 
@@ -21,7 +21,7 @@ Total 70. P0: SEC-01 and SEC-02 are resolved and tested; **CT-01 stays open unti
 
 ## Web and remaining-engineering update
 
-After the web work, the engineering items that could be finished without a device were closed (PR-05, PR-15, AD-01, AD-05; PR-13, PR-17, AD-02, UX-06, ARC-04 improved). What remains open is listed in `docs/17-platform-limitations.md` §5: native-only dependencies needing approval, AD-08, UX-07, and everything that needs a person, a lawyer, a device or live infrastructure.
+After the web work and the final cross-platform pass, AD-08, UX-07, PR-13 and ARC-04 are resolved (with owner-approved `expo-file-system`, `expo-sharing`, `expo-network`). No finding is open as deferred engineering. The master reconciliation, separated into completed engineering, accepted limitations, human review, legal approval, infrastructure activation and physical-device verification, is in `docs/14-v1-completion-checklist.md` §8.
 
 ## Findings
 
@@ -53,7 +53,7 @@ After the web work, the engineering items that could be finished without a devic
 | PR-10 | P2 | R | Post reports become holds via `mod_hold_post`; apps hide held posts; console lists and releases holds; audited. | `hardening.test.ts` PR-10; `community.test.ts` hold workflow through the adapter (real Postgres); `secureStore.test.ts` holds unit tests. | Dashboard `withdraw` for permanent removal. |
 | PR-11 | P1 | H | Privacy, Terms, Help & safety (crisis resources), Contact & appeals screens; configuration for URLs and email; draft banner until a human sets `LEGAL_APPROVED`. | `legal.test.tsx`. | Owner and counsel must supply and approve all text, the age rule, contacts and the crisis list. |
 | PR-12 | P2 | R | Stale statements corrected in docs/00, 02, 05, 08, 11, 12 and the privacy manifest. | Diff. | Visual icon check (UX-08). |
-| PR-13 | P2 | P | Web: backups and note exports download as files (`src/web/download.ts`). Native: share sheet with a size warning; file export still needs `expo-file-system`/`expo-sharing`. | Code review; web e2e opens the export screen. | Native: owner approval for the two dependencies. |
+| PR-13 | P2 | R | Web: backups and note exports download as files. Native: `expo-file-system` writes the export to the app cache and `expo-sharing` opens the share sheet; restore uses a user-chosen file (`File.pickFileAsync`, 10 MB cap). Falls back to text share with a size warning. | `__tests__/nativeFiles.test.ts` (mocked native modules, labelled as such); web e2e opens the export screen. | Physical-device pass of share sheet and file picker (docs/14 §6). |
 | PR-14 | P3 | R | Developer tools only in dev builds or after tapping the version five times; developer error text replaced. | Code review. | — |
 | PR-15 | P3 | R | Shareable links implemented for the web: `/post/<id>`, `/story/<id>` (pre-rendered, crawlable), `/scripture/<ref>`; Share uses the Web Share API or copies the link. | `webShare.test.ts`, `webRoutes.test.ts`, `webSite.test.ts`; `e2e/web.e2e.mjs` story-page tests. | Needs a real domain (EXPO_PUBLIC / SITE_ORIGIN) and hosting; not deployed. |
 | PR-16 | P2 | R | "Report person" button on comment authors. | `community.test.ts` user-report test (server side); code review (UI). | Add a UI test. |
@@ -66,14 +66,14 @@ After the web work, the engineering items that could be finished without a devic
 | AD-05 | P2 | R | `mediaReview.evidence` (free text: where permission or embed terms were checked) is stored with the entry and shown in the dashboard. Not required to publish; counsel can make it required. | `adminForm.test.ts`. | Counsel to decide whether it must be mandatory or an attachment is needed. |
 | AD-06 | P2 | R | Console shows post titles, hold/release and the held list; user reports are actionable. | `moderation.test.ts`, `community.test.ts`. | — |
 | AD-07 | P3 | R | Revision token; stale saves refused. | `admin.test.ts` AD-07. | — |
-| AD-08 | P3 | O | Backups exist; no UI for rolling back to an older catalog release. | — | Deferred. |
+| AD-08 | P3 | R | Every written release also saves `content/releases/v<N>.json`. The dashboard "Release history" previews a restore (republished/added/removed) and publishes it as a NEW signed release with a HIGHER version; CLI `npm run catalog:rollback`. Client rollback protection is untouched. | `__tests__/publishing.test.ts` (client at v3 accepts signed v4; replayed older v2 rejected; unsigned refused and entries restored); `e2e/admin.e2e.mjs` (real browser, temp folder, throw-away key). | Owner holds the real signing key (docs/16). |
 | UX-01 | P1 | R | `bannerBg` palette token; composed contrast tests in both schemes. | `design.test.ts`. | Visual check on a device. |
 | UX-02 | P2 | R | `textFaint` and claim colours meet 4.5:1 on bg, surface and surfaceHi in both schemes. | `design.test.ts`. | `goldDim` borders remain decorative. |
 | UX-03 | P1 | G | `SheetFrame` (KeyboardAvoidingView) wraps every bottom-sheet modal. | Type-checked; existing sheet tests pass. | Device: typing on iOS and Android. |
 | UX-04 | P2 | P | Tabs retain state; session store keeps tab, mute and feed position across an appearance remount. Sub-screen state (e.g. an open Profile list) is still reset by a palette change. | `shell.test.tsx`. | Decision: accept, or lift theme state above the shell. |
 | UX-05 | P2 | H | Device-only behaviour (one WebView, gesture capture, fullscreen). | `docs/07` guide. | Physical-device pass. |
-| UX-06 | P2 | P | 44 pt targets; text now scales with system/browser settings up to 1.6x (`maxFontSizeMultiplier`); browser text zoom works. No screen-reader pass yet. | `design.test.ts`; code review. | VoiceOver/TalkBack and browser screen-reader pass. |
-| UX-07 | P3 | O | Spacing and type tokens not introduced. | — | Deferred. |
+| UX-06 | P2 | P | 44 pt targets; text now scales with system/browser settings up to 1.6x (`maxFontSizeMultiplier`); browser text zoom works. Browser e2e checks page language, named controls, keyboard activation and 200% text. No screen-reader pass yet. | `design.test.ts`; web e2e accessibility test. | VoiceOver/TalkBack and browser screen-reader pass. |
+| UX-07 | P3 | R | `space`, `radius` and `type` tokens in `src/theme.ts`; all screens use them; text scales to 1.6x. | `__tests__/design.test.ts` (scales increase; scan finds no raw on-scale literals); visual spot-check at phone and wide sizes. | Device check of large-text layouts (docs/14 §6). |
 | UX-08 | P2 | H | Visual judgement of icon/splash and name, domain and bundle id. | — | Owner and device. |
 | UX-09 | P3 | P | Feed loading and empty copy fixed; other screens unchanged. | — | — |
 | UX-10 | P2 | H | Large text and long content on devices. | — | Device pass. |
@@ -91,7 +91,7 @@ After the web work, the engineering items that could be finished without a devic
 | ARC-01 | P2 | R | Rejected opens are retried; schema downgrade refused. | `repository.test.ts`. | — |
 | ARC-02 | P2 | R | Home player is unmounted while Daily Faith (the other WebView) is open. | FeedScreen `suspended`; code review. | Device memory check. |
 | ARC-03 | P2 | R | Engagement caching; catalog sync already throttled to 12 hours. | — | — |
-| ARC-04 | P2 | P | Web: an offline banner (`useOnline`) and an offline-capable PWA shell. Native: embed failure card only; a native network-state module is not installed. | `shell.test.tsx` ARC-04; web e2e offline reload. | Native: owner approval for a network-state dependency. |
+| ARC-04 | P2 | R | Offline indicator on every platform: web uses online/offline events; native uses `expo-network` (OS connectivity state only, no probe requests). PWA shell works offline. | `shell.test.tsx` ARC-04 (mocked expo-network); web e2e offline reload. | Device check of airplane-mode behaviour (docs/14 §6). |
 | ARC-05 | P3 | D | Accepted for V1. | — | — |
 | ARC-06 | P3 | D | Two dependencies added (`expo-secure-store`, `@noble/curves`); the Android JS bundle exports cleanly (Hermes, 3.3 MB). | Android JS export run (no native build). | — |
 | ARC-07 | P2 | H | iOS/Android parity needs devices. | — | Device pass. |

@@ -56,5 +56,27 @@ Searched the codebase for TODO/placeholder text, dead buttons, bundled-data shor
 - Verified: external links go through `safeExternalUrl` or fixed provider hosts; the only Bible-related outbound link is the optional chapter link; bundled `POSTS` are only first-paint/offline fallbacks and are replaced by `repo.loadPosts()`; `scripts/content.mjs` TODO strings are intentional scaffold markers that the validator rejects.
 - Not changeable here: anything needing credentials, hosting or a device (sections 3, 4, 6). **Release preparation and V2 were not started.**
 
+## 8. Final reconciliation (all 70 audit findings; detail per ID in `docs/15`)
+
+No human review, legal approval, physical-device test, real-Supabase test or deployment has been performed, and none is claimed.
+
+### 8.1 Completed engineering (tested here)
+38 findings resolved with tests: AD-01, AD-03, AD-05, AD-06, AD-07, **AD-08** (release history and rollback as a new higher signed release), ARC-01..03, **ARC-04** (offline indicator on every platform), CT-02, CT-06, CT-10, PR-01..05, PR-07, PR-10, PR-12, **PR-13** (native file export/restore), PR-14..16, SEC-01..04, SEC-08..10, SEC-12, SEC-14, UX-01, UX-02, **UX-07** (spacing/radius/type tokens), UX-11, UX-12. Also done in the final pass: web security review (docs/18), tab-only web sessions with opt-in persistence, strict per-path CSP, embed sandbox host, service-worker privacy rules, shared-browser wipe, working confirm dialogs on web, parity and publishing-workflow tests, accessibility/responsive browser tests.
+
+### 8.2 Accepted platform limitations / decisions
+AD-04, ARC-05, ARC-06, ARC-08, ARC-09, PR-08, PR-09; browser limits in docs/18 §2 (no httpOnly/keychain, unencrypted IndexedDB, storage eviction); no browser push; Firefox/WebKit not installed here so skipped; partial items kept as-is by decision: AD-02, SEC-11, UX-04 (sub-screen state across palette change), UX-06 (screen-reader pass outstanding), UX-09, CT-03, CT-04, CT-05, CT-08.
+
+### 8.3 Human content review (owner arranges)
+CT-01 (P0, named reviewer sign-offs for every published entry), CT-09 (pastoral review of prayers/reflections), CT-03/04/05/08 follow-ups, PR-18 (content volume).
+
+### 8.4 Legal approval
+PR-11 (privacy, terms, safety text; `LEGAL_APPROVED`), CT-07 (rights, licences, referrer domain), commercial embedding permissions (§5), age rule, crisis resources, store privacy labels.
+
+### 8.5 Infrastructure activation
+SEC-07 (real Supabase project and migrations 0001-0007), signing key custody and `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS`, hosting `dist-web/` with `_headers`, domain/HTTPS, catalog hosting, auth email sender, moderator staffing. Nothing is deployed.
+
+### 8.6 Physical-device verification
+PR-06 (Android Back), SEC-05/06/13 gates, UX-03 (keyboards), UX-05, UX-08, UX-10, ARC-07, share sheet/file picker (PR-13), airplane mode (ARC-04), provider playback on every provider (**never verified**, native or browser), iOS privacy-manifest review of the new native modules, Safari/Firefox/real phone browsers.
+
 ## Not started (V2, by instruction)
 Native media uploads, AI features, creator accounts/monetisation, subscriptions, direct messaging.
