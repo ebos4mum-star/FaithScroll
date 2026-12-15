@@ -66,17 +66,17 @@ describe('App shell', () => {
     await fireEvent.press(screen.getByLabelText('Prayer'));
     // Unconfigured backend: no fictional requests until the user explicitly asks to see samples.
     await screen.findByText(/not live in this build/i);
-    expect(screen.queryByText(/SAMPLE · DEMONSTRATION ONLY/)).toBeNull();
+    expect(screen.queryByText(/Sample · demonstration only/)).toBeNull();
     await fireEvent.press(screen.getByLabelText('Show sample requests (fictional)'));
     await screen.findByText(/Demonstration data/i);
-    await waitFor(() => expect(screen.getAllByText(/SAMPLE · DEMONSTRATION ONLY/).length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getAllByText(/Sample · demonstration only/).length).toBeGreaterThan(0));
     expect(screen.queryByText(/\d+ (people )?prayed/i)).toBeNull();
   });
 
   it('records tab and mute in the session store so an appearance remount restores them', async () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Discover'));
-    await screen.findByText('Stories');
+    await screen.findByText('Stories to explore');
     expect(session.tab).toBe('discover');
   });
 
@@ -92,7 +92,7 @@ describe('App shell', () => {
   it('Discover lists facets, filters posts and searches', async () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Discover'));
-    await screen.findByText('Stories');
+    await screen.findByText('Stories to explore');
     await fireEvent.press(screen.getByLabelText('Characters'));
     await fireEvent.changeText(screen.getByLabelText('Search Discover'), 'galilee');
     await waitFor(() => expect(screen.getAllByText(/Galilee/i).length).toBeGreaterThan(0));

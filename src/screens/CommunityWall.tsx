@@ -4,7 +4,8 @@ import { Alert } from '../ui/alert';
 import { useCommunity } from '../community/context';
 import { PRAYER_CATEGORIES, REPORT_REASONS, type PrayerCategory, type PrayerResponse, type ReportReason, type WallFilter, type WallRequest } from '../community/types';
 import { checkText as check, isScriptureRef } from '../community/guard';
-import { Banner, Button, Card, Empty, Pill } from '../ui/kit';
+import { Banner, Button, Card, Pill, StateCard, Skeleton } from '../ui/kit';
+import { ActionRow, PrayAction, PrayerCard, QuietAction, Quote } from '../prayer/PrayerCard';
 import { GuidelinesGate } from './GuidelinesScreen';
 import { colors, lazyStyles, space, type, radius } from '../theme';
 
@@ -77,8 +78,8 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
       {note && <Text style={st.ok}>{note}</Text>}
       {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
       {err && <Button label="Try again" kind="ghost" onPress={() => void reload(filter)} />}
-      {list === null && <Empty text="Loading the wall…" />}
-      {list?.length === 0 && !err && <Empty text={filter === 'mine' ? 'You have not shared any requests.' : 'No requests here yet. Be the first to share one.'} />}
+      {list === null && <View accessibilityLabel="Loading the wall">{[0, 1, 2].map((i) => <Skeleton key={i} height={120} radiusSize={radius.lg} style={{ marginBottom: space.lg }} />)}</View>}
+      {list?.length === 0 && !err && <StateCard icon="prayer" title={filter === 'mine' ? 'Nothing shared yet' : 'The wall is quiet'} text={filter === 'mine' ? 'You have not shared any requests.' : 'No requests here yet. Be the first to share one.'} />}
       {list?.map((r) => <RequestCard key={r.id} r={r} signedIn={canPost} onChanged={() => reload(filter)} onSave={onSave} isSaved={isSaved} />)}
       {list && list.length > 0 && !exhausted && <Button label={more ? 'Loading…' : 'Load more requests'} kind="ghost" onPress={() => void loadMore()} />}
       {list !== null && <Button label="Refresh" kind="ghost" onPress={() => void reload(filter)} />}
@@ -118,30 +119,27 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
     { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void run(() => community.deleteRequest(r.id)) },
   ]);
 
+  const pend = r.moderation && r.moderation !== 'visible' ? (r.moderation === 'pending_review' ? 'Waiting for review · only you can see this for now' : r.moderation === 'hidden' ? 'Hidden by moderators · only you can see this' : 'Removed') : undefined;
   return (
-    <Card>
-      {r.moderation && r.moderation !== 'visible' && (
-        <Text style={st.pending}>{r.moderation === 'pending_review' ? 'WAITING FOR REVIEW · only you can see this for now' : r.moderation === 'hidden' ? 'HIDDEN BY MODERATORS · only you can see this' : 'REMOVED'}</Text>
-      )}
-      <Text style={st.meta}>{r.isMine ? 'You' : r.authorDisplay}{r.anonymous && r.isMine ? ' (shown as Anonymous)' : ''} · {r.category}{r.status === 'answered' ? ' · Answered' : ''}</Text>
-      {mode === 'edit' ? (
+    <PrayerCard who={r.isMine ? 'You' : r.authorDisplay} anonymous={r.anonymous} category={`${r.category}${r.anonymous && r.isMine ? ' · shown as Anonymous' : ''}`} answered={r.status === 'answered'} tag={pend}
+      body={mode === 'edit' ? '' : r.body} testimony={r.testimony ?? undefined}
+      footnote={r.prayedCount || r.responseCount ? `Prayed for by ${r.prayedCount} · ${r.responseCount} ${r.responseCount === 1 ? 'response' : 'responses'}` : undefined}>
+      {mode === 'edit' && (
         <View>
           <TextInput value={text} onChangeText={setText} multiline maxLength={1000} style={st.input} accessibilityLabel="Edit request text" />
           <View style={st.row}><Button label="Save changes" onPress={() => { const p = checkText(text, 'request'); if (p) setErr(p); else void run(async () => { await community.updateRequest(r.id, { body: text }); setMode(null); }); }} /><Button label="Cancel" kind="ghost" onPress={() => setMode(null)} /></View>
         </View>
-      ) : <Text style={st.body}>{r.body}</Text>}
-      {r.testimony ? <Text style={st.answer}>Testimony: {r.testimony}</Text> : null}
-      <Text style={st.fine}>{r.prayedCount} prayed · {r.responseCount} responses</Text>
-      <View style={st.row}>
-        <Pill icon="prayer" label={r.prayedByMe ? 'You prayed' : 'I prayed for you'} on={r.prayedByMe} onPress={() => signedIn ? void run(() => community.setPrayed(r.id, !r.prayedByMe)) : setErr('Sign in from Profile → Account to let them know you prayed.')} />
-        <Pill icon="comment" label="Respond" onPress={openResponses} />
-        <Pill icon="save" label={saved ? 'Saved to my list' : 'Save to my list'} on={saved} onPress={() => void run(async () => { await onSave(r); setSaved(true); }, 'Saved privately on this device.')} />
-        {r.isMine && <Pill icon="edit" label="Edit" onPress={() => { setText(r.body); setMode('edit'); }} />}
-        {r.isMine && r.status === 'open' && <Pill icon="check" label="Mark answered" onPress={() => { setText(''); setMode('answer'); }} />}
-        {r.isMine && <Pill label="Delete" onPress={remove} />}
-        {!r.isMine && <Pill icon="more" label="Report" onPress={() => setMode(mode === 'report' ? null : 'report')} />}
-        {!r.isMine && signedIn && <Pill label="Block" onPress={block} />}
-      </View>
+      )}
+      <ActionRow>
+        <PrayAction done={r.prayedByMe} onPress={() => signedIn ? void run(() => community.setPrayed(r.id, !r.prayedByMe)) : setErr('Sign in from Profile → Account to let them know you prayed.')} />
+        <QuietAction icon="comment" label="Respond" onPress={openResponses} />
+        <QuietAction icon="save" label={saved ? 'Saved to my list' : 'Save to my list'} on={saved} onPress={() => void run(async () => { await onSave(r); setSaved(true); }, 'Saved privately on this device.')} />
+        {r.isMine && <QuietAction icon="edit" label="Edit" onPress={() => { setText(r.body); setMode('edit'); }} />}
+        {r.isMine && r.status === 'open' && <QuietAction icon="check" label="Mark answered" onPress={() => { setText(''); setMode('answer'); }} />}
+        {r.isMine && <QuietAction label="Delete" onPress={remove} />}
+        {!r.isMine && <QuietAction icon="more" label="Report" onPress={() => setMode(mode === 'report' ? null : 'report')} />}
+        {!r.isMine && signedIn && <QuietAction label="Block" onPress={block} />}
+      </ActionRow>
       {mode === 'answer' && (
         <View>
           <TextInput value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Optional: share how God answered" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Testimony text" />
@@ -158,7 +156,7 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
         <View>
           {responses?.length === 0 && <Text style={st.lead}>No responses yet.</Text>}
           {responses?.map((x) => (
-            <Text key={x.id} style={st.enc}>{x.kind === 'scripture' ? `${x.scriptureRef} — ` : ''}“{x.body}” — {x.isMine ? 'You' : x.authorDisplay}</Text>
+            <Quote key={x.id} by={`${x.isMine ? 'You' : x.authorDisplay}${x.kind === 'scripture' ? ` · ${x.scriptureRef}` : ''}`}>{x.body}</Quote>
           ))}
           {signedIn ? (
             <View>
@@ -172,7 +170,7 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
       )}
       {info && <Text style={st.ok}>{info}</Text>}
       {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
-    </Card>
+    </PrayerCard>
   );
 }
 

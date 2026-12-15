@@ -1,7 +1,7 @@
-import React from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon, type IconName } from './Icon';
-import { colors, lazyStyles, serif, radius, space, type } from '../theme';
+import { colors, lazyStyles, serif, radius, space, stage, type } from '../theme';
 
 export function ScreenTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: React.ReactNode }) {
   return (
@@ -52,24 +52,89 @@ export function Section({ title, children }: { title: string; children: React.Re
 export function Page({ children }: { children: React.ReactNode }) {
   return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
 }
+/** Small-caps label above a heading. One style everywhere (replaces ad-hoc uppercase text). */
+export function Eyebrow({ children, tone = 'gold' }: { children: React.ReactNode; tone?: 'gold' | 'olive' | 'dim' }) {
+  return <Text style={[k.eyebrow, tone === 'olive' && { color: colors.olive }, tone === 'dim' && { color: colors.textDim }]}>{children}</Text>;
+}
+
+/** Pulsing placeholder block for content that is still loading. */
+export function Skeleton({ height = 16, width = '100%', radiusSize = radius.sm, style }: { height?: number; width?: number | `${number}%`; radiusSize?: number; style?: StyleProp<ViewStyle> }) {
+  const v = useRef(new Animated.Value(0.4)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(v, { toValue: 0.9, duration: 800, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
+      Animated.timing(v, { toValue: 0.4, duration: 800, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [v]);
+  return <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ height, width, borderRadius: radiusSize, backgroundColor: colors.surfaceHi, opacity: v }, style]} />;
+}
+
+/** Empty, error and offline states: one calm pattern with an icon, a plain sentence and (optionally) one action. */
+export function StateCard({ icon = 'sparkle', title, text, action }: { icon?: IconName; title: string; text?: string; action?: { label: string; onPress: () => void } }) {
+  return (
+    <View style={k.state} accessibilityRole="summary">
+      <View style={k.stateIcon}><Icon name={icon} size={20} color={colors.gold} strokeWidth={1.5} /></View>
+      <Text style={k.stateTitle} accessibilityRole="header">{title}</Text>
+      {text ? <Text style={k.stateText}>{text}</Text> : null}
+      {action ? <Button label={action.label} onPress={action.onPress} /> : null}
+    </View>
+  );
+}
+
+/**
+ * Original cover artwork for a collection or story: a quiet tonal field with an editorial initial.
+ * It is drawn by the app (no photographs are fetched, copied or re-hosted). Tone is chosen from the title so a collection keeps its look.
+ */
+export function Cover({ title, eyebrow, meta, height = 150, tone, onPress, a11y, style }: { title: string; eyebrow?: string; meta?: string; height?: number; tone?: number; onPress?: () => void; a11y?: string; style?: StyleProp<ViewStyle> }) {
+  const i = tone ?? [...title].reduce((a, c) => a + c.charCodeAt(0), 0) % 4;
+  const tones = [
+    { bg: colors.oliveSoft, fg: colors.olive, glyph: colors.olive, title: colors.text, dim: colors.textDim },
+    { bg: colors.surfaceHi, fg: colors.gold, glyph: colors.goldDim, title: colors.text, dim: colors.textDim },
+    { bg: colors.bannerBg, fg: colors.dawn, glyph: colors.goldDim, title: colors.text, dim: colors.textDim },
+    { bg: stage.bg, fg: stage.gold, glyph: stage.gold, title: stage.text, dim: stage.dim },
+  ][i];
+  const body = (
+    <View style={[k.cover, { height, backgroundColor: tones.bg }, style]}>
+      <Text style={[k.coverGlyph, { color: tones.glyph }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{title.replace(/^(The|A)\s+/i, '').charAt(0).toUpperCase()}</Text>
+      <View style={{ flex: 1 }} />
+      {eyebrow ? <Text style={[k.coverEyebrow, { color: tones.fg }]}>{eyebrow}</Text> : null}
+      <Text style={[k.coverTitle, { color: tones.title }]} numberOfLines={2}>{title}</Text>
+      {meta ? <Text style={[k.coverMeta, { color: tones.dim }]} numberOfLines={1}>{meta}</Text> : null}
+    </View>
+  );
+  return onPress ? <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? title} style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>{body}</Pressable> : body;
+}
+
 export const Empty = ({ text }: { text: string }) => <Text style={k.empty}>{text}</Text>;
 
 export const k = lazyStyles(() => StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: space.md },
-  title: { color: colors.text, fontFamily: serif, fontSize: type.display, fontWeight: '700', letterSpacing: 0.2 },
+  title: { color: colors.text, fontFamily: serif, fontSize: type.display, fontWeight: '600', letterSpacing: -0.2 },
   subtitle: { color: colors.textDim, fontSize: type.body, marginTop: 3 },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, padding: space.lg, marginBottom: space.md },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, marginBottom: space.md, ...Platform.select({ web: { boxShadow: '0 1px 2px rgba(35,32,26,0.06)' } as object, default: {} }) },
   pill: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 44, borderRadius: radius.pill, backgroundColor: colors.surfaceHi, marginRight: space.sm, marginBottom: space.sm },
   pillOn: { backgroundColor: colors.gold },
   pillText: { color: colors.text, fontSize: type.small, fontWeight: '600' },
-  btn: { paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.md, alignItems: 'center', backgroundColor: colors.surfaceHi, marginRight: space.sm, marginTop: space.xs },
+  btn: { paddingHorizontal: space.xl, paddingVertical: space.md, minHeight: 44, justifyContent: 'center', borderRadius: radius.pill, alignItems: 'center', backgroundColor: colors.surfaceHi, marginRight: space.sm, marginTop: space.xs },
   btnPrimary: { backgroundColor: colors.gold },
   btnDanger: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.danger },
   btnText: { color: colors.text, fontWeight: '700', fontSize: type.body },
-  banner: { backgroundColor: colors.bannerBg, borderColor: colors.goldDim, borderWidth: 1, borderRadius: radius.md, padding: space.md, marginBottom: space.md },
-  bannerTitle: { color: colors.dawn, fontWeight: '800', fontSize: type.caption, letterSpacing: 1, textTransform: 'uppercase' },
+  banner: { backgroundColor: colors.bannerBg, borderLeftColor: colors.gold, borderLeftWidth: 3, borderRadius: radius.md, padding: space.md, marginBottom: space.md },
+  bannerTitle: { color: colors.dawn, fontWeight: '700', fontSize: type.caption, letterSpacing: 1, textTransform: 'uppercase' },
   bannerText: { color: colors.text, fontSize: type.small, lineHeight: 19, marginTop: space.xs },
-  section: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: space.sm },
+  section: { color: colors.gold, fontSize: type.caption, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase', marginBottom: space.sm },
+  eyebrow: { color: colors.gold, fontSize: type.caption, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase' },
+  state: { alignItems: 'center', paddingVertical: space.xl, paddingHorizontal: space.lg, gap: space.sm },
+  stateIcon: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
+  stateTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, textAlign: 'center' },
+  stateText: { color: colors.textDim, fontSize: type.body, lineHeight: 21, textAlign: 'center', maxWidth: 420 },
+  cover: { borderRadius: radius.lg, padding: space.lg, overflow: 'hidden' },
+  coverGlyph: { position: 'absolute', right: space.md, top: space.xs, fontFamily: serif, fontSize: 72, lineHeight: 84, opacity: 0.3 },
+  coverEyebrow: { fontSize: type.caption, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase', marginBottom: space.xs },
+  coverTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, lineHeight: 27 },
+  coverMeta: { color: colors.textDim, fontSize: type.small, marginTop: space.xs },
   empty: { color: colors.textDim, fontSize: type.body, lineHeight: 21, paddingVertical: space.sm },
 }));
 

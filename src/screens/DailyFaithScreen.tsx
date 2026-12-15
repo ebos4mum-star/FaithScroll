@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Platform, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
 import { POSTS } from '../data/posts';
@@ -10,7 +10,9 @@ import { buildJourney, isComplete, JOURNEY_STEPS, localDate, pickJourneyPack, ST
 import { applyReminder, expoReminderAdapter, parseTime } from '../daily/reminders';
 import type { DayProgress, ReflectionRecord } from '../db/library';
 import { EmbedPlayer } from '../media/EmbedPlayer';
-import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '../ui/kit';
+import { Button, Card, Empty, Eyebrow, Page, ScreenTitle, Section, Skeleton } from '../ui/kit';
+import { Icon } from '../ui/Icon';
+import { Column, Para, PrayerBlock, PubSection, ReflectionPanel } from '../feed/Publication';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
 export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onChanged }: { active: boolean; muted: boolean; onMutedChange: (m: boolean) => void; onOpenPost: (id: string) => void; onChanged: () => void }) {
@@ -80,68 +82,80 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
     else setRemMsg(res.reason ?? 'Could not set the reminder.');
   };
 
-  if (!journey || !day) return <Page><ScreenTitle title="Five Minutes with God" /><Empty text="Preparing today’s journey…" /></Page>;
+  if (!journey || !day) return <Page><Column><ScreenTitle title="Five Minutes with God" subtitle="Preparing today’s journey…" /><Skeleton height={14} width="40%" /><Skeleton height={28} width="70%" style={{ marginTop: space.md }} /><Skeleton height={14} style={{ marginTop: space.lg }} /><Skeleton height={14} style={{ marginTop: space.sm }} /><Skeleton height={14} width="85%" style={{ marginTop: space.sm }} /></Column></Page>;
   const p = journey.pack;
   const done = isComplete(day.steps);
   const mediaH = Math.round(Math.min(width * 1.05, 440));
 
+  const doneCount = JOURNEY_STEPS.filter((s) => day.steps[s]).length;
+  const idx = JOURNEY_STEPS.indexOf(step);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const niceDate = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+
   return (
     <Page>
-      <ScreenTitle title="Five Minutes with God" subtitle={`${today} · ${p.name}`} />
-      <View style={st.steps} accessibilityRole="tablist">
-        {JOURNEY_STEPS.map((s) => <Pill key={s} icon={day.steps[s] ? 'check' : undefined} label={STEP_LABEL[s]} a11y={day.steps[s] ? `${STEP_LABEL[s]}, done` : STEP_LABEL[s]} on={step === s} onPress={() => setStep(s)} />)}
+      <Column>
+      <View style={st.welcome}>
+        <Eyebrow>Five Minutes with God</Eyebrow>
+        <Text style={st.greet} accessibilityRole="header">{doneCount === 0 ? greeting : done ? 'Thank you for this time' : 'Welcome back'}</Text>
+        <Text style={st.date}>{niceDate}</Text>
+        <Text style={st.sub}>{done ? `You finished today’s journey: ${p.name}. There is no streak to protect, so return whenever you can.` : `Five quiet minutes with ${p.name}. Scripture, a short watch, a teaching, a prayer and one question to carry with you.`}</Text>
       </View>
-      {done && <Banner title="Journey complete" text="Well done. There is no streak to protect — come back whenever you can." />}
+      <View style={st.rail} accessibilityRole="tablist">
+        {JOURNEY_STEPS.map((s, i) => {
+          const on = step === s; const isDone = !!day.steps[s];
+          return (
+            <Pressable key={s} onPress={() => setStep(s)} accessibilityRole="tab" accessibilityLabel={isDone ? `${STEP_LABEL[s]}, done` : STEP_LABEL[s]} accessibilityState={{ selected: on }} aria-selected={on} style={st.railItem} hitSlop={4}>
+              <View style={[st.bar, (isDone || on) && { backgroundColor: isDone ? colors.olive : colors.gold }]} />
+              <View style={st.railLabelRow}>
+                {isDone ? <Icon name="check" size={12} color={colors.olive} /> : <Text style={[st.railNum, on && { color: colors.gold }]}>{i + 1}</Text>}
+                <Text style={[st.railLabel, on && { color: colors.text, fontWeight: '700' }]} numberOfLines={1}>{STEP_LABEL[s]}</Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
 
-      <Card>
+      <View style={st.stage}>
         {step === 'scripture' && (
-          <>
-            <Text style={st.kicker}>SCRIPTURE</Text>
-            <Text style={st.h}>{journey.scripture.reference}</Text>
-            <Text style={st.body}>{journey.scripture.summary}</Text>
+          <PubSection title={journey.scripture.reference} first>
+            <Para lede>{journey.scripture.summary}</Para>
             <Text style={st.note}>Open your own Bible to read the passage in your preferred translation.</Text>
-          </>
+          </PubSection>
         )}
         {step === 'watch' && (
-          <>
-            <Text style={st.kicker}>WATCH</Text>
+          <PubSection title="Watch" first>
             {journey.post ? (
               <>
-                <View style={{ height: mediaH, backgroundColor: '#000', alignItems: 'center', overflow: 'hidden', borderRadius: radius.md }}>
-                  <EmbedPlayer media={journey.post.media} width={width - 32} height={mediaH} active={active && step === 'watch'} muted={muted} onMutedChange={onMutedChange} onStatus={() => {}} onMetric={() => {}} />
+                <View style={{ height: mediaH, backgroundColor: colors.mediaBg, alignItems: 'center', overflow: 'hidden', borderRadius: radius.lg }}>
+                  <EmbedPlayer media={journey.post.media} width={Math.min(width - 32, 560)} height={mediaH} active={active && step === 'watch'} muted={muted} onMutedChange={onMutedChange} onStatus={() => {}} onMetric={() => {}} />
                 </View>
                 <Text style={st.note}>{journey.post.title} · {journey.post.sourcePlatform} (third-party embed)</Text>
                 <Button label="Open in Home feed" kind="ghost" onPress={() => onOpenPost(journey.post!.id)} />
               </>
-            ) : <Text style={st.body}>No media available for this journey.</Text>}
-          </>
+            ) : <Para>No media available for this journey.</Para>}
+          </PubSection>
         )}
         {step === 'teaching' && (
-          <>
-            <Text style={st.kicker}>TEACHING</Text>
-            <Text style={st.h}>{p.name}</Text>
-            {p.story.slice(0, 2).map((para, i) => <Text key={i} style={st.body}>{para}</Text>)}
-            <Text style={st.body}>{p.spiritual}</Text>
-          </>
+          <PubSection title={p.name} first>
+            {p.story.slice(0, 2).map((para, i) => <Para key={i} lede={i === 0}>{para}</Para>)}
+            <Para>{p.spiritual}</Para>
+          </PubSection>
         )}
-        {step === 'prayer' && (
-          <>
-            <Text style={st.kicker}>PRAYER</Text>
-            <Text style={[st.body, { fontStyle: 'italic', fontFamily: serif, fontSize: type.bodyLg, lineHeight: 28 }]}>{p.prayer}</Text>
-            <Text style={st.note}>This prayer draws on: {p.prayerAnchors.join(' · ')}</Text>
-          </>
-        )}
+        {step === 'prayer' && <PrayerBlock title="Pray" text={p.prayer} anchors={p.prayerAnchors} />}
         {step === 'reflect' && (
           <>
-            <Text style={st.kicker}>REFLECT</Text>
-            <Text style={st.h}>{journey.reflectionPrompt}</Text>
-            <TextInput value={text} onChangeText={setText} multiline placeholder="Write privately — saved only on this device" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Your reflection" />
+            <ReflectionPanel intro={journey.reflectionPrompt} />
+            <TextInput value={text} onChangeText={setText} multiline placeholder="Write privately. Saved only on this device." placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Your reflection" />
             <Button label="Save reflection & finish" onPress={saveReflection} disabled={!text.trim()} />
           </>
         )}
-        {step !== 'reflect' && <Button label={day.steps[step] ? 'Next ›' : 'Done — next step ›'} onPress={() => (day.steps[step] ? setStep(JOURNEY_STEPS[JOURNEY_STEPS.indexOf(step) + 1]) : finish(step))} />}
-        {step === 'reflect' && !day.steps.reflect && <Button label="Skip reflection" kind="ghost" onPress={() => finish('reflect')} />}
-      </Card>
+        <View style={st.nav}>
+          {step !== 'reflect' && <Button label={day.steps[step] ? 'Next ›' : 'Done — next step ›'} onPress={() => (day.steps[step] ? setStep(JOURNEY_STEPS[idx + 1]) : finish(step))} />}
+          {step === 'reflect' && !day.steps.reflect && <Button label="Skip reflection" kind="ghost" onPress={() => finish('reflect')} />}
+        </View>
+      </View>
 
       {Platform.OS !== 'web' ? <Section title="Daily reminder (optional)">
         <Card>
@@ -170,15 +184,27 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
           );
         })}
       </Section>
+      </Column>
     </Page>
   );
 }
 
 const st = lazyStyles(() => StyleSheet.create({
   steps: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  kicker: { color: colors.dawn, fontSize: type.caption, letterSpacing: 1.6, fontWeight: '800' },
+  welcome: { marginTop: space.md, marginBottom: space.xl },
+  greet: { color: colors.text, fontFamily: serif, fontSize: type.display, lineHeight: 38, fontWeight: '600', letterSpacing: -0.3, marginTop: space.xs },
+  date: { color: colors.olive, fontSize: type.small, fontWeight: '600', marginTop: space.xs },
+  sub: { color: colors.textDim, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 25, marginTop: space.sm },
+  rail: { flexDirection: 'row', gap: space.sm },
+  railItem: { flex: 1, minHeight: 44, justifyContent: 'center' },
+  bar: { height: 3, borderRadius: 2, backgroundColor: colors.line, marginBottom: space.sm },
+  railLabelRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  railNum: { color: colors.textFaint, fontSize: type.caption, fontWeight: '700' },
+  railLabel: { color: colors.textDim, fontSize: type.caption, flexShrink: 1 },
+  stage: { marginTop: space.lg, minHeight: 280 },
+  nav: { flexDirection: 'row', justifyContent: 'center', marginTop: space.xl },
   h: { color: colors.text, fontFamily: serif, fontSize: type.title, marginTop: space.xs, lineHeight: 28 },
   body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 24, marginTop: space.sm },
-  note: { color: colors.textDim, fontSize: type.caption, lineHeight: 18, marginTop: space.sm },
-  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 80, marginVertical: space.sm, fontSize: type.bodyLg, textAlignVertical: 'top' },
+  note: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginTop: space.sm },
+  input: { backgroundColor: colors.surface, color: colors.text, borderRadius: radius.lg, padding: space.lg, minHeight: 120, marginVertical: space.md, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 26, textAlignVertical: 'top' },
 }));

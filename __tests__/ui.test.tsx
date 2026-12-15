@@ -68,7 +68,7 @@ describe('PostPage', () => {
     await render(<PostPage {...baseProps()} noteCount={3} />);
     expect(screen.getByText(post.title)).toBeTruthy();
     expect(screen.getByText(`by ${post.creator.name}`)).toBeTruthy();
-    expect(screen.getByText('YouTube ↗')).toBeTruthy();
+    expect(screen.getByText('YouTube')).toBeTruthy();
     expect(screen.getByText(post.biblicalLocation!)).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
   });

@@ -25,18 +25,19 @@ export function storyDescription(post: Post): string {
 export function storyBody(post: Post, reviewed: boolean): string {
   const p = post.pack;
   const li = (items: string[]) => items.map((x) => `<li>${esc(x)}</li>`).join('');
-  return `<article id="static-story" data-story="${esc(post.id)}">
+  return `<article id="static-story" data-story="${esc(post.id)}"><div class="ss-col">
+<p class="ss-brand">FaithScroll</p>
 <h1>${esc(post.title)}</h1>
-<p><em>${esc(p.name)} · ${esc(p.region)} · today: ${esc(p.modernSetting)}</em></p>
-${reviewed ? '' : '<p><strong>Pending expert review.</strong> This sample page is for development only.</p>'}
-${p.story.map((x) => `<p>${esc(x)}</p>`).join('\n')}
+<p class="ss-place">${esc(p.name)} · ${esc(p.region)} · today: ${esc(p.modernSetting)}</p>
+${reviewed ? '' : '<p class="ss-note"><strong>Pending expert review.</strong> This sample page is for development only.</p>'}
+${p.story.map((x, i) => `<p${i === 0 ? ' class="ss-lede"' : ''}>${esc(x)}</p>`).join('\n')}
 <h2>Biblical heritage</h2><ul>${li(p.heritage.map((c) => c.text))}</ul>
 <h2>Historical context</h2><ul>${li(p.historicalContext.map((c) => c.text))}</ul>
 <h2>Living it today</h2><ul>${li(p.application)}</ul>
-<p>Passages: ${esc(p.scripture.map((s) => s.reference).join('; '))}. Read them in your own Bible.</p>
-<p>Video by ${esc(post.creator.name)} on ${esc(post.sourcePlatform)}.</p>
-<p><a href="/post/${encodeURIComponent(post.id)}">Watch in FaithScroll</a></p>
-</article>`;
+<p class="ss-small">Passages: ${esc(p.scripture.map((s) => s.reference).join('; '))}. Read them in your own Bible.</p>
+<p class="ss-small">Video by ${esc(post.creator.name)} on ${esc(post.sourcePlatform)}.</p>
+<p><a class="ss-cta" href="/post/${encodeURIComponent(post.id)}">Watch in FaithScroll</a></p>
+</div></article>`;
 }
 
 /** Turns the app's index.html into a story page: unique title/description/Open Graph tags, canonical URL, crawlable text. */
@@ -51,7 +52,7 @@ export function storyPage(indexHtml: string, post: Post, opts: { origin: string;
     `<meta property="og:title" content="${esc(post.title)}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${esc(url)}">`,
     `<meta name="twitter:card" content="summary">`,
     opts.reviewed ? '' : '<meta name="robots" content="noindex,nofollow">',
-    `<style>#root:not(:empty)~#static-story{display:none}#static-story{font:16px/1.5 Georgia,serif;max-width:680px;margin:0 auto;padding:24px;color:#222}</style>`,
+    `<style>#root:empty{display:none}#root:not(:empty)~#static-story{display:none}#static-story{--bg:#F6F1E6;--fg:#23201A;--dim:#585243;--gold:#85621A;--rule:#DFD5BE;background:var(--bg);color:var(--fg);min-height:100vh;font:18px/1.65 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif}@media(prefers-color-scheme:dark){#static-story{--bg:#12110E;--fg:#F1EAD9;--dim:#ABA38D;--gold:#C7A65E;--rule:#312E26}}#static-story .ss-col{max-width:640px;margin:0 auto;padding:48px 24px 72px}#static-story .ss-brand{font:700 12px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 16px}#static-story h1{font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 12px}#static-story h2{font-size:22px;font-weight:600;margin:40px 0 12px}#static-story .ss-place,#static-story .ss-small{color:var(--dim);font:14px/1.5 system-ui,sans-serif}#static-story .ss-note{color:var(--gold);font:13px/1.5 system-ui,sans-serif}#static-story .ss-lede{font-size:20px}#static-story ul{padding-left:20px}#static-story li{margin-bottom:12px}#static-story .ss-cta{display:inline-block;margin-top:16px;padding:12px 24px;border-radius:999px;background:var(--gold);color:var(--bg);font:700 15px system-ui,sans-serif;text-decoration:none}</style>`,
   ].join('\n');
   return indexHtml
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
@@ -69,7 +70,7 @@ export function sitemap(origin: string, posts: { post: Post; reviewed: boolean }
 export function webManifest() {
   return {
     name: 'FaithScroll', short_name: 'FaithScroll', description: 'Watch the Bible come alive', start_url: '/', scope: '/', display: 'standalone',
-    orientation: 'portrait-primary', background_color: '#0B0A08', theme_color: '#0B0A08', categories: ['lifestyle', 'education'],
+    orientation: 'portrait-primary', background_color: '#12110E', theme_color: '#12110E', categories: ['lifestyle', 'education'],
     icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
   };
 }

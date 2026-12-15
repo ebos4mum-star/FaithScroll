@@ -12,7 +12,7 @@ import { getStores } from './src/db/open';
 import { maybeSyncCatalog } from './src/catalog/auto';
 import { POSTS } from './src/data/posts';
 import { interestOptions, loadPrefs, savePrefs, type Appearance } from './src/state/prefs';
-import { colors, lazyStyles, setScheme, space, type, radius } from './src/theme';
+import { colors, lazyStyles, serif, setScheme, space, type, radius } from './src/theme';
 import { session } from './src/state/session';
 import { handleBack } from './src/state/back';
 import { CommunityProvider } from './src/community/context';
@@ -129,8 +129,8 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
       <StatusBar barStyle={scheme === 'light' ? 'dark-content' : 'light-content'} />
       {wide && <Rail tab={tab} setTab={setTab} />}
       {!online && <View style={styles.offline} accessibilityRole="alert"><Text style={styles.offlineText}>You’re offline. Stories, notes and saved items still work; videos, the community and updates need a connection.</Text></View>}
-      <View style={[{ flex: 1 }, wide && { alignItems: 'center', backgroundColor: tab === 'home' ? '#0B0A08' : colors.bg }]}>
-      <View style={[{ flex: 1 }, wide && { width: '100%', maxWidth: tab === 'home' || tab === 'daily' ? 560 : 820 }]}>
+      <View style={[{ flex: 1 }, wide && { alignItems: 'center', backgroundColor: tab === 'home' ? '#0A0907' : colors.bg }]}>
+      <View style={[{ flex: 1 }, wide && { width: '100%', maxWidth: tab === 'home' ? 560 : 900 }]}>
         {/* Home stays mounted (scroll position kept); its players pause while another tab is open */}
         <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
           <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} suspended={tab === 'daily'} jumpTo={jump} onJumpConsumed={() => setJump(null)} prefsVersion={prefsVersion} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
@@ -179,12 +179,12 @@ const styles = lazyStyles(() => StyleSheet.create({
   bar: { flexDirection: 'row', backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, paddingBottom: 2 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingTop: space.xs },
   label: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
-  labelOn: { color: colors.gold, fontWeight: '800' },
+  labelOn: { color: colors.gold, fontWeight: '700' },
   offline: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, backgroundColor: colors.bannerBg, paddingVertical: space.xs, paddingHorizontal: space.md },
   offlineText: { color: colors.text, fontSize: type.caption, textAlign: 'center' },
   rail: { width: 220, paddingTop: space.xl, paddingHorizontal: space.md, gap: space.xs, borderRightColor: colors.line, borderRightWidth: StyleSheet.hairlineWidth, backgroundColor: colors.surface },
-  brand: { color: colors.gold, fontSize: type.title, fontWeight: '800', paddingHorizontal: space.md, paddingBottom: space.lg },
+  brand: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', letterSpacing: -0.2, paddingHorizontal: space.md, paddingBottom: space.lg },
   railItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, minHeight: 48, borderRadius: radius.md },
-  railOn: { backgroundColor: colors.bg },
+  railOn: { backgroundColor: colors.surfaceHi },
   railLabel: { color: colors.textDim, fontSize: type.bodyLg, fontWeight: '600' },
 }));

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, lazyStyles, radius, space, type } from '../theme';
+import { MediaCard, MediaLoading } from './MediaCard';
+import { View } from 'react-native';
+import { colors } from '../theme';
 import type { MediaRef, PlayerEvent } from '../types';
 import { adapterFor } from './registry';
 import { initialPlayerState, isRevealed, playerReducer, type PlayerStatus } from './playerState';
@@ -127,39 +128,25 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
 
   if (!consent || !frameSpec) {
     return (
-      <View style={[styles.fallback, { width, height }]} testID="embed-consent">
-        <Text style={styles.fbTitle}>Play from {adapter.displayName}</Text>
-        <Text style={styles.fbBody}>
-          This video is hosted by {adapter.displayName}. Loading it connects your browser to {adapter.displayName}, which may set cookies or collect
-          data under its own policy. Nothing is loaded until you choose.
-        </Text>
-        <Pressable style={styles.fbBtn} accessibilityRole="button" onPress={() => { setEmbedConsent(media.provider, true); setConsent(true); }}>
-          <Text style={styles.fbBtnText}>Play video</Text>
-        </Pressable>
-        <Pressable onPress={open} accessibilityRole="link"><Text style={styles.fbLink}>Open on {adapter.displayName}</Text></Pressable>
-      </View>
+      <MediaCard width={width} height={height} testID="embed-consent" eyebrow={`Hosted by ${adapter.displayName}`} title={`Play from ${adapter.displayName}`}
+        body={`Playing connects your browser to ${adapter.displayName}, which may set cookies or collect data under its own policy. Nothing is loaded until you choose.`}
+        cta="Play video" onPress={() => { setEmbedConsent(media.provider, true); setConsent(true); }}
+        secondary={{ label: `Open on ${adapter.displayName}`, onPress: open }} />
     );
   }
   if (state.status === 'unavailable' || state.status === 'error') {
     const gone = state.status === 'unavailable';
     return (
-      <View style={[styles.fallback, { width, height }]}>
-        <Text style={styles.fbTitle}>{gone ? 'This post is no longer available' : "Couldn't load this post"}</Text>
-        <Text style={styles.fbBody}>{gone ? state.errorMessage ?? 'It may have been removed, made private, or its owner disabled embedding.' : `${adapter.displayName} player error${state.errorCode ? ` (${state.errorCode})` : ''}.`}</Text>
-        {!gone && <Pressable style={styles.fbBtn} onPress={() => setAttempt((n) => n + 1)} accessibilityRole="button"><Text style={styles.fbBtnText}>Try again</Text></Pressable>}
-        <Pressable onPress={open} accessibilityRole="link"><Text style={styles.fbLink}>Open on {adapter.displayName}</Text></Pressable>
-      </View>
+      <MediaCard width={width} height={height} icon={gone ? 'close' : 'help'} title={gone ? 'This post is no longer available' : "Couldn't load this post"}
+        body={gone ? state.errorMessage ?? 'It may have been removed, made private, or its owner disabled embedding.' : `${adapter.displayName} player error${state.errorCode ? ` (${state.errorCode})` : ''}.`}
+        cta={gone ? undefined : 'Try again'} onPress={gone ? undefined : () => setAttempt((n) => n + 1)}
+        secondary={{ label: `Open on ${adapter.displayName}`, onPress: open }} />
     );
   }
   const revealed = isRevealed(state.status);
   return (
-    <View style={{ width, height, backgroundColor: '#000' }}>
-      {!revealed && (
-        <View style={[StyleSheet.absoluteFill, styles.center]}>
-          <ActivityIndicator color="#C9A24B" />
-          <Text style={styles.loadingText}>Loading from {adapter.displayName}…</Text>
-        </View>
-      )}
+    <View style={{ width, height, backgroundColor: colors.mediaBg }}>
+      {!revealed && <MediaLoading label={`Loading from ${adapter.displayName}…`} />}
       {React.createElement('iframe', {
         key: `${media.provider}:${media.id}:${attempt}`,
         ref: frame,
@@ -176,13 +163,3 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
   );
 }
 
-const styles = lazyStyles(() => StyleSheet.create({
-  center: { alignItems: 'center', justifyContent: 'center', gap: space.sm },
-  loadingText: { color: '#8C8678', fontSize: type.caption },
-  fallback: { backgroundColor: '#14120F', alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.sm },
-  fbTitle: { color: '#F3EBD8', fontSize: type.bodyLg, fontWeight: '600', textAlign: 'center' },
-  fbBody: { color: '#A39B87', fontSize: type.small, textAlign: 'center', maxWidth: 360 },
-  fbBtn: { backgroundColor: '#C9A24B', paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.pill, marginTop: space.xs },
-  fbBtnText: { color: colors.onGold, fontWeight: '700' },
-  fbLink: { color: '#C9A24B', fontSize: type.small, marginTop: space.xs },
-}));

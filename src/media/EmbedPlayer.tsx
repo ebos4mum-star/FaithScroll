@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { colors, lazyStyles, radius, space, type } from '../theme';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { MediaCard, MediaLoading } from './MediaCard';
+import { colors } from '../theme';
+import { Linking, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { MediaRef, PlayerEvent } from '../types';
 import { adapterFor } from './registry';
@@ -117,40 +118,25 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
 
   if (state.status === 'unavailable') {
     return (
-      <Fallback
-        width={width}
-        height={height}
-        title="This post is no longer available"
+      <MediaCard width={width} height={height} icon="close" title="This post is no longer available"
         body={state.errorMessage ?? 'It may have been removed, made private, or its owner disabled embedding.'}
-        cta={`Open on ${adapter.displayName}`}
-        onPress={() => Linking.openURL(media.url).catch(() => {})}
-      />
+        secondary={{ label: `Open on ${adapter.displayName}`, onPress: () => Linking.openURL(media.url).catch(() => {}) }} />
     );
   }
   if (state.status === 'error') {
     return (
-      <Fallback
-        width={width}
-        height={height}
-        title="Couldn't load this post"
+      <MediaCard width={width} height={height} icon="help" title="Couldn't load this post"
         body={`${adapter.displayName} player error${state.errorCode ? ` (${state.errorCode})` : ''}.`}
-        cta="Try again"
-        onPress={() => setAttempt((n) => n + 1)}
-        secondary={{ label: `Open on ${adapter.displayName}`, onPress: () => Linking.openURL(media.url).catch(() => {}) }}
-      />
+        cta="Try again" onPress={() => setAttempt((n) => n + 1)}
+        secondary={{ label: `Open on ${adapter.displayName}`, onPress: () => Linking.openURL(media.url).catch(() => {}) }} />
     );
   }
 
   const revealed = isRevealed(state.status);
   return (
-    <View style={{ width, height, backgroundColor: '#000' }}>
+    <View style={{ width, height, backgroundColor: colors.mediaBg }}>
       {/* Skeleton sits BEHIND the WebView and is never drawn over provider UI. */}
-      {!revealed && (
-        <View style={[StyleSheet.absoluteFill, styles.center]}>
-          <ActivityIndicator color="#C9A24B" />
-          <Text style={styles.loadingText}>Loading from {adapter.displayName}…</Text>
-        </View>
-      )}
+      {!revealed && <MediaLoading label={`Loading from ${adapter.displayName}…`} />}
       <WebView
         key={`${media.provider}:${media.id}:${attempt}`}
         ref={webRef as never}
@@ -184,39 +170,3 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
     </View>
   );
 }
-
-function Fallback(p: {
-  width: number;
-  height: number;
-  title: string;
-  body: string;
-  cta: string;
-  onPress: () => void;
-  secondary?: { label: string; onPress: () => void };
-}) {
-  return (
-    <View style={[styles.fallback, { width: p.width, height: p.height }]}>
-      <Text style={styles.fbTitle}>{p.title}</Text>
-      <Text style={styles.fbBody}>{p.body}</Text>
-      <Pressable style={styles.fbBtn} onPress={p.onPress} accessibilityRole="button">
-        <Text style={styles.fbBtnText}>{p.cta}</Text>
-      </Pressable>
-      {p.secondary && (
-        <Pressable onPress={p.secondary.onPress} accessibilityRole="link">
-          <Text style={styles.fbLink}>{p.secondary.label}</Text>
-        </Pressable>
-      )}
-    </View>
-  );
-}
-
-const styles = lazyStyles(() => StyleSheet.create({
-  center: { alignItems: 'center', justifyContent: 'center', gap: space.sm },
-  loadingText: { color: '#8C8678', fontSize: type.caption },
-  fallback: { backgroundColor: '#14120F', alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.sm },
-  fbTitle: { color: '#F3EBD8', fontSize: type.bodyLg, fontWeight: '600', textAlign: 'center' },
-  fbBody: { color: '#A39B87', fontSize: type.small, textAlign: 'center' },
-  fbBtn: { backgroundColor: '#C9A24B', paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.pill, marginTop: space.xs },
-  fbBtnText: { color: colors.onGold, fontWeight: '700' },
-  fbLink: { color: '#C9A24B', fontSize: type.small, marginTop: space.xs },
-}));

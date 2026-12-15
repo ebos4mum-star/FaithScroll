@@ -1,11 +1,12 @@
 import { useBackHandler } from '../state/back';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import type { Post } from '../types';
 import { getStores } from '../db/open';
 import { POSTS } from '../data/posts';
 import { buildFacets, postsFor, searchCatalog, FACET_LABEL, FACET_ORDER, type FacetKind } from '../discover';
-import { Card, Empty, Pill, ScreenTitle, Section, k } from '../ui/kit';
+import { Card, Cover, Eyebrow, Pill, ScreenTitle, Section, StateCard, k } from '../ui/kit';
+import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, serif, radius, space, type } from '../theme';
 import { InfoSheet, type SheetKind } from '../feed/Sheets';
 import { ScriptureExplorer } from '../scripture/Explorer';
@@ -36,13 +37,18 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   const search = useMemo(() => searchCatalog(posts, q), [posts, q]);
   const shown = value ? postsFor(posts, kind, value) : null;
   const asPassage = useMemo(() => (q.trim().length >= 2 ? parseRef(q) : null), [q]);
+  const { width } = useWindowDimensions();
+  const cols = width >= 1000 ? 4 : width >= 640 ? 3 : 2;
   const stories = useMemo(() => [...new Map(posts.map((p) => [p.pack.id, p])).values()], [posts]);
 
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
         <ScreenTitle title="Discover" subtitle="Explore the Bible by place, person, Scripture and theme" />
-        <TextInput value={q} onChangeText={(t) => { setQ(t); setValue(null); }} placeholder="Search places, people, Scripture, topics…" placeholderTextColor={colors.textFaint} style={st.search} accessibilityLabel="Search Discover" autoCorrect={false} />
+        <View style={st.searchWrap}>
+          <Icon name="search" size={18} color={colors.textDim} />
+          <TextInput value={q} onChangeText={(t) => { setQ(t); setValue(null); }} placeholder="Search places, people, Scripture, topics…" placeholderTextColor={colors.textFaint} style={st.search} accessibilityLabel="Search Discover" autoCorrect={false} />
+        </View>
 
         {passage ? (
           <ScriptureExplorer passage={passage} posts={posts} onOpenPost={onOpenPost} onPassage={setPassage} onNote={(p) => setNoteFor({ reference: formatRef(p) })} onBack={() => setPassage(null)} />
@@ -53,37 +59,49 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
               <Pill key={f.kind + f.value} label={`${f.value} · ${FACET_LABEL[f.kind]}`} onPress={() => { setKind(f.kind); setQ(''); const bp = f.kind === 'scripture' ? parseRef(f.value) : null; if (bp) setPassage(bp); else setValue(f.value); }} />
             ))}
             {search.posts.map((p) => <PostRow key={p.id} post={p} onPress={() => onOpenPost(p.id)} />)}
-            {!search.facets.length && !search.posts.length && <Empty text="Nothing matched. Try a place like “Galilee”, a person like “Peter”, or a topic like “Peace”." />}
+            {!search.facets.length && !search.posts.length && <StateCard icon="search" title="Nothing matched" text="Try a place like “Galilee”, a person like “Peter”, or a topic like “Peace”." />}
           </Section>
         ) : (
           <>
-            <View style={st.facetRow}>
-              {FACET_ORDER.map((f) => <Pill key={f} label={FACET_LABEL[f]} on={kind === f} onPress={() => { setKind(f); setValue(null); }} />)}
-            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.facetRow} accessibilityRole="tablist">
+              {FACET_ORDER.map((f) => (
+                <Pressable key={f} onPress={() => { setKind(f); setValue(null); }} style={[st.facet, kind === f && st.facetOn]} accessibilityRole="tab" accessibilityLabel={FACET_LABEL[f]} accessibilityState={{ selected: kind === f }} aria-selected={kind === f}>
+                  <Text style={[st.facetText, kind === f && st.facetTextOn]}>{FACET_LABEL[f]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
             {shown ? (
               <Section title={`${FACET_LABEL[kind]} › ${value}`}>
                 <Pill label="← All " onPress={() => setValue(null)} a11y="Back to all values" />
                 {shown.map((p) => <PostRow key={p.id} post={p} onPress={() => onOpenPost(p.id)} />)}
               </Section>
             ) : (
-              <Section title={FACET_LABEL[kind]}>
-                <View style={st.wrap}>
-                  {facets[kind].map((f) => <Pill key={f.value} label={`${f.value} (${f.postIds.length})`} onPress={() => { const bp = kind === 'scripture' ? parseRef(f.value) : null; if (bp) setPassage(bp); else setValue(f.value); }} />)}
+              <Section title={`Collections · ${FACET_LABEL[kind]}`}>
+                <View style={st.grid}>
+                  {facets[kind].map((f) => (
+                    <View key={f.value} style={{ width: `${100 / cols}%`, padding: space.xs }}>
+                      <Cover title={f.value} meta={`${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`} height={cols >= 3 ? 150 : 136}
+                        a11y={`${f.value}, ${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`}
+                        onPress={() => { const bp = kind === 'scripture' ? parseRef(f.value) : null; if (bp) setPassage(bp); else setValue(f.value); }} />
+                    </View>
+                  ))}
                 </View>
-                {!facets[kind].length && <Empty text="Nothing here yet." />}
+                {!facets[kind].length && <StateCard icon="discover" title="Nothing here yet" text="New stories arrive with catalog updates." />}
               </Section>
             )}
-            <Section title="Stories">
-              {stories.map((p) => (
-                <Pressable key={p.pack.id} onPress={() => setSheet({ post: p, kind: 'heritage' })} accessibilityRole="button" accessibilityLabel={`Read the story of ${p.pack.name}`}>
-                  <Card>
-                    <Text style={st.cat}>{p.pack.category.toUpperCase()}</Text>
-                    <Text style={st.storyTitle}>{p.pack.name}</Text>
-                    <Text style={st.storyText} numberOfLines={3}>{p.pack.story[0]}</Text>
-                    <Text style={st.more}>Read the story, Scripture and prayer ›</Text>
-                  </Card>
-                </Pressable>
-              ))}
+            <Section title="Stories to explore">
+              <View style={st.grid}>
+                {stories.map((p, i) => (
+                  <View key={p.pack.id} style={{ width: i === 0 || cols === 2 ? '100%' : `${100 / cols}%`, padding: space.xs }}>
+                    <Pressable onPress={() => setSheet({ post: p, kind: 'heritage' })} accessibilityRole="button" accessibilityLabel={`Read the story of ${p.pack.name}`} style={({ pressed }) => [st.story, pressed && { opacity: 0.85 }]}>
+                      <Eyebrow>{p.pack.category}</Eyebrow>
+                      <Text style={st.storyTitle}>{p.pack.name}</Text>
+                      <Text style={st.storyText} numberOfLines={3}>{p.pack.story[0]}</Text>
+                      <View style={st.moreRow}><Text style={st.more}>Read the story, Scripture and prayer</Text><Icon name="next" size={14} color={colors.gold} /></View>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
             </Section>
           </>
         )}
@@ -96,22 +114,30 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
 
 function PostRow({ post, onPress }: { post: Post; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${post.title} in Home`}>
-      <Card style={{ paddingVertical: space.md }}>
-        <Text style={k.subtitle}>{FORMAT[post.media.format]} · {post.sourcePlatform}{post.biblicalLocation ? ` · ${post.biblicalLocation}` : ''}</Text>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${post.title} in Home`} style={({ pressed }) => [st.row, pressed && { opacity: 0.85 }]}>
+      <View style={{ flex: 1 }}>
+        <Eyebrow tone="dim">{FORMAT[post.media.format]} · {post.sourcePlatform}{post.biblicalLocation ? ` · ${post.biblicalLocation}` : ''}</Eyebrow>
         <Text style={st.rowTitle} numberOfLines={2}>{post.title}</Text>
-      </Card>
+      </View>
+      <Icon name="next" size={18} color={colors.textDim} />
     </Pressable>
   );
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  search: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.md, fontSize: type.bodyLg, marginBottom: space.md },
-  facetRow: { flexDirection: 'row', flexWrap: 'wrap' },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap' },
-  cat: { color: colors.dawn, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.4 },
-  storyTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, marginTop: space.xs },
-  storyText: { color: colors.textDim, fontSize: type.body, lineHeight: 21, marginTop: space.xs },
-  more: { color: colors.gold, fontSize: type.small, marginTop: space.sm, fontWeight: '700' },
-  rowTitle: { color: colors.text, fontSize: type.bodyLg, fontWeight: '700', marginTop: 3 },
+  searchWrap: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.lg, marginBottom: space.md },
+  search: { flex: 1, color: colors.text, paddingVertical: space.md, fontSize: type.bodyLg, minHeight: 48, outlineStyle: 'none' } as object,
+  facetRow: { gap: space.lg, paddingVertical: space.xs, paddingRight: space.lg },
+  facet: { minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  facetOn: { borderBottomColor: colors.gold },
+  facetText: { color: colors.textDim, fontSize: type.bodyLg, fontWeight: '600' },
+  facetTextOn: { color: colors.text },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -space.xs },
+  story: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.xl, height: '100%' },
+  storyTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, lineHeight: 28, marginTop: space.xs },
+  storyText: { color: colors.textDim, fontFamily: serif, fontSize: type.body, lineHeight: 22, marginTop: space.sm },
+  moreRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.md },
+  more: { color: colors.gold, fontSize: type.small, fontWeight: '700' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, marginBottom: space.sm },
+  rowTitle: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, fontWeight: '600', marginTop: space.xs },
 }));

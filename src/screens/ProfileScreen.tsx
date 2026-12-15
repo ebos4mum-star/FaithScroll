@@ -23,7 +23,8 @@ import { LegalScreen } from './LegalScreen';
 import { LEGAL_DOCS } from '../legal/content';
 import { NotificationsScreen } from './NotificationsScreen';
 import { useCommunity } from '../community/context';
-import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '../ui/kit';
+import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section, k } from '../ui/kit';
+import { Column } from '../feed/Publication';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
 type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support' | 'notifications' | 'guidelines' | 'safety' | 'privacy' | 'terms' | 'contact' | 'about';
@@ -47,6 +48,13 @@ const MENU: [View_, string, string, IconName][] = [
   ['data', 'Export & restore', 'Back up everything you wrote', 'export'],
 ];
 
+const GROUPS: [string, View_[]][] = [
+  ['Your library', ['notes', 'saved', 'prayers', 'reflections', 'daily', 'history']],
+  ['Community', ['account', 'notifications', 'guidelines']],
+  ['Privacy and help', ['privacy', 'safety', 'terms', 'contact', 'about']],
+  ['Your device', ['settings', 'data', 'support']],
+];
+
 export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenPrayerWall, notesVersion, muted, onMutedChange, onPrefsChanged }: { active?: boolean; onOpenPost: (id: string) => void; onExperience: (reference: string) => void; onOpenPrayerWall: () => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
   const [view, setView] = useState<View_>('menu');
   useBackHandler(active && view !== 'menu', () => setView('menu'));
@@ -68,13 +76,33 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
   if (view === 'menu') {
     return (
       <Page>
+        <Column>
         <ScreenTitle title="Profile" subtitle="Your spiritual library" />
-        <Banner title="Private by design" text="You do not need an account. Notes, reflections, history, saved prayers and suggestions stay only on this device and are never uploaded. An optional community account is used only for shared features like the Prayer Wall." />
-        {MENU.map(([v, t, d, ic]) => (
-          <Pressable key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t}>
-            <Card style={st.menuCard}><View style={st.menuIcon}><Icon name={ic} size={20} color={colors.gold} /></View><View style={{ flex: 1 }}><Text style={st.menuT}>{t}{v === 'notifications' && unread > 0 ? `  ·  ${unread >= 100 ? '99+' : unread} unread` : ''}</Text><Text style={st.menuD}>{d}</Text></View><Icon name="next" size={18} color={colors.textFaint} /></Card>
-          </Pressable>
+        <View style={st.private} accessibilityLabel="Private by design">
+          <Icon name="save" size={18} color={colors.olive} />
+          <View style={{ flex: 1 }}>
+            <Text style={st.privateT}>Private by design</Text>
+            <Text style={st.privateD}>You do not need an account. Notes, reflections, history, saved prayers and suggestions stay only on this device and are never uploaded. An optional community account is used only for shared features like the Prayer Wall.</Text>
+          </View>
+        </View>
+        {GROUPS.map(([heading, keys]) => (
+          <View key={heading} style={{ marginTop: space.xl }}>
+            <Text style={k.section} accessibilityRole="header">{heading}</Text>
+            <View style={st.group}>
+              {keys.map((v, i) => {
+                const [, t, d, ic] = MENU.find((m) => m[0] === v)!;
+                return (
+                  <Pressable key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t} style={({ pressed }) => [st.item, i > 0 && st.itemSep, pressed && { backgroundColor: colors.surfaceHi }]}>
+                    <View style={st.menuIcon}><Icon name={ic} size={18} color={colors.gold} /></View>
+                    <View style={{ flex: 1 }}><Text style={st.menuT}>{t}{v === 'notifications' && unread > 0 ? `  ·  ${unread >= 100 ? '99+' : unread} unread` : ''}</Text><Text style={st.menuD}>{d}</Text></View>
+                    <Icon name="next" size={18} color={colors.textFaint} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
         ))}
+        </Column>
       </Page>
     );
   }
@@ -93,7 +121,7 @@ function Sub({ title, back, children, flush }: { title: string; back: () => void
   return (
     <View style={{ flex: 1 }}>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to Profile" style={st.back}><Icon name="back" size={20} color={colors.gold} /><Text style={st.backT}>Profile</Text></Pressable>
-      {flush ? children : <Page><ScreenTitle title={title} />{children}</Page>}
+      {flush ? children : <Page><Column><ScreenTitle title={title} />{children}</Column></Page>}
     </View>
   );
 }
@@ -277,12 +305,17 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  menuT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '700' },
+  menuT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '600' },
   menuD: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginTop: 3 },
   prayer: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 25, marginTop: space.sm },
   back: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: 2 },
-  menuCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
-  menuIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
+  group: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.lg, minHeight: 64 },
+  itemSep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  private: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start', backgroundColor: colors.oliveSoft, borderRadius: radius.lg, padding: space.lg, marginTop: space.sm },
+  privateT: { color: colors.olive, fontWeight: '700', fontSize: type.body },
+  privateD: { color: colors.text, fontSize: type.small, lineHeight: 19, marginTop: space.xs },
+  menuIcon: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
   backT: { color: colors.gold, fontSize: type.bodyLg, fontWeight: '700' },
   input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 80, marginVertical: space.sm, fontSize: type.bodyLg, textAlignVertical: 'top' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },

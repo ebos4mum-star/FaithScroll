@@ -5,7 +5,9 @@ import { getStores } from '../db/open';
 import type { LocalPrayerWall } from '../prayer/store';
 import { PRAYER_CATEGORIES, sourceLabel, type PrayerFilter, type PrayerRequest } from '../prayer/contracts';
 import { DEMO_EXPLANATION } from '../prayer/demo';
-import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle } from '../ui/kit';
+import { Banner, Button, Card, Page, Pill, ScreenTitle, StateCard, Skeleton } from '../ui/kit';
+import { ActionRow, PrayAction, PrayerCard, QuietAction, Quote } from '../prayer/PrayerCard';
+import { Column } from '../feed/Publication';
 import { useCommunity } from '../community/context';
 import { CommunityWall } from './CommunityWall';
 import { colors, lazyStyles, space, type, radius } from '../theme';
@@ -20,12 +22,13 @@ export function PrayerScreen() {
   const isSaved = useCallback((id: string) => wallStore?.isSavedRemote(id) ?? Promise.resolve(false), [wallStore]);
   return (
     <Page>
+      <Column>
       <ScreenTitle title="Prayer Wall" subtitle="Carry one another's burdens" />
       <View style={st.row}>
         <Pill label="Community" on={pane === 'community'} onPress={() => setPane('community')} />
         <Pill label="My prayer list" on={pane === 'mine'} onPress={() => setPane('mine')} />
       </View>
-      {pane === 'mine' ? <LocalList mode="mine" /> : !ready ? <Empty text="Loading…" /> : community.status === 'ready' ? (
+      {pane === 'mine' ? <LocalList mode="mine" /> : !ready ? <Skeleton height={120} radiusSize={radius.lg} /> : community.status === 'ready' ? (
         <CommunityWall isSaved={isSaved} onSave={async (r) => { await wallStore?.saveRemote(r); }} />
       ) : (
         <View>
@@ -33,6 +36,7 @@ export function PrayerScreen() {
           <LocalList mode="sample" />
         </View>
       )}
+      </Column>
     </Page>
   );
 }
@@ -85,27 +89,23 @@ function LocalWall({ mode, onHideSamples }: { mode: 'mine' | 'sample'; onHideSam
         </Card>
       ))}
       {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
-      {list.length === 0 && <Empty text={mode === 'mine' ? 'Your private prayer list is empty. Write one, or save a request from the Community wall.' : 'Nothing to show for this filter.'} />}
+      {list.length === 0 && <StateCard icon="prayer" title={mode === 'mine' ? 'Your prayer list is empty' : 'Nothing to show'} text={mode === 'mine' ? 'Write a private prayer, or save a request from the Community wall.' : 'Nothing matches this filter.'} />}
       {list.map((r) => (
-        <Card key={r.id}>
-          <Text style={st.tag}>{sourceLabel(r.source)?.toUpperCase()}</Text>
-          <Text style={st.meta}>{r.authorDisplay} · {r.category}{r.status === 'answered' ? ' · Answered' : ''}</Text>
-          <Text style={st.body}>{r.body}</Text>
-          {r.answerNote ? <Text style={st.answer}>Answer: {r.answerNote}</Text> : null}
-          {r.encouragements.map((e) => <Text key={e.id} style={st.enc}>“{e.body}” — {e.authorDisplay}</Text>)}
-          <View style={st.row}>
-            <Pill icon="prayer" label={r.prayedByMe ? 'You prayed' : 'I prayed for you'} on={r.prayedByMe} onPress={() => run(() => wall!.setPrayed(r.id, !r.prayedByMe))} />
-            <Pill icon="comment" label="Encourage" onPress={() => setEnc({ id: r.id, text: '' })} />
-            {r.source === 'local-mine' && r.status === 'open' && <Pill icon="check" label="Mark answered" onPress={() => run(() => wall!.markAnswered(r.id))} />}
-            {(r.source === 'local-mine' || r.source === 'saved-remote') && <Pill label={r.source === 'local-mine' ? 'Delete' : 'Remove'} onPress={() => Alert.alert('Delete this request?', 'It only exists on this device.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void run(() => wall!.remove(r.id)) }])} />}
-          </View>
+        <PrayerCard key={r.id} who={r.authorDisplay} anonymous={r.authorDisplay.toLowerCase().includes('anonymous')} category={r.category} answered={r.status === 'answered'} tag={sourceLabel(r.source) ?? undefined} body={r.body} testimony={r.answerNote ?? undefined}>
+          {r.encouragements.map((e) => <Quote key={e.id} by={e.authorDisplay}>{e.body}</Quote>)}
+          <ActionRow>
+            <PrayAction done={r.prayedByMe} onPress={() => run(() => wall!.setPrayed(r.id, !r.prayedByMe))} />
+            <QuietAction icon="comment" label="Encourage" onPress={() => setEnc({ id: r.id, text: '' })} />
+            {r.source === 'local-mine' && r.status === 'open' && <QuietAction icon="check" label="Mark answered" onPress={() => run(() => wall!.markAnswered(r.id))} />}
+            {(r.source === 'local-mine' || r.source === 'saved-remote') && <QuietAction label={r.source === 'local-mine' ? 'Delete' : 'Remove'} onPress={() => Alert.alert('Delete this request?', 'It only exists on this device.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void run(() => wall!.remove(r.id)) }])} />}
+          </ActionRow>
           {enc?.id === r.id && (
             <View>
               <TextInput value={enc.text} onChangeText={(t) => setEnc({ id: r.id, text: t })} placeholder="A few words of encouragement" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Encouragement text" />
               <Button label="Send (saved on this device)" onPress={() => run(async () => { await wall!.addEncouragement(r.id, enc.text); setEnc(null); })} />
             </View>
           )}
-        </Card>
+        </PrayerCard>
       ))}
     </View>
   );

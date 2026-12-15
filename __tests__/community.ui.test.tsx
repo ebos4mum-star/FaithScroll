@@ -42,8 +42,9 @@ describe('community UI', () => {
 
   it('shows real counts from the backend and never reveals an anonymous author', async () => {
     await wrap(fake(), true, <CommunityWall onSave={noop} isSaved={notSaved} />);
-    await screen.findByText(/3 prayed · 1 responses/);
-    expect(screen.getByText(/Anonymous · Healing/)).toBeTruthy();
+    await screen.findByText(/Prayed for by 3 · 1 response/);
+    expect(screen.getByText("Anonymous")).toBeTruthy();
+    expect(screen.getByText("Healing")).toBeTruthy();
   });
 
   it('signed-in members can pray, and blocking an anonymous author uses the identity-free path', async () => {
@@ -55,7 +56,7 @@ describe('community UI', () => {
 
   it('a pending-review request tells the author it is not yet public', async () => {
     await wrap(fake({ listWall: jest.fn(async () => [req({ isMine: true, moderation: 'pending_review', authorId: 'u1' })]) } as never), true, <CommunityWall onSave={noop} isSaved={notSaved} />);
-    await screen.findByText(/WAITING FOR REVIEW/);
+    await screen.findByText(/Waiting for review/);
   });
 
   it('reporting a post from More needs a live service and sign-in', async () => {

@@ -6,103 +6,68 @@ import type { Claim, Post } from '../types';
 import { Icon, type IconName } from '../ui/Icon';
 import { BASIS_LABEL, colors, lazyStyles, serif, radius, space, type } from '../theme';
 import type { Repository } from '../db/repository';
+import { Column, ClaimBlock, Footnote, Para, PrayerBlock, PubHeader, PubSection, ReflectionPanel, ScriptureEntry } from './Publication';
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
 
 export type SheetKind = 'heritage' | 'scripture' | 'prayer';
-
-function ClaimList({ title, claims }: { title: string; claims: Claim[] }) {
-  return (
-    <View style={s.block}>
-      <Text style={s.h2}>{title}</Text>
-      {claims.map((c, i) => (
-        <View key={i} style={s.claim}>
-          <Text style={[s.badge, { color: colors[c.basis], borderColor: colors[c.basis] }]}>{BASIS_LABEL[c.basis]}</Text>
-          <Text style={s.body}>{c.text}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
 
 export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer, allPosts, onOpenPost, onPassageNote }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void; allPosts?: Post[]; onOpenPost?: (id: string) => void; onPassageNote?: (reference: string, post: Post) => void }) {
   const [exploring, setExploring] = useState<Passage | null>(null);
   useEffect(() => { setExploring(null); }, [post?.id]);
   const tabs: [SheetKind, string, IconName][] = [['heritage', 'Heritage', 'heritage'], ['scripture', 'Scripture', 'scripture'], ['prayer', 'Prayer', 'prayer']];
   const p = post?.pack;
+  const reviewed = !!p && isPackReviewed(p);
   return (
     <Modal visible={!!post} animationType="slide" transparent onRequestClose={onClose}>
 <SheetFrame>
       <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close panel" />
       <View style={s.sheet}>
         <View style={s.grab} />
-        <View style={s.tabs}>
+        <View style={s.tabs} accessibilityRole="tablist">
           {tabs.map(([k, label, ic]) => (
-            <Pressable key={k} onPress={() => onKind(k)} style={[s.tab, kind === k && s.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: kind === k }}>
-              <Icon name={ic} size={15} color={kind === k ? colors.onGold : colors.textDim} />
+            <Pressable key={k} onPress={() => onKind(k)} style={[s.tab, kind === k && s.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: kind === k }} aria-selected={kind === k}>
+              <Icon name={ic} size={15} color={kind === k ? colors.gold : colors.textDim} />
               <Text style={[s.tabText, kind === k && s.tabTextOn]}>{label}</Text>
             </Pressable>
           ))}
+          <View style={{ flex: 1 }} />
+          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close panel" style={s.closeBtn} hitSlop={6}><Icon name="close" size={18} color={colors.textDim} /></Pressable>
         </View>
         {p && post && (
           <ScrollView contentContainerStyle={s.content}>
-            <Text style={s.h1}>{p.name}</Text>
-            <Text style={s.meta}>{p.region} · {p.modernSetting}</Text>
+            <Column>
+            <PubHeader eyebrow={kind === 'heritage' ? p.category : kind === 'scripture' ? 'Scripture' : 'Prayer'} title={p.name} place={`${p.region} · ${p.modernSetting}`}
+              note={kind === 'heritage' ? (reviewed ? 'Reviewed by named reviewers.' : 'Pending expert review. Treat historical and archaeological notes as study aids and check them against reliable sources.') : undefined} />
             {kind === 'heritage' && (
               <>
-                <Text style={[s.meta, { marginBottom: space.sm }]} accessibilityLabel={isPackReviewed(p) ? 'Reviewed teaching' : 'Teaching text pending expert review'}>
-                  {isPackReviewed(p) ? 'Reviewed by named reviewers.' : 'Pending expert review. Treat historical and archaeological notes as study aids, and check them against reliable sources.'}
-                </Text>
-                <View style={s.block}>
-                  <Text style={s.h2}>The story</Text>
-                  {p.story.map((para, i) => (
-                    <Text key={i} style={[s.body, s.serifBody, { marginBottom: space.md }]}>{para}</Text>
-                  ))}
-                </View>
-                <ClaimList title="Biblical heritage" claims={p.heritage} />
-                <ClaimList title="Historical context" claims={p.historicalContext} />
-                <View style={s.block}>
-                  <Text style={s.h2}>Spiritual meaning</Text>
-                  <Text style={s.body}>{p.spiritual}</Text>
-                </View>
-                <View style={s.block}>
-                  <Text style={s.h2}>Living it today</Text>
+                <PubSection title="The story" first>
+                  {p.story.map((para, i) => <Para key={i} lede={i === 0}>{para}</Para>)}
+                </PubSection>
+                <PubSection title="Biblical heritage"><ClaimBlock claims={p.heritage} /></PubSection>
+                <PubSection title="Historical context"><ClaimBlock claims={p.historicalContext} /></PubSection>
+                <PubSection title="Spiritual meaning"><Para>{p.spiritual}</Para></PubSection>
+                <PubSection title="Living it today">
                   {p.application.map((a, i) => (
-                    <View key={i} style={s.bullet}><View style={s.dot} /><Text style={[s.body, { flex: 1 }]}>{a}</Text></View>
+                    <View key={i} style={s.bullet}><View style={s.dot} /><Text style={s.bulletText}>{a}</Text></View>
                   ))}
-                </View>
-                {(p.reflection || !!p.reflectionQuestions?.length) && (
-                  <View style={[s.block, s.reflect]}>
-                    <Text style={s.h2}>Reflect</Text>
-                    {!!p.reflection && <Text style={[s.body, s.serifBody, { fontStyle: 'italic' }]}>{p.reflection}</Text>}
-                    {p.reflectionQuestions?.map((q, i) => <Text key={i} style={[s.body, s.serifBody, { fontStyle: 'italic', marginTop: space.sm }]}>{q}</Text>)}
-                  </View>
-                )}
-                <Text style={s.legend}>
-                  Labels separate what the Bible says, what church tradition holds, and what archaeology or ancient sources support. Educational text is original to FaithScroll and has not yet had theological review.
-                </Text>
+                </PubSection>
+                {(p.reflection || !!p.reflectionQuestions?.length) && <ReflectionPanel intro={p.reflection} questions={p.reflectionQuestions} />}
+                <Footnote>Labels separate what the Bible says, what church tradition holds, and what archaeology or ancient sources support. Educational text is original to FaithScroll and has not yet had theological review.</Footnote>
               </>
             )}
             {kind === 'scripture' && exploring && allPosts && (
-              <View style={s.block}>
+              <View style={{ marginTop: space.md }}>
                 <ScriptureExplorer passage={exploring} posts={allPosts} onBack={() => setExploring(null)} onPassage={setExploring}
                   onOpenPost={(id) => { onClose(); onOpenPost?.(id); }}
                   onNote={(ps) => onPassageNote?.(formatRef(ps), post!)} />
               </View>
             )}
             {kind === 'scripture' && !exploring && (
-              <View style={s.block}>
-                <Text style={s.h2}>Related Scripture</Text>
+              <PubSection title="Related Scripture" first>
                 {p.scripture.map((r) => (
-                  <View key={r.reference} style={s.ref}>
-                    <Text style={s.refTitle}>{r.reference}</Text>
-                    <Text style={s.body}>{r.summary}</Text>
-                    {r.passage && (
-                      <View style={s.quote} accessible accessibilityLabel={`Quoted passage, ${r.passage.translation}. ${r.passage.text}`}>
-                        <Text style={[s.body, s.serifBody]}>{r.passage.text}</Text>
-                        <Text style={s.legend}>{r.passage.translation} · {r.passage.attribution}</Text>
-                      </View>
-                    )}
+                  <View key={r.reference}>
+                    <ScriptureEntry reference={r.reference} summary={r.summary} passage={r.passage} />
                     {allPosts && (
                       <Pressable onPress={() => { const ps = parseRef(r.reference); if (ps) setExploring(ps); }} accessibilityRole="button" accessibilityLabel={`Experience ${r.reference}`} style={s.expBtn}>
                         <Text style={s.expText}>Experience this Scripture</Text>
@@ -110,24 +75,25 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                     )}
                   </View>
                 ))}
-                <Text style={s.legend}>Summaries are paraphrases written for FaithScroll. FaithScroll does not contain the full Bible; the Experience view can link to a full chapter on an external site.</Text>
-              </View>
+                <Footnote>Summaries are paraphrases written for FaithScroll. FaithScroll does not contain the full Bible; the Experience view can link to a full chapter on an external site.</Footnote>
+              </PubSection>
             )}
             {kind === 'prayer' && (
-              <View style={s.block}>
-                <Text style={s.h2}>A prayer for {p.name}</Text>
-                <View style={s.prayerCard}><Text style={[s.body, s.prayer]}>{p.prayer}</Text></View>
-                <Text style={s.legend}>This prayer draws on: {p.prayerAnchors.join(' · ')}</Text>
+              <>
+                <PrayerBlock title={`A prayer for ${p.name}`} text={p.prayer} anchors={p.prayerAnchors} />
                 {onTogglePrayer && (
-                  <Pressable onPress={onTogglePrayer} style={s.noteCta} accessibilityRole="button" accessibilityLabel={prayerSaved ? 'Remove saved prayer' : 'Save this prayer'}>
-                    <Text style={s.noteCtaText}>{prayerSaved ? 'Prayer saved — tap to remove' : 'Save this prayer'}</Text>
+                  <Pressable onPress={onTogglePrayer} style={[s.ghostCta, prayerSaved && { backgroundColor: colors.oliveSoft }]} accessibilityRole="button" accessibilityLabel={prayerSaved ? 'Remove saved prayer' : 'Save this prayer'}>
+                    <Icon name="save" size={16} color={prayerSaved ? colors.olive : colors.text} filled={prayerSaved} />
+                    <Text style={s.ghostText}>{prayerSaved ? 'Saved to your library' : 'Save this prayer'}</Text>
                   </Pressable>
                 )}
-              </View>
+              </>
             )}
             <Pressable onPress={onNote} style={s.noteCta} accessibilityRole="button">
+              <Icon name="note" size={16} color={colors.onGold} />
               <Text style={s.noteCtaText}>Write a Bible note about this</Text>
             </Pressable>
+            </Column>
           </ScrollView>
         )}
       </View>
@@ -178,35 +144,28 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
 
 const s = lazyStyles(() => StyleSheet.create({
   scrim: { flex: 1, backgroundColor: colors.scrim },
-  sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%', paddingBottom: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: space.sm },
-  tabs: { flexDirection: 'row', paddingHorizontal: space.lg, gap: space.sm, marginBottom: space.xs },
-  tab: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingVertical: space.sm, paddingHorizontal: space.lg, minHeight: 40, borderRadius: radius.pill, backgroundColor: colors.surfaceHi },
-  tabOn: { backgroundColor: colors.gold },
-  tabText: { color: colors.textDim, fontWeight: '600' },
-  tabTextOn: { color: colors.onGold },
-  content: { padding: space.xl, paddingBottom: 48 },
-  serifBody: { fontFamily: serif, fontSize: type.bodyLg, lineHeight: 28 },
-  bullet: { flexDirection: 'row', gap: space.sm, marginBottom: space.sm, alignItems: 'flex-start' },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold, marginTop: space.sm },
-  quote: { marginTop: space.sm, paddingLeft: space.md, borderLeftWidth: 2, borderLeftColor: colors.goldDim },
-  expBtn: { marginTop: space.md, alignSelf: 'flex-start', backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 40, justifyContent: 'center' },
-  expText: { color: colors.onGold, fontWeight: '800', fontSize: type.small },
-  prayerCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  h1: { color: colors.text, fontFamily: serif, fontSize: type.display, fontWeight: '700', lineHeight: 36 },
-  h2: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: space.sm },
+  sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '90%', width: '100%', maxWidth: 820, alignSelf: 'center', paddingBottom: space.lg },
+  grab: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: space.sm },
+  tabs: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, gap: space.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 44, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tabOn: { borderBottomColor: colors.gold },
+  tabText: { color: colors.textDim, fontWeight: '600', fontSize: type.body },
+  tabTextOn: { color: colors.text },
+  closeBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  content: { paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: 48 },
+  bullet: { flexDirection: 'row', gap: space.md, marginBottom: space.md, alignItems: 'flex-start' },
+  bulletText: { flex: 1, color: colors.text, fontSize: type.bodyLg, lineHeight: 25 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.olive, marginTop: 10 },
+  expBtn: { marginTop: -space.sm, marginBottom: space.xl, alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space.lg, minHeight: 40, justifyContent: 'center', backgroundColor: colors.surfaceHi },
+  expText: { color: colors.gold, fontWeight: '700', fontSize: type.small },
+  ghostCta: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.xl, minHeight: 44 },
+  ghostText: { color: colors.text, fontWeight: '600', fontSize: type.body },
+  noteCta: { marginTop: space.xl, backgroundColor: colors.gold, borderRadius: radius.pill, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  noteCtaText: { color: colors.onGold, fontWeight: '700' },
+  h1: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', lineHeight: 28 },
   meta: { color: colors.textDim, fontSize: type.small, marginTop: space.xs },
-  block: { marginTop: space.lg },
-  claim: { marginBottom: space.md },
-  badge: { alignSelf: 'flex-start', fontSize: type.caption, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2, marginBottom: space.xs },
-  body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 25 },
-  reflect: { backgroundColor: colors.surface, padding: space.lg, borderRadius: radius.lg, borderLeftWidth: 3, borderLeftColor: colors.gold },
-  ref: { marginBottom: space.md, backgroundColor: colors.surface, padding: space.lg, borderRadius: radius.lg, borderLeftWidth: 3, borderLeftColor: colors.gold },
-  refTitle: { color: colors.text, fontFamily: serif, fontWeight: '700', fontSize: type.title, marginBottom: space.xs },
-  prayer: { fontFamily: serif, fontSize: type.title, lineHeight: 31, fontStyle: 'italic' },
   legend: { color: colors.textDim, fontSize: type.caption, marginTop: space.lg, lineHeight: 18 },
-  noteCta: { marginTop: space.xl, backgroundColor: colors.gold, borderRadius: radius.pill, paddingVertical: space.md, minHeight: 48, alignItems: 'center' },
-  noteCtaText: { color: colors.onGold, fontWeight: '800' },
+  body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 25 },
   note: { backgroundColor: colors.surfaceHi, padding: space.md, borderRadius: radius.md, marginBottom: space.sm },
   compose: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg, alignItems: 'flex-end' },
   input: { flex: 1, color: colors.text, backgroundColor: colors.surfaceHi, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, maxHeight: 100 },
