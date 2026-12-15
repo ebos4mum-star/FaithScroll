@@ -17,6 +17,7 @@ import Heart from 'lucide-react-native/icons/heart';
 import History from 'lucide-react-native/icons/history';
 import House from 'lucide-react-native/icons/house';
 import Landmark from 'lucide-react-native/icons/landmark';
+import Ellipsis from 'lucide-react-native/icons/ellipsis';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import MessageCircle from 'lucide-react-native/icons/message-circle';
 import Moon from 'lucide-react-native/icons/moon';
@@ -69,6 +70,7 @@ const MAP = {
   close: X,
   plus: Plus,
   pin: MapPin,
+  more: Ellipsis,
   help: CircleHelp,
   pray: HandHelping,
   reflect: PenLine,

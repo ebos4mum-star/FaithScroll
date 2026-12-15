@@ -7,7 +7,7 @@
  *  - `prayedCount` is `null` unless the request is `source: 'shared'` (real community data). Local and demo
  *    requests never show counts; they only show whether *you* prayed.
  */
-export type PrayerSource = 'local-demo' | 'local-mine' | 'shared';
+export type PrayerSource = 'local-demo' | 'local-mine' | 'saved-remote' | 'shared';
 export type PrayerStatus = 'open' | 'answered';
 export const PRAYER_CATEGORIES = ['Healing', 'Family', 'Guidance', 'Grief', 'Peace', 'Gratitude', 'Other'] as const;
 export type PrayerCategory = (typeof PRAYER_CATEGORIES)[number];
@@ -60,5 +60,5 @@ export interface PrayerWallService {
 
 /** The label that must accompany any non-shared request in the UI. */
 export function sourceLabel(s: PrayerSource): string | null {
-  return s === 'local-demo' ? 'Sample · demonstration only' : s === 'local-mine' ? 'Only on this device · not shared' : null;
+  return s === 'local-demo' ? 'Sample · demonstration only' : s === 'local-mine' ? 'Only on this device · not shared' : s === 'saved-remote' ? 'Saved copy on this device · private' : null;
 }

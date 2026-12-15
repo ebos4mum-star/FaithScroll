@@ -247,6 +247,9 @@ export class Repository {
     return res;
   }
 
+  async deletePref(key: string): Promise<void> {
+    await this.db.runAsync('DELETE FROM prefs WHERE key = ?', [key]);
+  }
   async getPref(key: string): Promise<string | null> {
     const r = await this.db.getFirstAsync<{ value: string }>('SELECT value FROM prefs WHERE key = ?', [key]);
     return r?.value ?? null;

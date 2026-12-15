@@ -177,6 +177,7 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
   async block(userId: string): Promise<void> {
     await ok(this.c.from('blocks').insert({ blocker_id: await this.uid(), blocked_id: userId }) as any).catch((e) => { if ((e as CommunityError).code !== 'duplicate') throw e; });
   }
+  async blockRequestAuthor(requestId: string): Promise<void> { await ok(this.c.rpc('block_request_author', { p_request: requestId }) as any); }
   async unblock(userId: string): Promise<void> {
     await ok(this.c.from('blocks').delete().eq('blocker_id', await this.uid()).eq('blocked_id', userId) as any);
   }

@@ -75,6 +75,8 @@ export interface CommunityService {
   listFollowing(): Promise<FollowTarget[]>;
   report(target: { type: ReportTargetType; id: string }, reason: ReportReason, details?: string): Promise<void>;
   block(userId: string): Promise<void>;
+  /** Blocks the (possibly anonymous) author of a request; their identity is never revealed to the caller. */
+  blockRequestAuthor(requestId: string): Promise<void>;
   unblock(userId: string): Promise<void>;
   listBlocked(): Promise<string[]>;
   // notifications

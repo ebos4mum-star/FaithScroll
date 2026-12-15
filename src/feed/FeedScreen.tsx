@@ -17,6 +17,12 @@ import { interleaveTrivia, type FeedItem } from '../daily/trivia';
 import { loadPrefs } from '../state/prefs';
 import { TriviaPage } from './TriviaPage';
 import { ViewTracker } from './viewTracker';
+import { session } from '../state/session';
+import { useCommunity } from '../community/context';
+import { creatorKey } from '../community/creator';
+import type { Engagement } from '../community/types';
+import { MoreSheet, RemoteCommentSheet } from './SocialSheets';
+import { savePrefs } from '../state/prefs';
 
 interface ViewToken {
   index?: number | null;
@@ -35,6 +41,13 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
   const [sheet, setSheet] = useState<{ post: Post; kind: SheetKind } | null>(null);
   const [commentPost, setCommentPost] = useState<Post | null>(null);
   const [notePost, setNotePost] = useState<Post | null>(null);
+  const [morePost, setMorePost] = useState<Post | null>(null);
+  const [allPosts, setAllPosts] = useState<Post[]>([]);
+  const [following, setFollowing] = useState<string[]>([]);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const [engagement, setEngagement] = useState<Record<string, Engagement>>({});
+  const { community, session: account } = useCommunity();
+  const signedIn = !!account;
   const [noteCounts, setNoteCounts] = useState<Record<string, number>>({});
   const [dbError, setDbError] = useState<string | null>(null);
   const repo = useRef<Repository | null>(null);
@@ -57,12 +70,16 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
           ...emptySignals(Date.now()), interests: prefs.interests, language: prefs.language,
           liked: new Set(Object.entries(st).filter(([, v]) => v.liked).map(([k]) => k)),
           saved: new Set(Object.entries(st).filter(([, v]) => v.saved).map(([k]) => k)),
+          dismissed: new Set(prefs.notInterested), following: new Set(prefs.following),
           notedPosts: new Set(Object.keys(nc)),
           views: Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { viewCount: v.viewCount, lastViewedAt: v.lastViewedAt, totalMs: v.totalMs }])),
         };
         if (alive) {
           setItems(interleaveTrivia(rankPosts(all, sig), trivia, new Set(Object.keys(answers)), prefs.triviaEnabled));
           setStates(st);
+          setAllPosts(all);
+          setFollowing(prefs.following);
+          setDismissed(prefs.notInterested);
           setNoteCounts(nc);
           setSavedPrayers(new Set(sp.map((x) => x.packId)));
         }
@@ -80,6 +97,20 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
     const sub = AppState.addEventListener('change', (s) => setAppActive(s === 'active'));
     return () => sub.remove();
   }, []);
+
+  // After a palette change the shell remounts: return to the page the user was on.
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current || jumpTo || !session.feedPostId || size.h === 0 || items.length === 0) return;
+    restored.current = true;
+    const i = items.findIndex((it) => it.kind === 'post' && it.post.id === session.feedPostId);
+    if (i > 0) { listRef.current?.scrollToIndex({ index: i, animated: false }); setActiveIndex(i); }
+  }, [items, size.h, jumpTo]);
+
+  useEffect(() => {
+    const it = items[activeIndex];
+    if (it?.kind === 'post') session.feedPostId = it.post.id;
+  }, [items, activeIndex]);
 
   useEffect(() => {
     if (!jumpTo || size.h === 0) return;
@@ -110,14 +141,51 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
     await (on ? lib.current?.unsavePrayer(packId) : lib.current?.savePrayer(packId))?.catch?.(() => {});
   }, [savedPrayers]);
 
+  // Genuine community counts for the posts near the current page (never invented; empty when the service is off).
+  useEffect(() => {
+    if (community.status !== 'ready') { setEngagement({}); return; }
+    const ids = items.slice(Math.max(0, activeIndex - 1), activeIndex + 4).flatMap((it) => (it.kind === 'post' ? [it.post.id] : []));
+    if (ids.length === 0) return;
+    let alive = true;
+    community.engagement(ids).then((e) => alive && setEngagement((old) => ({ ...old, ...e }))).catch(() => {});
+    return () => { alive = false; };
+  }, [community, items, activeIndex, account?.userId]);
+
+  const goTo = useCallback((postId: string) => {
+    const i = items.findIndex((it) => it.kind === 'post' && it.post.id === postId);
+    if (i >= 0) { listRef.current?.scrollToIndex({ index: i, animated: false }); setActiveIndex(i); }
+  }, [items]);
+
+  const toggleFollow = useCallback(async (post: Post) => {
+    const key = creatorKey(post);
+    const on = following.includes(key);
+    const next = on ? following.filter((k) => k !== key) : [...following, key];
+    setFollowing(next);
+    if (repo.current) await savePrefs(repo.current, { following: next }).catch(() => {});
+    if (signedIn) await (on ? community.unfollow({ type: 'creator', key }) : community.follow({ type: 'creator', key })).catch(() => {});
+  }, [following, signedIn, community]);
+
+  const notInterested = useCallback(async (post: Post) => {
+    const next = [...new Set([...dismissed, post.id])];
+    setDismissed(next);
+    if (repo.current) await savePrefs(repo.current, { notInterested: next }).catch(() => {});
+    // Remove it from the current feed immediately without moving the viewer: step to the next page.
+    setItems((cur) => cur.filter((it) => !(it.kind === 'post' && it.post.id === post.id)));
+  }, [dismissed]);
+
   const patchState = useCallback(async (post: Post, patch: Partial<UserState>) => {
     setStates((s) => ({ ...s, [post.id]: { ...{ liked: false, saved: false }, ...s[post.id], ...patch } }));
+    // A like becomes public only for a signed-in account; guests keep it private on this device.
+    if (patch.liked !== undefined && signedIn && community.status === 'ready') {
+      setEngagement((e) => { const cur = e[post.id]; return cur ? { ...e, [post.id]: { ...cur, likedByMe: !!patch.liked, likes: Math.max(0, cur.likes + (patch.liked ? 1 : -1)) } } : e; });
+      community.setLike(post.id, !!patch.liked).catch(() => {});
+    }
     await repo.current?.setUserState(post.id, patch).catch(() => {});
-  }, []);
+  }, [signedIn, community]);
 
   const share = (post: Post) => Share.share({ message: `${post.title}\n${post.media.url}`, url: post.media.url }).catch(() => {});
 
-  const sheetOpen = !!sheet || !!commentPost || !!notePost;
+  const sheetOpen = !!sheet || !!commentPost || !!notePost || !!morePost;
 
   return (
     <View style={styles.root} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
@@ -139,7 +207,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
           maxToRenderPerBatch={2}
           initialNumToRender={1}
           removeClippedSubviews
-          extraData={{ savedPrayers, activeIndex, muted, appActive, sheetOpen, states, noteCounts, paused }}
+          extraData={{ engagement, following, savedPrayers, activeIndex, muted, appActive, sheetOpen, states, noteCounts, paused }}
           renderItem={({ item: entry, index }) => {
             if (entry.kind === 'trivia') {
               return (
@@ -168,6 +236,9 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
               onShare={() => share(item)}
               onOpenSheet={(kind) => setSheet({ post: item, kind })}
               onMetric={record}
+              onMore={() => setMorePost(item)}
+              likeCount={engagement[item.id]?.likes}
+              commentCount={engagement[item.id]?.comments}
             />
             );
           }}
@@ -180,7 +251,11 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
       {dbError && <Text style={styles.dbErr}>SQLite unavailable ({dbError}); using in-memory catalog.</Text>}
       <InfoSheet prayerSaved={!!sheet && savedPrayers.has(sheet.post.pack.id)} onTogglePrayer={() => sheet && void togglePrayer(sheet.post.pack.id)} post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kind) => setSheet((s) => (s ? { ...s, kind } : s))} onNote={() => { const p = sheet?.post ?? null; setSheet(null); setNotePost(p); }} />
       <NoteSheet post={notePost} repo={repo.current} onClose={() => setNotePost(null)} onChanged={() => { void refreshCounts(); onNotesChanged(); }} />
-      <CommentSheet post={commentPost} repo={repo.current} onClose={() => setCommentPost(null)} />
+      {community.status === 'ready'
+        ? <RemoteCommentSheet post={commentPost} community={community} signedIn={signedIn} onClose={() => setCommentPost(null)} onChanged={() => { if (commentPost) community.engagement([commentPost.id]).then((e) => setEngagement((o) => ({ ...o, ...e }))).catch(() => {}); }} />
+        : <CommentSheet post={commentPost} repo={repo.current} onClose={() => setCommentPost(null)} />}
+      <MoreSheet post={morePost} all={allPosts} following={!!morePost && following.includes(creatorKey(morePost))} community={community} signedIn={signedIn}
+        onClose={() => setMorePost(null)} onFollow={() => morePost && void toggleFollow(morePost)} onNotInterested={() => morePost && void notInterested(morePost)} onOpenPost={goTo} />
     </View>
   );
 }

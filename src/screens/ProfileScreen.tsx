@@ -10,10 +10,11 @@ import { DiagnosticsPanel } from './DiagnosticsPanel';
 import { loadPrefs, savePrefs, interestOptions, LANGUAGES, DEFAULT_PREFS, type Prefs } from '../state/prefs';
 import { buildLibraryBackup, parseLibraryBackup } from '../library/backup';
 import type { DayProgress, ReflectionRecord, ViewRecord } from '../db/library';
+import { AccountScreen } from './AccountScreen';
 import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '../ui/kit';
 import { colors, lazyStyles, serif } from '../theme';
 
-type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data';
+type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account';
 const MENU: [View_, string, string, IconName][] = [
   ['notes', 'My Bible Notes', 'Private notes with Scripture references', 'notes'],
   ['saved', 'Saved posts', 'Posts you saved from Home', 'save'],
@@ -21,6 +22,7 @@ const MENU: [View_, string, string, IconName][] = [
   ['reflections', 'Personal reflections', 'Your own words, only on this device', 'reflect'],
   ['daily', 'Daily Faith history', 'Past Five Minutes journeys', 'daily'],
   ['history', 'Viewing history', 'Used for on-device suggestions only', 'history'],
+  ['account', 'Community account', 'Optional — only for the Prayer Wall, comments and following', 'profile'],
   ['settings', 'Settings', 'Appearance, interests, language, trivia, developer tools', 'settings'],
   ['data', 'Export & restore', 'Back up everything you wrote', 'export'],
 ];
@@ -32,12 +34,13 @@ export function ProfileScreen({ onOpenPost, notesVersion, muted, onMutedChange, 
   useEffect(() => { getStores().then(async (s) => { setStores(s); setPosts(await s.repo.loadPosts()); }).catch(() => {}); }, []);
   const name = (id: string) => posts.find((p) => p.pack.id === id)?.pack.name ?? id;
 
+  if (view === 'account') return <Sub title="Community account" back={() => setView('menu')}><AccountScreen /></Sub>;
   if (view === 'notes') return <Sub title="My Bible Notes" back={() => setView('menu')} flush><NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} /></Sub>;
   if (view === 'menu') {
     return (
       <Page>
         <ScreenTitle title="Profile" subtitle="Your spiritual library" />
-        <Banner title="Private by design" text="There is no account. Everything here is stored only on this device and is never uploaded. Suggestions on Home are computed on your phone." />
+        <Banner title="Private by design" text="You do not need an account. Notes, reflections, history, saved prayers and suggestions stay only on this device and are never uploaded. An optional community account is used only for shared features like the Prayer Wall." />
         {MENU.map(([v, t, d, ic]) => (
           <Pressable key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t}>
             <Card style={st.menuCard}><View style={st.menuIcon}><Icon name={ic} size={20} color={colors.gold} /></View><View style={{ flex: 1 }}><Text style={st.menuT}>{t}</Text><Text style={st.menuD}>{d}</Text></View><Icon name="next" size={18} color={colors.textFaint} /></Card>
@@ -181,6 +184,13 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
       </Section>
       <Section title="Bible trivia">
         <View style={st.sw}><Text style={st.menuT}>Occasional questions in Home</Text><Switch value={prefs.triviaEnabled} onValueChange={(v) => update({ triviaEnabled: v })} accessibilityLabel="Show Bible trivia in Home" /></View>
+      </Section>
+      <Section title="Your feed choices">
+        <Text style={st.menuD}>{prefs.following.length} followed creator{prefs.following.length === 1 ? '' : 's'} · {prefs.notInterested.length} hidden post{prefs.notInterested.length === 1 ? '' : 's'}. These only shape Home on this device.</Text>
+        <View style={st.wrap}>
+          <Pill label="Unhide all posts" a11y="Reset hidden posts" onPress={() => prefs.notInterested.length > 0 && update({ notInterested: [] })} />
+          <Pill label="Unfollow all creators" onPress={() => prefs.following.length > 0 && update({ following: [] })} />
+        </View>
       </Section>
       <Section title="Developer">
         <Button label="Open playback probe & diagnostics" kind="ghost" onPress={() => setDev(true)} />

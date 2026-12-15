@@ -1,0 +1,105 @@
+import React, { useEffect, useState } from 'react';
+import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCommunity } from '../community/context';
+import { checkHandle } from '../community/guard';
+import type { AppNotification } from '../community/types';
+import { Banner, Button, Card, Empty, Pill, Section } from '../ui/kit';
+import { colors, lazyStyles } from '../theme';
+
+const msg = (e: unknown) => String((e as Error)?.message ?? e);
+const NOTE_TEXT: Record<AppNotification['kind'], string> = {
+  prayed: 'Someone prayed for your request.', response: 'Someone responded to your request.', answered: 'A request you prayed for was marked answered.',
+  reply: 'Someone replied to your comment.', follow: 'Someone followed you.', moderation: 'A moderator updated something you posted.',
+};
+
+/** Optional account. Guests never need this: notes, saved items, history and the private prayer list stay on the device. */
+export function AccountScreen() {
+  const { community, session, profile, refresh } = useCommunity();
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState(false);
+  const [handle, setHandle] = useState('');
+  const [display, setDisplay] = useState('');
+  const [bio, setBio] = useState('');
+  const [info, setInfo] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [notes, setNotes] = useState<AppNotification[]>([]);
+  const [blocked, setBlocked] = useState<string[]>([]);
+
+  useEffect(() => { if (profile) { setHandle(profile.handle); setDisplay(profile.displayName); setBio(profile.bio); } }, [profile]);
+  useEffect(() => {
+    if (!session) return;
+    community.listNotifications(30).then(setNotes).catch(() => {});
+    community.listBlocked().then(setBlocked).catch(() => {});
+  }, [community, session]);
+
+  const run = async (fn: () => Promise<unknown>, done?: string) => { try { setErr(null); setInfo(null); await fn(); if (done) setInfo(done); } catch (e) { setErr(msg(e)); } };
+
+  if (community.status === 'unconfigured') {
+    return (
+      <View>
+        <Banner title="Accounts are not switched on in this build" text="You do not need an account to use FaithScroll. When the community service is activated, you will be able to create an optional account to post prayer requests, respond to others, like and comment. Everything private stays on your phone either way." />
+      </View>
+    );
+  }
+
+  if (!session) {
+    return (
+      <View>
+        <Banner title="Optional" text="An account is only for community features (prayer wall, public likes and comments, following). Sign in with an email code — no password. Your notes, reflections, history and private prayers are never uploaded." />
+        <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Email address" />
+        {!sent ? (
+          <Button label="Email me a sign-in code" onPress={() => void run(async () => { await community.sendEmailCode(email.trim()); setSent(true); }, 'Code sent. Check your email.')} />
+        ) : (
+          <View>
+            <TextInput value={code} onChangeText={setCode} autoCapitalize="none" keyboardType="number-pad" placeholder="Code from the email" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Sign-in code" />
+            <Button label="Sign in" onPress={() => void run(async () => { await community.verifyEmailCode(email.trim(), code.trim()); await refresh(); })} />
+          </View>
+        )}
+        {info && <Text style={st.ok}>{info}</Text>}
+        {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
+      </View>
+    );
+  }
+
+  return (
+    <View>
+      <Text style={st.lead}>Signed in as {session.email ?? 'your account'}</Text>
+      <Section title="Public profile">
+        <Text style={st.fine}>Your handle and display name are what other people see. Anonymous prayer requests hide them.</Text>
+        <TextInput value={handle} onChangeText={setHandle} autoCapitalize="none" placeholder="handle (letters, numbers, _)" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Handle" />
+        <TextInput value={display} onChangeText={setDisplay} maxLength={40} placeholder="Display name" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Display name" />
+        <TextInput value={bio} onChangeText={setBio} maxLength={160} multiline placeholder="A short bio (optional)" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Bio" />
+        <Button label="Save profile" onPress={() => { const p = checkHandle(handle); if (p) { setErr(p); return; } void run(async () => { await community.saveProfile({ handle, displayName: display, bio }); await refresh(); }, 'Profile saved.'); }} />
+      </Section>
+      <Section title="Notifications">
+        {notes.length === 0 ? <Empty text="Nothing new. You will see activity on your requests here." /> : notes.map((n) => (
+          <Card key={n.id}><Text style={[st.lead, !n.read && { color: colors.text, fontWeight: '700' }]}>{NOTE_TEXT[n.kind] ?? 'Update'}</Text></Card>
+        ))}
+        {notes.some((n) => !n.read) && <Pill label="Mark all read" onPress={() => void run(async () => { await community.markNotificationsRead(notes.filter((n) => !n.read).map((n) => n.id)); setNotes(notes.map((n) => ({ ...n, read: true }))); })} />}
+      </Section>
+      <Section title="Blocked people">
+        {blocked.length === 0 ? <Empty text="You have not blocked anyone." /> : blocked.map((id) => (
+          <Card key={id}><Text style={st.lead}>A blocked member</Text><Pill label="Unblock" onPress={() => void run(async () => { await community.unblock(id); setBlocked((b) => b.filter((x) => x !== id)); })} /></Card>
+        ))}
+      </Section>
+      <Section title="Account">
+        <Button label="Sign out" kind="ghost" onPress={() => void run(async () => { await community.signOut(); await refresh(); })} />
+        <Button label="Delete my account" kind="danger" onPress={() => Alert.alert('Delete your account?', 'This permanently removes your profile, public requests, responses, comments, likes and follows from the community. Things stored only on this device are not affected.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Delete account', style: 'destructive', onPress: () => void run(async () => { await community.deleteAccount(); await refresh(); }, 'Your account was deleted.') },
+        ])} />
+      </Section>
+      {info && <Text style={st.ok}>{info}</Text>}
+      {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
+    </View>
+  );
+}
+
+const st = lazyStyles(() => StyleSheet.create({
+  lead: { color: colors.textDim, fontSize: 13, marginVertical: 4 },
+  fine: { color: colors.textFaint, fontSize: 12, lineHeight: 17, marginBottom: 4 },
+  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12, minHeight: 48, marginVertical: 6, fontSize: 15 },
+  ok: { color: colors.evidence, marginVertical: 6, fontSize: 13 },
+  err: { color: colors.danger, marginVertical: 6 },
+}));

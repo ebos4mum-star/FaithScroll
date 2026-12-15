@@ -38,7 +38,7 @@ const post = POSTS[0];
 const baseProps = () => ({
   post, width: 390, height: 700, mounted: false, active: false, muted: true, liked: false, saved: false, noteCount: 0,
   onMutedChange: jest.fn(), onLike: jest.fn(), onSave: jest.fn(), onComment: jest.fn(), onShare: jest.fn(), onNote: jest.fn(),
-  onOpenSheet: jest.fn(), onMetric: jest.fn(),
+  onOpenSheet: jest.fn(), onMetric: jest.fn(), onMore: jest.fn(),
 });
 
 describe('PostPage', () => {

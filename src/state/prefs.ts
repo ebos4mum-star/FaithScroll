@@ -1,8 +1,8 @@
 import type { Repository } from '../db/repository';
 
-export interface Prefs { interests: string[]; language: string; triviaEnabled: boolean; reminder: string | null; onboarded: boolean; appearance: Appearance }
+export interface Prefs { interests: string[]; language: string; triviaEnabled: boolean; reminder: string | null; onboarded: boolean; appearance: Appearance; notInterested: string[]; following: string[] }
 export type Appearance = 'system' | 'light' | 'dark';
-export const DEFAULT_PREFS: Prefs = { interests: [], language: 'en', triviaEnabled: true, reminder: null, onboarded: false, appearance: 'system' };
+export const DEFAULT_PREFS: Prefs = { interests: [], language: 'en', triviaEnabled: true, reminder: null, onboarded: false, appearance: 'system', notInterested: [], following: [] };
 /** Languages the content exists in. Only English ships today; the picker exists so the data model is ready. */
 export const LANGUAGES: { code: string; label: string; available: boolean }[] = [
   { code: 'en', label: 'English', available: true },
@@ -12,10 +12,10 @@ export const LANGUAGES: { code: string; label: string; available: boolean }[] = 
 ];
 
 export async function loadPrefs(repo: Repository): Promise<Prefs> {
-  const [i, l, t, r, o, ap] = await Promise.all(['interests', 'language', 'trivia', 'reminder', 'onboarded', 'appearance'].map((k) => repo.getPref(`p2.${k}`)));
-  let interests: string[] = [];
-  try { const v = JSON.parse(i ?? '[]'); if (Array.isArray(v)) interests = v.filter((x) => typeof x === 'string'); } catch { /* defaults */ }
-  return { interests, language: l || 'en', triviaEnabled: t !== '0', reminder: r || null, onboarded: o === '1', appearance: ap === 'light' || ap === 'dark' ? ap : 'system' };
+  const [i, l, t, r, o, ap, ni, fo] = await Promise.all(['interests', 'language', 'trivia', 'reminder', 'onboarded', 'appearance', 'notInterested', 'following'].map((k) => repo.getPref(`p2.${k}`)));
+  const list = (raw: string | null): string[] => { try { const v = JSON.parse(raw ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } };
+  const interests = list(i);
+  return { interests, language: l || 'en', triviaEnabled: t !== '0', reminder: r || null, onboarded: o === '1', appearance: ap === 'light' || ap === 'dark' ? ap : 'system', notInterested: list(ni), following: list(fo) };
 }
 export async function savePrefs(repo: Repository, patch: Partial<Prefs>): Promise<void> {
   const w = (k: string, v: string) => repo.setPref(`p2.${k}`, v);
@@ -23,6 +23,8 @@ export async function savePrefs(repo: Repository, patch: Partial<Prefs>): Promis
   if (patch.language) await w('language', patch.language);
   if (patch.triviaEnabled !== undefined) await w('trivia', patch.triviaEnabled ? '1' : '0');
   if (patch.reminder !== undefined) await w('reminder', patch.reminder ?? '');
+  if (patch.notInterested) await w('notInterested', JSON.stringify(patch.notInterested));
+  if (patch.following) await w('following', JSON.stringify(patch.following));
   if (patch.appearance) await w('appearance', patch.appearance);
   if (patch.onboarded !== undefined) await w('onboarded', patch.onboarded ? '1' : '0');
 }

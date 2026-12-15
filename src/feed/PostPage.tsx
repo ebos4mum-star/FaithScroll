@@ -7,6 +7,9 @@ import { Icon, type IconName } from '../ui/Icon';
 import { colors, serif, lazyStyles } from '../theme';
 import { pageLayout } from './layout';
 import type { SheetKind } from './Sheets';
+import { safeExternalUrl } from '../community/guard';
+
+const open = (u: string | undefined) => { const safe = u ? safeExternalUrl(u) : null; if (safe) Linking.openURL(safe).catch(() => {}); };
 
 interface Props {
   post: Post;
@@ -26,6 +29,10 @@ interface Props {
   onNote: () => void;
   onOpenSheet: (k: SheetKind) => void;
   onMetric: (m: PlayerMetric) => void;
+  onMore: () => void;
+  /** Real community counts; undefined when the community service is not live (nothing is invented). */
+  likeCount?: number;
+  commentCount?: number;
 }
 
 /**
@@ -52,16 +59,19 @@ function PostPageImpl(p: Props) {
 
       <View style={styles.bar}>
         <View style={styles.attrRow}>
-          <Pressable onPress={() => Linking.openURL(m.url).catch(() => {})} accessibilityRole="link" accessibilityLabel={`Open original ${m.format} on ${p.post.sourcePlatform}`} hitSlop={6}>
+          <Pressable onPress={() => open(m.url)} accessibilityRole="link" accessibilityLabel={`Open original ${m.format} on ${p.post.sourcePlatform}`} hitSlop={6}>
             <Text style={styles.platform}>{p.post.sourcePlatform} ↗</Text>
           </Pressable>
-          <Pressable onPress={() => p.post.creator.profileUrl && Linking.openURL(p.post.creator.profileUrl).catch(() => {})} accessibilityRole="link" style={{ flexShrink: 1 }}>
+          <Pressable onPress={() => open(p.post.creator.profileUrl)} accessibilityRole="link" style={{ flexShrink: 1 }}>
             <Text style={styles.creator} numberOfLines={1}>by {p.post.creator.name}</Text>
           </Pressable>
           {p.post.biblicalLocation && <View style={styles.locRow}><Icon name="pin" size={12} color={colors.gold} /><Text style={styles.loc} numberOfLines={1}>{p.post.biblicalLocation}</Text></View>}
           <Text style={styles.fmt}>{FORMAT_LABEL[m.format]}</Text>
           {status === 'buffering' && <Text style={styles.buffer}>Buffering…</Text>}
           <View style={{ flex: 1 }} />
+          <Pressable onPress={p.onMore} accessibilityRole="button" accessibilityLabel="More options" style={styles.mute} hitSlop={8}>
+            <Icon name="more" size={16} />
+          </Pressable>
           <Pressable onPress={() => p.onMutedChange(!p.muted)} accessibilityRole="button" accessibilityLabel={p.muted ? 'Unmute' : 'Mute'} style={styles.mute} hitSlop={8}>
             <Icon name={p.muted ? 'soundOff' : 'soundOn'} size={16} />
           </Pressable>
@@ -69,8 +79,8 @@ function PostPageImpl(p: Props) {
         <Text style={styles.title} numberOfLines={2}>{p.post.title}</Text>
 
         <View style={styles.actions}>
-          <Action icon="like" filled={p.liked} label="Like" on={p.liked} onPress={p.onLike} hint="Demo action, stored on this device only" />
-          <Action icon="comment" label="Comment" onPress={p.onComment} hint="Demo comments, stored on this device only" />
+          <Action icon="like" filled={p.liked} label="Like" count={p.likeCount} on={p.liked} onPress={p.onLike} hint="Your like is private to this device unless you are signed in to a community account" />
+          <Action icon="comment" label="Comment" count={p.commentCount} onPress={p.onComment} hint="Open comments" />
           <Action icon="save" filled={p.saved} label={p.saved ? 'Saved' : 'Save'} on={p.saved} onPress={p.onSave} hint="Demo action, stored on this device only" />
           <Action icon="share" label="Share" onPress={p.onShare} />
           <Action icon="note" label="Note" badge={p.noteCount} onPress={p.onNote} hint="Write a private Bible note about this post" />
@@ -85,7 +95,7 @@ function PostPageImpl(p: Props) {
 }
 export const PostPage = memo(PostPageImpl);
 
-function Action(a: { icon: IconName; filled?: boolean; label: string; on?: boolean; gold?: boolean; badge?: number; hint?: string; onPress: () => void }) {
+function Action(a: { count?: number; icon: IconName; filled?: boolean; label: string; on?: boolean; gold?: boolean; badge?: number; hint?: string; onPress: () => void }) {
   const tint = a.on || a.gold ? colors.gold : colors.text;
   return (
     <Pressable onPress={a.onPress} style={styles.action} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} accessibilityState={{ selected: !!a.on }} hitSlop={4}>
@@ -97,7 +107,7 @@ function Action(a: { icon: IconName; filled?: boolean; label: string; on?: boole
           </View>
         )}
       </View>
-      <Text style={[styles.cap, a.gold && { color: colors.gold }]} numberOfLines={1}>{a.label}</Text>
+      <Text style={[styles.cap, a.gold && { color: colors.gold }]} numberOfLines={1}>{a.count !== undefined && a.count > 0 ? String(a.count) : a.label}</Text>
     </Pressable>
   );
 }

@@ -13,9 +13,11 @@ import { maybeSyncCatalog } from './src/catalog/auto';
 import { POSTS } from './src/data/posts';
 import { interestOptions, loadPrefs, savePrefs, type Appearance } from './src/state/prefs';
 import { colors, lazyStyles, setScheme } from './src/theme';
+import { session } from './src/state/session';
+import { CommunityProvider } from './src/community/context';
 
 /** Five tabs. There is deliberately no Create tab: FaithScroll does not host user media. */
-export type Tab = 'home' | 'discover' | 'prayer' | 'daily' | 'profile';
+export type Tab = import('./src/state/session').TabId;
 export const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'discover', label: 'Discover', icon: 'discover' },
@@ -32,14 +34,19 @@ export default function App() {
   setScheme(scheme);
   return (
     <SafeAreaProvider>
-      <Shell key={scheme} scheme={scheme} onAppearance={setAppearance} />
+      <CommunityProvider>
+        <Shell key={scheme} scheme={scheme} onAppearance={setAppearance} />
+      </CommunityProvider>
     </SafeAreaProvider>
   );
 }
 
 function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearance: (a: Appearance) => void }) {
-  const [tab, setTab] = useState<Tab>('home');
-  const [muted, setMuted] = useState(true); // autoplay is only permitted muted
+  // tab/mute live in `session` so a palette change (which remounts this shell) keeps them, along with the feed position.
+  const [tab, setTabState] = useState<Tab>(session.tab);
+  const [muted, setMutedState] = useState(session.muted); // autoplay is only permitted muted
+  const setTab = useCallback((t: Tab) => { session.tab = t; setTabState(t); }, []);
+  const setMuted = useCallback((m: boolean) => { session.muted = m; setMutedState(m); }, []);
   const [jump, setJump] = useState<{ postId: string; nonce: number } | null>(null);
   const [notesVersion, setNotesVersion] = useState(0);
   const [prefsVersion, setPrefsVersion] = useState(0);

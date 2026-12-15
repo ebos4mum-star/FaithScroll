@@ -14,7 +14,7 @@ export function communityConfig(env: Record<string, string | undefined> = proces
 
 /** Used when no backend is configured: same interface, every remote call refuses, nothing is sent anywhere. */
 export const nullCommunity: CommunityService = new Proxy({ status: 'unconfigured' } as CommunityService, {
-  get: (t, k) => (k === 'status' ? 'unconfigured' : k === 'onAuthChange' ? () => () => {} : k === 'getSession' ? async () => null : () => Promise.reject(new CommunityError('unavailable', 'Community features are not available in this build.'))),
+  get: (t, k) => (k === 'then' || typeof k === 'symbol' ? undefined : k === 'status' ? 'unconfigured' : k === 'onAuthChange' ? () => () => {} : k === 'getSession' ? async () => null : () => Promise.reject(new CommunityError('unavailable', 'Community features are not available in this build.'))),
 });
 
 export interface KeyValueStore { get(k: string): Promise<string | null>; set(k: string, v: string): Promise<void>; remove(k: string): Promise<void> }

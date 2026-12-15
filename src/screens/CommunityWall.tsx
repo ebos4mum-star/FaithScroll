@@ -1,0 +1,172 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Alert, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { useCommunity } from '../community/context';
+import { PRAYER_CATEGORIES, REPORT_REASONS, type PrayerCategory, type PrayerResponse, type ReportReason, type WallFilter, type WallRequest } from '../community/types';
+import { checkText as check, isScriptureRef } from '../community/guard';
+import { Banner, Button, Card, Empty, Pill } from '../ui/kit';
+import { colors, lazyStyles } from '../theme';
+
+const FILTERS: [WallFilter, string][] = [['all', 'All'], ['open', 'Open'], ['answered', 'Answered'], ['mine', 'Mine']];
+/** Client-side pre-check (the database enforces the same rules). Returns a message or null. */
+const checkText = (raw: string, kind: 'request' | 'comment' | 'response' | 'testimony'): string | null => { const c = check(kind, raw); return c.ok ? null : c.message ?? null; };
+const msg = (e: unknown) => String((e as Error)?.message ?? e);
+
+/** The live community wall. Only mounted when a backend is configured; every authorization decision is made server-side. */
+export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) => Promise<void>; isSaved: (id: string) => Promise<boolean> }) {
+  const { community, session, profile } = useCommunity();
+  const [filter, setFilter] = useState<WallFilter>('all');
+  const [list, setList] = useState<WallRequest[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [composing, setComposing] = useState(false);
+  const [body, setBody] = useState('');
+  const [cat, setCat] = useState<PrayerCategory>('Guidance');
+  const [anon, setAnon] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+
+  const reload = useCallback(async (f: WallFilter) => {
+    try { setErr(null); setList(await community.listWall(f)); } catch (e) { setErr(msg(e)); setList([]); }
+  }, [community]);
+  useEffect(() => { void reload(filter); }, [reload, filter, session?.userId]);
+
+  const canPost = !!session && !!profile;
+  const submit = async () => {
+    const problem = checkText(body, 'request');
+    if (problem) { setErr(problem); return; }
+    try {
+      setErr(null);
+      const r = await community.createRequest({ body, category: cat, anonymous: anon });
+      setBody(''); setComposing(false);
+      setNote(r.moderation === 'pending_review' ? 'Thank you. Your request is waiting for a quick review before others can see it.' : 'Your request is on the wall.');
+      await reload(filter);
+    } catch (e) { setErr(msg(e)); }
+  };
+
+  return (
+    <View>
+      {!session && <Banner title="You are browsing as a guest" text="You can read the wall. To post, pray for someone or respond, create a free account in Profile → Account. Your private notes and prayer list never need one." />}
+      {session && !profile && <Banner title="Choose a name first" text="Open Profile → Account and pick a handle. It is the only thing other people see unless you post anonymously." />}
+      <View style={st.row}>{FILTERS.map(([f, l]) => <Pill key={f} label={l} on={filter === f} onPress={() => setFilter(f)} />)}</View>
+      {canPost && !composing && <Button label="＋ Share a prayer request" onPress={() => setComposing(true)} />}
+      {composing && (
+        <Card>
+          <Text style={st.lead}>This will be visible to the community. Please do not include phone numbers, addresses or other private details.</Text>
+          <TextInput value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Prayer request text" />
+          <View style={st.row}>{PRAYER_CATEGORIES.map((c) => <Pill key={c} label={c} on={cat === c} onPress={() => setCat(c)} />)}</View>
+          <View style={st.switchRow}><Text style={st.lead}>Show as “Anonymous”</Text><Switch value={anon} onValueChange={setAnon} accessibilityLabel="Show as anonymous" /></View>
+          <Text style={st.fine}>Anonymous hides your name from other members. It does not remove accountability: your account is still tied to the post so abuse can be stopped, and moderators can identify it when a serious report requires it.</Text>
+          <View style={st.row}><Button label="Post request" onPress={submit} /><Button label="Cancel" kind="ghost" onPress={() => setComposing(false)} /></View>
+        </Card>
+      )}
+      {note && <Text style={st.ok}>{note}</Text>}
+      {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
+      {list === null && <Empty text="Loading the wall…" />}
+      {list?.length === 0 && !err && <Empty text={filter === 'mine' ? 'You have not shared any requests.' : 'No requests here yet. Be the first to share one.'} />}
+      {list?.map((r) => <RequestCard key={r.id} r={r} signedIn={canPost} onChanged={() => reload(filter)} onSave={onSave} isSaved={isSaved} />)}
+    </View>
+  );
+}
+
+function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallRequest; signedIn: boolean; onChanged: () => Promise<void>; onSave: (r: WallRequest) => Promise<void>; isSaved: (id: string) => Promise<boolean> }) {
+  const { community } = useCommunity();
+  const [mode, setMode] = useState<null | 'respond' | 'edit' | 'answer' | 'report'>(null);
+  const [text, setText] = useState('');
+  const [kind, setKind] = useState<'encouragement' | 'scripture'>('encouragement');
+  const [ref, setRef] = useState('');
+  const [responses, setResponses] = useState<PrayerResponse[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { void isSaved(r.id).then(setSaved).catch(() => {}); }, [r.id, isSaved]);
+
+  const run = async (fn: () => Promise<unknown>, done?: string) => {
+    try { setErr(null); await fn(); if (done) setInfo(done); await onChanged(); } catch (e) { setErr(msg(e)); }
+  };
+  const openResponses = async () => {
+    setMode(mode === 'respond' ? null : 'respond');
+    if (mode !== 'respond') await community.listResponses(r.id).then(setResponses).catch((e) => setErr(msg(e)));
+  };
+  const sendResponse = () => {
+    const problem = checkText(text, 'response') ?? (kind === 'scripture' && !isScriptureRef(ref) ? 'Add a Scripture reference such as “Psalm 23:1”.' : null);
+    if (problem) { setErr(problem); return; }
+    void run(async () => { await community.addResponse(r.id, { kind, body: text, scriptureRef: kind === 'scripture' ? ref : undefined }); setText(''); setRef(''); setResponses(await community.listResponses(r.id)); }, 'Sent. Thank you for encouraging them.');
+  };
+  const block = () => Alert.alert('Block this person?', 'You will no longer see their requests or responses. They are not told.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Block', style: 'destructive', onPress: () => void run(() => (r.authorId ? community.block(r.authorId) : community.blockRequestAuthor(r.id)), 'Blocked.') },
+  ]);
+  const remove = () => Alert.alert('Delete this request?', 'It is removed for everyone, including its responses.', [
+    { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void run(() => community.deleteRequest(r.id)) },
+  ]);
+
+  return (
+    <Card>
+      {r.moderation && r.moderation !== 'visible' && (
+        <Text style={st.pending}>{r.moderation === 'pending_review' ? 'WAITING FOR REVIEW · only you can see this for now' : r.moderation === 'hidden' ? 'HIDDEN BY MODERATORS · only you can see this' : 'REMOVED'}</Text>
+      )}
+      <Text style={st.meta}>{r.isMine ? 'You' : r.authorDisplay}{r.anonymous && r.isMine ? ' (shown as Anonymous)' : ''} · {r.category}{r.status === 'answered' ? ' · Answered' : ''}</Text>
+      {mode === 'edit' ? (
+        <View>
+          <TextInput value={text} onChangeText={setText} multiline maxLength={1000} style={st.input} accessibilityLabel="Edit request text" />
+          <View style={st.row}><Button label="Save changes" onPress={() => { const p = checkText(text, 'request'); if (p) setErr(p); else void run(async () => { await community.updateRequest(r.id, { body: text }); setMode(null); }); }} /><Button label="Cancel" kind="ghost" onPress={() => setMode(null)} /></View>
+        </View>
+      ) : <Text style={st.body}>{r.body}</Text>}
+      {r.testimony ? <Text style={st.answer}>Testimony: {r.testimony}</Text> : null}
+      <Text style={st.fine}>{r.prayedCount} prayed · {r.responseCount} responses</Text>
+      <View style={st.row}>
+        <Pill icon="prayer" label={r.prayedByMe ? 'You prayed' : 'I prayed for you'} on={r.prayedByMe} onPress={() => signedIn ? void run(() => community.setPrayed(r.id, !r.prayedByMe)) : setErr('Sign in from Profile → Account to let them know you prayed.')} />
+        <Pill icon="comment" label="Respond" onPress={openResponses} />
+        <Pill icon="save" label={saved ? 'Saved to my list' : 'Save to my list'} on={saved} onPress={() => void run(async () => { await onSave(r); setSaved(true); }, 'Saved privately on this device.')} />
+        {r.isMine && <Pill icon="edit" label="Edit" onPress={() => { setText(r.body); setMode('edit'); }} />}
+        {r.isMine && r.status === 'open' && <Pill icon="check" label="Mark answered" onPress={() => { setText(''); setMode('answer'); }} />}
+        {r.isMine && <Pill label="Delete" onPress={remove} />}
+        {!r.isMine && <Pill icon="more" label="Report" onPress={() => setMode(mode === 'report' ? null : 'report')} />}
+        {!r.isMine && signedIn && <Pill label="Block" onPress={block} />}
+      </View>
+      {mode === 'answer' && (
+        <View>
+          <TextInput value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Optional: share how God answered" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Testimony text" />
+          <Button label="Mark as answered" onPress={() => void run(async () => { await community.markAnswered(r.id, text.trim() || undefined); setMode(null); })} />
+        </View>
+      )}
+      {mode === 'report' && (
+        <View>
+          <Text style={st.lead}>Why are you reporting this?</Text>
+          <View style={st.row}>{REPORT_REASONS.map((x) => <Pill key={x.id} label={x.label} onPress={() => signedIn ? void run(async () => { await community.report({ type: 'prayer_request', id: r.id }, x.id as ReportReason); setMode(null); }, 'Thank you. Moderators will review this.') : setErr('Sign in from Profile → Account to send a report.')} />)}</View>
+        </View>
+      )}
+      {mode === 'respond' && (
+        <View>
+          {responses?.length === 0 && <Text style={st.lead}>No responses yet.</Text>}
+          {responses?.map((x) => (
+            <Text key={x.id} style={st.enc}>{x.kind === 'scripture' ? `${x.scriptureRef} — ` : ''}“{x.body}” — {x.isMine ? 'You' : x.authorDisplay}</Text>
+          ))}
+          {signedIn ? (
+            <View>
+              <View style={st.row}><Pill label="Encouragement" on={kind === 'encouragement'} onPress={() => setKind('encouragement')} /><Pill label="Scripture" on={kind === 'scripture'} onPress={() => setKind('scripture')} /></View>
+              {kind === 'scripture' && <TextInput value={ref} onChangeText={setRef} placeholder="Reference, e.g. Psalm 46:1" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Scripture reference" />}
+              <TextInput value={text} onChangeText={setText} multiline maxLength={500} placeholder={kind === 'scripture' ? 'The verse or a few words about it' : 'A few words of encouragement'} placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Response text" />
+              <Button label="Send response" onPress={sendResponse} />
+            </View>
+          ) : <Text style={st.lead}>Sign in from Profile → Account to respond.</Text>}
+        </View>
+      )}
+      {info && <Text style={st.ok}>{info}</Text>}
+      {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
+    </Card>
+  );
+}
+
+const st = lazyStyles(() => StyleSheet.create({
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 4 },
+  switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 8 },
+  lead: { color: colors.textDim, fontSize: 13 },
+  fine: { color: colors.textFaint, fontSize: 12, lineHeight: 17, marginVertical: 4 },
+  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12, minHeight: 48, marginVertical: 8, fontSize: 15 },
+  meta: { color: colors.textDim, fontSize: 12, marginTop: 2 },
+  body: { color: colors.text, fontSize: 16, lineHeight: 24, marginTop: 6 },
+  answer: { color: colors.evidence, marginTop: 6, fontSize: 14 },
+  enc: { color: colors.textDim, fontStyle: 'italic', marginTop: 6, fontSize: 13 },
+  pending: { color: colors.dawn, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
+  ok: { color: colors.evidence, marginVertical: 6, fontSize: 13 },
+  err: { color: colors.danger, marginVertical: 6 },
+}));

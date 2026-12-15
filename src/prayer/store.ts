@@ -21,13 +21,13 @@ export class LocalPrayerWall implements PrayerWallService {
   }
 
   async list(filter: PrayerFilter = 'all'): Promise<PrayerRequest[]> {
-    const where = filter === 'open' ? "WHERE status='open'" : filter === 'answered' ? "WHERE status='answered'" : filter === 'mine' ? "WHERE source='local-mine'" : '';
+    const where = filter === 'open' ? "WHERE status='open'" : filter === 'answered' ? "WHERE status='answered'" : filter === 'mine' ? "WHERE source IN ('local-mine','saved-remote')" : '';
     const rows = await this.db.getAllAsync<Row>(`SELECT * FROM prayer_requests ${where} ORDER BY (source='local-mine') DESC, created_at DESC`);
     const prayed = new Set((await this.db.getAllAsync<{ request_id: string }>('SELECT request_id FROM prayer_prayed')).map((r) => r.request_id));
     const enc = await this.db.getAllAsync<{ id: string; request_id: string; body: string; created_at: number }>('SELECT * FROM prayer_encouragements ORDER BY created_at');
     return rows.map((r) => ({
       id: r.id, source: r.source, category: r.category, body: r.body,
-      authorDisplay: r.source === 'local-mine' ? 'You' : 'Anonymous',
+      authorDisplay: r.source === 'local-mine' ? 'You' : r.source === 'saved-remote' ? 'Community member' : 'Anonymous',
       anonymous: !!r.anonymous, createdAt: r.created_at, status: r.status, answeredAt: r.answered_at, answerNote: r.answer_note,
       prayedByMe: prayed.has(r.id),
       prayedCount: null, // never fabricate counts; only a real shared backend may supply one
@@ -65,12 +65,20 @@ export class LocalPrayerWall implements PrayerWallService {
 
   async remove(requestId: string): Promise<void> {
     const r = await this.db.getFirstAsync<{ source: PrayerSource }>('SELECT source FROM prayer_requests WHERE id = ?', [requestId]);
-    if (!r || r.source !== 'local-mine') throw new Error('Only your own requests can be removed.');
+    if (!r || (r.source !== 'local-mine' && r.source !== 'saved-remote')) throw new Error('Only your own requests can be removed.');
     await this.db.execAsync('BEGIN');
     await this.db.runAsync('DELETE FROM prayer_requests WHERE id = ?', [requestId]);
     await this.db.runAsync('DELETE FROM prayer_encouragements WHERE request_id = ?', [requestId]);
     await this.db.runAsync('DELETE FROM prayer_prayed WHERE request_id = ?', [requestId]);
     await this.db.execAsync('COMMIT');
+  }
+
+  /** Keeps a private copy of a community request in your own prayer list. Never uploaded; ids are `r:<remote id>`. */
+  async saveRemote(r: { id: string; category: string; body: string; status: 'open' | 'answered' }): Promise<void> {
+    await this.db.runAsync('INSERT OR IGNORE INTO prayer_requests (id, source, category, body, anonymous, status, created_at) VALUES (?,?,?,?,?,?,?)', ['r:' + r.id, 'saved-remote', r.category, r.body.slice(0, 1000), 1, r.status, this.now()]);
+  }
+  async isSavedRemote(id: string): Promise<boolean> {
+    return !!(await this.db.getFirstAsync('SELECT 1 AS x FROM prayer_requests WHERE id = ?', ['r:' + id]));
   }
 
   async myRequests(): Promise<PrayerRequest[]> {

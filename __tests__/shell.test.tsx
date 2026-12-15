@@ -62,14 +62,30 @@ describe('App shell', () => {
   it('Prayer Wall is clearly labelled demonstration data with no fabricated counts', async () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Prayer'));
+    // Unconfigured backend: no fictional requests until the user explicitly asks to see samples.
+    await screen.findByText(/not live in this build/i);
+    expect(screen.queryByText(/SAMPLE · DEMONSTRATION ONLY/)).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Show sample requests (fictional)'));
     await screen.findByText(/Demonstration data/i);
     await waitFor(() => expect(screen.getAllByText(/SAMPLE · DEMONSTRATION ONLY/).length).toBeGreaterThan(0));
     expect(screen.queryByText(/\d+ (people )?prayed/i)).toBeNull();
   });
 
+  it('keeps the selected tab when the shell remounts (appearance switch no longer resets the app)', async () => {
+    await openApp();
+    await fireEvent.press(screen.getByLabelText('Discover'));
+    await screen.findByText('Stories');
+    screen.unmount();
+    await render(<App />);
+    await screen.findByText('Stories'); // still on Discover, not back on Home
+    const { session } = require('../src/state/session');
+    session.tab = 'home';
+  });
+
   it('Prayer Wall: "I prayed for you" toggles to "You prayed"', async () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Prayer'));
+    await fireEvent.press(await screen.findByLabelText('Show sample requests (fictional)'));
     const btns = await screen.findAllByLabelText('I prayed for you');
     await fireEvent.press(btns[0]);
     await waitFor(() => expect(screen.getAllByLabelText('You prayed').length).toBe(1));

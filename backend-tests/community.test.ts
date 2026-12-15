@@ -95,6 +95,10 @@ describe('SupabaseCommunity against real Postgres', () => {
     await A.block(b); expect(await A.listBlocked()).toEqual([b]);
     expect((await A.listNotifications()).length).toBeGreaterThanOrEqual(0);
     await A.unblock(b); expect(await A.listBlocked()).toEqual([]);
+    await A.blockRequestAuthor(r.id); expect(await A.listBlocked()).toEqual([b]); // anonymous author blocked without learning the id from the wall
+    expect((await A.listWall('all')).some((x: any) => x.id === r.id)).toBe(false);
+    await expect(svc(b).blockRequestAuthor(r.id)).rejects.toMatchObject({ code: 'forbidden' });
+    await A.unblock(b);
     expect(await M.revealAuthor(r.id, 'investigating scam report')).toBe(b);
   });
 
