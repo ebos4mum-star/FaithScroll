@@ -245,7 +245,16 @@ export function replaceVideo(file: OwnerFile, id: string, url: string, bundled: 
   if (!parseMediaUrl(url.trim())) return { ok: false, reason: 'that is not a supported YouTube, TikTok, Instagram or Facebook link', file };
   const dup = findDuplicate(url.trim(), file, bundled, id);
   if (dup) return { ok: false, reason: `that video is already ${dup.where === 'app' ? 'in the app' : 'in the dashboard'} (“${dup.title}”)`, file };
-  return { ok: true, file: edit(file, id, (x) => ({ ...x, url: url.trim(), slides: undefined, status: 'draft', durationSec: undefined, durationSource: undefined, durationException: undefined, mediaReview: undefined, approval: undefined, featured: undefined, unsuitableReason: undefined, revisionNote: 'Video replaced: review and approve again.' })) };
+  return { ok: true, file: edit(file, id, (x) => ({ ...x, url: url.trim(), slides: undefined, status: 'draft', durationSec: undefined, durationSource: undefined, durationException: undefined, mediaReview: undefined, approval: undefined, featured: undefined, unsuitableReason: undefined, replacedOn: new Date().toISOString().slice(0, 10), relevanceReview: undefined, revisionNote: 'Video replaced: check that the explanation, Scripture and prayer fit the new video, then review and approve again.' })) };
+}
+/** After a replacement, a named reviewer confirms the existing explanation, Scripture and prayer fit the new video. Required before approval. */
+export function confirmRelevance(file: OwnerFile, id: string, by: string, on: string): Curated {
+  const e = file.entries.find((x) => x.id === id);
+  if (!e) return { ok: false, reason: 'entry not found', file };
+  if (!e.replacedOn) return { ok: false, reason: 'this entry has not been replaced', file };
+  if (!by.trim()) return { ok: false, reason: 'the reviewer’s name is required', file };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(on)) return { ok: false, reason: 'the date must look like 2026-12-15', file };
+  return { ok: true, file: edit(file, id, (x) => ({ ...x, relevanceReview: { by: by.trim(), on } })) };
 }
 /** Only a published entry can be featured. Unpublishing or rejecting clears it. */
 export function setFeatured(file: OwnerFile, id: string, on: boolean): Curated {

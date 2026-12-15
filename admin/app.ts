@@ -2,7 +2,7 @@
 /** Browser UI of the local admin dashboard. All user data is written with textContent (never innerHTML). */
 import { LOCATIONS } from '../src/data/locations';
 import { checkConnection, configError, createRemoteApi, type RemoteConfig } from './remote';
-import { analyzeUrl, approveEntry, entryDuration, markUnsuitable, replaceVideo, setDuration, bulkImport, canMove, discoveryLinks, findDuplicate, moveEntry, planCatalog, previewEmbedUrl, rejectEntry, requestRevision, setFeatured, SUGGESTED_PLACES, tryMove } from '../src/admin/logic';
+import { analyzeUrl, approveEntry, confirmRelevance, entryDuration, markUnsuitable, replaceVideo, setDuration, bulkImport, canMove, discoveryLinks, findDuplicate, moveEntry, planCatalog, previewEmbedUrl, rejectEntry, requestRevision, setFeatured, SUGGESTED_PLACES, tryMove } from '../src/admin/logic';
 import { CATALOG_POSTS, DEV_LOCATION_POSTS } from '../src/data/posts';
 import { formatRef, parseRef } from '../src/scripture/ref';
 import { PUBLIC_DOMAIN_TRANSLATIONS } from '../src/scripture/license';
@@ -287,6 +287,7 @@ function durationPanel(e: OwnerEntry) {
     h('p', { class: 'small' }, `Policy: preferred ${DURATION.preferredMin}–${DURATION.preferredMax} s · recommended minimum ${DURATION.recommendedMin} s · main-feed maximum ${DURATION.max} s. Under ${DURATION.recommendedMin} s needs a manual exception. Take the length from the player or the original post${e.durationSource ? ` (recorded as ${e.durationSource === 'official' ? 'official player metadata' : 'entered by staff'})` : ''}.`),
     h('div', { class: 'row' }, field('Length (seconds)', sec), btn('Save duration', save, 'p')),
     h('div', { class: 'row' }, field('Exception: approved by (only if under 15 s)', exBy), field('Reason', exWhy)),
+    e.replacedOn ? h('div', { class: 'row' }, h('span', { class: e.relevanceReview ? 'ok' : 'warn', id: 'relevance-badge' }, e.relevanceReview ? `Relevance confirmed by ${e.relevanceReview.by}` : 'Video replaced: confirm the explanation, Scripture and prayer fit the new video before approval'), e.relevanceReview ? null : btn('Confirm relevance reviewed', () => { const who = window.prompt('Reviewer name: you read the explanation, Scripture and prayer against the NEW video and they still fit (edit them first if not).') ?? ''; const r = confirmRelevance(S.file, e.id, who, new Date().toISOString().slice(0, 10)); if (!r.ok) { note = r.reason ?? ''; render(); return; } S.file = r.file; touch(); render(); })) : null,
     e.unsuitableReason ? h('p', { class: 'err' }, `Marked unsuitable: ${e.unsuitableReason}`) : null,
     h('div', { class: 'row' },
       e.status !== 'rejected' && e.status !== 'unpublished' ? btn('Mark unsuitable', () => { const why = window.prompt('Why is this video unsuitable? (e.g. embedding restricted, removed, wrong place). You will replace it; no debugging needed.') ?? ''; const r = markUnsuitable(S.file, e.id, why); if (!r.ok) { note = `Not marked: ${r.reason}`; render(); return; } S.file = r.file; touch(); note = 'Marked unsuitable. Paste a replacement video below.'; render(); }) : null),

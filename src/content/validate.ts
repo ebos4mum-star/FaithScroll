@@ -44,6 +44,10 @@ export interface OwnerEntry {
   durationSource?: 'official' | 'staff';
   /** Manual approval for a video under the 15-second recommended minimum. */
   durationException?: { by: string; on: string; reason: string };
+  /** Set when staff replaced the video: the existing explanation, Scripture and prayer must be re-checked against the NEW video before approval. */
+  replacedOn?: string;
+  /** A named reviewer confirms the explanation, Scripture and prayer are relevant to the replacement video. Cleared on every replacement. */
+  relevanceReview?: { by: string; on: string };
   /** Why staff marked this video unsuitable (embedding restricted, wrong place…). Private editorial record. */
   unsuitableReason?: string;
   /** Editors can feature a published entry (ranking boost in the app). */
@@ -158,6 +162,7 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
       const da = assessDuration(e);
       if (da.level === 'unknown') { if (e.status === 'review') warn(da.message); else err(da.message); } else if (!da.suitable) err(da.message);
     }
+    if (e.replacedOn && (e.status === 'approved' || e.status === 'ready') && !(e.relevanceReview?.by?.trim() && /^\d{4}-\d{2}-\d{2}$/.test(e.relevanceReview.on ?? ''))) err('the video was replaced: a named reviewer must confirm the explanation, Scripture and prayer still fit the new video');
     if (e.status === 'ready') {
       mediaReviewGaps(e.mediaReview).forEach((g) => err(`not reviewed: needs ${g}`));
       const pk = e.newPack ? (e.newPack as LocationPack) : e.pack ? packLookup?.(e.pack) : undefined;

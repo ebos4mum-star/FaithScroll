@@ -66,3 +66,17 @@ YouTube durations were readable even though YouTube video bytes are still blocke
 * Dashboard: each entry shows a **Duration and suitability** panel and a badge in the list. Unknown duration is a warning in review and an error for approval and publishing. Too long, or too short without an exception, is an error from review onward.
 * **Mark unsuitable** takes a video out of circulation with a reason (a published one is unpublished). **Replace video** swaps in another link, keeps the teaching text, and clears duration, media review, approval and featuring, so the entry starts again as a draft. Approval and publishing remain two separate steps.
 * No new APIs, scraping or hosting: durations are typed in or read from the already-embedded official player.
+
+## Scope freeze and V1 status
+
+Duration policy and staff curation are frozen for V1. One required addition: when staff **replace** a video, the entry records `replacedOn`, and approval (and publishing) is refused until a named reviewer confirms the existing explanation, Scripture and prayer fit the new video ("Confirm relevance reviewed" in the dashboard). Replacing again clears that confirmation.
+
+### Awaiting external input (cannot be completed from here)
+* **YouTube playback proof:** needs `*.googlevideo.com` allowed in the environment network settings. Re-checked: still blocked. Re-run `N=11 node scripts/playback-probe.mjs`.
+* **Instagram playback proof:** needs one real public Instagram Reel URL. The embed path is built and unit-tested but never exercised on a real Reel.
+
+### Built, awaiting real-device verification
+Autoplay and sound on iOS/Android browsers; swipe feel; Facebook/Instagram in-player controls; TikTok/YouTube behaviour on mobile data; Firefox and WebKit (not installed here); native iOS/Android builds (not attempted by design).
+
+### Incomplete functionality
+None that blocks V1 in the video experience. Authentication, account recovery, publishing automation and Cloudflare Access are intentionally on hold.

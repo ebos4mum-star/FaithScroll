@@ -1,5 +1,5 @@
 import { assessDuration, DURATION, fmtDuration } from '../src/content/duration';
-import { markUnsuitable, replaceVideo, setDuration, approveEntry, tryMove } from '../src/admin/logic';
+import { confirmRelevance, markUnsuitable, replaceVideo, setDuration, approveEntry, tryMove } from '../src/admin/logic';
 import { validateOwnerFile, type OwnerEntry, type OwnerFile } from '../src/content/validate';
 
 const entry = (o: Partial<OwnerEntry> = {}): OwnerEntry => ({ id: 'e1', status: 'draft', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', title: 'T', creator: { name: 'C' }, ...o });
@@ -63,6 +63,20 @@ describe('duration policy', () => {
     expect(replaceVideo(f, 'e1', 'https://www.youtube.com/shorts/0sh42flfjkw').ok).toBe(false);
     const m = markUnsuitable(f, 'e1', 'The creator removed embedding');
     expect(m.ok && m.file.entries[0].status).toBe('unpublished');
+  });
+  it('after a replacement, approval needs a named relevance review of the explanation, Scripture and prayer', () => {
+    const base = file(entry({ status: 'rejected', durationSec: 45, pack: 'capernaum' }));
+    const r = replaceVideo(base, 'e1', 'https://www.youtube.com/shorts/0sh42flfjkw');
+    expect(r.ok && r.file.entries[0].replacedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const inReview = { ...r.file, entries: [{ ...r.file.entries[0], status: 'review' as const, durationSec: 45 }] };
+    const refused = approveEntry(inReview, 'e1', 'Ann', '2026-12-15', ['capernaum'], []);
+    expect(refused.ok).toBe(false); expect(refused.reason).toMatch(/replaced: a named reviewer/);
+    expect(confirmRelevance(inReview, 'e1', '', '2026-12-15').ok).toBe(false);
+    const c = confirmRelevance(inReview, 'e1', 'Ann', '2026-12-15');
+    expect(c.ok && approveEntry(c.file, 'e1', 'Ann', '2026-12-15', ['capernaum'], []).reason).not.toMatch(/replaced: a named reviewer/);
+    // replacing again clears a previous confirmation
+    const again = c.ok && replaceVideo({ ...c.file, entries: [{ ...c.file.entries[0], status: 'draft' }] }, 'e1', 'https://www.youtube.com/shorts/gngOh2hFEEs');
+    expect(again && again.ok && again.file.entries[0].relevanceReview).toBeUndefined();
   });
   it('publishing path still requires approval first (editorial approval and publishing stay separate)', () => {
     const f = file(entry({ status: 'review', durationSec: 45 }));
