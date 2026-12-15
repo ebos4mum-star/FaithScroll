@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { colors, lazyStyles } from '../theme';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { MediaRef, PlayerEvent } from '../types';
@@ -207,13 +208,13 @@ function Fallback(p: {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = lazyStyles(() => StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', gap: 8 },
   loadingText: { color: '#8C8678', fontSize: 12 },
   fallback: { backgroundColor: '#14120F', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
   fbTitle: { color: '#F3EBD8', fontSize: 16, fontWeight: '600', textAlign: 'center' },
   fbBody: { color: '#A39B87', fontSize: 13, textAlign: 'center' },
   fbBtn: { backgroundColor: '#C9A24B', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, marginTop: 6 },
-  fbBtnText: { color: '#1A1408', fontWeight: '700' },
+  fbBtnText: { color: colors.onGold, fontWeight: '700' },
   fbLink: { color: '#C9A24B', fontSize: 13, marginTop: 4 },
-});
+}));

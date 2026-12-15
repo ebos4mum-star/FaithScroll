@@ -5,7 +5,7 @@ import { getStores } from '../db/open';
 import { POSTS } from '../data/posts';
 import { buildFacets, postsFor, searchCatalog, FACET_LABEL, FACET_ORDER, type FacetKind } from '../discover';
 import { Card, Empty, Pill, ScreenTitle, Section, k } from '../ui/kit';
-import { colors, serif } from '../theme';
+import { colors, lazyStyles, serif } from '../theme';
 import { InfoSheet, type SheetKind } from '../feed/Sheets';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
@@ -78,14 +78,14 @@ function PostRow({ post, onPress }: { post: Post; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${post.title} in Home`}>
       <Card style={{ paddingVertical: 12 }}>
-        <Text style={k.subtitle}>{FORMAT[post.media.format]} · {post.sourcePlatform}{post.biblicalLocation ? ` · 📍 ${post.biblicalLocation}` : ''}</Text>
+        <Text style={k.subtitle}>{FORMAT[post.media.format]} · {post.sourcePlatform}{post.biblicalLocation ? ` · ${post.biblicalLocation}` : ''}</Text>
         <Text style={st.rowTitle} numberOfLines={2}>{post.title}</Text>
       </Card>
     </Pressable>
   );
 }
 
-const st = StyleSheet.create({
+const st = lazyStyles(() => StyleSheet.create({
   search: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, marginBottom: 14 },
   facetRow: { flexDirection: 'row', flexWrap: 'wrap' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
@@ -94,4 +94,4 @@ const st = StyleSheet.create({
   storyText: { color: colors.textDim, fontSize: 14, lineHeight: 21, marginTop: 6 },
   more: { color: colors.gold, fontSize: 13, marginTop: 10, fontWeight: '700' },
   rowTitle: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 3 },
-});
+}));

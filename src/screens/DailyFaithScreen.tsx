@@ -9,7 +9,7 @@ import { applyReminder, expoReminderAdapter, parseTime } from '../daily/reminder
 import type { DayProgress, ReflectionRecord } from '../db/library';
 import { EmbedPlayer } from '../media/EmbedPlayer';
 import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '../ui/kit';
-import { colors, serif } from '../theme';
+import { colors, lazyStyles, serif } from '../theme';
 
 export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onChanged }: { active: boolean; muted: boolean; onMutedChange: (m: boolean) => void; onOpenPost: (id: string) => void; onChanged: () => void }) {
   const { width } = useWindowDimensions();
@@ -86,7 +86,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
     <Page>
       <ScreenTitle title="Five Minutes with God" subtitle={`${today} · ${p.name}`} />
       <View style={st.steps} accessibilityRole="tablist">
-        {JOURNEY_STEPS.map((s) => <Pill key={s} label={`${day.steps[s] ? '✓ ' : ''}${STEP_LABEL[s]}`} on={step === s} onPress={() => setStep(s)} />)}
+        {JOURNEY_STEPS.map((s) => <Pill key={s} icon={day.steps[s] ? 'check' : undefined} label={STEP_LABEL[s]} a11y={day.steps[s] ? `${STEP_LABEL[s]}, done` : STEP_LABEL[s]} on={step === s} onPress={() => setStep(s)} />)}
       </View>
       {done && <Banner title="Journey complete" text="Well done. There is no streak to protect — come back whenever you can." />}
 
@@ -159,7 +159,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
           return (
             <Card key={h.date}>
               <Text style={st.h}>{h.date} · {posts.find((x) => x.pack.id === h.packId)?.pack.name ?? h.packId}</Text>
-              <Text style={st.note}>{h.completedAt ? '✓ Completed' : `${Object.values(h.steps).filter(Boolean).length}/5 steps`}</Text>
+              <Text style={st.note}>{h.completedAt ? 'Completed' : `${Object.values(h.steps).filter(Boolean).length}/5 steps`}</Text>
               {r ? <Text style={st.body}>“{r.body}”</Text> : null}
             </Card>
           );
@@ -169,11 +169,11 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
   );
 }
 
-const st = StyleSheet.create({
+const st = lazyStyles(() => StyleSheet.create({
   steps: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   kicker: { color: colors.dawn, fontSize: 11, letterSpacing: 1.6, fontWeight: '800' },
   h: { color: colors.text, fontFamily: serif, fontSize: 21, marginTop: 6, lineHeight: 28 },
   body: { color: colors.text, fontSize: 15, lineHeight: 24, marginTop: 10 },
   note: { color: colors.textDim, fontSize: 12, lineHeight: 18, marginTop: 8 },
   input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12, minHeight: 80, marginVertical: 8, fontSize: 15, textAlignVertical: 'top' },
-});
+}));

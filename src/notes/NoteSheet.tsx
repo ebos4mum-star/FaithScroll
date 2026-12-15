@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import type { Repository } from '../db/repository';
-import { colors } from '../theme';
+import { colors, lazyStyles } from '../theme';
 import { NoteEditor } from './NoteEditor';
 import { snapshotFromPost } from './snapshot';
 import type { NoteRecord } from './types';
@@ -84,8 +84,8 @@ export function NoteSheet({ post, repo, onClose, onChanged }: { post: Post | nul
   );
 }
 
-const s = StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
+const s = lazyStyles(() => StyleSheet.create({
+  scrim: { flex: 1, backgroundColor: colors.scrim },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%', paddingBottom: 12 },
   grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: 10 },
   h1: { color: colors.text, fontSize: 20, fontWeight: '700', paddingHorizontal: 20 },
@@ -94,4 +94,4 @@ const s = StyleSheet.create({
   card: { backgroundColor: colors.surfaceHi, borderRadius: 14, padding: 12, gap: 6 },
   body: { color: colors.text, fontSize: 15, lineHeight: 22 },
   meta: { color: colors.textFaint, fontSize: 11 },
-});
+}));

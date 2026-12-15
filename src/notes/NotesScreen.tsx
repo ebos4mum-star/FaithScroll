@@ -3,7 +3,7 @@ import { Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInp
 import { getRepository } from '../db/open';
 import type { Repository } from '../db/repository';
 import { POSTS } from '../data/posts';
-import { colors } from '../theme';
+import { colors, lazyStyles } from '../theme';
 import { BackupError, buildBackup, notesToMarkdown, parseBackup } from './backup';
 import { NoteEditor } from './NoteEditor';
 import type { NoteFacets, NoteRecord } from './types';
@@ -86,11 +86,11 @@ export function NotesScreen({ onOpenPost, refreshKey }: { onOpenPost: (postId: s
         <View style={s.tabs}>
           {(['location', 'scripture', 'topic'] as FacetKind[]).map((k) => (
             <Pressable key={k} onPress={() => setFacetKind(k)} style={[s.tab, facetKind === k && s.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: facetKind === k }}>
-              <Text style={[s.tabText, facetKind === k && { color: '#1A1408' }]}>{k === 'location' ? 'Location' : k === 'scripture' ? 'Scripture' : 'Topic'}</Text>
+              <Text style={[s.tabText, facetKind === k && { color: colors.onGold }]}>{k === 'location' ? 'Location' : k === 'scripture' ? 'Scripture' : 'Topic'}</Text>
             </Pressable>
           ))}
           {filter && (
-            <Pressable onPress={() => setFilter(null)} accessibilityRole="button"><Text style={s.clear}>Clear “{filter.value}” ✕</Text></Pressable>
+            <Pressable onPress={() => setFilter(null)} accessibilityRole="button"><Text style={s.clear}>Clear “{filter.value}”</Text></Pressable>
           )}
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -99,14 +99,14 @@ export function NotesScreen({ onOpenPost, refreshKey }: { onOpenPost: (postId: s
             const on = filter?.kind === facetKind && filter.value === c.value;
             return (
               <Pressable key={c.value} onPress={() => setFilter(on ? null : { kind: facetKind, value: c.value })} style={[s.chip, on && s.chipOn]} accessibilityRole="button" accessibilityState={{ selected: on }}>
-                <Text style={[s.chipText, on && { color: '#1A1408' }]}>{c.value} · {c.count}</Text>
+                <Text style={[s.chipText, on && { color: colors.onGold }]}>{c.value} · {c.count}</Text>
               </Pressable>
             );
           })}
         </ScrollView>
 
         {message && <Text style={s.msg}>{message}</Text>}
-        {notes.length === 0 && <Text style={s.empty}>{total === 0 ? 'No notes yet. Tap 📝 Note on any post to write your first.' : 'No notes match your search or filter.'}</Text>}
+        {notes.length === 0 && <Text style={s.empty}>{total === 0 ? 'No notes yet. Tap Note on any post to write your first.' : 'No notes match your search or filter.'}</Text>}
 
         {notes.map((n) => {
           const inCatalog = CATALOG_IDS.has(n.postId);
@@ -134,7 +134,7 @@ export function NotesScreen({ onOpenPost, refreshKey }: { onOpenPost: (postId: s
               <Text style={s.body}>{n.body}</Text>
               <Text style={s.title}>{n.postTitle}</Text>
               <Text style={s.meta}>
-                {[n.biblicalLocation && `📍 ${n.biblicalLocation}`, n.scripture.length ? `📖 ${n.scripture.join(', ')}` : null, n.topics.length ? `# ${n.topics.join(', ')}` : null].filter(Boolean).join('\n')}
+                {[n.biblicalLocation && n.biblicalLocation, n.scripture.length ? n.scripture.join(', ') : null, n.topics.length ? `# ${n.topics.join(', ')}` : null].filter(Boolean).join('\n')}
               </Text>
               <Text style={s.meta}>{n.creatorName} · {n.mediaProvider} · written {when(n.createdAt)}{n.updatedAt !== n.createdAt ? ` · edited ${when(n.updatedAt)}` : ''}</Text>
               {!inCatalog && <Text style={s.warn}>This post is no longer in the app. Your note and its references are kept.</Text>}
@@ -180,7 +180,7 @@ const Centered = ({ text }: { text: string }) => (
   <View style={[s.root, { alignItems: 'center', justifyContent: 'center', padding: 24 }]}><Text style={s.sub}>{text}</Text></View>
 );
 
-const s = StyleSheet.create({
+const s = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   h1: { color: colors.text, fontSize: 22, fontWeight: '700' },
   h2: { color: colors.gold, fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginTop: 16 },
@@ -204,6 +204,6 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 4 },
   btn: { backgroundColor: colors.surfaceHi, borderColor: colors.goldDim, borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   btnText: { color: colors.text, fontSize: 12, fontWeight: '600' },
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
+  scrim: { flex: 1, backgroundColor: colors.scrim },
   sheet: { backgroundColor: colors.surface, padding: 16, gap: 10, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-});
+}));

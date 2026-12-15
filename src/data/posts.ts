@@ -1,6 +1,8 @@
 import type { MediaRef, Post, ProviderId } from '../types';
 import { parseMediaUrl } from '../media/registry';
 import { LOCATIONS } from './locations';
+import { buildOwnerPosts, validateOwnerFile, type OwnerFile } from '../content/validate';
+import ownerFile from '../../content/entries.json';
 
 const CHECKED_ON = '2026-12-15';
 
@@ -53,7 +55,7 @@ const ROWS: Row[] = [
 const PLATFORM: Record<ProviderId, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
 const METHOD: Record<ProviderId, string> = { youtube: YT, tiktok: TT, facebook: FB, instagram: 'Meta Instagram oEmbed returned HTTP 200' };
 
-export const POSTS: Post[] = ROWS.map((r) => {
+export const CATALOG_POSTS: Post[] = ROWS.map((r) => {
   const pack = LOCATIONS[r.pack];
   const media = ref(r.url, r.provider);
   return {
@@ -82,3 +84,10 @@ export const PROBES: { provider: ProviderId; url: string; note: string; oembedOk
   { provider: 'facebook', url: 'https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/', note: 'Meta’s documented test video. oEmbed 200.', oembedOk: true },
   { provider: 'facebook', url: 'https://www.facebook.com/20531316728/posts/10154009990506729/', note: 'Meta’s documented Embedded Post example. oEmbed REJECTED it (HTTP 400), so the docs example may be stale; try on device anyway.', oembedOk: false },
 ];
+
+/** Owner-supplied entries (content/entries.json). Only complete `ready` entries are included; run `npm run content:check` to see problems. */
+const OWNER = validateOwnerFile(ownerFile as OwnerFile, Object.keys(LOCATIONS), CATALOG_POSTS.map((p) => p.id));
+export const OWNER_ISSUES = OWNER.issues;
+export const OWNER_POSTS: Post[] = buildOwnerPosts(OWNER.ready, (id) => LOCATIONS[id as keyof typeof LOCATIONS], CHECKED_ON);
+
+export const POSTS: Post[] = [...CATALOG_POSTS, ...OWNER_POSTS];

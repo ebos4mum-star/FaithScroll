@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors } from '../theme';
+import { colors, lazyStyles } from '../theme';
 import { parseTopics } from './snapshot';
 
 interface Props {
@@ -51,7 +51,7 @@ export function NoteEditor(p: Props) {
   );
 }
 
-const s = StyleSheet.create({
+const s = lazyStyles(() => StyleSheet.create({
   box: { gap: 8 },
   input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 14, padding: 12, minHeight: 110, fontSize: 15, lineHeight: 22 },
   topics: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, fontSize: 13 },
@@ -59,7 +59,7 @@ const s = StyleSheet.create({
   err: { color: colors.danger, fontSize: 12 },
   row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   save: { backgroundColor: colors.gold, borderRadius: 999, paddingHorizontal: 20, paddingVertical: 10 },
-  saveText: { color: '#1A1408', fontWeight: '800' },
+  saveText: { color: colors.onGold, fontWeight: '800' },
   ghost: { paddingHorizontal: 12, paddingVertical: 10 },
   ghostText: { color: colors.textDim, fontWeight: '600' },
-});
+}));

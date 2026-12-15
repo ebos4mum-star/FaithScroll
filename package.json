@@ -5,10 +5,15 @@
   "dependencies": {
     "expo": "~58.1.3",
     "expo-notifications": "^58.1.11",
+    "expo-splash-screen": "~58.0.15",
     "expo-sqlite": "^58.0.19",
     "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "lucide-react-native": "^1.91.0",
     "react": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "^15.16.0",
     "react-native-webview": "^14.0.1"
   },
   "devDependencies": {
@@ -26,13 +31,19 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "jest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "content:add": "node scripts/content.mjs add",
+    "content:list": "node scripts/content.mjs list",
+    "content:check": "jest __tests__/content.test.ts"
   },
   "private": true,
   "jest": {
     "preset": "jest-expo",
     "testMatch": [
       "<rootDir>/__tests__/**/*.test.ts?(x)"
-    ]
+    ],
+    "moduleNameMapper": {
+      "^lucide-react-native/icons/(.*)$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js"
+    }
   }
 }

@@ -1,0 +1,38 @@
+import { PALETTES, contrast, colors, setScheme, lazyStyles, type Palette } from '../src/theme';
+import { readdirSync, readFileSync, statSync } from 'fs';
+import { join } from 'path';
+
+describe('design system', () => {
+  it.each(['dark', 'light'] as const)('%s palette meets WCAG AA for text and accent', (scheme) => {
+    const p = PALETTES[scheme];
+    expect(contrast(p.text, p.bg)).toBeGreaterThanOrEqual(7);
+    expect(contrast(p.text, p.surface)).toBeGreaterThanOrEqual(7);
+    expect(contrast(p.textDim, p.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.textDim, p.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.textFaint, p.bg)).toBeGreaterThanOrEqual(3.5); // decorative/secondary only
+    expect(contrast(p.gold, p.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.gold, p.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.onGold, p.gold)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.danger, p.bg)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('both palettes define the same keys', () => {
+    expect(Object.keys(PALETTES.light).sort()).toEqual(Object.keys(PALETTES.dark).sort());
+  });
+  it('colors and lazy styles follow the active scheme', () => {
+    const st = lazyStyles(() => ({ a: { color: colors.text } }));
+    setScheme('light');
+    expect(colors.bg).toBe(PALETTES.light.bg);
+    expect(st.a.color).toBe(PALETTES.light.text);
+    setScheme('dark');
+    expect(st.a.color).toBe(PALETTES.dark.text);
+    const keys: (keyof Palette)[] = ['bg', 'gold'];
+    keys.forEach((k) => expect(colors[k]).toBe(PALETTES.dark[k]));
+  });
+  it('UI source contains no emoji (icons come from one family)', () => {
+    const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2764}]/u;
+    const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+    const files = [...walk('src/feed'), ...walk('src/screens'), ...walk('src/ui'), ...walk('src/notes'), 'App.tsx'].filter((f) => /\.tsx$/.test(f));
+    const offenders = files.filter((f) => emoji.test(readFileSync(f, 'utf8')));
+    expect(offenders).toEqual([]);
+  });
+});

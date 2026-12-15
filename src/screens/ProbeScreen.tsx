@@ -5,7 +5,7 @@ import { parseMediaUrl, adapterFor } from '../media/registry';
 import type { PlayerStatus } from '../media/playerState';
 import { PROBES } from '../data/posts';
 import { record } from '../diagnostics';
-import { colors } from '../theme';
+import { colors, lazyStyles } from '../theme';
 
 /**
  * Device test bench: paste any public YouTube / TikTok / Instagram / Facebook URL and see exactly
@@ -47,7 +47,7 @@ export function ProbeScreen({ muted, onMutedChange }: { muted: boolean; onMutedC
       <Text style={styles.h2}>Technical probes (tap to fill)</Text>
       {PROBES.map((p) => (
         <Pressable key={p.url} onPress={() => setText(p.url)}>
-          <Text style={styles.link}>{p.provider} {p.oembedOk ? '✓oEmbed' : '✗oEmbed'}: {p.note}</Text>
+          <Text style={styles.link}>{p.provider} {p.oembedOk ? 'oEmbed ok' : 'oEmbed failed'}: {p.note}</Text>
         </Pressable>
       ))}
     </ScrollView>
@@ -56,14 +56,14 @@ export function ProbeScreen({ muted, onMutedChange }: { muted: boolean; onMutedC
 const Btn = ({ label, onPress }: { label: string; onPress: () => void }) => (
   <Pressable onPress={onPress} style={styles.btn} accessibilityRole="button"><Text style={styles.btnText}>{label}</Text></Pressable>
 );
-const styles = StyleSheet.create({
+const styles = lazyStyles(() => StyleSheet.create({
   h: { color: colors.text, fontSize: 20, fontWeight: '700' },
   h2: { color: colors.gold, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', marginTop: 16 },
   input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12 },
   row: { flexDirection: 'row', gap: 8 },
   btn: { backgroundColor: colors.gold, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 9 },
-  btnText: { color: '#1A1408', fontWeight: '700' },
+  btnText: { color: colors.onGold, fontWeight: '700' },
   dim: { color: colors.textDim, fontSize: 11 },
   err: { color: colors.danger, fontSize: 12 },
   link: { color: colors.text, fontSize: 12, textDecorationLine: 'underline' },
-});
+}));

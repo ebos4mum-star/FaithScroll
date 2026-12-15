@@ -1,22 +1,55 @@
 import { Platform } from 'react-native';
 
-export const colors = {
-  bg: '#0B0A08',
-  surface: '#14120F',
-  surfaceHi: '#1E1B16',
-  line: '#2A261F',
-  text: '#F3EBD8',
-  textDim: '#A39B87',
-  textFaint: '#6F6858',
-  gold: '#C9A24B',
-  goldDim: '#7A6430',
-  danger: '#D86A5A',
-  account: '#7FB6D9',
-  tradition: '#C9A24B',
-  evidence: '#8DC891',
-  dawn: '#E8C77A',
-  sky: '#1B2430',
+export interface Palette {
+  bg: string; surface: string; surfaceHi: string; line: string;
+  text: string; textDim: string; textFaint: string;
+  /** Accent. Contrast-checked against `bg` in both schemes (see __tests__/design.test.ts). */
+  gold: string; goldDim: string; onGold: string;
+  danger: string; account: string; tradition: string; evidence: string;
+  dawn: string; sky: string; scrim: string;
+}
+export type Scheme = 'dark' | 'light';
+
+export const PALETTES: Record<Scheme, Palette> = {
+  dark: {
+    bg: '#0B0A08', surface: '#14120F', surfaceHi: '#1E1B16', line: '#2A261F',
+    text: '#F3EBD8', textDim: '#A39B87', textFaint: '#857D6A',
+    gold: '#C9A24B', goldDim: '#7A6430', onGold: '#1A1408',
+    danger: '#E07B6B', account: '#7FB6D9', tradition: '#C9A24B', evidence: '#8DC891',
+    dawn: '#E8C77A', sky: '#1B2430', scrim: 'rgba(0,0,0,0.6)',
+  },
+  light: {
+    bg: '#FBF7EF', surface: '#FFFFFF', surfaceHi: '#F1EADB', line: '#E2D8C3',
+    text: '#231D12', textDim: '#5E5644', textFaint: '#7A725E',
+    gold: '#8A6414', goldDim: '#C9B27A', onGold: '#FFFFFF',
+    danger: '#B3392A', account: '#1F6A99', tradition: '#8A6414', evidence: '#2F7A3A',
+    dawn: '#8A6414', sky: '#E9EFF6', scrim: 'rgba(30,22,8,0.45)',
+  },
 };
+
+let current: Scheme = 'dark';
+let version = 0;
+export const getScheme = (): Scheme => current;
+/** Switch palette. The app root remounts (keyed by scheme) so every screen re-reads `colors`. */
+export function setScheme(s: Scheme): void {
+  if (s !== current) { current = s; version++; }
+}
+
+/** Reads always resolve against the active palette, so modules can keep a plain `colors.x` API. */
+export const colors: Palette = new Proxy({} as Palette, {
+  get: (_t, k: string) => PALETTES[current][k as keyof Palette],
+});
+
+/** StyleSheet factory evaluated lazily and re-evaluated when the scheme changes. */
+export function lazyStyles<T extends object>(make: () => T): T {
+  let cache: T | null = null;
+  let at = -1;
+  const get = (): T => {
+    if (!cache || at !== version) { cache = make(); at = version; }
+    return cache;
+  };
+  return new Proxy({} as T, { get: (_t, k) => (get() as Record<string | symbol, unknown>)[k as string] });
+}
 
 /** Serif for headings and scripture; system sans for UI. Both are built into the OS (no font dependency). */
 export const serif = Platform.select({ ios: 'Georgia', default: 'serif' }) as string;
@@ -25,3 +58,14 @@ export const BASIS_LABEL = {
   tradition: 'Tradition',
   evidence: 'Historical evidence',
 } as const;
+
+/** WCAG contrast ratio (used by tests to keep both schemes readable). */
+export function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16);
+    const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}

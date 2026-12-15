@@ -4,6 +4,14 @@ import type { SqlDb } from './types';
 export const CONTENT_VERSION = 3;
 export const SCHEMA_VERSION = 3;
 
+/** Changes whenever the shipped catalog (incl. owner entries) changes, so edits to content/entries.json reseed. */
+export function contentKey(seed: unknown): string {
+  const s = JSON.stringify(seed);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return `${CONTENT_VERSION}:${(h >>> 0).toString(36)}`;
+}
+
 const V1 = `
 CREATE TABLE IF NOT EXISTS location_packs (
   id TEXT PRIMARY KEY NOT NULL,

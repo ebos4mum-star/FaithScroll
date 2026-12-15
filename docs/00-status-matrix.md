@@ -36,3 +36,14 @@ Cloud sync, accounts, Supabase, paid APIs, AI calls, uploads, emulator setup, on
 
 ## Phase 2 additions
 See `docs/08-phase-2-product.md` for the full table. Summary: schema v3 + stores, recommender, Discover index, Five Minutes with God, trivia, Prayer Wall (local demo), library export/restore are **implemented and verified by automated tests** (real SQL / pure logic); the five-tab shell and screens are **verified with mocked WebView**; layout feel, keyboard/safe-area behaviour, notification delivery and all embedded playback **need a physical device**. Test count: 226.
+
+## Phase 3 additions
+| Area | Implemented | Verified (automated) | Needs device |
+|---|:--:|:--:|:--:|
+| Light/dark/system appearance, palette contrast (WCAG AA by formula), no emoji in UI (test) | ✅ | ✅ | Look and feel on real screens, OLED/sunlight legibility |
+| Lucide icon family via `react-native-svg`; `react-native-safe-area-context` | ✅ | ✅ renders in tests; Hermes bundles for iOS + Android | Rendering, insets on notch/Dynamic Island devices |
+| Restyled Scripture / Heritage / Prayer / Note panels | ✅ | ✅ existing flows | Readability, Dynamic Type |
+| Local-only notifications config (no `aps-environment`) | ✅ | ✅ `expo prebuild` output inspected | Permission prompt, delivery |
+| Owner content workflow (`content/entries.json`, CLI, validator) | ✅ | ✅ 18 tests | Playback of each owner link |
+| TestFlight config (privacy manifest, splash, EAS profiles) | ✅ | ✅ prebuild generated | Native build, signing, upload |
+Test count: 250 (12 suites).

@@ -69,7 +69,7 @@ describe('PostPage', () => {
     expect(screen.getByText(post.title)).toBeTruthy();
     expect(screen.getByText(`by ${post.creator.name}`)).toBeTruthy();
     expect(screen.getByText('YouTube ↗')).toBeTruthy();
-    expect(screen.getByText(`📍 ${post.biblicalLocation}`)).toBeTruthy();
+    expect(screen.getByText(post.biblicalLocation!)).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
   });
   it('shows no engagement counts for demo actions', async () => {

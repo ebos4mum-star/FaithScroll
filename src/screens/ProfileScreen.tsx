@@ -3,6 +3,7 @@ import { Alert, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } fr
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
 import { POSTS } from '../data/posts';
+import { Icon, type IconName } from '../ui/Icon';
 import { NotesScreen } from '../notes/NotesScreen';
 import { ProbeScreen } from './ProbeScreen';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
@@ -10,18 +11,18 @@ import { loadPrefs, savePrefs, interestOptions, LANGUAGES, DEFAULT_PREFS, type P
 import { buildLibraryBackup, parseLibraryBackup } from '../library/backup';
 import type { DayProgress, ReflectionRecord, ViewRecord } from '../db/library';
 import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '../ui/kit';
-import { colors, serif } from '../theme';
+import { colors, lazyStyles, serif } from '../theme';
 
 type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data';
-const MENU: [View_, string, string][] = [
-  ['notes', '📝 My Bible Notes', 'Private notes with Scripture references'],
-  ['saved', '🔖 Saved posts', 'Posts you saved from Home'],
-  ['prayers', '🙏 Saved prayers', 'Heritage prayers you kept'],
-  ['reflections', '✍️ Personal reflections', 'Your own words, only on this device'],
-  ['daily', '🌅 Daily Faith history', 'Past Five Minutes journeys'],
-  ['history', '🕘 Viewing history', 'Used for on-device suggestions only'],
-  ['settings', '⚙️ Settings', 'Interests, language, trivia, developer tools'],
-  ['data', '💾 Export & restore', 'Back up everything you wrote'],
+const MENU: [View_, string, string, IconName][] = [
+  ['notes', 'My Bible Notes', 'Private notes with Scripture references', 'notes'],
+  ['saved', 'Saved posts', 'Posts you saved from Home', 'save'],
+  ['prayers', 'Saved prayers', 'Heritage prayers you kept', 'prayer'],
+  ['reflections', 'Personal reflections', 'Your own words, only on this device', 'reflect'],
+  ['daily', 'Daily Faith history', 'Past Five Minutes journeys', 'daily'],
+  ['history', 'Viewing history', 'Used for on-device suggestions only', 'history'],
+  ['settings', 'Settings', 'Appearance, interests, language, trivia, developer tools', 'settings'],
+  ['data', 'Export & restore', 'Back up everything you wrote', 'export'],
 ];
 
 export function ProfileScreen({ onOpenPost, notesVersion, muted, onMutedChange, onPrefsChanged }: { onOpenPost: (id: string) => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
@@ -37,9 +38,9 @@ export function ProfileScreen({ onOpenPost, notesVersion, muted, onMutedChange, 
       <Page>
         <ScreenTitle title="Profile" subtitle="Your spiritual library" />
         <Banner title="Private by design" text="There is no account. Everything here is stored only on this device and is never uploaded. Suggestions on Home are computed on your phone." />
-        {MENU.map(([v, t, d]) => (
+        {MENU.map(([v, t, d, ic]) => (
           <Pressable key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t}>
-            <Card style={{ paddingVertical: 14 }}><Text style={st.menuT}>{t}</Text><Text style={st.menuD}>{d}</Text></Card>
+            <Card style={st.menuCard}><View style={st.menuIcon}><Icon name={ic} size={20} color={colors.gold} /></View><View style={{ flex: 1 }}><Text style={st.menuT}>{t}</Text><Text style={st.menuD}>{d}</Text></View><Icon name="next" size={18} color={colors.textFaint} /></Card>
           </Pressable>
         ))}
       </Page>
@@ -59,7 +60,7 @@ export function ProfileScreen({ onOpenPost, notesVersion, muted, onMutedChange, 
 function Sub({ title, back, children, flush }: { title: string; back: () => void; children: React.ReactNode; flush?: boolean }) {
   return (
     <View style={{ flex: 1 }}>
-      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to Profile" style={st.back}><Text style={st.backT}>‹ Profile</Text></Pressable>
+      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to Profile" style={st.back}><Icon name="back" size={20} color={colors.gold} /><Text style={st.backT}>Profile</Text></Pressable>
       {flush ? children : <Page><ScreenTitle title={title} />{children}</Page>}
     </View>
   );
@@ -80,7 +81,7 @@ function Saved({ stores, posts, onOpenPost, back }: { stores: Stores; posts: Pos
   return (
     <Sub title="Saved posts" back={back}>
       {!list.length && <Empty text="Tap Save under any post in Home and it will appear here." />}
-      {list.map((p) => <Pressable key={p.id} onPress={() => onOpenPost(p.id)} accessibilityRole="button"><Card><Text style={st.menuT}>{p.title}</Text><Text style={st.menuD}>{p.sourcePlatform} · 📍 {p.biblicalLocation}</Text></Card></Pressable>)}
+      {list.map((p) => <Pressable key={p.id} onPress={() => onOpenPost(p.id)} accessibilityRole="button"><Card><Text style={st.menuT}>{p.title}</Text><Text style={st.menuD}>{p.sourcePlatform} · {p.biblicalLocation}</Text></Card></Pressable>)}
     </Sub>
   );
 }
@@ -122,7 +123,7 @@ function DailyHistory({ stores, name, back }: { stores: Stores; name: (id: strin
   return (
     <Sub title="Daily Faith history" back={back}>
       {!list.length && <Empty text="Visit Daily Faith to begin your first journey." />}
-      {list.map((d) => <Card key={d.date} style={{ paddingVertical: 12 }}><Text style={st.menuT}>{d.date} · {name(d.packId)}</Text><Text style={st.menuD}>{d.completedAt ? '✓ Completed' : `${Object.values(d.steps).filter(Boolean).length}/5 steps`}</Text></Card>)}
+      {list.map((d) => <Card key={d.date} style={{ paddingVertical: 12 }}><Text style={st.menuT}>{d.date} · {name(d.packId)}</Text><Text style={st.menuD}>{d.completedAt ? 'Completed' : `${Object.values(d.steps).filter(Boolean).length}/5 steps`}</Text></Card>)}
     </Sub>
   );
 }
@@ -166,6 +167,11 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
   );
   return (
     <Sub title="Settings" back={back}>
+      <Section title="Appearance">
+        <View style={st.wrap}>
+          {([['system', 'System', 'settings'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']] as const).map(([v, l, ic]) => <Pill key={v} icon={ic} label={l} on={prefs.appearance === v} onPress={() => update({ appearance: v })} />)}
+        </View>
+      </Section>
       <Section title="Interests (used on this device only)">
         <View style={st.wrap}>{interestOptions(posts).map((i) => <Pill key={i} label={i} on={prefs.interests.includes(i)} onPress={() => update({ interests: prefs.interests.includes(i) ? prefs.interests.filter((x) => x !== i) : [...prefs.interests, i] })} />)}</View>
       </Section>
@@ -215,13 +221,15 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = lazyStyles(() => StyleSheet.create({
   menuT: { color: colors.text, fontSize: 16, fontWeight: '700' },
   menuD: { color: colors.textDim, fontSize: 13, lineHeight: 19, marginTop: 3 },
   prayer: { color: colors.text, fontFamily: serif, fontSize: 16, lineHeight: 25, marginTop: 8 },
-  back: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 2 },
+  back: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingTop: 10, paddingBottom: 2 },
+  menuCard: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
+  menuIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
   backT: { color: colors.gold, fontSize: 15, fontWeight: '700' },
   input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12, minHeight: 80, marginVertical: 8, fontSize: 15, textAlignVertical: 'top' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
   sw: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-});
+}));

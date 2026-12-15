@@ -14,6 +14,8 @@ jest.mock('react-native-webview', () => {
   return { WebView: () => R.createElement(View, { testID: 'webview' }) };
 });
 
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+
 let mockStores: unknown;
 jest.mock('../src/db/open', () => ({ getStores: () => Promise.resolve(mockStores), getRepository: () => Promise.resolve((mockStores as { repo: unknown }).repo) }));
 
@@ -68,9 +70,9 @@ describe('App shell', () => {
   it('Prayer Wall: "I prayed for you" toggles to "You prayed"', async () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Prayer'));
-    const btns = await screen.findAllByLabelText('🙏 I prayed for you');
+    const btns = await screen.findAllByLabelText('I prayed for you');
     await fireEvent.press(btns[0]);
-    await waitFor(() => expect(screen.getAllByLabelText('🙏 You prayed').length).toBe(1));
+    await waitFor(() => expect(screen.getAllByLabelText('You prayed').length).toBe(1));
   });
 
   it('Discover lists facets, filters posts and searches', async () => {
@@ -88,7 +90,7 @@ describe('App shell', () => {
     await screen.findByText('Five Minutes with God');
     const done = await screen.findByLabelText('Done — next step ›');
     await fireEvent.press(done);
-    await waitFor(() => expect(screen.getByLabelText('✓ Scripture')).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText('Scripture, done')).toBeTruthy());
     expect(screen.queryByText(/streak/i)).toBeNull();
   });
 
@@ -96,8 +98,8 @@ describe('App shell', () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Profile'));
     await screen.findByText(/Private by design/i);
-    for (const l of ['📝 My Bible Notes', '🔖 Saved posts', '🙏 Saved prayers', '🕘 Viewing history', '🌅 Daily Faith history', '✍️ Personal reflections', '💾 Export & restore']) expect(screen.getByLabelText(l)).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('✍️ Personal reflections'));
+    for (const l of ['My Bible Notes', 'Saved posts', 'Saved prayers', 'Viewing history', 'Daily Faith history', 'Personal reflections', 'Export & restore']) expect(screen.getByLabelText(l)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Personal reflections'));
     await fireEvent.changeText(await screen.findByLabelText('New reflection'), 'Grateful today');
     await fireEvent.press(screen.getByLabelText('Save reflection'));
     await screen.findByText('Grateful today', {}, { timeout: 2000 });

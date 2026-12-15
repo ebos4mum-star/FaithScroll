@@ -5,7 +5,7 @@ import { getStores } from '../db/open';
 import type { LibraryStore } from '../db/library';
 import type { Repository, UserState } from '../db/repository';
 import { POSTS } from '../data/posts';
-import { colors } from '../theme';
+import { colors, lazyStyles } from '../theme';
 import { DEFAULT_WINDOW, shouldMount } from '../media/windowing';
 import { record } from '../diagnostics';
 import { PostPage } from './PostPage';
@@ -185,8 +185,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
   );
 }
 
-const styles = StyleSheet.create({
+const styles = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   dbErr: { position: 'absolute', bottom: 4, left: 8, right: 8, color: colors.danger, fontSize: 10 },
-});
+}));

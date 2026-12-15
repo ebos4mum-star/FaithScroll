@@ -1,5 +1,5 @@
 import type { LocationPack, Post, ProviderId, MediaFormat } from '../types';
-import { CONTENT_VERSION, migrate } from './schema';
+import { contentKey, migrate } from './schema';
 import type { SqlDb } from './types';
 import type { NoteFacets, NoteQuery, NoteRecord, PostSnapshot } from '../notes/types';
 import { newUid } from '../notes/snapshot';
@@ -33,7 +33,8 @@ export class Repository {
   async init(seed: Post[]): Promise<void> {
     await migrate(this.db);
     const current = await this.getPref('content_version');
-    if (current === String(CONTENT_VERSION) && (await this.countPosts()) === seed.length) return;
+    const key = contentKey(seed);
+    if (current === key && (await this.countPosts()) === seed.length) return;
     await this.db.execAsync('BEGIN');
     try {
       await this.db.execAsync('DELETE FROM posts; DELETE FROM location_packs;');
@@ -53,7 +54,7 @@ export class Repository {
            p.verification.checkedOn, p.verification.method, p.pack.id],
         );
       }
-      await this.setPref('content_version', String(CONTENT_VERSION));
+      await this.setPref('content_version', key);
       await this.db.execAsync('COMMIT');
     } catch (e) {
       await this.db.execAsync('ROLLBACK');

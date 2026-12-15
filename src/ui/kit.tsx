@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, serif } from '../theme';
+import { Icon, type IconName } from './Icon';
+import { colors, lazyStyles, serif } from '../theme';
 
 export function ScreenTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: React.ReactNode }) {
   return (
@@ -16,17 +17,18 @@ export function ScreenTitle({ title, subtitle, right }: { title: string; subtitl
 export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[k.card, style]}>{children}</View>;
 }
-export function Pill({ label, on, onPress, a11y }: { label: string; on?: boolean; onPress?: () => void; a11y?: string }) {
+export function Pill({ label, on, onPress, a11y, icon }: { label: string; on?: boolean; onPress?: () => void; a11y?: string; icon?: IconName }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? label} accessibilityState={{ selected: !!on }} style={[k.pill, on && k.pillOn]} hitSlop={4}>
-      <Text style={[k.pillText, on && { color: '#1A1408' }]}>{label}</Text>
+      {icon && <Icon name={icon} size={14} color={on ? colors.onGold : colors.text} />}
+      <Text style={[k.pillText, on && { color: colors.onGold }]}>{label}</Text>
     </Pressable>
   );
 }
 export function Button({ label, onPress, kind = 'primary', disabled }: { label: string; onPress: () => void; kind?: 'primary' | 'ghost' | 'danger'; disabled?: boolean }) {
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} style={[k.btn, kind === 'primary' && k.btnPrimary, kind === 'danger' && k.btnDanger, disabled && { opacity: 0.4 }]}>
-      <Text style={[k.btnText, kind === 'primary' && { color: '#1A1408' }, kind === 'danger' && { color: colors.danger }]}>{label}</Text>
+      <Text style={[k.btnText, kind === 'primary' && { color: colors.onGold }, kind === 'danger' && { color: colors.danger }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -51,12 +53,12 @@ export function Page({ children }: { children: React.ReactNode }) {
 }
 export const Empty = ({ text }: { text: string }) => <Text style={k.empty}>{text}</Text>;
 
-export const k = StyleSheet.create({
+export const k = lazyStyles(() => StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: 12 },
   title: { color: colors.text, fontFamily: serif, fontSize: 30, fontWeight: '700', letterSpacing: 0.2 },
   subtitle: { color: colors.textDim, fontSize: 14, marginTop: 3 },
   card: { backgroundColor: colors.surface, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, padding: 16, marginBottom: 12 },
-  pill: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.surfaceHi, marginRight: 8, marginBottom: 8 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, minHeight: 36, borderRadius: 999, backgroundColor: colors.surfaceHi, marginRight: 8, marginBottom: 8 },
   pillOn: { backgroundColor: colors.gold },
   pillText: { color: colors.text, fontSize: 13, fontWeight: '600' },
   btn: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 14, alignItems: 'center', backgroundColor: colors.surfaceHi, marginRight: 8, marginTop: 6 },
@@ -68,4 +70,4 @@ export const k = StyleSheet.create({
   bannerText: { color: colors.text, fontSize: 13, lineHeight: 19, marginTop: 4 },
   section: { color: colors.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 8 },
   empty: { color: colors.textDim, fontSize: 14, lineHeight: 21, paddingVertical: 8 },
-});
+}));

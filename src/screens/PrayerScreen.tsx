@@ -5,7 +5,7 @@ import type { LocalPrayerWall } from '../prayer/store';
 import { PRAYER_CATEGORIES, sourceLabel, type PrayerFilter, type PrayerRequest } from '../prayer/contracts';
 import { DEMO_EXPLANATION } from '../prayer/demo';
 import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle } from '../ui/kit';
-import { colors } from '../theme';
+import { colors, lazyStyles } from '../theme';
 
 const FILTERS: [PrayerFilter, string][] = [['all', 'All'], ['open', 'Open'], ['answered', 'Answered'], ['mine', 'Mine']];
 
@@ -53,14 +53,14 @@ export function PrayerScreen() {
       {list.map((r) => (
         <Card key={r.id}>
           <Text style={st.tag}>{sourceLabel(r.source)?.toUpperCase()}</Text>
-          <Text style={st.meta}>{r.authorDisplay} · {r.category}{r.status === 'answered' ? ' · ✓ Answered' : ''}</Text>
+          <Text style={st.meta}>{r.authorDisplay} · {r.category}{r.status === 'answered' ? ' · Answered' : ''}</Text>
           <Text style={st.body}>{r.body}</Text>
           {r.answerNote ? <Text style={st.answer}>Answer: {r.answerNote}</Text> : null}
           {r.encouragements.map((e) => <Text key={e.id} style={st.enc}>“{e.body}” — {e.authorDisplay}</Text>)}
           <View style={st.row}>
-            <Pill label={r.prayedByMe ? '🙏 You prayed' : '🙏 I prayed for you'} on={r.prayedByMe} onPress={() => run(() => wall!.setPrayed(r.id, !r.prayedByMe))} />
-            <Pill label="💬 Encourage" onPress={() => setEnc({ id: r.id, text: '' })} />
-            {r.source === 'local-mine' && r.status === 'open' && <Pill label="✓ Mark answered" onPress={() => run(() => wall!.markAnswered(r.id))} />}
+            <Pill icon="prayer" label={r.prayedByMe ? 'You prayed' : 'I prayed for you'} on={r.prayedByMe} onPress={() => run(() => wall!.setPrayed(r.id, !r.prayedByMe))} />
+            <Pill icon="comment" label="Encourage" onPress={() => setEnc({ id: r.id, text: '' })} />
+            {r.source === 'local-mine' && r.status === 'open' && <Pill icon="check" label="Mark answered" onPress={() => run(() => wall!.markAnswered(r.id))} />}
             {r.source === 'local-mine' && <Pill label="Delete" onPress={() => Alert.alert('Delete this request?', 'It only exists on this device.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void run(() => wall!.remove(r.id)) }])} />}
           </View>
           {enc?.id === r.id && (
@@ -75,7 +75,7 @@ export function PrayerScreen() {
   );
 }
 
-const st = StyleSheet.create({
+const st = lazyStyles(() => StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 4 },
   switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 8 },
   lead: { color: colors.textDim, fontSize: 13 },
@@ -86,4 +86,4 @@ const st = StyleSheet.create({
   answer: { color: colors.evidence, marginTop: 6, fontSize: 14 },
   enc: { color: colors.textDim, fontStyle: 'italic', marginTop: 6, fontSize: 13 },
   err: { color: colors.danger, marginVertical: 6 },
-});
+}));

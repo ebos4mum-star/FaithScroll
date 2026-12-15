@@ -3,7 +3,8 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import { EmbedPlayer, type PlayerMetric } from '../media/EmbedPlayer';
 import type { PlayerStatus } from '../media/playerState';
-import { colors } from '../theme';
+import { Icon, type IconName } from '../ui/Icon';
+import { colors, serif, lazyStyles } from '../theme';
 import { pageLayout } from './layout';
 import type { SheetKind } from './Sheets';
 
@@ -57,26 +58,26 @@ function PostPageImpl(p: Props) {
           <Pressable onPress={() => p.post.creator.profileUrl && Linking.openURL(p.post.creator.profileUrl).catch(() => {})} accessibilityRole="link" style={{ flexShrink: 1 }}>
             <Text style={styles.creator} numberOfLines={1}>by {p.post.creator.name}</Text>
           </Pressable>
-          {p.post.biblicalLocation && <Text style={styles.loc} numberOfLines={1}>📍 {p.post.biblicalLocation}</Text>}
+          {p.post.biblicalLocation && <View style={styles.locRow}><Icon name="pin" size={12} color={colors.gold} /><Text style={styles.loc} numberOfLines={1}>{p.post.biblicalLocation}</Text></View>}
           <Text style={styles.fmt}>{FORMAT_LABEL[m.format]}</Text>
           {status === 'buffering' && <Text style={styles.buffer}>Buffering…</Text>}
           <View style={{ flex: 1 }} />
           <Pressable onPress={() => p.onMutedChange(!p.muted)} accessibilityRole="button" accessibilityLabel={p.muted ? 'Unmute' : 'Mute'} style={styles.mute} hitSlop={8}>
-            <Text style={styles.muteText}>{p.muted ? '🔇' : '🔊'}</Text>
+            <Icon name={p.muted ? 'soundOff' : 'soundOn'} size={16} />
           </Pressable>
         </View>
         <Text style={styles.title} numberOfLines={2}>{p.post.title}</Text>
 
         <View style={styles.actions}>
-          <Action icon={p.liked ? '♥' : '♡'} label="Like" on={p.liked} onPress={p.onLike} hint="Demo action, stored on this device only" />
-          <Action icon="💬" label="Comment" onPress={p.onComment} hint="Demo comments, stored on this device only" />
-          <Action icon={p.saved ? '🔖' : '🏷'} label={p.saved ? 'Saved' : 'Save'} on={p.saved} onPress={p.onSave} hint="Demo action, stored on this device only" />
-          <Action icon="↗" label="Share" onPress={p.onShare} />
-          <Action icon="📝" label="Note" badge={p.noteCount} onPress={p.onNote} hint="Write a private Bible note about this post" />
+          <Action icon="like" filled={p.liked} label="Like" on={p.liked} onPress={p.onLike} hint="Demo action, stored on this device only" />
+          <Action icon="comment" label="Comment" onPress={p.onComment} hint="Demo comments, stored on this device only" />
+          <Action icon="save" filled={p.saved} label={p.saved ? 'Saved' : 'Save'} on={p.saved} onPress={p.onSave} hint="Demo action, stored on this device only" />
+          <Action icon="share" label="Share" onPress={p.onShare} />
+          <Action icon="note" label="Note" badge={p.noteCount} onPress={p.onNote} hint="Write a private Bible note about this post" />
           <View style={styles.divider} />
-          <Action icon="🏛" label="Heritage" gold onPress={() => p.onOpenSheet('heritage')} />
-          <Action icon="📖" label="Scripture" gold onPress={() => p.onOpenSheet('scripture')} />
-          <Action icon="🙏" label="Prayer" gold onPress={() => p.onOpenSheet('prayer')} />
+          <Action icon="heritage" label="Heritage" gold onPress={() => p.onOpenSheet('heritage')} />
+          <Action icon="scripture" label="Scripture" gold onPress={() => p.onOpenSheet('scripture')} />
+          <Action icon="prayer" label="Prayer" gold onPress={() => p.onOpenSheet('prayer')} />
         </View>
       </View>
     </View>
@@ -84,12 +85,12 @@ function PostPageImpl(p: Props) {
 }
 export const PostPage = memo(PostPageImpl);
 
-function Action(a: { icon: string; label: string; on?: boolean; gold?: boolean; badge?: number; hint?: string; onPress: () => void }) {
+function Action(a: { icon: IconName; filled?: boolean; label: string; on?: boolean; gold?: boolean; badge?: number; hint?: string; onPress: () => void }) {
   const tint = a.on || a.gold ? colors.gold : colors.text;
   return (
     <Pressable onPress={a.onPress} style={styles.action} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} accessibilityState={{ selected: !!a.on }} hitSlop={4}>
       <View>
-        <Text style={[styles.icon, { color: tint }]}>{a.icon}</Text>
+        <Icon name={a.icon} size={24} color={tint} filled={a.filled} />
         {!!a.badge && (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{a.badge > 9 ? '9+' : a.badge}</Text>
@@ -103,23 +104,22 @@ function Action(a: { icon: string; label: string; on?: boolean; gold?: boolean; 
 
 const FORMAT_LABEL = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
-const styles = StyleSheet.create({
+const styles = lazyStyles(() => StyleSheet.create({
   fmt: { color: colors.textDim, fontSize: 11, borderColor: colors.line, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999 },
   mute: { backgroundColor: colors.surfaceHi, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
-  muteText: { fontSize: 13 },
+  locRow: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 2 },
   bar: { flex: 1, paddingHorizontal: 10, paddingTop: 8, gap: 4 },
   attrRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
-  platform: { color: colors.bg, backgroundColor: colors.gold, fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
+  platform: { color: colors.onGold, backgroundColor: colors.gold, fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
   creator: { color: colors.textDim, fontSize: 12, flexShrink: 1 },
   loc: { color: colors.gold, fontSize: 11, flexShrink: 2 },
   buffer: { color: colors.textFaint, fontSize: 11 },
-  title: { color: colors.text, fontSize: 15, fontWeight: '700', lineHeight: 20, paddingHorizontal: 4 },
+  title: { color: colors.text, fontFamily: serif, fontSize: 17, fontWeight: '700', lineHeight: 23, paddingHorizontal: 4 },
   actions: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
   action: { flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
-  icon: { fontSize: 21 },
-  cap: { color: colors.textDim, fontSize: 9.5, marginTop: 1 },
+  cap: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
   divider: { width: 1, height: 30, backgroundColor: colors.line, marginHorizontal: 2 },
   badge: { position: 'absolute', top: -4, right: -10, backgroundColor: colors.gold, borderRadius: 8, minWidth: 16, height: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  badgeText: { color: colors.bg, fontSize: 9, fontWeight: '800' },
+  badgeText: { color: colors.onGold, fontSize: 9, fontWeight: '800' },
   paused: { color: colors.textFaint, fontSize: 12 },
-});
+}));

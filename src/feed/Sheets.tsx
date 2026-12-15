@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Claim, Post } from '../types';
-import { BASIS_LABEL, colors } from '../theme';
+import { Icon, type IconName } from '../ui/Icon';
+import { BASIS_LABEL, colors, lazyStyles, serif } from '../theme';
 import type { Repository } from '../db/repository';
 
 export type SheetKind = 'heritage' | 'scripture' | 'prayer';
@@ -21,7 +22,7 @@ function ClaimList({ title, claims }: { title: string; claims: Claim[] }) {
 }
 
 export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void }) {
-  const tabs: [SheetKind, string][] = [['heritage', 'Heritage'], ['scripture', 'Scripture'], ['prayer', 'Prayer']];
+  const tabs: [SheetKind, string, IconName][] = [['heritage', 'Heritage', 'heritage'], ['scripture', 'Scripture', 'scripture'], ['prayer', 'Prayer', 'prayer']];
   const p = post?.pack;
   return (
     <Modal visible={!!post} animationType="slide" transparent onRequestClose={onClose}>
@@ -29,8 +30,9 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
       <View style={s.sheet}>
         <View style={s.grab} />
         <View style={s.tabs}>
-          {tabs.map(([k, label]) => (
+          {tabs.map(([k, label, ic]) => (
             <Pressable key={k} onPress={() => onKind(k)} style={[s.tab, kind === k && s.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: kind === k }}>
+              <Icon name={ic} size={15} color={kind === k ? colors.onGold : colors.textDim} />
               <Text style={[s.tabText, kind === k && s.tabTextOn]}>{label}</Text>
             </Pressable>
           ))}
@@ -44,7 +46,7 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                 <View style={s.block}>
                   <Text style={s.h2}>The story</Text>
                   {p.story.map((para, i) => (
-                    <Text key={i} style={[s.body, { marginBottom: 10 }]}>{para}</Text>
+                    <Text key={i} style={[s.body, s.serifBody, { marginBottom: 14 }]}>{para}</Text>
                   ))}
                 </View>
                 <ClaimList title="Biblical heritage" claims={p.heritage} />
@@ -56,13 +58,14 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                 <View style={s.block}>
                   <Text style={s.h2}>Living it today</Text>
                   {p.application.map((a, i) => (
-                    <Text key={i} style={[s.body, { marginBottom: 8 }]}>•  {a}</Text>
+                    <View key={i} style={s.bullet}><View style={s.dot} /><Text style={[s.body, { flex: 1 }]}>{a}</Text></View>
                   ))}
                 </View>
-                {p.reflection && (
+                {(p.reflection || !!p.reflectionQuestions?.length) && (
                   <View style={[s.block, s.reflect]}>
                     <Text style={s.h2}>Reflect</Text>
-                    <Text style={[s.body, { fontStyle: 'italic' }]}>{p.reflection}</Text>
+                    {!!p.reflection && <Text style={[s.body, s.serifBody, { fontStyle: 'italic' }]}>{p.reflection}</Text>}
+                    {p.reflectionQuestions?.map((q, i) => <Text key={i} style={[s.body, s.serifBody, { fontStyle: 'italic', marginTop: 10 }]}>{q}</Text>)}
                   </View>
                 )}
                 <Text style={s.legend}>
@@ -74,7 +77,7 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
               <View style={s.block}>
                 <Text style={s.h2}>Related Scripture</Text>
                 {p.scripture.map((r) => (
-                  <View key={r.reference} style={s.ref}>
+                  <View key={r.reference} style={s.ref} accessible accessibilityLabel={`${r.reference}. ${r.summary}`}>
                     <Text style={s.refTitle}>{r.reference}</Text>
                     <Text style={s.body}>{r.summary}</Text>
                   </View>
@@ -85,17 +88,17 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
             {kind === 'prayer' && (
               <View style={s.block}>
                 <Text style={s.h2}>A prayer for {p.name}</Text>
-                <Text style={[s.body, s.prayer]}>{p.prayer}</Text>
+                <View style={s.prayerCard}><Text style={[s.body, s.prayer]}>{p.prayer}</Text></View>
                 <Text style={s.legend}>This prayer draws on: {p.prayerAnchors.join(' · ')}</Text>
                 {onTogglePrayer && (
                   <Pressable onPress={onTogglePrayer} style={s.noteCta} accessibilityRole="button" accessibilityLabel={prayerSaved ? 'Remove saved prayer' : 'Save this prayer'}>
-                    <Text style={s.noteCtaText}>{prayerSaved ? '✓ Prayer saved — tap to remove' : '🙏 Save this prayer'}</Text>
+                    <Text style={s.noteCtaText}>{prayerSaved ? 'Prayer saved — tap to remove' : 'Save this prayer'}</Text>
                   </Pressable>
                 )}
               </View>
             )}
             <Pressable onPress={onNote} style={s.noteCta} accessibilityRole="button">
-              <Text style={s.noteCtaText}>📝  Write a Bible note about this</Text>
+              <Text style={s.noteCtaText}>Write a Bible note about this</Text>
             </Pressable>
           </ScrollView>
         )}
@@ -123,7 +126,7 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
         <View style={s.grab} />
         <Text style={[s.h1, { paddingHorizontal: 20 }]}>Comments</Text>
         <Text style={[s.legend, { paddingHorizontal: 20 }]}>
-          Demo only: real community comments arrive in a later phase. These sample comments are stored on this device and are not visible to anyone. For private study notes, use 📝 Note.
+          Demo only: real community comments arrive in a later phase. These sample comments are stored on this device and are not visible to anyone. For private study notes, use Note.
         </Text>
         <ScrollView contentContainerStyle={s.content}>
           {notes.length === 0 && <Text style={s.meta}>No demo comments yet.</Text>}
@@ -142,33 +145,37 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
   );
 }
 
-const s = StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '82%', paddingBottom: 16 },
+const s = lazyStyles(() => StyleSheet.create({
+  scrim: { flex: 1, backgroundColor: colors.scrim },
+  sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%', paddingBottom: 16, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: 10 },
   tabs: { flexDirection: 'row', paddingHorizontal: 16, gap: 8, marginBottom: 4 },
-  tab: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.surfaceHi },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 16, minHeight: 40, borderRadius: 999, backgroundColor: colors.surfaceHi },
   tabOn: { backgroundColor: colors.gold },
   tabText: { color: colors.textDim, fontWeight: '600' },
-  tabTextOn: { color: '#1A1408' },
-  content: { padding: 20, paddingBottom: 40 },
-  h1: { color: colors.text, fontSize: 22, fontWeight: '700' },
-  h2: { color: colors.gold, fontSize: 13, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 8 },
+  tabTextOn: { color: colors.onGold },
+  content: { padding: 22, paddingBottom: 48 },
+  serifBody: { fontFamily: serif, fontSize: 17, lineHeight: 28 },
+  bullet: { flexDirection: 'row', gap: 10, marginBottom: 10, alignItems: 'flex-start' },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold, marginTop: 9 },
+  prayerCard: { backgroundColor: colors.surface, borderRadius: 20, padding: 22, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  h1: { color: colors.text, fontFamily: serif, fontSize: 30, fontWeight: '700', lineHeight: 36 },
+  h2: { color: colors.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: 10 },
   meta: { color: colors.textDim, fontSize: 13, marginTop: 4 },
   block: { marginTop: 20 },
   claim: { marginBottom: 12 },
   badge: { alignSelf: 'flex-start', fontSize: 10, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginBottom: 4 },
-  body: { color: colors.text, fontSize: 15, lineHeight: 23 },
-  reflect: { backgroundColor: colors.surfaceHi, padding: 14, borderRadius: 14 },
-  ref: { marginBottom: 14 },
-  refTitle: { color: colors.text, fontWeight: '700', fontSize: 16, marginBottom: 2 },
-  prayer: { fontSize: 17, lineHeight: 27, fontStyle: 'italic' },
-  legend: { color: colors.textFaint, fontSize: 12, marginTop: 20, lineHeight: 18 },
-  noteCta: { marginTop: 24, backgroundColor: colors.gold, borderRadius: 999, paddingVertical: 12, alignItems: 'center' },
-  noteCtaText: { color: '#1A1408', fontWeight: '800' },
+  body: { color: colors.text, fontSize: 16, lineHeight: 25 },
+  reflect: { backgroundColor: colors.surface, padding: 18, borderRadius: 18, borderLeftWidth: 3, borderLeftColor: colors.gold },
+  ref: { marginBottom: 12, backgroundColor: colors.surface, padding: 16, borderRadius: 16, borderLeftWidth: 3, borderLeftColor: colors.gold },
+  refTitle: { color: colors.text, fontFamily: serif, fontWeight: '700', fontSize: 19, marginBottom: 4 },
+  prayer: { fontFamily: serif, fontSize: 19, lineHeight: 31, fontStyle: 'italic' },
+  legend: { color: colors.textDim, fontSize: 12, marginTop: 20, lineHeight: 18 },
+  noteCta: { marginTop: 24, backgroundColor: colors.gold, borderRadius: 999, paddingVertical: 14, minHeight: 48, alignItems: 'center' },
+  noteCtaText: { color: colors.onGold, fontWeight: '800' },
   note: { backgroundColor: colors.surfaceHi, padding: 12, borderRadius: 12, marginBottom: 8 },
   compose: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, alignItems: 'flex-end' },
   input: { flex: 1, color: colors.text, backgroundColor: colors.surfaceHi, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 100 },
   send: { backgroundColor: colors.gold, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11 },
-  sendText: { color: '#1A1408', fontWeight: '700' },
-});
+  sendText: { color: colors.onGold, fontWeight: '700' },
+}));

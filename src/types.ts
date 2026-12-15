@@ -59,6 +59,8 @@ export interface LocationPack {
   scripture: ScriptureRef[];
   prayer: string;
   reflection?: string;
+  /** Optional extra questions for personal reflection (Daily Faith and the Heritage panel). */
+  reflectionQuestions?: string[];
 }
 
 export type VerificationStatus =

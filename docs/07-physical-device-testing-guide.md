@@ -82,3 +82,11 @@ Send the filled matrix. The owner then decides, per provider: **ship / tap-to-pl
 5. Prayer: banner visible; sample rows labelled; "I prayed for you" ↔ "You prayed"; own request create/answer/delete; keyboard does not hide the compose box.
 6. Daily Faith: journey stable across relaunch on the same day; Watch step plays/falls back; reflection saves; reminder permission prompt appears and a notification arrives at the set time (also test denied permission).
 7. Profile: notes, saved posts, saved prayers, history clear, reflections edit/delete, library export via share sheet and restore by paste.
+
+## Phase 3 additions to the device checklist
+1. Appearance: Profile → Settings → Appearance (System / Light / Dark). Switch the phone between light and dark; every tab, sheet and the tab bar must stay legible; status bar icons must contrast. Note: changing appearance remounts the app.
+2. Icons: all five tab icons, the eight post actions and the mute button are crisp, evenly weighted and have ≥ 44 pt touch targets; VoiceOver reads each by name (Like, Comment, Save, Share, Note, Heritage, Scripture, Prayer).
+3. Panels: Heritage, Scripture, Prayer and Note sheets are comfortable to read at the largest Dynamic Type size; nothing is clipped on a small phone and a Dynamic Island phone; the sheet clears the home indicator.
+4. Safe areas: no content under the notch/island or home indicator on any tab, including with the keyboard open.
+5. Reminders: set a time in Daily Faith, accept the permission prompt, confirm delivery; deny the prompt once and confirm the message is clear. Confirm there is no push-related prompt or Settings entry beyond “Notifications”.
+6. Owner content: add one `ready` entry per provider you intend to use (`docs/10`), rebuild, and record whether each plays, falls back to the “unavailable” card, or needs a tap.

@@ -37,7 +37,8 @@ export function pickJourneyPack(date: string, posts: Post[], interests: string[]
 export function buildJourney(date: string, pack: LocationPack, posts: Post[]): Journey {
   const post = posts.find((p) => p.pack.id === pack.id) ?? null;
   const scripture = pack.scripture[hash(date + pack.id) % pack.scripture.length];
-  const reflectionPrompt = pack.reflection ?? `What is one thing from ${pack.name} you can carry into today?`;
+  const prompts = [pack.reflection, ...(pack.reflectionQuestions ?? [])].filter((x): x is string => !!x);
+  const reflectionPrompt = prompts.length ? prompts[hash(date + pack.id + 'q') % prompts.length] : `What is one thing from ${pack.name} you can carry into today?`;
   return { date, pack, post, scripture, reflectionPrompt };
 }
 

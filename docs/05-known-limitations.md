@@ -41,6 +41,7 @@
 - Personalisation is a small transparent heuristic over 15 posts / 10 packs; it will feel repetitive until the catalog grows. Language selection exists but only English content ships.
 - Trivia: 20 questions only.
 - Daily Faith watch step uses the pack's first post; a provider embed may be unavailable (card handles this).
-- Reminders are untested on a device; iOS adds the push entitlement automatically (see `09`).
-- Emoji tab/action icons and `SafeAreaView` (deprecated in RN 0.8x) remain; replace with a vector icon set and `react-native-safe-area-context` when dependencies are approved.
+- Reminders are untested on a device (the push entitlement is removed; see `09`).
+- Phase 3: icons are now a single line-icon family and safe areas use `react-native-safe-area-context`; light/dark has been contrast-tested by formula only — **visual quality on real screens is unverified**. Changing appearance remounts the app (feed position resets).
+- Owner content entries are `unverified` until tested on a device; the content checker cannot prove playback or permission.
 - Personal data backup is share-sheet/paste based; no file picker or automatic backup.
