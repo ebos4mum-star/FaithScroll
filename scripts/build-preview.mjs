@@ -16,8 +16,14 @@ if (r.status !== 0) process.exit(r.status ?? 1);
 
 for (const f of ['sql-wasm.wasm', 'sw.js', 'register-sw.js', '_headers', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'metadata.json', 'embed', 'icons']) rmSync(join(out, f), { recursive: true, force: true });
 
+// The artifact host reserves names starting with "_", so Expo's `_expo/` folder is renamed to `app/` (paths in html + bundles rewritten).
+import { renameSync } from 'node:fs';
+renameSync(join(out, '_expo'), join(out, 'app'));
+const walkAll = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walkAll(p) : [p]; });
+for (const f of walkAll(join(out, 'app')).filter((x) => x.endsWith('.js'))) writeFileSync(f, readFileSync(f, 'utf8').replaceAll('/_expo/static/', '/app/static/'));
+
 let html = readFileSync(join(out, 'index.html'), 'utf8');
-html = html.replace(/(src|href)="\/(?!\/)/g, '$1="./')                       // absolute -> relative
+html = html.replaceAll('_expo/static/', 'app/static/').replace(/(src|href)="\/(?!\/)/g, '$1="./')                       // absolute -> relative
   .replace(/<link rel="manifest"[^>]*>\s*/g, '').replace(/<link rel="icon"[^>]*>\s*/g, '').replace(/<script[^>]*register-sw[^>]*><\/script>\s*/g, '')
   .replace(/<title>[^<]*<\/title>/, '<title>FaithScroll (private preview)</title>\n<meta name="claude:search" content="A private interactive preview of FaithScroll, a visual Bible-discovery app: a vertical feed of Bible stories and videos, a Discover page of collections, daily five-minute prayer journeys, a prayer wall and a personal notes library. Warm ivory, charcoal and gold with editorial serif type. Works like a mobile social app; also known as a Bible reels app.">');
 if (!html.includes('claude:search')) throw new Error('title replacement failed');

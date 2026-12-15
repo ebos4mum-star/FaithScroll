@@ -51,16 +51,18 @@ await step('provider link falls back to a real tappable link when pop-ups are bl
 await step('Heritage, Scripture and Prayer panels open', async () => {
   await f.getByRole('button', { name: 'Heritage' }).first().click(); await f.getByText('The story').first().waitFor({ timeout: 8000 });
   await f.getByRole('tab', { name: 'Scripture' }).click(); await f.getByText('Related Scripture').waitFor();
-  await f.getByRole('tab', { name: 'Prayer' }).click(); await f.getByText(/A prayer for/).first().waitFor();
-  await f.getByRole('button', { name: 'Close panel' }).first().click();
+  await f.getByRole('tab', { name: 'Prayer' }).last().click(); await f.getByText(/A prayer for/).first().waitFor();
+  await f.getByRole('button', { name: 'Close panel' }).last().click();
 });
 await step('a private note can be written and saved (local database works without browser storage)', async () => {
   await f.getByRole('button', { name: 'Note' }).first().click();
   const box = f.getByRole('textbox').first(); await box.waitFor({ timeout: 8000 }); await box.fill('Preview note about faith and place.');
-  await f.getByRole('button', { name: /^Save/ }).first().click();
+  await f.getByRole('button', { name: 'Save note' }).first().click();
   await page.waitForTimeout(600);
+  if (shot) await page.screenshot({ path: path.join(shot, 'after-note.png') });
+  await f.getByLabel('Close notes').click({ position: { x: 100, y: 200 } });
 });
-await step('Discover collections open', async () => { await f.getByRole('tab', { name: 'Discover' }).click(); await f.getByText(/Collections/i).first().waitFor({ timeout: 8000 }); });
+await step('Discover collections open', async () => { if (shot) await page.screenshot({ path: path.join(shot, 'before-discover.png') }); await f.getByRole('tab', { name: 'Discover' }).click(); await f.getByText(/Collections/i).first().waitFor({ timeout: 8000 }); });
 await step('Five Minutes with God starts', async () => { await f.getByRole('tab', { name: 'Daily Faith' }).click(); await f.getByText(/Five Minutes with God/i).first().waitFor({ timeout: 8000 }); });
 await step('demo community: sign in with the demo code, choose a handle', async () => {
   await f.getByRole('tab', { name: 'Profile' }).click();
@@ -73,7 +75,7 @@ await step('demo community: sign in with the demo code, choose a handle', async 
   await f.getByText('Profile saved.').waitFor({ timeout: 8000 });
 });
 await step('no browser dialogs were needed (confirmations are in-page)', async () => { assert.deepEqual(dialogs, []); });
-await step('no uncaught errors', async () => { assert.deepEqual(errors.filter((e) => !/Failed to load resource|favicon/.test(e)), []); });
+await step('no uncaught errors', async () => { assert.deepEqual(errors.filter((e) => !/Failed to load resource|favicon|allow-popups/.test(e)), []); });
 await b.close(); server.close();
 for (const [n, r] of results) console.log(`${r === 'ok' ? 'PASS' : 'FAIL'}  ${n}${r === 'ok' ? '' : '\n      ' + r}`);
 console.log(errors.length ? '\nErrors seen:\n' + errors.slice(0, 8).join('\n') : '');
