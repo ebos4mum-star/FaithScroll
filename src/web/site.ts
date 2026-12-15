@@ -92,8 +92,8 @@ export function appCsp(opts: { supabaseHost?: string; catalogHost?: string } = {
     "script-src 'self' 'wasm-unsafe-eval'",
     // React Native Web writes styles at runtime; styles cannot run code, so inline styles are the one 'unsafe-inline' we accept.
     "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https:", "font-src 'self' data:", `connect-src ${connect}`,
-    // YouTube loads directly (privacy-enhanced domain); every other provider loads inside our sandbox host (/embed/frame.html).
-    "frame-src 'self' https://www.youtube-nocookie.com",
+    // YouTube (privacy-enhanced domain) and TikTok load directly as cross-origin frames; Facebook and Instagram load inside our sandbox host (/embed/frame.html).
+    "frame-src 'self' https://www.youtube-nocookie.com https://www.tiktok.com",
   ].join('; ');
 }
 /** Policy for the third-party embed sandbox host. It is loaded only with the iframe sandbox attribute lacking allow-same-origin (opaque origin). */

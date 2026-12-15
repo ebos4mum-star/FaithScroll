@@ -47,10 +47,15 @@ export const facebook: ProviderAdapter = {
   buildSource(ref) {
     const cls = ref.format === 'video' || ref.format === 'reel' ? 'fb-video' : 'fb-post';
     const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>${PAGE_CSS}body{overflow:auto;background:#111;display:flex}.fs{margin:auto;width:100%}</style></head><body>
+<style>${PAGE_CSS}body{overflow:auto;background:#111;display:flex}.fs{margin:auto;width:100%;height:100%}.fb-video,.fb-video span,.fb-video iframe{display:block!important;width:100%!important;height:100%!important}</style></head><body>
 <div id="fb-root"></div>
+<div class="fs"><div class="${cls}" data-href="${attr(ref.id)}" data-width="420" data-allowfullscreen="true" data-show-text="false"></div></div>
+<script>
+// The player needs a real pixel width (documented minimum 220). "auto" measured 0 inside this sandboxed frame, so the plugin collapsed.
+var w=window.innerWidth;if(!w||w<220)w=420;
+document.querySelector('.${cls}').setAttribute('data-width', String(Math.min(w, 560)));
+</script>
 <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v27.0"></script>
-<div class="fs"><div class="${cls}" data-href="${attr(ref.id)}" data-width="auto" data-allowfullscreen="true" data-show-text="false"></div></div>
 <script>
 ${BRIDGE_POST}
 var n=0,t=setInterval(function(){n++;

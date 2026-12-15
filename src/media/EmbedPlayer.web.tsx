@@ -9,10 +9,12 @@ import { adapterFor } from './registry';
 import { initialPlayerState, isRevealed, playerReducer, type PlayerStatus } from './playerState';
 import { APP_ORIGIN } from './common';
 import { hasEmbedConsent, setEmbedConsent } from './embedConsent';
+import { tiktokCommand, tiktokPlayerSrc, tiktokWebMessage } from './providers/tiktok';
 import { youtubeWebCommand, youtubeWebFrame, youtubeWebListen, youtubeWebMessage } from './providers/youtube';
 
 export const LOAD_TIMEOUT_MS = 20_000;
 const YT_ORIGIN = 'https://www.youtube-nocookie.com';
+const TT_ORIGIN = 'https://www.tiktok.com';
 
 export interface PlayerMetric {
   kind: 'mount' | 'ready' | 'unmount' | 'error' | 'status';
@@ -42,13 +44,15 @@ export function b64url(text: string): string {
 }
 
 /**
- * Where the iframe loads from. YouTube: a plain cross-origin frame on youtube-nocookie (no script of ours beside it). Everything else: our static
+ * Where the iframe loads from. YouTube and TikTok: a plain cross-origin frame (no script of ours beside it; TikTok's player needs its own origin for storage, which an opaque
+ * sandbox inherited into its nested frame took away, so it never rendered). Everything else: our static
  * sandbox host `/embed/frame.html`, loaded WITHOUT allow-same-origin, so third-party code runs in an opaque origin with no access to this site's
  * storage, cookies or DOM (browser security review, 2nd pass).
  */
 export function embedFrameUrl(media: MediaRef, o: { origin: string; token: string; muted: boolean; loop: boolean }): { src: string; sandbox: string; kind: 'direct' | 'host' } | null {
   const adapter = adapterFor(media);
   if (media.provider === 'youtube') return { src: youtubeWebFrame(media.id, o), kind: 'direct', sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox' };
+  if (media.provider === 'tiktok') return { src: tiktokPlayerSrc(media.id, o.loop), kind: 'direct', sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox' };
   const s = adapter.buildSource(media, { autoplay: false, muted: true, loop: o.loop });
   if (!s.html) return null;
   const html = s.html.split(APP_ORIGIN).join(o.origin);
@@ -79,7 +83,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
     const w = frame.current?.contentWindow;
     if (!w || !frameSpec) return;
     try {
-      if (frameSpec.kind === 'direct') w.postMessage(youtubeWebCommand(cmd), YT_ORIGIN);
+      if (frameSpec.kind === 'direct') { if (media.provider === 'tiktok') w.postMessage(tiktokCommand(cmd), TT_ORIGIN); else w.postMessage(youtubeWebCommand(cmd), YT_ORIGIN); }
       else w.postMessage({ fsCmd: cmd }, '*'); // the sandbox host has an opaque origin; it checks that we are its parent
     } catch { /* frame not ready */ }
   }, [frameSpec]);
@@ -106,6 +110,12 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
   useEffect(() => {
     const onMsg = (ev: MessageEvent) => {
       if (ev.source !== frame.current?.contentWindow) return;
+      if (frameSpec?.kind === 'direct' && media.provider === 'tiktok') {
+        if (ev.origin !== TT_ORIGIN) return;
+        const raw = tiktokWebMessage(ev.data); const parsed = raw ? adapter.parseMessage(raw) : null;
+        if (parsed) handleEvent(parsed);
+        return;
+      }
       if (frameSpec?.kind === 'direct') {
         if (ev.origin !== YT_ORIGIN) return;
         for (const e of youtubeWebMessage(ev.data)) handleEvent(e);
@@ -118,7 +128,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
     };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
-  }, [adapter, handleEvent, frameSpec]);
+  }, [adapter, handleEvent, frameSpec, media.provider]);
 
   useEffect(() => {
     if (!isRevealed(state.status) || !caps.remotePlayPause) return;
@@ -162,7 +172,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
         title: `${adapter.displayName} video`,
         src: frameSpec.src,
         sandbox: frameSpec.sandbox,
-        onLoad: () => { if (frameSpec.kind === 'direct') { const w = frame.current?.contentWindow; w?.postMessage(youtubeWebListen(), YT_ORIGIN); } },
+        onLoad: () => { if (frameSpec.kind === 'direct' && media.provider === 'youtube') { const w = frame.current?.contentWindow; w?.postMessage(youtubeWebListen(), YT_ORIGIN); } },
         allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
         allowFullScreen: true,
         referrerPolicy: 'strict-origin-when-cross-origin',

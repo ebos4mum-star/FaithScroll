@@ -16,8 +16,10 @@ test('YouTube frame messages map to normalised events; junk is ignored', () => {
   expect(youtubeWebMessage('not json')).toEqual([]);
   expect(JSON.parse(youtubeWebCommand('mute')).func).toBe('mute');
 });
-test('non-YouTube embeds go to the sandbox host WITHOUT allow-same-origin; YouTube is a direct frame', () => {
-  const tt = parseMediaUrl('https://www.tiktok.com/@scout2015/video/6718335390845095173')!;
+test('Facebook and Instagram go to the sandbox host WITHOUT allow-same-origin; YouTube and TikTok are direct cross-origin frames', () => {
+  const ttd = embedFrameUrl(parseMediaUrl('https://www.tiktok.com/@scout2015/video/6718335390845095173')!, { origin: 'https://site.example', token: 'tok', muted: true, loop: true })!;
+  expect(ttd.kind).toBe('direct'); expect(ttd.src).toMatch(/^https:\/\/www\.tiktok\.com\/player\/v1\/6718335390845095173\?/);
+  const tt = parseMediaUrl('https://www.facebook.com/x/videos/123456789/')!;
   const f = embedFrameUrl(tt, { origin: 'https://site.example', token: 'tok', muted: true, loop: true })!;
   expect(f.kind).toBe('host');
   expect(f.src.startsWith('/embed/frame.html#')).toBe(true);
@@ -31,4 +33,14 @@ test('b64url is url-safe and round-trips unicode', () => {
   const t = 'héllo ✝ ?>~'; const e = b64url(t);
   expect(e).not.toMatch(/[+/=]/);
   expect(Buffer.from(e, 'base64url').toString()).toBe(t);
+});
+
+import { tiktokWebMessage, tiktokCommand } from '../src/media/providers/tiktok';
+import { tiktok } from '../src/media/providers/tiktok';
+test('TikTok player messages map to normalized events; foreign messages are ignored', () => {
+  expect(tiktok.parseMessage(tiktokWebMessage({ 'x-tiktok-player': true, type: 'onPlayerReady' })!)).toEqual({ type: 'ready' });
+  expect(tiktok.parseMessage(tiktokWebMessage(JSON.stringify({ 'x-tiktok-player': true, type: 'onStateChange', value: 1 }))!)).toEqual({ type: 'state', state: 'playing' });
+  expect(tiktokWebMessage({ hello: 1 })).toBeNull();
+  expect(tiktokWebMessage('nope')).toBeNull();
+  expect(tiktokCommand('unmute')).toMatchObject({ type: 'unMute' });
 });

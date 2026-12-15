@@ -5,6 +5,8 @@
  * each provider letterboxes or scrolls its own content inside it.
  */
 export const ACTION_BAR_HEIGHT = 152;
+/** Extra bar height reserved on pages that show the honest platform note (Facebook, Instagram): up to four lines of caption text. */
+export const NOTE_HEIGHT = 64;
 export const MIN_PLAYER_SIDE = 200; // YouTube's documented minimum viewport
 
 export interface PageLayout {

@@ -4,6 +4,24 @@ import { APP_ORIGIN, BRIDGE_POST, PAGE_CSS, hostMatches, parseJson, safeParseUrl
 const ID_RE = /^\d{8,25}$/;
 
 /** Player `onPlayerError` codes (TikTok Embed Player docs): 1001 INVALID_VIDEO, 2001 SERVER_ERROR, 3001 PLAYBACK, 3002 AUTOPLAY. */
+/** The official TikTok player URL (documented parameters). Autoplay is host-driven: we send mute then play after onPlayerReady. */
+export function tiktokPlayerSrc(id: string, loop: boolean): string {
+  const q = new URLSearchParams({ controls: '1', loop: loop ? '1' : '0', autoplay: '0', music_info: '1', description: '1', rel: '0', native_context_menu: '0', closed_caption: '1' });
+  return `https://www.tiktok.com/player/v1/${id}?${q.toString()}`;
+}
+/** postMessage command for the TikTok player (documented message protocol). */
+export function tiktokCommand(cmd: 'play' | 'pause' | 'mute' | 'unmute') {
+  return { 'x-tiktok-player': true, type: { play: 'play', pause: 'pause', mute: 'mute', unmute: 'unMute' }[cmd], value: undefined };
+}
+/** Maps a message from the TikTok player to the raw form `parseMessage` understands; null when it is not a TikTok player message. */
+export function tiktokWebMessage(data: unknown): string | null {
+  let d = data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch { return null; } }
+  const m = d as { 'x-tiktok-player'?: boolean; type?: string; value?: unknown } | null;
+  if (!m || m['x-tiktok-player'] !== true || typeof m.type !== 'string') return null;
+  return JSON.stringify({ p: 'tt', t: m.type, v: m.value });
+}
+
 export const tiktok: ProviderAdapter = {
   id: 'tiktok',
   displayName: 'TikTok',
@@ -43,17 +61,7 @@ export const tiktok: ProviderAdapter = {
   aspectRatio: () => 9 / 16,
 
   buildSource(ref, opts) {
-    const q = new URLSearchParams({
-      controls: '1',
-      loop: opts.loop ? '1' : '0',
-      autoplay: '0', // host-driven: we send `mute` then `play` after onPlayerReady
-      music_info: '1', // show provider's music attribution
-      description: '1', // show provider's creator/description attribution
-      rel: '0',
-      native_context_menu: '0',
-      closed_caption: '1',
-    });
-    const src = `https://www.tiktok.com/player/v1/${ref.id}?${q.toString()}`;
+    const src = tiktokPlayerSrc(ref.id, !!opts.loop); // music + creator attribution stay on (music_info, description)
     const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${PAGE_CSS}iframe{border:0;width:100%;height:100%}</style></head><body>
 <iframe id="f" src="${src}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>

@@ -8,7 +8,7 @@ import { Icon, type IconName } from '../ui/Icon';
 import { colors, serif, lazyStyles, radius, space, type } from '../theme';
 import { MediaLoading } from '../media/MediaCard';
 import { Slideshow } from '../media/Slideshow';
-import { pageLayout } from './layout';
+import { ACTION_BAR_HEIGHT, NOTE_HEIGHT, pageLayout } from './layout';
 import type { SheetKind } from './Sheets';
 import { safeExternalUrl } from '../community/guard';
 import { playbackSupport } from '../media/support';
@@ -45,10 +45,11 @@ interface Props {
  */
 function PostPageImpl(p: Props) {
   const [status, setStatus] = useState<PlayerStatus>('idle');
-  const { mediaW, mediaH } = pageLayout(p.width, p.height);
-  const onStatus = useCallback((st: PlayerStatus) => setStatus(st), []);
   const m = p.post.media;
   const support = playbackSupport(m);
+  // The note is part of the bar, so reserve its height up front: without it the eight actions are pushed past the page bottom (under the tab bar).
+  const { mediaW, mediaH } = pageLayout(p.width, p.height, ACTION_BAR_HEIGHT + (support.note ? NOTE_HEIGHT : 0));
+  const onStatus = useCallback((st: PlayerStatus) => setStatus(st), []);
 
   return (
     <View style={{ width: p.width, height: p.height, backgroundColor: colors.bg }}>
