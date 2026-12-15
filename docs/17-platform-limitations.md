@@ -58,3 +58,7 @@ One Expo codebase builds iOS, Android and the web. **Nothing is deployed.** No n
 - Physical-device test passes (docs/07), screen-reader passes, cross-browser passes.
 - Native file export and network detection are now implemented with owner-approved dependencies (docs/18); they are tested with mocked native modules and still need a device pass.
 - AD-08 and UX-07 are done. Remaining engineering decision: UX-04 (sub-screen state across a palette change).
+
+## 6. Visual design
+
+The frontend was redesigned (docs/19-design-system.md). Screenshots in `design-review/` are Chromium web captures only; native visual verification has not been done.

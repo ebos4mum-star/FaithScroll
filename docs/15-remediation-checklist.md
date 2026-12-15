@@ -10,9 +10,9 @@ Evidence is in this repository. "Mocked" tests use fakes. `backend-tests/` run t
 
 | Status | Count |
 |---|---|
-| Resolved (tested) | 38 |
+| Resolved (tested) | 39 |
 | Resolved in code; verification gate remains | 5 |
-| Partially resolved | 10 |
+| Partially resolved | 9 |
 | Open (deferred engineering) | 0 |
 | Decision / accepted | 7 |
 | Needs human, legal, device or infrastructure action | 10 |
@@ -75,7 +75,7 @@ After the web work and the final cross-platform pass, AD-08, UX-07, PR-13 and AR
 | UX-06 | P2 | P | 44 pt targets; text now scales with system/browser settings up to 1.6x (`maxFontSizeMultiplier`); browser text zoom works. Browser e2e checks page language, named controls, keyboard activation and 200% text. No screen-reader pass yet. | `design.test.ts`; web e2e accessibility test. | VoiceOver/TalkBack and browser screen-reader pass. |
 | UX-07 | P3 | R | `space`, `radius` and `type` tokens in `src/theme.ts`; all screens use them; text scales to 1.6x. | `__tests__/design.test.ts` (scales increase; scan finds no raw on-scale literals); visual spot-check at phone and wide sizes. | Device check of large-text layouts (docs/14 §6). |
 | UX-08 | P2 | H | Visual judgement of icon/splash and name, domain and bundle id. | — | Owner and device. |
-| UX-09 | P3 | P | Feed loading and empty copy fixed; other screens unchanged. | — | — |
+| UX-09 | P3 | R | Shared `Skeleton`, `StateCard` and media-stage cards give loading, empty, error and offline states one pattern across screens (docs/19). | `shell.test.tsx`, `ui.test.tsx`, browser screenshots in `design-review/` (web only). | Device pass. |
 | UX-10 | P2 | H | Large text and long content on devices. | — | Device pass. |
 | UX-11 | P2 | R | Onboarding states that videos come from third parties. | Code review; `shell.test.tsx` onboarding. | Legal wording. |
 | UX-12 | P3 | R | Same as PR-07. | — | — |

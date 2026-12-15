@@ -78,5 +78,8 @@ SEC-07 (real Supabase project and migrations 0001-0007), signing key custody and
 ### 8.6 Physical-device verification
 PR-06 (Android Back), SEC-05/06/13 gates, UX-03 (keyboards), UX-05, UX-08, UX-10, ARC-07, share sheet/file picker (PR-13), airplane mode (ARC-04), provider playback on every provider (**never verified**, native or browser), iOS privacy-manifest review of the new native modules, Safari/Firefox/real phone browsers.
 
+### 8.7 Design refresh
+Identity, publication components, Discover collections, Prayer Wall cards, Five Minutes with God and Profile were redesigned (`docs/19`). Verified: type-check, 492 Jest tests, 16 Chromium browser tests, 67 screenshots. **Not verified:** native rendering, provider playback, Firefox/WebKit; no photographs exist in the catalog (original tonal cover art is used).
+
 ## Not started (V2, by instruction)
 Native media uploads, AI features, creator accounts/monetisation, subscriptions, direct messaging.
