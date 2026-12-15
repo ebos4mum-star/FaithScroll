@@ -25,7 +25,7 @@ if (process.argv[2] === 'catalog') {
   process.exit(r.ok ? 0 : 1);
 }
 
-await build({ ...common, entryPoints: ['admin/app.ts'], outfile: join(out, 'app.js'), platform: 'browser', format: 'iife', target: 'es2020', minify: true });
+await build({ ...common, entryPoints: ['admin/app.ts'], outfile: join(out, 'app.js'), platform: 'browser', format: 'iife', target: 'es2020', minify: !process.env.ADMIN_DEBUG, sourcemap: process.env.ADMIN_DEBUG ? 'inline' : false });
 await build({ ...common, entryPoints: ['admin/moderation.ts'], outfile: join(out, 'moderation.js'), platform: 'browser', format: 'iife', target: 'es2020', minify: true });
 const modHtml = readFileSync(join(root, 'admin', 'moderation.html'), 'utf8');
 const token = randomBytes(16).toString('hex');

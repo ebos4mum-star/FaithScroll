@@ -1,12 +1,15 @@
 /// <reference lib="dom" />
 /** Browser UI of the local admin dashboard. All user data is written with textContent (never innerHTML). */
 import { LOCATIONS } from '../src/data/locations';
-import { analyzeUrl, bulkImport, canMove, linksToText, packToText, planCatalog, previewEmbedUrl, textToLinks, textToPack, textToTrivia, triviaToText, tryMove, type PackText } from '../src/admin/logic';
+import { analyzeUrl, bulkImport, canMove, planCatalog, previewEmbedUrl, tryMove } from '../src/admin/logic';
 import { formatRef, parseRef } from '../src/scripture/ref';
 import { PUBLIC_DOMAIN_TRANSLATIONS } from '../src/scripture/license';
 import type { LocationPack, PackReview } from '../src/types';
 import { OWNER_STATUSES, validateOwnerFile, type Issue, type OwnerEntry, type OwnerFile, type OwnerStatus } from '../src/content/validate';
 import type { Manifest } from '../src/catalog/types';
+import { CLAIM_BASES, cleanList, cleanTrivia, emptyClaim, emptyLink, emptyPassage, emptyScripture, emptyTrivia, moveItem, referenceHint, removeAt, type Trivia } from '../src/admin/form';
+import { storyBody } from '../src/web/site';
+import type { Claim, ScriptureLink, ScriptureRef } from '../src/types';
 
 interface State { rev: string; file: OwnerFile; packs: { id: string; name: string; category: string; review?: PackReview }[]; postIds: string[]; dist: Manifest | null }
 const token = document.querySelector<HTMLMetaElement>('meta[name=admin-token]')!.content;
@@ -28,7 +31,15 @@ const packIds = () => S.packs.map((p) => p.id);
 const lookupPack = (id: string) => { const p = S.packs.find((x) => x.id === id); return p ? ({ id: p.id, review: p.review } as LocationPack) : undefined; };
 const validate = (): Issue[] => validateOwnerFile(S.file, packIds(), S.postIds, lookupPack).issues;
 const cur = () => S.file.entries.find((e) => e.id === sel) ?? null;
-async function save() { const r = await api('/api/entries', { method: 'PUT', body: JSON.stringify(S.file), headers: { 'x-base-rev': S.rev } }); S.rev = r.rev; dirty = false; note = 'Saved.'; render(); }
+function tidy() {
+  for (const e of S.file.entries) {
+    if (e.newPack) { const np = e.newPack; for (const k of ['story', 'application', 'prayerAnchors', 'reflectionQuestions'] as const) if (np[k]) np[k] = cleanList(np[k]!); np.heritage = np.heritage?.filter((c) => c.text.trim()); np.historicalContext = np.historicalContext?.filter((c) => c.text.trim()); np.scripture = np.scripture?.filter((r) => r.reference.trim() || r.summary.trim()); }
+    if (e.scriptureLinks) e.scriptureLinks = e.scriptureLinks.filter((l) => l.reference.trim());
+    if (e.trivia) e.trivia = cleanTrivia(e.trivia);
+  }
+}
+async function save() {
+  tidy(); const r = await api('/api/entries', { method: 'PUT', body: JSON.stringify(S.file), headers: { 'x-base-rev': S.rev } }); S.rev = r.rev; dirty = false; note = 'Saved.'; render(); }
 const touch = () => { dirty = true; };
 
 function renderSide() {
@@ -73,6 +84,93 @@ function textField(label: string, value: string, set: (v: string) => void, area 
   el.addEventListener('input', () => { set((el as HTMLInputElement).value); touch(); });
   return field(label, el);
 }
+
+/* ---------- structured editors (AD-01): no delimiter text anywhere ---------- */
+function btn(label: string, fn: () => void, cls = '', title?: string) { return h('button', { type: 'button', class: cls, title, ariaLabel: title ?? label, onclick: fn }, label); }
+function listEditor(label: string, help: string, items: string[], set: (v: string[]) => void, o: { area?: boolean; add: string } = { add: 'Add' }) {
+  const box = h('div', { class: 'card sub' }, h('label', {}, label), help ? h('div', { class: 'small' }, help) : null);
+  items.forEach((v, i) => {
+    const inp = o.area ? h('textarea', { value: v }) : h('input', { value: v });
+    inp.addEventListener('input', () => { items[i] = (inp as HTMLInputElement).value; set(items); touch(); });
+    box.append(h('div', { class: 'row top' }, h('div', { class: 'grow' }, inp), btn('↑', () => { set(moveItem(items, i, -1)); touch(); render(); }, '', 'Move up'), btn('↓', () => { set(moveItem(items, i, 1)); touch(); render(); }, '', 'Move down'), btn('✕', () => { set(removeAt(items, i)); touch(); render(); }, 'd', 'Remove')));
+  });
+  box.append(btn(o.add, () => { set([...items, '']); touch(); render(); }));
+  return box;
+}
+function chipsEditor(label: string, items: string[], set: (v: string[]) => void) {
+  const inp = h('input', { placeholder: 'Type and press Enter', ariaLabel: label });
+  inp.addEventListener('keydown', (ev) => { const k = ev as KeyboardEvent; if (k.key === 'Enter' && inp.value.trim()) { k.preventDefault(); set([...items, inp.value.trim()]); touch(); render(); } });
+  return h('div', {}, h('label', {}, label), h('div', { class: 'row' }, ...items.map((t, i) => h('span', { class: 'chip' }, t, ' ', btn('✕', () => { set(removeAt(items, i)); touch(); render(); }, 'x', `Remove ${t}`)))), inp);
+}
+function claimsEditor(label: string, claims: Claim[], set: (v: Claim[]) => void) {
+  const box = h('div', { class: 'card sub' }, h('label', {}, label), h('div', { class: 'small' }, 'Pick what kind of statement each one is. Disputed and tradition claims are labelled for readers; they are never presented as fact.'));
+  claims.forEach((c, i) => {
+    const sel = h('select', { ariaLabel: 'Claim type', title: CLAIM_BASES.find((b) => b.id === c.basis)?.help }, ...CLAIM_BASES.map((b) => h('option', { value: b.id }, b.label)));
+    sel.value = c.basis; sel.addEventListener('change', () => { c.basis = sel.value as Claim['basis']; set(claims); touch(); render(); });
+    const t = h('textarea', { value: c.text, ariaLabel: 'Claim text' }); t.addEventListener('input', () => { c.text = t.value; set(claims); touch(); });
+    box.append(h('div', { class: 'row top' }, sel, h('div', { class: 'grow' }, t), btn('✕', () => { set(removeAt(claims, i)); touch(); render(); }, 'd', 'Remove claim')), h('div', { class: 'small' }, CLAIM_BASES.find((b) => b.id === c.basis)?.help ?? ''));
+  });
+  box.append(btn('Add claim', () => { set([...claims, emptyClaim()]); touch(); render(); }));
+  return box;
+}
+function refInput(value: string, set: (v: string) => void, label: string) {
+  const hint = h('div', { class: 'small' });
+  const inp = h('input', { value, placeholder: 'e.g. Mark 1:21-28', ariaLabel: label });
+  const upd = () => { const r = referenceHint(inp.value); hint.textContent = r.text; hint.className = 'small ' + (r.ok ? 'ok' : 'err'); };
+  inp.addEventListener('input', () => { set(inp.value); touch(); upd(); }); upd();
+  return h('div', { class: 'grow' }, inp, hint);
+}
+function scriptureEditor(refs: ScriptureRef[], set: (v: ScriptureRef[]) => void) {
+  const box = h('div', { class: 'card sub' }, h('label', {}, 'Scripture this story draws on'), h('div', { class: 'small' }, 'A real book, chapter and verses, plus your own paraphrase. Do not paste Bible chapters. A short licensed quotation is optional.'));
+  refs.forEach((r, i) => {
+    const sum = h('textarea', { value: r.summary, ariaLabel: 'Your paraphrase' }); sum.addEventListener('input', () => { r.summary = sum.value; set(refs); touch(); });
+    const parts: (Node | null)[] = [h('div', { class: 'row top' }, refInput(r.reference, (v) => { r.reference = v; set(refs); }, 'Scripture reference'), btn('✕', () => { set(removeAt(refs, i)); touch(); render(); }, 'd', 'Remove passage')), field('Your own paraphrase of the passage', sum)];
+    if (r.passage) {
+      const q = r.passage;
+      const tr = h('select', { ariaLabel: 'Translation' }, ...PUBLIC_DOMAIN_TRANSLATIONS.map((t) => h('option', { value: t }, t)), h('option', { value: q.translation }, q.translation)); tr.value = q.translation;
+      tr.addEventListener('change', () => { q.translation = tr.value; set(refs); touch(); });
+      const lic = h('select', { ariaLabel: 'Licence' }, h('option', { value: 'public-domain' }, 'Public domain'), h('option', { value: 'permission' }, 'By written permission')); lic.value = q.license; lic.addEventListener('change', () => { q.license = lic.value as typeof q.license; set(refs); touch(); });
+      parts.push(h('div', { class: 'card sub2' }, h('div', { class: 'row' }, field('Translation', tr), field('Licence', lic)), textField('Attribution', q.attribution, (v) => { q.attribution = v; set(refs); }), textField('Quoted verses (short; never a chapter)', q.text, (v) => { q.text = v; set(refs); }, true), btn('Remove quotation', () => { delete r.passage; set(refs); touch(); render(); }, 'd')));
+    } else parts.push(btn('Add licensed quotation', () => { r.passage = emptyPassage(); set(refs); touch(); render(); }));
+    box.append(h('div', { class: 'card sub2' }, ...parts));
+  });
+  box.append(btn('Add passage', () => { set([...refs, emptyScripture()]); touch(); render(); }));
+  return box;
+}
+function linksEditor(links: ScriptureLink[], set: (v: ScriptureLink[]) => void) {
+  const box = h('div', { class: 'card sub' }, h('div', { class: 'small' }, 'Extra passages this post connects to (any book, chapter, verse or range). “Thematic” links are shown to people as thematic, not direct, and need a short reason.'));
+  links.forEach((l, i) => {
+    const rel = h('select', { ariaLabel: 'Relation' }, h('option', { value: 'direct' }, 'Direct'), h('option', { value: 'thematic' }, 'Thematic')); rel.value = l.relation;
+    rel.addEventListener('change', () => { l.relation = rel.value as ScriptureLink['relation']; set(links); touch(); render(); });
+    const row: Node[] = [h('div', { class: 'row top' }, refInput(l.reference, (v) => { l.reference = v; set(links); }, 'Linked reference'), rel, btn('✕', () => { set(removeAt(links, i)); touch(); render(); }, 'd', 'Remove link'))];
+    if (l.relation === 'thematic') row.push(textField('Why it is related (required)', l.note ?? '', (v) => { l.note = v || undefined; set(links); }));
+    box.append(h('div', { class: 'card sub2' }, ...row));
+  });
+  box.append(btn('Add connection', () => { set([...links, emptyLink()]); touch(); render(); }));
+  return box;
+}
+function triviaEditor(qs: Trivia[], prefix: string, set: (v: Trivia[]) => void) {
+  const box = h('div', { class: 'card sub' });
+  qs.forEach((q, i) => {
+    const opts = q.options.map((o, k) => {
+      const radio = h('input', { type: 'radio', name: `correct-${q.id}`, checked: q.correctIndex === k, style: 'width:auto', ariaLabel: `Option ${k + 1} is correct` });
+      radio.addEventListener('change', () => { q.correctIndex = k; set(qs); touch(); });
+      const inp = h('input', { value: o, placeholder: `Option ${k + 1}`, ariaLabel: `Option ${k + 1}` }); inp.addEventListener('input', () => { q.options[k] = inp.value; set(qs); touch(); });
+      return h('div', { class: 'row' }, radio, h('div', { class: 'grow' }, inp));
+    });
+    box.append(h('div', { class: 'card sub2' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, `Question ${i + 1}`), btn('✕', () => { set(removeAt(qs, i)); touch(); render(); }, 'd', 'Remove question')),
+      textField('Question', q.question, (v) => { q.question = v; set(qs); }), h('label', {}, 'Answers (select the correct one)'), ...opts,
+      textField('Explanation (what the passage shows)', q.explanation, (v) => { q.explanation = v; set(qs); }, true), field('Scripture reference', refInput(q.reference, (v) => { q.reference = v; set(qs); }, 'Trivia reference'))));
+  });
+  box.append(btn('Add trivia question', () => { set([...qs, emptyTrivia(qs.map((x) => x.id), prefix)]); touch(); render(); }));
+  return box;
+}
+function signoff(label: string, rv: PackReview, k: keyof PackReview) {
+  const cur = rv[k]; const by = h('input', { value: cur?.by ?? '', placeholder: 'Reviewer name', ariaLabel: `${label} reviewer` }); const on = h('input', { type: 'date', value: cur?.on ?? '', ariaLabel: `${label} date` });
+  const upd = () => { if (by.value.trim() || on.value) rv[k] = { by: by.value.trim(), on: on.value }; else delete rv[k]; touch(); };
+  by.addEventListener('input', upd); on.addEventListener('input', upd);
+  return h('div', {}, h('label', {}, `${label} — reviewer and date`), h('div', { class: 'row' }, h('div', { class: 'grow' }, by), on));
+}
 function renderMain() {
   const main = document.getElementById('main')!; main.replaceChildren();
   if (note) main.append(h('div', { class: 'card' }, note));
@@ -104,13 +202,11 @@ function renderMain() {
   const chk = (label: string, key: 'attributionConfirmed' | 'embeddingRightsConfirmed') => { const c = h('input', { type: 'checkbox', checked: mr[key], style: 'width:auto' }); c.addEventListener('change', () => { mr[key] = c.checked; touch(); }); return h('label', {}, c, ' ' + label); };
   main.append(h('h2', {}, 'Human review (required to publish)'), h('p', { class: 'small' }, 'Record these only after a real person has done the review. Software never fills them in. Unreviewed items stay development-only and cannot enter a production catalog.'),
     textField('Reviewer who WATCHED this media (name)', mr.watchedBy, (v) => (mr.watchedBy = v)), textField('Date watched (YYYY-MM-DD)', mr.watchedOn, (v) => (mr.watchedOn = v)),
-    chk('Creator attribution confirmed', 'attributionConfirmed'), chk('Embedding rights confirmed for this media', 'embeddingRightsConfirmed'));
+    chk('Creator attribution confirmed', 'attributionConfirmed'), chk('Embedding rights confirmed for this media', 'embeddingRightsConfirmed'),
+    textField('Rights evidence (where the permission or the provider’s embed terms were checked: link, e-mail date, licence)', mr.evidence ?? '', (v) => { if (v.trim()) mr.evidence = v; else delete mr.evidence; }, true));
   if (e.newPack) {
     const rv = (e.newPack.review ??= {});
-    for (const [k, label] of [['biblical', 'Biblical accuracy'], ['historical', 'Historical / archaeological'], ['theological', 'Theological']] as const) {
-      const cur = rv[k]; const set = (by: string, on: string) => { if (by || on) rv[k] = { by, on }; else delete rv[k]; touch(); };
-      main.append(textField(`${label} reviewer — name | YYYY-MM-DD`, cur ? `${cur.by} | ${cur.on}` : '', (v) => { const [by = '', on = ''] = v.split('|').map((x) => x.trim()); set(by, on); }));
-    }
+    for (const [k, label] of [['biblical', 'Biblical accuracy'], ['historical', 'Historical / archaeological'], ['theological', 'Theological']] as const) main.append(signoff(label, rv, k));
   }
 
   main.append(h('h2', {}, 'Heritage & teaching'));
@@ -122,29 +218,35 @@ function renderMain() {
     const sel2 = h('select', {}, ...S.packs.map((p) => h('option', { value: p.id }, `${p.name} — ${p.category}`)));
     sel2.value = e.pack; sel2.addEventListener('change', () => { e.pack = sel2.value; touch(); render(); }); main.append(sel2);
   } else {
-    const t: PackText = packToText(e.newPack);
-    const sync = () => { const review = e.newPack?.review; e.newPack = { ...textToPack(t), ...(review ? { review } : {}) }; touch(); };
-    const f = (k: keyof PackText, label: string, area = false) => textField(label, t[k], (v) => { t[k] = v; sync(); }, area);
-    main.append(f('id', 'Pack id (lowercase-slug)'), f('name', 'Place name'), f('region', 'Region'), f('modernSetting', 'Modern setting'), f('category', 'Category (e.g. Miracles)'), f('language', 'Language (BCP-47, e.g. en)'),
-      f('story', 'Story: original retelling, paragraphs separated by a blank line (≈100+ words)', true), f('heritage', 'Heritage claims, one per line: "account | tradition | evidence | disputed | application: text". account = what the Bible says · evidence = supported by archaeology/ancient sources · tradition = church tradition · disputed = scholars disagree (never state as fact) · application = spiritual application', true), f('historicalContext', 'Historical context claims (same format). Mark uncertain archaeological identifications as disputed and say who disputes them', true),
-      f('spiritual', 'Spiritual meaning', true), f('application', 'Living it today (one per line)', true), f('topics', 'Topics (comma separated)'), f('characters', 'Characters (comma separated)'), f('miracles', 'Miracles (comma separated)'), f('events', 'Events (comma separated)'),
-      f('scripture', 'Scripture, one per line: "Mark 1:21-28 | your own paraphrase" (real book/chapter/verse references)', true), f('passages', `Optional licensed quotations (short, verses only), one per line: "reference | translation | public-domain or permission | attribution | text". Public-domain translations allowed: ${PUBLIC_DOMAIN_TRANSLATIONS.join('; ')}. Never paste chapters.`, true), f('prayer', 'Heritage-connected prayer (≥30 words)', true), f('prayerAnchors', 'Prayer anchors: ≥2 phrases (one per line) that appear in the prayer', true), f('reflection', 'Reflection', true), f('reflectionQuestions', 'Reflection questions (one per line)', true));
+    const np = (e.newPack ??= { language: 'en' }) as Partial<LocationPack> & { id?: string };
+    const T = (k: 'id' | 'name' | 'region' | 'modernSetting' | 'category' | 'language' | 'spiritual' | 'prayer' | 'reflection', label: string, area = false) => textField(label, (np[k] as string | undefined) ?? '', (v) => { (np as Record<string, unknown>)[k] = v; }, area);
+    const L = (k: 'story' | 'application' | 'prayerAnchors' | 'reflectionQuestions') => (np[k] ?? []) as string[];
+    const setL = (k: 'story' | 'application' | 'prayerAnchors' | 'reflectionQuestions') => (v: string[]) => { np[k] = v; };
+    const C = (k: 'topics' | 'characters' | 'miracles' | 'events', label: string) => chipsEditor(label, (np[k] ?? []) as string[], (v) => { np[k] = v; });
+    main.append(h('div', { class: 'row' }, T('name', 'Place name'), T('region', 'Region'), T('modernSetting', 'Modern setting')), h('div', { class: 'row' }, T('id', 'Pack id (lowercase-slug)'), T('category', 'Category (e.g. Miracles)'), T('language', 'Language (BCP-47, e.g. en)')),
+      listEditor('Story', 'Your own retelling, one paragraph per box (about 100+ words in total).', L('story'), setL('story'), { area: true, add: 'Add paragraph' }),
+      claimsEditor('Biblical heritage', np.heritage ?? [], (v) => { np.heritage = v; }), claimsEditor('Historical context', np.historicalContext ?? [], (v) => { np.historicalContext = v; }),
+      T('spiritual', 'Spiritual meaning', true), listEditor('Living it today', 'Concrete everyday applications.', L('application'), setL('application'), { area: true, add: 'Add application' }),
+      C('topics', 'Topics'), C('characters', 'Characters'), C('miracles', 'Miracles'), C('events', 'Events'),
+      scriptureEditor(np.scripture ?? [], (v) => { np.scripture = v; }),
+      T('prayer', 'Prayer', true), listEditor('Prayer anchors', 'Phrases the prayer must echo; each must also appear in the teaching text.', L('prayerAnchors'), setL('prayerAnchors'), { add: 'Add anchor' }),
+      T('reflection', 'Reflection', true), listEditor('Reflection questions', '', L('reflectionQuestions'), setL('reflectionQuestions'), { area: true, add: 'Add reflection question' }));
   }
-  main.append(h('h2', {}, 'Scripture connections'), textField('Extra passages this post is connected to, one per line: "1 Kings 6:1-14 | direct" or "Psalms 48 | thematic | why it is related (required for thematic)". Add as many books, chapters, verses and ranges as needed', linksToText(e.scriptureLinks), (v) => { const l = textToLinks(v); if (l.length) e.scriptureLinks = l; else delete e.scriptureLinks; }, true),
-    h('ul', {}, ...(e.scriptureLinks ?? []).map((l) => { const p = parseRef(l.reference); return h('li', { class: p ? 'ok' : 'err' }, p ? `${formatRef(p)} — ${l.relation}${l.relation === 'thematic' ? ' (shown to users as thematic, not direct)' : ''}` : `${l.reference}: not a valid reference`); })));
-  main.append(h('h2', {}, 'Bible trivia (optional)'), textField('One per line: id | question | A ; B ; C ; D | correct option number (1–4) | explanation | reference', triviaToText(e.trivia), (v) => { const q = textToTrivia(v); if (q.length) e.trivia = q; else delete e.trivia; }, true));
+  main.append(h('h2', {}, 'Scripture connections'), linksEditor(e.scriptureLinks ?? [], (v) => { if (v.length) e.scriptureLinks = v; else delete e.scriptureLinks; }));
+  main.append(h('h2', {}, 'Bible trivia (optional)'), triviaEditor(e.trivia ?? [], e.id, (v) => { if (v.length) e.trivia = v; else delete e.trivia; }));
 
   main.append(h('h2', {}, 'Checks'));
   main.append(issues.length ? h('ul', {}, ...issues.map((i) => h('li', { class: i.level === 'error' ? 'err' : 'warn' }, `${i.level}: ${i.message}`))) : h('div', { class: 'ok' }, 'All checks pass.'));
 
-  main.append(h('h2', {}, 'Preview (as people will see it)'));
-  const pack = e.pack ? LOCATIONS[e.pack as keyof typeof LOCATIONS] : e.newPack;
+  main.append(h('h2', {}, 'Preview (the same text the public story page shows)'));
   const embed = previewEmbedUrl(e.url);
-  main.append(h('div', { class: 'card' },
-    embed ? h('iframe', { src: embed, allow: 'encrypted-media', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Preview player' }) : h('div', { class: 'small' }, info.ok ? `${info.platform} previews need the provider’s own player script; they are verified on a device, not here.` : ''),
-    h('div', { class: 'row', style: 'margin-top:10px' }, h('span', { class: 'b ready' }, info.platform ?? '—'), h('span', { class: 'small' }, `by ${e.creator?.name || '(creator needed)'}`), pack?.name ? h('span', { class: 'small' }, `· ${pack.name}`) : null),
-    h('h2', {}, e.title || '(title)'),
-    ...(pack ? [h('div', { class: 'small' }, 'Heritage'), ...(pack.heritage ?? []).map((c) => h('p', {}, `[${c.basis}] ${c.text}`)), h('div', { class: 'small' }, 'Scripture'), ...(pack.scripture ?? []).map((s) => h('p', {}, `${s.reference} — ${s.summary}`)), h('div', { class: 'small' }, 'Prayer'), h('p', {}, pack.prayer ?? '')] : [])));
+  const pk = (e.pack ? LOCATIONS[e.pack as keyof typeof LOCATIONS] : e.newPack) as LocationPack | undefined;
+  main.append(h('div', { class: 'card' }, embed ? h('iframe', { src: embed, allow: 'encrypted-media', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Preview player' }) : h('div', { class: 'small' }, info.ok ? `${info.platform} previews need the provider’s own player script; they are verified in a browser or on a device, not here.` : '')));
+  if (pk?.story) {
+    // Rendered by the same function as the public site, inside a script-less sandboxed frame (all text is escaped by that function).
+    const doc = '<!doctype html><meta charset=utf-8><style>body{font:15px/1.5 Georgia,serif;color:#222;background:#fffaf0;margin:16px}</style>' + storyBody({ id: e.id, title: e.title || '(title)', media: { provider: 'youtube', format: 'video', id: '', url: e.url }, creator: { name: e.creator?.name || '(creator needed)' }, sourcePlatform: info.platform ?? '', verification: { status: 'unverified', checkedOn: '', method: '' }, biblicalLocation: null, pack: { ...pk, heritage: pk.heritage ?? [], historicalContext: pk.historicalContext ?? [], application: pk.application ?? [], scripture: pk.scripture ?? [], story: pk.story ?? [] } as LocationPack }, e.status === 'ready');
+    main.append(h('iframe', { srcdoc: doc, sandbox: '', title: 'Story preview', style: 'aspect-ratio:auto;height:420px;background:#fffaf0' }));
+  }
 
   if (e.status === 'draft') main.append(h('p', {}, h('button', { class: 'd', onclick: () => { if (confirm('Delete this draft?')) { S.file.entries = S.file.entries.filter((x) => x !== e); sel = null; touch(); render(); } } }, 'Delete draft')));
 }

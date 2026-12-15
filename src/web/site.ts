@@ -4,7 +4,7 @@ import { isPostReviewed } from '../content/review';
 /** Pure builders for the static web site pieces (story pages, sitemap, manifest). Unit-tested; used by scripts/build-web.mjs. */
 
 export const SITE_NAME = 'FaithScroll';
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (s: string | undefined) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Only reviewed posts are public/indexable. `includeDev` keeps sample content for local/preview builds and marks it noindex. */
 export function publicPosts(posts: Post[], opts: { includeDev?: boolean; withdrawn?: string[] } = {}): { post: Post; reviewed: boolean }[] {
