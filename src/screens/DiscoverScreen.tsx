@@ -6,7 +6,7 @@ import { getStores } from '../db/open';
 import { POSTS } from '../data/posts';
 import { buildFacets, postsFor, searchCatalog, FACET_LABEL, FACET_ORDER, type FacetKind } from '../discover';
 import { Card, Empty, Pill, ScreenTitle, Section, k } from '../ui/kit';
-import { colors, lazyStyles, serif } from '../theme';
+import { colors, lazyStyles, serif, radius, space, type } from '../theme';
 import { InfoSheet, type SheetKind } from '../feed/Sheets';
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
@@ -40,7 +40,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
         <ScreenTitle title="Discover" subtitle="Explore the Bible by place, person, Scripture and theme" />
         <TextInput value={q} onChangeText={(t) => { setQ(t); setValue(null); }} placeholder="Search places, people, Scripture, topics…" placeholderTextColor={colors.textFaint} style={st.search} accessibilityLabel="Search Discover" autoCorrect={false} />
 
@@ -97,7 +97,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
 function PostRow({ post, onPress }: { post: Post; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${post.title} in Home`}>
-      <Card style={{ paddingVertical: 12 }}>
+      <Card style={{ paddingVertical: space.md }}>
         <Text style={k.subtitle}>{FORMAT[post.media.format]} · {post.sourcePlatform}{post.biblicalLocation ? ` · ${post.biblicalLocation}` : ''}</Text>
         <Text style={st.rowTitle} numberOfLines={2}>{post.title}</Text>
       </Card>
@@ -106,12 +106,12 @@ function PostRow({ post, onPress }: { post: Post; onPress: () => void }) {
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  search: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, marginBottom: 14 },
+  search: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.md, fontSize: type.bodyLg, marginBottom: space.md },
   facetRow: { flexDirection: 'row', flexWrap: 'wrap' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
-  cat: { color: colors.dawn, fontSize: 11, fontWeight: '800', letterSpacing: 1.4 },
-  storyTitle: { color: colors.text, fontFamily: serif, fontSize: 22, marginTop: 4 },
-  storyText: { color: colors.textDim, fontSize: 14, lineHeight: 21, marginTop: 6 },
-  more: { color: colors.gold, fontSize: 13, marginTop: 10, fontWeight: '700' },
-  rowTitle: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 3 },
+  cat: { color: colors.dawn, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.4 },
+  storyTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, marginTop: space.xs },
+  storyText: { color: colors.textDim, fontSize: type.body, lineHeight: 21, marginTop: space.xs },
+  more: { color: colors.gold, fontSize: type.small, marginTop: space.sm, fontWeight: '700' },
+  rowTitle: { color: colors.text, fontSize: type.bodyLg, fontWeight: '700', marginTop: 3 },
 }));

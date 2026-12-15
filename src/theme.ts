@@ -53,6 +53,14 @@ export function lazyStyles<T extends object>(make: () => T): T {
   return new Proxy({} as T, { get: (_t, k) => (get() as Record<string | symbol, unknown>)[k as string] });
 }
 
+/**
+ * Layout and typography tokens (UX-07). One scale for every screen on iOS, Android and the web, so spacing and text sizes stay consistent.
+ * Values are in density-independent points. Text follows the system/browser font size up to 1.6x (see App.tsx).
+ */
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+export const radius = { sm: 10, md: 14, lg: 18, pill: 999 } as const;
+export const type = { caption: 12, small: 13, body: 14, bodyLg: 16, title: 22, display: 30 } as const;
+
 /** Serif for headings and scripture; system sans for UI. Both are built into the OS (no font dependency). */
 export const serif = Platform.select({ ios: 'Georgia', default: 'serif' }) as string;
 export const BASIS_LABEL = {

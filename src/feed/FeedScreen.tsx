@@ -7,7 +7,7 @@ import { getStores } from '../db/open';
 import type { LibraryStore } from '../db/library';
 import type { Repository, UserState } from '../db/repository';
 import { POSTS } from '../data/posts';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, radius, space, type } from '../theme';
 import { DEFAULT_WINDOW, shouldMount } from '../media/windowing';
 import { record } from '../diagnostics';
 import { PostPage } from './PostPage';
@@ -270,7 +270,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
       ) : (
         <View style={styles.center}>
           {loaded && size.h > 0 ? (
-            <View style={{ padding: 28, alignItems: 'center' }}>
+            <View style={{ padding: space.xl, alignItems: 'center' }}>
               <Text style={styles.emptyT} accessibilityRole="header">Nothing left to show</Text>
               <Text style={styles.emptyP}>You have hidden every post, or the catalog is empty. You can bring your suggestions back at any time.</Text>
               <Button label="Reset my suggestions" onPress={() => { void getStores().then((st) => savePrefs(st.repo, { notInterested: [] })).then(() => setReload((n) => n + 1)).catch(() => setReload((n) => n + 1)); }} />
@@ -300,10 +300,10 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
 const styles = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  dbBar: { position: 'absolute', top: 8, left: 8, right: 8, backgroundColor: colors.bannerBg, borderRadius: 12, padding: 10 },
-  toast: { position: 'absolute', bottom: 24, alignSelf: 'center', backgroundColor: colors.bannerBg, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
-  dbErr: { color: colors.text, fontSize: 12, lineHeight: 17 },
-  dbRetry: { color: colors.gold, fontWeight: '700', fontSize: 13, marginTop: 6 },
-  emptyT: { color: colors.text, fontSize: 18, fontWeight: '700', marginBottom: 6, textAlign: 'center' },
-  emptyP: { color: colors.textDim, fontSize: 14, lineHeight: 20, textAlign: 'center', marginBottom: 12 },
+  dbBar: { position: 'absolute', top: 8, left: 8, right: 8, backgroundColor: colors.bannerBg, borderRadius: radius.md, padding: space.sm },
+  toast: { position: 'absolute', bottom: 24, alignSelf: 'center', backgroundColor: colors.bannerBg, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: space.sm },
+  dbErr: { color: colors.text, fontSize: type.caption, lineHeight: 17 },
+  dbRetry: { color: colors.gold, fontWeight: '700', fontSize: type.small, marginTop: space.xs },
+  emptyT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '700', marginBottom: space.xs, textAlign: 'center' },
+  emptyP: { color: colors.textDim, fontSize: type.body, lineHeight: 20, textAlign: 'center', marginBottom: space.md },
 }));

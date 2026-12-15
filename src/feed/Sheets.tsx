@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Claim, Post } from '../types';
 import { Icon, type IconName } from '../ui/Icon';
-import { BASIS_LABEL, colors, lazyStyles, serif } from '../theme';
+import { BASIS_LABEL, colors, lazyStyles, serif, radius, space, type } from '../theme';
 import type { Repository } from '../db/repository';
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
@@ -50,13 +50,13 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
             <Text style={s.meta}>{p.region} · {p.modernSetting}</Text>
             {kind === 'heritage' && (
               <>
-                <Text style={[s.meta, { marginBottom: 10 }]} accessibilityLabel={isPackReviewed(p) ? 'Reviewed teaching' : 'Teaching text pending expert review'}>
+                <Text style={[s.meta, { marginBottom: space.sm }]} accessibilityLabel={isPackReviewed(p) ? 'Reviewed teaching' : 'Teaching text pending expert review'}>
                   {isPackReviewed(p) ? 'Reviewed by named reviewers.' : 'Pending expert review. Treat historical and archaeological notes as study aids, and check them against reliable sources.'}
                 </Text>
                 <View style={s.block}>
                   <Text style={s.h2}>The story</Text>
                   {p.story.map((para, i) => (
-                    <Text key={i} style={[s.body, s.serifBody, { marginBottom: 14 }]}>{para}</Text>
+                    <Text key={i} style={[s.body, s.serifBody, { marginBottom: space.md }]}>{para}</Text>
                   ))}
                 </View>
                 <ClaimList title="Biblical heritage" claims={p.heritage} />
@@ -75,7 +75,7 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                   <View style={[s.block, s.reflect]}>
                     <Text style={s.h2}>Reflect</Text>
                     {!!p.reflection && <Text style={[s.body, s.serifBody, { fontStyle: 'italic' }]}>{p.reflection}</Text>}
-                    {p.reflectionQuestions?.map((q, i) => <Text key={i} style={[s.body, s.serifBody, { fontStyle: 'italic', marginTop: 10 }]}>{q}</Text>)}
+                    {p.reflectionQuestions?.map((q, i) => <Text key={i} style={[s.body, s.serifBody, { fontStyle: 'italic', marginTop: space.sm }]}>{q}</Text>)}
                   </View>
                 )}
                 <Text style={s.legend}>
@@ -154,8 +154,8 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
       <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close comments" />
       <View style={[s.sheet, { maxHeight: '60%' }]}>
         <View style={s.grab} />
-        <Text style={[s.h1, { paddingHorizontal: 20 }]}>Comments</Text>
-        <Text style={[s.legend, { paddingHorizontal: 20 }]}>
+        <Text style={[s.h1, { paddingHorizontal: space.lg }]}>Comments</Text>
+        <Text style={[s.legend, { paddingHorizontal: space.lg }]}>
           Demo only: real community comments arrive in a later phase. These sample comments are stored on this device and are not visible to anyone. For private study notes, use Note.
         </Text>
         <ScrollView contentContainerStyle={s.content}>
@@ -178,38 +178,38 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
 
 const s = lazyStyles(() => StyleSheet.create({
   scrim: { flex: 1, backgroundColor: colors.scrim },
-  sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%', paddingBottom: 16, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: 10 },
-  tabs: { flexDirection: 'row', paddingHorizontal: 16, gap: 8, marginBottom: 4 },
-  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 16, minHeight: 40, borderRadius: 999, backgroundColor: colors.surfaceHi },
+  sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%', paddingBottom: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: space.sm },
+  tabs: { flexDirection: 'row', paddingHorizontal: space.lg, gap: space.sm, marginBottom: space.xs },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingVertical: space.sm, paddingHorizontal: space.lg, minHeight: 40, borderRadius: radius.pill, backgroundColor: colors.surfaceHi },
   tabOn: { backgroundColor: colors.gold },
   tabText: { color: colors.textDim, fontWeight: '600' },
   tabTextOn: { color: colors.onGold },
-  content: { padding: 22, paddingBottom: 48 },
-  serifBody: { fontFamily: serif, fontSize: 17, lineHeight: 28 },
-  bullet: { flexDirection: 'row', gap: 10, marginBottom: 10, alignItems: 'flex-start' },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold, marginTop: 9 },
-  quote: { marginTop: 10, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: colors.goldDim },
-  expBtn: { marginTop: 12, alignSelf: 'flex-start', backgroundColor: colors.gold, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, minHeight: 40, justifyContent: 'center' },
-  expText: { color: colors.onGold, fontWeight: '800', fontSize: 13 },
-  prayerCard: { backgroundColor: colors.surface, borderRadius: 20, padding: 22, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  h1: { color: colors.text, fontFamily: serif, fontSize: 30, fontWeight: '700', lineHeight: 36 },
-  h2: { color: colors.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: 10 },
-  meta: { color: colors.textDim, fontSize: 13, marginTop: 4 },
-  block: { marginTop: 20 },
-  claim: { marginBottom: 12 },
-  badge: { alignSelf: 'flex-start', fontSize: 10, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginBottom: 4 },
-  body: { color: colors.text, fontSize: 16, lineHeight: 25 },
-  reflect: { backgroundColor: colors.surface, padding: 18, borderRadius: 18, borderLeftWidth: 3, borderLeftColor: colors.gold },
-  ref: { marginBottom: 12, backgroundColor: colors.surface, padding: 16, borderRadius: 16, borderLeftWidth: 3, borderLeftColor: colors.gold },
-  refTitle: { color: colors.text, fontFamily: serif, fontWeight: '700', fontSize: 19, marginBottom: 4 },
-  prayer: { fontFamily: serif, fontSize: 19, lineHeight: 31, fontStyle: 'italic' },
-  legend: { color: colors.textDim, fontSize: 12, marginTop: 20, lineHeight: 18 },
-  noteCta: { marginTop: 24, backgroundColor: colors.gold, borderRadius: 999, paddingVertical: 14, minHeight: 48, alignItems: 'center' },
+  content: { padding: space.xl, paddingBottom: 48 },
+  serifBody: { fontFamily: serif, fontSize: type.bodyLg, lineHeight: 28 },
+  bullet: { flexDirection: 'row', gap: space.sm, marginBottom: space.sm, alignItems: 'flex-start' },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold, marginTop: space.sm },
+  quote: { marginTop: space.sm, paddingLeft: space.md, borderLeftWidth: 2, borderLeftColor: colors.goldDim },
+  expBtn: { marginTop: space.md, alignSelf: 'flex-start', backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 40, justifyContent: 'center' },
+  expText: { color: colors.onGold, fontWeight: '800', fontSize: type.small },
+  prayerCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  h1: { color: colors.text, fontFamily: serif, fontSize: type.display, fontWeight: '700', lineHeight: 36 },
+  h2: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: space.sm },
+  meta: { color: colors.textDim, fontSize: type.small, marginTop: space.xs },
+  block: { marginTop: space.lg },
+  claim: { marginBottom: space.md },
+  badge: { alignSelf: 'flex-start', fontSize: type.caption, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2, marginBottom: space.xs },
+  body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 25 },
+  reflect: { backgroundColor: colors.surface, padding: space.lg, borderRadius: radius.lg, borderLeftWidth: 3, borderLeftColor: colors.gold },
+  ref: { marginBottom: space.md, backgroundColor: colors.surface, padding: space.lg, borderRadius: radius.lg, borderLeftWidth: 3, borderLeftColor: colors.gold },
+  refTitle: { color: colors.text, fontFamily: serif, fontWeight: '700', fontSize: type.title, marginBottom: space.xs },
+  prayer: { fontFamily: serif, fontSize: type.title, lineHeight: 31, fontStyle: 'italic' },
+  legend: { color: colors.textDim, fontSize: type.caption, marginTop: space.lg, lineHeight: 18 },
+  noteCta: { marginTop: space.xl, backgroundColor: colors.gold, borderRadius: radius.pill, paddingVertical: space.md, minHeight: 48, alignItems: 'center' },
   noteCtaText: { color: colors.onGold, fontWeight: '800' },
-  note: { backgroundColor: colors.surfaceHi, padding: 12, borderRadius: 12, marginBottom: 8 },
-  compose: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, alignItems: 'flex-end' },
-  input: { flex: 1, color: colors.text, backgroundColor: colors.surfaceHi, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 100 },
-  send: { backgroundColor: colors.gold, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11 },
+  note: { backgroundColor: colors.surfaceHi, padding: space.md, borderRadius: radius.md, marginBottom: space.sm },
+  compose: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg, alignItems: 'flex-end' },
+  input: { flex: 1, color: colors.text, backgroundColor: colors.surfaceHi, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, maxHeight: 100 },
+  send: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: space.md },
   sendText: { color: colors.onGold, fontWeight: '700' },
 }));

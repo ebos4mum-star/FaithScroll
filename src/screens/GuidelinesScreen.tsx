@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { GUIDELINES } from '../community/guidelines';
 import { useCommunity } from '../community/context';
 import { Button, Card } from '../ui/kit';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, space, type } from '../theme';
 
 export function GuidelinesList() {
   return <>{GUIDELINES.map((g) => <Card key={g.title}><Text style={st.h}>{g.title}</Text><Text style={st.p}>{g.text}</Text></Card>)}</>;
@@ -24,6 +24,6 @@ export function GuidelinesGate({ children }: { children: React.ReactNode }) {
   );
 }
 const st = lazyStyles(() => StyleSheet.create({
-  h: { color: colors.text, fontWeight: '700', fontSize: 15, marginBottom: 4 },
-  p: { color: colors.textDim, fontSize: 13, lineHeight: 19, marginBottom: 6 },
+  h: { color: colors.text, fontWeight: '700', fontSize: type.bodyLg, marginBottom: space.xs },
+  p: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginBottom: space.xs },
 }));

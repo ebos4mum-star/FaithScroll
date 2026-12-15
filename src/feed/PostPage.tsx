@@ -4,7 +4,7 @@ import type { Post } from '../types';
 import { EmbedPlayer, type PlayerMetric } from '../media/EmbedPlayer';
 import type { PlayerStatus } from '../media/playerState';
 import { Icon, type IconName } from '../ui/Icon';
-import { colors, serif, lazyStyles } from '../theme';
+import { colors, serif, lazyStyles, radius, space, type } from '../theme';
 import { pageLayout } from './layout';
 import type { SheetKind } from './Sheets';
 import { safeExternalUrl } from '../community/guard';
@@ -115,21 +115,21 @@ function Action(a: { count?: number; icon: IconName; filled?: boolean; label: st
 const FORMAT_LABEL = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
 const styles = lazyStyles(() => StyleSheet.create({
-  fmt: { color: colors.textDim, fontSize: 11, borderColor: colors.line, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999 },
-  mute: { backgroundColor: colors.surfaceHi, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
+  fmt: { color: colors.textDim, fontSize: type.caption, borderColor: colors.line, borderWidth: 1, paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill },
+  mute: { backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.xs },
   locRow: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 2 },
-  bar: { flex: 1, paddingHorizontal: 10, paddingTop: 8, gap: 4 },
-  attrRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
-  platform: { color: colors.onGold, backgroundColor: colors.gold, fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
-  creator: { color: colors.textDim, fontSize: 12, flexShrink: 1 },
-  loc: { color: colors.gold, fontSize: 11, flexShrink: 2 },
-  buffer: { color: colors.textFaint, fontSize: 11 },
-  title: { color: colors.text, fontFamily: serif, fontSize: 17, fontWeight: '700', lineHeight: 23, paddingHorizontal: 4 },
+  bar: { flex: 1, paddingHorizontal: space.sm, paddingTop: space.sm, gap: space.xs },
+  attrRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
+  platform: { color: colors.onGold, backgroundColor: colors.gold, fontSize: type.caption, fontWeight: '800', paddingHorizontal: space.sm, paddingVertical: 3, borderRadius: radius.pill, overflow: 'hidden' },
+  creator: { color: colors.textDim, fontSize: type.caption, flexShrink: 1 },
+  loc: { color: colors.gold, fontSize: type.caption, flexShrink: 2 },
+  buffer: { color: colors.textFaint, fontSize: type.caption },
+  title: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, fontWeight: '700', lineHeight: 23, paddingHorizontal: space.xs },
   actions: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
   action: { flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
   cap: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
   divider: { width: 1, height: 30, backgroundColor: colors.line, marginHorizontal: 2 },
-  badge: { position: 'absolute', top: -4, right: -10, backgroundColor: colors.gold, borderRadius: 8, minWidth: 16, minHeight: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  badge: { position: 'absolute', top: -4, right: -10, backgroundColor: colors.gold, borderRadius: radius.sm, minWidth: 16, minHeight: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   badgeText: { color: colors.onGold, fontSize: 9, fontWeight: '800' },
-  paused: { color: colors.textFaint, fontSize: 12 },
+  paused: { color: colors.textFaint, fontSize: type.caption },
 }));

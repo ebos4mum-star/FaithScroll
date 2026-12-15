@@ -8,7 +8,7 @@ import { DEMO_EXPLANATION } from '../prayer/demo';
 import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle } from '../ui/kit';
 import { useCommunity } from '../community/context';
 import { CommunityWall } from './CommunityWall';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, space, type, radius } from '../theme';
 
 const FILTERS: [PrayerFilter, string][] = [['all', 'All'], ['open', 'Open'], ['answered', 'Answered'], ['mine', 'Mine']];
 
@@ -112,14 +112,14 @@ function LocalWall({ mode, onHideSamples }: { mode: 'mine' | 'sample'; onHideSam
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 4 },
-  switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 8 },
-  lead: { color: colors.textDim, fontSize: 13 },
-  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12, minHeight: 48, marginVertical: 8, fontSize: 15 },
-  tag: { color: colors.dawn, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
-  meta: { color: colors.textDim, fontSize: 12, marginTop: 4 },
-  body: { color: colors.text, fontSize: 16, lineHeight: 24, marginTop: 6 },
-  answer: { color: colors.evidence, marginTop: 6, fontSize: 14 },
-  enc: { color: colors.textDim, fontStyle: 'italic', marginTop: 6, fontSize: 13 },
-  err: { color: colors.danger, marginVertical: 6 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: space.xs },
+  switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: space.sm },
+  lead: { color: colors.textDim, fontSize: type.small },
+  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 48, marginVertical: space.sm, fontSize: type.bodyLg },
+  tag: { color: colors.dawn, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2 },
+  meta: { color: colors.textDim, fontSize: type.caption, marginTop: space.xs },
+  body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 24, marginTop: space.xs },
+  answer: { color: colors.evidence, marginTop: space.xs, fontSize: type.body },
+  enc: { color: colors.textDim, fontStyle: 'italic', marginTop: space.xs, fontSize: type.small },
+  err: { color: colors.danger, marginVertical: space.xs },
 }));

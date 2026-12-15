@@ -6,7 +6,7 @@ import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, Vie
 import { getRepository } from '../db/open';
 import type { Repository } from '../db/repository';
 import { POSTS } from '../data/posts';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, radius, space, type } from '../theme';
 import { BackupError, buildBackup, notesToMarkdown, parseBackup } from './backup';
 import { NoteEditor } from './NoteEditor';
 import { isPassageNote } from './snapshot';
@@ -86,7 +86,7 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
 
   return (
     <View style={s.root}>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
         <Text style={s.h1}>My Bible Notes</Text>
         <Text style={s.sub}>{total} note{total === 1 ? '' : 's'} · private to this device · no account or cloud</Text>
         <TextInput value={text} onChangeText={setText} placeholder="Search notes, Scripture, places, topics…" placeholderTextColor={colors.textFaint} style={s.search} accessibilityLabel="Search notes" autoCapitalize="none" />
@@ -101,7 +101,7 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
             <Pressable onPress={() => setFilter(null)} accessibilityRole="button"><Text style={s.clear}>Clear “{filter.value}”</Text></Pressable>
           )}
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
           {chips.length === 0 && <Text style={s.sub}>Filters appear when you have notes.</Text>}
           {chips.map((c) => {
             const on = filter?.kind === facetKind && filter.value === c.value;
@@ -188,33 +188,33 @@ const Btn = ({ label, onPress }: { label: string; onPress: () => void }) => (
   <Pressable onPress={onPress} style={s.btn} accessibilityRole="button"><Text style={s.btnText}>{label}</Text></Pressable>
 );
 const Centered = ({ text }: { text: string }) => (
-  <View style={[s.root, { alignItems: 'center', justifyContent: 'center', padding: 24 }]}><Text style={s.sub}>{text}</Text></View>
+  <View style={[s.root, { alignItems: 'center', justifyContent: 'center', padding: space.xl }]}><Text style={s.sub}>{text}</Text></View>
 );
 
 const s = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  h1: { color: colors.text, fontSize: 22, fontWeight: '700' },
-  h2: { color: colors.gold, fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginTop: 16 },
-  sub: { color: colors.textDim, fontSize: 12, lineHeight: 17 },
-  search: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
-  tabs: { flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
-  tab: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.surfaceHi },
+  h1: { color: colors.text, fontSize: type.title, fontWeight: '700' },
+  h2: { color: colors.gold, fontSize: type.caption, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginTop: space.lg },
+  sub: { color: colors.textDim, fontSize: type.caption, lineHeight: 17 },
+  search: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, fontSize: type.body },
+  tabs: { flexDirection: 'row', gap: space.sm, alignItems: 'center', flexWrap: 'wrap' },
+  tab: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill, backgroundColor: colors.surfaceHi },
   tabOn: { backgroundColor: colors.gold },
-  tabText: { color: colors.textDim, fontWeight: '600', fontSize: 12 },
-  clear: { color: colors.gold, fontSize: 12 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: colors.goldDim },
+  tabText: { color: colors.textDim, fontWeight: '600', fontSize: type.caption },
+  clear: { color: colors.gold, fontSize: type.caption },
+  chip: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.goldDim },
   chipOn: { backgroundColor: colors.gold },
-  chipText: { color: colors.text, fontSize: 12 },
-  msg: { color: colors.gold, fontSize: 12 },
-  empty: { color: colors.textDim, fontSize: 14, textAlign: 'center', marginTop: 24 },
-  card: { backgroundColor: colors.surface, borderRadius: 16, padding: 14, gap: 6, borderColor: colors.line, borderWidth: 1 },
-  body: { color: colors.text, fontSize: 15, lineHeight: 22 },
-  title: { color: colors.gold, fontSize: 12, fontWeight: '700', marginTop: 4 },
-  meta: { color: colors.textFaint, fontSize: 11, lineHeight: 16 },
-  warn: { color: colors.danger, fontSize: 11 },
-  row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 4 },
-  btn: { backgroundColor: colors.surfaceHi, borderColor: colors.goldDim, borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  btnText: { color: colors.text, fontSize: 12, fontWeight: '600' },
+  chipText: { color: colors.text, fontSize: type.caption },
+  msg: { color: colors.gold, fontSize: type.caption },
+  empty: { color: colors.textDim, fontSize: type.body, textAlign: 'center', marginTop: space.xl },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, gap: space.xs, borderColor: colors.line, borderWidth: 1 },
+  body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 22 },
+  title: { color: colors.gold, fontSize: type.caption, fontWeight: '700', marginTop: space.xs },
+  meta: { color: colors.textFaint, fontSize: type.caption, lineHeight: 16 },
+  warn: { color: colors.danger, fontSize: type.caption },
+  row: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', marginTop: space.xs },
+  btn: { backgroundColor: colors.surfaceHi, borderColor: colors.goldDim, borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.sm },
+  btnText: { color: colors.text, fontSize: type.caption, fontWeight: '600' },
   scrim: { flex: 1, backgroundColor: colors.scrim },
-  sheet: { backgroundColor: colors.surface, padding: 16, gap: 10, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  sheet: { backgroundColor: colors.surface, padding: space.lg, gap: space.sm, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
 }));

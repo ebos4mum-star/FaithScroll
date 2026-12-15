@@ -45,3 +45,19 @@ describe('design system', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+import * as tokens from '../src/theme';
+
+describe('layout and typography tokens (UX-07)', () => {
+  it('scales are strictly increasing', () => {
+    for (const scale of [tokens.space, tokens.radius, tokens.type]) { const v = Object.values(scale) as number[]; expect(v).toEqual([...v].sort((a, b) => a - b)); expect(new Set(v).size).toBe(v.length); }
+  });
+  it('shared UI and screens use the tokens instead of repeating on-scale numbers', () => {
+    const files: string[] = [];
+    const walk = (d: string) => readdirSync(d).forEach((n) => { const p = join(d, n); statSync(p).isDirectory() ? walk(p) : p.endsWith('.tsx') && files.push(p); });
+    walk(join(__dirname, '..', 'src'));
+    const raw = /\b(fontSize|borderRadius|padding|paddingHorizontal|paddingVertical|margin|marginTop|marginBottom|gap)\s*:\s*(4|8|12|13|14|16|18|24|30|32)\b(?!\.)/;
+    const offenders = files.filter((f) => raw.test(readFileSync(f, 'utf8')) && !/theme\.ts/.test(f));
+    expect(offenders).toEqual([]);
+  });
+});

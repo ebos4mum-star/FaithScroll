@@ -12,7 +12,7 @@ import { getStores } from './src/db/open';
 import { maybeSyncCatalog } from './src/catalog/auto';
 import { POSTS } from './src/data/posts';
 import { interestOptions, loadPrefs, savePrefs, type Appearance } from './src/state/prefs';
-import { colors, lazyStyles, setScheme } from './src/theme';
+import { colors, lazyStyles, setScheme, space, type, radius } from './src/theme';
 import { session } from './src/state/session';
 import { handleBack } from './src/state/back';
 import { CommunityProvider } from './src/community/context';
@@ -177,14 +177,14 @@ function Rail({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
 const styles = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   bar: { flexDirection: 'row', backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, paddingBottom: 2 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingTop: 4 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingTop: space.xs },
   label: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
   labelOn: { color: colors.gold, fontWeight: '800' },
-  offline: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, backgroundColor: colors.bannerBg, paddingVertical: 6, paddingHorizontal: 12 },
-  offlineText: { color: colors.text, fontSize: 12, textAlign: 'center' },
-  rail: { width: 220, paddingTop: 24, paddingHorizontal: 12, gap: 4, borderRightColor: colors.line, borderRightWidth: StyleSheet.hairlineWidth, backgroundColor: colors.surface },
-  brand: { color: colors.gold, fontSize: 20, fontWeight: '800', paddingHorizontal: 12, paddingBottom: 18 },
-  railItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, minHeight: 48, borderRadius: 12 },
+  offline: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, backgroundColor: colors.bannerBg, paddingVertical: space.xs, paddingHorizontal: space.md },
+  offlineText: { color: colors.text, fontSize: type.caption, textAlign: 'center' },
+  rail: { width: 220, paddingTop: space.xl, paddingHorizontal: space.md, gap: space.xs, borderRightColor: colors.line, borderRightWidth: StyleSheet.hairlineWidth, backgroundColor: colors.surface },
+  brand: { color: colors.gold, fontSize: type.title, fontWeight: '800', paddingHorizontal: space.md, paddingBottom: space.lg },
+  railItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, minHeight: 48, borderRadius: radius.md },
   railOn: { backgroundColor: colors.bg },
-  railLabel: { color: colors.textDim, fontSize: 15, fontWeight: '600' },
+  railLabel: { color: colors.textDim, fontSize: type.bodyLg, fontWeight: '600' },
 }));

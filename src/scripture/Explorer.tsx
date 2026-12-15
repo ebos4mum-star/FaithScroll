@@ -4,7 +4,7 @@ import type { Post } from '../types';
 import { browseScripture, experienceFor, groupByChapter, type Connection } from './index';
 import { externalChapterUrl, formatRef, type Passage } from './ref';
 import { safeExternalUrl } from '../community/guard';
-import { BASIS_LABEL, colors, lazyStyles, serif } from '../theme';
+import { BASIS_LABEL, colors, lazyStyles, serif, radius, space, type } from '../theme';
 import { Button, Card, Empty, Pill } from '../ui/kit';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
@@ -67,7 +67,7 @@ export function ScriptureExplorer({ passage, posts, onOpenPost, onPassage, onNot
             <Card key={b.packId}>
               <Text style={st.group}>{b.name}</Text>
               {b.claims.map((c, i) => (
-                <View key={i} style={{ marginTop: 6 }}>
+                <View key={i} style={{ marginTop: space.xs }}>
                   <Text style={[st.badge, { color: colors[c.basis], borderColor: colors[c.basis] }]}>{BASIS_LABEL[c.basis]}</Text>
                   <Text style={st.body}>{c.text}</Text>
                 </View>
@@ -86,7 +86,7 @@ export function ScriptureExplorer({ passage, posts, onOpenPost, onPassage, onNot
 function Row({ c, onOpen, onPassage }: { c: Connection; onOpen: () => void; onPassage?: (p: Passage) => void }) {
   return (
     <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${c.post.title}`}>
-      <Card style={{ paddingVertical: 12 }}>
+      <Card style={{ paddingVertical: space.md }}>
         <Text style={st.tag}>{c.relation === 'direct' ? 'DIRECT' : 'THEMATIC'} · {FORMAT[c.post.media.format]} · {c.post.sourcePlatform}</Text>
         <Text style={st.rowTitle}>{c.post.title}</Text>
         <Text style={st.fine}>{c.reason}</Text>
@@ -98,14 +98,14 @@ function Row({ c, onOpen, onPassage }: { c: Connection; onOpen: () => void; onPa
 export { formatRef };
 
 const st = lazyStyles(() => StyleSheet.create({
-  title: { color: colors.text, fontFamily: serif, fontSize: 26, fontWeight: '700', marginVertical: 8 },
+  title: { color: colors.text, fontFamily: serif, fontSize: type.display, fontWeight: '700', marginVertical: space.sm },
   row: { flexDirection: 'row', flexWrap: 'wrap' },
-  h2: { color: colors.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 20, marginBottom: 6 },
-  group: { color: colors.text, fontFamily: serif, fontSize: 18, fontWeight: '700', marginTop: 8, marginBottom: 4 },
-  fine: { color: colors.textDim, fontSize: 12, lineHeight: 18, marginVertical: 3 },
-  body: { color: colors.text, fontSize: 14, lineHeight: 21, marginTop: 4 },
-  prayer: { fontFamily: serif, fontStyle: 'italic', marginTop: 12 },
-  badge: { alignSelf: 'flex-start', fontSize: 10, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  tag: { color: colors.dawn, fontSize: 10, fontWeight: '800', letterSpacing: 1.1 },
-  rowTitle: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 3 },
+  h2: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: space.lg, marginBottom: space.xs },
+  group: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, fontWeight: '700', marginTop: space.sm, marginBottom: space.xs },
+  fine: { color: colors.textDim, fontSize: type.caption, lineHeight: 18, marginVertical: 3 },
+  body: { color: colors.text, fontSize: type.body, lineHeight: 21, marginTop: space.xs },
+  prayer: { fontFamily: serif, fontStyle: 'italic', marginTop: space.md },
+  badge: { alignSelf: 'flex-start', fontSize: type.caption, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
+  tag: { color: colors.dawn, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.1 },
+  rowTitle: { color: colors.text, fontSize: type.bodyLg, fontWeight: '700', marginTop: 3 },
 }));

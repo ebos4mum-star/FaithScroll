@@ -6,7 +6,7 @@ import { useCommunity } from '../community/context';
 import { checkHandle } from '../community/guard';
 import { Banner, Button, Card, Empty, Pill, Section } from '../ui/kit';
 import { GuidelinesGate } from './GuidelinesScreen';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, space, type, radius } from '../theme';
 
 const msg = (e: unknown) => String((e as Error)?.message ?? e);
 
@@ -94,8 +94,8 @@ export function AccountScreen() {
 /** Browser only: by default the sign-in ends when the tab closes. Persisting it is a choice for your own device. */
 function KeepSwitch({ keep, onChange }: { keep: boolean; onChange: (v: boolean) => void }) {
   return (
-    <View style={{ marginVertical: 8 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+    <View style={{ marginVertical: space.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Switch value={keep} onValueChange={onChange} accessibilityLabel="Keep me signed in on this browser" />
         <Text style={st.lead}>Keep me signed in on this browser</Text>
       </View>
@@ -105,9 +105,9 @@ function KeepSwitch({ keep, onChange }: { keep: boolean; onChange: (v: boolean) 
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  lead: { color: colors.textDim, fontSize: 13, marginVertical: 4 },
-  fine: { color: colors.textFaint, fontSize: 12, lineHeight: 17, marginBottom: 4 },
-  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12, minHeight: 48, marginVertical: 6, fontSize: 15 },
-  ok: { color: colors.evidence, marginVertical: 6, fontSize: 13 },
-  err: { color: colors.danger, marginVertical: 6 },
+  lead: { color: colors.textDim, fontSize: type.small, marginVertical: space.xs },
+  fine: { color: colors.textFaint, fontSize: type.caption, lineHeight: 17, marginBottom: space.xs },
+  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 48, marginVertical: space.xs, fontSize: type.bodyLg },
+  ok: { color: colors.evidence, marginVertical: space.xs, fontSize: type.small },
+  err: { color: colors.danger, marginVertical: space.xs },
 }));

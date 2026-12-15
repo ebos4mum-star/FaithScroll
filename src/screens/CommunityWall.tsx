@@ -6,7 +6,7 @@ import { PRAYER_CATEGORIES, REPORT_REASONS, type PrayerCategory, type PrayerResp
 import { checkText as check, isScriptureRef } from '../community/guard';
 import { Banner, Button, Card, Empty, Pill } from '../ui/kit';
 import { GuidelinesGate } from './GuidelinesScreen';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, space, type, radius } from '../theme';
 
 const FILTERS: [WallFilter, string][] = [['all', 'All'], ['open', 'Open'], ['answered', 'Answered'], ['mine', 'Mine']];
 /** Client-side pre-check (the database enforces the same rules). Returns a message or null. */
@@ -177,16 +177,16 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 4 },
-  switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 8 },
-  lead: { color: colors.textDim, fontSize: 13 },
-  fine: { color: colors.textFaint, fontSize: 12, lineHeight: 17, marginVertical: 4 },
-  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12, minHeight: 48, marginVertical: 8, fontSize: 15 },
-  meta: { color: colors.textDim, fontSize: 12, marginTop: 2 },
-  body: { color: colors.text, fontSize: 16, lineHeight: 24, marginTop: 6 },
-  answer: { color: colors.evidence, marginTop: 6, fontSize: 14 },
-  enc: { color: colors.textDim, fontStyle: 'italic', marginTop: 6, fontSize: 13 },
-  pending: { color: colors.dawn, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
-  ok: { color: colors.evidence, marginVertical: 6, fontSize: 13 },
-  err: { color: colors.danger, marginVertical: 6 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: space.xs },
+  switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: space.sm },
+  lead: { color: colors.textDim, fontSize: type.small },
+  fine: { color: colors.textFaint, fontSize: type.caption, lineHeight: 17, marginVertical: space.xs },
+  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 48, marginVertical: space.sm, fontSize: type.bodyLg },
+  meta: { color: colors.textDim, fontSize: type.caption, marginTop: 2 },
+  body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 24, marginTop: space.xs },
+  answer: { color: colors.evidence, marginTop: space.xs, fontSize: type.body },
+  enc: { color: colors.textDim, fontStyle: 'italic', marginTop: space.xs, fontSize: type.small },
+  pending: { color: colors.dawn, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2 },
+  ok: { color: colors.evidence, marginVertical: space.xs, fontSize: type.small },
+  err: { color: colors.danger, marginVertical: space.xs },
 }));

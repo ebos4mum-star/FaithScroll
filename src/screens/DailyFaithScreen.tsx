@@ -11,7 +11,7 @@ import { applyReminder, expoReminderAdapter, parseTime } from '../daily/reminder
 import type { DayProgress, ReflectionRecord } from '../db/library';
 import { EmbedPlayer } from '../media/EmbedPlayer';
 import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '../ui/kit';
-import { colors, lazyStyles, serif } from '../theme';
+import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
 export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onChanged }: { active: boolean; muted: boolean; onMutedChange: (m: boolean) => void; onOpenPost: (id: string) => void; onChanged: () => void }) {
   const { community } = useCommunity();
@@ -107,7 +107,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
             <Text style={st.kicker}>WATCH</Text>
             {journey.post ? (
               <>
-                <View style={{ height: mediaH, backgroundColor: '#000', alignItems: 'center', overflow: 'hidden', borderRadius: 12 }}>
+                <View style={{ height: mediaH, backgroundColor: '#000', alignItems: 'center', overflow: 'hidden', borderRadius: radius.md }}>
                   <EmbedPlayer media={journey.post.media} width={width - 32} height={mediaH} active={active && step === 'watch'} muted={muted} onMutedChange={onMutedChange} onStatus={() => {}} onMetric={() => {}} />
                 </View>
                 <Text style={st.note}>{journey.post.title} · {journey.post.sourcePlatform} (third-party embed)</Text>
@@ -127,7 +127,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
         {step === 'prayer' && (
           <>
             <Text style={st.kicker}>PRAYER</Text>
-            <Text style={[st.body, { fontStyle: 'italic', fontFamily: serif, fontSize: 18, lineHeight: 28 }]}>{p.prayer}</Text>
+            <Text style={[st.body, { fontStyle: 'italic', fontFamily: serif, fontSize: type.bodyLg, lineHeight: 28 }]}>{p.prayer}</Text>
             <Text style={st.note}>This prayer draws on: {p.prayerAnchors.join(' · ')}</Text>
           </>
         )}
@@ -176,9 +176,9 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
 
 const st = lazyStyles(() => StyleSheet.create({
   steps: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  kicker: { color: colors.dawn, fontSize: 11, letterSpacing: 1.6, fontWeight: '800' },
-  h: { color: colors.text, fontFamily: serif, fontSize: 21, marginTop: 6, lineHeight: 28 },
-  body: { color: colors.text, fontSize: 15, lineHeight: 24, marginTop: 10 },
-  note: { color: colors.textDim, fontSize: 12, lineHeight: 18, marginTop: 8 },
-  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12, minHeight: 80, marginVertical: 8, fontSize: 15, textAlignVertical: 'top' },
+  kicker: { color: colors.dawn, fontSize: type.caption, letterSpacing: 1.6, fontWeight: '800' },
+  h: { color: colors.text, fontFamily: serif, fontSize: type.title, marginTop: space.xs, lineHeight: 28 },
+  body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 24, marginTop: space.sm },
+  note: { color: colors.textDim, fontSize: type.caption, lineHeight: 18, marginTop: space.sm },
+  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 80, marginVertical: space.sm, fontSize: type.bodyLg, textAlignVertical: 'top' },
 }));

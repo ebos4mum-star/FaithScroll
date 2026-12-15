@@ -5,7 +5,7 @@ import { parseMediaUrl, adapterFor } from '../media/registry';
 import type { PlayerStatus } from '../media/playerState';
 import { PROBES } from '../data/posts';
 import { record } from '../diagnostics';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, radius, space, type } from '../theme';
 
 /**
  * Device test bench: paste any public YouTube / TikTok / Instagram / Facebook URL and see exactly
@@ -24,7 +24,7 @@ export function ProbeScreen({ muted, onMutedChange }: { muted: boolean; onMutedC
   const mh = ref && adapter ? Math.min(560, mw / adapter.aspectRatio(ref)) : 0;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: space.lg, gap: space.md }} keyboardShouldPersistTaps="handled">
       <Text style={styles.h}>Provider probe</Text>
       <TextInput value={text} onChangeText={setText} placeholder="Paste a public post URL" placeholderTextColor={colors.textFaint} autoCapitalize="none" autoCorrect={false} style={styles.input} />
       <View style={styles.row}>
@@ -57,13 +57,13 @@ const Btn = ({ label, onPress }: { label: string; onPress: () => void }) => (
   <Pressable onPress={onPress} style={styles.btn} accessibilityRole="button"><Text style={styles.btnText}>{label}</Text></Pressable>
 );
 const styles = lazyStyles(() => StyleSheet.create({
-  h: { color: colors.text, fontSize: 20, fontWeight: '700' },
-  h2: { color: colors.gold, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', marginTop: 16 },
-  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12 },
-  row: { flexDirection: 'row', gap: 8 },
-  btn: { backgroundColor: colors.gold, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 9 },
+  h: { color: colors.text, fontSize: type.title, fontWeight: '700' },
+  h2: { color: colors.gold, fontSize: type.caption, fontWeight: '700', textTransform: 'uppercase', marginTop: space.lg },
+  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md },
+  row: { flexDirection: 'row', gap: space.sm },
+  btn: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: space.sm },
   btnText: { color: colors.onGold, fontWeight: '700' },
-  dim: { color: colors.textDim, fontSize: 11 },
-  err: { color: colors.danger, fontSize: 12 },
-  link: { color: colors.text, fontSize: 12, textDecorationLine: 'underline' },
+  dim: { color: colors.textDim, fontSize: type.caption },
+  err: { color: colors.danger, fontSize: type.caption },
+  link: { color: colors.text, fontSize: type.caption, textDecorationLine: 'underline' },
 }));

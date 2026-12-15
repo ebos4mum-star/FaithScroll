@@ -2,7 +2,7 @@ import React from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text } from 'react-native';
 import { contactConfig, LEGAL_APPROVED, LEGAL_DOCS, LEGAL_DRAFT_NOTICE, type LegalDoc } from '../legal/content';
 import { Banner, Card } from '../ui/kit';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, space, type } from '../theme';
 import { clearEmbedConsent } from '../media/embedConsent';
 import { wipeBrowserData } from '../web/wipe';
 import { Alert } from '../ui/alert';
@@ -31,7 +31,7 @@ export function LegalScreen({ doc }: { doc: LegalDoc['id'] }) {
   );
 }
 const st = lazyStyles(() => StyleSheet.create({
-  h: { color: colors.text, fontWeight: '700', fontSize: 15, marginBottom: 4 },
-  p: { color: colors.textDim, fontSize: 13, lineHeight: 19 },
-  link: { color: colors.gold, fontSize: 14, fontWeight: '600' },
+  h: { color: colors.text, fontWeight: '700', fontSize: type.bodyLg, marginBottom: space.xs },
+  p: { color: colors.textDim, fontSize: type.small, lineHeight: 19 },
+  link: { color: colors.gold, fontSize: type.body, fontWeight: '600' },
 }));

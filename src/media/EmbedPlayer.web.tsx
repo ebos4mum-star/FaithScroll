@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, radius, space, type } from '../theme';
 import type { MediaRef, PlayerEvent } from '../types';
 import { adapterFor } from './registry';
 import { initialPlayerState, isRevealed, playerReducer, type PlayerStatus } from './playerState';
@@ -177,12 +177,12 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
 }
 
 const styles = lazyStyles(() => StyleSheet.create({
-  center: { alignItems: 'center', justifyContent: 'center', gap: 8 },
-  loadingText: { color: '#8C8678', fontSize: 12 },
-  fallback: { backgroundColor: '#14120F', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
-  fbTitle: { color: '#F3EBD8', fontSize: 16, fontWeight: '600', textAlign: 'center' },
-  fbBody: { color: '#A39B87', fontSize: 13, textAlign: 'center', maxWidth: 360 },
-  fbBtn: { backgroundColor: '#C9A24B', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, marginTop: 6 },
+  center: { alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  loadingText: { color: '#8C8678', fontSize: type.caption },
+  fallback: { backgroundColor: '#14120F', alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.sm },
+  fbTitle: { color: '#F3EBD8', fontSize: type.bodyLg, fontWeight: '600', textAlign: 'center' },
+  fbBody: { color: '#A39B87', fontSize: type.small, textAlign: 'center', maxWidth: 360 },
+  fbBtn: { backgroundColor: '#C9A24B', paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.pill, marginTop: space.xs },
   fbBtnText: { color: colors.onGold, fontWeight: '700' },
-  fbLink: { color: '#C9A24B', fontSize: 13, marginTop: 4 },
+  fbLink: { color: '#C9A24B', fontSize: type.small, marginTop: space.xs },
 }));

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Alert } from '../ui/alert';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, radius, space, type } from '../theme';
 import { parseTopics } from './snapshot';
 
 interface Props {
@@ -53,14 +53,14 @@ export function NoteEditor(p: Props) {
 }
 
 const s = lazyStyles(() => StyleSheet.create({
-  box: { gap: 8 },
-  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 14, padding: 12, minHeight: 110, fontSize: 15, lineHeight: 22 },
-  topics: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, fontSize: 13 },
-  saved: { color: colors.textFaint, fontSize: 11, lineHeight: 15 },
-  err: { color: colors.danger, fontSize: 12 },
-  row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  save: { backgroundColor: colors.gold, borderRadius: 999, paddingHorizontal: 20, paddingVertical: 10 },
+  box: { gap: space.sm },
+  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 110, fontSize: type.bodyLg, lineHeight: 22 },
+  topics: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, fontSize: type.small },
+  saved: { color: colors.textFaint, fontSize: type.caption, lineHeight: 15 },
+  err: { color: colors.danger, fontSize: type.caption },
+  row: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
+  save: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: space.sm },
   saveText: { color: colors.onGold, fontWeight: '800' },
-  ghost: { paddingHorizontal: 12, paddingVertical: 10 },
+  ghost: { paddingHorizontal: space.md, paddingVertical: space.sm },
   ghostText: { color: colors.textDim, fontWeight: '600' },
 }));

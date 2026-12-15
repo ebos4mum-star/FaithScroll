@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useCommunity } from '../community/context';
 import type { AppNotification } from '../community/types';
 import { Button, Card, Empty, Pill } from '../ui/kit';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, space, type } from '../theme';
 
 const PAGE = 20;
 const TEXT: Record<AppNotification['kind'], string> = {
@@ -71,9 +71,9 @@ export function NotificationsScreen({ onOpenPrayerWall, onOpenPost, onChanged }:
   );
 }
 const st = lazyStyles(() => StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 6 },
-  t: { color: colors.textDim, fontSize: 14, lineHeight: 20 },
-  when: { color: colors.textFaint, fontSize: 11, marginTop: 4 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: space.xs },
+  t: { color: colors.textDim, fontSize: type.body, lineHeight: 20 },
+  when: { color: colors.textFaint, fontSize: type.caption, marginTop: space.xs },
   unread: { borderColor: colors.gold },
-  err: { color: colors.danger, marginVertical: 6 },
+  err: { color: colors.danger, marginVertical: space.xs },
 }));

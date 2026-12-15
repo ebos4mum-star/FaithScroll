@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TriviaQuestion } from '../data/trivia';
-import { colors, lazyStyles, serif } from '../theme';
+import { colors, lazyStyles, serif, radius, space, type } from '../theme';
 
 /** Optional, low-key question card. No points, streaks or timers; the explanation + reference follow every answer. */
 export function TriviaPage({ q, width, height, onAnswer, onSkip }: { q: TriviaQuestion; width: number; height: number; onAnswer: (chosen: number, correct: boolean) => void; onSkip: () => void }) {
@@ -30,7 +30,7 @@ export function TriviaPage({ q, width, height, onAnswer, onSkip }: { q: TriviaQu
           <Text style={s.hint}>Scroll to continue</Text>
         </View>
       ) : (
-        <Pressable onPress={onSkip} accessibilityRole="button" accessibilityLabel="Skip question" style={{ marginTop: 14 }}>
+        <Pressable onPress={onSkip} accessibilityRole="button" accessibilityLabel="Skip question" style={{ marginTop: space.md }}>
           <Text style={s.skip}>Skip — scroll on</Text>
         </Pressable>
       )}
@@ -38,15 +38,15 @@ export function TriviaPage({ q, width, height, onAnswer, onSkip }: { q: TriviaQu
   );
 }
 const s = lazyStyles(() => StyleSheet.create({
-  page: { backgroundColor: colors.sky, padding: 24, justifyContent: 'center' },
-  kicker: { color: colors.dawn, fontSize: 11, letterSpacing: 1.6, fontWeight: '800', marginBottom: 14 },
-  q: { color: colors.text, fontFamily: serif, fontSize: 24, lineHeight: 32, marginBottom: 18 },
-  opt: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: 14, padding: 14, marginBottom: 9 },
-  optText: { color: colors.text, fontSize: 16 },
-  expl: { marginTop: 10 },
-  result: { color: colors.dawn, fontWeight: '800', fontSize: 15 },
-  explText: { color: colors.text, fontSize: 15, lineHeight: 23, marginTop: 6 },
-  ref: { color: colors.gold, marginTop: 8, fontSize: 14 },
-  hint: { color: colors.textFaint, marginTop: 12, fontSize: 12 },
-  skip: { color: colors.textDim, fontSize: 14, textAlign: 'center' },
+  page: { backgroundColor: colors.sky, padding: space.xl, justifyContent: 'center' },
+  kicker: { color: colors.dawn, fontSize: type.caption, letterSpacing: 1.6, fontWeight: '800', marginBottom: space.md },
+  q: { color: colors.text, fontFamily: serif, fontSize: type.title, lineHeight: 32, marginBottom: space.lg },
+  opt: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md, marginBottom: space.sm },
+  optText: { color: colors.text, fontSize: type.bodyLg },
+  expl: { marginTop: space.sm },
+  result: { color: colors.dawn, fontWeight: '800', fontSize: type.bodyLg },
+  explText: { color: colors.text, fontSize: type.bodyLg, lineHeight: 23, marginTop: space.xs },
+  ref: { color: colors.gold, marginTop: space.sm, fontSize: type.body },
+  hint: { color: colors.textFaint, marginTop: space.md, fontSize: type.caption },
+  skip: { color: colors.textDim, fontSize: type.body, textAlign: 'center' },
 }));

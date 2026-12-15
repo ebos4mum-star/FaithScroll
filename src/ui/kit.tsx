@@ -1,7 +1,7 @@
 import React from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon, type IconName } from './Icon';
-import { colors, lazyStyles, serif } from '../theme';
+import { colors, lazyStyles, serif, radius, space, type } from '../theme';
 
 export function ScreenTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: React.ReactNode }) {
   return (
@@ -43,34 +43,34 @@ export function Banner({ title, text, action }: { title: string; text: string; a
 }
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View style={{ marginTop: 18 }}>
+    <View style={{ marginTop: space.lg }}>
       <Text style={k.section} accessibilityRole="header">{title}</Text>
       {children}
     </View>
   );
 }
 export function Page({ children }: { children: React.ReactNode }) {
-  return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
+  return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
 }
 export const Empty = ({ text }: { text: string }) => <Text style={k.empty}>{text}</Text>;
 
 export const k = lazyStyles(() => StyleSheet.create({
-  titleRow: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: 12 },
-  title: { color: colors.text, fontFamily: serif, fontSize: 30, fontWeight: '700', letterSpacing: 0.2 },
-  subtitle: { color: colors.textDim, fontSize: 14, marginTop: 3 },
-  card: { backgroundColor: colors.surface, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, padding: 16, marginBottom: 12 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, minHeight: 44, borderRadius: 999, backgroundColor: colors.surfaceHi, marginRight: 8, marginBottom: 8 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: space.md },
+  title: { color: colors.text, fontFamily: serif, fontSize: type.display, fontWeight: '700', letterSpacing: 0.2 },
+  subtitle: { color: colors.textDim, fontSize: type.body, marginTop: 3 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, padding: space.lg, marginBottom: space.md },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 44, borderRadius: radius.pill, backgroundColor: colors.surfaceHi, marginRight: space.sm, marginBottom: space.sm },
   pillOn: { backgroundColor: colors.gold },
-  pillText: { color: colors.text, fontSize: 13, fontWeight: '600' },
-  btn: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 14, alignItems: 'center', backgroundColor: colors.surfaceHi, marginRight: 8, marginTop: 6 },
+  pillText: { color: colors.text, fontSize: type.small, fontWeight: '600' },
+  btn: { paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.md, alignItems: 'center', backgroundColor: colors.surfaceHi, marginRight: space.sm, marginTop: space.xs },
   btnPrimary: { backgroundColor: colors.gold },
   btnDanger: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.danger },
-  btnText: { color: colors.text, fontWeight: '700', fontSize: 14 },
-  banner: { backgroundColor: colors.bannerBg, borderColor: colors.goldDim, borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 14 },
-  bannerTitle: { color: colors.dawn, fontWeight: '800', fontSize: 12, letterSpacing: 1, textTransform: 'uppercase' },
-  bannerText: { color: colors.text, fontSize: 13, lineHeight: 19, marginTop: 4 },
-  section: { color: colors.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 8 },
-  empty: { color: colors.textDim, fontSize: 14, lineHeight: 21, paddingVertical: 8 },
+  btnText: { color: colors.text, fontWeight: '700', fontSize: type.body },
+  banner: { backgroundColor: colors.bannerBg, borderColor: colors.goldDim, borderWidth: 1, borderRadius: radius.md, padding: space.md, marginBottom: space.md },
+  bannerTitle: { color: colors.dawn, fontWeight: '800', fontSize: type.caption, letterSpacing: 1, textTransform: 'uppercase' },
+  bannerText: { color: colors.text, fontSize: type.small, lineHeight: 19, marginTop: space.xs },
+  section: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: space.sm },
+  empty: { color: colors.textDim, fontSize: type.body, lineHeight: 21, paddingVertical: space.sm },
 }));
 
 /** Lets a bottom sheet rise above the keyboard on iOS (a Modal does not resize by itself). Android relies on the window's adjustResize. Verify on a device. */

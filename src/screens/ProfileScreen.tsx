@@ -23,7 +23,7 @@ import { LEGAL_DOCS } from '../legal/content';
 import { NotificationsScreen } from './NotificationsScreen';
 import { useCommunity } from '../community/context';
 import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '../ui/kit';
-import { colors, lazyStyles, serif } from '../theme';
+import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
 type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support' | 'notifications' | 'guidelines' | 'safety' | 'privacy' | 'terms' | 'contact';
 const MENU: [View_, string, string, IconName][] = [
@@ -148,7 +148,7 @@ function History({ stores, posts, onOpenPost, back }: { stores: Stores; posts: P
       {!list.length && <Empty text="Nothing yet. Posts you spend a moment on appear here." />}
       {list.map((h) => {
         const p = posts.find((x) => x.id === h.postId);
-        return p ? <Pressable key={h.postId} onPress={() => onOpenPost(p.id)} accessibilityRole="button"><Card style={{ paddingVertical: 12 }}><Text style={st.menuT}>{p.title}</Text><Text style={st.menuD}>{new Date(h.lastViewedAt).toLocaleString()} · seen {h.viewCount}×</Text></Card></Pressable> : null;
+        return p ? <Pressable key={h.postId} onPress={() => onOpenPost(p.id)} accessibilityRole="button"><Card style={{ paddingVertical: space.md }}><Text style={st.menuT}>{p.title}</Text><Text style={st.menuD}>{new Date(h.lastViewedAt).toLocaleString()} · seen {h.viewCount}×</Text></Card></Pressable> : null;
       })}
     </Sub>
   );
@@ -159,7 +159,7 @@ function DailyHistory({ stores, name, back }: { stores: Stores; name: (id: strin
     <Sub title="Daily Faith history" back={back}>
       {loadErr}
       {!list.length && <Empty text="Visit Daily Faith to begin your first journey." />}
-      {list.map((d) => <Card key={d.date} style={{ paddingVertical: 12 }}><Text style={st.menuT}>{d.date} · {name(d.packId)}</Text><Text style={st.menuD}>{d.completedAt ? 'Completed' : `${Object.values(d.steps).filter(Boolean).length}/5 steps`}</Text></Card>)}
+      {list.map((d) => <Card key={d.date} style={{ paddingVertical: space.md }}><Text style={st.menuT}>{d.date} · {name(d.packId)}</Text><Text style={st.menuD}>{d.completedAt ? 'Completed' : `${Object.values(d.steps).filter(Boolean).length}/5 steps`}</Text></Card>)}
     </Sub>
   );
 }
@@ -274,14 +274,14 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  menuT: { color: colors.text, fontSize: 16, fontWeight: '700' },
-  menuD: { color: colors.textDim, fontSize: 13, lineHeight: 19, marginTop: 3 },
-  prayer: { color: colors.text, fontFamily: serif, fontSize: 16, lineHeight: 25, marginTop: 8 },
-  back: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingTop: 10, paddingBottom: 2 },
-  menuCard: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
-  menuIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
-  backT: { color: colors.gold, fontSize: 15, fontWeight: '700' },
-  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12, minHeight: 80, marginVertical: 8, fontSize: 15, textAlignVertical: 'top' },
+  menuT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '700' },
+  menuD: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginTop: 3 },
+  prayer: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 25, marginTop: space.sm },
+  back: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: 2 },
+  menuCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  menuIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
+  backT: { color: colors.gold, fontSize: type.bodyLg, fontWeight: '700' },
+  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 80, marginVertical: space.sm, fontSize: type.bodyLg, textAlignVertical: 'top' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
   sw: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 }));

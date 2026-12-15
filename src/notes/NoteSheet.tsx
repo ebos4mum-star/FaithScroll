@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import type { Repository } from '../db/repository';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, radius, space, type } from '../theme';
 import { NoteEditor } from './NoteEditor';
 import { snapshotFromPassage, snapshotFromPassageWithPost, snapshotFromPost } from './snapshot';
 import type { NoteRecord } from './types';
@@ -39,7 +39,7 @@ export function NoteSheet({ post, passage, repo, onClose, onChanged }: { post: P
         <Text style={s.h1}>My Bible Notes</Text>
         <Text style={s.sub}>Private to this device. No account, no cloud. Separate from comments.</Text>
         {!repo && <Text style={s.err}>Storage is unavailable, so notes cannot be saved right now.</Text>}
-        <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.md }} keyboardShouldPersistTaps="handled">
           {repo && (
             <NoteEditor
               key="new"
@@ -92,12 +92,12 @@ export function NoteSheet({ post, passage, repo, onClose, onChanged }: { post: P
 
 const s = lazyStyles(() => StyleSheet.create({
   scrim: { flex: 1, backgroundColor: colors.scrim },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%', paddingBottom: 12 },
-  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: 10 },
-  h1: { color: colors.text, fontSize: 20, fontWeight: '700', paddingHorizontal: 20 },
-  sub: { color: colors.textDim, fontSize: 12, paddingHorizontal: 20, marginTop: 2 },
-  err: { color: colors.danger, fontSize: 12, paddingHorizontal: 20, marginTop: 6 },
-  card: { backgroundColor: colors.surfaceHi, borderRadius: 14, padding: 12, gap: 6 },
-  body: { color: colors.text, fontSize: 15, lineHeight: 22 },
-  meta: { color: colors.textFaint, fontSize: 11 },
+  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%', paddingBottom: space.md },
+  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: space.sm },
+  h1: { color: colors.text, fontSize: type.title, fontWeight: '700', paddingHorizontal: space.lg },
+  sub: { color: colors.textDim, fontSize: type.caption, paddingHorizontal: space.lg, marginTop: 2 },
+  err: { color: colors.danger, fontSize: type.caption, paddingHorizontal: space.lg, marginTop: space.xs },
+  card: { backgroundColor: colors.surfaceHi, borderRadius: radius.md, padding: space.md, gap: space.xs },
+  body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 22 },
+  meta: { color: colors.textFaint, fontSize: type.caption },
 }));

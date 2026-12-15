@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { getTipProvider, TIP_TIERS } from '../tipping';
 import { Banner, Button, Card } from '../ui/kit';
-import { colors, lazyStyles } from '../theme';
+import { colors, lazyStyles, space, type } from '../theme';
 
 /** Optional, voluntary. Everything in FaithScroll is free; supporting changes nothing about what you can read, watch or pray. */
 export function SupportScreen() {
@@ -20,4 +20,4 @@ export function SupportScreen() {
     </>
   );
 }
-const st = lazyStyles(() => StyleSheet.create({ p: { color: colors.textDim, fontSize: 13, lineHeight: 19, marginBottom: 8 } }));
+const st = lazyStyles(() => StyleSheet.create({ p: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginBottom: space.sm } }));
