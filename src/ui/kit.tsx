@@ -58,7 +58,7 @@ export const k = lazyStyles(() => StyleSheet.create({
   title: { color: colors.text, fontFamily: serif, fontSize: 30, fontWeight: '700', letterSpacing: 0.2 },
   subtitle: { color: colors.textDim, fontSize: 14, marginTop: 3 },
   card: { backgroundColor: colors.surface, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, padding: 16, marginBottom: 12 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, minHeight: 36, borderRadius: 999, backgroundColor: colors.surfaceHi, marginRight: 8, marginBottom: 8 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, minHeight: 44, borderRadius: 999, backgroundColor: colors.surfaceHi, marginRight: 8, marginBottom: 8 },
   pillOn: { backgroundColor: colors.gold },
   pillText: { color: colors.text, fontSize: 13, fontWeight: '600' },
   btn: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 14, alignItems: 'center', backgroundColor: colors.surfaceHi, marginRight: 8, marginTop: 6 },

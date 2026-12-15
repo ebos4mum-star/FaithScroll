@@ -107,6 +107,7 @@ export function RemoteCommentSheet({ post, community, signedIn, onClose, onChang
         {signedIn && !reply && <Pressable onPress={() => setReplyTo(c)} accessibilityRole="button" accessibilityLabel="Reply"><Text style={s.link}>Reply</Text></Pressable>}
         {c.isMine && <Pressable onPress={() => void del(c.id)} accessibilityRole="button" accessibilityLabel="Delete comment"><Text style={s.link}>Delete</Text></Pressable>}
         {!c.isMine && signedIn && <Pressable onPress={() => void community.report({ type: 'comment', id: c.id }, 'other').then(() => setInfo('Reported. Thank you.')).catch((e) => setErr(msg(e)))} accessibilityRole="button" accessibilityLabel="Report comment"><Text style={s.link}>Report</Text></Pressable>}
+        {!c.isMine && signedIn && <Pressable onPress={() => void community.report({ type: 'user', id: c.authorId }, 'other', 'Profile name, bio or behaviour').then(() => setInfo('Person reported. Thank you.')).catch((e) => setErr(msg(e)))} accessibilityRole="button" accessibilityLabel={`Report ${c.authorHandle}`} hitSlop={8}><Text style={s.link}>Report person</Text></Pressable>}
       </View>
       {c.replies.map((r) => one(r, true))}
     </View>

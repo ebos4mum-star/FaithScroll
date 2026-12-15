@@ -129,7 +129,7 @@ const styles = lazyStyles(() => StyleSheet.create({
   action: { flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
   cap: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
   divider: { width: 1, height: 30, backgroundColor: colors.line, marginHorizontal: 2 },
-  badge: { position: 'absolute', top: -4, right: -10, backgroundColor: colors.gold, borderRadius: 8, minWidth: 16, height: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  badge: { position: 'absolute', top: -4, right: -10, backgroundColor: colors.gold, borderRadius: 8, minWidth: 16, minHeight: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   badgeText: { color: colors.onGold, fontSize: 9, fontWeight: '800' },
   paused: { color: colors.textFaint, fontSize: 12 },
 }));

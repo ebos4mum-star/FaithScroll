@@ -1,4 +1,5 @@
 import { useBackHandler } from '../state/back';
+import { APP_VERSION } from '../appInfo';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import type { Post } from '../types';
@@ -182,6 +183,7 @@ function Reflections({ stores, name, back }: { stores: Stores; name: (id: string
 function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }: { stores: Stores; posts: Post[]; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void; back: () => void }) {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [dev, setDev] = useState(false);
+  const [taps, setTaps] = useState(0);
   useEffect(() => { loadPrefs(stores.repo).then(setPrefs).catch(() => {}); }, [stores]);
   const update = async (patch: Partial<Prefs>) => { setPrefs((p) => ({ ...p, ...patch })); await savePrefs(stores.repo, patch); onPrefsChanged(); };
   if (dev) return (
@@ -214,18 +216,24 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
           <Pill label="Unfollow all creators" onPress={() => prefs.following.length > 0 && update({ following: [] })} />
         </View>
       </Section>
-      <Section title="Developer">
-        <Button label="Open playback probe & diagnostics" kind="ghost" onPress={() => setDev(true)} />
+      <Section title="About">
+        {/* Audit PR-14: developer tools are not part of the normal experience. Tap the version five times to reveal them. */}
+        <Pressable onPress={() => setTaps((n) => n + 1)} accessibilityRole="text" accessibilityLabel={`FaithScroll version ${APP_VERSION}`}><Text style={st.menuD}>FaithScroll {APP_VERSION}</Text></Pressable>
+        {(__DEV__ || taps >= 5) && <Button label="Open playback probe & diagnostics" kind="ghost" onPress={() => setDev(true)} />}
       </Section>
     </Sub>
   );
 }
 function Data({ stores, back }: { stores: Stores; back: () => void }) {
   const [paste, setPaste] = useState('');
+  const [exportMsg, setExportMsg] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const exportAll = async () => {
     const [notes, reflections, sp, st_, daily, mine] = await Promise.all([stores.repo.exportNotes(), stores.library.listReflections(), stores.library.savedPrayers(), stores.repo.getUserStates(), stores.library.listDays(1000), stores.wall.myRequests()]);
     const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine });
+    // Audit PR-13: the backup is shared as text, and very large messages can be truncated by share targets. Warn instead of silently losing data.
+    if (json.length > 400_000) setExportMsg(`Your backup is large (${Math.round(json.length / 1000)} KB). Some apps cut off long text. After sharing, paste the result into Restore on a spare copy to confirm it is complete.`);
+    else setExportMsg(null);
     await Share.share({ message: json, title: 'FaithScroll library backup' }).catch(() => {});
   };
   const restore = async () => {
@@ -244,6 +252,7 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
     <Sub title="Export & restore" back={back}>
       <Text style={st.menuD}>One JSON file with your notes, reflections, saved posts and prayers, Daily Faith progress and your own prayer requests. Viewing history is not included. Nothing is uploaded: you choose where it goes.</Text>
       <Button label="Export my library" onPress={exportAll} />
+      {exportMsg && <Text style={st.menuD} accessibilityLiveRegion="polite">{exportMsg}</Text>}
       <Section title="Restore">
         <TextInput value={paste} onChangeText={setPaste} multiline placeholder="Paste a FaithScroll library backup here" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Backup text" />
         <Button label="Restore (merges, never deletes)" disabled={!paste.trim()} onPress={restore} />

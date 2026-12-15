@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 import { getStores } from '../db/open';
 import type { LocalPrayerWall } from '../prayer/store';
 import { PRAYER_CATEGORIES, sourceLabel, type PrayerFilter, type PrayerRequest } from '../prayer/contracts';
@@ -52,7 +52,6 @@ function LocalWall({ mode, onHideSamples }: { mode: 'mine' | 'sample'; onHideSam
   const [composing, setComposing] = useState(false);
   const [body, setBody] = useState('');
   const [cat, setCat] = useState<string>(PRAYER_CATEGORIES[0]);
-  const [anon, setAnon] = useState(true);
   const [enc, setEnc] = useState<{ id: string; text: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -78,12 +77,8 @@ function LocalWall({ mode, onHideSamples }: { mode: 'mine' | 'sample'; onHideSam
           <Text style={st.lead}>Saved only on this device. This is your private prayer list; to ask the community, post on the Community wall.</Text>
           <TextInput value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Prayer request text" />
           <View style={st.row}>{PRAYER_CATEGORIES.map((c) => <Pill key={c} label={c} on={cat === c} onPress={() => setCat(c)} />)}</View>
-          <View style={st.switchRow}>
-            <Text style={st.lead}>Show as “Anonymous”</Text>
-            <Switch value={anon} onValueChange={setAnon} accessibilityLabel="Show as anonymous" />
-          </View>
           <View style={st.row}>
-            <Button label="Save request" onPress={() => run(async () => { await wall!.create({ body, category: cat, anonymous: anon }); setBody(''); setComposing(false); })} />
+            <Button label="Save request" onPress={() => run(async () => { await wall!.create({ body, category: cat, anonymous: false }); setBody(''); setComposing(false); })} />
             <Button label="Cancel" kind="ghost" onPress={() => setComposing(false)} />
           </View>
         </Card>

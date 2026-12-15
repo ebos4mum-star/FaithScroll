@@ -33,6 +33,7 @@ interface ViewToken {
 
 const VIEWABILITY = { itemVisiblePercentThreshold: 60 }; // YouTube policy: autoplay only when >50% visible
 
+const ENGAGEMENT_TTL_MS = 5 * 60_000;
 export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0 }: { onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void }) {
   const [items, setItems] = useState<FeedItem<Post>[]>([]);
   const [savedPrayers, setSavedPrayers] = useState<Set<string>>(new Set());
@@ -52,6 +53,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
   const { community, session: account } = useCommunity();
   const signedIn = !!account;
   const [noteCounts, setNoteCounts] = useState<Record<string, number>>({});
+  const engagementAt = useRef(new Map<string, number>());
   const [dbError, setDbError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [reload, setReload] = useState(0);
@@ -152,10 +154,12 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
   // Genuine community counts for the posts near the current page (never invented; empty when the service is off).
   useEffect(() => {
     if (community.status !== 'ready') { setEngagement({}); return; }
-    const ids = items.slice(Math.max(0, activeIndex - 1), activeIndex + 4).flatMap((it) => (it.kind === 'post' ? [it.post.id] : []));
+    const now = Date.now();
+    const ids = items.slice(Math.max(0, activeIndex - 1), activeIndex + 4).flatMap((it) => (it.kind === 'post' && now - (engagementAt.current.get(it.post.id) ?? 0) > ENGAGEMENT_TTL_MS ? [it.post.id] : []));
     if (ids.length === 0) return;
+    ids.forEach((id) => engagementAt.current.set(id, now)); // audit SEC-12: swiping must not tell the server about every post, again and again
     let alive = true;
-    community.engagement(ids).then((e) => alive && setEngagement((old) => ({ ...old, ...e }))).catch(() => {});
+    community.engagement(ids).then((e) => alive && setEngagement((old) => ({ ...old, ...e }))).catch(() => { ids.forEach((id) => engagementAt.current.delete(id)); });
     return () => { alive = false; };
   }, [community, items, activeIndex, account?.userId]);
 
