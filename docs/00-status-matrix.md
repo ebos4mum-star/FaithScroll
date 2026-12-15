@@ -47,3 +47,14 @@ See `docs/08-phase-2-product.md` for the full table. Summary: schema v3 + stores
 | Owner content workflow (`content/entries.json`, CLI, validator) | ✅ | ✅ 18 tests | Playback of each owner link |
 | TestFlight config (privacy manifest, splash, EAS profiles) | ✅ | ✅ prebuild generated | Native build, signing, upload |
 Test count: 250 (12 suites).
+
+## Phase 4 additions (see `docs/14-v1-completion-checklist.md` for the full master list)
+| Area | Implemented | Verified (automated) | Needs device / external |
+|---|:--:|:--:|:--:|
+| Supabase-compatible schema, RLS, anti-abuse triggers, moderation RPCs (not deployed) | ✅ | ✅ real Postgres (PGlite) via `backend-tests/` | Deploy + email auth (owner) |
+| Optional account, Prayer Wall (community + private list), responses, answered prayers, report/block | ✅ UI | ✅ UI tests with a fake service; SQL tests for rules | Live backend; keyboard/layout on device |
+| Follow creator, not interested, related, report, public counts, remote comments | ✅ | ✅ | Device layout |
+| Appearance switch keeps tab/mute/feed position | ✅ | ✅ session store; remount logic | Scroll restoration on device |
+| Static catalog distribution + verified incremental sync (schema v4) | ✅ | ✅ 13 + admin round trip | Hosting + real network |
+| Local content dashboard + catalog generator | ✅ | ✅ logic tests + headless-browser smoke test | — |
+| Voluntary support (inactive architecture) | ✅ | ✅ no entitlements/SDK/credentials asserted | Payments decision (owner) |

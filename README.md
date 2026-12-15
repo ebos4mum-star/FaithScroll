@@ -1,4 +1,4 @@
-# FaithScroll — Phase 1 technical prototype
+# FaithScroll
 
 *Watch the Bible come alive.* (temporary project name)
 
@@ -9,7 +9,7 @@ A local-first React Native (Expo, TypeScript) prototype that tests **official em
 ## Run
 ```bash
 npm install
-npm test            # 199 tests
+npm test            # unit, UI and real-Postgres backend tests
 npm run typecheck
 npx expo run:android   # or run:ios — development build recommended (WebView + SQLite)
 ```
@@ -24,4 +24,4 @@ In the app: **Feed** (15 posts: 10 YouTube, 2 Facebook, 3 TikTok), **Notes** (My
 - `docs/` reports: compatibility, permissions, architecture, performance, limitations, Phase 2 plan
 
 ## Deliverables map
-0 status → `docs/00` · 1 prototype → this repo · 2 provider architecture → `docs/03` · 3 catalog → `src/data` · 4 feed → `src/feed` · 5 panels → `src/feed/Sheets.tsx` · 6 compatibility → `docs/01` · 7 permissions → `docs/02` · 8 performance → `docs/04` · 9 limitations → `docs/05` · 10 Phase 2 → `docs/06` · device guide → `docs/07` · Phase 2 product → `docs/08` · TestFlight readiness → `docs/09` · Content workflow → `docs/10` · Brand assets & privacy → `docs/11`
+0 status → `docs/00` · 1 prototype → this repo · 2 provider architecture → `docs/03` · 3 catalog → `src/data` · 4 feed → `src/feed` · 5 panels → `src/feed/Sheets.tsx` · 6 compatibility → `docs/01` · 7 permissions → `docs/02` · 8 performance → `docs/04` · 9 limitations → `docs/05` · 10 Phase 2 → `docs/06` · device guide → `docs/07` · Phase 2 product → `docs/08` · TestFlight readiness → `docs/09` · Content workflow → `docs/10` · Brand assets & privacy → `docs/11` · Backend → `docs/12` · Dashboard & catalog → `docs/13` · **V1 checklist → `docs/14`**

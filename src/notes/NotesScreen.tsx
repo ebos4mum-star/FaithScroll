@@ -27,6 +27,9 @@ export function NotesScreen({ onOpenPost, refreshKey }: { onOpenPost: (postId: s
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const [catalogIds, setCatalogIds] = useState(CATALOG_IDS);
+  // Include downloaded catalog posts so a note on one can still open it (withdrawn posts keep their note and snapshot).
+  useEffect(() => { repo?.loadPosts().then((ps) => setCatalogIds(new Set(ps.map((p) => p.id)))).catch(() => {}); }, [repo]);
 
   useEffect(() => {
     getRepository().then(setRepo).catch(() => setFailed(true));
@@ -109,7 +112,7 @@ export function NotesScreen({ onOpenPost, refreshKey }: { onOpenPost: (postId: s
         {notes.length === 0 && <Text style={s.empty}>{total === 0 ? 'No notes yet. Tap Note on any post to write your first.' : 'No notes match your search or filter.'}</Text>}
 
         {notes.map((n) => {
-          const inCatalog = CATALOG_IDS.has(n.postId);
+          const inCatalog = catalogIds.has(n.postId);
           return editing === n.uid ? (
             <NoteEditor
               key={n.uid}
