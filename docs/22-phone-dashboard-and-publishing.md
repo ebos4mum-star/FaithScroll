@@ -1,6 +1,11 @@
 # Phone dashboard and publishing (Cloudflare + signed catalogs)
 
-Status: **built and tested against a fake GitHub; not yet connected to your real repository, Cloudflare or signing key.** Nothing here is deployed, and nothing has been published. Every step in section 3 is yours (or needs your approval first).
+Status (2026-12-15):
+* **Created on Cloudflare (free plan):** Pages projects `faithscroll-app`, `faithscroll-catalog`, `faithscroll-dashboard`. Permanent URLs: app `https://faithscroll-app.pages.dev/`, signed catalog `https://faithscroll-catalog.pages.dev/`, dashboard `https://faithscroll-dashboard.pages.dev/`. **They are empty/not serving yet** (see blockers).
+* **Blocker 1 (yours):** GitHub reports "your account is locked due to a billing issue", so no GitHub Actions job can start (the CI on pull request #1 failed for that reason, not because of the code). The publish, deploy and key workflows all need Actions.
+* **Blocker 2 (yours):** Cloudflare Access (Zero Trust) is not enabled on the account and the token I was given cannot enable it.
+* The direct-upload path I could reach from my sandbox cannot upload Pages files (my network proxy overwrites the upload token), so the first real deployment must come from the GitHub workflows below once Actions work.
+* Not yet done: key creation, merge into `main`, a real publish run, Cloudflare Access, live verification that content reaches the apps.
 
 ## 1. How it works
 
@@ -36,12 +41,12 @@ I have **not** chosen for you. The workflow only works if you create the secret 
 
 1. **GitHub** — Open a pull request from `claude/beautiful-einstein-hetdn8` into your main branch and merge it (GitHub only lets workflows be started from the default branch). Tell me and I will open the pull request if you want it.
 2. **GitHub** — Make sure the repo is **private**. Create a branch named `content` from main (Branch menu → type `content` → Create).
-3. **Signing key** (Option B only). In a free browser Codespace for the repo: `npm ci && npm run admin -- catalog keygen`. Copy the **public** key (starts the line after "Public key"). Put the **private** key text into the repository secret `CATALOG_SIGNING_KEY` (Settings → Secrets and variables → Actions → New repository secret). Send me only the public key. Never paste the private key into chat or the repo.
-4. **Cloudflare** (free plan; **I need your approval before anything is created**): Workers & Pages → Create → Pages → *Direct Upload* → name it e.g. `faithscroll-catalog` (this serves the catalog) and again `faithscroll-dashboard` (the dashboard). Create an API token with permission *Cloudflare Pages: Edit*; note your Account ID.
-5. **GitHub secrets/variables**: secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; variables `CATALOG_PAGES_PROJECT=faithscroll-catalog`, `DASHBOARD_PAGES_PROJECT=faithscroll-dashboard`.
-6. **Protect the dashboard**: Cloudflare Zero Trust (free plan) → Access → Applications → add `faithscroll-dashboard.pages.dev`, allow only your e-mail. Without this anyone could open the (secret-free) page, though they still could not do anything without your token.
+3. **Signing key, created inside GitHub** (Option B): add a temporary secret `BOOTSTRAP_TOKEN` (fine-grained token, this repo only, *Secrets: Read and write* + *Contents: Read and write*), run **Actions → Create signing key**. The workflow creates the key on GitHub's runner, stores the private half directly as the secret `CATALOG_SIGNING_KEY`, and publishes only the public key to `content/signing-public-key.txt`. The private key is never printed or shown to any browser, app, person or assistant. Then delete `BOOTSTRAP_TOKEN` and its token.
+4. **Cloudflare**: the three Pages projects already exist. Create a **new, narrow API token** (My Profile → API Tokens → Custom → Account · Cloudflare Pages · Edit, nothing else) for GitHub to use.
+5. **GitHub secret**: `CLOUDFLARE_API_TOKEN` = that token. Variable `EXPO_PUBLIC_SUPABASE_ANON_KEY` = the Supabase publishable (anon) key (public by design; never the service key).
+6. **Protect the dashboard**: Cloudflare Zero Trust (free plan; Cloudflare may ask for a payment method even though the plan is free) → Access → Applications → self-hosted → `faithscroll-dashboard.pages.dev`, policy *Allow* only your e-mail. Without this anyone could open the (secret-free) page, though they still could not do anything without your token.
 7. **GitHub token for your phone**: Settings → Developer settings → Fine-grained tokens → this repo only → permissions *Contents: Read and write*, *Actions: Read and write*. Paste it into the dashboard when asked.
-8. **Deploy the dashboard once**: GitHub → Actions → *Deploy dashboard* → Run workflow. Open `https://faithscroll-dashboard.pages.dev` on your phone and "Add to Home Screen".
+8. **Deploy once**: GitHub → Actions → run *Deploy dashboard*, *Deploy web app*, then *Publish content* (the last needs at least the first release to be valid). Open `https://faithscroll-dashboard.pages.dev` on your phone and "Add to Home Screen".
 9. **Point the apps at the catalog**: build variables `EXPO_PUBLIC_CATALOG_URL=https://faithscroll-catalog.pages.dev/` and `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS=k1:<public key>` (Cloudflare Pages build settings for the web app; EAS for iOS/Android).
 
 ## 4. Day to day (phone)
