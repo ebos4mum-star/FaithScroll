@@ -1,4 +1,6 @@
-import type { LocationPack, Post, ProviderId } from '../types';
+import type { LocationPack, Post, ProviderId, ScriptureLink } from '../types';
+import { parseRef } from '../scripture/ref';
+import { validatePassage } from '../scripture/license';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
 
@@ -21,6 +23,8 @@ export interface OwnerEntry {
   notes?: string;
   /** Optional Bible trivia questions that go live with this entry. `packId` is filled from the entry's pack. */
   trivia?: Omit<TriviaQuestion, 'packId'>[];
+  /** Precise Scripture-to-media connections beyond the pack's own passages: multiple books, chapters, verses and ranges. */
+  scriptureLinks?: ScriptureLink[];
 }
 export interface OwnerFile { version: 1; entries: OwnerEntry[] }
 
@@ -28,6 +32,10 @@ export interface Issue { entryId: string; level: 'error' | 'warning'; message: s
 export const PLATFORM: Record<ProviderId, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
 const SLUG = /^[a-z0-9][a-z0-9-]{1,60}$/;
 const REF = /^(?:[1-3]\s)?[A-Za-z][A-Za-z ]+\s\d+(?::\d+(?:[-–]\d+)?)?(?:[-–]\d+)?$/;
+const CLAIM_BASES = ['account', 'tradition', 'evidence', 'disputed', 'application'];
+const CERTAINTY = /\b(confirmed|proven|proved|definitive(ly)?|definitely|certainly|undoubtedly|beyond (any )?doubt|no doubt|conclusively|established fact)\b/i;
+const HEDGE = /\b(some|scholars?|debated?|disputed?|contested|uncertain|possibly|perhaps|may|might|could|suggest(s|ed)?|propos(e|es|ed)|identif(y|ies|ied)|tradition|claim(s|ed)?|argue[sd]?|alleged(ly)?|not (all|everyone))\b/i;
+const HEDGE_STRONG = /\b(disputed|contested|debated|uncertain|alleged(ly)?|unproven)\b/i;
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 export function validatePack(p: NonNullable<OwnerEntry['newPack']>, id: string, out: Issue[]) {
@@ -39,7 +47,12 @@ export function validatePack(p: NonNullable<OwnerEntry['newPack']>, id: string, 
     const c = p[list];
     if (!c || !c.length) err(`${list} needs at least one claim`);
     c?.forEach((x, i) => {
-      if (!['account', 'tradition', 'evidence'].includes(x.basis)) err(`${list}[${i}].basis must be account, tradition or evidence`);
+      if (!CLAIM_BASES.includes(x.basis)) err(`${list}[${i}].basis must be one of ${CLAIM_BASES.join(', ')}`);
+      if (x.basis === 'disputed') {
+        if (CERTAINTY.test(x.text ?? '')) err(`${list}[${i}] is a disputed interpretation but is worded as certain fact (avoid “confirmed”, “proven”, “definitely”…)`);
+        if (!HEDGE.test(x.text ?? '')) err(`${list}[${i}] is disputed: say who or what is uncertain (e.g. “some scholars propose…”, “it is debated whether…”)`);
+      }
+      if (x.basis === 'evidence' && HEDGE_STRONG.test(x.text ?? '')) err(`${list}[${i}] sounds uncertain or disputed; label it “disputed” rather than “evidence”`);
       if (!x.text?.trim()) err(`${list}[${i}].text is empty`);
     });
   }
@@ -49,11 +62,23 @@ export function validatePack(p: NonNullable<OwnerEntry['newPack']>, id: string, 
   if (!p.miracles) err('miracles is required (use [] if none)');
   if (!p.events) err('events is required (use [] if none)');
   if (!p.scripture?.length) err('scripture needs at least one reference');
-  p.scripture?.forEach((s, i) => { if (!REF.test(s.reference ?? '')) err(`scripture[${i}].reference "${s.reference}" is not like "Mark 1:21-28"`); if (!s.summary?.trim()) err(`scripture[${i}].summary is empty (write a paraphrase)`); });
+  p.scripture?.forEach((s, i) => { if (!REF.test(s.reference ?? '') || !parseRef(s.reference)) err(`scripture[${i}].reference "${s.reference}" is not like "Mark 1:21-28" (a real book, chapter and verse)`); validatePassage(s.reference, s.passage).forEach((m) => err(`scripture[${i}] passage: ${m}`)); if (!s.summary?.trim()) err(`scripture[${i}].summary is empty (write a paraphrase)`); });
   if (p.prayer && words(p.prayer) < 30) err('prayer should be at least ~30 words');
   if (!p.prayerAnchors || p.prayerAnchors.length < 2) err('prayerAnchors needs at least 2 phrases that appear in the prayer');
   else p.prayerAnchors.forEach((a) => { if (!p.prayer?.toLowerCase().includes(a.toLowerCase())) err(`prayer anchor "${a}" does not appear in the prayer`); });
   if (!p.reflectionQuestions?.length) err('reflectionQuestions needs at least one question');
+}
+
+function validateLinks(e: OwnerEntry, out: Issue[]) {
+  const err = (m: string) => out.push({ entryId: e.id, level: 'error', message: `scriptureLinks: ${m}` });
+  if (!e.scriptureLinks) return;
+  if (!Array.isArray(e.scriptureLinks) || e.scriptureLinks.length > 40) return err('must be a list of at most 40 links');
+  e.scriptureLinks.forEach((l, i) => {
+    if (!parseRef(l?.reference ?? '')) err(`[${i}] "${l?.reference}" is not a valid book/chapter/verse reference`);
+    if (l?.relation !== 'direct' && l?.relation !== 'thematic') err(`[${i}] relation must be direct or thematic`);
+    if (l?.relation === 'thematic' && (l.note?.trim().length ?? 0) < 15) err(`[${i}] thematic links need a note (15+ characters) explaining the connection, because users see it`);
+    if (l?.note && l.note.length > 300) err(`[${i}] note is too long`);
+  });
 }
 
 function validateTrivia(e: OwnerEntry, out: Issue[]) {
@@ -97,6 +122,7 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
     const before = issues.length;
     if (e.newPack) validatePack(e.newPack, e.id, issues);
     if (e.trivia) validateTrivia(e, issues);
+    validateLinks(e, issues);
     // `review` entries get the full checks (so reviewers see problems) but are never published.
     if (e.status === 'review') { if (!issues.some((i) => i.entryId === e.id && i.level === 'error')) warn('in review: passes validation, not yet published'); continue; }
     if (m && !issues.slice(before).length && !issues.some((i) => i.entryId === e.id && i.level === 'error')) ready.push(e);
@@ -118,6 +144,7 @@ export function buildOwnerPosts(ready: OwnerEntry[], lookup: (id: string) => Loc
       verification: { status: 'unverified' as const, checkedOn, method: 'Supplied by the owner; embeddability not yet confirmed. Check on a device.' },
       biblicalLocation: pack.name,
       pack,
+      ...(e.scriptureLinks?.length ? { scriptureLinks: e.scriptureLinks.map((l) => ({ reference: l.reference.trim(), relation: l.relation, ...(l.note?.trim() ? { note: l.note.trim() } : {}) })) } : {}),
     };
   });
 }

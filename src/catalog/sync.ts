@@ -1,4 +1,5 @@
-import type { LocationPack, Post, VerificationStatus } from '../types';
+import type { LocationPack, Post, ScriptureLink, VerificationStatus } from '../types';
+import { parseRef } from '../scripture/ref';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
 import { PLATFORM, validatePack, type Issue } from '../content/validate';
@@ -15,6 +16,13 @@ export function compareSemver(a: string, b: string): number {
   const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
   for (let i = 0; i < 3; i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d < 0 ? -1 : 1; }
   return 0;
+}
+
+function sanitizeLinks(raw: unknown): ScriptureLink[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out = raw.slice(0, 40).flatMap((l: any) => (l && typeof l.reference === 'string' && parseRef(l.reference) && (l.relation === 'direct' || l.relation === 'thematic')) // eslint-disable-line @typescript-eslint/no-explicit-any
+    ? [{ reference: l.reference.slice(0, 60), relation: l.relation as 'direct' | 'thematic', ...(typeof l.note === 'string' && l.note.trim() ? { note: l.note.slice(0, 300) } : {}) }] : []);
+  return out.length ? out : null;
 }
 
 /** Untrusted-input validation: nothing from the network is stored unless it passes. Media is re-parsed locally, never trusted. */
@@ -35,6 +43,7 @@ export function validateRemotePost(x: any): Post | null { // eslint-disable-line
       sourcePlatform: PLATFORM[media.provider],
       verification: { status, checkedOn: String(x.verification?.checkedOn ?? '').slice(0, 10), method: String(x.verification?.method ?? '').slice(0, 300) },
       biblicalLocation: pack.name, pack,
+      ...(sanitizeLinks(x.scriptureLinks) ? { scriptureLinks: sanitizeLinks(x.scriptureLinks)! } : {}),
     };
   } catch { return null; }
 }

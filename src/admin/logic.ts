@@ -2,7 +2,7 @@
  * Pure logic behind the local admin dashboard (admin/ + scripts/admin.mjs). It runs unchanged in the browser UI, the local Node
  * server and Jest, and it reuses the same validation and catalog builder the app and tests use. No network access.
  */
-import type { LocationPack, Post } from '../types';
+import type { ClaimBasis, LicensedPassage, LocationPack, Post, ScriptureLink } from '../types';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
 import { buildOwnerPosts, PLATFORM, validateOwnerFile, type Issue, type OwnerEntry, type OwnerFile, type OwnerStatus } from '../content/validate';
@@ -70,19 +70,20 @@ export function bulkImport(text: string, existingIds: string[], knownPacks: stri
 const lines = (s: string) => s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 const csv = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
 const claimsToText = (c: { basis: string; text: string }[] = []) => c.map((x) => `${x.basis}: ${x.text}`).join('\n');
-const textToClaims = (s: string) => lines(s).map((l) => { const m = /^(account|tradition|evidence)\s*:\s*(.*)$/i.exec(l); return { basis: (m ? m[1].toLowerCase() : 'account') as 'account' | 'tradition' | 'evidence', text: m ? m[2] : l }; });
+const textToClaims = (s: string) => lines(s).map((l) => { const m = /^(account|tradition|evidence|disputed|application)\s*:\s*(.*)$/i.exec(l); return { basis: (m ? m[1].toLowerCase() : 'account') as ClaimBasis, text: m ? m[2] : l }; });
 
 export interface PackText {
   id: string; name: string; region: string; modernSetting: string; category: string; language: string; spiritual: string;
   story: string; heritage: string; historicalContext: string; application: string; topics: string; characters: string; miracles: string; events: string;
-  scripture: string; prayer: string; prayerAnchors: string; reflection: string; reflectionQuestions: string;
+  scripture: string; passages: string; prayer: string; prayerAnchors: string; reflection: string; reflectionQuestions: string;
 }
 export function packToText(p: Partial<LocationPack> = {}): PackText {
   return {
     id: p.id ?? '', name: p.name ?? '', region: p.region ?? '', modernSetting: p.modernSetting ?? '', category: p.category ?? '', language: p.language ?? 'en', spiritual: p.spiritual ?? '',
     story: (p.story ?? []).join('\n\n'), heritage: claimsToText(p.heritage), historicalContext: claimsToText(p.historicalContext), application: (p.application ?? []).join('\n'),
     topics: (p.topics ?? []).join(', '), characters: (p.characters ?? []).join(', '), miracles: (p.miracles ?? []).join(', '), events: (p.events ?? []).join(', '),
-    scripture: (p.scripture ?? []).map((s) => `${s.reference} | ${s.summary}`).join('\n'), prayer: p.prayer ?? '', prayerAnchors: (p.prayerAnchors ?? []).join('\n'),
+    scripture: (p.scripture ?? []).map((s) => `${s.reference} | ${s.summary}`).join('\n'),
+    passages: (p.scripture ?? []).filter((s) => s.passage).map((s) => [s.reference, s.passage!.translation, s.passage!.license, s.passage!.attribution, s.passage!.text.replace(/\n/g, ' ')].join(' | ')).join('\n'), prayer: p.prayer ?? '', prayerAnchors: (p.prayerAnchors ?? []).join('\n'),
     reflection: p.reflection ?? '', reflectionQuestions: (p.reflectionQuestions ?? []).join('\n'),
   };
 }
@@ -91,10 +92,22 @@ export function textToPack(t: PackText): Partial<LocationPack> {
     id: t.id.trim(), name: t.name.trim(), region: t.region.trim(), modernSetting: t.modernSetting.trim(), category: t.category.trim(), language: t.language.trim() || 'en', spiritual: t.spiritual.trim(),
     story: t.story.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean), heritage: textToClaims(t.heritage), historicalContext: textToClaims(t.historicalContext), application: lines(t.application),
     topics: csv(t.topics), characters: csv(t.characters), miracles: csv(t.miracles), events: csv(t.events),
-    scripture: lines(t.scripture).map((l) => { const [reference, ...rest] = l.split('|'); return { reference: reference.trim(), summary: rest.join('|').trim() }; }),
+    scripture: lines(t.scripture).map((l) => {
+      const [reference, ...rest] = l.split('|');
+      const ref = reference.trim();
+      const pl = lines(t.passages).map((x) => x.split('|').map((c) => c.trim())).find((c) => c[0] === ref);
+      const passage: LicensedPassage | undefined = pl ? { translation: pl[1] ?? '', license: (pl[2] === 'permission' ? 'permission' : 'public-domain'), attribution: pl[3] ?? '', text: pl.slice(4).join(' | ') } : undefined;
+      return { reference: ref, summary: rest.join('|').trim(), ...(passage ? { passage } : {}) };
+    }),
     prayer: t.prayer.trim(), prayerAnchors: lines(t.prayerAnchors), reflection: t.reflection.trim() || undefined, reflectionQuestions: lines(t.reflectionQuestions),
   };
 }
+/** Scripture connections as lines: `reference | direct or thematic | note (required for thematic)`. */
+export function linksToText(l: ScriptureLink[] = []): string { return l.map((x) => [x.reference, x.relation, x.note ?? ''].join(' | ')).join('\n'); }
+export function textToLinks(s: string): ScriptureLink[] {
+  return lines(s).map((l) => { const [reference, relation, ...note] = l.split('|').map((x) => x.trim()); return { reference: reference ?? '', relation: (relation === 'thematic' ? 'thematic' : 'direct') as 'direct' | 'thematic', ...(note.join(' | ') ? { note: note.join(' | ') } : {}) }; });
+}
+
 /** Trivia as lines: `id | question | option A ; option B ; … | correct option number (1-based) | explanation | reference`. */
 export function triviaToText(t: OwnerEntry['trivia'] = []): string { return t.map((q) => [q.id, q.question, q.options.join(' ; '), q.correctIndex + 1, q.explanation, q.reference].join(' | ')).join('\n'); }
 export function textToTrivia(s: string): NonNullable<OwnerEntry['trivia']> {

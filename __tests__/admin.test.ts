@@ -1,4 +1,4 @@
-import { analyzeUrl, bulkImport, canMove, packToText, planCatalog, previewEmbedUrl, textToPack, textToTrivia, triviaToText, tryMove } from '../src/admin/logic';
+import { analyzeUrl, bulkImport, canMove, linksToText, textToLinks, packToText, planCatalog, previewEmbedUrl, textToPack, textToTrivia, triviaToText, tryMove } from '../src/admin/logic';
 import { LOCATIONS } from '../src/data/locations';
 import type { OwnerEntry, OwnerFile } from '../src/content/validate';
 import { validateOwnerFile } from '../src/content/validate';
@@ -131,5 +131,46 @@ describe('admin: catalog generation', () => {
     expect(res.reason).toBeUndefined();
     expect(res).toMatchObject({ status: 'updated', version: 1, downloaded: 2 });
     expect((await repo.loadPosts()).some((x) => x.id === 'my-capernaum-2')).toBe(true);
+  });
+});
+
+describe('admin: scripture relations and claim classes', () => {
+  const withPack = (over: Record<string, unknown>) => entry({ pack: undefined, newPack: { ...(LOCATIONS.capernaum as object), id: 'cap-copy', reflectionQuestions: ['Where do you need to trust his word today?'], ...over } as never, trivia: undefined });
+  const errors = (e: OwnerEntry) => validateOwnerFile(file(e), packIds, []).issues.filter((i) => i.level === 'error').map((i) => i.message);
+  it('a copy of a valid pack is valid (control)', () => { expect(errors(withPack({}))).toEqual([]); });
+  it('refuses a disputed claim worded as certain fact', () => {
+    const heritage = [...LOCATIONS.capernaum.heritage, { basis: 'disputed', text: 'This is definitely the house of Peter, confirmed by excavation.' }];
+    expect(errors(withPack({ heritage })).join()).toMatch(/worded as certain fact/);
+  });
+  it('requires a disputed claim to say what is uncertain', () => {
+    const heritage = [...LOCATIONS.capernaum.heritage, { basis: 'disputed', text: 'The house was at the lakeshore.' }];
+    expect(errors(withPack({ heritage })).join()).toMatch(/say who or what is uncertain/);
+  });
+  it('accepts a properly hedged disputed claim and an application claim', () => {
+    const heritage = [...LOCATIONS.capernaum.heritage, { basis: 'disputed', text: 'Some scholars propose this building was the house of Peter; others disagree.' }, { basis: 'application', text: 'Open your home to someone this week.' }];
+    expect(errors(withPack({ heritage }))).toEqual([]);
+  });
+  it('does not allow “evidence” to carry debated claims', () => {
+    const historicalContext = [{ basis: 'evidence', text: 'The identification of this site is debated.' }];
+    expect(errors(withPack({ historicalContext })).join()).toMatch(/label it “disputed”/);
+  });
+  it('validates multiple book/chapter/verse/range links and requires notes on thematic ones', () => {
+    expect(errors(entry({ scriptureLinks: [{ reference: '1 Kings 6:1-14', relation: 'direct' }, { reference: 'Psalms 48', relation: 'thematic', note: 'Songs of Zion celebrate the city of the Temple.' }, { reference: 'Acts 2:42-3:10', relation: 'direct' }] }))).toEqual([]);
+    expect(errors(entry({ scriptureLinks: [{ reference: 'Psalms 48', relation: 'thematic' }] })).join()).toMatch(/need a note/);
+    expect(errors(entry({ scriptureLinks: [{ reference: 'Hezekiah 9', relation: 'direct' }] })).join()).toMatch(/not a valid/);
+  });
+  it('published links reach the generated catalog and the app’s verified sync keeps them', async () => {
+    const p = plan(file(entry({ scriptureLinks: [{ reference: 'Psalms 48', relation: 'thematic', note: 'Songs of Zion celebrate the city of the Temple.' }] })));
+    const post = JSON.parse(p.catalog!.files[Object.keys(p.catalog!.files).find((k) => k.startsWith('items/post/'))!]).post;
+    expect(post.scriptureLinks).toEqual([{ reference: 'Psalms 48', relation: 'thematic', note: 'Songs of Zion celebrate the city of the Temple.' }]);
+  });
+  it('rejects a quoted passage that is not licensed or is too long', () => {
+    const scripture = [{ ...LOCATIONS.capernaum.scripture[0], passage: { text: 'x', translation: 'New International Version', license: 'public-domain', attribution: 'NIV' } }, ...LOCATIONS.capernaum.scripture.slice(1)];
+    expect(errors(withPack({ scripture })).join()).toMatch(/allow-list/);
+  });
+  it('round-trips quoted passages and links through the form mapping', () => {
+    const scripture = [{ reference: 'John 3:16', summary: 'God loved the world.', passage: { text: 'For God so loved the world…', translation: 'World English Bible (WEB)', license: 'public-domain' as const, attribution: 'World English Bible, public domain.' } }];
+    expect(textToPack(packToText({ ...LOCATIONS.capernaum, scripture })).scripture).toEqual(scripture);
+    expect(textToLinks(linksToText([{ reference: 'Psalms 48', relation: 'thematic', note: 'a note that is long enough' }]))).toEqual([{ reference: 'Psalms 48', relation: 'thematic', note: 'a note that is long enough' }]);
   });
 });

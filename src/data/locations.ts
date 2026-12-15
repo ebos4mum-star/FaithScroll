@@ -249,7 +249,8 @@ const BASE: Record<string, BasePack> = {
     ],
     historicalContext: [
       { basis: 'evidence', text: 'The present Wedding Church dates to the 19th century and stands on earlier remains, including mosaics from a late-Roman or Byzantine building.' },
-      { basis: 'evidence', text: 'Excavations at Khirbet Qana have uncovered a first-century village and later evidence of Christian pilgrimage, which leads some scholars to favour it as the NT-era Cana. The question is still debated.' },
+      { basis: 'evidence', text: 'Excavations at Khirbet Qana have uncovered a first-century village and later evidence of Christian pilgrimage.' },
+      { basis: 'disputed', text: 'Some scholars favour Khirbet Qana as the New Testament Cana, while others prefer Kafr Kanna; the identification is still debated and not settled.' },
       { basis: 'evidence', text: 'Stone water jars used for Jewish purification were common in first-century Galilee, matching the detail in John 2:6.' },
     ],
     spiritual: 'Jesus’s first sign takes place at a village wedding, not in the Temple. He cares about ordinary joy and about a family’s embarrassment. Mary’s instruction, "Do whatever he tells you", is a simple pattern for discipleship, and the abundant wine hints at the overflowing generosity of the kingdom.',

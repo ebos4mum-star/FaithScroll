@@ -1,7 +1,9 @@
 /// <reference lib="dom" />
 /** Browser UI of the local admin dashboard. All user data is written with textContent (never innerHTML). */
 import { LOCATIONS } from '../src/data/locations';
-import { analyzeUrl, bulkImport, canMove, packToText, planCatalog, previewEmbedUrl, textToPack, textToTrivia, triviaToText, tryMove, type PackText } from '../src/admin/logic';
+import { analyzeUrl, bulkImport, canMove, linksToText, packToText, planCatalog, previewEmbedUrl, textToLinks, textToPack, textToTrivia, triviaToText, tryMove, type PackText } from '../src/admin/logic';
+import { formatRef, parseRef } from '../src/scripture/ref';
+import { PUBLIC_DOMAIN_TRANSLATIONS } from '../src/scripture/license';
 import { OWNER_STATUSES, validateOwnerFile, type Issue, type OwnerEntry, type OwnerFile, type OwnerStatus } from '../src/content/validate';
 import type { Manifest } from '../src/catalog/types';
 
@@ -108,10 +110,12 @@ function renderMain() {
     const sync = () => { e.newPack = textToPack(t); touch(); };
     const f = (k: keyof PackText, label: string, area = false) => textField(label, t[k], (v) => { t[k] = v; sync(); }, area);
     main.append(f('id', 'Pack id (lowercase-slug)'), f('name', 'Place name'), f('region', 'Region'), f('modernSetting', 'Modern setting'), f('category', 'Category (e.g. Miracles)'), f('language', 'Language (BCP-47, e.g. en)'),
-      f('story', 'Story: original retelling, paragraphs separated by a blank line (≈100+ words)', true), f('heritage', 'Heritage claims, one per line: "account|tradition|evidence: text"', true), f('historicalContext', 'Historical context claims (same format)', true),
+      f('story', 'Story: original retelling, paragraphs separated by a blank line (≈100+ words)', true), f('heritage', 'Heritage claims, one per line: "account | tradition | evidence | disputed | application: text". account = what the Bible says · evidence = supported by archaeology/ancient sources · tradition = church tradition · disputed = scholars disagree (never state as fact) · application = spiritual application', true), f('historicalContext', 'Historical context claims (same format). Mark uncertain archaeological identifications as disputed and say who disputes them', true),
       f('spiritual', 'Spiritual meaning', true), f('application', 'Living it today (one per line)', true), f('topics', 'Topics (comma separated)'), f('characters', 'Characters (comma separated)'), f('miracles', 'Miracles (comma separated)'), f('events', 'Events (comma separated)'),
-      f('scripture', 'Scripture, one per line: "Mark 1:21-28 | your own paraphrase"', true), f('prayer', 'Heritage-connected prayer (≥30 words)', true), f('prayerAnchors', 'Prayer anchors: ≥2 phrases (one per line) that appear in the prayer', true), f('reflection', 'Reflection', true), f('reflectionQuestions', 'Reflection questions (one per line)', true));
+      f('scripture', 'Scripture, one per line: "Mark 1:21-28 | your own paraphrase" (real book/chapter/verse references)', true), f('passages', `Optional licensed quotations (short, verses only), one per line: "reference | translation | public-domain or permission | attribution | text". Public-domain translations allowed: ${PUBLIC_DOMAIN_TRANSLATIONS.join('; ')}. Never paste chapters.`, true), f('prayer', 'Heritage-connected prayer (≥30 words)', true), f('prayerAnchors', 'Prayer anchors: ≥2 phrases (one per line) that appear in the prayer', true), f('reflection', 'Reflection', true), f('reflectionQuestions', 'Reflection questions (one per line)', true));
   }
+  main.append(h('h2', {}, 'Scripture connections'), textField('Extra passages this post is connected to, one per line: "1 Kings 6:1-14 | direct" or "Psalms 48 | thematic | why it is related (required for thematic)". Add as many books, chapters, verses and ranges as needed', linksToText(e.scriptureLinks), (v) => { const l = textToLinks(v); if (l.length) e.scriptureLinks = l; else delete e.scriptureLinks; }, true),
+    h('ul', {}, ...(e.scriptureLinks ?? []).map((l) => { const p = parseRef(l.reference); return h('li', { class: p ? 'ok' : 'err' }, p ? `${formatRef(p)} — ${l.relation}${l.relation === 'thematic' ? ' (shown to users as thematic, not direct)' : ''}` : `${l.reference}: not a valid reference`); })));
   main.append(h('h2', {}, 'Bible trivia (optional)'), textField('One per line: id | question | A ; B ; C ; D | correct option number (1–4) | explanation | reference', triviaToText(e.trivia), (v) => { const q = textToTrivia(v); if (q.length) e.trivia = q; else delete e.trivia; }, true));
 
   main.append(h('h2', {}, 'Checks'));

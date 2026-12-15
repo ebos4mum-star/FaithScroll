@@ -47,7 +47,8 @@ describe('sample catalog', () => {
     const heritage = new Set(l.heritage.map((c) => c.basis));
     expect(heritage.has('account')).toBe(true);
     expect(heritage.has('tradition')).toBe(true);
-    expect(l.historicalContext.every((c) => c.basis === 'evidence')).toBe(true);
+    expect(l.historicalContext.every((c) => c.basis === 'evidence' || c.basis === 'disputed')).toBe(true);
+    expect(l.historicalContext.some((c) => c.basis === 'evidence')).toBe(true);
   });
 
   it('exercises more than one provider', () => {
