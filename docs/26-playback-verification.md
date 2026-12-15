@@ -38,3 +38,31 @@ This is Chromium on a datacentre IP. It is **not** a real phone, and audio was n
 2. **Facebook CUFI video:** after (1), re-run. If it still does not render, it is probably restricted; replace it in the dashboard.
 3. **Instagram:** provide one real public Instagram Reel URL so it can be tested.
 4. **Real device:** confirm autoplay, sound and swipe feel on an actual phone. A datacentre browser cannot prove that.
+
+## Update: durations, unsuitable videos, TikTok/Facebook/YouTube metadata
+
+Durations below are what each provider's own player reported (media element inside the official embed), read without playing:
+
+| Video | Platform | Length | Policy |
+|---|---|---|---|
+| Gethsemane olive harvest | YouTube Short | 1:10 | preferred |
+| Mount of Olives | YouTube Short | 0:22 | acceptable (under the preferred band) |
+| Golgotha | TikTok | 0:24 | acceptable |
+| Nativity grotto | TikTok | 0:35 | preferred |
+| Sea of Galilee (i24NEWS) | Facebook | 3:00 | acceptable, at the 180 s maximum |
+| Galilee storm/rainbows | Facebook | 0:16 | acceptable |
+| Bethlehem | TikTok | 1:23 | preferred |
+| Capernaum boat ride | YouTube Short | 0:20 | acceptable |
+| Ancient wonders of Galilee | YouTube Short | 0:49 | preferred |
+| Drone view of the Galilee shore (CUFI) | Facebook | none | **marked unsuitable**: its player never rendered. Hidden from the feed until staff replace it. |
+
+YouTube durations were readable even though YouTube video bytes are still blocked here. YouTube *playback* remains unproven.
+
+## Video duration policy (implemented)
+
+* Preferred 30–90 s. Recommended minimum 15 s. Main-feed maximum 180 s (`src/content/duration.ts`).
+* Under 15 s is allowed only with a recorded manual exception (name, date, reason). Over 180 s is never allowed.
+* Duration comes from official player metadata where available, otherwise staff type it in the dashboard (the source is recorded).
+* Dashboard: each entry shows a **Duration and suitability** panel and a badge in the list. Unknown duration is a warning in review and an error for approval and publishing. Too long, or too short without an exception, is an error from review onward.
+* **Mark unsuitable** takes a video out of circulation with a reason (a published one is unpublished). **Replace video** swaps in another link, keeps the teaching text, and clears duration, media review, approval and featuring, so the entry starts again as a draft. Approval and publishing remain two separate steps.
+* No new APIs, scraping or hosting: durations are typed in or read from the already-embedded official player.

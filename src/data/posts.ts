@@ -96,4 +96,4 @@ export const OWNER_POSTS: Post[] = buildOwnerPosts(OWNER.ready, (id) => LOCATION
 
 /** The real-location videos come first in the development feed. They are devOnly and unreviewed. */
 export { DEV_LOCATION_POSTS };
-export const POSTS: Post[] = [...DEV_LOCATION_POSTS, ...CATALOG_POSTS, ...OWNER_POSTS];
+export const POSTS: Post[] = [...DEV_LOCATION_POSTS.filter((p) => !p.unsuitable), ...CATALOG_POSTS, ...OWNER_POSTS];

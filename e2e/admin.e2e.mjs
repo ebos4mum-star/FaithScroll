@@ -38,6 +38,14 @@ try {
   await page.getByLabel('New entry URL').press('Enter');
   await page.locator('select').filter({ hasText: 'Write a new pack' }).waitFor();
   await page.locator('select').filter({ hasText: 'Write a new pack' }).selectOption('new');
+  // Duration policy: unknown at first, then judged against 15 / 30-90 / 180 s once staff enter it; a too-long video is flagged.
+  assert.match(await page.locator('#duration-badge').innerText(), /duration unknown/);
+  await page.getByLabel('Video length in seconds').fill('45'); await page.getByRole('button', { name: 'Save duration' }).click();
+  assert.match(await page.locator('#duration-badge').innerText(), /0:45 · preferred/);
+  await page.getByLabel('Video length in seconds').fill('240'); await page.getByRole('button', { name: 'Save duration' }).click();
+  assert.match(await page.locator('#duration-badge').innerText(), /too long/);
+  await page.getByLabel('Video length in seconds').fill('45'); await page.getByRole('button', { name: 'Save duration' }).click();
+  console.log('PASS  duration shown and judged during review');
   // structured controls exist, delimiter text does not
   assert.equal(await page.getByText('one per line', { exact: false }).count(), 0, 'no delimiter instructions left');
   await page.getByRole('button', { name: 'Add paragraph' }).click();

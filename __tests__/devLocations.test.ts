@@ -47,11 +47,13 @@ describe('development location videos', () => {
       expect(JSON.stringify(p)).not.toMatch(/views?Count|playCount|likes?Count/i);
     }
     expect(publicPosts(POSTS, {}).some((x) => x.post.devOnly)).toBe(false);
-    expect(POSTS.slice(0, 10).map((p) => p.id)).toEqual(DEV_LOCATION_POSTS.map((p) => p.id));
+    const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable);
+    expect(shown.length).toBe(9);
+    expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
   it('the feed opens with the location videos for a new user', () => {
-    const first = rankPosts(POSTS, emptySignals()).slice(0, 10).map((p) => p.id);
+    const first = rankPosts(POSTS, emptySignals()).slice(0, 9).map((p) => p.id);
     expect(first.every((id) => id.startsWith('dev-'))).toBe(true);
   });
   it('duplicate detection sees them across link shapes', () => {

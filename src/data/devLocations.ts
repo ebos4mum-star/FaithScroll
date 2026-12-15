@@ -351,6 +351,19 @@ function ref(url: string): MediaRef {
  * Ten development posts about real biblical places. Platform mix actually delivered: YouTube Shorts 4 (2 requested + 2 substitutes for Instagram), TikTok 3 (2 requested + 1 substitute), Facebook videos 3 (landscape videos, not confirmed Reels),
  * Instagram 0 (no Instagram Reel could be found or verified without a Meta login; see docs/24).
  */
+/**
+ * Lengths in seconds as reported by each provider's own player (the media element inside the official embed) on 2026-12-15.
+ * The Facebook video 'dev-galilee-shore-fb' never rendered a playable player in testing, so it has no duration.
+ */
+const DURATION_SEC: Record<string, number> = {
+  'dev-gethsemane-olive-harvest': 70, 'dev-mount-of-olives-short': 22, 'dev-golgotha-tiktok': 24, 'dev-nativity-grotto-tiktok': 35,
+  'dev-sea-of-galilee-fb': 180, 'dev-galilee-storm-fb': 16, 'dev-bethlehem-tiktok-2': 83, 'dev-capernaum-short': 20, 'dev-galilee-ancient-short': 49,
+};
+/** Marked unsuitable by staff policy: not worth debugging. Hidden from the feed until a replacement video is chosen in the dashboard. */
+const UNSUITABLE: Record<string, string> = {
+  'dev-galilee-shore-fb': 'The embedded Facebook player never rendered a playable video in testing (probably restricted for embedding). Replace it with another video.',
+};
+
 export const DEV_LOCATION_POSTS: Post[] = rows.map((r, i) => {
   const media = ref(r.url);
   const platform = ({ youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', authorized: 'Photo slideshow' } as const)[media.provider];
@@ -358,5 +371,7 @@ export const DEV_LOCATION_POSTS: Post[] = rows.map((r, i) => {
     id: r.id, title: r.title, media, creator: { name: r.creator, profileUrl: r.profile }, sourcePlatform: platform,
     verification: { status: 'oembed-verified' as const, checkedOn: CHECKED_ON, method: r.method },
     biblicalLocation: r.pack.name, pack: r.pack, devOnly: true, rank: i - 100,
+    ...(DURATION_SEC[r.id] ? { durationSec: DURATION_SEC[r.id], durationSource: 'official' as const } : {}),
+    ...(UNSUITABLE[r.id] ? { unsuitable: UNSUITABLE[r.id] } : {}),
   };
 });

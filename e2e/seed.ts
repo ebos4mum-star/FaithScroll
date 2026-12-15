@@ -5,7 +5,7 @@ import type { OwnerEntry } from '../src/content/validate';
 
 const R = { by: 'Fictional Test Reviewer', on: '2027-01-01' };
 const mk = (id: string, yt: string, over: Partial<OwnerEntry> = {}): OwnerEntry => ({
-  id, status: 'ready', url: `https://www.youtube.com/watch?v=${yt}`, title: `Story ${id}`, creator: { name: 'A Creator' }, ownerConfirmedEmbedRights: true,
+  id, status: 'ready', url: `https://www.youtube.com/watch?v=${yt}`, title: `Story ${id}`, creator: { name: 'A Creator' }, ownerConfirmedEmbedRights: true, durationSec: 45,
   newPack: { ...(LOCATIONS.capernaum as object), id: `${id}-pack`, review: { biblical: R, historical: R, theological: R } } as OwnerEntry['newPack'],
   mediaReview: { watchedBy: R.by, watchedOn: R.on, attributionConfirmed: true, embeddingRightsConfirmed: true },
   ...over,

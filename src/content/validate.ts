@@ -1,4 +1,5 @@
 import type { CoverImage, LocationPack, MediaReview, Post, ProviderId, ScriptureLink } from '../types';
+import { assessDuration } from './duration';
 import { parseRef } from '../scripture/ref';
 import { validatePassage } from '../scripture/license';
 import type { TriviaQuestion } from '../data/trivia';
@@ -38,6 +39,13 @@ export interface OwnerEntry {
   revisionNote?: string;
   /** Editorial approval record (private). Approval does NOT publish: a separate step makes the entry public. */
   approval?: { by: string; on: string };
+  /** Video length in seconds: official metadata where the platform's player reports it, otherwise entered by staff. */
+  durationSec?: number;
+  durationSource?: 'official' | 'staff';
+  /** Manual approval for a video under the 15-second recommended minimum. */
+  durationException?: { by: string; on: string; reason: string };
+  /** Why staff marked this video unsuitable (embedding restricted, wrong place…). Private editorial record. */
+  unsuitableReason?: string;
   /** Editors can feature a published entry (ranking boost in the app). */
   featured?: boolean;
 }
@@ -146,6 +154,10 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
     if (e.trivia) validateTrivia(e, issues);
     validateLinks(e, issues);
     // CT-01: nothing is published without recorded human review (the review itself is done by people, not by this code).
+    if (!isShow && (e.status === 'review' || e.status === 'approved' || e.status === 'ready')) {
+      const da = assessDuration(e);
+      if (da.level === 'unknown') { if (e.status === 'review') warn(da.message); else err(da.message); } else if (!da.suitable) err(da.message);
+    }
     if (e.status === 'ready') {
       mediaReviewGaps(e.mediaReview).forEach((g) => err(`not reviewed: needs ${g}`));
       const pk = e.newPack ? (e.newPack as LocationPack) : e.pack ? packLookup?.(e.pack) : undefined;
@@ -176,6 +188,7 @@ export function buildOwnerPosts(ready: OwnerEntry[], lookup: (id: string) => Loc
       biblicalLocation: pack.name,
       pack,
       ...(e.featured ? { featured: true } : {}),
+      ...(e.durationSec ? { durationSec: e.durationSec, ...(e.durationSource ? { durationSource: e.durationSource } : {}), ...(e.durationException ? { durationException: e.durationException } : {}) } : {}),
       rank: ready.indexOf(e),
       ...(e.mediaReview ? { mediaReview: e.mediaReview } : {}),
       ...(e.scriptureLinks?.length ? { scriptureLinks: e.scriptureLinks.map((l) => ({ reference: l.reference.trim(), relation: l.relation, ...(l.note?.trim() ? { note: l.note.trim() } : {}) })) } : {}),

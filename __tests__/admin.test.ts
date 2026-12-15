@@ -26,7 +26,7 @@ const REVIEWED = { by: 'Test Reviewer', on: '2027-01-01' };
 const lookup = (id: string) => ({ ...LOCATIONS[id as keyof typeof LOCATIONS], review: { biblical: REVIEWED, historical: REVIEWED, theological: REVIEWED } });
 const entry = (o: Partial<OwnerEntry> = {}): OwnerEntry => ({
   id: 'my-capernaum-2', status: 'ready', url: 'https://www.youtube.com/watch?v=5t6EEYsx81E', title: 'Capernaum, a second look', creator: { name: 'A Creator' },
-  ownerConfirmedEmbedRights: true, pack: 'capernaum',
+  ownerConfirmedEmbedRights: true, durationSec: 45, pack: 'capernaum',
   // TEST FIXTURE ONLY: fictional reviewer; real attestations are recorded by the owner.
   mediaReview: { watchedBy: 'Test Reviewer', watchedOn: '2027-01-01', attributionConfirmed: true, embeddingRightsConfirmed: true },
   trivia: [{ id: 'cap-x1', question: 'Where did Jesus make his home?', options: ['Capernaum', 'Jericho', 'Nain', 'Cana'], correctIndex: 0, explanation: 'Matthew calls Capernaum his own town, where he taught and healed.', reference: 'Matthew 9:1' }], ...o,

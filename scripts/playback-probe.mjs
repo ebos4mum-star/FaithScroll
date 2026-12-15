@@ -45,7 +45,7 @@ const clickPlay = async () => {
 
 const results = [];
 const N = Number(process.env.N ?? 10);
-for (let i = 0; i < N; i++) {
+for (let i = Number(process.env.START ?? 0); i < N; i++) {
   const before = new Map(failedHosts);
   const t0 = Date.now();
   await scrollTo(i);
@@ -72,7 +72,7 @@ for (let i = 0; i < N; i++) {
   const text = await page.evaluate(() => (document.body.innerText.match(/no longer available|Couldn.t load this post|Video unavailable|not available/i) ?? [])[0] ?? null);
   const blocked = [...failedHosts].filter(([h, n]) => n > (before.get(h) ?? 0)).map(([h]) => h);
   const note = await page.getByTestId('playback-note').count();
-  results.push({ index: i, creator: name, iframesOnPage: iframes, autoplayed, firstPlayMs, manual, advancesIn3s: advances, muted: playingState?.muted ?? null, appShowedProblemCard: text, appShowedManualNote: note > 0, blockedHostsThisPage: blocked, frames: sample.map((f) => `${f.frame}:${f.videos.length}v`) });
+  results.push({ index: i, creator: name, iframesOnPage: iframes, autoplayed, firstPlayMs, manual, advancesIn3s: advances, muted: playingState?.muted ?? null, durationSec: (sample.flatMap((f) => f.videos).find((v) => v.dur) ?? {}).dur ?? null, appShowedProblemCard: text, appShowedManualNote: note > 0, blockedHostsThisPage: blocked, frames: sample.map((f) => `${f.frame}:${f.videos.length}v`) });
   console.log(JSON.stringify(results.at(-1)));
 }
 

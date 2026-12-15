@@ -6,6 +6,7 @@ import type { CoverImage, ClaimBasis, LicensedPassage, LocationPack, Post, Scrip
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
 import { buildOwnerPosts, PLATFORM, validateOwnerFile, type Issue, type OwnerEntry, type OwnerFile, type OwnerStatus } from '../content/validate';
+import { assessDuration, type DurationException, type DurationSource } from '../content/duration';
 import { buildCatalog, setHashOf } from '../catalog/build';
 import type { CatalogFiles, Manifest } from '../catalog/types';
 
@@ -201,10 +202,50 @@ export function approveEntry(file: OwnerFile, id: string, by: string, on: string
   if (e.status !== 'review') return { ok: false, reason: 'only an entry in review can be approved', file };
   if (!by.trim()) return { ok: false, reason: 'the approver’s name is required', file };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(Date.parse(on))) return { ok: false, reason: 'the approval date must look like 2026-12-15', file };
-  const probe = validateOwnerFile({ version: 1, entries: [{ ...e, status: 'review' }] }, packIds, postIds, lookup);
-  const errs = probe.issues.filter((i) => i.level === 'error');
+  const probe = validateOwnerFile({ version: 1, entries: [{ ...e, status: 'approved' }] }, packIds, postIds, lookup);
+  const errs = probe.issues.filter((i) => i.level === 'error' && !/^pack "[^"]+" not reviewed|not reviewed: needs/.test(i.message));
   if (errs.length) return { ok: false, reason: errs.map((i) => i.message).join('; '), file };
   return { ok: true, file: edit(file, id, (x) => ({ ...x, status: 'approved', approval: { by: by.trim(), on }, revisionNote: undefined })) };
+}
+
+/* ---------- duration policy and unsuitable videos ---------- */
+/** Record a video's length: from official player metadata (`official`) or typed by staff (`staff`). A shorter-than-15 s video needs a complete manual exception. */
+export function setDuration(file: OwnerFile, id: string, seconds: number, source: DurationSource, exception?: DurationException): Curated {
+  const e = file.entries.find((x) => x.id === id);
+  if (!e) return { ok: false, reason: 'entry not found', file };
+  if (e.slides?.length) return { ok: false, reason: 'photo slideshows have no video duration', file };
+  if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 14400) return { ok: false, reason: 'enter the length in seconds (for example 45)', file };
+  const sec = Math.round(seconds);
+  const ex = exception && (exception.by.trim() || exception.reason.trim()) ? { by: exception.by.trim(), on: exception.on, reason: exception.reason.trim() } : undefined;
+  return { ok: true, file: edit(file, id, (x) => ({ ...x, durationSec: sec, durationSource: source, durationException: sec < 15 ? ex : undefined })) };
+}
+/** Suitability of an entry's recorded duration (for badges and the review list). */
+export const entryDuration = (e: OwnerEntry) => assessDuration(e);
+/**
+ * Mark a video unsuitable (typically: the owner disabled embedding, it was removed, or it is not the right place). Staff do not debug it:
+ * it is taken out of circulation with a reason and replaced via `replaceVideo`. A published entry is unpublished.
+ */
+export function markUnsuitable(file: OwnerFile, id: string, reason: string): Curated {
+  const e = file.entries.find((x) => x.id === id);
+  if (!e) return { ok: false, reason: 'entry not found', file };
+  if (reason.trim().length < 5) return { ok: false, reason: 'say why it is unsuitable (5+ characters)', file };
+  const to: OwnerStatus = e.status === 'ready' ? 'unpublished' : 'rejected';
+  if (e.status === to) return { ok: false, reason: `already ${to}`, file };
+  if (!canMove(e.status, to)) return { ok: false, reason: `cannot mark an entry that is ${e.status}`, file };
+  return { ok: true, file: edit(file, id, (x) => ({ ...x, status: to, featured: undefined, unsuitableReason: reason.trim(), revisionNote: `Unsuitable: ${reason.trim()}` })) };
+}
+/**
+ * Swap in a different video for an entry while keeping its teaching text (pack, Scripture links, trivia). Everything tied to the old video is
+ * cleared: duration, media review, approval, feature flag. The entry returns to draft, so it must be reviewed and approved again.
+ */
+export function replaceVideo(file: OwnerFile, id: string, url: string, bundled: { id: string; title: string; media: { provider: string; id: string } }[] = []): Curated {
+  const e = file.entries.find((x) => x.id === id);
+  if (!e) return { ok: false, reason: 'entry not found', file };
+  if (e.status === 'ready') return { ok: false, reason: 'unpublish the entry before replacing its video', file };
+  if (!parseMediaUrl(url.trim())) return { ok: false, reason: 'that is not a supported YouTube, TikTok, Instagram or Facebook link', file };
+  const dup = findDuplicate(url.trim(), file, bundled, id);
+  if (dup) return { ok: false, reason: `that video is already ${dup.where === 'app' ? 'in the app' : 'in the dashboard'} (“${dup.title}”)`, file };
+  return { ok: true, file: edit(file, id, (x) => ({ ...x, url: url.trim(), slides: undefined, status: 'draft', durationSec: undefined, durationSource: undefined, durationException: undefined, mediaReview: undefined, approval: undefined, featured: undefined, unsuitableReason: undefined, revisionNote: 'Video replaced: review and approve again.' })) };
 }
 /** Only a published entry can be featured. Unpublishing or rejecting clears it. */
 export function setFeatured(file: OwnerFile, id: string, on: boolean): Curated {

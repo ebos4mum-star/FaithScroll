@@ -137,6 +137,13 @@ export interface Post {
   featured?: boolean;
   /** Editorial order (lower = earlier) carried from the dashboard into the catalog. */
   rank?: number;
+  /** Video length in seconds (official player metadata, or entered by staff). See src/content/duration.ts. */
+  durationSec?: number;
+  durationSource?: 'official' | 'staff';
+  /** Manual approval of a video shorter than the recommended minimum. */
+  durationException?: { by: string; on: string; reason: string };
+  /** Staff marked this video unsuitable (e.g. embedding restricted). It is never shown; staff replace it. */
+  unsuitable?: string;
 }
 
 /** Normalised events every provider adapter must emit. */

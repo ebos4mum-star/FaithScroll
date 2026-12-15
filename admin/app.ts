@@ -2,7 +2,7 @@
 /** Browser UI of the local admin dashboard. All user data is written with textContent (never innerHTML). */
 import { LOCATIONS } from '../src/data/locations';
 import { checkConnection, configError, createRemoteApi, type RemoteConfig } from './remote';
-import { analyzeUrl, approveEntry, bulkImport, canMove, discoveryLinks, findDuplicate, moveEntry, planCatalog, previewEmbedUrl, rejectEntry, requestRevision, setFeatured, SUGGESTED_PLACES, tryMove } from '../src/admin/logic';
+import { analyzeUrl, approveEntry, entryDuration, markUnsuitable, replaceVideo, setDuration, bulkImport, canMove, discoveryLinks, findDuplicate, moveEntry, planCatalog, previewEmbedUrl, rejectEntry, requestRevision, setFeatured, SUGGESTED_PLACES, tryMove } from '../src/admin/logic';
 import { CATALOG_POSTS, DEV_LOCATION_POSTS } from '../src/data/posts';
 import { formatRef, parseRef } from '../src/scripture/ref';
 import { PUBLIC_DOMAIN_TRANSLATIONS } from '../src/scripture/license';
@@ -12,6 +12,7 @@ import type { Manifest } from '../src/catalog/types';
 import { CLAIM_BASES, cleanList, cleanTrivia, emptyClaim, emptyLink, emptyPassage, emptyScripture, emptyTrivia, moveItem, referenceHint, removeAt, type Trivia } from '../src/admin/form';
 import { storyBody } from '../src/web/site';
 import { coverImageGaps, slideshowGaps, MAX_SLIDES } from '../src/content/coverImage';
+import { DURATION } from '../src/content/duration';
 import { mediaReviewGaps, packReviewGaps } from '../src/content/review';
 import type { CoverImage } from '../src/types';
 import type { Claim, ScriptureLink, ScriptureRef } from '../src/types';
@@ -101,7 +102,7 @@ function renderSide() {
     const n = issues.filter((i) => i.entryId === e.id && i.level === 'error').length;
     side.append(h('div', { class: 'item' + (e.id === sel ? ' on' : ''), onclick: () => { sel = e.id; render(); } },
       h('div', { class: 'row' }, h('b', { class: 'grow' }, (e.featured ? '★ ' : '') + (e.title || '(untitled)')), h('span', { class: 'b ' + e.status }, e.status === 'ready' ? 'published' : e.status)),
-      h('div', { class: 'small' }, `${e.id}${n ? ` · ${n} error(s)` : ''}`),
+      h('div', { class: 'small' }, `${e.id}${n ? ` · ${n} error(s)` : ''}${e.slides?.length ? '' : ` · ${entryDuration(e).label}`}`),
       filter === 'all' ? h('div', { class: 'row' }, btn('↑', () => { S.file = moveEntry(S.file, e.id, -1); touch(); render(); }, '', `Move ${e.title || e.id} up`), btn('↓', () => { S.file = moveEntry(S.file, e.id, 1); touch(); render(); }, '', `Move ${e.title || e.id} down`)) : null));
   }
   side.append(h('h2', {}, 'Release'), h('button', { class: 'p', onclick: () => void release(false) }, 'Check catalog'), ' ', h('button', { onclick: () => void release(true) }, 'Generate catalog'));
@@ -271,6 +272,27 @@ function slideshowEditor(e: OwnerEntry) {
   return box;
 }
 
+
+/** Duration and suitability under the main-feed policy, plus the "unsuitable → replace" actions. Shown during review. */
+function durationPanel(e: OwnerEntry) {
+  const a = entryDuration(e);
+  const sec = h('input', { type: 'number', min: '1', step: '1', value: e.durationSec ? String(e.durationSec) : '', ariaLabel: 'Video length in seconds', placeholder: 'seconds, e.g. 45' }) as HTMLInputElement;
+  const exBy = h('input', { value: e.durationException?.by ?? '', placeholder: 'Approver name', ariaLabel: 'Short-video approver' }) as HTMLInputElement;
+  const exWhy = h('input', { value: e.durationException?.reason ?? '', placeholder: 'Why this short video is worth keeping', ariaLabel: 'Short-video reason' }) as HTMLInputElement;
+  const save = () => { const r = setDuration(S.file, e.id, Number(sec.value), 'staff', { by: exBy.value, on: new Date().toISOString().slice(0, 10), reason: exWhy.value }); if (!r.ok) { note = r.reason ?? ''; render(); return; } S.file = r.file; touch(); note = 'Duration saved.'; render(); };
+  const newUrl = h('input', { placeholder: 'Paste the replacement link', ariaLabel: 'Replacement video link' }) as HTMLInputElement;
+  return h('div', { class: 'card', id: 'sec-duration' },
+    h('div', { class: 'row' }, h('b', { class: 'grow' }, 'Duration and suitability'), h('span', { class: a.suitable ? 'ok' : a.level === 'unknown' ? 'warn' : 'err', id: 'duration-badge' }, a.label)),
+    h('p', { class: 'small' }, a.message),
+    h('p', { class: 'small' }, `Policy: preferred ${DURATION.preferredMin}–${DURATION.preferredMax} s · recommended minimum ${DURATION.recommendedMin} s · main-feed maximum ${DURATION.max} s. Under ${DURATION.recommendedMin} s needs a manual exception. Take the length from the player or the original post${e.durationSource ? ` (recorded as ${e.durationSource === 'official' ? 'official player metadata' : 'entered by staff'})` : ''}.`),
+    h('div', { class: 'row' }, field('Length (seconds)', sec), btn('Save duration', save, 'p')),
+    h('div', { class: 'row' }, field('Exception: approved by (only if under 15 s)', exBy), field('Reason', exWhy)),
+    e.unsuitableReason ? h('p', { class: 'err' }, `Marked unsuitable: ${e.unsuitableReason}`) : null,
+    h('div', { class: 'row' },
+      e.status !== 'rejected' && e.status !== 'unpublished' ? btn('Mark unsuitable', () => { const why = window.prompt('Why is this video unsuitable? (e.g. embedding restricted, removed, wrong place). You will replace it; no debugging needed.') ?? ''; const r = markUnsuitable(S.file, e.id, why); if (!r.ok) { note = `Not marked: ${r.reason}`; render(); return; } S.file = r.file; touch(); note = 'Marked unsuitable. Paste a replacement video below.'; render(); }) : null),
+    e.status !== 'ready' ? h('div', { class: 'row' }, field('Replace this video (keeps the teaching text; review and approval start over)', newUrl), btn('Replace video', () => { const r = replaceVideo(S.file, e.id, newUrl.value, [...DEV_LOCATION_POSTS, ...CATALOG_POSTS]); if (!r.ok) { note = `Not replaced: ${r.reason}`; render(); return; } S.file = r.file; touch(); note = 'Video replaced. The entry is a draft again: enter its duration and send it to review.'; render(); })) : null);
+}
+
 /** Publishing checklist: the order a story is prepared in, each step ticked from the entry itself. Software never ticks a human step on its own. */
 function checklist(e: OwnerEntry, issues: Issue[], urlOk: boolean) {
   const pk = (e.pack ? S.packs.find((p) => p.id === e.pack) : e.newPack) as { review?: PackReview; scripture?: unknown[] } | undefined;
@@ -332,6 +354,8 @@ function renderMain() {
   main.append(h('h2', { id: 'sec-source' }, 'Source'));
   if (isShow) main.append(slideshowEditor(e), btn('Use a video link instead', () => { delete e.slides; touch(); render(); }));
   else main.append(field('Link (YouTube, TikTok, Instagram or Facebook)', u), badge, btn('Make this a photo slideshow instead', () => { e.url = ''; e.slides = [blankPhoto(), blankPhoto()]; touch(); render(); }));
+
+  if (!isShow) main.append(durationPanel(e));
   main.append(textField('Your own title (not the creator’s caption)', e.title, (v) => (e.title = v)));
   main.append(textField('Creator name (attribution)', e.creator?.name ?? '', (v) => (e.creator = { ...e.creator, name: v })), textField('Creator profile link', e.creator?.profileUrl ?? '', (v) => (e.creator = { ...e.creator, profileUrl: v || undefined })));
   const rights = h('input', { type: 'checkbox', checked: !!e.ownerConfirmedEmbedRights, style: 'width:auto' });

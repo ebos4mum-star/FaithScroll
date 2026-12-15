@@ -24,7 +24,7 @@ const newPack = () => ({
   prayer: 'Lord Jesus, you grew up in ordinary places and lived through hidden years in Nazareth. Teach me to trust you in the quiet seasons, to honour the small things, and to grow in wisdom and grace.',
   reflection: 'Where are you in a hidden season?', reflectionQuestions: ['What ordinary place can you offer to God today?'],
 });
-const good = (over: Partial<OwnerEntry> = {}): OwnerEntry => ({ id: 'my-nazareth', status: 'ready', mediaReview: FIXTURE_MEDIA, url: 'https://www.youtube.com/watch?v=5t6EEYsx81E', title: 'Nazareth at dawn', creator: { name: 'Someone' }, ownerConfirmedEmbedRights: true, newPack: newPack(), ...over });
+const good = (over: Partial<OwnerEntry> = {}): OwnerEntry => ({ id: 'my-nazareth', status: 'ready', mediaReview: FIXTURE_MEDIA, url: 'https://www.youtube.com/watch?v=5t6EEYsx81E', title: 'Nazareth at dawn', creator: { name: 'Someone' }, ownerConfirmedEmbedRights: true, durationSec: 45, newPack: newPack(), ...over });
 
 describe('owner content workflow', () => {
   it('the shipped content file is valid (run: npm run content:check)', () => {

@@ -46,7 +46,7 @@ describe('staff curation', () => {
   });
   it('featuring and order are carried into the catalog build as featured/rank', () => {
     const mk = (id: string, v: string, featured = false): OwnerEntry => ({
-      id, status: 'ready', url: `https://www.youtube.com/watch?v=${v}`, title: id, creator: { name: 'c' }, ownerConfirmedEmbedRights: true, featured, pack: 'capernaum',
+      id, status: 'ready', url: `https://www.youtube.com/watch?v=${v}`, title: id, creator: { name: 'c' }, ownerConfirmedEmbedRights: true, durationSec: 45, featured, pack: 'capernaum',
       mediaReview: { watchedBy: 'R', watchedOn: '2026-12-01', attributionConfirmed: true, embeddingRightsConfirmed: true, evidence: 'terms checked' },
     });
     const probe = planCatalog({ file: file(mk('one', 'aaaaaaaaaaa'), mk('two', 'bbbbbbbbbbb', true)), packIds: Object.keys(LOCATIONS), postIds: [], lookup: (id) => LOCATIONS[id as keyof typeof LOCATIONS], previous: null, checkedOn: '2026-12-15' });
@@ -59,7 +59,7 @@ describe('staff curation', () => {
 
 import { approveEntry, tryMove } from '../src/admin/logic';
 describe('approval is separate from publishing', () => {
-  const rev = (extra: Partial<OwnerEntry> = {}): OwnerEntry => ({ id: 'aa-entry', status: 'review', url: 'https://www.youtube.com/watch?v=aaaaaaaaaaa', title: 'T', creator: { name: 'c' }, ownerConfirmedEmbedRights: true, pack: 'capernaum', ...extra });
+  const rev = (extra: Partial<OwnerEntry> = {}): OwnerEntry => ({ id: 'aa-entry', status: 'review', url: 'https://www.youtube.com/watch?v=aaaaaaaaaaa', title: 'T', creator: { name: 'c' }, ownerConfirmedEmbedRights: true, durationSec: 45, pack: 'capernaum', ...extra });
   const ids = Object.keys(LOCATIONS);
   const lookup = (id: string) => LOCATIONS[id as keyof typeof LOCATIONS];
   it('approving records who and when, and makes nothing public', () => {
