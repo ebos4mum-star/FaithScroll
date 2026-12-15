@@ -1,1247 +1,2878 @@
 [
- {
-  "id": "nazareth",
-  "name": "Nazareth: where Jesus grew up",
-  "region": "Lower Galilee",
-  "modernSetting": "Nazareth, northern Israel",
-  "category": "Places",
-  "story": [
-   "Nazareth was a small farming village in the hills of Lower Galilee, and it is where the Gospels place the childhood and early adult years of Jesus. Matthew and Luke both say the family settled there after the events surrounding his birth, and people later knew him as Jesus of Nazareth.",
-   "Luke describes Jesus returning to Nazareth and reading from the scroll of Isaiah in the synagogue on the Sabbath. He announced that the words were being fulfilled in front of them. The hometown crowd first marvelled, then bristled at the claim, and the visit ended with an attempt to push him out of town. The story shows that nearness can make a person hard to recognise."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "Matthew 2:23 says Joseph settled in Nazareth, and Luke 4:16 says it was where Jesus had been brought up."
-   },
-   {
-    "basis": "account",
-    "text": "Luke 4:16-30 records the synagogue scene, including the reaction of the townspeople."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "Excavations beneath and near the modern Church of the Annunciation and the Sisters of Nazareth convent have uncovered first-century houses, cisterns and storage pits, showing a small agricultural settlement in the Roman period."
-   },
-   {
-    "basis": "tradition",
-    "text": "Church tradition places the Annunciation to Mary at the site of the Church of the Annunciation, a belief recorded in later centuries rather than in the Gospels."
-   }
-  ],
-  "spiritual": "The Gospels show that God chose an ordinary, overlooked place to raise his Son. Nazareth reminds us that faithfulness is formed in quiet, hidden years, and that familiarity can blind us to what God is doing among people we think we already know.",
-  "application": [
-   "Treat ordinary places and unnoticed seasons of life as places where God forms you.",
-   "Listen with fresh ears to a message from someone you think you already know well.",
-   "Practise gratitude for the people who raised and shaped you."
-  ],
-  "topics": [
-   "Hometown",
-   "Ordinary life",
-   "Synagogue",
-   "Humility"
-  ],
-  "characters": [
-   "Jesus",
-   "Mary",
-   "Joseph"
-  ],
-  "miracles": [],
-  "events": [
-   "Jesus teaches in the Nazareth synagogue"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "ordinary",
-   "village",
-   "someone"
-  ],
-  "scripture": [
-   {
-    "reference": "Luke 4:16-30",
-    "summary": "Jesus reads from Isaiah in his hometown synagogue and meets both wonder and rejection."
-   },
-   {
-    "reference": "Matthew 2:23",
-    "summary": "Joseph settles the family in Nazareth in Galilee."
-   },
-   {
-    "reference": "John 1:45-46",
-    "summary": "Nathanael wonders whether anything good can come from Nazareth."
-   },
-   {
-    "reference": "Isaiah 61:1-2",
-    "summary": "The prophetic passage Jesus reads, about good news for the poor and freedom for captives."
-   }
-  ],
-  "prayer": "Lord Jesus, you grew up in a small village and learned to work and wait in hidden years. Teach me to see you in ordinary places and familiar faces. Keep my heart open to your voice, even when it comes from someone I think I know well, and help me trust you in quiet seasons.",
-  "reflection": "Reflect on how hidden, ordinary years can matter to God.",
-  "reflectionQuestions": [
-   "What unnoticed season of your life might God be using to shape you?",
-   "When have you dismissed good news because of who delivered it?"
-  ]
- },
- {
-  "id": "calming-the-storm",
-  "name": "Calming the storm on the Sea of Galilee",
-  "region": "Galilee",
-  "modernSetting": "Sea of Galilee, Israel",
-  "category": "Miracles",
-  "story": [
-   "After a long day of teaching, Jesus asked his disciples to cross to the other side of the lake. As evening came a fierce windstorm struck, waves broke into the boat, and it began to fill with water. Several of the disciples were experienced fishermen, so their fear shows how serious the storm was.",
-   "Jesus was asleep on a cushion in the stern. The disciples woke him and asked whether he cared that they were perishing. He rose, spoke to the wind and the waves, and a great calm followed. Then he asked why they were so afraid, and they wondered aloud who this could be that even the wind and sea obey him."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "Mark 4:35-41, Matthew 8:23-27 and Luke 8:22-25 each record the storm and the stilling of wind and waves."
-   },
-   {
-    "basis": "account",
-    "text": "The Gospels present the event as a display of Jesus' authority, and the disciples respond with awe."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "The Sea of Galilee lies well below sea level and is surrounded by hills, and sudden, violent windstorms on the lake are described in later and modern accounts, which fits the Gospel setting."
-   },
-   {
-    "basis": "evidence",
-    "text": "In 1986 a first-century fishing boat was uncovered in the mud of the lake shore near Ginosar, showing the size and construction of the kind of boat used on the lake in Jesus' time. It is often called the Jesus Boat, but nothing connects it to him specifically."
-   }
-  ],
-  "spiritual": "Fear is real even for seasoned people, and Jesus does not mock it. He is present in the boat, and his word carries authority over what terrifies us. The story invites us to bring our storms to him honestly, and to grow from fear toward trust.",
-  "application": [
-   "Name the storm you are facing and bring it to God plainly, as the disciples did.",
-   "Notice where fear is crowding out trust and ask for faith, not just relief.",
-   "Remember a time God steadied you and thank him for it."
-  ],
-  "topics": [
-   "Fear",
-   "Trust",
-   "Storms",
-   "Authority of Jesus"
-  ],
-  "characters": [
-   "Jesus",
-   "The disciples"
-  ],
-  "miracles": [
-   "Calming the storm"
-  ],
-  "events": [
-   "Storm on the lake"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "honestly",
-   "storms",
-   "jesus"
-  ],
-  "scripture": [
-   {
-    "reference": "Mark 4:35-41",
-    "summary": "Jesus calms a sudden storm and asks the disciples why they were afraid."
-   },
-   {
-    "reference": "Psalm 107:23-30",
-    "summary": "Sailors in distress cry to the Lord, who stills the storm and brings them to harbour."
-   },
-   {
-    "reference": "Matthew 8:23-27",
-    "summary": "Matthew's account of the same crossing and the disciples' amazement."
-   }
-  ],
-  "prayer": "Jesus, when storms rise around me and my heart is full of fear, remind me that you are in the boat. Speak peace to my anxious thoughts. Help me bring my fear to you honestly, and grow my trust in your word over the wind and waves that overwhelm me.",
-  "reflection": "Consider what it means that Jesus is with you in the boat.",
-  "reflectionQuestions": [
-   "What storm are you in, and what would it look like to bring it to Jesus today?",
-   "How does the disciples' question, who is this, shape how you see Jesus?"
-  ]
- },
- {
-  "id": "bethany-lazarus",
-  "name": "Bethany and the raising of Lazarus",
-  "region": "Judea",
-  "modernSetting": "Al-Eizariya (Bethany), West Bank",
-  "category": "Miracles",
-  "story": [
-   "Bethany was a village close to Jerusalem where Jesus had friends: Mary, Martha and their brother Lazarus. When Lazarus fell ill, the sisters sent word to Jesus, but he arrived after Lazarus had been in the tomb four days. Martha met him on the road and said that if he had been there her brother would not have died.",
-   "Jesus told her that he is the resurrection and the life, and she confessed her faith in him. At the tomb Jesus wept, then called Lazarus out by name, and the man came out bound in grave clothes. John says many who saw it believed, and the event deepened the opposition to Jesus in Jerusalem."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "John 11:1-44 records the illness, the delay, the tears of Jesus and the raising of Lazarus."
-   },
-   {
-    "basis": "account",
-    "text": "Jesus describes himself as the resurrection and the life in John 11:25."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "tradition",
-    "text": "A tomb in al-Eizariya has been venerated as the tomb of Lazarus since at least the fourth century, and churches have stood near it; this is a long-standing tradition rather than something the text of John establishes."
-   },
-   {
-    "basis": "evidence",
-    "text": "Bethany lay on the eastern slope of the Mount of Olives about two miles from Jerusalem, as John 11:18 says, which matches the village location."
-   }
-  ],
-  "spiritual": "Jesus is not afraid of grief or death. He weeps with those who mourn and he speaks with authority over the grave. The story holds together tenderness and power, and it points forward to the resurrection hope at the centre of the Christian faith.",
-  "application": [
-   "Bring your grief honestly to Jesus; he wept at a friend's grave.",
-   "Take comfort that Jesus has authority over death and offers resurrection life.",
-   "Sit with someone who is grieving without rushing to explain."
-  ],
-  "topics": [
-   "Grief",
-   "Resurrection",
-   "Friendship",
-   "Hope"
-  ],
-  "characters": [
-   "Jesus",
-   "Lazarus",
-   "Mary",
-   "Martha"
-  ],
-  "miracles": [
-   "Raising of Lazarus"
-  ],
-  "events": [
-   "Raising of Lazarus at Bethany"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "resurrection",
-   "grieving",
-   "sorrow"
-  ],
-  "scripture": [
-   {
-    "reference": "John 11:1-44",
-    "summary": "Jesus raises Lazarus after four days in the tomb."
-   },
-   {
-    "reference": "John 11:25-26",
-    "summary": "Jesus calls himself the resurrection and the life."
-   },
-   {
-    "reference": "1 Thessalonians 4:13-14",
-    "summary": "Believers grieve with hope because of Jesus' own resurrection."
-   }
-  ],
-  "prayer": "Lord Jesus, you wept at the grave of a friend and you speak with power over death. Come close to everyone who is grieving today, including me. Hold our sorrow, teach us to hope in your resurrection life, and make us gentle companions to those who mourn.",
-  "reflection": "Ask what resurrection hope means in your own sorrow.",
-  "reflectionQuestions": [
-   "Where do you need Jesus to meet you in grief?",
-   "What does it mean to you that Jesus wept before he acted?"
-  ]
- },
- {
-  "id": "pool-of-siloam",
-  "name": "The Pool of Siloam",
-  "region": "Jerusalem",
-  "modernSetting": "City of David, Jerusalem",
-  "category": "Archaeological discoveries",
-  "story": [
-   "In John 9 Jesus meets a man who had been blind from birth. He makes a paste with spit and clay, puts it on the man's eyes, and tells him to go and wash in the Pool of Siloam. The man goes, washes, and returns able to see, to the astonishment of his neighbours.",
-   "For many years, the exact location of the pool was uncertain. In 2004, repairs to a pipe in the City of David exposed ancient stone steps, and excavators uncovered a large stepped pool from the time of the Second Temple. The Gospel story is anchored in a real place that pilgrims once used for ritual purity."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "John 9:1-12 says Jesus told the man to wash in the Pool of Siloam and that he returned seeing."
-   },
-   {
-    "basis": "account",
-    "text": "John adds that Siloam means sent, and uses the word for the sending of Jesus throughout the Gospel."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "Excavations beginning in 2004 revealed a monumental stepped pool in the City of David, and coins and pottery from the layers beneath its plaster date its construction to the late Second Temple period."
-   },
-   {
-    "basis": "disputed",
-    "text": "Some scholars question whether the newly excavated pool is the very one John names, since an older pool fed by Hezekiah's water system also lay nearby; the matter is debated."
-   }
-  ],
-  "spiritual": "The pool shows how God meets people through ordinary water and an act of obedience. The man receives sight, and the story invites us to move from not seeing to seeing who Jesus is. It also warns that people can refuse to see what is plainly in front of them.",
-  "application": [
-   "Obey the small instruction you have been given, even if it seems odd.",
-   "Ask God to open your eyes to what he is doing around you.",
-   "Tell others plainly what Jesus has done for you, as the man did."
-  ],
-  "topics": [
-   "Sight",
-   "Healing",
-   "Obedience",
-   "Archaeology"
-  ],
-  "characters": [
-   "Jesus",
-   "The blind man"
-  ],
-  "miracles": [
-   "Healing of the man born blind"
-  ],
-  "events": [
-   "Rediscovery of the Pool of Siloam"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "plainly",
-   "others",
-   "jesus"
-  ],
-  "scripture": [
-   {
-    "reference": "John 9:1-12",
-    "summary": "Jesus gives sight to a man born blind after he washes in the Pool of Siloam."
-   },
-   {
-    "reference": "John 9:35-38",
-    "summary": "The man comes to believe in Jesus."
-   },
-   {
-    "reference": "Isaiah 35:5",
-    "summary": "A prophecy that the eyes of the blind will be opened."
-   }
-  ],
-  "prayer": "Lord Jesus, you opened the eyes of a man who had never seen. Open my eyes to your presence and to your work in my life. Give me the humility to obey your simple instructions, and the courage to tell others plainly what you have done for me.",
-  "reflection": "Pause to ask where you most need Jesus' help to see.",
-  "reflectionQuestions": [
-   "What do you wish you could see more clearly right now?",
-   "What small act of obedience might God be asking of you?"
-  ]
- },
- {
-  "id": "hezekiahs-tunnel",
-  "name": "Hezekiah's Tunnel and the Siloam Inscription",
-  "region": "Jerusalem",
-  "modernSetting": "City of David, Jerusalem",
-  "category": "Archaeological discoveries",
-  "story": [
-   "Around the end of the eighth century BC, Jerusalem faced the threat of an Assyrian siege. King Hezekiah strengthened the city's defences and ensured its water supply. The Bible says he stopped the water of the springs outside the city and directed it inside, preparing for the pressure of an attack.",
-   "Visitors can still walk through the long rock-cut tunnel that carries water from the Gihon Spring to a pool inside the city. In 1880 a Hebrew inscription was found inside the tunnel describing how two teams of workers dug toward each other and met. The text offers a rare glimpse of the engineering of ancient Judah."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "2 Kings 20:20 and 2 Chronicles 32:30 credit Hezekiah with bringing water into the city through a conduit."
-   },
-   {
-    "basis": "account",
-    "text": "Isaiah 22:11 refers to a reservoir made for the water of the old pool."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "A winding rock-cut tunnel about 530 metres long links the Gihon Spring to the Pool of Siloam area, and it can be walked today."
-   },
-   {
-    "basis": "evidence",
-    "text": "The Siloam Inscription, written in ancient Hebrew in the tunnel wall, describes the meeting of the two digging teams. It was removed in the nineteenth century and is now held in Istanbul."
-   },
-   {
-    "basis": "disputed",
-    "text": "Scholars debate the exact date of the tunnel; the biblical link to Hezekiah is widely accepted, but some propose a different period."
-   }
-  ],
-  "spiritual": "Hezekiah prepared wisely, but the Bible makes clear that deliverance came from God, not from engineering alone. The story holds together human preparation and trust in the Lord, and it shows that faith can lead us to act responsibly.",
-  "application": [
-   "Prepare with wisdom for the challenges ahead while trusting God with the outcome.",
-   "Take time to thank God for the quiet work of those who built things you rely on.",
-   "Pray before big decisions, as Hezekiah did in his crisis."
-  ],
-  "topics": [
-   "Trust",
-   "Preparation",
-   "Water",
-   "Archaeology"
-  ],
-  "characters": [
-   "Hezekiah"
-  ],
-  "miracles": [],
-  "events": [
-   "Assyrian threat to Jerusalem",
-   "Hezekiah brings water into the city"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "pressure",
-   "prepare",
-   "outcome"
-  ],
-  "scripture": [
-   {
-    "reference": "2 Kings 20:20",
-    "summary": "Hezekiah makes a pool and a conduit and brings water into the city."
-   },
-   {
-    "reference": "2 Chronicles 32:30",
-    "summary": "Hezekiah closes the upper outlet of the Gihon spring and directs the water down to the city."
-   },
-   {
-    "reference": "2 Kings 19:14-19",
-    "summary": "Hezekiah brings the Assyrian threat to the Lord in prayer."
-   }
-  ],
-  "prayer": "Lord, you are my strength in every threat. Give me wisdom to prepare well and humility to trust you with the outcome. When pressure rises around me, teach me to bring my fear to you in prayer first, and to be thankful for the quiet work of others that sustains me.",
-  "reflection": "Think about how wisdom and trust work together.",
-  "reflectionQuestions": [
-   "What preparation is God asking of you, and what must you simply trust him with?",
-   "Who has quietly sustained you, and have you thanked them?"
-  ]
- },
- {
-  "id": "tel-dan-stele",
-  "name": "The Tel Dan Stele and the house of David",
-  "region": "Northern Israel",
-  "modernSetting": "Tel Dan, Upper Galilee",
-  "category": "Archaeological discoveries",
-  "story": [
-   "David is one of the most important figures in the Old Testament: shepherd, giant-slayer, king and psalmist. For a long time, the only written source naming him was the Bible itself, which led some to wonder whether he was a historical person at all.",
-   "In 1993 and 1994, archaeologists at Tel Dan in northern Israel found fragments of a stone inscription written in Aramaic and dated to the ninth century BC. It commemorates a victory by a neighbouring king and mentions an enemy king of Israel and a king of the house of David. The find was widely noted because it is an outside inscription that refers to David's dynasty."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "2 Samuel 7:11-16 records God's promise to establish the house of David, and the Gospels trace Jesus to David's line."
-   },
-   {
-    "basis": "account",
-    "text": "1 Kings 12:28-30 says Jeroboam set up a worship centre at Dan."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "Fragments of the Tel Dan Stele were found in 1993 and 1994 and are now in the Israel Museum; the Aramaic text includes a phrase most scholars read as house of David."
-   },
-   {
-    "basis": "disputed",
-    "text": "A small number of scholars have argued for other readings of the phrase, though the majority view is that it names the dynasty of David."
-   }
-  ],
-  "spiritual": "The stele shows that the story of David's line was known to neighbours as well as to Israel. For Christians, it also highlights the importance of the Davidic promise, which the New Testament says is fulfilled in Jesus the Messiah.",
-  "application": [
-   "Thank God for the way history and Scripture reinforce each other, while remembering faith rests on more than artefacts.",
-   "Read the story of David again with fresh attention to his failures and his repentance.",
-   "Trace the promise of the Davidic line through to Jesus in Matthew 1."
-  ],
-  "topics": [
-   "Archaeology",
-   "David",
-   "Promise",
-   "Kingship"
-  ],
-  "characters": [
-   "David",
-   "Jeroboam"
-  ],
-  "miracles": [],
-  "events": [
-   "Division of the kingdom"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "promises",
-   "worship",
-   "thank"
-  ],
-  "scripture": [
-   {
-    "reference": "2 Samuel 7:11-16",
-    "summary": "God promises David a house and a kingdom that will endure."
-   },
-   {
-    "reference": "1 Kings 12:28-30",
-    "summary": "Jeroboam sets up golden calves at Bethel and Dan."
-   },
-   {
-    "reference": "Matthew 1:1",
-    "summary": "Matthew opens by calling Jesus the son of David."
-   }
-  ],
-  "prayer": "Faithful God, you keep your promises across generations. Thank you for the line of David and for Jesus, the promised King. Strengthen my confidence in your word, and let every discovery about the past lead me to worship you more than to admire the stones.",
-  "reflection": "Reflect on God's faithfulness to his promises.",
-  "reflectionQuestions": [
-   "How does knowing God keeps promises across generations affect your trust?",
-   "What would it mean to treat history as a servant of worship?"
-  ]
- },
- {
-  "id": "pilate-stone",
-  "name": "The Pilate Stone at Caesarea",
-  "region": "Coastal plain",
-  "modernSetting": "Caesarea Maritima, Israel",
-  "category": "Archaeological discoveries",
-  "story": [
-   "The Gospels tell us that Jesus was handed over to Pontius Pilate, the Roman governor of Judea, who presided over his trial and gave the order for crucifixion. Pilate also appears in Roman historians, but for a long time, no inscription from his own time had been discovered.",
-   "In 1961 archaeologists excavating the Roman theatre at Caesarea, on the Mediterranean coast, found a limestone block that had been reused as a step. It carried a Latin dedication naming Pontius Pilate as prefect of Judea. The stone is a rare piece of direct evidence for a person who appears in the story of the cross."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "Luke 3:1 dates the ministry of John the Baptist to the time when Pontius Pilate was governor of Judea."
-   },
-   {
-    "basis": "account",
-    "text": "Matthew 27:1-2 and John 18:28-19:16 describe the trial of Jesus before Pilate."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "The Caesarea inscription, found in 1961, names Pontius Pilate and gives him the title prefect of Judea, and a copy is displayed at the site."
-   },
-   {
-    "basis": "evidence",
-    "text": "Roman historians Tacitus and Josephus also mention Pilate, and Tacitus records that Christ was executed under Pilate in the reign of Tiberius."
-   }
-  ],
-  "spiritual": "The cross is anchored in real history, in the reign of a real emperor and the office of a real governor. The Christian message is not a myth set in a timeless world but news about events in time and place.",
-  "application": [
-   "Hold both the historical weight and the personal meaning of the cross.",
-   "Thank God that he entered real history for you.",
-   "Ask for courage when truth is costly, as Pilate failed to find it."
-  ],
-  "topics": [
-   "Crucifixion",
-   "History",
-   "Truth",
-   "Archaeology"
-  ],
-  "characters": [
-   "Pontius Pilate",
-   "Jesus"
-  ],
-  "miracles": [],
-  "events": [
-   "Trial of Jesus before Pilate"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "governor",
-   "entered",
-   "history"
-  ],
-  "scripture": [
-   {
-    "reference": "Luke 3:1",
-    "summary": "Luke dates the start of John the Baptist's ministry by naming Pontius Pilate as governor of Judea."
-   },
-   {
-    "reference": "Matthew 27:1-2",
-    "summary": "Jesus is bound and delivered to Pilate."
-   },
-   {
-    "reference": "John 18:33-38",
-    "summary": "Pilate questions Jesus about kingship and truth."
-   }
-  ],
-  "prayer": "Lord Jesus, you entered real history and suffered under a real governor for my sake. Thank you for the cross. Give me courage to stand for truth when it is costly, and let the facts of your death and resurrection anchor my faith.",
-  "reflection": "Consider why the historical anchor matters.",
-  "reflectionQuestions": [
-   "What difference does it make that the cross happened in real history?",
-   "Where do you need courage to stand for truth?"
-  ]
- },
- {
-  "id": "valley-of-elah",
-  "name": "The Valley of Elah: David and Goliath",
-  "region": "Judean foothills",
-  "modernSetting": "Elah Valley, Israel",
-  "category": "Characters",
-  "story": [
-   "The armies of Israel and the Philistines faced each other across the Valley of Elah. Every day Goliath, a warrior from Gath, came out and challenged Israel to send a man to fight him. King Saul and his soldiers were terrified, and no one volunteered.",
-   "David was a young shepherd who had come to bring supplies to his brothers. He heard the challenge and refused to see it as an unwinnable fight. Declining Saul's armour, he went out with a sling and five smooth stones, trusting in the name of the Lord. One stone struck Goliath and the Philistines fled."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "1 Samuel 17 records the confrontation in the Valley of Elah and David's words of trust in the Lord."
-   },
-   {
-    "basis": "account",
-    "text": "David tells Goliath that the battle belongs to the Lord, not to the sword or spear."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "The Elah Valley lies between the hill country of Judah and the Philistine plain, which fits the setting described in 1 Samuel 17:1-3."
-   },
-   {
-    "basis": "disputed",
-    "text": "At Khirbet Qeiyafa on the valley's edge, excavators uncovered a fortified city from around the early tenth century BC; scholars disagree about whether it was an Israelite or a Philistine city and how it relates to David."
-   }
-  ],
-  "spiritual": "David's courage did not come from strength or experience but from his trust in God's name. The story encourages anyone who faces something far bigger than themselves to remember that the battle is the Lord's, and to act with faith rather than fear.",
-  "application": [
-   "Name the giant you are facing and ask God for courage to take the next faithful step.",
-   "Decline borrowed armour and use the gifts God has actually given you.",
-   "Remember past faithfulness as David did with the lion and the bear."
-  ],
-  "topics": [
-   "Courage",
-   "Faith",
-   "Giants",
-   "Shepherd"
-  ],
-  "characters": [
-   "David",
-   "Goliath",
-   "Saul"
-  ],
-  "miracles": [],
-  "events": [
-   "Battle in the Valley of Elah"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "strength",
-   "faithful",
-   "courage"
-  ],
-  "scripture": [
-   {
-    "reference": "1 Samuel 17:32-50",
-    "summary": "David volunteers to face Goliath and defeats him with a sling and a stone."
-   },
-   {
-    "reference": "Psalm 27:1-3",
-    "summary": "David declares the Lord his light and refuses fear even when armies gather."
-   }
-  ],
-  "prayer": "Lord God, you give courage to the weak and strength to the small. When I face a giant that is bigger than me, remind me that the battle is yours. Help me to take the next faithful step, to use what you have given me, and to trust your name over my fear.",
-  "reflection": "Consider what trusting God's name looks like in your giant.",
-  "reflectionQuestions": [
-   "What giant are you facing today?",
-   "What past faithfulness of God can you remember to strengthen your trust?"
-  ]
- },
- {
-  "id": "damascus-road",
-  "name": "The Damascus Road: Paul's conversion",
-  "region": "Syria",
-  "modernSetting": "Damascus, Syria",
-  "category": "Testimonies",
-  "story": [
-   "Saul of Tarsus was a zealous Pharisee who believed that the followers of Jesus were a danger, and he travelled toward Damascus with authority to arrest them. On the road, a light from heaven flashed around him, and he fell to the ground and heard a voice asking why he was persecuting him.",
-   "Saul asked who was speaking, and the answer came, I am Jesus, whom you are persecuting. He was led into Damascus blind and prayed for three days. A disciple named Ananias, despite his fear, went to him and laid hands on him, and Saul received his sight and was baptised. He soon began to proclaim that Jesus is the Son of God."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "Acts 9:1-19 records the vision, the blindness, Ananias and the baptism of Saul; Paul retells his story in Acts 22 and Acts 26."
-   },
-   {
-    "basis": "account",
-    "text": "Paul refers to his earlier life as a persecutor in Galatians 1:13-17."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "tradition",
-    "text": "A street in the old city of Damascus is called Straight Street, a name taken from Acts 9:11, and a chapel associated with Ananias is venerated nearby; the identification of the exact places rests on tradition."
-   },
-   {
-    "basis": "evidence",
-    "text": "Damascus was a major city of the Roman province of Syria, and Jewish communities lived there, which is consistent with the setting of Acts 9."
-   }
-  ],
-  "spiritual": "Paul's story shows that Jesus can turn his fiercest opponent into his messenger. No one is beyond the reach of his grace, and God may also use ordinary people like Ananias, who were afraid, to bring someone into his family.",
-  "application": [
-   "Pray for someone who seems far from faith, remembering that Paul was once an opponent.",
-   "Obey when God nudges you toward a person you fear, as Ananias did.",
-   "Tell your own story of change honestly and simply."
-  ],
-  "topics": [
-   "Conversion",
-   "Grace",
-   "Testimony",
-   "Forgiveness"
-  ],
-  "characters": [
-   "Paul",
-   "Ananias",
-   "Jesus"
-  ],
-  "miracles": [],
-  "events": [
-   "Conversion of Saul"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "persecutor",
-   "messenger",
-   "ananias"
-  ],
-  "scripture": [
-   {
-    "reference": "Acts 9:1-19",
-    "summary": "Saul meets the risen Jesus on the road to Damascus and is baptised."
-   },
-   {
-    "reference": "Galatians 1:13-17",
-    "summary": "Paul recalls his earlier life as a persecutor and God's call to him."
-   },
-   {
-    "reference": "1 Timothy 1:12-16",
-    "summary": "Paul gives thanks that Christ showed him mercy."
-   }
-  ],
-  "prayer": "Lord Jesus, you met a persecutor on the road and made him your messenger. Thank you for your mercy toward me. Soften the hearts of those who resist you, give me courage like Ananias to obey you, and let my own story point others to your grace.",
-  "reflection": "Think of someone you want to pray for.",
-  "reflectionQuestions": [
-   "Who in your life seems furthest from faith, and how might you pray for them?",
-   "What is your own story of encountering Jesus?"
-  ]
- },
- {
-  "id": "jacobs-well",
-  "name": "Jacob's Well and the woman of Samaria",
-  "region": "Samaria",
-  "modernSetting": "Near Nablus, West Bank",
-  "category": "Testimonies",
-  "story": [
-   "Jesus stopped at a well near the Samaritan town of Sychar, tired from the journey, and asked a woman who came for water to give him a drink. Jews and Samaritans were not on friendly terms, and men did not usually talk to women in public, so the woman was surprised.",
-   "Jesus offered her living water and spoke about her own life with honesty and kindness. She left her water jar and went to tell her town, asking whether this could be the Messiah, and many Samaritans came to believe. The story shows Jesus crossing barriers of ethnicity, gender and reputation to bring good news."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "John 4:1-42 records the conversation at the well and the belief of many Samaritans."
-   },
-   {
-    "basis": "account",
-    "text": "Jesus tells the woman that true worshippers will worship the Father in spirit and truth."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "tradition",
-    "text": "A deep well beneath a church complex near Nablus has been identified as Jacob's Well since at least the early centuries of the church, and pilgrims have visited it for a very long time."
-   },
-   {
-    "basis": "evidence",
-    "text": "The relationship between Jews and Samaritans was marked by long-standing tension, a background John notes in John 4:9."
-   }
-  ],
-  "spiritual": "Jesus meets people where they are, names their need gently, and offers them life. The woman who was overlooked became a witness to her whole town. The story invites us to approach others without prejudice and to receive the living water ourselves.",
-  "application": [
-   "Initiate a kind conversation with someone you might usually avoid.",
-   "Bring your thirst honestly to Jesus rather than hiding it.",
-   "Share what Jesus has done in simple words with people near you."
-  ],
-  "topics": [
-   "Living water",
-   "Samaria",
-   "Worship",
-   "Testimony"
-  ],
-  "characters": [
-   "Jesus",
-   "The Samaritan woman"
-  ],
-  "miracles": [],
-  "events": [
-   "Jesus in Samaria"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "prejudice",
-   "someone",
-   "worship"
-  ],
-  "scripture": [
-   {
-    "reference": "John 4:1-42",
-    "summary": "Jesus speaks with a Samaritan woman at Jacob's Well and many of her town believe."
-   },
-   {
-    "reference": "John 4:23-24",
-    "summary": "True worship is in spirit and truth."
-   },
-   {
-    "reference": "Isaiah 55:1",
-    "summary": "An invitation to all who thirst to come to the waters."
-   }
-  ],
-  "prayer": "Jesus, you sat at a well and spoke kindly to someone others avoided. Give me living water for my own thirst. Free me from prejudice, make me bold to speak of you with gentleness, and help me worship you in spirit and truth.",
-  "reflection": "Ask Jesus for the water only he can give.",
-  "reflectionQuestions": [
-   "What are you thirsty for right now?",
-   "Who might God be asking you to approach with kindness?"
-  ]
- },
- {
-  "id": "psalm-23",
-  "name": "Psalm 23: The Lord is my shepherd",
-  "region": "Judea",
-  "modernSetting": "Judean hills and wilderness, Israel",
-  "category": "Encouragement",
-  "story": [
-   "Psalm 23 is one of the most loved passages in the Bible. It is a short song attributed to David, who knew the work of a shepherd, and it describes God as the one who leads, restores and protects. The pictures are simple and deeply comforting: green pasture, still water, a path, a table and a house.",
-   "The psalm moves from the image of a shepherd with his flock to that of a host welcoming a guest. It acknowledges the valley of deep darkness, but says God is present even there. It ends with confidence that goodness and mercy will follow, and that the worshipper will dwell in the Lord's house."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "Psalm 23 carries the heading a psalm of David and uses shepherd and host imagery for God's care."
-   },
-   {
-    "basis": "account",
-    "text": "Jesus calls himself the good shepherd in John 10:11."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "Shepherding was a common way of life in the Judean hills, with flocks led across dry, rocky terrain to find grass and water, which gives the psalm's imagery a concrete background."
-   },
-   {
-    "basis": "disputed",
-    "text": "The Hebrew phrase often translated shadow of death can also be read as deep darkness; some translators prefer one reading and some the other, and both readings point to God's presence in danger."
-   }
-  ],
-  "spiritual": "The psalm answers the deepest human fears with trust: I will lack nothing because the Lord is with me. It does not deny hardship, but places it inside God's care. Christians hear in it the voice of the good shepherd, Jesus, who knows his own.",
-  "application": [
-   "Read Psalm 23 slowly, pausing on each image, and let it quiet you.",
-   "Name a dark valley you are in and say aloud that God is with you in it.",
-   "Rest, remembering that you do not have to carry everything alone."
-  ],
-  "topics": [
-   "Comfort",
-   "Trust",
-   "Peace",
-   "Shepherd"
-  ],
-  "characters": [
-   "David",
-   "Jesus"
-  ],
-  "miracles": [],
-  "events": [],
-  "language": "en",
-  "prayerAnchors": [
-   "shepherd",
-   "goodness",
-   "nothing"
-  ],
-  "scripture": [
-   {
-    "reference": "Psalm 23:1-6",
-    "summary": "The Lord as shepherd and host who leads, restores and protects."
-   },
-   {
-    "reference": "John 10:11-15",
-    "summary": "Jesus says he is the good shepherd who lays down his life for the sheep."
-   },
-   {
-    "reference": "Ezekiel 34:11-16",
-    "summary": "God promises to shepherd and rescue his scattered people."
-   }
-  ],
-  "prayer": "Lord, you are my shepherd and I lack nothing that you do not supply. Lead me to still waters, restore my soul, and walk with me through the dark valleys. Thank you that your goodness and mercy follow me all my days.",
-  "reflection": "Let the psalm quiet your heart.",
-  "reflectionQuestions": [
-   "Which line of Psalm 23 do you most need today, and why?",
-   "Where do you most need to feel God's presence in a hard place?"
-  ]
- },
- {
-  "id": "isaiah-41-do-not-fear",
-  "name": "Isaiah 41: Do not fear, I am with you",
-  "region": "Exile era",
-  "modernSetting": "Ancient Judah and Babylon",
-  "category": "Encouragement",
-  "story": [
-   "Isaiah 40 to 55 speaks to a people who feel abandoned, many of them in exile far from home. In that setting, God speaks words of comfort, reminding them that he is with them, that he has chosen them, and that he will strengthen and help them.",
-   "In Isaiah 41:10, God says do not fear for I am with you, do not be dismayed for I am your God. He promises to strengthen, help and uphold his people with his righteous right hand. The words are not a promise that trouble will vanish but that God himself will be present in it."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "Isaiah 41:10 records God's promise to be with his people, strengthen them and uphold them."
-   },
-   {
-    "basis": "account",
-    "text": "Isaiah 43:1-2 adds that God will be with them through water and fire."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "Many scholars place the setting of Isaiah 40 to 55 in the period of the Babylonian exile in the sixth century BC, when Judah's leaders had been taken to Babylon."
-   },
-   {
-    "basis": "tradition",
-    "text": "Jewish and Christian readers have long taken these chapters as comfort for any believer facing fear, not only for those in exile."
-   }
-  ],
-  "spiritual": "God does not only tell us not to fear; he gives the reason: I am with you. The foundation of courage is God's presence and character, not our own strength. The words invite us to rest in a God who holds us.",
-  "application": [
-   "Write Isaiah 41:10 on a card and carry it this week.",
-   "When fear rises, pause and say that God is with you.",
-   "Encourage someone who is afraid by sharing these words gently."
-  ],
-  "topics": [
-   "Fear",
-   "Comfort",
-   "Strength",
-   "Presence"
-  ],
-  "characters": [
-   "Isaiah"
-  ],
-  "miracles": [],
-  "events": [
-   "Babylonian exile"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "presence",
-   "strength",
-   "right"
-  ],
-  "scripture": [
-   {
-    "reference": "Isaiah 41:10",
-    "summary": "God tells his people not to fear because he is with them and will strengthen and uphold them."
-   },
-   {
-    "reference": "Isaiah 43:1-2",
-    "summary": "God calls his people by name and promises to be with them through water and fire."
-   },
-   {
-    "reference": "Philippians 4:6-7",
-    "summary": "Pray with thanksgiving and receive the peace of God."
-   }
-  ],
-  "prayer": "Faithful God, you say do not fear for you are with me. When anxiety fills my mind, steady me with your presence. Hold me with your strong right hand, give me strength for today, and let your peace guard my heart.",
-  "reflection": "Rest in the promise of God's presence.",
-  "reflectionQuestions": [
-   "What fear do you most need to hand to God today?",
-   "How does knowing God is with you change how you face it?"
-  ]
- },
- {
-  "id": "psalms-of-ascent",
-  "name": "Psalms of Ascent: worship on the road to Jerusalem",
-  "region": "Jerusalem",
-  "modernSetting": "Temple Mount area, Jerusalem",
-  "category": "Worship",
-  "story": [
-   "Psalms 120 to 134 are called songs of ascent, and many scholars think pilgrims sang them as they climbed up to Jerusalem for the great feasts. They are short and personal, full of longing for God, concern for peace, and gladness at being in his presence.",
-   "Psalm 122 opens with joy at the invitation to go to the house of the Lord, and Psalm 121 lifts the eyes to the hills and asks where help comes from. Together they show worship as a journey, not only a place. Each step is a prayer, and the whole road is lifted by shared song and expectation."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "Psalms 120 to 134 each carry the heading a song of ascents."
-   },
-   {
-    "basis": "account",
-    "text": "Psalm 122:1 expresses joy at going to the house of the Lord, and Psalm 121 declares that help comes from the Lord who made heaven and earth."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "Excavations south of the Temple Mount have uncovered broad stone steps leading toward the Temple area from the time of Herod, which are commonly understood to have been used by pilgrims."
-   },
-   {
-    "basis": "disputed",
-    "text": "Scholars debate whether the songs of ascents were sung on pilgrim journeys, by priests on the temple steps, or on returning from exile; the pilgrim setting is the most widely held view."
-   }
-  ],
-  "spiritual": "These psalms teach us to see our journey toward God as worship itself. We climb together, lift our eyes, and find joy in gathering with God's people. They are a good school for prayer in any place.",
-  "application": [
-   "Sing or read a psalm of ascent on the way to church or work this week.",
-   "Pray for the peace of your own city, as Psalm 122 prays for Jerusalem.",
-   "Look up and remember that your help comes from the Lord."
-  ],
-  "topics": [
-   "Worship",
-   "Pilgrimage",
-   "Joy",
-   "Psalms"
-  ],
-  "characters": [
-   "David"
-  ],
-  "miracles": [],
-  "events": [
-   "Pilgrim festivals in Jerusalem"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "journey",
-   "worship",
-   "prayer"
-  ],
-  "scripture": [
-   {
-    "reference": "Psalm 121:1-8",
-    "summary": "The Lord watches over those who journey and keeps them from harm."
-   },
-   {
-    "reference": "Psalm 122:1-9",
-    "summary": "Joy at going to the house of the Lord and a prayer for the peace of Jerusalem."
-   },
-   {
-    "reference": "Psalm 134:1-3",
-    "summary": "A closing call to bless the Lord in his house."
-   }
-  ],
-  "prayer": "Lord, my help comes from you. Turn my journey into worship and my ordinary steps into prayer. Gather your people with joy, give peace to our cities, and teach me to lift my eyes to you each day.",
-  "reflection": "Treat your day as a pilgrimage.",
-  "reflectionQuestions": [
-   "Where do you need to lift your eyes to the Lord today?",
-   "How could your daily route become a place of prayer?"
-  ]
- },
- {
-  "id": "babylonian-exile",
-  "name": "The Babylonian exile and Jeremiah's letter",
-  "region": "Babylon",
-  "modernSetting": "Southern Iraq and Jerusalem",
-  "category": "Historical events",
-  "story": [
-   "In 597 BC and again in 586 BC, Babylonian armies attacked Jerusalem. Many of the people were taken into exile, and the temple was destroyed. For a community that believed God dwelt in Zion, it was a crisis of faith and identity.",
-   "In this context, the prophet Jeremiah sent a letter to the exiles telling them to build houses, plant gardens, marry and seek the peace of the city where they lived. He told them that God had plans for their welfare and a future with hope, and that they would find him when they sought him with all their heart. The exile became a time of reflection, preservation of Scripture and renewed hope."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "2 Kings 24 and 25 describe the capture of Jerusalem and the deportations to Babylon."
-   },
-   {
-    "basis": "account",
-    "text": "Jeremiah 29:4-14 records the letter to the exiles and the promise of a future and hope."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "Babylonian chronicle tablets record the capture of Jerusalem in 597 BC and name its king, and ration tablets found in Babylon list Jehoiachin, king of Judah, among those receiving supplies."
-   },
-   {
-    "basis": "evidence",
-    "text": "Archaeological layers in Jerusalem show destruction and burning from the early sixth century BC, which matches the biblical account of the city's fall."
-   }
-  ],
-  "spiritual": "The exile teaches that God can be found even where we feel displaced. He asked his people to live fully and seek the good of the place they were in, while holding on to hope for restoration. It offers courage for any season of waiting.",
-  "application": [
-   "Seek the good of the place where you are now, even if it is not where you hoped to be.",
-   "Hold on to hope in a season of waiting and ask God to show you his plans.",
-   "Keep reading Scripture in hard times, as the exiles did."
-  ],
-  "topics": [
-   "Exile",
-   "Hope",
-   "Waiting",
-   "Jeremiah"
-  ],
-  "characters": [
-   "Jeremiah",
-   "Jehoiachin"
-  ],
-  "miracles": [],
-  "events": [
-   "Fall of Jerusalem",
-   "Babylonian exile"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "promise",
-   "waiting",
-   "future"
-  ],
-  "scripture": [
-   {
-    "reference": "Jeremiah 29:4-14",
-    "summary": "Jeremiah tells the exiles to seek the welfare of the city and promises a future and hope."
-   },
-   {
-    "reference": "2 Kings 25:1-21",
-    "summary": "The fall of Jerusalem and the deportation to Babylon."
-   },
-   {
-    "reference": "Psalm 137:1-4",
-    "summary": "The exiles weep by the rivers of Babylon and remember Zion."
-   }
-  ],
-  "prayer": "God of hope, in seasons where I feel far from home, teach me to live faithfully where I am. Help me seek the good of the place you have put me, and hold on to your promise of a future with hope. Be near to everyone who is waiting.",
-  "reflection": "Ask God to meet you in a place of waiting.",
-  "reflectionQuestions": [
-   "Where are you in a season of waiting, and how could you seek good there?",
-   "What promise of God do you most need to hold on to?"
-  ]
- },
- {
-  "id": "caesarea-philippi",
-  "name": "Caesarea Philippi: who do you say I am?",
-  "region": "Northern Galilee",
-  "modernSetting": "Banias, Golan Heights",
-  "category": "Places",
-  "story": [
-   "At the foot of Mount Hermon, near a spring that feeds the Jordan River, lay the city of Caesarea Philippi. Its landscape was dotted with temples and shrines to pagan gods, including a cave associated with the god Pan.",
-   "It was here that Jesus asked his disciples who people said he was, and then who they said he was. Peter answered that he was the Messiah, the Son of the living God. Jesus said he would build his church on this confession, and from this point he began to speak openly of his coming suffering, death and resurrection. Peter, who had just spoken so boldly, quickly struggled to accept this path, which shows how hard it is to follow a Messiah who serves and suffers rather than conquers."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "Matthew 16:13-20 and Mark 8:27-30 record the question and Peter's confession of Jesus as the Messiah."
-   },
-   {
-    "basis": "account",
-    "text": "Matthew adds Jesus' words about building his church on this confession."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "Excavations at Banias have revealed a large cave and spring with niches in the cliff face that held statues, along with remains of temples, consistent with a centre of pagan worship in the Roman period."
-   },
-   {
-    "basis": "disputed",
-    "text": "Some interpreters disagree about what Jesus means by the rock on which he will build his church, whether Peter himself, Peter's confession, or both."
-   }
-  ],
-  "spiritual": "The question Jesus asks is the question every person faces. It was asked in a place crowded with other gods, a reminder that confession of Christ is made in the midst of many competing loyalties.",
-  "application": [
-   "Answer the question for yourself: who do you say Jesus is?",
-   "Notice the competing loyalties around you and bring them to God.",
-   "Share your answer with someone you trust."
-  ],
-  "topics": [
-   "Confession",
-   "Identity",
-   "Messiah",
-   "Discipleship"
-  ],
-  "characters": [
-   "Jesus",
-   "Peter"
-  ],
-  "miracles": [],
-  "events": [
-   "Peter's confession"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "competing",
-   "loyalties",
-   "messiah"
-  ],
-  "scripture": [
-   {
-    "reference": "Matthew 16:13-20",
-    "summary": "Jesus asks who people say he is and Peter confesses him as Messiah."
-   },
-   {
-    "reference": "Mark 8:27-30",
-    "summary": "Mark's account of the same question."
-   },
-   {
-    "reference": "Colossians 1:15-20",
-    "summary": "Paul describes Christ's supremacy over all things."
-   }
-  ],
-  "prayer": "Lord Jesus, you ask me who I say you are. Give me a clear heart to confess you as Lord and Messiah. Free me from competing loyalties and make my answer real in the way I live today.",
-  "reflection": "Answer the question Jesus asks in your own words.",
-  "reflectionQuestions": [
-   "Who is Jesus to you right now, in your own words?",
-   "What loyalties compete with Jesus for your heart?"
-  ]
- },
- {
-  "id": "ruth-and-bethlehem",
-  "name": "Ruth in the fields of Bethlehem",
-  "region": "Judea",
-  "modernSetting": "Bethlehem and the Moab plateau",
-  "category": "Characters",
-  "story": [
-   "Ruth was a woman from Moab who married into a family from Bethlehem that had moved because of famine. After her husband died, she chose to stay with her mother-in-law Naomi, saying that Naomi's people would be her people and Naomi's God her God.",
-   "Back in Bethlehem, Ruth gathered leftover grain in the field of a relative named Boaz, who treated her with kindness and protected her. In time, Boaz redeemed the family's land and married Ruth. Their descendants included King David, and so Ruth, a foreigner, appears in the family line of Jesus. Her story is a short, quiet book in which no miracle is recorded, yet the hand of God is seen throughout in meals, harvests, kindness and promises kept."
-  ],
-  "heritage": [
-   {
-    "basis": "account",
-    "text": "Ruth 1:16-17 records Ruth's pledge of loyalty to Naomi and to Naomi's God."
-   },
-   {
-    "basis": "account",
-    "text": "Matthew 1:5 lists Ruth in the genealogy of Jesus."
-   }
-  ],
-  "historicalContext": [
-   {
-    "basis": "evidence",
-    "text": "Ancient Israelite law allowed the poor and the foreigner to gather leftover grain from the edges of fields, as set out in Leviticus 19:9-10 and Deuteronomy 24:19."
-   },
-   {
-    "basis": "tradition",
-    "text": "Jewish and Christian tradition places Ruth's fields near Bethlehem, in the countryside around the modern town."
-   }
-  ],
-  "spiritual": "Ruth shows that God's steady love works in ordinary loyalty and kindness. A foreign widow becomes an ancestor of the Messiah, and God's purposes include people the world overlooks. Faithful commitment, like Ruth's and Boaz's, can carry great meaning beyond what we see.",
-  "application": [
-   "Show faithful loyalty to someone in need this week.",
-   "Practise generosity like Boaz, leaving something for those in need.",
-   "Trust that God can use your small acts of faithfulness in ways you cannot see."
-  ],
-  "topics": [
-   "Loyalty",
-   "Kindness",
-   "Redemption",
-   "Family"
-  ],
-  "characters": [
-   "Ruth",
-   "Naomi",
-   "Boaz"
-  ],
-  "miracles": [],
-  "events": [
-   "Ruth's return to Bethlehem"
-  ],
-  "language": "en",
-  "prayerAnchors": [
-   "faithfulness",
-   "overlooks",
-   "faithful"
-  ],
-  "scripture": [
-   {
-    "reference": "Ruth 1:16-17",
-    "summary": "Ruth commits herself to Naomi and to Naomi's God."
-   },
-   {
-    "reference": "Ruth 2:1-12",
-    "summary": "Boaz shows kindness to Ruth in the field."
-   },
-   {
-    "reference": "Matthew 1:5-6",
-    "summary": "Ruth appears in the genealogy of Jesus."
-   }
-  ],
-  "prayer": "Faithful God, thank you for Ruth and for quiet loyalty. Make me kind and generous like Boaz and faithful like Ruth. Use my small acts of faithfulness for your purposes, and thank you that your love includes those the world overlooks.",
-  "reflection": "Think about the quiet ways God works.",
-  "reflectionQuestions": [
-   "Who needs your loyalty right now?",
-   "How might God use a small act of faithfulness you are tempted to dismiss?"
-  ]
- }
+  {
+    "id": "nazareth",
+    "name": "Nazareth: where Jesus grew up",
+    "region": "Lower Galilee",
+    "modernSetting": "Nazareth, northern Israel",
+    "category": "Places",
+    "story": [
+      "Nazareth was a small farming village in the hills of Lower Galilee, and it is where the Gospels place the childhood and early adult years of Jesus. Matthew and Luke both say the family settled there after the events surrounding his birth, and people later knew him as Jesus of Nazareth.",
+      "Luke describes Jesus returning to Nazareth and reading from the scroll of Isaiah in the synagogue on the Sabbath. He announced that the words were being fulfilled in front of them. The hometown crowd first marvelled, then bristled at the claim, and the visit ended with an attempt to push him out of town. The story shows that nearness can make a person hard to recognise."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Matthew 2:23 says Joseph settled in Nazareth, and Luke 4:16 says it was where Jesus had been brought up."
+      },
+      {
+        "basis": "account",
+        "text": "Luke 4:16-30 records the synagogue scene, including the reaction of the townspeople."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations beneath and near the modern Church of the Annunciation and the Sisters of Nazareth convent have uncovered first-century houses, cisterns and storage pits, showing a small agricultural settlement in the Roman period."
+      },
+      {
+        "basis": "tradition",
+        "text": "Church tradition places the Annunciation to Mary at the site of the Church of the Annunciation, a belief recorded in later centuries rather than in the Gospels."
+      }
+    ],
+    "spiritual": "The Gospels show that God chose an ordinary, overlooked place to raise his Son. Nazareth reminds us that faithfulness is formed in quiet, hidden years, and that familiarity can blind us to what God is doing among people we think we already know.",
+    "application": [
+      "Treat ordinary places and unnoticed seasons of life as places where God forms you.",
+      "Listen with fresh ears to a message from someone you think you already know well.",
+      "Practise gratitude for the people who raised and shaped you."
+    ],
+    "topics": [
+      "Hometown",
+      "Ordinary life",
+      "Synagogue",
+      "Humility"
+    ],
+    "characters": [
+      "Jesus",
+      "Mary",
+      "Joseph"
+    ],
+    "miracles": [],
+    "events": [
+      "Jesus teaches in the Nazareth synagogue"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "ordinary",
+      "village",
+      "someone"
+    ],
+    "scripture": [
+      {
+        "reference": "Luke 4:16-30",
+        "summary": "Jesus reads from Isaiah in his hometown synagogue and meets both wonder and rejection."
+      },
+      {
+        "reference": "Matthew 2:23",
+        "summary": "Joseph settles the family in Nazareth in Galilee."
+      },
+      {
+        "reference": "John 1:45-46",
+        "summary": "Nathanael wonders whether anything good can come from Nazareth."
+      },
+      {
+        "reference": "Isaiah 61:1-2",
+        "summary": "The prophetic passage Jesus reads, about good news for the poor and freedom for captives."
+      }
+    ],
+    "prayer": "Lord Jesus, you grew up in a small village and learned to work and wait in hidden years. Teach me to see you in ordinary places and familiar faces. Keep my heart open to your voice, even when it comes from someone I think I know well, and help me trust you in quiet seasons.",
+    "reflection": "Reflect on how hidden, ordinary years can matter to God.",
+    "reflectionQuestions": [
+      "What unnoticed season of your life might God be using to shape you?",
+      "When have you dismissed good news because of who delivered it?"
+    ]
+  },
+  {
+    "id": "calming-the-storm",
+    "name": "Calming the storm on the Sea of Galilee",
+    "region": "Galilee",
+    "modernSetting": "Sea of Galilee, Israel",
+    "category": "Miracles",
+    "story": [
+      "After a long day of teaching, Jesus asked his disciples to cross to the other side of the lake. As evening came a fierce windstorm struck, waves broke into the boat, and it began to fill with water. Several of the disciples were experienced fishermen, so their fear shows how serious the storm was.",
+      "Jesus was asleep on a cushion in the stern. The disciples woke him and asked whether he cared that they were perishing. He rose, spoke to the wind and the waves, and a great calm followed. Then he asked why they were so afraid, and they wondered aloud who this could be that even the wind and sea obey him."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Mark 4:35-41, Matthew 8:23-27 and Luke 8:22-25 each record the storm and the stilling of wind and waves."
+      },
+      {
+        "basis": "account",
+        "text": "The Gospels present the event as a display of Jesus' authority, and the disciples respond with awe."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "The Sea of Galilee lies well below sea level and is surrounded by hills, and sudden, violent windstorms on the lake are described in later and modern accounts, which fits the Gospel setting."
+      },
+      {
+        "basis": "evidence",
+        "text": "In 1986 a first-century fishing boat was uncovered in the mud of the lake shore near Ginosar, showing the size and construction of the kind of boat used on the lake in Jesus' time. It is often called the Jesus Boat, but nothing connects it to him specifically."
+      }
+    ],
+    "spiritual": "Fear is real even for seasoned people, and Jesus does not mock it. He is present in the boat, and his word carries authority over what terrifies us. The story invites us to bring our storms to him honestly, and to grow from fear toward trust.",
+    "application": [
+      "Name the storm you are facing and bring it to God plainly, as the disciples did.",
+      "Notice where fear is crowding out trust and ask for faith, not just relief.",
+      "Remember a time God steadied you and thank him for it."
+    ],
+    "topics": [
+      "Fear",
+      "Trust",
+      "Storms",
+      "Authority of Jesus"
+    ],
+    "characters": [
+      "Jesus",
+      "The disciples"
+    ],
+    "miracles": [
+      "Calming the storm"
+    ],
+    "events": [
+      "Storm on the lake"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "honestly",
+      "storms",
+      "jesus"
+    ],
+    "scripture": [
+      {
+        "reference": "Mark 4:35-41",
+        "summary": "Jesus calms a sudden storm and asks the disciples why they were afraid."
+      },
+      {
+        "reference": "Psalm 107:23-30",
+        "summary": "Sailors in distress cry to the Lord, who stills the storm and brings them to harbour."
+      },
+      {
+        "reference": "Matthew 8:23-27",
+        "summary": "Matthew's account of the same crossing and the disciples' amazement."
+      }
+    ],
+    "prayer": "Jesus, when storms rise around me and my heart is full of fear, remind me that you are in the boat. Speak peace to my anxious thoughts. Help me bring my fear to you honestly, and grow my trust in your word over the wind and waves that overwhelm me.",
+    "reflection": "Consider what it means that Jesus is with you in the boat.",
+    "reflectionQuestions": [
+      "What storm are you in, and what would it look like to bring it to Jesus today?",
+      "How does the disciples' question, who is this, shape how you see Jesus?"
+    ]
+  },
+  {
+    "id": "bethany-lazarus",
+    "name": "Bethany and the raising of Lazarus",
+    "region": "Judea",
+    "modernSetting": "Al-Eizariya (Bethany), West Bank",
+    "category": "Miracles",
+    "story": [
+      "Bethany was a village close to Jerusalem where Jesus had friends: Mary, Martha and their brother Lazarus. When Lazarus fell ill, the sisters sent word to Jesus, but he arrived after Lazarus had been in the tomb four days. Martha met him on the road and said that if he had been there her brother would not have died.",
+      "Jesus told her that he is the resurrection and the life, and she confessed her faith in him. At the tomb Jesus wept, then called Lazarus out by name, and the man came out bound in grave clothes. John says many who saw it believed, and the event deepened the opposition to Jesus in Jerusalem."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "John 11:1-44 records the illness, the delay, the tears of Jesus and the raising of Lazarus."
+      },
+      {
+        "basis": "account",
+        "text": "Jesus describes himself as the resurrection and the life in John 11:25."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "tradition",
+        "text": "A tomb in al-Eizariya has been venerated as the tomb of Lazarus since at least the fourth century, and churches have stood near it; this is a long-standing tradition rather than something the text of John establishes."
+      },
+      {
+        "basis": "evidence",
+        "text": "Bethany lay on the eastern slope of the Mount of Olives about two miles from Jerusalem, as John 11:18 says, which matches the village location."
+      }
+    ],
+    "spiritual": "Jesus is not afraid of grief or death. He weeps with those who mourn and he speaks with authority over the grave. The story holds together tenderness and power, and it points forward to the resurrection hope at the centre of the Christian faith.",
+    "application": [
+      "Bring your grief honestly to Jesus; he wept at a friend's grave.",
+      "Take comfort that Jesus has authority over death and offers resurrection life.",
+      "Sit with someone who is grieving without rushing to explain."
+    ],
+    "topics": [
+      "Grief",
+      "Resurrection",
+      "Friendship",
+      "Hope"
+    ],
+    "characters": [
+      "Jesus",
+      "Lazarus",
+      "Mary",
+      "Martha"
+    ],
+    "miracles": [
+      "Raising of Lazarus"
+    ],
+    "events": [
+      "Raising of Lazarus at Bethany"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "resurrection",
+      "grieving",
+      "sorrow"
+    ],
+    "scripture": [
+      {
+        "reference": "John 11:1-44",
+        "summary": "Jesus raises Lazarus after four days in the tomb."
+      },
+      {
+        "reference": "John 11:25-26",
+        "summary": "Jesus calls himself the resurrection and the life."
+      },
+      {
+        "reference": "1 Thessalonians 4:13-14",
+        "summary": "Believers grieve with hope because of Jesus' own resurrection."
+      }
+    ],
+    "prayer": "Lord Jesus, you wept at the grave of a friend and you speak with power over death. Come close to everyone who is grieving today, including me. Hold our sorrow, teach us to hope in your resurrection life, and make us gentle companions to those who mourn.",
+    "reflection": "Ask what resurrection hope means in your own sorrow.",
+    "reflectionQuestions": [
+      "Where do you need Jesus to meet you in grief?",
+      "What does it mean to you that Jesus wept before he acted?"
+    ]
+  },
+  {
+    "id": "pool-of-siloam",
+    "name": "The Pool of Siloam",
+    "region": "Jerusalem",
+    "modernSetting": "City of David, Jerusalem",
+    "category": "Archaeological discoveries",
+    "story": [
+      "In John 9 Jesus meets a man who had been blind from birth. He makes a paste with spit and clay, puts it on the man's eyes, and tells him to go and wash in the Pool of Siloam. The man goes, washes, and returns able to see, to the astonishment of his neighbours.",
+      "For many years, the exact location of the pool was uncertain. In 2004, repairs to a pipe in the City of David exposed ancient stone steps, and excavators uncovered a large stepped pool from the time of the Second Temple. The Gospel story is anchored in a real place that pilgrims once used for ritual purity."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "John 9:1-12 says Jesus told the man to wash in the Pool of Siloam and that he returned seeing."
+      },
+      {
+        "basis": "account",
+        "text": "John adds that Siloam means sent, and uses the word for the sending of Jesus throughout the Gospel."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations beginning in 2004 revealed a monumental stepped pool in the City of David, and coins and pottery from the layers beneath its plaster date its construction to the late Second Temple period."
+      },
+      {
+        "basis": "disputed",
+        "text": "Some scholars question whether the newly excavated pool is the very one John names, since an older pool fed by Hezekiah's water system also lay nearby; the matter is debated."
+      }
+    ],
+    "spiritual": "The pool shows how God meets people through ordinary water and an act of obedience. The man receives sight, and the story invites us to move from not seeing to seeing who Jesus is. It also warns that people can refuse to see what is plainly in front of them.",
+    "application": [
+      "Obey the small instruction you have been given, even if it seems odd.",
+      "Ask God to open your eyes to what he is doing around you.",
+      "Tell others plainly what Jesus has done for you, as the man did."
+    ],
+    "topics": [
+      "Sight",
+      "Healing",
+      "Obedience",
+      "Archaeology"
+    ],
+    "characters": [
+      "Jesus",
+      "The blind man"
+    ],
+    "miracles": [
+      "Healing of the man born blind"
+    ],
+    "events": [
+      "Rediscovery of the Pool of Siloam"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "plainly",
+      "others",
+      "jesus"
+    ],
+    "scripture": [
+      {
+        "reference": "John 9:1-12",
+        "summary": "Jesus gives sight to a man born blind after he washes in the Pool of Siloam."
+      },
+      {
+        "reference": "John 9:35-38",
+        "summary": "The man comes to believe in Jesus."
+      },
+      {
+        "reference": "Isaiah 35:5",
+        "summary": "A prophecy that the eyes of the blind will be opened."
+      }
+    ],
+    "prayer": "Lord Jesus, you opened the eyes of a man who had never seen. Open my eyes to your presence and to your work in my life. Give me the humility to obey your simple instructions, and the courage to tell others plainly what you have done for me.",
+    "reflection": "Pause to ask where you most need Jesus' help to see.",
+    "reflectionQuestions": [
+      "What do you wish you could see more clearly right now?",
+      "What small act of obedience might God be asking of you?"
+    ]
+  },
+  {
+    "id": "hezekiahs-tunnel",
+    "name": "Hezekiah's Tunnel and the Siloam Inscription",
+    "region": "Jerusalem",
+    "modernSetting": "City of David, Jerusalem",
+    "category": "Archaeological discoveries",
+    "story": [
+      "Around the end of the eighth century BC, Jerusalem faced the threat of an Assyrian siege. King Hezekiah strengthened the city's defences and ensured its water supply. The Bible says he stopped the water of the springs outside the city and directed it inside, preparing for the pressure of an attack.",
+      "Visitors can still walk through the long rock-cut tunnel that carries water from the Gihon Spring to a pool inside the city. In 1880 a Hebrew inscription was found inside the tunnel describing how two teams of workers dug toward each other and met. The text offers a rare glimpse of the engineering of ancient Judah."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "2 Kings 20:20 and 2 Chronicles 32:30 credit Hezekiah with bringing water into the city through a conduit."
+      },
+      {
+        "basis": "account",
+        "text": "Isaiah 22:11 refers to a reservoir made for the water of the old pool."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "A winding rock-cut tunnel about 530 metres long links the Gihon Spring to the Pool of Siloam area, and it can be walked today."
+      },
+      {
+        "basis": "evidence",
+        "text": "The Siloam Inscription, written in ancient Hebrew in the tunnel wall, describes the meeting of the two digging teams. It was removed in the nineteenth century and is now held in Istanbul."
+      },
+      {
+        "basis": "disputed",
+        "text": "Scholars debate the exact date of the tunnel; the biblical link to Hezekiah is widely accepted, but some propose a different period."
+      }
+    ],
+    "spiritual": "Hezekiah prepared wisely, but the Bible makes clear that deliverance came from God, not from engineering alone. The story holds together human preparation and trust in the Lord, and it shows that faith can lead us to act responsibly.",
+    "application": [
+      "Prepare with wisdom for the challenges ahead while trusting God with the outcome.",
+      "Take time to thank God for the quiet work of those who built things you rely on.",
+      "Pray before big decisions, as Hezekiah did in his crisis."
+    ],
+    "topics": [
+      "Trust",
+      "Preparation",
+      "Water",
+      "Archaeology"
+    ],
+    "characters": [
+      "Hezekiah"
+    ],
+    "miracles": [],
+    "events": [
+      "Assyrian threat to Jerusalem",
+      "Hezekiah brings water into the city"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "pressure",
+      "prepare",
+      "outcome"
+    ],
+    "scripture": [
+      {
+        "reference": "2 Kings 20:20",
+        "summary": "Hezekiah makes a pool and a conduit and brings water into the city."
+      },
+      {
+        "reference": "2 Chronicles 32:30",
+        "summary": "Hezekiah closes the upper outlet of the Gihon spring and directs the water down to the city."
+      },
+      {
+        "reference": "2 Kings 19:14-19",
+        "summary": "Hezekiah brings the Assyrian threat to the Lord in prayer."
+      }
+    ],
+    "prayer": "Lord, you are my strength in every threat. Give me wisdom to prepare well and humility to trust you with the outcome. When pressure rises around me, teach me to bring my fear to you in prayer first, and to be thankful for the quiet work of others that sustains me.",
+    "reflection": "Think about how wisdom and trust work together.",
+    "reflectionQuestions": [
+      "What preparation is God asking of you, and what must you simply trust him with?",
+      "Who has quietly sustained you, and have you thanked them?"
+    ]
+  },
+  {
+    "id": "tel-dan-stele",
+    "name": "The Tel Dan Stele and the house of David",
+    "region": "Northern Israel",
+    "modernSetting": "Tel Dan, Upper Galilee",
+    "category": "Archaeological discoveries",
+    "story": [
+      "David is one of the most important figures in the Old Testament: shepherd, giant-slayer, king and psalmist. For a long time, the only written source naming him was the Bible itself, which led some to wonder whether he was a historical person at all.",
+      "In 1993 and 1994, archaeologists at Tel Dan in northern Israel found fragments of a stone inscription written in Aramaic and dated to the ninth century BC. It commemorates a victory by a neighbouring king and mentions an enemy king of Israel and a king of the house of David. The find was widely noted because it is an outside inscription that refers to David's dynasty."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "2 Samuel 7:11-16 records God's promise to establish the house of David, and the Gospels trace Jesus to David's line."
+      },
+      {
+        "basis": "account",
+        "text": "1 Kings 12:28-30 says Jeroboam set up a worship centre at Dan."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Fragments of the Tel Dan Stele were found in 1993 and 1994 and are now in the Israel Museum; the Aramaic text includes a phrase most scholars read as house of David."
+      },
+      {
+        "basis": "disputed",
+        "text": "A small number of scholars have argued for other readings of the phrase, though the majority view is that it names the dynasty of David."
+      }
+    ],
+    "spiritual": "The stele shows that the story of David's line was known to neighbours as well as to Israel. For Christians, it also highlights the importance of the Davidic promise, which the New Testament says is fulfilled in Jesus the Messiah.",
+    "application": [
+      "Thank God for the way history and Scripture reinforce each other, while remembering faith rests on more than artefacts.",
+      "Read the story of David again with fresh attention to his failures and his repentance.",
+      "Trace the promise of the Davidic line through to Jesus in Matthew 1."
+    ],
+    "topics": [
+      "Archaeology",
+      "David",
+      "Promise",
+      "Kingship"
+    ],
+    "characters": [
+      "David",
+      "Jeroboam"
+    ],
+    "miracles": [],
+    "events": [
+      "Division of the kingdom"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "promises",
+      "worship",
+      "thank"
+    ],
+    "scripture": [
+      {
+        "reference": "2 Samuel 7:11-16",
+        "summary": "God promises David a house and a kingdom that will endure."
+      },
+      {
+        "reference": "1 Kings 12:28-30",
+        "summary": "Jeroboam sets up golden calves at Bethel and Dan."
+      },
+      {
+        "reference": "Matthew 1:1",
+        "summary": "Matthew opens by calling Jesus the son of David."
+      }
+    ],
+    "prayer": "Faithful God, you keep your promises across generations. Thank you for the line of David and for Jesus, the promised King. Strengthen my confidence in your word, and let every discovery about the past lead me to worship you more than to admire the stones.",
+    "reflection": "Reflect on God's faithfulness to his promises.",
+    "reflectionQuestions": [
+      "How does knowing God keeps promises across generations affect your trust?",
+      "What would it mean to treat history as a servant of worship?"
+    ]
+  },
+  {
+    "id": "pilate-stone",
+    "name": "The Pilate Stone at Caesarea",
+    "region": "Coastal plain",
+    "modernSetting": "Caesarea Maritima, Israel",
+    "category": "Archaeological discoveries",
+    "story": [
+      "The Gospels tell us that Jesus was handed over to Pontius Pilate, the Roman governor of Judea, who presided over his trial and gave the order for crucifixion. Pilate also appears in Roman historians, but for a long time, no inscription from his own time had been discovered.",
+      "In 1961 archaeologists excavating the Roman theatre at Caesarea, on the Mediterranean coast, found a limestone block that had been reused as a step. It carried a Latin dedication naming Pontius Pilate as prefect of Judea. The stone is a rare piece of direct evidence for a person who appears in the story of the cross."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Luke 3:1 dates the ministry of John the Baptist to the time when Pontius Pilate was governor of Judea."
+      },
+      {
+        "basis": "account",
+        "text": "Matthew 27:1-2 and John 18:28-19:16 describe the trial of Jesus before Pilate."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "The Caesarea inscription, found in 1961, names Pontius Pilate and gives him the title prefect of Judea, and a copy is displayed at the site."
+      },
+      {
+        "basis": "evidence",
+        "text": "Roman historians Tacitus and Josephus also mention Pilate, and Tacitus records that Christ was executed under Pilate in the reign of Tiberius."
+      }
+    ],
+    "spiritual": "The cross is anchored in real history, in the reign of a real emperor and the office of a real governor. The Christian message is not a myth set in a timeless world but news about events in time and place.",
+    "application": [
+      "Hold both the historical weight and the personal meaning of the cross.",
+      "Thank God that he entered real history for you.",
+      "Ask for courage when truth is costly, as Pilate failed to find it."
+    ],
+    "topics": [
+      "Crucifixion",
+      "History",
+      "Truth",
+      "Archaeology"
+    ],
+    "characters": [
+      "Pontius Pilate",
+      "Jesus"
+    ],
+    "miracles": [],
+    "events": [
+      "Trial of Jesus before Pilate"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "governor",
+      "entered",
+      "history"
+    ],
+    "scripture": [
+      {
+        "reference": "Luke 3:1",
+        "summary": "Luke dates the start of John the Baptist's ministry by naming Pontius Pilate as governor of Judea."
+      },
+      {
+        "reference": "Matthew 27:1-2",
+        "summary": "Jesus is bound and delivered to Pilate."
+      },
+      {
+        "reference": "John 18:33-38",
+        "summary": "Pilate questions Jesus about kingship and truth."
+      }
+    ],
+    "prayer": "Lord Jesus, you entered real history and suffered under a real governor for my sake. Thank you for the cross. Give me courage to stand for truth when it is costly, and let the facts of your death and resurrection anchor my faith.",
+    "reflection": "Consider why the historical anchor matters.",
+    "reflectionQuestions": [
+      "What difference does it make that the cross happened in real history?",
+      "Where do you need courage to stand for truth?"
+    ]
+  },
+  {
+    "id": "valley-of-elah",
+    "name": "The Valley of Elah: David and Goliath",
+    "region": "Judean foothills",
+    "modernSetting": "Elah Valley, Israel",
+    "category": "Characters",
+    "story": [
+      "The armies of Israel and the Philistines faced each other across the Valley of Elah. Every day Goliath, a warrior from Gath, came out and challenged Israel to send a man to fight him. King Saul and his soldiers were terrified, and no one volunteered.",
+      "David was a young shepherd who had come to bring supplies to his brothers. He heard the challenge and refused to see it as an unwinnable fight. Declining Saul's armour, he went out with a sling and five smooth stones, trusting in the name of the Lord. One stone struck Goliath and the Philistines fled."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "1 Samuel 17 records the confrontation in the Valley of Elah and David's words of trust in the Lord."
+      },
+      {
+        "basis": "account",
+        "text": "David tells Goliath that the battle belongs to the Lord, not to the sword or spear."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "The Elah Valley lies between the hill country of Judah and the Philistine plain, which fits the setting described in 1 Samuel 17:1-3."
+      },
+      {
+        "basis": "disputed",
+        "text": "At Khirbet Qeiyafa on the valley's edge, excavators uncovered a fortified city from around the early tenth century BC; scholars disagree about whether it was an Israelite or a Philistine city and how it relates to David."
+      }
+    ],
+    "spiritual": "David's courage did not come from strength or experience but from his trust in God's name. The story encourages anyone who faces something far bigger than themselves to remember that the battle is the Lord's, and to act with faith rather than fear.",
+    "application": [
+      "Name the giant you are facing and ask God for courage to take the next faithful step.",
+      "Decline borrowed armour and use the gifts God has actually given you.",
+      "Remember past faithfulness as David did with the lion and the bear."
+    ],
+    "topics": [
+      "Courage",
+      "Faith",
+      "Giants",
+      "Shepherd"
+    ],
+    "characters": [
+      "David",
+      "Goliath",
+      "Saul"
+    ],
+    "miracles": [],
+    "events": [
+      "Battle in the Valley of Elah"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "strength",
+      "faithful",
+      "courage"
+    ],
+    "scripture": [
+      {
+        "reference": "1 Samuel 17:32-50",
+        "summary": "David volunteers to face Goliath and defeats him with a sling and a stone."
+      },
+      {
+        "reference": "Psalm 27:1-3",
+        "summary": "David declares the Lord his light and refuses fear even when armies gather."
+      }
+    ],
+    "prayer": "Lord God, you give courage to the weak and strength to the small. When I face a giant that is bigger than me, remind me that the battle is yours. Help me to take the next faithful step, to use what you have given me, and to trust your name over my fear.",
+    "reflection": "Consider what trusting God's name looks like in your giant.",
+    "reflectionQuestions": [
+      "What giant are you facing today?",
+      "What past faithfulness of God can you remember to strengthen your trust?"
+    ]
+  },
+  {
+    "id": "damascus-road",
+    "name": "The Damascus Road: Paul's conversion",
+    "region": "Syria",
+    "modernSetting": "Damascus, Syria",
+    "category": "Testimonies",
+    "story": [
+      "Saul of Tarsus was a zealous Pharisee who believed that the followers of Jesus were a danger, and he travelled toward Damascus with authority to arrest them. On the road, a light from heaven flashed around him, and he fell to the ground and heard a voice asking why he was persecuting him.",
+      "Saul asked who was speaking, and the answer came, I am Jesus, whom you are persecuting. He was led into Damascus blind and prayed for three days. A disciple named Ananias, despite his fear, went to him and laid hands on him, and Saul received his sight and was baptised. He soon began to proclaim that Jesus is the Son of God."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Acts 9:1-19 records the vision, the blindness, Ananias and the baptism of Saul; Paul retells his story in Acts 22 and Acts 26."
+      },
+      {
+        "basis": "account",
+        "text": "Paul refers to his earlier life as a persecutor in Galatians 1:13-17."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "tradition",
+        "text": "A street in the old city of Damascus is called Straight Street, a name taken from Acts 9:11, and a chapel associated with Ananias is venerated nearby; the identification of the exact places rests on tradition."
+      },
+      {
+        "basis": "evidence",
+        "text": "Damascus was a major city of the Roman province of Syria, and Jewish communities lived there, which is consistent with the setting of Acts 9."
+      }
+    ],
+    "spiritual": "Paul's story shows that Jesus can turn his fiercest opponent into his messenger. No one is beyond the reach of his grace, and God may also use ordinary people like Ananias, who were afraid, to bring someone into his family.",
+    "application": [
+      "Pray for someone who seems far from faith, remembering that Paul was once an opponent.",
+      "Obey when God nudges you toward a person you fear, as Ananias did.",
+      "Tell your own story of change honestly and simply."
+    ],
+    "topics": [
+      "Conversion",
+      "Grace",
+      "Testimony",
+      "Forgiveness"
+    ],
+    "characters": [
+      "Paul",
+      "Ananias",
+      "Jesus"
+    ],
+    "miracles": [],
+    "events": [
+      "Conversion of Saul"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "persecutor",
+      "messenger",
+      "ananias"
+    ],
+    "scripture": [
+      {
+        "reference": "Acts 9:1-19",
+        "summary": "Saul meets the risen Jesus on the road to Damascus and is baptised."
+      },
+      {
+        "reference": "Galatians 1:13-17",
+        "summary": "Paul recalls his earlier life as a persecutor and God's call to him."
+      },
+      {
+        "reference": "1 Timothy 1:12-16",
+        "summary": "Paul gives thanks that Christ showed him mercy."
+      }
+    ],
+    "prayer": "Lord Jesus, you met a persecutor on the road and made him your messenger. Thank you for your mercy toward me. Soften the hearts of those who resist you, give me courage like Ananias to obey you, and let my own story point others to your grace.",
+    "reflection": "Think of someone you want to pray for.",
+    "reflectionQuestions": [
+      "Who in your life seems furthest from faith, and how might you pray for them?",
+      "What is your own story of encountering Jesus?"
+    ]
+  },
+  {
+    "id": "jacobs-well",
+    "name": "Jacob's Well and the woman of Samaria",
+    "region": "Samaria",
+    "modernSetting": "Near Nablus, West Bank",
+    "category": "Testimonies",
+    "story": [
+      "Jesus stopped at a well near the Samaritan town of Sychar, tired from the journey, and asked a woman who came for water to give him a drink. Jews and Samaritans were not on friendly terms, and men did not usually talk to women in public, so the woman was surprised.",
+      "Jesus offered her living water and spoke about her own life with honesty and kindness. She left her water jar and went to tell her town, asking whether this could be the Messiah, and many Samaritans came to believe. The story shows Jesus crossing barriers of ethnicity, gender and reputation to bring good news."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "John 4:1-42 records the conversation at the well and the belief of many Samaritans."
+      },
+      {
+        "basis": "account",
+        "text": "Jesus tells the woman that true worshippers will worship the Father in spirit and truth."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "tradition",
+        "text": "A deep well beneath a church complex near Nablus has been identified as Jacob's Well since at least the early centuries of the church, and pilgrims have visited it for a very long time."
+      },
+      {
+        "basis": "evidence",
+        "text": "The relationship between Jews and Samaritans was marked by long-standing tension, a background John notes in John 4:9."
+      }
+    ],
+    "spiritual": "Jesus meets people where they are, names their need gently, and offers them life. The woman who was overlooked became a witness to her whole town. The story invites us to approach others without prejudice and to receive the living water ourselves.",
+    "application": [
+      "Initiate a kind conversation with someone you might usually avoid.",
+      "Bring your thirst honestly to Jesus rather than hiding it.",
+      "Share what Jesus has done in simple words with people near you."
+    ],
+    "topics": [
+      "Living water",
+      "Samaria",
+      "Worship",
+      "Testimony"
+    ],
+    "characters": [
+      "Jesus",
+      "The Samaritan woman"
+    ],
+    "miracles": [],
+    "events": [
+      "Jesus in Samaria"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "prejudice",
+      "someone",
+      "worship"
+    ],
+    "scripture": [
+      {
+        "reference": "John 4:1-42",
+        "summary": "Jesus speaks with a Samaritan woman at Jacob's Well and many of her town believe."
+      },
+      {
+        "reference": "John 4:23-24",
+        "summary": "True worship is in spirit and truth."
+      },
+      {
+        "reference": "Isaiah 55:1",
+        "summary": "An invitation to all who thirst to come to the waters."
+      }
+    ],
+    "prayer": "Jesus, you sat at a well and spoke kindly to someone others avoided. Give me living water for my own thirst. Free me from prejudice, make me bold to speak of you with gentleness, and help me worship you in spirit and truth.",
+    "reflection": "Ask Jesus for the water only he can give.",
+    "reflectionQuestions": [
+      "What are you thirsty for right now?",
+      "Who might God be asking you to approach with kindness?"
+    ]
+  },
+  {
+    "id": "psalm-23",
+    "name": "Psalm 23: The Lord is my shepherd",
+    "region": "Judea",
+    "modernSetting": "Judean hills and wilderness, Israel",
+    "category": "Encouragement",
+    "story": [
+      "Psalm 23 is one of the most loved passages in the Bible. It is a short song attributed to David, who knew the work of a shepherd, and it describes God as the one who leads, restores and protects. The pictures are simple and deeply comforting: green pasture, still water, a path, a table and a house.",
+      "The psalm moves from the image of a shepherd with his flock to that of a host welcoming a guest. It acknowledges the valley of deep darkness, but says God is present even there. It ends with confidence that goodness and mercy will follow, and that the worshipper will dwell in the Lord's house."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Psalm 23 carries the heading a psalm of David and uses shepherd and host imagery for God's care."
+      },
+      {
+        "basis": "account",
+        "text": "Jesus calls himself the good shepherd in John 10:11."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Shepherding was a common way of life in the Judean hills, with flocks led across dry, rocky terrain to find grass and water, which gives the psalm's imagery a concrete background."
+      },
+      {
+        "basis": "disputed",
+        "text": "The Hebrew phrase often translated shadow of death can also be read as deep darkness; some translators prefer one reading and some the other, and both readings point to God's presence in danger."
+      }
+    ],
+    "spiritual": "The psalm answers the deepest human fears with trust: I will lack nothing because the Lord is with me. It does not deny hardship, but places it inside God's care. Christians hear in it the voice of the good shepherd, Jesus, who knows his own.",
+    "application": [
+      "Read Psalm 23 slowly, pausing on each image, and let it quiet you.",
+      "Name a dark valley you are in and say aloud that God is with you in it.",
+      "Rest, remembering that you do not have to carry everything alone."
+    ],
+    "topics": [
+      "Comfort",
+      "Trust",
+      "Peace",
+      "Shepherd"
+    ],
+    "characters": [
+      "David",
+      "Jesus"
+    ],
+    "miracles": [],
+    "events": [],
+    "language": "en",
+    "prayerAnchors": [
+      "shepherd",
+      "goodness",
+      "nothing"
+    ],
+    "scripture": [
+      {
+        "reference": "Psalm 23:1-6",
+        "summary": "The Lord as shepherd and host who leads, restores and protects."
+      },
+      {
+        "reference": "John 10:11-15",
+        "summary": "Jesus says he is the good shepherd who lays down his life for the sheep."
+      },
+      {
+        "reference": "Ezekiel 34:11-16",
+        "summary": "God promises to shepherd and rescue his scattered people."
+      }
+    ],
+    "prayer": "Lord, you are my shepherd and I lack nothing that you do not supply. Lead me to still waters, restore my soul, and walk with me through the dark valleys. Thank you that your goodness and mercy follow me all my days.",
+    "reflection": "Let the psalm quiet your heart.",
+    "reflectionQuestions": [
+      "Which line of Psalm 23 do you most need today, and why?",
+      "Where do you most need to feel God's presence in a hard place?"
+    ]
+  },
+  {
+    "id": "isaiah-41-do-not-fear",
+    "name": "Isaiah 41: Do not fear, I am with you",
+    "region": "Exile era",
+    "modernSetting": "Ancient Judah and Babylon",
+    "category": "Encouragement",
+    "story": [
+      "Isaiah 40 to 55 speaks to a people who feel abandoned, many of them in exile far from home. In that setting, God speaks words of comfort, reminding them that he is with them, that he has chosen them, and that he will strengthen and help them.",
+      "In Isaiah 41:10, God says do not fear for I am with you, do not be dismayed for I am your God. He promises to strengthen, help and uphold his people with his righteous right hand. The words are not a promise that trouble will vanish but that God himself will be present in it."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Isaiah 41:10 records God's promise to be with his people, strengthen them and uphold them."
+      },
+      {
+        "basis": "account",
+        "text": "Isaiah 43:1-2 adds that God will be with them through water and fire."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Many scholars place the setting of Isaiah 40 to 55 in the period of the Babylonian exile in the sixth century BC, when Judah's leaders had been taken to Babylon."
+      },
+      {
+        "basis": "tradition",
+        "text": "Jewish and Christian readers have long taken these chapters as comfort for any believer facing fear, not only for those in exile."
+      }
+    ],
+    "spiritual": "God does not only tell us not to fear; he gives the reason: I am with you. The foundation of courage is God's presence and character, not our own strength. The words invite us to rest in a God who holds us.",
+    "application": [
+      "Write Isaiah 41:10 on a card and carry it this week.",
+      "When fear rises, pause and say that God is with you.",
+      "Encourage someone who is afraid by sharing these words gently."
+    ],
+    "topics": [
+      "Fear",
+      "Comfort",
+      "Strength",
+      "Presence"
+    ],
+    "characters": [
+      "Isaiah"
+    ],
+    "miracles": [],
+    "events": [
+      "Babylonian exile"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "presence",
+      "strength",
+      "right"
+    ],
+    "scripture": [
+      {
+        "reference": "Isaiah 41:10",
+        "summary": "God tells his people not to fear because he is with them and will strengthen and uphold them."
+      },
+      {
+        "reference": "Isaiah 43:1-2",
+        "summary": "God calls his people by name and promises to be with them through water and fire."
+      },
+      {
+        "reference": "Philippians 4:6-7",
+        "summary": "Pray with thanksgiving and receive the peace of God."
+      }
+    ],
+    "prayer": "Faithful God, you say do not fear for you are with me. When anxiety fills my mind, steady me with your presence. Hold me with your strong right hand, give me strength for today, and let your peace guard my heart.",
+    "reflection": "Rest in the promise of God's presence.",
+    "reflectionQuestions": [
+      "What fear do you most need to hand to God today?",
+      "How does knowing God is with you change how you face it?"
+    ]
+  },
+  {
+    "id": "psalms-of-ascent",
+    "name": "Psalms of Ascent: worship on the road to Jerusalem",
+    "region": "Jerusalem",
+    "modernSetting": "Temple Mount area, Jerusalem",
+    "category": "Worship",
+    "story": [
+      "Psalms 120 to 134 are called songs of ascent, and many scholars think pilgrims sang them as they climbed up to Jerusalem for the great feasts. They are short and personal, full of longing for God, concern for peace, and gladness at being in his presence.",
+      "Psalm 122 opens with joy at the invitation to go to the house of the Lord, and Psalm 121 lifts the eyes to the hills and asks where help comes from. Together they show worship as a journey, not only a place. Each step is a prayer, and the whole road is lifted by shared song and expectation."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Psalms 120 to 134 each carry the heading a song of ascents."
+      },
+      {
+        "basis": "account",
+        "text": "Psalm 122:1 expresses joy at going to the house of the Lord, and Psalm 121 declares that help comes from the Lord who made heaven and earth."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations south of the Temple Mount have uncovered broad stone steps leading toward the Temple area from the time of Herod, which are commonly understood to have been used by pilgrims."
+      },
+      {
+        "basis": "disputed",
+        "text": "Scholars debate whether the songs of ascents were sung on pilgrim journeys, by priests on the temple steps, or on returning from exile; the pilgrim setting is the most widely held view."
+      }
+    ],
+    "spiritual": "These psalms teach us to see our journey toward God as worship itself. We climb together, lift our eyes, and find joy in gathering with God's people. They are a good school for prayer in any place.",
+    "application": [
+      "Sing or read a psalm of ascent on the way to church or work this week.",
+      "Pray for the peace of your own city, as Psalm 122 prays for Jerusalem.",
+      "Look up and remember that your help comes from the Lord."
+    ],
+    "topics": [
+      "Worship",
+      "Pilgrimage",
+      "Joy",
+      "Psalms"
+    ],
+    "characters": [
+      "David"
+    ],
+    "miracles": [],
+    "events": [
+      "Pilgrim festivals in Jerusalem"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "journey",
+      "worship",
+      "prayer"
+    ],
+    "scripture": [
+      {
+        "reference": "Psalm 121:1-8",
+        "summary": "The Lord watches over those who journey and keeps them from harm."
+      },
+      {
+        "reference": "Psalm 122:1-9",
+        "summary": "Joy at going to the house of the Lord and a prayer for the peace of Jerusalem."
+      },
+      {
+        "reference": "Psalm 134:1-3",
+        "summary": "A closing call to bless the Lord in his house."
+      }
+    ],
+    "prayer": "Lord, my help comes from you. Turn my journey into worship and my ordinary steps into prayer. Gather your people with joy, give peace to our cities, and teach me to lift my eyes to you each day.",
+    "reflection": "Treat your day as a pilgrimage.",
+    "reflectionQuestions": [
+      "Where do you need to lift your eyes to the Lord today?",
+      "How could your daily route become a place of prayer?"
+    ]
+  },
+  {
+    "id": "babylonian-exile",
+    "name": "The Babylonian exile and Jeremiah's letter",
+    "region": "Babylon",
+    "modernSetting": "Southern Iraq and Jerusalem",
+    "category": "Historical events",
+    "story": [
+      "In 597 BC and again in 586 BC, Babylonian armies attacked Jerusalem. Many of the people were taken into exile, and the temple was destroyed. For a community that believed God dwelt in Zion, it was a crisis of faith and identity.",
+      "In this context, the prophet Jeremiah sent a letter to the exiles telling them to build houses, plant gardens, marry and seek the peace of the city where they lived. He told them that God had plans for their welfare and a future with hope, and that they would find him when they sought him with all their heart. The exile became a time of reflection, preservation of Scripture and renewed hope."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "2 Kings 24 and 25 describe the capture of Jerusalem and the deportations to Babylon."
+      },
+      {
+        "basis": "account",
+        "text": "Jeremiah 29:4-14 records the letter to the exiles and the promise of a future and hope."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Babylonian chronicle tablets record the capture of Jerusalem in 597 BC and name its king, and ration tablets found in Babylon list Jehoiachin, king of Judah, among those receiving supplies."
+      },
+      {
+        "basis": "evidence",
+        "text": "Archaeological layers in Jerusalem show destruction and burning from the early sixth century BC, which matches the biblical account of the city's fall."
+      }
+    ],
+    "spiritual": "The exile teaches that God can be found even where we feel displaced. He asked his people to live fully and seek the good of the place they were in, while holding on to hope for restoration. It offers courage for any season of waiting.",
+    "application": [
+      "Seek the good of the place where you are now, even if it is not where you hoped to be.",
+      "Hold on to hope in a season of waiting and ask God to show you his plans.",
+      "Keep reading Scripture in hard times, as the exiles did."
+    ],
+    "topics": [
+      "Exile",
+      "Hope",
+      "Waiting",
+      "Jeremiah"
+    ],
+    "characters": [
+      "Jeremiah",
+      "Jehoiachin"
+    ],
+    "miracles": [],
+    "events": [
+      "Fall of Jerusalem",
+      "Babylonian exile"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "promise",
+      "waiting",
+      "future"
+    ],
+    "scripture": [
+      {
+        "reference": "Jeremiah 29:4-14",
+        "summary": "Jeremiah tells the exiles to seek the welfare of the city and promises a future and hope."
+      },
+      {
+        "reference": "2 Kings 25:1-21",
+        "summary": "The fall of Jerusalem and the deportation to Babylon."
+      },
+      {
+        "reference": "Psalm 137:1-4",
+        "summary": "The exiles weep by the rivers of Babylon and remember Zion."
+      }
+    ],
+    "prayer": "God of hope, in seasons where I feel far from home, teach me to live faithfully where I am. Help me seek the good of the place you have put me, and hold on to your promise of a future with hope. Be near to everyone who is waiting.",
+    "reflection": "Ask God to meet you in a place of waiting.",
+    "reflectionQuestions": [
+      "Where are you in a season of waiting, and how could you seek good there?",
+      "What promise of God do you most need to hold on to?"
+    ]
+  },
+  {
+    "id": "caesarea-philippi",
+    "name": "Caesarea Philippi: who do you say I am?",
+    "region": "Northern Galilee",
+    "modernSetting": "Banias, Golan Heights",
+    "category": "Places",
+    "story": [
+      "At the foot of Mount Hermon, near a spring that feeds the Jordan River, lay the city of Caesarea Philippi. Its landscape was dotted with temples and shrines to pagan gods, including a cave associated with the god Pan.",
+      "It was here that Jesus asked his disciples who people said he was, and then who they said he was. Peter answered that he was the Messiah, the Son of the living God. Jesus said he would build his church on this confession, and from this point he began to speak openly of his coming suffering, death and resurrection. Peter, who had just spoken so boldly, quickly struggled to accept this path, which shows how hard it is to follow a Messiah who serves and suffers rather than conquers."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Matthew 16:13-20 and Mark 8:27-30 record the question and Peter's confession of Jesus as the Messiah."
+      },
+      {
+        "basis": "account",
+        "text": "Matthew adds Jesus' words about building his church on this confession."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations at Banias have revealed a large cave and spring with niches in the cliff face that held statues, along with remains of temples, consistent with a centre of pagan worship in the Roman period."
+      },
+      {
+        "basis": "disputed",
+        "text": "Some interpreters disagree about what Jesus means by the rock on which he will build his church, whether Peter himself, Peter's confession, or both."
+      }
+    ],
+    "spiritual": "The question Jesus asks is the question every person faces. It was asked in a place crowded with other gods, a reminder that confession of Christ is made in the midst of many competing loyalties.",
+    "application": [
+      "Answer the question for yourself: who do you say Jesus is?",
+      "Notice the competing loyalties around you and bring them to God.",
+      "Share your answer with someone you trust."
+    ],
+    "topics": [
+      "Confession",
+      "Identity",
+      "Messiah",
+      "Discipleship"
+    ],
+    "characters": [
+      "Jesus",
+      "Peter"
+    ],
+    "miracles": [],
+    "events": [
+      "Peter's confession"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "competing",
+      "loyalties",
+      "messiah"
+    ],
+    "scripture": [
+      {
+        "reference": "Matthew 16:13-20",
+        "summary": "Jesus asks who people say he is and Peter confesses him as Messiah."
+      },
+      {
+        "reference": "Mark 8:27-30",
+        "summary": "Mark's account of the same question."
+      },
+      {
+        "reference": "Colossians 1:15-20",
+        "summary": "Paul describes Christ's supremacy over all things."
+      }
+    ],
+    "prayer": "Lord Jesus, you ask me who I say you are. Give me a clear heart to confess you as Lord and Messiah. Free me from competing loyalties and make my answer real in the way I live today.",
+    "reflection": "Answer the question Jesus asks in your own words.",
+    "reflectionQuestions": [
+      "Who is Jesus to you right now, in your own words?",
+      "What loyalties compete with Jesus for your heart?"
+    ]
+  },
+  {
+    "id": "ruth-and-bethlehem",
+    "name": "Ruth in the fields of Bethlehem",
+    "region": "Judea",
+    "modernSetting": "Bethlehem and the Moab plateau",
+    "category": "Characters",
+    "story": [
+      "Ruth was a woman from Moab who married into a family from Bethlehem that had moved because of famine. After her husband died, she chose to stay with her mother-in-law Naomi, saying that Naomi's people would be her people and Naomi's God her God.",
+      "Back in Bethlehem, Ruth gathered leftover grain in the field of a relative named Boaz, who treated her with kindness and protected her. In time, Boaz redeemed the family's land and married Ruth. Their descendants included King David, and so Ruth, a foreigner, appears in the family line of Jesus. Her story is a short, quiet book in which no miracle is recorded, yet the hand of God is seen throughout in meals, harvests, kindness and promises kept."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Ruth 1:16-17 records Ruth's pledge of loyalty to Naomi and to Naomi's God."
+      },
+      {
+        "basis": "account",
+        "text": "Matthew 1:5 lists Ruth in the genealogy of Jesus."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Ancient Israelite law allowed the poor and the foreigner to gather leftover grain from the edges of fields, as set out in Leviticus 19:9-10 and Deuteronomy 24:19."
+      },
+      {
+        "basis": "tradition",
+        "text": "Jewish and Christian tradition places Ruth's fields near Bethlehem, in the countryside around the modern town."
+      }
+    ],
+    "spiritual": "Ruth shows that God's steady love works in ordinary loyalty and kindness. A foreign widow becomes an ancestor of the Messiah, and God's purposes include people the world overlooks. Faithful commitment, like Ruth's and Boaz's, can carry great meaning beyond what we see.",
+    "application": [
+      "Show faithful loyalty to someone in need this week.",
+      "Practise generosity like Boaz, leaving something for those in need.",
+      "Trust that God can use your small acts of faithfulness in ways you cannot see."
+    ],
+    "topics": [
+      "Loyalty",
+      "Kindness",
+      "Redemption",
+      "Family"
+    ],
+    "characters": [
+      "Ruth",
+      "Naomi",
+      "Boaz"
+    ],
+    "miracles": [],
+    "events": [
+      "Ruth's return to Bethlehem"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "faithfulness",
+      "overlooks",
+      "faithful"
+    ],
+    "scripture": [
+      {
+        "reference": "Ruth 1:16-17",
+        "summary": "Ruth commits herself to Naomi and to Naomi's God."
+      },
+      {
+        "reference": "Ruth 2:1-12",
+        "summary": "Boaz shows kindness to Ruth in the field."
+      },
+      {
+        "reference": "Matthew 1:5-6",
+        "summary": "Ruth appears in the genealogy of Jesus."
+      }
+    ],
+    "prayer": "Faithful God, thank you for Ruth and for quiet loyalty. Make me kind and generous like Boaz and faithful like Ruth. Use my small acts of faithfulness for your purposes, and thank you that your love includes those the world overlooks.",
+    "reflection": "Think about the quiet ways God works.",
+    "reflectionQuestions": [
+      "Who needs your loyalty right now?",
+      "How might God use a small act of faithfulness you are tempted to dismiss?"
+    ]
+  },
+  {
+    "id": "mount-sinai",
+    "name": "Mount Sinai: the law given",
+    "region": "Sinai Peninsula",
+    "modernSetting": "Sinai Peninsula, Egypt (location debated)",
+    "category": "Places",
+    "story": [
+      "After leading Israel out of Egypt, Moses brought the people to a mountain in the wilderness. Exodus says God spoke there, gave the Ten Commandments, and made a covenant with a people he had just rescued. The order matters: rescue came first, then instruction. God did not ask for obedience in order to earn freedom; the law was given to a people already freed.",
+      "The scene is full of awe. The mountain is covered in cloud, the people keep their distance, and Moses goes up alone to meet God. At the foot of the mountain the people soon make a golden calf, which shows how quickly hearts drift even after dramatic rescue. The covenant is renewed because God is merciful as well as holy."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Exodus 19:1-6 says Israel camped at the mountain and that God called them his treasured people."
+      },
+      {
+        "basis": "account",
+        "text": "Exodus 20:1-17 records the Ten Commandments, and Exodus 32 records the golden calf."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "disputed",
+        "text": "The exact location of Mount Sinai is debated: Jebel Musa in the southern Sinai has been the traditional site since late antiquity, while some scholars propose other mountains in the Sinai or Arabia, and no site is universally accepted."
+      },
+      {
+        "basis": "tradition",
+        "text": "The monastery of St Catherine at the foot of Jebel Musa has marked the site for Christian pilgrims since the sixth century."
+      }
+    ],
+    "spiritual": "Sinai shows that God's commands come wrapped in his rescue. The law is given by the God who has already lifted his people out of slavery, so obedience is a response to grace rather than a way to buy it.",
+    "application": [
+      "Remember what God has already done for you before you ask what he requires.",
+      "Read the Ten Commandments slowly as a description of a free life under God.",
+      "Notice where you have made a golden calf out of comfort or success."
+    ],
+    "topics": [
+      "Covenant",
+      "Law",
+      "Freedom",
+      "Holiness"
+    ],
+    "characters": [
+      "Moses",
+      "Aaron"
+    ],
+    "miracles": [],
+    "events": [
+      "The giving of the law at Sinai"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "rescued",
+      "covenant",
+      "freedom"
+    ],
+    "scripture": [
+      {
+        "reference": "Exodus 19:1-8",
+        "summary": "Israel arrives at the mountain and hears the covenant offer."
+      },
+      {
+        "reference": "Exodus 20:1-17",
+        "summary": "The Ten Commandments begin with God's rescue from Egypt."
+      },
+      {
+        "reference": "Exodus 32:1-14",
+        "summary": "The golden calf and Moses' intercession."
+      },
+      {
+        "reference": "Deuteronomy 5:1-22",
+        "summary": "Moses retells the commandments to a new generation."
+      }
+    ],
+    "prayer": "Holy God, you rescued your people before you gave them your law. Thank you that I am rescued, not earning my place. Help me keep your covenant out of love and not fear, and show me where I have built idols of comfort. Lead me into the freedom that comes from walking with you.",
+    "reflection": "Reflect on how being rescued shapes the way you hear God's commands.",
+    "reflectionQuestions": [
+      "How does it change obedience to remember that you were rescued first?",
+      "What small idol have you been tempted to build lately?"
+    ]
+  },
+  {
+    "id": "red-sea-crossing",
+    "name": "Crossing the Sea: rescue from Egypt",
+    "region": "Egypt / Sinai",
+    "modernSetting": "Near the Suez region (location debated)",
+    "category": "Miracles",
+    "story": [
+      "Israel stood at the edge of the sea with Pharaoh's army behind them and water in front. Exodus records that Moses told the people not to be afraid, because the Lord would fight for them and they only needed to be still. God opened a path through the water, and the people crossed on dry ground while the pursuing army was swept away.",
+      "The crossing became the great story of rescue that Israel retold in psalms, feasts and songs for centuries. It shows God making a way where none exists. The people celebrated with Miriam's song, yet only days later they grumbled in the desert, a reminder that remembering is a daily discipline."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Exodus 14:13-31 describes the crossing and the end of the Egyptian pursuit."
+      },
+      {
+        "basis": "account",
+        "text": "Exodus 15:1-21 records the song of Moses and Miriam after the crossing."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "disputed",
+        "text": "The route of the exodus and the body of water crossed are debated: the Hebrew phrase often translated Red Sea literally reads sea of reeds, and scholars propose several locations in the Suez region."
+      },
+      {
+        "basis": "evidence",
+        "text": "Egyptian records show that Semitic peoples lived in the eastern Nile delta in the second millennium BC, but no Egyptian text names Moses or the exodus."
+      }
+    ],
+    "spiritual": "The sea shows that God is able to make a way out of impossible situations. Israel did not save itself; it was asked to trust and move, and God did what only he could do.",
+    "application": [
+      "Name the 'sea' in front of you and bring it to God in prayer.",
+      "Retell a past rescue to yourself so you can face the present with courage.",
+      "Take the next faithful step even when the whole path is not visible."
+    ],
+    "topics": [
+      "Rescue",
+      "Trust",
+      "Deliverance",
+      "Song"
+    ],
+    "characters": [
+      "Moses",
+      "Miriam",
+      "Pharaoh"
+    ],
+    "miracles": [
+      "Parting of the sea"
+    ],
+    "events": [
+      "The exodus from Egypt"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "impossible",
+      "still"
+    ],
+    "scripture": [
+      {
+        "reference": "Exodus 14:10-31",
+        "summary": "The crossing of the sea."
+      },
+      {
+        "reference": "Exodus 15:1-21",
+        "summary": "The song celebrating the rescue."
+      },
+      {
+        "reference": "Psalm 77:16-20",
+        "summary": "The psalmist remembers God's path through the waters."
+      },
+      {
+        "reference": "Hebrews 11:29",
+        "summary": "The crossing is held up as an act of faith."
+      }
+    ],
+    "prayer": "Lord, you make a way where I cannot see one. When I stand before an impossible sea, help me be still and trust you to fight for me. Teach me to remember your past rescues and to sing before the whole path is clear. Give me courage for the next step.",
+    "reflection": "Reflect on a time God made a way you did not expect.",
+    "reflectionQuestions": [
+      "What is the sea in front of you right now?",
+      "Which past rescue could you retell to strengthen your trust?"
+    ]
+  },
+  {
+    "id": "walls-of-jericho",
+    "name": "Jericho: the walls fall",
+    "region": "Jordan Valley",
+    "modernSetting": "Tell es-Sultan, near Jericho, West Bank",
+    "category": "Historical events",
+    "story": [
+      "After crossing the Jordan, Israel faced the fortified city of Jericho. Joshua received unusual instructions: the army and priests were to march around the city once a day for six days, and on the seventh day seven times, with the trumpets sounding. At the signal the people shouted and the walls fell.",
+      "The strategy was not a clever military plan but an act of obedience that made the victory clearly God's. Rahab, who had hidden the spies and trusted the God of Israel, was rescued with her household, a surprising sign that God's mercy reaches outsiders who trust him. The story asks readers whether they will trust God's way even when it looks foolish, and whether they will welcome people the world calls enemies."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Joshua 6:1-21 describes the march, the shout and the fall of the walls."
+      },
+      {
+        "basis": "account",
+        "text": "Joshua 2 and 6:22-25 tell how Rahab helped the spies and was spared."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations at Tell es-Sultan have uncovered one of the oldest known walled settlements in the world, with a stone tower dating to the Neolithic period."
+      },
+      {
+        "basis": "disputed",
+        "text": "Scholars disagree about the date of the destruction of Late Bronze Age Jericho: Kathleen Kenyon dated the main collapse to about 1550 BC, while others, including John Garstang and Bryant Wood, argued for a later date; the question remains debated."
+      }
+    ],
+    "spiritual": "Jericho teaches that God's victories are received in obedience and trust rather than in human strength. It also shows his welcome to a stranger like Rahab, whose faith is later remembered in the New Testament.",
+    "application": [
+      "Obey the next instruction you have been given even if it seems strange.",
+      "Welcome people others consider outsiders.",
+      "Celebrate victories as God's gifts rather than your own achievements."
+    ],
+    "topics": [
+      "Obedience",
+      "Faith",
+      "Mercy",
+      "Victory"
+    ],
+    "characters": [
+      "Joshua",
+      "Rahab"
+    ],
+    "miracles": [],
+    "events": [
+      "The fall of Jericho"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "obedience",
+      "Rahab"
+    ],
+    "scripture": [
+      {
+        "reference": "Joshua 6:1-27",
+        "summary": "The fall of Jericho."
+      },
+      {
+        "reference": "Joshua 2:1-21",
+        "summary": "Rahab hides the spies."
+      },
+      {
+        "reference": "Hebrews 11:30-31",
+        "summary": "Faith at Jericho and Rahab's faith."
+      },
+      {
+        "reference": "James 2:25",
+        "summary": "Rahab's faith expressed in action."
+      }
+    ],
+    "prayer": "God of Jericho, you give victories to those who trust and obey. Help me follow your instructions in obedience even when they seem strange, and keep me from relying on my own strength. Like Rahab, let me welcome your mercy with open hands. Teach me to march in faith today.",
+    "reflection": "Reflect on where obedience, not strategy, is being asked of you.",
+    "reflectionQuestions": [
+      "What instruction from God have you been delaying?",
+      "Who is an outsider you could welcome as Rahab was welcomed?"
+    ]
+  },
+  {
+    "id": "esther-at-susa",
+    "name": "Esther: for such a time as this",
+    "region": "Persian Empire",
+    "modernSetting": "Susa, southwestern Iran",
+    "category": "Characters",
+    "story": [
+      "Esther was a young Jewish woman who became queen in the Persian court at Susa, hiding her heritage on the advice of her cousin Mordecai. When the official Haman plotted to destroy the Jewish people throughout the empire, Mordecai urged Esther to approach the king, even though entering uninvited could cost her life.",
+      "Esther asked her people to fast with her for three days, then risked the king's court. Her courage led to the plot being exposed and the Jewish people being protected. The book never mentions God by name, yet his care runs through its timing and reversals, inviting readers to see providence in ordinary events."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Esther 4:13-16 records Mordecai's appeal and Esther's decision to go to the king."
+      },
+      {
+        "basis": "account",
+        "text": "Esther 9:20-32 describes the establishment of the festival of Purim."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations at Susa, including the palace of Darius and Xerxes, have uncovered monumental Persian architecture from the fifth century BC, the setting of the story."
+      },
+      {
+        "basis": "tradition",
+        "text": "Jewish communities celebrate Purim each year by reading the book of Esther aloud, a practice recorded in later rabbinic literature."
+      }
+    ],
+    "spiritual": "Esther shows that courage can be ordinary and costly at once: she prayed, prepared and then acted. Even when God seems silent, he is working through human faithfulness and timing, which is why Mordecai's question about being here for such a time as this still speaks to readers.",
+    "application": [
+      "Ask where your position or opportunity could help someone who is vulnerable.",
+      "Pray and fast about big decisions before acting.",
+      "Trust God's hidden hand in situations where he feels silent."
+    ],
+    "topics": [
+      "Courage",
+      "Providence",
+      "Fasting",
+      "Justice"
+    ],
+    "characters": [
+      "Esther",
+      "Mordecai",
+      "Haman",
+      "Xerxes"
+    ],
+    "miracles": [],
+    "events": [
+      "The rescue of the Jews in Persia"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "courage",
+      "for such a time",
+      "fast"
+    ],
+    "scripture": [
+      {
+        "reference": "Esther 4:1-17",
+        "summary": "Mordecai's appeal and Esther's resolve."
+      },
+      {
+        "reference": "Esther 7:1-10",
+        "summary": "Esther reveals Haman's plot."
+      },
+      {
+        "reference": "Esther 9:20-28",
+        "summary": "The festival of Purim begins."
+      },
+      {
+        "reference": "Proverbs 31:8-9",
+        "summary": "Speak up for those who cannot speak for themselves."
+      }
+    ],
+    "prayer": "Lord, you place your people in particular places for particular times. Give me courage like Esther to speak and act when others are in danger. Teach me to fast and pray before I decide, and to trust your hidden hand when you seem silent. Use me for such a time as this.",
+    "reflection": "Reflect on what your own position or influence might be for.",
+    "reflectionQuestions": [
+      "Where might you be placed \"for such a time as this\"?",
+      "What fear keeps you from speaking up for someone?"
+    ]
+  },
+  {
+    "id": "daniel-lions-den",
+    "name": "Daniel: faithful in the lions' den",
+    "region": "Babylon / Persia",
+    "modernSetting": "Ancient Babylon, near Hillah, Iraq",
+    "category": "Characters",
+    "story": [
+      "Daniel was a Jewish exile who rose to high responsibility in the Babylonian and then Persian courts. Jealous officials tricked the king into signing a decree that anyone who prayed to any god or man except the king for thirty days would be thrown into a den of lions. Daniel went home, opened his window toward Jerusalem and prayed three times a day, as he had always done.",
+      "He was thrown to the lions, and the king, who had tried to save him, spent a sleepless night. At dawn Daniel was found alive, saying God had sent his angel to shut the lions' mouths. The king then declared that Daniel's God was the living God. The story shows that quiet, consistent faith can hold under pressure."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Daniel 6:10-23 describes Daniel's prayer, the den and his rescue."
+      },
+      {
+        "basis": "account",
+        "text": "Daniel 1:8-16 shows Daniel's earlier commitment to remain faithful in Babylon."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Babylon has been extensively excavated, including the Ishtar Gate and processional way built under Nebuchadnezzar II, now partly reconstructed in the Pergamon Museum in Berlin."
+      },
+      {
+        "basis": "disputed",
+        "text": "Scholars debate the date and authorship of the book of Daniel and the identity of Darius the Mede; some propose a sixth-century setting and others a later composition, and no single view is universally accepted."
+      }
+    ],
+    "spiritual": "Daniel did not make a show of his faith, but he refused to change his habit of prayer. His story encourages steady devotion more than dramatic gestures, and trust that God is present even in places that feel like a den.",
+    "application": [
+      "Keep your daily habits of prayer steady when it is costly.",
+      "Serve faithfully in a workplace that does not share your faith.",
+      "Trust God to be with you in the place you fear."
+    ],
+    "topics": [
+      "Prayer",
+      "Faithfulness",
+      "Courage",
+      "Exile"
+    ],
+    "characters": [
+      "Daniel",
+      "Darius"
+    ],
+    "miracles": [
+      "Protection in the lions' den"
+    ],
+    "events": [
+      "Daniel in the lions' den"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "window",
+      "prayer"
+    ],
+    "scripture": [
+      {
+        "reference": "Daniel 6:1-28",
+        "summary": "Daniel in the lions' den."
+      },
+      {
+        "reference": "Daniel 1:1-21",
+        "summary": "Daniel and his friends in Babylon."
+      },
+      {
+        "reference": "Hebrews 11:32-33",
+        "summary": "Faith that shut the mouths of lions."
+      },
+      {
+        "reference": "Psalm 34:7",
+        "summary": "The angel of the Lord encamps around those who fear him."
+      }
+    ],
+    "prayer": "God of Daniel, you are with me in every den I fear. Make me steady in prayer, like Daniel at his window, when it would be easier to hide my faith. Give me integrity at work, courage under pressure and trust that you are the living God who rescues. Keep my heart turned toward you.",
+    "reflection": "Reflect on the daily habits that keep your faith steady.",
+    "reflectionQuestions": [
+      "What habit of prayer or devotion would be costly to keep up?",
+      "Where do you feel in a \"den\" and need God's presence?"
+    ]
+  },
+  {
+    "id": "ephesus-and-artemis",
+    "name": "Ephesus: faith in a city of temples",
+    "region": "Roman Asia",
+    "modernSetting": "Near Selçuk, western Turkey",
+    "category": "Places",
+    "story": [
+      "Ephesus was one of the greatest cities of the Roman world and the home of the huge temple of Artemis. Paul spent more than two years there, teaching daily and seeing the gospel spread throughout the province. People who had practised magic burned their scrolls, and so many turned from idols that the silversmiths who made shrines of Artemis feared for their business.",
+      "A riot followed, with the crowd chanting for Artemis for two hours in the great theatre until the city clerk calmed them. Later Paul wrote to the Ephesian church about being rooted in love and equipped with God's armour, and Revelation addresses Ephesus with both praise and warning about a love that had grown cold."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Acts 19:8-41 describes Paul's ministry, the burning of scrolls and the riot in the theatre."
+      },
+      {
+        "basis": "account",
+        "text": "Revelation 2:1-7 records the message to the church in Ephesus."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations at Ephesus have uncovered the great theatre, the Library of Celsus and terraced houses, and the foundations of the temple of Artemis can be visited near the site."
+      },
+      {
+        "basis": "tradition",
+        "text": "Church tradition holds that John later lived in Ephesus, and a basilica built over a traditional tomb marks the site at Selçuk."
+      }
+    ],
+    "spiritual": "Ephesus shows the gospel meeting power, commerce and religion in a major city. It also warns that even a church known for hard work and sound teaching can lose its first love, and invites a return to love for Christ.",
+    "application": [
+      "Ask what comforts or cultural idols compete with Christ in your daily life.",
+      "Return to your first love for God if your service has become routine.",
+      "Pray for your city and its workplaces."
+    ],
+    "topics": [
+      "Idols",
+      "First love",
+      "City ministry",
+      "Spiritual armour"
+    ],
+    "characters": [
+      "Paul",
+      "Priscilla",
+      "Aquila",
+      "Timothy"
+    ],
+    "miracles": [],
+    "events": [
+      "Paul's ministry in Ephesus"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "first love",
+      "idols",
+      "city"
+    ],
+    "scripture": [
+      {
+        "reference": "Acts 19:1-41",
+        "summary": "Paul in Ephesus."
+      },
+      {
+        "reference": "Ephesians 1:15-23",
+        "summary": "Paul's prayer for the Ephesians."
+      },
+      {
+        "reference": "Ephesians 6:10-18",
+        "summary": "The armour of God."
+      },
+      {
+        "reference": "Revelation 2:1-7",
+        "summary": "The message to Ephesus about first love."
+      }
+    ],
+    "prayer": "Lord Jesus, you called Ephesus to remember its first love. Search my heart for the idols I have made of comfort and success, and bring me back to love for you. Bless my city, my workplace and the people around me, and make me a faithful witness where I live.",
+    "reflection": "Reflect on whether your love for God is as warm as it once was.",
+    "reflectionQuestions": [
+      "What has taken a place in your life that belongs to God?",
+      "What would it look like to return to your first love?"
+    ]
+  },
+  {
+    "id": "magdala-mary",
+    "name": "Mary Magdalene: first witness of the resurrection",
+    "region": "Galilee",
+    "modernSetting": "Migdal, on the western shore of the Sea of Galilee",
+    "category": "Characters",
+    "story": [
+      "Mary is called Magdalene in the Gospels, most likely because of her connection to Magdala, a fishing town on the western shore of the Sea of Galilee. Luke says that Jesus had freed her from seven demons, and that she travelled with him and supported his ministry with other women from their own resources. She stayed near the cross when many fled.",
+      "On the first Easter morning, John records that she came to the tomb and found it empty, and wept outside. Jesus spoke her name, and she recognised him. He sent her to tell the others, which made her the first witness to announce the risen Lord. Her story is about being known by name and sent with good news."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Luke 8:1-3 lists Mary called Magdalene among the women who followed and supported Jesus."
+      },
+      {
+        "basis": "account",
+        "text": "John 20:1-18 describes her at the tomb and Jesus calling her by name."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations at Magdala beginning in 2009 uncovered a first-century synagogue, including a carved stone with an image of a menorah, in a town on the shore of the Sea of Galilee."
+      },
+      {
+        "basis": "disputed",
+        "text": "Popular tradition has often identified Mary Magdalene with the sinful woman of Luke 7, but the Gospels do not say so, and many scholars today treat them as different people."
+      }
+    ],
+    "spiritual": "Mary Magdalene was known, healed and sent. She shows that a life restored by Jesus can become a life of witness, and that the risen Lord meets people in their grief by calling them by name.",
+    "application": [
+      "Bring your sorrow to Jesus and listen for him to speak your name.",
+      "Tell someone this week what Jesus has done for you.",
+      "Support the work of Christ with your time and resources, as the women did."
+    ],
+    "topics": [
+      "Resurrection",
+      "Witness",
+      "Healing",
+      "Discipleship"
+    ],
+    "characters": [
+      "Mary Magdalene",
+      "Jesus"
+    ],
+    "miracles": [],
+    "events": [
+      "Mary meets the risen Jesus"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "name",
+      "tomb",
+      "witness"
+    ],
+    "scripture": [
+      {
+        "reference": "Luke 8:1-3",
+        "summary": "Women who supported Jesus' ministry."
+      },
+      {
+        "reference": "John 19:25",
+        "summary": "Mary near the cross."
+      },
+      {
+        "reference": "John 20:1-18",
+        "summary": "Mary meets the risen Jesus."
+      },
+      {
+        "reference": "Mark 16:9",
+        "summary": "Mark's longer ending mentions Jesus appearing first to Mary."
+      }
+    ],
+    "prayer": "Risen Lord, you called Mary by name at the tomb and turned her sorrow into joy. Speak my name when I weep and cannot see you. Send me to share the good news with courage, and let my life be a witness to what you have done. Thank you that you know me and call me.",
+    "reflection": "Reflect on what it means that the risen Jesus calls you by name.",
+    "reflectionQuestions": [
+      "When have you felt Jesus speak to you personally?",
+      "Who needs to hear the news you have received?"
+    ]
+  },
+  {
+    "id": "pool-of-bethesda",
+    "name": "Bethesda: the man by the pool",
+    "region": "Jerusalem",
+    "modernSetting": "Near St Anne's Church, Old City of Jerusalem",
+    "category": "Archaeological discoveries",
+    "story": [
+      "John tells of a pool in Jerusalem called Bethesda, surrounded by five covered colonnades where many sick people lay waiting. Among them was a man who had been ill for thirty-eight years. Jesus asked him a direct question: do you want to get well? The man answered with his difficulties, saying that he had no one to help him into the water.",
+      "Jesus did not argue with his excuses. He simply told him to get up, take his mat and walk, and the man was healed at once. The healing took place on the Sabbath, which stirred controversy with the religious leaders, but Jesus pointed to the Father's work. The story asks every reader what they are waiting for and who they are hoping will help them."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "John 5:1-9 describes the pool, the man and his healing."
+      },
+      {
+        "basis": "account",
+        "text": "John 5:10-18 records the dispute with the leaders over healing on the Sabbath."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations north of the Temple Mount near the Church of St Anne uncovered a large double pool separated by a wall, surrounded by columned walkways, matching the setting John describes."
+      },
+      {
+        "basis": "tradition",
+        "text": "A Byzantine church was built over the site in the fifth century and the Crusaders later built the Church of St Anne nearby, both commemorating the healing."
+      }
+    ],
+    "spiritual": "Bethesda shows Jesus meeting a man who has waited for help for a very long time. His question, do you want to get well, invites honest hope, and his command makes healing possible by his word alone.",
+    "application": [
+      "Answer honestly when Jesus asks what you want from him.",
+      "Stop waiting for the perfect circumstance and take the step he asks.",
+      "Look for people who feel they have nobody and offer them help."
+    ],
+    "topics": [
+      "Healing",
+      "Hope",
+      "Sabbath",
+      "Compassion"
+    ],
+    "characters": [
+      "Jesus"
+    ],
+    "miracles": [
+      "Healing of the man at the pool"
+    ],
+    "events": [
+      "Healing at the Bethesda pool"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "waited",
+      "get well"
+    ],
+    "scripture": [
+      {
+        "reference": "John 5:1-18",
+        "summary": "The healing at the pool of Bethesda."
+      },
+      {
+        "reference": "Isaiah 35:5-6",
+        "summary": "The lame will leap and the sick be healed."
+      },
+      {
+        "reference": "Mark 2:1-12",
+        "summary": "Another healing that reveals Jesus' authority."
+      },
+      {
+        "reference": "Psalm 41:1-3",
+        "summary": "Blessing for those who care for the weak."
+      }
+    ],
+    "prayer": "Jesus, you see those who have waited a long time. You asked a man if he wanted to get well, and you ask me too. Give me honest hope and courage to take the step you command. Thank you that you meet me where I have waited, and teach me to care for others who feel they have nobody.",
+    "reflection": "Reflect on the long waiting in your own life and what you would say to Jesus' question.",
+    "reflectionQuestions": [
+      "What would you answer if Jesus asked, do you want to get well?",
+      "Whom could you help who feels forgotten?"
+    ]
+  },
+  {
+    "id": "caiaphas-ossuary",
+    "name": "The Caiaphas ossuary: a high priest's family tomb",
+    "region": "Jerusalem",
+    "modernSetting": "Peace Forest, south of Jerusalem Old City",
+    "category": "Archaeological discoveries",
+    "story": [
+      "The Gospels name Caiaphas as the high priest before whom Jesus was brought on the night of his arrest. He had served since about the year AD 18 and presided over the Jewish council during the trial. His role connects Jesus' arrest with the religious and political tensions of Jerusalem under Roman rule.",
+      "In 1990 workers building a water park south of the Old City broke into a burial cave from the Second Temple period. The tomb held a number of limestone ossuaries, small boxes that held the bones of the dead. One of the ossuaries was elaborately decorated and inscribed with the name Yehosef bar Qayafa, which many people believe belonged to the high priest who tried Jesus."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Matthew 26:57-68 says Jesus was taken to Caiaphas, the high priest, after his arrest."
+      },
+      {
+        "basis": "account",
+        "text": "John 18:12-14 notes that Caiaphas had advised that one man should die for the people."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "The first-century historian Josephus names Joseph Caiaphas as high priest from about AD 18 to 36, and the name appears on an ossuary found in a family tomb in Jerusalem in 1990."
+      },
+      {
+        "basis": "disputed",
+        "text": "Many scholars identify the ossuary inscribed with the name Qayafa as that of the high priest of the Gospels, but some question whether this particular box belonged to him, and the identification is not universally accepted."
+      }
+    ],
+    "spiritual": "The Caiaphas ossuary reminds us that the people in the Gospel accounts were real people in a real city. It also shows how ordinary evidence can touch the story of Jesus' trial and invites sober reflection on how power can resist the truth.",
+    "application": [
+      "Read the trial narratives slowly and notice the pressures on each person.",
+      "Ask where power or position could blind you to the truth.",
+      "Give thanks that Jesus faced injustice for the sake of others."
+    ],
+    "topics": [
+      "Archaeology",
+      "Trial of Jesus",
+      "High priest",
+      "Truth"
+    ],
+    "characters": [
+      "Caiaphas",
+      "Jesus"
+    ],
+    "miracles": [],
+    "events": [
+      "The trial of Jesus before the high priest"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "trial",
+      "truth",
+      "power"
+    ],
+    "scripture": [
+      {
+        "reference": "Matthew 26:57-68",
+        "summary": "Jesus before Caiaphas."
+      },
+      {
+        "reference": "John 11:47-53",
+        "summary": "Caiaphas' counsel in the council."
+      },
+      {
+        "reference": "John 18:12-14",
+        "summary": "Jesus taken to Annas and Caiaphas."
+      },
+      {
+        "reference": "Acts 4:5-6",
+        "summary": "Caiaphas among the leaders in Jerusalem after the resurrection."
+      }
+    ],
+    "prayer": "Lord Jesus, you stood in silence before the powers of your day and faced a trial that was not just. Keep me from letting position or comfort blind me to the truth. Thank you that you bore this for my sake. Teach me to love the truth and to speak it with humility.",
+    "reflection": "Reflect on how power and fear shaped the trial of Jesus.",
+    "reflectionQuestions": [
+      "What pressures make it hard for you to stand for the truth?",
+      "How does knowing Jesus faced an unjust trial comfort you?"
+    ]
+  },
+  {
+    "id": "dead-sea-scrolls",
+    "name": "The Dead Sea Scrolls: ancient Scripture preserved",
+    "region": "Judean Desert",
+    "modernSetting": "Qumran caves, near the Dead Sea",
+    "category": "Archaeological discoveries",
+    "story": [
+      "In 1947 a young Bedouin shepherd, searching for a lost animal, found jars containing ancient scrolls in a cave near the Dead Sea. Further caves in the area yielded thousands of fragments, written mostly in Hebrew, with some Aramaic and Greek. They include copies of nearly every book of the Hebrew Bible and many other writings from before and around the time of Jesus.",
+      "One of the best-known finds is the Great Isaiah Scroll, a nearly complete copy of Isaiah from the second century BC. It is a thousand years older than the earliest manuscripts previously known, yet it agrees closely with the text read today. The discovery gave believers fresh confidence that the Scriptures were carefully handed down."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Isaiah 40:8 states that the word of our God stands forever, a verse also found in the Isaiah scroll."
+      },
+      {
+        "basis": "account",
+        "text": "Luke 4:17-21 shows Jesus reading from the scroll of Isaiah in the synagogue."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "The Dead Sea Scrolls were discovered between 1947 and 1956 in eleven caves near Qumran, and the Great Isaiah Scroll is displayed in the Shrine of the Book at the Israel Museum in Jerusalem."
+      },
+      {
+        "basis": "disputed",
+        "text": "Many scholars propose that the scrolls were linked to a Jewish community living at Qumran, often identified with the Essenes, but others suggest different origins, and the question remains debated."
+      }
+    ],
+    "spiritual": "The scrolls remind us that Scripture came to us through faithful generations who copied it with care. They also show the world of study and devotion in which Jesus and his first followers read and taught the Scriptures.",
+    "application": [
+      "Give thanks for the people who preserved Scripture over centuries.",
+      "Read a passage of Isaiah slowly and imagine it in a scroll.",
+      "Make time to study Scripture carefully rather than rushing."
+    ],
+    "topics": [
+      "Scripture",
+      "Preservation",
+      "Archaeology",
+      "Isaiah"
+    ],
+    "characters": [
+      "Isaiah"
+    ],
+    "miracles": [],
+    "events": [
+      "Discovery of the Dead Sea Scrolls"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "preserved",
+      "generations"
+    ],
+    "scripture": [
+      {
+        "reference": "Isaiah 40:6-8",
+        "summary": "The word of God stands forever."
+      },
+      {
+        "reference": "Isaiah 53:1-12",
+        "summary": "A passage found in the Great Isaiah Scroll."
+      },
+      {
+        "reference": "Luke 4:16-21",
+        "summary": "Jesus reads from the Isaiah scroll."
+      },
+      {
+        "reference": "2 Timothy 3:16-17",
+        "summary": "All Scripture is inspired and useful."
+      }
+    ],
+    "prayer": "Faithful God, thank you for the generations who copied and preserved your word with care. Help me to read it with attention and to trust what it says. Let your word stand forever in my heart, and keep me hungry for it as the scribes were. Teach me to treasure what was handed down to me.",
+    "reflection": "Reflect on the long chain of people who carried Scripture to you.",
+    "reflectionQuestions": [
+      "Who first handed Scripture to you?",
+      "What passage would you like to study more slowly?"
+    ]
+  },
+  {
+    "id": "cyrus-cylinder",
+    "name": "The Cyrus Cylinder: a king lets exiles go home",
+    "region": "Babylon",
+    "modernSetting": "Babylon, central Iraq (cylinder in the British Museum, London)",
+    "category": "Archaeological discoveries",
+    "story": [
+      "After about seventy years of exile, the Jewish people saw the world change. Persia's king Cyrus conquered Babylon in 539 BC. The book of Ezra says that God stirred his heart to issue a decree allowing the exiles to return to Jerusalem and rebuild the temple. Prophets had spoken of this decades earlier, and Isaiah even names Cyrus as an instrument of God.",
+      "The return was neither easy nor instant. Families packed up and travelled a long road toward a city in ruins, and the work of rebuilding faced opposition. Yet the decree opened a new chapter, and the exiles began again with worship, rebuilding the altar and laying the foundation of the temple."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Ezra 1:1-4 records the decree of Cyrus that allowed the exiles to return and rebuild."
+      },
+      {
+        "basis": "account",
+        "text": "Isaiah 44:28 and 45:1 name Cyrus as one who would carry out God's purpose."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "The Cyrus Cylinder, a clay cylinder inscribed in Akkadian cuneiform and found at Babylon in 1879, records Cyrus' conquest of the city and his policy of letting displaced peoples return and restoring their sanctuaries; it is in the British Museum."
+      },
+      {
+        "basis": "disputed",
+        "text": "The Cylinder does not mention the Jews or Jerusalem by name, and scholars disagree about how far it reflects a general policy of Cyrus that also applied to the exiles in Ezra."
+      }
+    ],
+    "spiritual": "The decree of Cyrus shows God directing history, even through a foreign king, to keep his promises to his people. It encourages hope that no exile is permanent and that God can open doors that seem sealed.",
+    "application": [
+      "Pray for leaders, trusting God can work through them.",
+      "Stay hopeful in a long season of waiting.",
+      "Begin rebuilding what has been lost, one stone at a time."
+    ],
+    "topics": [
+      "Exile",
+      "Return",
+      "Hope",
+      "Rebuilding"
+    ],
+    "characters": [
+      "Cyrus",
+      "Ezra",
+      "Zerubbabel"
+    ],
+    "miracles": [],
+    "events": [
+      "The return from exile"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "exile",
+      "rebuild",
+      "return"
+    ],
+    "scripture": [
+      {
+        "reference": "Ezra 1:1-11",
+        "summary": "The decree of Cyrus and the return begins."
+      },
+      {
+        "reference": "Isaiah 45:1-4",
+        "summary": "Cyrus named as God's anointed instrument."
+      },
+      {
+        "reference": "Jeremiah 29:10-14",
+        "summary": "The promise of return after seventy years."
+      },
+      {
+        "reference": "Psalm 126:1-3",
+        "summary": "Joy at the return from exile."
+      }
+    ],
+    "prayer": "Lord of history, you opened the way home for your people in exile. Where I feel far from home, give me hope that you are at work, even through people who do not know you. Help me to rebuild what is broken, one stone at a time, and to give thanks as I return to you.",
+    "reflection": "Reflect on a place of exile and the first step toward home.",
+    "reflectionQuestions": [
+      "Where do you feel in exile right now?",
+      "What small rebuilding step could you take this week?"
+    ]
+  },
+  {
+    "id": "arch-of-titus",
+    "name": "The Arch of Titus: the fall of the temple remembered",
+    "region": "Rome",
+    "modernSetting": "Roman Forum, Rome, Italy",
+    "category": "Historical events",
+    "story": [
+      "Jesus once walked with his disciples past the great temple in Jerusalem, and when they admired its stones, he said that not one stone would be left on another. The words were deeply troubling. The temple was the centre of Jewish worship and the pride of the city, rebuilt and expanded by Herod the Great.",
+      "In AD 70, during a Jewish revolt against Rome, the army of Titus captured Jerusalem and destroyed the temple. The events marked a turning point for Judaism and for the first Christians, who saw in the destruction the fulfilment of Jesus' warning. Many believers had already fled the city, remembering his instructions to flee when they saw Jerusalem surrounded."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Luke 21:5-6 records Jesus' words that the temple stones would be thrown down."
+      },
+      {
+        "basis": "account",
+        "text": "Luke 21:20-24 warns of Jerusalem surrounded by armies and urges flight."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "The Arch of Titus in Rome, built shortly after Titus' death, has a relief showing Roman soldiers carrying the temple's menorah and other treasures in a triumphal procession."
+      },
+      {
+        "basis": "evidence",
+        "text": "The first-century historian Josephus, who witnessed the siege, describes the burning of the temple in AD 70 in his work The Jewish War."
+      }
+    ],
+    "spiritual": "The fall of the temple shows that even the grandest religious structures are not permanent. Jesus pointed his followers beyond buildings to himself as the true temple, a place where God meets his people.",
+    "application": [
+      "Hold your religious traditions and buildings with open hands.",
+      "Listen to the warnings Jesus gave and take them seriously.",
+      "Remember that God dwells with his people, not only in buildings."
+    ],
+    "topics": [
+      "Temple",
+      "Prophecy",
+      "Jerusalem",
+      "Judgment"
+    ],
+    "characters": [
+      "Jesus",
+      "Titus"
+    ],
+    "miracles": [],
+    "events": [
+      "The destruction of Jerusalem in AD 70"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "temple",
+      "warning"
+    ],
+    "scripture": [
+      {
+        "reference": "Luke 21:5-24",
+        "summary": "Jesus speaks of the temple's destruction."
+      },
+      {
+        "reference": "Matthew 24:1-2",
+        "summary": "Not one stone will be left."
+      },
+      {
+        "reference": "John 2:19-21",
+        "summary": "Jesus speaks of the temple of his body."
+      },
+      {
+        "reference": "Hebrews 8:1-2",
+        "summary": "Christ serves in the true tent."
+      }
+    ],
+    "prayer": "Lord Jesus, you spoke about the fall of the temple with sorrow and truth. Teach me to listen to your warnings and to hold buildings and traditions loosely. Be my temple and my meeting place with the Father, and keep my heart rooted in you when everything around me is shaken.",
+    "reflection": "Reflect on what you rely on that could be shaken.",
+    "reflectionQuestions": [
+      "What stones in your life feel permanent but are not?",
+      "How does knowing Jesus as the true temple change your worship?"
+    ]
+  },
+  {
+    "id": "nineveh-jonah",
+    "name": "Nineveh: mercy for a feared city",
+    "region": "Assyria",
+    "modernSetting": "Mosul area, northern Iraq",
+    "category": "Places",
+    "story": [
+      "Nineveh was the capital of Assyria, a nation feared for its cruelty. God sent the prophet Jonah to tell its people that judgement was coming. Jonah did not want to go. He boarded a ship in the opposite direction, was caught in a storm and was swallowed by a great fish, from which he prayed and was delivered.",
+      "When Jonah finally preached in Nineveh, the people from the king to the least repented in sackcloth, and God relented from the destruction. Jonah was angry about God's mercy toward enemies. The book ends with a question from God about whether he should not care for the great city with its many people, a question that is left for every reader to answer."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Jonah 3:1-10 describes the preaching and the city's repentance."
+      },
+      {
+        "basis": "account",
+        "text": "Jonah 4:1-11 records Jonah's anger and God's question about compassion."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "The ruins of ancient Nineveh at Kuyunjik and Nebi Yunus near Mosul have been excavated since the nineteenth century, uncovering palaces and the library of the Assyrian king Ashurbanipal with thousands of clay tablets."
+      },
+      {
+        "basis": "tradition",
+        "text": "A tomb traditionally said to be that of Jonah was long venerated at the mosque of Nebi Yunus in Mosul, a belief held by local tradition."
+      }
+    ],
+    "spiritual": "Nineveh shows that God's mercy is wider than our boundaries. The story challenges the temptation to rejoice in the punishment of enemies and invites us to share God's compassion for people we find hard to love.",
+    "application": [
+      "Pray for people or nations you struggle to love.",
+      "Obey God's call even when it takes you to uncomfortable places.",
+      "Examine whether you resent God's mercy toward people you think do not deserve it."
+    ],
+    "topics": [
+      "Mercy",
+      "Repentance",
+      "Calling",
+      "Enemies"
+    ],
+    "characters": [
+      "Jonah"
+    ],
+    "miracles": [
+      "Jonah and the great fish"
+    ],
+    "events": [
+      "The repentance of Nineveh"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "mercy",
+      "compassion",
+      "enemies"
+    ],
+    "scripture": [
+      {
+        "reference": "Jonah 1:1-17",
+        "summary": "Jonah flees and is swallowed by a great fish."
+      },
+      {
+        "reference": "Jonah 3:1-10",
+        "summary": "Nineveh repents."
+      },
+      {
+        "reference": "Jonah 4:1-11",
+        "summary": "God's question about compassion."
+      },
+      {
+        "reference": "Matthew 12:39-41",
+        "summary": "Jesus refers to the sign of Jonah."
+      }
+    ],
+    "prayer": "Merciful God, you care for cities and people I find hard to love. Forgive me when I resent your mercy and teach me compassion for my enemies. Help me obey your call even when it is uncomfortable. Thank you that your mercy reaches the undeserving, including me.",
+    "reflection": "Reflect on who you find hard to forgive or pray for.",
+    "reflectionQuestions": [
+      "Whom do you struggle to see through God's compassion?",
+      "Where are you running from something God has asked of you?"
+    ]
+  },
+  {
+    "id": "emmaus-road",
+    "name": "The road to Emmaus: the risen Jesus walks alongside",
+    "region": "Judea",
+    "modernSetting": "West of Jerusalem (site debated)",
+    "category": "Places",
+    "story": [
+      "On the afternoon of the first Easter, two disciples were walking from Jerusalem to a village called Emmaus, talking sadly about all that had happened. A stranger joined them and asked what they were discussing. They told him of Jesus, whom they had hoped would redeem Israel, and of the strange reports that his tomb was empty. They did not recognise that the stranger was Jesus himself.",
+      "Starting with Moses and the prophets, Jesus explained how the Scriptures spoke of the Messiah's suffering and glory. Later, at the table, he took bread, blessed and broke it, and their eyes were opened. He vanished from sight, and they said to each other that their hearts had burned within them as he opened the Scriptures. They hurried back to Jerusalem to share the news."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Luke 24:13-27 describes the journey, the conversation and Jesus' teaching from the Scriptures."
+      },
+      {
+        "basis": "account",
+        "text": "Luke 24:28-35 describes the meal, the recognition and the return to Jerusalem."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "disputed",
+        "text": "The location of Emmaus is uncertain: Luke gives a distance of sixty stadia in most manuscripts, and several sites west of Jerusalem have been proposed, including Abu Ghosh, Motza and Emmaus-Nicopolis, with no agreement among scholars."
+      },
+      {
+        "basis": "tradition",
+        "text": "Crusader and Byzantine tradition honoured different sites as Emmaus, and churches have been built at more than one of them."
+      }
+    ],
+    "spiritual": "On the road to Emmaus Jesus met his friends in their disappointment. He walked with them, opened the Scriptures and revealed himself in the breaking of bread. The story shows that Christ is present, even when we do not recognise him.",
+    "application": [
+      "Invite Jesus into your disappointments instead of hiding them.",
+      "Read the Bible expecting to find Christ in it.",
+      "Share a meal with someone and notice God's presence there."
+    ],
+    "topics": [
+      "Resurrection",
+      "Scripture",
+      "Disappointment",
+      "Fellowship"
+    ],
+    "characters": [
+      "Cleopas",
+      "Jesus"
+    ],
+    "miracles": [],
+    "events": [
+      "Jesus appears on the road to Emmaus"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "disappointment",
+      "Scriptures",
+      "bread"
+    ],
+    "scripture": [
+      {
+        "reference": "Luke 24:13-35",
+        "summary": "The road to Emmaus."
+      },
+      {
+        "reference": "Psalm 119:105",
+        "summary": "Your word is a lamp to my feet."
+      },
+      {
+        "reference": "Isaiah 53:3-5",
+        "summary": "The suffering of the Messiah."
+      },
+      {
+        "reference": "John 21:12-13",
+        "summary": "Jesus again shares a meal with his disciples."
+      }
+    ],
+    "prayer": "Risen Jesus, you walked with two discouraged friends and opened the Scriptures to them. Walk with me in my disappointment and let my heart burn as you speak. Help me recognise you in the Scriptures and in the breaking of bread, and send me back to share the good news with joy.",
+    "reflection": "Reflect on where you have missed Jesus walking beside you.",
+    "reflectionQuestions": [
+      "What disappointments are you carrying that you need to bring to Jesus?",
+      "When has Scripture made your heart burn?"
+    ]
+  },
+  {
+    "id": "walking-on-water",
+    "name": "Jesus walks on the sea: faith in the storm",
+    "region": "Sea of Galilee",
+    "modernSetting": "Sea of Galilee, northern Israel",
+    "category": "Miracles",
+    "story": [
+      "After feeding the crowd, Jesus sent his disciples ahead in a boat and went up a hill to pray alone. During the night the boat was far from land, battered by waves and a strong wind. In the early morning Jesus came toward them, walking on the lake. The disciples were terrified and thought he was a ghost, but he said: take courage, it is I, do not be afraid.",
+      "Peter answered that if it was truly Jesus, he should be told to come to him on the water. Jesus said, come. Peter stepped out and walked, but when he noticed the wind he began to sink and cried out for help. Jesus reached out at once and caught him, and when they got into the boat the wind died down. The disciples worshipped him as the Son of God."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Matthew 14:22-33 records the account, including Peter's walk on the water."
+      },
+      {
+        "basis": "account",
+        "text": "Mark 6:45-52 and John 6:16-21 give shorter accounts of the same event."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "In 1986 a first-century fishing boat was found in the mud of the Sea of Galilee near Magdala, dated by pottery and carbon testing to roughly the time of Jesus and now displayed at Kibbutz Ginosar, showing the kind of vessel used on the lake."
+      },
+      {
+        "basis": "evidence",
+        "text": "The Sea of Galilee lies in a basin where strong winds can arise quickly and produce sudden storms, as modern sailors also report."
+      }
+    ],
+    "spiritual": "The story shows Jesus coming to his friends in the storm and inviting Peter to trust him. It also shows that faith falters when we look at the wind, yet Jesus is quick to reach out and lift us.",
+    "application": [
+      "Keep your eyes on Jesus when the storm is loud.",
+      "When you begin to sink, cry out for help at once.",
+      "Be willing to step out of the boat when Jesus invites you."
+    ],
+    "topics": [
+      "Faith",
+      "Fear",
+      "Storms",
+      "Peter"
+    ],
+    "characters": [
+      "Jesus",
+      "Peter"
+    ],
+    "miracles": [
+      "Jesus walks on the water"
+    ],
+    "events": [
+      "Jesus walks on the Sea of Galilee"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "storm",
+      "courage",
+      "sink"
+    ],
+    "scripture": [
+      {
+        "reference": "Matthew 14:22-33",
+        "summary": "Jesus walks on the water and Peter steps out."
+      },
+      {
+        "reference": "Psalm 107:28-30",
+        "summary": "God stills the storm and brings people to harbour."
+      },
+      {
+        "reference": "Isaiah 43:2",
+        "summary": "When you pass through the waters I will be with you."
+      },
+      {
+        "reference": "Job 9:8",
+        "summary": "God treads on the waves of the sea."
+      }
+    ],
+    "prayer": "Lord Jesus, you came to your friends in the storm. When the wind is loud and I begin to sink, catch me as you caught Peter. Give me courage to step out when you call, and keep my eyes on you instead of the waves. Thank you that your hand is always near.",
+    "reflection": "Reflect on the storm you are in and where you are looking.",
+    "reflectionQuestions": [
+      "What is the wind that distracts you from Jesus?",
+      "What step out of the boat is he inviting you to take?"
+    ]
+  },
+  {
+    "id": "jairus-daughter",
+    "name": "Jairus and his daughter: do not be afraid, only believe",
+    "region": "Galilee",
+    "modernSetting": "Near Capernaum, Sea of Galilee",
+    "category": "Miracles",
+    "story": [
+      "Jairus was a leader of the synagogue, a respected man in his community, yet he fell at Jesus' feet and begged him to come and heal his dying twelve-year-old daughter. Jesus went with him, but a crowd pressed around them, and along the way a woman who had been ill for twelve years touched his cloak and was healed. The delay must have felt agonising to Jairus.",
+      "Then messengers arrived to say the girl had died and there was no need to trouble the teacher. Jesus told Jairus not to be afraid but only to believe. At the house he took the child by the hand and said in Aramaic, talitha koum, little girl, get up. She stood and walked, and Jesus told them to give her something to eat."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Mark 5:21-24 and 35-43 describe Jairus' request, the news of death and the raising of the girl."
+      },
+      {
+        "basis": "account",
+        "text": "Mark 5:25-34 records the healing of the woman who touched his cloak during the journey."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Mark preserves the Aramaic words talitha koum, showing the language Jesus spoke in daily life in Galilee."
+      },
+      {
+        "basis": "evidence",
+        "text": "Excavations at Capernaum have uncovered the foundations of a synagogue of the Roman period beneath a later one, showing the kind of community building Jairus led."
+      }
+    ],
+    "spiritual": "Jairus learned that delay is not denial. Jesus brought healing to a woman and life to a child, in a way that teaches that his timing is perfect and that no situation is beyond his power.",
+    "application": [
+      "Trust Jesus when the answer seems delayed.",
+      "Hold on to faith when others tell you it is too late.",
+      "Treat children with tenderness and take their needs seriously."
+    ],
+    "topics": [
+      "Faith",
+      "Healing",
+      "Resurrection",
+      "Family"
+    ],
+    "characters": [
+      "Jesus",
+      "Jairus"
+    ],
+    "miracles": [
+      "Raising of Jairus' daughter"
+    ],
+    "events": [
+      "Jairus' daughter is raised"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "delay",
+      "afraid",
+      "believe"
+    ],
+    "scripture": [
+      {
+        "reference": "Mark 5:21-43",
+        "summary": "Jairus' daughter and the woman who touched his cloak."
+      },
+      {
+        "reference": "Luke 8:40-56",
+        "summary": "Luke's account of the same event."
+      },
+      {
+        "reference": "Matthew 9:18-26",
+        "summary": "Matthew's shorter account."
+      },
+      {
+        "reference": "John 11:25-26",
+        "summary": "Jesus is the resurrection and the life."
+      }
+    ],
+    "prayer": "Jesus, when answers seem delayed and others tell me it is too late, speak your word to me: do not be afraid, only believe. Take my hand as you took the child's. Give me faith that your timing is perfect, and bring life to what feels lost. Thank you for your tenderness.",
+    "reflection": "Reflect on a situation where you feel it may be too late.",
+    "reflectionQuestions": [
+      "What are you afraid has died?",
+      "How can you keep believing while you wait?"
+    ]
+  },
+  {
+    "id": "bartimaeus",
+    "name": "Bartimaeus: a beggar who would not be silenced",
+    "region": "Judea",
+    "modernSetting": "Jericho, West Bank",
+    "category": "Miracles",
+    "story": [
+      "As Jesus left Jericho with his disciples and a large crowd, a blind beggar named Bartimaeus sat by the roadside. When he heard that Jesus of Nazareth was passing, he began to shout: Jesus, Son of David, have mercy on me. Many in the crowd rebuked him and told him to be quiet, but he cried out all the louder.",
+      "Jesus stopped and asked for him to be called. The people who had hushed him now said, take heart, he is calling you. Bartimaeus threw off his cloak, sprang up and came to Jesus. Asked what he wanted, he said that he wanted to see. Jesus told him that his faith had healed him, and immediately he could see and followed Jesus along the road."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Mark 10:46-52 records the account of Bartimaeus on the road from Jericho."
+      },
+      {
+        "basis": "account",
+        "text": "Matthew 20:29-34 and Luke 18:35-43 give parallel accounts."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations at Tulul Abu el-Alayiq near modern Jericho uncovered the winter palaces of the Herodian period, a city that welcomed travellers and pilgrims on the road up to Jerusalem."
+      },
+      {
+        "basis": "evidence",
+        "text": "Roman-period roads between Jericho and Jerusalem climbed steeply through the Judean wilderness, so beggars gathered where pilgrims passed on their way to the feasts."
+      }
+    ],
+    "spiritual": "Bartimaeus teaches persistent, honest faith. He called out when others tried to silence him, he left his cloak behind and he asked plainly for what he needed. Jesus stops for those who cry out to him.",
+    "application": [
+      "Keep praying when others tell you to be quiet.",
+      "Leave behind what holds you back when Jesus calls.",
+      "Name your request to Jesus clearly and honestly."
+    ],
+    "topics": [
+      "Faith",
+      "Persistence",
+      "Healing",
+      "Mercy"
+    ],
+    "characters": [
+      "Jesus",
+      "Bartimaeus"
+    ],
+    "miracles": [
+      "Healing of Bartimaeus"
+    ],
+    "events": [
+      "Bartimaeus receives his sight"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "cloak",
+      "see"
+    ],
+    "scripture": [
+      {
+        "reference": "Mark 10:46-52",
+        "summary": "Bartimaeus receives his sight."
+      },
+      {
+        "reference": "Luke 18:35-43",
+        "summary": "Luke's account of the blind beggar."
+      },
+      {
+        "reference": "Psalm 40:1-3",
+        "summary": "He heard my cry and lifted me."
+      },
+      {
+        "reference": "Isaiah 35:5",
+        "summary": "The eyes of the blind will be opened."
+      }
+    ],
+    "prayer": "Son of David, have mercy on me. I cry out to you when others tell me to be quiet. Help me throw off whatever keeps me from you, as Bartimaeus threw off his cloak. Open my eyes to see you clearly and let me follow you along the road with gratitude.",
+    "reflection": "Reflect on what you would ask if Jesus asked, what do you want me to do for you?",
+    "reflectionQuestions": [
+      "What would you ask Jesus today?",
+      "What cloak do you need to leave behind?"
+    ]
+  },
+  {
+    "id": "zacchaeus",
+    "name": "Zacchaeus: the chief tax collector who came down from the tree",
+    "region": "Judea",
+    "modernSetting": "Jericho, West Bank",
+    "category": "Characters",
+    "story": [
+      "Zacchaeus was a chief tax collector in Jericho and a wealthy man, which meant he was resented as a collaborator who profited from his own people. When Jesus passed through the town, Zacchaeus was too short to see over the crowd, so he ran ahead and climbed a sycamore-fig tree. To his astonishment, Jesus stopped beneath the tree and told him to come down, because he wanted to stay at his house that day.",
+      "The crowd muttered that Jesus had gone to be the guest of a sinner. But Zacchaeus stood and promised to give half his possessions to the poor and to repay anyone he had cheated four times over. Jesus declared that salvation had come to the house, because the Son of Man came to seek and save the lost."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Luke 19:1-10 records Jesus' meeting with Zacchaeus."
+      },
+      {
+        "basis": "account",
+        "text": "Luke 15:1-7 shows the same pattern of Jesus seeking out those the crowd called sinners."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Jericho lay on a main trade route between the Jordan Valley and Jerusalem and had a wealthy Herodian palace complex, so a chief tax collector there would have handled significant revenue."
+      },
+      {
+        "basis": "evidence",
+        "text": "The sycamore-fig is a large tree with low spreading branches that grows in the Jordan Valley and is easy to climb."
+      }
+    ],
+    "spiritual": "Zacchaeus shows that Jesus seeks out people the crowd has written off. The welcome of Christ comes first, and repentance follows as a joyful response, shown in practical restitution.",
+    "application": [
+      "Welcome people others avoid, as Jesus did.",
+      "Make things right with anyone you have wronged.",
+      "Respond to God's welcome with generosity."
+    ],
+    "topics": [
+      "Repentance",
+      "Generosity",
+      "Grace",
+      "Salvation"
+    ],
+    "characters": [
+      "Zacchaeus",
+      "Jesus"
+    ],
+    "miracles": [],
+    "events": [
+      "Jesus visits Zacchaeus in Jericho"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "welcome",
+      "repay",
+      "lost"
+    ],
+    "scripture": [
+      {
+        "reference": "Luke 19:1-10",
+        "summary": "Zacchaeus and Jesus."
+      },
+      {
+        "reference": "Luke 5:29-32",
+        "summary": "Jesus eats with tax collectors."
+      },
+      {
+        "reference": "Ezekiel 34:16",
+        "summary": "I will seek the lost."
+      },
+      {
+        "reference": "Proverbs 28:13",
+        "summary": "Whoever confesses and renounces finds mercy."
+      }
+    ],
+    "prayer": "Lord Jesus, you seek out the lost, and you called Zacchaeus by name. Thank you that you welcome me before I have anything to offer. Help me repay what I owe where I have wronged others, and give me a generous heart. Teach me to seek those the crowd has written off.",
+    "reflection": "Reflect on how grace came to you before your response.",
+    "reflectionQuestions": [
+      "Whom do you see only as a sinner or an outsider?",
+      "What would you want to repay or restore?"
+    ]
+  },
+  {
+    "id": "hannah-at-shiloh",
+    "name": "Hannah: a prayer poured out",
+    "region": "Hill country of Ephraim",
+    "modernSetting": "Tel Shiloh, West Bank",
+    "category": "Characters",
+    "story": [
+      "Hannah longed for a child, and each year at the sanctuary in Shiloh her sorrow deepened. One year she went to the tabernacle and prayed, weeping bitterly, pouring out her soul to the Lord. She prayed silently, only her lips moving, so that the priest Eli thought she was drunk and rebuked her. She explained that she was deeply troubled and was pouring out her heart.",
+      "Eli then blessed her and asked God to grant her request. Hannah left with peace, and in time she gave birth to Samuel. She kept her vow and brought the child to serve in the sanctuary. Her song of thanksgiving celebrates a God who raises the poor from the dust and lifts the needy from the ash heap."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "1 Samuel 1:9-20 records Hannah's prayer, Eli's blessing and the birth of Samuel."
+      },
+      {
+        "basis": "account",
+        "text": "1 Samuel 2:1-10 records Hannah's song of thanksgiving."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations at Tel Shiloh have uncovered Iron Age remains, including storage rooms with pottery, a sign that the site was an important settlement in the period of the judges."
+      },
+      {
+        "basis": "disputed",
+        "text": "Scholars debate what the remains at Shiloh show about the sanctuary described in 1 Samuel, and whether they point to a major cultic centre."
+      }
+    ],
+    "spiritual": "Hannah shows that God receives honest prayer, including tears. Her trust turned sorrow into peace even before the answer came, and her song looks ahead to the God who lifts up the humble.",
+    "application": [
+      "Pour out your heart to God without pretending.",
+      "Give back to God what he has given you.",
+      "Sing thanks when God answers, as Hannah did."
+    ],
+    "topics": [
+      "Prayer",
+      "Barrenness",
+      "Thanksgiving",
+      "Samuel"
+    ],
+    "characters": [
+      "Hannah",
+      "Eli",
+      "Samuel"
+    ],
+    "miracles": [],
+    "events": [
+      "Hannah's prayer at Shiloh"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "pour out",
+      "sorrow"
+    ],
+    "scripture": [
+      {
+        "reference": "1 Samuel 1:1-28",
+        "summary": "Hannah's prayer and the birth of Samuel."
+      },
+      {
+        "reference": "1 Samuel 2:1-10",
+        "summary": "Hannah's song."
+      },
+      {
+        "reference": "Psalm 62:8",
+        "summary": "Pour out your heart before him."
+      },
+      {
+        "reference": "Luke 1:46-55",
+        "summary": "Mary's song echoes Hannah's."
+      }
+    ],
+    "prayer": "God who hears, I pour out my heart before you as Hannah did. You see my sorrow and my longing. Give me peace before I see the answer, and let me offer back to you what you give. Teach me to sing thanks even in the waiting, for you raise the humble.",
+    "reflection": "Reflect on what you need to pour out before God.",
+    "reflectionQuestions": [
+      "What longing have you not yet brought to God honestly?",
+      "What would you want to offer back to God?"
+    ]
+  },
+  {
+    "id": "joseph-in-egypt",
+    "name": "Joseph: from the pit to the palace",
+    "region": "Egypt",
+    "modernSetting": "Nile Delta, Egypt",
+    "category": "Characters",
+    "story": [
+      "Joseph was the favoured son of Jacob, and his brothers resented him so deeply that they sold him to traders heading for Egypt. There he served in Potiphar's house, was falsely accused and imprisoned, and spent years forgotten. Yet the Bible repeatedly says the Lord was with Joseph, even in prison.",
+      "When Pharaoh was troubled by dreams, Joseph interpreted them, giving credit to God, and he was placed in charge of storing grain during seven years of plenty to prepare for seven years of famine. When his brothers came to Egypt for food, Joseph tested them and then forgave them, telling them that what they had meant for evil, God had meant for good, to save many lives."
+    ],
+    "heritage": [
+      {
+        "basis": "account",
+        "text": "Genesis 37 and 39-41 record Joseph's sale, imprisonment and rise to power."
+      },
+      {
+        "basis": "account",
+        "text": "Genesis 45:4-8 and 50:19-20 record his forgiveness of his brothers."
+      }
+    ],
+    "historicalContext": [
+      {
+        "basis": "evidence",
+        "text": "Excavations at Tell el-Dab'a in the eastern Nile Delta show that Semitic-speaking people lived in Egypt in the second millennium BC, with evidence of Asiatic settlement and officials."
+      },
+      {
+        "basis": "disputed",
+        "text": "The date of Joseph's time in Egypt and the identity of the Pharaoh are debated, and scholars propose different periods for the events."
+      }
+    ],
+    "spiritual": "Joseph's story shows God's hand working through betrayal, injustice and delay. His forgiveness shows how remembering God's purposes can free us from bitterness and make us a blessing to those who harmed us.",
+    "application": [
+      "Trust that God is with you even in unfair situations.",
+      "Choose forgiveness over revenge.",
+      "Use your gifts to feed and serve others."
+    ],
+    "topics": [
+      "Forgiveness",
+      "Providence",
+      "Betrayal",
+      "Dreams"
+    ],
+    "characters": [
+      "Joseph",
+      "Jacob",
+      "Pharaoh"
+    ],
+    "miracles": [],
+    "events": [
+      "Joseph rises in Egypt"
+    ],
+    "language": "en",
+    "prayerAnchors": [
+      "forgive",
+      "good",
+      "prison"
+    ],
+    "scripture": [
+      {
+        "reference": "Genesis 37:1-36",
+        "summary": "Joseph is sold by his brothers."
+      },
+      {
+        "reference": "Genesis 41:37-57",
+        "summary": "Joseph is made ruler over Egypt."
+      },
+      {
+        "reference": "Genesis 50:15-21",
+        "summary": "You meant evil, but God meant it for good."
+      },
+      {
+        "reference": "Romans 8:28",
+        "summary": "God works for the good of those who love him."
+      }
+    ],
+    "prayer": "God of Joseph, you were with him in the pit, in the prison and in the palace. Be with me where I feel forgotten or wronged, and teach me to forgive as he forgave. Turn what others meant for evil into good, and make me a blessing to those who hurt me. I trust your hand over my life.",
+    "reflection": "Reflect on a hurt that you need to hand over to God.",
+    "reflectionQuestions": [
+      "What betrayal do you find hard to forgive?",
+      "Where can you see God working good through a hard season?"
+    ]
+  }
 ]
