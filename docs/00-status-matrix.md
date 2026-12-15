@@ -1,0 +1,35 @@
+# 00 · Status matrix — what is real, what is tested, what is not
+
+Updated for the Phase 1 refinement. **Nothing has been run on a phone or emulator.** Four evidence levels are used throughout the docs:
+
+| Level | Meaning |
+|---|---|
+| **Implemented** | Code exists and compiles (`tsc` strict, Hermes bundles for Android + iOS build). |
+| **Verified (automated)** | A real automated check exercised the behaviour against real code: real SQL (`node:sqlite`), real provider endpoints, pure logic. |
+| **Mocked** | A test exercises our code *around* a mocked WebView / Share / Linking / Alert. Proves our wiring, not the provider or OS. |
+| **Needs device** | Cannot be established without a physical phone. See `docs/07-physical-device-testing-guide.md`. |
+
+## Feature status
+
+| Area | Implemented | Verified (automated) | Mocked | Needs device |
+|---|:--:|:--:|:--:|:--:|
+| Provider adapters (YouTube, TikTok, Instagram, Facebook): URL parsing, embed HTML, message mapping | ✅ | ✅ parsing, HTML contents, message mapping (pure functions) | | Rendering/playing in a real WebView |
+| Embed lifecycle: autoplay-on-ready, pause on leave, mute sync, timeout, unavailable card, nav lock-down | ✅ | ✅ state machine | ✅ `EmbedPlayer` with mocked WebView | Everything the provider's JS actually does |
+| Official oEmbed checks of sample URLs | ✅ (manual curl, results recorded in catalog) | ✅ YouTube ×11, TikTok ×4 (video), Facebook video ×4, Instagram ×1 — HTTP 200 on 2026-12-15 | | Playback (200 ≠ playable) |
+| Reels-style page: media fills area above compact bar; 8 actions (Like, Comment, Save, Share, **Note**, Heritage, Scripture, Prayer) | ✅ | ✅ layout maths (media ≥ 68 % of page height on 4 phone sizes) | ✅ all 8 buttons present and wired | Real look and feel, touch targets, gestures, safe-area insets |
+| Vertical paging, windowing (1 live player) | ✅ | ✅ windowing logic | | Paging feel, swipe-vs-WebView conflicts, memory |
+| Local demo Like/Save (SQLite) | ✅ | ✅ persistence | | |
+| Demo Comments (separate from notes) | ✅ | ✅ (SQL; v1→v2 migration test) | | |
+| **My Bible Notes**: create/edit/delete, per-post sheet, note count badge | ✅ | ✅ SQL behaviour incl. reference snapshot, edit keeps references, dates | ✅ UI flows | Keyboard behaviour, sheet ergonomics |
+| Notes: search, filter by Scripture / location / topic | ✅ | ✅ (incl. `%` `_` and SQL-injection strings) | ✅ screen | |
+| Notes: go back to post; survive removed post/media | ✅ | ✅ (post removed from catalog + reseed → note intact) | ✅ screen shows "no longer in the app" | Scrolling to the right page in a real FlatList |
+| Notes: export (JSON backup, readable Markdown) and restore | ✅ | ✅ round-trip, merge rules, hostile-input sanitising | ✅ restore UI | The OS share sheet / where the user saves the file |
+| Educational depth: story, heritage, context, meaning, application, prayer, reflection; account/tradition/evidence labels | ✅ | ✅ structure, minimum depth, prayer-anchor linkage, no caption-like text | | **Theological review (human)** |
+| SQLite on device (`expo-sqlite`) | ✅ | ✅ same SQL on `node:sqlite` | | `expo-sqlite` on a real device |
+
+## Counts
+- 199 automated tests in 8 suites (`npm test`), `npm run typecheck` clean, Android and iOS Hermes bundles compile.
+- Tests that use a **mocked WebView**: `EmbedPlayer.test.tsx`, `ui.test.tsx`. Everything else is pure logic or real SQL.
+
+## Not implemented (by instruction or because blocked)
+Cloud sync, accounts, Supabase, paid APIs, AI calls, uploads, emulator setup, on-device telemetry, any scraping/downloading/re-hosting.

@@ -1,10 +1,10 @@
 import type { SqlDb } from './types';
 
 /** Bump when catalog content changes; content tables are rebuilt, user tables are preserved. */
-export const CONTENT_VERSION = 1;
-export const SCHEMA_VERSION = 1;
+export const CONTENT_VERSION = 2;
+export const SCHEMA_VERSION = 2;
 
-export const SCHEMA_SQL = `
+const V1 = `
 CREATE TABLE IF NOT EXISTS location_packs (
   id TEXT PRIMARY KEY NOT NULL,
   json TEXT NOT NULL
@@ -40,14 +40,58 @@ CREATE TABLE IF NOT EXISTS local_notes (
   body TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_notes_post ON local_notes(post_id);
 CREATE TABLE IF NOT EXISTS prefs (
   key TEXT PRIMARY KEY NOT NULL,
   value TEXT NOT NULL
 );
 `;
 
+// v2: comments (demo) are separated from Bible notes (real, private, durable).
+const V2 = `
+ALTER TABLE local_notes RENAME TO demo_comments;
+DROP INDEX IF EXISTS idx_notes_post;
+CREATE INDEX IF NOT EXISTS idx_demo_comments_post ON demo_comments(post_id);
+
+-- No foreign key to posts on purpose: a note must outlive its post and its media.
+CREATE TABLE IF NOT EXISTS bible_notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  post_id TEXT NOT NULL,
+  media_key TEXT NOT NULL,
+  post_title TEXT NOT NULL,
+  media_provider TEXT NOT NULL,
+  media_format TEXT NOT NULL,
+  media_url TEXT NOT NULL,
+  creator_name TEXT NOT NULL,
+  creator_url TEXT,
+  biblical_location TEXT,
+  scripture_json TEXT NOT NULL,
+  topics_json TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_bible_notes_post ON bible_notes(post_id);
+CREATE INDEX IF NOT EXISTS idx_bible_notes_updated ON bible_notes(updated_at);
+`;
+
 export async function migrate(db: SqlDb): Promise<void> {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
-  await db.execAsync(SCHEMA_SQL);
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  const from = row?.user_version ?? 0;
+  if (from < 1) {
+    await db.execAsync(V1);
+    await db.execAsync('PRAGMA user_version = 1');
+  }
+  if (from < 2) {
+    await db.execAsync('BEGIN');
+    try {
+      await db.execAsync(V2);
+      await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+      await db.execAsync('COMMIT');
+    } catch (e) {
+      await db.execAsync('ROLLBACK');
+      throw e;
+    }
+  }
 }

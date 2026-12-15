@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View, Pressable, useWindowDime
 import { EmbedPlayer } from '../media/EmbedPlayer';
 import { parseMediaUrl, adapterFor } from '../media/registry';
 import type { PlayerStatus } from '../media/playerState';
-import { UNVERIFIED_PROBES } from '../data/posts';
+import { PROBES } from '../data/posts';
 import { record } from '../diagnostics';
 import { colors } from '../theme';
 
@@ -44,10 +44,10 @@ export function ProbeScreen({ muted, onMutedChange }: { muted: boolean; onMutedC
           </View>
         </>
       )}
-      <Text style={styles.h2}>Unverified candidates (tap to fill)</Text>
-      {UNVERIFIED_PROBES.map((p) => (
+      <Text style={styles.h2}>Technical probes (tap to fill)</Text>
+      {PROBES.map((p) => (
         <Pressable key={p.url} onPress={() => setText(p.url)}>
-          <Text style={styles.link}>{p.provider}: {p.note}</Text>
+          <Text style={styles.link}>{p.provider} {p.oembedOk ? '✓oEmbed' : '✗oEmbed'}: {p.note}</Text>
         </Pressable>
       ))}
     </ScrollView>

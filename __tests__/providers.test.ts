@@ -14,6 +14,7 @@ describe('URL parsing', () => {
     ['https://www.instagram.com/someuser/reel/Cabc123XYZ/', 'instagram', 'reel', 'Cabc123XYZ'],
     ['https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/', 'facebook', 'video', ''],
     ['https://www.facebook.com/watch/?v=123456789', 'facebook', 'video', ''],
+    ['https://www.facebook.com/reel/1234567890123', 'facebook', 'reel', ''],
     ['https://www.facebook.com/FacebookDevelopers/posts/10151471074398553', 'facebook', 'photo', ''],
   ];
   it.each(ok)('parses %s', (url, provider, format, id) => {
@@ -67,6 +68,7 @@ describe('embed sources', () => {
     const p = providers.facebook.buildSource(parseMediaUrl('https://www.facebook.com/FacebookDevelopers/posts/10151471074398553')!, { autoplay: false, muted: true, loop: false }).html!;
     expect(v).toContain('class="fb-video"');
     expect(p).toContain('class="fb-post"');
+    expect(v).toContain('version=v27.0');
   });
 });
 

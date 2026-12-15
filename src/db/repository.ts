@@ -1,6 +1,8 @@
 import type { LocationPack, Post, ProviderId, MediaFormat } from '../types';
 import { CONTENT_VERSION, migrate } from './schema';
 import type { SqlDb } from './types';
+import type { NoteFacets, NoteQuery, NoteRecord, PostSnapshot } from '../notes/types';
+import { newUid } from '../notes/snapshot';
 
 export interface UserState {
   liked: boolean;
@@ -96,18 +98,134 @@ export class Repository {
     return next;
   }
 
-  async addNote(postId: string, body: string): Promise<void> {
+  // ---- Comments: LOCAL DEMO ONLY (not notes, not shared, not real engagement) ----
+  async addComment(postId: string, body: string): Promise<void> {
     const text = body.trim();
     if (!text) return;
-    await this.db.runAsync('INSERT INTO local_notes (post_id, body, created_at) VALUES (?,?,?)', [postId, text, Date.now()]);
+    await this.db.runAsync('INSERT INTO demo_comments (post_id, body, created_at) VALUES (?,?,?)', [postId, text, Date.now()]);
   }
 
-  async listNotes(postId: string): Promise<{ id: number; body: string; createdAt: number }[]> {
+  async listComments(postId: string): Promise<{ id: number; body: string; createdAt: number }[]> {
     const rows = await this.db.getAllAsync<{ id: number; body: string; created_at: number }>(
-      'SELECT id, body, created_at FROM local_notes WHERE post_id = ? ORDER BY id DESC',
+      'SELECT id, body, created_at FROM demo_comments WHERE post_id = ? ORDER BY id DESC',
       [postId],
     );
     return rows.map((r) => ({ id: r.id, body: r.body, createdAt: r.created_at }));
+  }
+
+  // ---- My Bible Notes: private, durable, separate from comments ----
+  async createNote(snap: PostSnapshot, body: string, topics?: string[], now = Date.now()): Promise<NoteRecord> {
+    const text = body.trim();
+    if (!text) throw new Error('A note cannot be empty.');
+    const rec: NoteRecord = { ...snap, topics: topics ?? snap.topics, body: text, uid: newUid(), createdAt: now, updatedAt: now };
+    await this.insertNote(rec);
+    return rec;
+  }
+
+  private async insertNote(n: NoteRecord): Promise<void> {
+    await this.db.runAsync(
+      `INSERT INTO bible_notes (uid, post_id, media_key, post_title, media_provider, media_format, media_url, creator_name,
+         creator_url, biblical_location, scripture_json, topics_json, body, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [n.uid, n.postId, n.mediaKey, n.postTitle, n.mediaProvider, n.mediaFormat, n.mediaUrl, n.creatorName, n.creatorUrl,
+       n.biblicalLocation, JSON.stringify(n.scripture), JSON.stringify(n.topics), n.body, n.createdAt, n.updatedAt],
+    );
+  }
+
+  /** Edits body/topics only. The saved post references never change; only updatedAt moves. */
+  async updateNote(uid: string, patch: { body?: string; topics?: string[] }, now = Date.now()): Promise<NoteRecord | null> {
+    const cur = await this.getNote(uid);
+    if (!cur) return null;
+    const body = (patch.body ?? cur.body).trim();
+    if (!body) throw new Error('A note cannot be empty.');
+    const topics = patch.topics ?? cur.topics;
+    await this.db.runAsync('UPDATE bible_notes SET body = ?, topics_json = ?, updated_at = ? WHERE uid = ?', [body, JSON.stringify(topics), now, uid]);
+    return { ...cur, body, topics, updatedAt: now };
+  }
+
+  async deleteNote(uid: string): Promise<boolean> {
+    const r = await this.db.runAsync('DELETE FROM bible_notes WHERE uid = ?', [uid]);
+    return r.changes > 0;
+  }
+
+  async getNote(uid: string): Promise<NoteRecord | null> {
+    const r = await this.db.getFirstAsync<NoteRow>('SELECT * FROM bible_notes WHERE uid = ?', [uid]);
+    return r ? toNote(r) : null;
+  }
+
+  async listNotesForPost(postId: string): Promise<NoteRecord[]> {
+    const rows = await this.db.getAllAsync<NoteRow>('SELECT * FROM bible_notes WHERE post_id = ? ORDER BY updated_at DESC, id DESC', [postId]);
+    return rows.map(toNote);
+  }
+
+  async noteCountsByPost(): Promise<Record<string, number>> {
+    const rows = await this.db.getAllAsync<{ post_id: string; n: number }>('SELECT post_id, COUNT(*) AS n FROM bible_notes GROUP BY post_id');
+    return Object.fromEntries(rows.map((r) => [r.post_id, r.n]));
+  }
+
+  /** All terms must match somewhere in body, title, creator, location, Scripture or topics (case-insensitive). */
+  async searchNotes(q: NoteQuery = {}): Promise<NoteRecord[]> {
+    const where: string[] = [];
+    const args: (string | number | null)[] = [];
+    for (const term of (q.text ?? '').toLowerCase().split(/\s+/).filter(Boolean)) {
+      where.push(`(lower(body || ' ' || post_title || ' ' || creator_name || ' ' || coalesce(biblical_location,'') || ' ' || scripture_json || ' ' || topics_json) LIKE ? ESCAPE '\\')`);
+      args.push(`%${likeEscape(term)}%`);
+    }
+    if (q.location) {
+      where.push('biblical_location = ?');
+      args.push(q.location);
+    }
+    if (q.scripture) {
+      where.push(`scripture_json LIKE ? ESCAPE '\\'`);
+      args.push(`%${likeEscape(JSON.stringify(q.scripture))}%`);
+    }
+    if (q.topic) {
+      where.push(`lower(topics_json) LIKE ? ESCAPE '\\'`);
+      args.push(`%${likeEscape(JSON.stringify(q.topic.toLowerCase()))}%`);
+    }
+    const sql = `SELECT * FROM bible_notes ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY updated_at DESC, id DESC`;
+    return (await this.db.getAllAsync<NoteRow>(sql, args)).map(toNote);
+  }
+
+  async getNoteFacets(): Promise<NoteFacets> {
+    const all = await this.searchNotes();
+    const count = (vals: (string | null)[]) => {
+      const m = new Map<string, number>();
+      vals.forEach((v) => v && m.set(v, (m.get(v) ?? 0) + 1));
+      return [...m.entries()].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+    };
+    return {
+      scripture: count(all.flatMap((n) => n.scripture)),
+      locations: count(all.map((n) => n.biblicalLocation)),
+      topics: count(all.flatMap((n) => n.topics)),
+    };
+  }
+
+  async exportNotes(): Promise<NoteRecord[]> {
+    return this.searchNotes();
+  }
+
+  /** Merge by uid: new notes are added; an existing note is replaced only if the incoming copy is newer. */
+  async importNotes(notes: NoteRecord[]): Promise<{ added: number; updated: number; skipped: number }> {
+    const res = { added: 0, updated: 0, skipped: 0 };
+    await this.db.execAsync('BEGIN');
+    try {
+      for (const n of notes) {
+        const cur = await this.getNote(n.uid);
+        if (!cur) {
+          await this.insertNote(n);
+          res.added++;
+        } else if (n.updatedAt > cur.updatedAt) {
+          await this.db.runAsync('UPDATE bible_notes SET body=?, topics_json=?, updated_at=? WHERE uid=?', [n.body, JSON.stringify(n.topics), n.updatedAt, n.uid]);
+          res.updated++;
+        } else res.skipped++;
+      }
+      await this.db.execAsync('COMMIT');
+    } catch (e) {
+      await this.db.execAsync('ROLLBACK');
+      throw e;
+    }
+    return res;
   }
 
   async getPref(key: string): Promise<string | null> {
@@ -118,4 +236,32 @@ export class Repository {
   async setPref(key: string, value: string): Promise<void> {
     await this.db.runAsync('INSERT INTO prefs (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', [key, value]);
   }
+}
+
+interface NoteRow {
+  uid: string; post_id: string; media_key: string; post_title: string; media_provider: string; media_format: string;
+  media_url: string; creator_name: string; creator_url: string | null; biblical_location: string | null;
+  scripture_json: string; topics_json: string; body: string; created_at: number; updated_at: number;
+}
+
+const safeList = (j: string): string[] => {
+  try {
+    const v = JSON.parse(j);
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+};
+
+function toNote(r: NoteRow): NoteRecord {
+  return {
+    uid: r.uid, postId: r.post_id, mediaKey: r.media_key, postTitle: r.post_title, mediaProvider: r.media_provider,
+    mediaFormat: r.media_format, mediaUrl: r.media_url, creatorName: r.creator_name, creatorUrl: r.creator_url,
+    biblicalLocation: r.biblical_location, scripture: safeList(r.scripture_json), topics: safeList(r.topics_json),
+    body: r.body, createdAt: r.created_at, updatedAt: r.updated_at,
+  };
+}
+
+function likeEscape(s: string): string {
+  return s.replace(/[\\%_]/g, (c) => '\\' + c);
 }

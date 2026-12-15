@@ -1,0 +1,97 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { Post } from '../types';
+import type { Repository } from '../db/repository';
+import { colors } from '../theme';
+import { NoteEditor } from './NoteEditor';
+import { snapshotFromPost } from './snapshot';
+import type { NoteRecord } from './types';
+
+const when = (t: number) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+
+/** Per-post "My Bible Notes" sheet: separate from comments, stored privately in SQLite. */
+export function NoteSheet({ post, repo, onClose, onChanged }: { post: Post | null; repo: Repository | null; onClose: () => void; onChanged: () => void }) {
+  const [notes, setNotes] = useState<NoteRecord[]>([]);
+  const [editing, setEditing] = useState<string | null>(null);
+
+  const reload = useCallback(async () => {
+    if (post && repo) setNotes(await repo.listNotesForPost(post.id));
+  }, [post, repo]);
+  useEffect(() => {
+    setEditing(null);
+    void reload();
+  }, [reload]);
+
+  if (!post) return null;
+  const snap = snapshotFromPost(post);
+  const savedWith = `${snap.postTitle} · ${snap.creatorName} · ${snap.biblicalLocation ?? 'no location'} · ${snap.scripture.slice(0, 3).join(', ')}${snap.scripture.length > 3 ? '…' : ''}`;
+
+  return (
+    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
+      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close notes" />
+      <View style={s.sheet}>
+        <View style={s.grab} />
+        <Text style={s.h1}>My Bible Notes</Text>
+        <Text style={s.sub}>Private to this device. No account, no cloud. Separate from comments.</Text>
+        {!repo && <Text style={s.err}>Storage is unavailable, so notes cannot be saved right now.</Text>}
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+          {repo && (
+            <NoteEditor
+              key="new"
+              initialTopics={snap.topics}
+              savedWith={savedWith}
+              onSave={async (body, topics) => {
+                await repo.createNote(snap, body, topics);
+                await reload();
+                onChanged();
+              }}
+            />
+          )}
+          {notes.map((n) =>
+            editing === n.uid ? (
+              <NoteEditor
+                key={n.uid}
+                initialBody={n.body}
+                initialTopics={n.topics}
+                savedWith={`${n.postTitle} · created ${when(n.createdAt)}`}
+                saveLabel="Save changes"
+                onSave={async (body, topics) => {
+                  await repo!.updateNote(n.uid, { body, topics });
+                  setEditing(null);
+                  await reload();
+                  onChanged();
+                }}
+                onCancel={() => setEditing(null)}
+                onDelete={async () => {
+                  await repo!.deleteNote(n.uid);
+                  setEditing(null);
+                  await reload();
+                  onChanged();
+                }}
+              />
+            ) : (
+              <Pressable key={n.uid} onPress={() => setEditing(n.uid)} style={s.card} accessibilityRole="button" accessibilityLabel="Edit note">
+                <Text style={s.body}>{n.body}</Text>
+                <Text style={s.meta}>
+                  {n.updatedAt !== n.createdAt ? `Edited ${when(n.updatedAt)} · ` : ''}Written {when(n.createdAt)} · tap to edit
+                </Text>
+              </Pressable>
+            ),
+          )}
+        </ScrollView>
+      </View>
+    </Modal>
+  );
+}
+
+const s = StyleSheet.create({
+  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
+  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%', paddingBottom: 12 },
+  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: 10 },
+  h1: { color: colors.text, fontSize: 20, fontWeight: '700', paddingHorizontal: 20 },
+  sub: { color: colors.textDim, fontSize: 12, paddingHorizontal: 20, marginTop: 2 },
+  err: { color: colors.danger, fontSize: 12, paddingHorizontal: 20, marginTop: 6 },
+  card: { backgroundColor: colors.surfaceHi, borderRadius: 14, padding: 12, gap: 6 },
+  body: { color: colors.text, fontSize: 15, lineHeight: 22 },
+  meta: { color: colors.textFaint, fontSize: 11 },
+});

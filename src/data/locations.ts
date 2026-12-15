@@ -1,4 +1,5 @@
 import type { LocationPack } from '../types';
+import { DEPTH } from './depth';
 
 /**
  * Original educational content. Each statement is tagged:
@@ -8,7 +9,9 @@ import type { LocationPack } from '../types';
  * Scripture entries are references plus an original summary, not quotations of any translation.
  * NOTE: content was drafted by an AI assistant and has NOT had theological or scholarly review.
  */
-export const LOCATIONS: Record<string, LocationPack> = {
+type BasePack = Omit<LocationPack, 'story' | 'application' | 'topics' | 'prayerAnchors' | 'prayer'>;
+
+const BASE: Record<string, BasePack> = {
   capernaum: {
     id: 'capernaum',
     name: 'Capernaum',
@@ -31,7 +34,6 @@ export const LOCATIONS: Record<string, LocationPack> = {
       { reference: 'Matthew 8:5-13', summary: 'A centurion’s faith in the power of Jesus’s word leads to his servant’s healing.' },
       { reference: 'Matthew 11:23-24', summary: 'A sober warning: great privilege brings great responsibility.' },
     ],
-    prayer: 'Lord Jesus, you made a humble fishing town your home and met people in their weakness. Meet me in my ordinary day. Where I am paralysed by fear or guilt, speak your word of forgiveness. Teach me the faith of the centurion and the loyalty of the friends who carried their companion to you. Give me eyes to see who I can carry to you today. Amen.',
     reflection: 'Who in your life might you "lower through the roof" to Jesus in prayer this week?',
   },
 
@@ -57,7 +59,6 @@ export const LOCATIONS: Record<string, LocationPack> = {
       { reference: 'Luke 9:10-17', summary: 'The disciples distribute the food; twelve baskets remain.' },
       { reference: 'John 6:35', summary: 'Jesus names himself the bread of life.' },
     ],
-    prayer: 'Father, you saw the hungry crowd and had compassion. Take what little I have: my time, my strength, my talents. Bless it and break it and use it to feed others. Forgive me when I say "it is not enough". Feed my soul with Christ, the bread of life, and make me generous with all you have given. Amen.',
     reflection: 'What small thing do you hold back because it seems too little to matter?',
   },
 
@@ -83,7 +84,6 @@ export const LOCATIONS: Record<string, LocationPack> = {
       { reference: 'Luke 5:1-11', summary: 'A miraculous catch and the call to be fishers of people.' },
       { reference: 'John 21:1-14', summary: 'Breakfast on the shore with the risen Jesus.' },
     ],
-    prayer: 'Lord of wind and wave, when storms rise in my life, remind me that you are in the boat. Where I am sinking, take my hand. Call me again, as you called the fishermen, to leave my nets of fear and follow you. Speak peace to my restless heart. Amen.',
     reflection: 'What is the "storm" you are in right now, and what would it mean to hear Jesus say "it is I; do not be afraid"?',
   },
 
@@ -109,7 +109,6 @@ export const LOCATIONS: Record<string, LocationPack> = {
       { reference: 'Hebrews 4:15-16', summary: 'Jesus sympathises with our weakness; approach the throne of grace with confidence.' },
       { reference: 'Psalm 55:4-8', summary: 'A psalm of fear and wanting escape, spoken honestly to God.' },
     ],
-    prayer: 'Jesus, you knelt in the dark and carried a sorrow I cannot measure. When I am afraid, teach me to pray honestly, then to trust like you did. Keep me awake when I would rather run or sleep. In my own garden of decision, let it be your will, not mine. Amen.',
     reflection: 'Where do you need to say "not my will, but yours", and what makes that hard?',
   },
 
@@ -135,7 +134,6 @@ export const LOCATIONS: Record<string, LocationPack> = {
       { reference: 'Micah 5:2', summary: 'A ruler will come from small Bethlehem.' },
       { reference: 'John 1:14', summary: 'The Word became flesh and lived among us.' },
     ],
-    prayer: 'God of the humble, you came as a child in Bethlehem and the world barely noticed. Quiet my heart to receive you. Make a place for you in my life as the innkeepers did not. With the shepherds, may I hurry to find you, and go home glorifying you for what I have seen. Bring peace to Bethlehem and to all who live there today. Amen.',
     reflection: 'What would "making room" for Christ look like in your schedule this week?',
   },
 
@@ -161,7 +159,6 @@ export const LOCATIONS: Record<string, LocationPack> = {
       { reference: 'Joshua 3:14-17', summary: 'Israel crosses the Jordan into the Promised Land.' },
       { reference: '2 Kings 5:1-14', summary: 'Naaman washes seven times and is healed.' },
     ],
-    prayer: 'Father, thank you for calling Jesus your beloved Son and for calling me your child in him. Wash away what I cannot. Remind me whose I am when the world asks who I am. Send your Spirit to lead me into your work, as you led Jesus from the river. Amen.',
     reflection: 'Do you live more from "I must earn love" or from "I am already loved"?',
   },
 
@@ -187,7 +184,6 @@ export const LOCATIONS: Record<string, LocationPack> = {
       { reference: 'Matthew 6:9-13', summary: 'The Lord’s Prayer, taught in this sermon.' },
       { reference: 'Matthew 7:24-27', summary: 'Build your life on the rock of hearing and doing.' },
     ],
-    prayer: 'Lord Jesus, you call blessed those I would call unlucky. Make me poor in spirit, gentle, merciful and pure in heart. Where I mourn, comfort me; where I hunger for justice, satisfy me; make me a peacemaker in my home and my community. Let my life be built on your words. Amen.',
     reflection: 'Which Beatitude is hardest for you to believe right now?',
   },
 
@@ -213,7 +209,6 @@ export const LOCATIONS: Record<string, LocationPack> = {
       { reference: 'Mark 10:46-52', summary: 'Bartimaeus cries out and receives his sight.' },
       { reference: 'Hebrews 11:30-31', summary: 'By faith the walls fell, and Rahab was welcomed.' },
     ],
-    prayer: 'God who brings down walls, take down what separates me from you and from others. Like Bartimaeus I cry: have mercy on me. Like Zacchaeus I come down from my hiding place to welcome you. Open my eyes, change my heart, and make me generous. Amen.',
     reflection: 'What "wall" in your life would you pray to see fall?',
   },
 
@@ -239,7 +234,6 @@ export const LOCATIONS: Record<string, LocationPack> = {
       { reference: 'Psalm 122', summary: 'A pilgrim’s song: pray for the peace of Jerusalem.' },
       { reference: 'Acts 2:1-13', summary: 'The Holy Spirit comes at Pentecost.' },
     ],
-    prayer: 'Prince of Peace, you wept over Jerusalem and gave your life there. Bring your peace to the city and to every person who calls it holy. Thank you for the cross and the empty tomb. Make me a witness to your resurrection and a builder of peace wherever I live. Amen.',
     reflection: 'What does it mean to pray for the "peace of Jerusalem" in your own words?',
   },
 
@@ -265,7 +259,10 @@ export const LOCATIONS: Record<string, LocationPack> = {
       { reference: 'Isaiah 25:6', summary: 'A promised banquet of rich food and fine wine.' },
       { reference: 'Revelation 19:6-9', summary: 'The wedding supper of the Lamb.' },
     ],
-    prayer: 'Jesus, guest at the wedding in Cana, thank you for caring about joy, and about my small embarrassments and needs. Where my supply has run out, work your miracle. Teach me, with Mary, to say: "Do whatever he tells you." Bless every marriage and every home with your presence. Amen.',
     reflection: 'Where is your "wine" running low, and what would obeying Jesus’s word look like there?',
   },
 };
+
+export const LOCATIONS: Record<string, LocationPack> = Object.fromEntries(
+  Object.entries(BASE).map(([id, b]) => [id, { ...b, ...DEPTH[id] }]),
+);

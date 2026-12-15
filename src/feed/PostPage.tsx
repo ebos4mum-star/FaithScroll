@@ -3,11 +3,9 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import { EmbedPlayer, type PlayerMetric } from '../media/EmbedPlayer';
 import type { PlayerStatus } from '../media/playerState';
-import { adapterFor } from '../media/registry';
 import { colors } from '../theme';
+import { pageLayout } from './layout';
 import type { SheetKind } from './Sheets';
-
-export const INFO_HEIGHT = 214; // everything below the player: attribution, title, action rows
 
 interface Props {
   post: Post;
@@ -18,112 +16,100 @@ interface Props {
   muted: boolean;
   liked: boolean;
   saved: boolean;
+  noteCount: number;
   onMutedChange: (m: boolean) => void;
   onLike: () => void;
   onSave: () => void;
   onComment: () => void;
   onShare: () => void;
+  onNote: () => void;
   onOpenSheet: (k: SheetKind) => void;
   onMetric: (m: PlayerMetric) => void;
 }
 
 /**
- * One full-screen page. LAYOUT RULE: the player rectangle is centred in the upper area and
- * NOTHING is drawn over it. Attribution and every action live in the native area below it.
+ * One full-screen page. LAYOUT RULE: the player fills the area above the action bar and NOTHING is drawn
+ * over it. Attribution, title and all eight actions live in the native bar below.
  */
 function PostPageImpl(p: Props) {
-  const adapter = adapterFor(p.post.media);
   const [status, setStatus] = useState<PlayerStatus>('idle');
-  const maxH = Math.max(160, p.height - INFO_HEIGHT);
-  const ratio = adapter.aspectRatio(p.post.media);
-  let mw = p.width;
-  let mh = mw / ratio;
-  if (mh > maxH) {
-    mh = maxH;
-    mw = mh * ratio;
-  }
-  const min = adapter.capabilities.minSize;
-  if (min.width && mw < min.width) mw = min.width;
-  if (min.height && mh < min.height) mh = min.height;
-
+  const { mediaW, mediaH } = pageLayout(p.width, p.height);
   const onStatus = useCallback((st: PlayerStatus) => setStatus(st), []);
-  const openCreator = () => p.post.creator.profileUrl && Linking.openURL(p.post.creator.profileUrl).catch(() => {});
+  const m = p.post.media;
 
   return (
     <View style={{ width: p.width, height: p.height, backgroundColor: colors.bg }}>
-      <View style={{ height: maxH, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000' }}>
+      <View style={{ height: mediaH, backgroundColor: '#000', alignItems: 'center' }}>
         {p.mounted ? (
-          <EmbedPlayer media={p.post.media} width={mw} height={mh} active={p.active} muted={p.muted} onMutedChange={p.onMutedChange} onStatus={onStatus} onMetric={p.onMetric} />
+          <EmbedPlayer media={m} width={mediaW} height={mediaH} active={p.active} muted={p.muted} onMutedChange={p.onMutedChange} onStatus={onStatus} onMetric={p.onMetric} />
         ) : (
-          <View style={{ width: mw, height: mh, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: mediaW, height: mediaH, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={styles.paused}>Scroll here to load</Text>
           </View>
         )}
       </View>
 
-      <View style={styles.info}>
+      <View style={styles.bar}>
         <View style={styles.attrRow}>
-          <Pressable onPress={() => Linking.openURL(p.post.media.url).catch(() => {})} accessibilityRole="link" accessibilityLabel={`Open original on ${p.post.sourcePlatform}`}>
+          <Pressable onPress={() => Linking.openURL(m.url).catch(() => {})} accessibilityRole="link" accessibilityLabel={`Open original ${m.format} on ${p.post.sourcePlatform}`} hitSlop={6}>
             <Text style={styles.platform}>{p.post.sourcePlatform} ↗</Text>
           </Pressable>
-          <Pressable onPress={openCreator} accessibilityRole="link" style={{ flexShrink: 1 }}>
+          <Pressable onPress={() => p.post.creator.profileUrl && Linking.openURL(p.post.creator.profileUrl).catch(() => {})} accessibilityRole="link" style={{ flexShrink: 1 }}>
             <Text style={styles.creator} numberOfLines={1}>by {p.post.creator.name}</Text>
           </Pressable>
+          {p.post.biblicalLocation && <Text style={styles.loc} numberOfLines={1}>📍 {p.post.biblicalLocation}</Text>}
           {status === 'buffering' && <Text style={styles.buffer}>Buffering…</Text>}
-          {p.post.verification.status === 'unverified' && <Text style={styles.warn}>Unverified</Text>}
         </View>
         <Text style={styles.title} numberOfLines={2}>{p.post.title}</Text>
-        {p.post.biblicalLocation && <Text style={styles.loc}>📍 {p.post.biblicalLocation}</Text>}
 
-        <View style={styles.row}>
-          <Action label={p.liked ? '♥' : '♡'} caption="Like" on={p.liked} onPress={p.onLike} />
-          <Action label="💬" caption="Comment" onPress={p.onComment} />
-          <Action label={p.saved ? '🔖' : '🏷'} caption={p.saved ? 'Saved' : 'Save'} on={p.saved} onPress={p.onSave} />
-          <Action label="↗" caption="Share" onPress={p.onShare} />
+        <View style={styles.actions}>
+          <Action icon={p.liked ? '♥' : '♡'} label="Like" on={p.liked} onPress={p.onLike} hint="Demo action, stored on this device only" />
+          <Action icon="💬" label="Comment" onPress={p.onComment} hint="Demo comments, stored on this device only" />
+          <Action icon={p.saved ? '🔖' : '🏷'} label={p.saved ? 'Saved' : 'Save'} on={p.saved} onPress={p.onSave} hint="Demo action, stored on this device only" />
+          <Action icon="↗" label="Share" onPress={p.onShare} />
+          <Action icon="📝" label="Note" badge={p.noteCount} onPress={p.onNote} hint="Write a private Bible note about this post" />
+          <View style={styles.divider} />
+          <Action icon="🏛" label="Heritage" gold onPress={() => p.onOpenSheet('heritage')} />
+          <Action icon="📖" label="Scripture" gold onPress={() => p.onOpenSheet('scripture')} />
+          <Action icon="🙏" label="Prayer" gold onPress={() => p.onOpenSheet('prayer')} />
         </View>
-        <View style={styles.row}>
-          <Pill label="🏛  Heritage" onPress={() => p.onOpenSheet('heritage')} />
-          <Pill label="📖  Scripture" onPress={() => p.onOpenSheet('scripture')} />
-          <Pill label="🙏  Prayer" onPress={() => p.onOpenSheet('prayer')} />
-        </View>
-        <Text style={styles.demo}>Like, save and comment are demo actions stored on this device only. They are not real engagement.</Text>
       </View>
     </View>
   );
 }
 export const PostPage = memo(PostPageImpl);
 
-function Action({ label, caption, on, onPress }: { label: string; caption: string; on?: boolean; onPress: () => void }) {
+function Action(a: { icon: string; label: string; on?: boolean; gold?: boolean; badge?: number; hint?: string; onPress: () => void }) {
+  const tint = a.on || a.gold ? colors.gold : colors.text;
   return (
-    <Pressable onPress={onPress} style={styles.action} accessibilityRole="button" accessibilityLabel={caption} accessibilityState={{ selected: !!on }} hitSlop={6}>
-      <Text style={[styles.actionIcon, on && { color: colors.gold }]}>{label}</Text>
-      <Text style={[styles.actionCap, on && { color: colors.gold }]}>{caption}</Text>
-    </Pressable>
-  );
-}
-function Pill({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={styles.pill} accessibilityRole="button" accessibilityLabel={label.replace(/[^\w ]/g, '').trim()}>
-      <Text style={styles.pillText}>{label}</Text>
+    <Pressable onPress={a.onPress} style={styles.action} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} accessibilityState={{ selected: !!a.on }} hitSlop={4}>
+      <View>
+        <Text style={[styles.icon, { color: tint }]}>{a.icon}</Text>
+        {!!a.badge && (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{a.badge > 9 ? '9+' : a.badge}</Text>
+          </View>
+        )}
+      </View>
+      <Text style={[styles.cap, a.gold && { color: colors.gold }]} numberOfLines={1}>{a.label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  info: { flex: 1, paddingHorizontal: 16, paddingTop: 10, gap: 6 },
-  attrRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  bar: { flex: 1, paddingHorizontal: 10, paddingTop: 8, gap: 4 },
+  attrRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
   platform: { color: colors.bg, backgroundColor: colors.gold, fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
-  creator: { color: colors.textDim, fontSize: 13 },
+  creator: { color: colors.textDim, fontSize: 12, flexShrink: 1 },
+  loc: { color: colors.gold, fontSize: 11, flexShrink: 2 },
   buffer: { color: colors.textFaint, fontSize: 11 },
-  warn: { color: colors.danger, fontSize: 11, fontWeight: '700' },
-  title: { color: colors.text, fontSize: 17, fontWeight: '700', lineHeight: 22 },
-  loc: { color: colors.gold, fontSize: 12 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 2 },
-  action: { alignItems: 'center', minWidth: 64, paddingVertical: 2 },
-  actionIcon: { color: colors.text, fontSize: 22 },
-  actionCap: { color: colors.textDim, fontSize: 11 },
-  pill: { flex: 1, backgroundColor: colors.surfaceHi, borderColor: colors.goldDim, borderWidth: 1, borderRadius: 999, paddingVertical: 9, alignItems: 'center' },
-  pillText: { color: colors.text, fontWeight: '600', fontSize: 13 },
-  demo: { color: colors.textFaint, fontSize: 10 },
+  title: { color: colors.text, fontSize: 15, fontWeight: '700', lineHeight: 20, paddingHorizontal: 4 },
+  actions: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
+  action: { flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
+  icon: { fontSize: 21 },
+  cap: { color: colors.textDim, fontSize: 9.5, marginTop: 1 },
+  divider: { width: 1, height: 30, backgroundColor: colors.line, marginHorizontal: 2 },
+  badge: { position: 'absolute', top: -4, right: -10, backgroundColor: colors.gold, borderRadius: 8, minWidth: 16, height: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  badgeText: { color: colors.bg, fontSize: 9, fontWeight: '800' },
   paused: { color: colors.textFaint, fontSize: 12 },
 });

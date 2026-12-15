@@ -35,9 +35,17 @@ export interface LocationPack {
   region: string;
   /** Modern-day setting, so users can find it on a map. */
   modernSetting: string;
+  /** Original narrative retelling of the biblical story (paragraphs). */
+  story: string[];
   heritage: Claim[];
   historicalContext: Claim[];
   spiritual: string;
+  /** Concrete ways to live the story in everyday life. */
+  application: string[];
+  /** Searchable themes, e.g. "Healing". Pre-filled into notes. */
+  topics: string[];
+  /** Phrases the prayer must echo; each must also appear in this pack's teaching text (enforced by tests). */
+  prayerAnchors: string[];
   scripture: ScriptureRef[];
   prayer: string;
   reflection?: string;

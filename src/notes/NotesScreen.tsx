@@ -1,0 +1,209 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { getRepository } from '../db/open';
+import type { Repository } from '../db/repository';
+import { POSTS } from '../data/posts';
+import { colors } from '../theme';
+import { BackupError, buildBackup, notesToMarkdown, parseBackup } from './backup';
+import { NoteEditor } from './NoteEditor';
+import type { NoteFacets, NoteRecord } from './types';
+
+const when = (t: number) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+const CATALOG_IDS = new Set(POSTS.map((p) => p.id));
+
+type FacetKind = 'location' | 'scripture' | 'topic';
+
+/** My Bible Notes: view, search, filter, edit, delete, return to post, export and restore. */
+export function NotesScreen({ onOpenPost, refreshKey }: { onOpenPost: (postId: string) => void; refreshKey: number }) {
+  const [repo, setRepo] = useState<Repository | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [notes, setNotes] = useState<NoteRecord[]>([]);
+  const [total, setTotal] = useState(0);
+  const [facets, setFacets] = useState<NoteFacets>({ scripture: [], locations: [], topics: [] });
+  const [text, setText] = useState('');
+  const [filter, setFilter] = useState<{ kind: FacetKind; value: string } | null>(null);
+  const [facetKind, setFacetKind] = useState<FacetKind>('location');
+  const [editing, setEditing] = useState<string | null>(null);
+  const [restoreOpen, setRestoreOpen] = useState(false);
+  const [restoreText, setRestoreText] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    getRepository().then(setRepo).catch(() => setFailed(true));
+  }, []);
+
+  const reload = useCallback(async () => {
+    if (!repo) return;
+    const [list, f, all] = await Promise.all([
+      repo.searchNotes({
+        text,
+        location: filter?.kind === 'location' ? filter.value : null,
+        scripture: filter?.kind === 'scripture' ? filter.value : null,
+        topic: filter?.kind === 'topic' ? filter.value : null,
+      }),
+      repo.getNoteFacets(),
+      repo.exportNotes(),
+    ]);
+    setNotes(list);
+    setFacets(f);
+    setTotal(all.length);
+  }, [repo, text, filter]);
+  useEffect(() => void reload(), [reload, refreshKey]);
+
+  const chips = facetKind === 'location' ? facets.locations : facetKind === 'scripture' ? facets.scripture : facets.topics;
+
+  const exportJson = async () => {
+    if (!repo) return;
+    await Share.share({ title: 'FaithScroll notes backup', message: buildBackup(await repo.exportNotes()) }).catch(() => {});
+  };
+  const exportText = async () => {
+    if (!repo) return;
+    await Share.share({ title: 'My Bible Notes', message: notesToMarkdown(await repo.exportNotes()) }).catch(() => {});
+  };
+  const restore = async () => {
+    if (!repo) return;
+    try {
+      const r = await repo.importNotes(parseBackup(restoreText));
+      setMessage(`Restored: ${r.added} added, ${r.updated} updated, ${r.skipped} unchanged.`);
+      setRestoreOpen(false);
+      setRestoreText('');
+      await reload();
+    } catch (e) {
+      setMessage(e instanceof BackupError ? e.message : 'Could not restore this backup.');
+    }
+  };
+
+  if (failed) return <Centered text="Storage is unavailable on this device, so notes cannot be shown." />;
+  if (!repo) return <Centered text="Opening your notes…" />;
+
+  return (
+    <View style={s.root}>
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+        <Text style={s.h1}>My Bible Notes</Text>
+        <Text style={s.sub}>{total} note{total === 1 ? '' : 's'} · private to this device · no account or cloud</Text>
+        <TextInput value={text} onChangeText={setText} placeholder="Search notes, Scripture, places, topics…" placeholderTextColor={colors.textFaint} style={s.search} accessibilityLabel="Search notes" autoCapitalize="none" />
+
+        <View style={s.tabs}>
+          {(['location', 'scripture', 'topic'] as FacetKind[]).map((k) => (
+            <Pressable key={k} onPress={() => setFacetKind(k)} style={[s.tab, facetKind === k && s.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: facetKind === k }}>
+              <Text style={[s.tabText, facetKind === k && { color: '#1A1408' }]}>{k === 'location' ? 'Location' : k === 'scripture' ? 'Scripture' : 'Topic'}</Text>
+            </Pressable>
+          ))}
+          {filter && (
+            <Pressable onPress={() => setFilter(null)} accessibilityRole="button"><Text style={s.clear}>Clear “{filter.value}” ✕</Text></Pressable>
+          )}
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {chips.length === 0 && <Text style={s.sub}>Filters appear when you have notes.</Text>}
+          {chips.map((c) => {
+            const on = filter?.kind === facetKind && filter.value === c.value;
+            return (
+              <Pressable key={c.value} onPress={() => setFilter(on ? null : { kind: facetKind, value: c.value })} style={[s.chip, on && s.chipOn]} accessibilityRole="button" accessibilityState={{ selected: on }}>
+                <Text style={[s.chipText, on && { color: '#1A1408' }]}>{c.value} · {c.count}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {message && <Text style={s.msg}>{message}</Text>}
+        {notes.length === 0 && <Text style={s.empty}>{total === 0 ? 'No notes yet. Tap 📝 Note on any post to write your first.' : 'No notes match your search or filter.'}</Text>}
+
+        {notes.map((n) => {
+          const inCatalog = CATALOG_IDS.has(n.postId);
+          return editing === n.uid ? (
+            <NoteEditor
+              key={n.uid}
+              initialBody={n.body}
+              initialTopics={n.topics}
+              savedWith={`${n.postTitle} · ${n.biblicalLocation ?? 'no location'} · created ${when(n.createdAt)}`}
+              saveLabel="Save changes"
+              onSave={async (body, topics) => {
+                await repo.updateNote(n.uid, { body, topics });
+                setEditing(null);
+                await reload();
+              }}
+              onCancel={() => setEditing(null)}
+              onDelete={async () => {
+                await repo.deleteNote(n.uid);
+                setEditing(null);
+                await reload();
+              }}
+            />
+          ) : (
+            <View key={n.uid} style={s.card}>
+              <Text style={s.body}>{n.body}</Text>
+              <Text style={s.title}>{n.postTitle}</Text>
+              <Text style={s.meta}>
+                {[n.biblicalLocation && `📍 ${n.biblicalLocation}`, n.scripture.length ? `📖 ${n.scripture.join(', ')}` : null, n.topics.length ? `# ${n.topics.join(', ')}` : null].filter(Boolean).join('\n')}
+              </Text>
+              <Text style={s.meta}>{n.creatorName} · {n.mediaProvider} · written {when(n.createdAt)}{n.updatedAt !== n.createdAt ? ` · edited ${when(n.updatedAt)}` : ''}</Text>
+              {!inCatalog && <Text style={s.warn}>This post is no longer in the app. Your note and its references are kept.</Text>}
+              <View style={s.row}>
+                {inCatalog ? <Btn label="Go to post" onPress={() => onOpenPost(n.postId)} /> : null}
+                <Btn label="Open original ↗" onPress={() => Linking.openURL(n.mediaUrl).catch(() => {})} />
+                <Btn label="Edit" onPress={() => setEditing(n.uid)} />
+              </View>
+            </View>
+          );
+        })}
+
+        <Text style={s.h2}>Backup & export</Text>
+        <Text style={s.sub}>Exports go through your device’s share sheet; choose where to keep them. Nothing is uploaded by FaithScroll.</Text>
+        <View style={s.row}>
+          <Btn label="Backup (JSON)" onPress={exportJson} />
+          <Btn label="Export (readable)" onPress={exportText} />
+          <Btn label="Restore…" onPress={() => { setMessage(null); setRestoreOpen(true); }} />
+        </View>
+      </ScrollView>
+
+      <Modal visible={restoreOpen} animationType="slide" transparent onRequestClose={() => setRestoreOpen(false)}>
+        <Pressable style={s.scrim} onPress={() => setRestoreOpen(false)} />
+        <View style={s.sheet}>
+          <Text style={s.h1}>Restore from backup</Text>
+          <Text style={s.sub}>Paste a FaithScroll JSON backup. Notes are merged by their unique id; the most recently edited copy wins, and nothing is duplicated.</Text>
+          <TextInput value={restoreText} onChangeText={setRestoreText} multiline placeholder='{"format":"faithscroll-notes", …}' placeholderTextColor={colors.textFaint} style={[s.search, { minHeight: 140 }]} autoCapitalize="none" autoCorrect={false} textAlignVertical="top" accessibilityLabel="Backup text" />
+          {message && <Text style={s.msg}>{message}</Text>}
+          <View style={s.row}>
+            <Btn label="Restore" onPress={restore} />
+            <Btn label="Cancel" onPress={() => setRestoreOpen(false)} />
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+const Btn = ({ label, onPress }: { label: string; onPress: () => void }) => (
+  <Pressable onPress={onPress} style={s.btn} accessibilityRole="button"><Text style={s.btnText}>{label}</Text></Pressable>
+);
+const Centered = ({ text }: { text: string }) => (
+  <View style={[s.root, { alignItems: 'center', justifyContent: 'center', padding: 24 }]}><Text style={s.sub}>{text}</Text></View>
+);
+
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  h1: { color: colors.text, fontSize: 22, fontWeight: '700' },
+  h2: { color: colors.gold, fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginTop: 16 },
+  sub: { color: colors.textDim, fontSize: 12, lineHeight: 17 },
+  search: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
+  tabs: { flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
+  tab: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.surfaceHi },
+  tabOn: { backgroundColor: colors.gold },
+  tabText: { color: colors.textDim, fontWeight: '600', fontSize: 12 },
+  clear: { color: colors.gold, fontSize: 12 },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: colors.goldDim },
+  chipOn: { backgroundColor: colors.gold },
+  chipText: { color: colors.text, fontSize: 12 },
+  msg: { color: colors.gold, fontSize: 12 },
+  empty: { color: colors.textDim, fontSize: 14, textAlign: 'center', marginTop: 24 },
+  card: { backgroundColor: colors.surface, borderRadius: 16, padding: 14, gap: 6, borderColor: colors.line, borderWidth: 1 },
+  body: { color: colors.text, fontSize: 15, lineHeight: 22 },
+  title: { color: colors.gold, fontSize: 12, fontWeight: '700', marginTop: 4 },
+  meta: { color: colors.textFaint, fontSize: 11, lineHeight: 16 },
+  warn: { color: colors.danger, fontSize: 11 },
+  row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 4 },
+  btn: { backgroundColor: colors.surfaceHi, borderColor: colors.goldDim, borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  btnText: { color: colors.text, fontSize: 12, fontWeight: '600' },
+  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
+  sheet: { backgroundColor: colors.surface, padding: 16, gap: 10, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+});

@@ -20,7 +20,7 @@ function ClaimList({ title, claims }: { title: string; claims: Claim[] }) {
   );
 }
 
-export function InfoSheet({ post, kind, onClose, onKind }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void }) {
+export function InfoSheet({ post, kind, onClose, onKind, onNote }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void }) {
   const tabs: [SheetKind, string][] = [['heritage', 'Heritage'], ['scripture', 'Scripture'], ['prayer', 'Prayer']];
   const p = post?.pack;
   return (
@@ -41,11 +41,23 @@ export function InfoSheet({ post, kind, onClose, onKind }: { post: Post | null; 
             <Text style={s.meta}>{p.region} · {p.modernSetting}</Text>
             {kind === 'heritage' && (
               <>
+                <View style={s.block}>
+                  <Text style={s.h2}>The story</Text>
+                  {p.story.map((para, i) => (
+                    <Text key={i} style={[s.body, { marginBottom: 10 }]}>{para}</Text>
+                  ))}
+                </View>
                 <ClaimList title="Biblical heritage" claims={p.heritage} />
                 <ClaimList title="Historical context" claims={p.historicalContext} />
                 <View style={s.block}>
                   <Text style={s.h2}>Spiritual meaning</Text>
                   <Text style={s.body}>{p.spiritual}</Text>
+                </View>
+                <View style={s.block}>
+                  <Text style={s.h2}>Living it today</Text>
+                  {p.application.map((a, i) => (
+                    <Text key={i} style={[s.body, { marginBottom: 8 }]}>•  {a}</Text>
+                  ))}
                 </View>
                 {p.reflection && (
                   <View style={[s.block, s.reflect]}>
@@ -74,8 +86,12 @@ export function InfoSheet({ post, kind, onClose, onKind }: { post: Post | null; 
               <View style={s.block}>
                 <Text style={s.h2}>A prayer for {p.name}</Text>
                 <Text style={[s.body, s.prayer]}>{p.prayer}</Text>
+                <Text style={s.legend}>This prayer draws on: {p.prayerAnchors.join(' · ')}</Text>
               </View>
             )}
+            <Pressable onPress={onNote} style={s.noteCta} accessibilityRole="button">
+              <Text style={s.noteCtaText}>📝  Write a Bible note about this</Text>
+            </Pressable>
           </ScrollView>
         )}
       </View>
@@ -87,13 +103,13 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
   const [notes, setNotes] = useState<{ id: number; body: string }[]>([]);
   const [draft, setDraft] = useState('');
   useEffect(() => {
-    if (post && repo) repo.listNotes(post.id).then(setNotes);
+    if (post && repo) repo.listComments(post.id).then(setNotes);
   }, [post, repo]);
   const submit = async () => {
     if (!post || !repo || !draft.trim()) return;
-    await repo.addNote(post.id, draft);
+    await repo.addComment(post.id, draft);
     setDraft('');
-    setNotes(await repo.listNotes(post.id));
+    setNotes(await repo.listComments(post.id));
   };
   return (
     <Modal visible={!!post} animationType="slide" transparent onRequestClose={onClose}>
@@ -102,17 +118,17 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
         <View style={s.grab} />
         <Text style={[s.h1, { paddingHorizontal: 20 }]}>Comments</Text>
         <Text style={[s.legend, { paddingHorizontal: 20 }]}>
-          Demo only: community comments arrive in a later phase. Notes below are private, saved on this device, and not visible to anyone else.
+          Demo only: real community comments arrive in a later phase. These sample comments are stored on this device and are not visible to anyone. For private study notes, use 📝 Note.
         </Text>
         <ScrollView contentContainerStyle={s.content}>
-          {notes.length === 0 && <Text style={s.meta}>No private notes yet.</Text>}
+          {notes.length === 0 && <Text style={s.meta}>No demo comments yet.</Text>}
           {notes.map((n) => (
             <Text key={n.id} style={[s.body, s.note]}>{n.body}</Text>
           ))}
         </ScrollView>
         <View style={s.compose}>
-          <TextInput value={draft} onChangeText={setDraft} placeholder="Write a private note…" placeholderTextColor={colors.textFaint} style={s.input} multiline />
-          <Pressable onPress={submit} style={s.send} accessibilityRole="button" accessibilityLabel="Save note">
+          <TextInput value={draft} onChangeText={setDraft} placeholder="Write a demo comment…" placeholderTextColor={colors.textFaint} style={s.input} multiline />
+          <Pressable onPress={submit} style={s.send} accessibilityRole="button" accessibilityLabel="Save demo comment">
             <Text style={s.sendText}>Save</Text>
           </Pressable>
         </View>
@@ -143,6 +159,8 @@ const s = StyleSheet.create({
   refTitle: { color: colors.text, fontWeight: '700', fontSize: 16, marginBottom: 2 },
   prayer: { fontSize: 17, lineHeight: 27, fontStyle: 'italic' },
   legend: { color: colors.textFaint, fontSize: 12, marginTop: 20, lineHeight: 18 },
+  noteCta: { marginTop: 24, backgroundColor: colors.gold, borderRadius: 999, paddingVertical: 12, alignItems: 'center' },
+  noteCtaText: { color: '#1A1408', fontWeight: '800' },
   note: { backgroundColor: colors.surfaceHi, padding: 12, borderRadius: 12, marginBottom: 8 },
   compose: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, alignItems: 'flex-end' },
   input: { flex: 1, color: colors.text, backgroundColor: colors.surfaceHi, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 100 },

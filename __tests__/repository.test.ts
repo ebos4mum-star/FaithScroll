@@ -48,14 +48,15 @@ describe('Repository (SQLite)', () => {
     await repo.init(POSTS);
     expect((await repo.getUserStates()).capernaum.saved).toBe(true);
   });
-  it('stores private notes newest-first and ignores blanks', async () => {
+  it('stores demo comments newest-first, ignores blanks, and keeps them out of Bible notes', async () => {
     const repo = new Repository(memoryDb());
     await repo.init(POSTS);
-    await repo.addNote('cana', 'first');
-    await repo.addNote('cana', '   ');
-    await repo.addNote('cana', 'second');
-    expect((await repo.listNotes('cana')).map((n) => n.body)).toEqual(['second', 'first']);
-    expect(await repo.listNotes('jericho')).toEqual([]);
+    await repo.addComment('cana', 'first');
+    await repo.addComment('cana', '   ');
+    await repo.addComment('cana', 'second');
+    expect((await repo.listComments('cana')).map((n) => n.body)).toEqual(['second', 'first']);
+    expect(await repo.listComments('jericho')).toEqual([]);
+    expect(await repo.searchNotes()).toEqual([]);
   });
   it('stores preferences', async () => {
     const repo = new Repository(memoryDb());

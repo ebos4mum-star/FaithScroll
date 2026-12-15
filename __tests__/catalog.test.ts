@@ -1,4 +1,4 @@
-import { POSTS, UNVERIFIED_PROBES } from '../src/data/posts';
+import { POSTS, PROBES } from '../src/data/posts';
 import { LOCATIONS } from '../src/data/locations';
 import { parseMediaUrl } from '../src/media/registry';
 
@@ -55,6 +55,42 @@ describe('sample catalog', () => {
   });
   it('keeps unverified URLs out of the feed', () => {
     const feedUrls = new Set(POSTS.map((p) => p.media.url));
-    UNVERIFIED_PROBES.forEach((u) => expect(feedUrls.has(u.url)).toBe(false));
+    PROBES.forEach((u) => expect(feedUrls.has(u.url)).toBe(false));
+  });
+});
+
+describe('educational depth', () => {
+  const packs = Object.values(LOCATIONS);
+  const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
+
+  it.each(packs.map((l) => [l.id, l] as const))('%s teaches story, history, meaning and everyday application', (_id, l) => {
+    expect(l.story.length).toBeGreaterThanOrEqual(2);
+    expect(words(l.story.join(' '))).toBeGreaterThanOrEqual(150);
+    expect(l.application.length).toBeGreaterThanOrEqual(3);
+    l.application.forEach((a) => expect(words(a)).toBeGreaterThanOrEqual(12));
+    expect(l.topics.length).toBeGreaterThanOrEqual(3);
+    expect(l.historicalContext.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(packs.map((l) => [l.id, l] as const))('%s prayer echoes its own heritage and meaning (anchors)', (_id, l) => {
+    expect(l.prayerAnchors.length).toBeGreaterThanOrEqual(2);
+    const teaching = [l.story.join(' '), l.heritage.map((c) => c.text).join(' '), l.spiritual, l.application.join(' '), l.scripture.map((r) => r.summary).join(' ')].join(' ').toLowerCase();
+    const prayer = l.prayer.toLowerCase();
+    for (const a of l.prayerAnchors) {
+      expect(prayer).toContain(a.toLowerCase());
+      expect(teaching).toContain(a.toLowerCase());
+    }
+  });
+
+  it('no two prayers are the same or share an opening', () => {
+    const openings = packs.map((l) => l.prayer.slice(0, 30));
+    expect(new Set(openings).size).toBe(packs.length);
+  });
+
+  it('educational text does not reuse text from the videos (no caption copying markers)', () => {
+    packs.forEach((l) => {
+      const all = JSON.stringify(l);
+      expect(all).not.toMatch(/subscribe|like and share|link in bio|#\w+/i);
+    });
   });
 });

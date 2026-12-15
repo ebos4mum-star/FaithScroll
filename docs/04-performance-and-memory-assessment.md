@@ -3,10 +3,13 @@
 ## What was measured
 | Item | Result | How |
 |---|---|---|
-| Android JS bundle | **1.7 MB Hermes bytecode**, builds clean | `npx expo export --platform android` |
+| Android and iOS JS bundles | **1.8 MB Hermes bytecode each**, build clean | `npx expo export --platform android --platform ios` |
 | Type check | passes (`tsc --noEmit`, strict) | CI-style |
-| Logic tests | 127 passing (state machine, windowing, adapters, SQLite, lifecycle with mocked WebView) | `npm test` |
+| Automated tests | **199 passing** in 8 suites: provider adapters, state machine, windowing, layout, catalog/depth, SQLite (catalog, notes, migration, backup), UI with mocked WebView | `npm test` |
 | SQLite seed + read | correct and idempotent (real SQL, in-memory) | `repository.test.ts` |
+
+## Notes performance (SQL, in-memory, not on-device)
+Search uses `LIKE` over a handful of columns with no index; fine for thousands of notes, and untested beyond a few. Large backups are shared as text through the OS share sheet; very large exports (hundreds of KB) may be truncated by some share targets (📱 to check).
 
 ## What was **not** measured (no device, no emulator in the build container)
 Native memory per WebView, frame rate while paging, time-to-first-frame per provider, battery, thermals, cold-start time, behaviour under low-memory kill. **I make no numeric memory claims.**

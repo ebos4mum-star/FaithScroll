@@ -25,7 +25,8 @@ export const facebook: ProviderAdapter = {
     const u = safeParseUrl(url);
     if (!u) return null;
     const host = u.hostname.replace(/^www\./, '').replace(/^m\./, '');
-    const isVideoPath = /\/(videos|reel|watch)\b/.test(u.pathname) || u.searchParams.has('v');
+    const isReel = /\/reel\//.test(u.pathname);
+    const isVideoPath = isReel || /\/(videos|watch)\b/.test(u.pathname) || u.searchParams.has('v');
     if (host === 'fb.watch') {
       return u.pathname.length > 1 ? { provider: 'facebook', format: 'video', id: u.href, url: url.trim() } : null;
     }
@@ -35,21 +36,21 @@ export const facebook: ProviderAdapter = {
     const canonical = `${u.origin}${u.pathname}${u.searchParams.has('v') ? `?v=${u.searchParams.get('v')}` : u.searchParams.has('fbid') ? `?fbid=${u.searchParams.get('fbid')}` : ''}`;
     return {
       provider: 'facebook',
-      format: isVideoPath ? 'video' : 'photo',
+      format: isReel ? 'reel' : isVideoPath ? 'video' : 'photo',
       id: canonical,
       url: url.trim(),
     };
   },
 
-  aspectRatio: (ref) => (ref.format === 'video' ? 16 / 9 : 1),
+  aspectRatio: (ref) => (ref.format === 'reel' ? 9 / 16 : ref.format === 'video' ? 16 / 9 : 1),
 
   buildSource(ref) {
-    const cls = ref.format === 'video' ? 'fb-video' : 'fb-post';
+    const cls = ref.format === 'video' || ref.format === 'reel' ? 'fb-video' : 'fb-post';
     const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>${PAGE_CSS}body{overflow:auto;background:#111}</style></head><body>
+<style>${PAGE_CSS}body{overflow:auto;background:#111;display:flex}.fs{margin:auto;width:100%}</style></head><body>
 <div id="fb-root"></div>
-<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v3.2"></script>
-<div class="${cls}" data-href="${attr(ref.id)}" data-width="auto" data-allowfullscreen="true" data-show-text="false"></div>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v27.0"></script>
+<div class="fs"><div class="${cls}" data-href="${attr(ref.id)}" data-width="auto" data-allowfullscreen="true" data-show-text="false"></div></div>
 <script>
 ${BRIDGE_POST}
 var n=0,t=setInterval(function(){n++;
