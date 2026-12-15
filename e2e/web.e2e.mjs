@@ -1,0 +1,73 @@
+// Browser tests of the exported web app in Chromium (Playwright). Run: npm run test:web  (exports first).
+// REAL: our own pages, routing, storage, layout. NOT tested: live YouTube/TikTok/Meta playback, deployed backend.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright'); // Playwright is provided by the environment, not a project dependency
+import { serve } from '../scripts/serve-web.mjs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+
+const root = path.resolve(process.argv[2] ?? 'dist-web');
+const { server, url } = await serve(root);
+const browser = await chromium.launch();
+const results = [];
+const test = async (name, fn) => {
+  const ctx = await browser.newContext({ viewport: { width: 420, height: 860 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  try { await fn(page, ctx); assert.deepEqual(errors, [], 'page errors'); results.push([name, 'ok']); }
+  catch (e) { results.push([name, 'FAIL ' + e.message]); }
+  await ctx.close();
+};
+const skipOnboarding = async (page) => { await page.getByText('Skip for now').click(); await page.waitForTimeout(500); };
+
+await test('first run shows onboarding; skipping reaches the feed; choice persists across reload (IndexedDB)', async (page) => {
+  await page.goto(url);
+  await page.getByText('Welcome to FaithScroll').waitFor();
+  await skipOnboarding(page);
+  assert.ok(await page.getByRole('tab', { name: 'Discover' }).isVisible());
+  await page.waitForTimeout(800); // debounce flush
+  await page.reload();
+  await page.getByRole('tab', { name: 'Discover' }).waitFor();
+  assert.equal(await page.getByText('Welcome to FaithScroll').count(), 0);
+});
+
+await test('tabs update the URL; browser Back/Forward move between them', async (page) => {
+  await page.goto(url); await skipOnboarding(page);
+  await page.getByRole('tab', { name: 'Discover' }).click();
+  assert.equal(new URL(page.url()).pathname, '/discover');
+  await page.getByRole('tab', { name: 'Prayer' }).click();
+  assert.equal(new URL(page.url()).pathname, '/prayer');
+  await page.goBack(); await page.waitForTimeout(300);
+  assert.equal(new URL(page.url()).pathname, '/discover');
+  await page.goForward(); await page.waitForTimeout(300);
+  assert.equal(new URL(page.url()).pathname, '/prayer');
+});
+
+await test('direct URL navigation opens the right tab', async (page, ctx) => {
+  await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(800);
+  await page.goto(url + '/daily'); await page.waitForTimeout(800);
+  assert.equal(new URL(page.url()).pathname, '/daily');
+  assert.ok(await page.getByRole('tab', { name: 'Daily Faith', selected: true }).isVisible());
+});
+
+await test('wide screens get a side rail and a centred reel column', async (page) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(url); await skipOnboarding(page);
+  const rail = page.getByRole('tablist');
+  const box = await rail.boundingBox();
+  assert.ok(box && box.width < 300 && box.height > 600, 'rail is a tall narrow column');
+  assert.ok(await page.getByText('FaithScroll', { exact: true }).first().isVisible());
+});
+
+await test('embeds are consent-gated: no provider request before the viewer chooses', async (page) => {
+  const hits = [];
+  page.on('request', (r) => { if (/youtube|tiktok|facebook|instagram|google|ytimg/.test(new URL(r.url()).hostname)) hits.push(r.url()); });
+  await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(1500);
+  assert.deepEqual(hits, [], 'no third-party requests before consent');
+  assert.ok(await page.getByText('Play video').first().isVisible());
+});
+
+await browser.close(); server.close();
+for (const [n, r] of results) console.log(`${r === 'ok' ? 'PASS' : 'FAIL'}  ${n}${r === 'ok' ? '' : '\n      ' + r}`);
+process.exit(results.some(([, r]) => r !== 'ok') ? 1 : 0);

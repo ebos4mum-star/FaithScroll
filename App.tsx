@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, BackHandler, Pressable, StatusBar, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, BackHandler, Pressable, StatusBar, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './src/ui/Icon';
 import { FeedScreen } from './src/feed/FeedScreen';
@@ -16,6 +16,14 @@ import { colors, lazyStyles, setScheme } from './src/theme';
 import { session } from './src/state/session';
 import { handleBack } from './src/state/back';
 import { CommunityProvider } from './src/community/context';
+import { initialRoute, isWeb, useBrowserNav } from './src/web/useBrowserNav';
+import type { Route } from './src/web/routes';
+
+/** Width from which the web build shows a side rail and a centred reel column instead of a phone layout. */
+export const WIDE_BREAKPOINT = 900;
+const boot = initialRoute();
+if (boot?.kind === 'tab') session.tab = boot.tab;
+if (boot && boot.kind !== 'tab') session.tab = boot.kind === 'post' ? 'home' : 'discover';
 
 /** Five tabs. There is deliberately no Create tab: FaithScroll does not host user media. */
 export type Tab = import('./src/state/session').TabId;
@@ -46,10 +54,13 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   // tab/mute live in `session` so a palette change (which remounts this shell) keeps them, along with the feed position.
   const [tab, setTabState] = useState<Tab>(session.tab);
   const [muted, setMutedState] = useState(session.muted); // autoplay is only permitted muted
-  const setTab = useCallback((t: Tab) => { session.tab = t; setTabState(t); }, []);
+  const setTab = useCallback((t: Tab) => { session.tab = t; setTabState(t); setFocus(null); }, []);
   const setMuted = useCallback((m: boolean) => { session.muted = m; setMutedState(m); }, []);
-  const [experience, setExperience] = useState<{ reference: string; nonce: number } | null>(null);
-  const [jump, setJump] = useState<{ postId: string; nonce: number } | null>(null);
+  const [experience, setExperience] = useState<{ reference: string; nonce: number } | null>(() => (boot?.kind === 'scripture' ? { reference: boot.reference, nonce: 1 } : null));
+  const [jump, setJump] = useState<{ postId: string; nonce: number } | null>(() => (boot?.kind === 'post' ? { postId: boot.postId, nonce: 1 } : null));
+  const [focus, setFocus] = useState<Route | null>(boot && boot.kind !== 'tab' ? boot : null);
+  const { width } = useWindowDimensions();
+  const wide = isWeb && width >= WIDE_BREAKPOINT;
   const [notesVersion, setNotesVersion] = useState(0);
   const [prefsVersion, setPrefsVersion] = useState(0);
   const [onboarding, setOnboarding] = useState<'loading' | 'show' | 'done'>('loading');
@@ -82,7 +93,14 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   const openPost = useCallback((postId: string) => {
     setJump({ postId, nonce: Date.now() });
     setTab('home');
-  }, []);
+    setFocus({ kind: 'post', postId });
+  }, [setTab]);
+  const openScripture = useCallback((reference: string) => {
+    setExperience({ reference, nonce: Date.now() });
+    setTab('discover');
+    setFocus({ kind: 'scripture', reference });
+  }, [setTab]);
+  useBrowserNav({ tab, setTab, openPost, openScripture, focus, enabled: onboarding === 'done' });
 
   if (onboarding !== 'done') {
     return (
@@ -101,9 +119,10 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   }
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'left', 'right', 'bottom']}>
+    <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar barStyle={scheme === 'light' ? 'dark-content' : 'light-content'} />
-      <View style={{ flex: 1 }}>
+      {wide && <Rail tab={tab} setTab={setTab} />}
+      <View style={[{ flex: 1 }, wide && { maxWidth: tab === 'home' || tab === 'daily' ? 560 : 820, alignSelf: 'center', width: '100%' }]}>
         {/* Home stays mounted (scroll position kept); its players pause while another tab is open */}
         <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
           <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} suspended={tab === 'daily'} jumpTo={jump} onJumpConsumed={() => setJump(null)} prefsVersion={prefsVersion} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
@@ -111,20 +130,38 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
         {visited.has('discover') && <View style={{ flex: 1, display: tab === 'discover' ? 'flex' : 'none' }}><DiscoverScreen active={tab === 'discover'} onOpenPost={openPost} initial={experience} onInitialConsumed={() => setExperience(null)} /></View>}
         {visited.has('prayer') && <View style={{ flex: 1, display: tab === 'prayer' ? 'flex' : 'none' }}><PrayerScreen /></View>}
         {tab === 'daily' && <DailyFaithScreen active muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => {}} />}
-        {visited.has('profile') && <View style={{ flex: 1, display: tab === 'profile' ? 'flex' : 'none' }}><ProfileScreen active={tab === 'profile'} onOpenPost={openPost} onOpenPrayerWall={() => setTab('prayer')} onExperience={(reference) => { setExperience({ reference, nonce: Date.now() }); setTab('discover'); }} notesVersion={notesVersion} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} /></View>}
+        {visited.has('profile') && <View style={{ flex: 1, display: tab === 'profile' ? 'flex' : 'none' }}><ProfileScreen active={tab === 'profile'} onOpenPost={openPost} onOpenPrayerWall={() => setTab('prayer')} onExperience={openScripture} notesVersion={notesVersion} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} /></View>}
       </View>
-      <View style={styles.bar} accessibilityRole="tablist">
+      {!wide && <View style={styles.bar} accessibilityRole="tablist">
         {TABS.map((t) => {
           const on = tab === t.id;
           return (
-            <Pressable key={t.id} onPress={() => setTab(t.id)} style={styles.tab} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} hitSlop={4}>
+            <Pressable key={t.id} onPress={() => setTab(t.id)} style={styles.tab} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} aria-selected={on} hitSlop={4}>
               <Icon name={t.icon} size={22} color={on ? colors.gold : colors.textDim} strokeWidth={on ? 2.2 : 1.75} />
               <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>{t.label}</Text>
             </Pressable>
           );
         })}
-      </View>
+      </View>}
     </SafeAreaView>
+  );
+}
+
+/** Desktop/tablet navigation: the same five destinations as a left rail (web only, >= WIDE_BREAKPOINT). */
+function Rail({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
+  return (
+    <View style={styles.rail} accessibilityRole="tablist">
+      <Text style={styles.brand}>FaithScroll</Text>
+      {TABS.map((t) => {
+        const on = tab === t.id;
+        return (
+          <Pressable key={t.id} onPress={() => setTab(t.id)} style={[styles.railItem, on && styles.railOn]} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} aria-selected={on}>
+            <Icon name={t.icon} size={22} color={on ? colors.gold : colors.textDim} strokeWidth={on ? 2.2 : 1.75} />
+            <Text style={[styles.railLabel, on && styles.labelOn]}>{t.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -134,4 +171,9 @@ const styles = lazyStyles(() => StyleSheet.create({
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingTop: 4 },
   label: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
   labelOn: { color: colors.gold, fontWeight: '800' },
+  rail: { width: 220, paddingTop: 24, paddingHorizontal: 12, gap: 4, borderRightColor: colors.line, borderRightWidth: StyleSheet.hairlineWidth, backgroundColor: colors.surface },
+  brand: { color: colors.gold, fontSize: 20, fontWeight: '800', paddingHorizontal: 12, paddingBottom: 18 },
+  railItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, minHeight: 48, borderRadius: 12 },
+  railOn: { backgroundColor: colors.bg },
+  railLabel: { color: colors.textDim, fontSize: 15, fontWeight: '600' },
 }));

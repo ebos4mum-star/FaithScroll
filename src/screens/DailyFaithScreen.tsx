@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
 import { POSTS } from '../data/posts';
@@ -143,7 +143,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
         {step === 'reflect' && !day.steps.reflect && <Button label="Skip reflection" kind="ghost" onPress={() => finish('reflect')} />}
       </Card>
 
-      <Section title="Daily reminder (optional)">
+      {Platform.OS !== 'web' ? <Section title="Daily reminder (optional)">
         <Card>
           <Text style={st.note}>A single local notification on this device. No server, no account.</Text>
           <TextInput value={time} onChangeText={setTime} placeholder="HH:MM, e.g. 07:30" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Reminder time" keyboardType="numbers-and-punctuation" />
@@ -153,7 +153,9 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
           </View>
           {remMsg && <Text style={st.note}>{remMsg}</Text>}
         </Card>
-      </Section>
+      </Section> : (
+        <Section title="Daily reminder"><Card><Text style={st.note}>Scheduled reminders are available in the iOS and Android apps. In a browser, add FaithScroll to your home screen or bookmark this page to keep your daily time.</Text></Card></Section>
+      )}
 
       <Section title="Previous journeys">
         {history.filter((h) => h.date !== today).length === 0 && <Empty text="Your past journeys will appear here." />}
