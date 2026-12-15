@@ -1,0 +1,96 @@
+import type { Post } from '../types';
+import { isPostReviewed } from '../content/review';
+
+/** Pure builders for the static web site pieces (story pages, sitemap, manifest). Unit-tested; used by scripts/build-web.mjs. */
+
+export const SITE_NAME = 'FaithScroll';
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Only reviewed posts are public/indexable. `includeDev` keeps sample content for local/preview builds and marks it noindex. */
+export function publicPosts(posts: Post[], opts: { includeDev?: boolean; withdrawn?: string[] } = {}): { post: Post; reviewed: boolean }[] {
+  const gone = new Set(opts.withdrawn ?? []);
+  return posts
+    .filter((p) => !gone.has(p.id))
+    .map((post) => ({ post, reviewed: isPostReviewed(post) }))
+    .filter((x) => x.reviewed || opts.includeDev);
+}
+
+export function storyDescription(post: Post): string {
+  const first = post.pack.story[0] ?? post.pack.spiritual;
+  const t = first.length > 180 ? first.slice(0, 177).replace(/\s+\S*$/, '') + '…' : first;
+  return t;
+}
+
+/** Visible, crawlable story text (our own educational writing; never Bible text beyond per-post licensed quotes, which are not included here). */
+export function storyBody(post: Post, reviewed: boolean): string {
+  const p = post.pack;
+  const li = (items: string[]) => items.map((x) => `<li>${esc(x)}</li>`).join('');
+  return `<article id="static-story" data-story="${esc(post.id)}">
+<h1>${esc(post.title)}</h1>
+<p><em>${esc(p.name)} · ${esc(p.region)} · today: ${esc(p.modernSetting)}</em></p>
+${reviewed ? '' : '<p><strong>Pending expert review.</strong> This sample page is for development only.</p>'}
+${p.story.map((x) => `<p>${esc(x)}</p>`).join('\n')}
+<h2>Biblical heritage</h2><ul>${li(p.heritage.map((c) => c.text))}</ul>
+<h2>Historical context</h2><ul>${li(p.historicalContext.map((c) => c.text))}</ul>
+<h2>Living it today</h2><ul>${li(p.application)}</ul>
+<p>Passages: ${esc(p.scripture.map((s) => s.reference).join('; '))}. Read them in your own Bible.</p>
+<p>Video by ${esc(post.creator.name)} on ${esc(post.sourcePlatform)}.</p>
+<p><a href="/post/${encodeURIComponent(post.id)}">Watch in FaithScroll</a></p>
+</article>`;
+}
+
+/** Turns the app's index.html into a story page: unique title/description/Open Graph tags, canonical URL, crawlable text. */
+export function storyPage(indexHtml: string, post: Post, opts: { origin: string; reviewed: boolean }): string {
+  const url = `${opts.origin.replace(/\/+$/, '')}/story/${encodeURIComponent(post.id)}`;
+  const desc = esc(storyDescription(post));
+  const title = esc(`${post.title} · ${SITE_NAME}`);
+  const head = [
+    `<link rel="canonical" href="${esc(url)}">`,
+    `<meta name="description" content="${desc}">`,
+    `<meta property="og:type" content="article"><meta property="og:site_name" content="${SITE_NAME}">`,
+    `<meta property="og:title" content="${esc(post.title)}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${esc(url)}">`,
+    `<meta name="twitter:card" content="summary">`,
+    opts.reviewed ? '' : '<meta name="robots" content="noindex,nofollow">',
+    `<style>#root:not(:empty)~#static-story{display:none}#static-story{font:16px/1.5 Georgia,serif;max-width:680px;margin:0 auto;padding:24px;color:#222}</style>`,
+  ].join('\n');
+  return indexHtml
+    .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+    .replace(/<meta name="description"[^>]*>\s*/, '')
+    .replace('</head>', head + '\n</head>')
+    .replace('<div id="root"></div>', `<div id="root"></div>\n${storyBody(post, opts.reviewed)}`);
+}
+
+export function sitemap(origin: string, posts: { post: Post; reviewed: boolean }[]): string {
+  const o = origin.replace(/\/+$/, '');
+  const urls = [`${o}/`, ...posts.filter((x) => x.reviewed).map((x) => `${o}/story/${encodeURIComponent(x.post.id)}`)];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${esc(u)}</loc></url>`).join('\n')}\n</urlset>\n`;
+}
+
+export function webManifest() {
+  return {
+    name: 'FaithScroll', short_name: 'FaithScroll', description: 'Watch the Bible come alive', start_url: '/', scope: '/', display: 'standalone',
+    orientation: 'portrait-primary', background_color: '#0B0A08', theme_color: '#0B0A08', categories: ['lifestyle', 'education'],
+    icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
+  };
+}
+
+/** Inject manifest link, theme colour, iOS home-screen tags and the service-worker registration into the app shell. */
+export function pwaShell(indexHtml: string): string {
+  return indexHtml
+    .replace('</head>', `<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FaithScroll">\n</head>`)
+    .replace('</body>', `<script>if('serviceWorker'in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>\n</body>`);
+}
+
+/** Security headers for a static host (Netlify/Cloudflare Pages `_headers` syntax). Provider embeds need frame/script/connect hosts below. */
+export function headersFile(opts: { supabaseHost?: string; catalogHost?: string } = {}): string {
+  const connect = ["'self'", opts.supabaseHost ? `https://${opts.supabaseHost}` : '', opts.catalogHost ? `https://${opts.catalogHost}` : ''].filter(Boolean).join(' ');
+  const csp = [
+    "default-src 'self'", "base-uri 'self'", "object-src 'none'", "form-action 'self'", "frame-ancestors 'none'",
+    // 'wasm-unsafe-eval' for sql.js; 'unsafe-inline' only because Expo's shell and the embed bridge use inline scripts/styles.
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https:", "font-src 'self' data:",
+    `connect-src ${connect}`,
+    // srcdoc embed frames inherit this policy; provider script/iframe hosts are allowed so click-to-load players work.
+    "frame-src 'self' about: https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com https://www.instagram.com https://www.facebook.com",
+  ].join('; ');
+  return `/*\n  Content-Security-Policy: ${csp}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n  Strict-Transport-Security: max-age=31536000\n/sw.js\n  Cache-Control: no-cache\n/_expo/static/*\n  Cache-Control: public, max-age=31536000, immutable\n`;
+}

@@ -45,7 +45,9 @@
     "content:list": "node scripts/content.mjs list",
     "content:check": "jest __tests__/content.test.ts",
     "admin": "node scripts/admin.mjs",
-    "catalog:build": "node scripts/admin.mjs catalog"
+    "catalog:build": "node scripts/admin.mjs catalog",
+    "web:build": "node scripts/build-web.mjs",
+    "test:web": "node scripts/build-web.mjs --include-dev --out dist-web && node e2e/web.e2e.mjs dist-web"
   },
   "private": true,
   "jest": {

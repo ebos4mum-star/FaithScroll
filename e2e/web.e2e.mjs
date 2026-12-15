@@ -68,6 +68,35 @@ await test('embeds are consent-gated: no provider request before the viewer choo
   assert.ok(await page.getByText('Play video').first().isVisible());
 });
 
+await test('story pages are crawlable without JavaScript and carry unique meta; dev samples are noindex', async (page, ctx) => {
+  const js = await browser.newContext({ javaScriptEnabled: false });
+  const p2 = await js.newPage();
+  await p2.goto(url + '/story/capernaum/');
+  assert.match(await p2.title(), /Capernaum/);
+  assert.match(await p2.locator('meta[property="og:title"]').getAttribute('content'), /Capernaum/);
+  assert.equal(await p2.locator('link[rel=canonical]').getAttribute('href'), 'https://faithscroll.app/story/capernaum');
+  assert.equal(await p2.locator('meta[name=robots]').getAttribute('content'), 'noindex,nofollow');
+  assert.ok((await p2.locator('#static-story').innerText()).includes('Pending expert review'));
+  await js.close();
+});
+
+await test('opening a story URL with JavaScript shows the app (static text hidden) and keeps the URL', async (page) => {
+  await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(800);
+  await page.goto(url + '/story/capernaum/'); await page.waitForTimeout(1500);
+  assert.equal(await page.locator('#static-story').isVisible(), false);
+  assert.ok(await page.getByRole('tab', { name: 'Home' }).isVisible());
+});
+
+await test('PWA: manifest is valid and the service worker precaches the shell so the app reloads offline', async (page, ctx) => {
+  await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(800);
+  const m = await (await page.request.get(url + '/manifest.webmanifest')).json();
+  assert.equal(m.display, 'standalone'); assert.ok(m.icons.some((i) => i.sizes === '512x512'));
+  await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(1500);
+  await ctx.setOffline(true);
+  await page.reload(); await page.waitForTimeout(2000);
+  assert.ok(await page.getByRole('tab', { name: 'Discover' }).isVisible(), 'app shell + local data load with no network');
+});
+
 await browser.close(); server.close();
 for (const [n, r] of results) console.log(`${r === 'ok' ? 'PASS' : 'FAIL'}  ${n}${r === 'ok' ? '' : '\n      ' + r}`);
 process.exit(results.some(([, r]) => r !== 'ok') ? 1 : 0);
