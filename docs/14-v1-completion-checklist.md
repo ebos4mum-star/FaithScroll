@@ -23,6 +23,10 @@ No TestFlight, simulator/emulator, native build, EAS, signing, store preparation
 - **Community completion**: Prayer Wall and comment pagination ("Load more"; migration 0006 `post_comments_page`), loading/empty/error states with Refresh/Try again, in-app **Notifications inbox** (Profile → Notifications, read/unread, mark all read, unread badge, opens the request or post), **community guidelines** (Profile → Community guidelines; accepted once before posting/commenting), report and block flows, confirmed account deletion. No remote push, email service or realtime subscription was added.
 - **Final audit** (see §7).
 
+### Web application (✅ tested in Chromium, 🔌 not deployed)
+- Same Expo codebase on iOS, Android and the web: sql.js/IndexedDB storage, consent-gated iframe embeds, responsive side-rail layout, browser history and deep links, PWA with offline shell, pre-rendered reviewed-only story pages, security headers file, share links, file backups, browser token storage. Details, test evidence and limits: `docs/17-platform-limitations.md`. Nothing is hosted; `npm run web:build` produces `dist-web/` for any static host.
+- Dashboard now has structured editing fields (no delimiter text), rights evidence and a preview that uses the public story renderer.
+
 ## 2. Local demonstration only
 - Sample Prayer Wall requests (fictional) exist **only** behind an explicit "Show sample requests (fictional)" button, are labelled "Sample · demonstration only", and never carry counts. With no backend configured the Community tab says it is not live. Never presented as real activity.
 - Demo comments (labelled) when the community service is not configured.

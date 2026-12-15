@@ -10,14 +10,18 @@ Evidence is in this repository. "Mocked" tests use fakes. `backend-tests/` run t
 
 | Status | Count |
 |---|---|
-| Resolved (tested) | 30 |
+| Resolved (tested) | 34 |
 | Resolved in code; verification gate remains | 5 |
-| Partially resolved | 13 |
-| Open (deferred engineering) | 4 |
-| Decision / accepted | 8 |
+| Partially resolved | 12 |
+| Open (deferred engineering) | 2 |
+| Decision / accepted | 7 |
 | Needs human, legal, device or infrastructure action | 10 |
 
 Total 70. P0: SEC-01 and SEC-02 are resolved and tested; **CT-01 stays open until human reviewers sign off.**
+
+## Web and remaining-engineering update
+
+After the web work, the engineering items that could be finished without a device were closed (PR-05, PR-15, AD-01, AD-05; PR-13, PR-17, AD-02, UX-06, ARC-04 improved). What remains open is listed in `docs/17-platform-limitations.md` §5: native-only dependencies needing approval, AD-08, UX-07, and everything that needs a person, a lawyer, a device or live infrastructure.
 
 ## Findings
 
@@ -41,7 +45,7 @@ Total 70. P0: SEC-01 and SEC-02 are resolved and tested; **CT-01 stays open unti
 | PR-02 | P2 | R | Experience request cleared once consumed; Discover, Prayer, Profile stay mounted after first visit. | `shell.test.tsx` retained-search test. | — |
 | PR-03 | P2 | R | `jumpTo` consumed after use. | FeedScreen `onJumpConsumed`; code review. | Device feel. |
 | PR-04 | P2 | R | Empty-feed state with "Reset my suggestions". | FeedScreen; type-checked. | Add a render test. |
-| PR-05 | P2 | P | `db/open` no longer caches rejection; Feed shows a user message with retry; downgrade guard. Profile sub-screens (`useLoad`) still swallow load errors. | `repository.test.ts` downgrade; code review. | Replace remaining silent catches with error and retry states. |
+| PR-05 | P2 | R | `db/open` no longer caches rejection; Feed shows a message with retry; every Profile list (`useLoad`) now shows "Couldn't load this list" with Try again instead of an empty list. | `shell.test.tsx` PR-05 (failed read, then retry); `repository.test.ts` downgrade. | — |
 | PR-06 | P1 | G | `BackHandler` with a screen back-stack; Home is the exit point. | `shell.test.tsx` Back test (mocked BackHandler). | Device: Android hardware/gesture Back. |
 | PR-07 | P2 | R | Anonymity switch removed from the private list. | `PrayerScreen` change. | Redundant "Mine" filter left. |
 | PR-08 | P2 | D | Two comment/prayer systems kept: local when no backend, remote when configured. Intentional offline fallback. | This file. | Revisit after backend activation. |
@@ -49,26 +53,26 @@ Total 70. P0: SEC-01 and SEC-02 are resolved and tested; **CT-01 stays open unti
 | PR-10 | P2 | R | Post reports become holds via `mod_hold_post`; apps hide held posts; console lists and releases holds; audited. | `hardening.test.ts` PR-10; `community.test.ts` hold workflow through the adapter (real Postgres); `secureStore.test.ts` holds unit tests. | Dashboard `withdraw` for permanent removal. |
 | PR-11 | P1 | H | Privacy, Terms, Help & safety (crisis resources), Contact & appeals screens; configuration for URLs and email; draft banner until a human sets `LEGAL_APPROVED`. | `legal.test.tsx`. | Owner and counsel must supply and approve all text, the age rule, contacts and the crisis list. |
 | PR-12 | P2 | R | Stale statements corrected in docs/00, 02, 05, 08, 11, 12 and the privacy manifest. | Diff. | Visual icon check (UX-08). |
-| PR-13 | P2 | P | Warning for very large backups. File-based export needs extra dependencies, not added without approval. | `ProfileScreen` change. | Owner approval for `expo-file-system`/`expo-sharing`. |
+| PR-13 | P2 | P | Web: backups and note exports download as files (`src/web/download.ts`). Native: share sheet with a size warning; file export still needs `expo-file-system`/`expo-sharing`. | Code review; web e2e opens the export screen. | Native: owner approval for the two dependencies. |
 | PR-14 | P3 | R | Developer tools only in dev builds or after tapping the version five times; developer error text replaced. | Code review. | — |
-| PR-15 | P3 | D | Dropped for native V1; shareable links are designed in the web plan. | `FAITHSCROLL_WEB_IMPLEMENTATION_PLAN.md` section 7. | — |
+| PR-15 | P3 | R | Shareable links implemented for the web: `/post/<id>`, `/story/<id>` (pre-rendered, crawlable), `/scripture/<ref>`; Share uses the Web Share API or copies the link. | `webShare.test.ts`, `webRoutes.test.ts`, `webSite.test.ts`; `e2e/web.e2e.mjs` story-page tests. | Needs a real domain (EXPO_PUBLIC / SITE_ORIGIN) and hosting; not deployed. |
 | PR-16 | P2 | R | "Report person" button on comment authors. | `community.test.ts` user-report test (server side); code review (UI). | Add a UI test. |
-| PR-17 | P2 | P | New tests: AccountScreen, secureStore, holds, signatures, adapter hold workflow, legal, shell Back, dashboard concurrency/signing. FeedScreen effects and PostPage actions still thin; ProfileScreen sub-screens about 30%. | Coverage numbers in the final report. | More UI tests. |
+| PR-17 | P2 | P | Added tests: web storage on real sql.js, web routes/site/share, structured dashboard forms, load-error retry, offline hook, token storage; Playwright browser suite (9 tests) and dashboard UI test. FeedScreen effects and PostPage actions still thin on native. | `npm test` (460), `npm run test:web`, `node e2e/admin.e2e.mjs`. | More native UI tests. |
 | PR-18 | P2 | H | Owner content growth; not an engineering item. | — | Catalog volume. |
-| AD-01 | P2 | O | Delimiter-text authoring retained (documented, live validation). Structured form fields not built. | — | Deferred. |
-| AD-02 | P2 | O | Dashboard preview is not the app's real components. | — | Deferred. |
+| AD-01 | P2 | R | Dashboard now uses structured fields: claim rows with a type selector, passage rows with live reference validation and optional licensed quotation (translation/licence pickers), connection rows (direct/thematic with required reason), trivia cards with radio-selected correct answer, date pickers for sign-offs, list/chip editors. No delimiter text remains. | `__tests__/adminForm.test.ts`; `e2e/admin.e2e.mjs` drives the real dashboard in Chromium. | — |
+| AD-02 | P2 | P | Dashboard preview renders the same story text as the public site (`storyBody`, shared code) inside a script-less sandboxed frame, plus the provider player for YouTube. The native React components themselves are not embedded. | `webSite.test.ts`; `e2e/admin.e2e.mjs` (preview frame). | Visual check on devices for native screens. |
 | AD-03 | P2 | R | `withdraw` list in the entries file creates tombstones for bundled sample posts. | `admin.test.ts` AD-03. | — |
 | AD-04 | P2 | D | Two channels kept: bundled content and the signed remote catalog; the production catalog requires full review sign-offs. | `docs/16`; `content.test.ts` CT-01. | — |
-| AD-05 | P2 | P | `mediaReview` records who watched, attribution and embedding rights; no free-text rights evidence or creator-consent attachment. | `content.test.ts`. | Add an evidence field if counsel requires. |
+| AD-05 | P2 | R | `mediaReview.evidence` (free text: where permission or embed terms were checked) is stored with the entry and shown in the dashboard. Not required to publish; counsel can make it required. | `adminForm.test.ts`. | Counsel to decide whether it must be mandatory or an attachment is needed. |
 | AD-06 | P2 | R | Console shows post titles, hold/release and the held list; user reports are actionable. | `moderation.test.ts`, `community.test.ts`. | — |
 | AD-07 | P3 | R | Revision token; stale saves refused. | `admin.test.ts` AD-07. | — |
 | AD-08 | P3 | O | Backups exist; no UI for rolling back to an older catalog release. | — | Deferred. |
 | UX-01 | P1 | R | `bannerBg` palette token; composed contrast tests in both schemes. | `design.test.ts`. | Visual check on a device. |
 | UX-02 | P2 | R | `textFaint` and claim colours meet 4.5:1 on bg, surface and surfaceHi in both schemes. | `design.test.ts`. | `goldDim` borders remain decorative. |
 | UX-03 | P1 | G | `SheetFrame` (KeyboardAvoidingView) wraps every bottom-sheet modal. | Type-checked; existing sheet tests pass. | Device: typing on iOS and Android. |
-| UX-04 | P2 | P | Tabs retain state; Back and state loss fixed. Changing appearance still remounts the shell. | `shell.test.tsx`. | Decide whether a palette change may remount. |
+| UX-04 | P2 | P | Tabs retain state; session store keeps tab, mute and feed position across an appearance remount. Sub-screen state (e.g. an open Profile list) is still reset by a palette change. | `shell.test.tsx`. | Decision: accept, or lift theme state above the shell. |
 | UX-05 | P2 | H | Device-only behaviour (one WebView, gesture capture, fullscreen). | `docs/07` guide. | Physical-device pass. |
-| UX-06 | P2 | P | 44 pt pills, badge no longer fixed height, labels and roles retained. No font-scale policy; no VoiceOver/TalkBack pass. | `design.test.ts`. | Device accessibility pass. |
+| UX-06 | P2 | P | 44 pt targets; text now scales with system/browser settings up to 1.6x (`maxFontSizeMultiplier`); browser text zoom works. No screen-reader pass yet. | `design.test.ts`; code review. | VoiceOver/TalkBack and browser screen-reader pass. |
 | UX-07 | P3 | O | Spacing and type tokens not introduced. | — | Deferred. |
 | UX-08 | P2 | H | Visual judgement of icon/splash and name, domain and bundle id. | — | Owner and device. |
 | UX-09 | P3 | P | Feed loading and empty copy fixed; other screens unchanged. | — | — |
@@ -87,7 +91,7 @@ Total 70. P0: SEC-01 and SEC-02 are resolved and tested; **CT-01 stays open unti
 | ARC-01 | P2 | R | Rejected opens are retried; schema downgrade refused. | `repository.test.ts`. | — |
 | ARC-02 | P2 | R | Home player is unmounted while Daily Faith (the other WebView) is open. | FeedScreen `suspended`; code review. | Device memory check. |
 | ARC-03 | P2 | R | Engagement caching; catalog sync already throttled to 12 hours. | — | — |
-| ARC-04 | P2 | P | Embed failure card exists; no global offline indicator. | — | Deferred. |
+| ARC-04 | P2 | P | Web: an offline banner (`useOnline`) and an offline-capable PWA shell. Native: embed failure card only; a native network-state module is not installed. | `shell.test.tsx` ARC-04; web e2e offline reload. | Native: owner approval for a network-state dependency. |
 | ARC-05 | P3 | D | Accepted for V1. | — | — |
 | ARC-06 | P3 | D | Two dependencies added (`expo-secure-store`, `@noble/curves`); the Android JS bundle exports cleanly (Hermes, 3.3 MB). | Android JS export run (no native build). | — |
 | ARC-07 | P2 | H | iOS/Android parity needs devices. | — | Device pass. |

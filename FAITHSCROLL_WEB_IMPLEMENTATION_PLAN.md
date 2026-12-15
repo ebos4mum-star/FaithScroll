@@ -1,4 +1,8 @@
-# FaithScroll — Web Implementation Plan (assessment only)
+# FaithScroll — Web Implementation Plan
+
+> **Status: implemented (not deployed).** The assessment below led to the implementation recorded in `docs/17-platform-limitations.md`, which lists what was built, how it was tested and what remains. Deviations from this plan: storage uses `sql.js` + IndexedDB (no COOP/COEP headers needed); story pages are pre-rendered by `scripts/build-web.mjs`; the moderator console stays local-only rather than hosted on a separate origin.
+
+(Original assessment follows.)
 
 Status: **assessment and plan. No web code has been written, no hosting created, nothing deployed.** This document is the gate required before any web implementation begins.
 
