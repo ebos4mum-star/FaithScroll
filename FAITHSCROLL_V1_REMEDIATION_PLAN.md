@@ -102,3 +102,8 @@ Commit or push; create a pull request; touch infrastructure; add dependencies ot
 - Third-party embed rights and platform-policy changes (`docs/02`) can invalidate the catalogue at any time; tipping must stay off until reviewed.
 - Nothing in this plan can establish that playback, gestures, memory, battery or accessibility are acceptable on real phones; that requires the device-testing phase you have deferred.
 - A prayer community needs people: moderation staffing, response times, crisis handling and appeals are operational commitments, not code.
+
+---
+
+## Remediation status (added after implementation)
+The implementation record, with evidence for every finding and the remaining human, legal, device and infrastructure gates, is in `docs/15-remediation-checklist.md`. The web assessment requested after remediation is `FAITHSCROLL_WEB_IMPLEMENTATION_PLAN.md`. The text above is the original plan, unchanged.

@@ -1,3 +1,5 @@
+> **Superseded for audit items:** see `docs/15-remediation-checklist.md` for the current status of every audit finding.
+
 # 14 · V1 completion checklist (master)
 
 Legend: ✅ done and covered by automated tests in this repo · 🧪 works locally as a demonstration · 🔌 built and tested against a real Postgres engine but **not deployed** · 🌐 needs an external service, account or decision · ⚖️ unresolved commercial embedding permission · 📱 requires verification on a physical device.
