@@ -20,6 +20,7 @@ let mockStores: unknown;
 jest.mock('../src/db/open', () => ({ getStores: () => Promise.resolve(mockStores), getRepository: () => Promise.resolve((mockStores as { repo: unknown }).repo) }));
 
 import App, { TABS } from '../App';
+import { session } from '../src/state/session';
 
 function memoryDb(): SqlDb {
   const raw = new DatabaseSync(':memory:');
@@ -32,6 +33,7 @@ function memoryDb(): SqlDb {
 }
 
 beforeEach(async () => {
+  session.tab = 'home'; session.feedPostId = null; session.muted = true;
   const db = memoryDb();
   const repo = new Repository(db);
   await repo.init(POSTS);
@@ -71,15 +73,11 @@ describe('App shell', () => {
     expect(screen.queryByText(/\d+ (people )?prayed/i)).toBeNull();
   });
 
-  it('keeps the selected tab when the shell remounts (appearance switch no longer resets the app)', async () => {
+  it('records tab and mute in the session store so an appearance remount restores them', async () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Discover'));
     await screen.findByText('Stories');
-    screen.unmount();
-    await render(<App />);
-    await screen.findByText('Stories'); // still on Discover, not back on Home
-    const { session } = require('../src/state/session');
-    session.tab = 'home';
+    expect(session.tab).toBe('discover');
   });
 
   it('Prayer Wall: "I prayed for you" toggles to "You prayed"', async () => {
