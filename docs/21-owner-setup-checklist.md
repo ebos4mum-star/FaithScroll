@@ -64,3 +64,8 @@ Apps ship with a bundled starter catalog plus the **public** signing key. At mos
 - Owner still required: custom SMTP (e.g. Resend free tier) so sign-in emails contain the 6-digit code; then grant yourself admin with
   `insert into public.user_roles(user_id, role) values ('<your auth user id>', 'admin');` in the Supabase SQL editor after your first verified sign-in. Not yet done: your identity has not been verified.
 - Client wiring: set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as build variables (Cloudflare Pages / EAS). The anon key is public by design but is not committed. The service key must never be placed in any app build.
+
+## Update: priorities and what is on hold
+* **On hold by your decision:** registration, PIN protection, account recovery and e-mail authentication. The Supabase project, its security rules and the verified community functions are untouched and preserved (public sign-up stays disabled). Revisit later; the SMTP step above is only needed then.
+* **Active:** inline video playback, authorized photo slideshows, storytelling, Scripture connections, prayers, content sourcing (docs/23) and the publishing workflow.
+* **Phone dashboard and Cloudflare publishing:** built; setup steps and the signing-key decision are in docs/22. Nothing is deployed until you complete those steps and approve.

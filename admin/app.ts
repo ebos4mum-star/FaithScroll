@@ -209,9 +209,13 @@ function signoff(label: string, rv: PackReview, k: keyof PackReview) {
 }
 /** The fields that record one authorized photograph and who confirmed the rights. Shared by the cover photo and every slideshow photo. */
 function photoFields(ci: CoverImage, refresh: () => void): Node[] {
-  const t = (label: string, k: 'url' | 'alt' | 'credit' | 'licence' | 'sourceUrl' | 'confirmedBy' | 'confirmedOn') => textField(label, (ci[k] as string | undefined) ?? '', (v) => { if (v.trim() || k !== 'sourceUrl') (ci as unknown as Record<string, string>)[k] = v; else delete ci.sourceUrl; refresh(); });
+  const t = (label: string, k: 'url' | 'alt' | 'credit' | 'licence' | 'sourceUrl' | 'confirmedBy' | 'confirmedOn') => textField(label, (ci[k] as string | undefined) ?? '', (v) => { if (v.trim() || k !== 'sourceUrl') (ci as unknown as Record<string, string>)[k] = v; else delete ci.sourceUrl; show(); refresh(); });
   const c = h('input', { type: 'checkbox', checked: ci.rightsConfirmed, style: 'width:auto' }); c.addEventListener('change', () => { ci.rightsConfirmed = c.checked; touch(); refresh(); });
-  return [t('Image link (https)', 'url'), t('Alt text (what the picture shows)', 'alt'), t('Credit line shown on the image', 'credit'), t('Licence or permission', 'licence'), t('Where the licence can be checked (link, optional)', 'sourceUrl'),
+  // Preview straight from the owner's https link (the browser loads it; nothing is copied). Lets you check on your phone that the link really shows the picture.
+  const pv = h('img', { alt: 'Preview of the photo', referrerPolicy: 'no-referrer', loading: 'lazy', style: 'max-width:100%;max-height:200px;border-radius:10px;margin-top:6px;display:' + (/^https:\/\//i.test(ci.url) ? 'block' : 'none') });
+  if (/^https:\/\//i.test(ci.url)) pv.src = ci.url;
+  const show = () => { if (/^https:\/\/[^\s]+$/i.test(ci.url)) { if (pv.src !== ci.url) pv.src = ci.url; pv.style.display = 'block'; } else pv.style.display = 'none'; };
+  return [t('Image link (https)', 'url'), pv, t('Alt text (what the picture shows)', 'alt'), t('Credit line shown on the image', 'credit'), t('Licence or permission', 'licence'), t('Where the licence can be checked (link, optional)', 'sourceUrl'),
     h('label', {}, c, ' A person has checked that this image may be used in FaithScroll'), t('Checked by (name)', 'confirmedBy'), t('Date checked (YYYY-MM-DD)', 'confirmedOn')];
 }
 const blankPhoto = (): CoverImage => ({ url: '', alt: '', credit: '', licence: '', rightsConfirmed: false, confirmedBy: '', confirmedOn: '' });
