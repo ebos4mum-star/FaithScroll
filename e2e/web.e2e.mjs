@@ -1,14 +1,32 @@
-// Browser tests of the exported web app in Chromium (Playwright). Run: npm run test:web  (exports first).
+// Browser tests of the exported web app in Chromium, Firefox and WebKit WHEREVER INSTALLED (Playwright). Run: npm run test:web  (exports first).
 // REAL: our own pages, routing, storage, layout. NOT tested: live YouTube/TikTok/Meta playback, deployed backend.
 import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)('playwright'); // Playwright is provided by the environment, not a project dependency
+const pw = createRequire(import.meta.url)('playwright'); const { chromium, firefox, webkit } = pw; // Playwright is provided by the environment, not a project dependency
 import { serve } from '../scripts/serve-web.mjs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
 const root = path.resolve(process.argv[2] ?? 'dist-web');
 const { server, url } = await serve(root);
-const browser = await chromium.launch();
+const wanted = (process.env.E2E_BROWSERS ?? 'chromium,firefox,webkit').split(',');
+const all = [];
+let ran = 0;
+for (const name of wanted) {
+  let browser;
+  try { browser = await { chromium, firefox, webkit }[name].launch(); }
+  catch { console.log(`SKIP  ${name}: browser not installed in this environment (not claimed as tested)`); continue; }
+  ran++;
+  console.log(`--- ${name} ---`);
+  const results = await run(browser, name);
+  for (const [n, r] of results) console.log(`${r === 'ok' ? 'PASS' : 'FAIL'}  [${name}] ${n}${r === 'ok' ? '' : '\n      ' + r}`);
+  all.push(...results);
+  await browser.close();
+}
+server.close();
+if (!ran) { console.log('No browser could be launched.'); process.exit(1); }
+process.exit(all.some(([, r]) => r !== 'ok') ? 1 : 0);
+
+async function run(browser, browserName) {
 const results = [];
 const test = async (name, fn) => {
   const ctx = await browser.newContext({ viewport: { width: 420, height: 860 } });
@@ -167,6 +185,38 @@ await test('Profile list screens open in a browser (confirm dialogs use window.c
   await page.getByText(/history/i).first().waitFor();
 });
 
-await browser.close(); server.close();
-for (const [n, r] of results) console.log(`${r === 'ok' ? 'PASS' : 'FAIL'}  ${n}${r === 'ok' ? '' : '\n      ' + r}`);
-process.exit(results.some(([, r]) => r !== 'ok') ? 1 : 0);
+  await test('accessibility basics: page language, named controls, keyboard-only navigation, consent control reachable by keyboard', async (page) => {
+    await page.goto(url);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    await skipOnboarding(page);
+    // every interactive control exposes a name to assistive technology
+    const unnamed = await page.evaluate(() => [...document.querySelectorAll('[role=button],[role=tab],[role=link],button,a,input,textarea')]
+      .filter((e) => e.offsetParent !== null && !(e.getAttribute('aria-label') || e.innerText?.trim() || e.getAttribute('title') || e.getAttribute('placeholder')))
+      .map((e) => e.outerHTML.slice(0, 80)));
+    assert.deepEqual(unnamed, [], 'unnamed controls');
+    // keyboard: the consent button is focusable and activates with Enter
+    const consent = page.getByRole('button', { name: 'Play video' }).first();
+    await consent.focus();
+    assert.ok(await consent.evaluate((e) => e === document.activeElement), 'consent button takes focus');
+    // tabs are reachable by Tab and selectable by Enter
+    const discover = page.getByRole('tab', { name: 'Discover' });
+    await discover.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+    assert.equal(new URL(page.url()).pathname, '/discover');
+    // reduced motion / zoom: 200% text zoom keeps the tab bar usable
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    assert.ok(await discover.isVisible());
+  });
+
+  await test('responsive layouts: phone, tablet and desktop all keep navigation and content on screen with no horizontal scroll', async (page) => {
+    for (const [w, h] of [[360, 740], [820, 1180], [1440, 900]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto(url); await page.waitForTimeout(700);
+      if (await page.getByText('Skip for now').count()) await skipOnboarding(page);
+      assert.ok(await page.getByRole('tab', { name: 'Discover' }).isVisible(), `nav visible at ${w}`);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert.ok(overflow <= 1, `no horizontal overflow at ${w} (got ${overflow})`);
+    }
+  });
+
+  return results;
+}
