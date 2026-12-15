@@ -15,14 +15,27 @@ export interface MediaRef {
 }
 
 /** How a statement in the educational content is grounded. Shown to the user as a badge. */
-export type ClaimBasis = 'account' | 'tradition' | 'evidence';
+/**
+ * account = what the biblical text itself says · evidence = supported by archaeology or ancient sources ·
+ * tradition = held by church tradition, not independently verified · disputed = an identification or interpretation scholars disagree about
+ * (never to be presented as confirmed fact) · application = a spiritual application or reflection, not a historical claim.
+ */
+export type ClaimBasis = 'account' | 'tradition' | 'evidence' | 'disputed' | 'application';
 
 export interface Claim {
   basis: ClaimBasis;
   text: string;
 }
 
+/** Short quotation shown with a post. Only licensed text is allowed (see src/scripture/license.ts); never bulk Bible text. */
+export interface LicensedPassage { text: string; translation: string; license: 'public-domain' | 'permission'; attribution: string }
+
+/** An editor-defined link between a post and a passage, beyond the passages listed in the post's pack. */
+export interface ScriptureLink { reference: string; relation: 'direct' | 'thematic'; /** Why it is connected (shown for thematic links). */ note?: string }
+
 export interface ScriptureRef {
+  /** Optional licensed quotation for this reference. */
+  passage?: LicensedPassage;
   /** e.g. "Mark 1:21-28" */
   reference: string;
   /** Original one-line summary (not a quotation of any translation). */
@@ -76,6 +89,8 @@ export interface Post {
   verification: { status: VerificationStatus; checkedOn: string; method: string };
   biblicalLocation: string | null;
   pack: LocationPack;
+  /** Extra passage connections defined by the editor (multiple books, chapters, verses and ranges). */
+  scriptureLinks?: ScriptureLink[];
 }
 
 /** Normalised events every provider adapter must emit. */

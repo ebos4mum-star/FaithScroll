@@ -5,7 +5,7 @@ export interface Palette {
   text: string; textDim: string; textFaint: string;
   /** Accent. Contrast-checked against `bg` in both schemes (see __tests__/design.test.ts). */
   gold: string; goldDim: string; onGold: string;
-  danger: string; account: string; tradition: string; evidence: string;
+  danger: string; account: string; tradition: string; evidence: string; disputed: string; application: string;
   dawn: string; sky: string; scrim: string;
 }
 export type Scheme = 'dark' | 'light';
@@ -15,14 +15,14 @@ export const PALETTES: Record<Scheme, Palette> = {
     bg: '#0B0A08', surface: '#14120F', surfaceHi: '#1E1B16', line: '#2A261F',
     text: '#F3EBD8', textDim: '#A39B87', textFaint: '#857D6A',
     gold: '#C9A24B', goldDim: '#7A6430', onGold: '#1A1408',
-    danger: '#E07B6B', account: '#7FB6D9', tradition: '#C9A24B', evidence: '#8DC891',
+    danger: '#E07B6B', account: '#7FB6D9', tradition: '#C9A24B', evidence: '#8DC891', disputed: '#E59A6B', application: '#B79CE0',
     dawn: '#E8C77A', sky: '#1B2430', scrim: 'rgba(0,0,0,0.6)',
   },
   light: {
     bg: '#FBF7EF', surface: '#FFFFFF', surfaceHi: '#F1EADB', line: '#E2D8C3',
     text: '#231D12', textDim: '#5E5644', textFaint: '#7A725E',
     gold: '#8A6414', goldDim: '#C9B27A', onGold: '#FFFFFF',
-    danger: '#B3392A', account: '#1F6A99', tradition: '#8A6414', evidence: '#2F7A3A',
+    danger: '#B3392A', account: '#1F6A99', tradition: '#8A6414', evidence: '#2F7A3A', disputed: '#A8480F', application: '#6B3FA0',
     dawn: '#8A6414', sky: '#E9EFF6', scrim: 'rgba(30,22,8,0.45)',
   },
 };
@@ -57,6 +57,8 @@ export const BASIS_LABEL = {
   account: 'Biblical account',
   tradition: 'Tradition',
   evidence: 'Historical evidence',
+  disputed: 'Disputed interpretation',
+  application: 'Spiritual application',
 } as const;
 
 /** WCAG contrast ratio (used by tests to keep both schemes readable). */

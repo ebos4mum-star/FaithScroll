@@ -62,11 +62,11 @@ const fmt = (t: number) => new Date(t).toISOString().slice(0, 10);
 export function notesToMarkdown(notes: NoteRecord[], now = Date.now()): string {
   const lines = [`# My Bible Notes`, `Exported ${fmt(now)} · ${notes.length} note${notes.length === 1 ? '' : 's'}`, ''];
   for (const n of notes) {
-    lines.push(`## ${n.postTitle || 'Untitled post'}`);
+    lines.push(`## ${n.postTitle || 'Untitled'}`);
     if (n.biblicalLocation) lines.push(`**Location:** ${n.biblicalLocation}`);
     if (n.scripture.length) lines.push(`**Scripture:** ${n.scripture.join('; ')}`);
     if (n.topics.length) lines.push(`**Topics:** ${n.topics.join(', ')}`);
-    lines.push(`**Source:** ${n.creatorName} on ${n.mediaProvider} · ${n.mediaUrl}`);
+    lines.push(n.mediaProvider === 'scripture' ? '**Source:** a Bible passage (no media attached)' : `**Source:** ${n.creatorName} on ${n.mediaProvider} · ${n.mediaUrl}`);
     lines.push(`**Written:** ${fmt(n.createdAt)}${n.updatedAt !== n.createdAt ? ` · edited ${fmt(n.updatedAt)}` : ''}`);
     lines.push('', n.body.trim(), '', '---', '');
   }

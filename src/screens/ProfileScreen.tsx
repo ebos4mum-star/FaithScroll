@@ -29,7 +29,7 @@ const MENU: [View_, string, string, IconName][] = [
   ['data', 'Export & restore', 'Back up everything you wrote', 'export'],
 ];
 
-export function ProfileScreen({ onOpenPost, notesVersion, muted, onMutedChange, onPrefsChanged }: { onOpenPost: (id: string) => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
+export function ProfileScreen({ onOpenPost, onExperience, notesVersion, muted, onMutedChange, onPrefsChanged }: { onOpenPost: (id: string) => void; onExperience: (reference: string) => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
   const [view, setView] = useState<View_>('menu');
   const [stores, setStores] = useState<Stores | null>(null);
   const [posts, setPosts] = useState<Post[]>(POSTS);
@@ -38,7 +38,7 @@ export function ProfileScreen({ onOpenPost, notesVersion, muted, onMutedChange, 
 
   if (view === 'support') return <Sub title="Support FaithScroll" back={() => setView('menu')}><SupportScreen /></Sub>;
   if (view === 'account') return <Sub title="Community account" back={() => setView('menu')}><AccountScreen /></Sub>;
-  if (view === 'notes') return <Sub title="My Bible Notes" back={() => setView('menu')} flush><NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} /></Sub>;
+  if (view === 'notes') return <Sub title="My Bible Notes" back={() => setView('menu')} flush><NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} onExperience={onExperience} /></Sub>;
   if (view === 'menu') {
     return (
       <Page>

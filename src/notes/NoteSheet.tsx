@@ -4,27 +4,30 @@ import type { Post } from '../types';
 import type { Repository } from '../db/repository';
 import { colors, lazyStyles } from '../theme';
 import { NoteEditor } from './NoteEditor';
-import { snapshotFromPost } from './snapshot';
+import { snapshotFromPassage, snapshotFromPassageWithPost, snapshotFromPost } from './snapshot';
 import type { NoteRecord } from './types';
 
 const when = (t: number) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 
 /** Per-post "My Bible Notes" sheet: separate from comments, stored privately in SQLite. */
-export function NoteSheet({ post, repo, onClose, onChanged }: { post: Post | null; repo: Repository | null; onClose: () => void; onChanged: () => void }) {
+/** With `passage`, the note is about a Bible passage (optionally with the media post it was written from). */
+export function NoteSheet({ post, passage, repo, onClose, onChanged }: { post: Post | null; passage?: { reference: string; post?: Post | null } | null; repo: Repository | null; onClose: () => void; onChanged: () => void }) {
   const [notes, setNotes] = useState<NoteRecord[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
-    if (post && repo) setNotes(await repo.listNotesForPost(post.id));
-  }, [post, repo]);
+    if (!repo) return;
+    if (passage) setNotes(await repo.searchNotes({ scripture: passage.reference }));
+    else if (post) setNotes(await repo.listNotesForPost(post.id));
+  }, [post, passage, repo]);
   useEffect(() => {
     setEditing(null);
     void reload();
   }, [reload]);
 
-  if (!post) return null;
-  const snap = snapshotFromPost(post);
-  const savedWith = `${snap.postTitle} · ${snap.creatorName} · ${snap.biblicalLocation ?? 'no location'} · ${snap.scripture.slice(0, 3).join(', ')}${snap.scripture.length > 3 ? '…' : ''}`;
+  if (!post && !passage) return null;
+  const snap = passage ? (passage.post ? snapshotFromPassageWithPost(passage.reference, passage.post) : snapshotFromPassage(passage.reference)) : snapshotFromPost(post!);
+  const savedWith = passage ? `${passage.reference}${passage.post ? ` · ${passage.post.title}` : ''} · Scripture reference saved automatically` : `${snap.postTitle} · ${snap.creatorName} · ${snap.biblicalLocation ?? 'no location'} · ${snap.scripture.slice(0, 3).join(', ')}${snap.scripture.length > 3 ? '…' : ''}`;
 
   return (
     <Modal visible animationType="slide" transparent onRequestClose={onClose}>

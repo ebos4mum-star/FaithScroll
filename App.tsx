@@ -47,6 +47,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   const [muted, setMutedState] = useState(session.muted); // autoplay is only permitted muted
   const setTab = useCallback((t: Tab) => { session.tab = t; setTabState(t); }, []);
   const setMuted = useCallback((m: boolean) => { session.muted = m; setMutedState(m); }, []);
+  const [experience, setExperience] = useState<{ reference: string; nonce: number } | null>(null);
   const [jump, setJump] = useState<{ postId: string; nonce: number } | null>(null);
   const [notesVersion, setNotesVersion] = useState(0);
   const [prefsVersion, setPrefsVersion] = useState(0);
@@ -93,10 +94,10 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
         <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
           <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} jumpTo={jump} prefsVersion={prefsVersion} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
         </View>
-        {tab === 'discover' && <DiscoverScreen onOpenPost={openPost} />}
+        {tab === 'discover' && <DiscoverScreen onOpenPost={openPost} initial={experience} />}
         {tab === 'prayer' && <PrayerScreen />}
         {tab === 'daily' && <DailyFaithScreen active muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => {}} />}
-        {tab === 'profile' && <ProfileScreen onOpenPost={openPost} notesVersion={notesVersion} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} />}
+        {tab === 'profile' && <ProfileScreen onOpenPost={openPost} onExperience={(reference) => { setExperience({ reference, nonce: Date.now() }); setTab('discover'); }} notesVersion={notesVersion} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} />}
       </View>
       <View style={styles.bar} accessibilityRole="tablist">
         {TABS.map((t) => {

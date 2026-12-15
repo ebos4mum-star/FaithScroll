@@ -6,6 +6,8 @@ import { POSTS } from '../data/posts';
 import { colors, lazyStyles } from '../theme';
 import { BackupError, buildBackup, notesToMarkdown, parseBackup } from './backup';
 import { NoteEditor } from './NoteEditor';
+import { isPassageNote } from './snapshot';
+import { safeExternalUrl } from '../community/guard';
 import type { NoteFacets, NoteRecord } from './types';
 
 const when = (t: number) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
@@ -14,7 +16,7 @@ const CATALOG_IDS = new Set(POSTS.map((p) => p.id));
 type FacetKind = 'location' | 'scripture' | 'topic';
 
 /** My Bible Notes: view, search, filter, edit, delete, return to post, export and restore. */
-export function NotesScreen({ onOpenPost, refreshKey }: { onOpenPost: (postId: string) => void; refreshKey: number }) {
+export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPost: (postId: string) => void; refreshKey: number; onExperience?: (reference: string) => void }) {
   const [repo, setRepo] = useState<Repository | null>(null);
   const [failed, setFailed] = useState(false);
   const [notes, setNotes] = useState<NoteRecord[]>([]);
@@ -139,11 +141,11 @@ export function NotesScreen({ onOpenPost, refreshKey }: { onOpenPost: (postId: s
               <Text style={s.meta}>
                 {[n.biblicalLocation && n.biblicalLocation, n.scripture.length ? n.scripture.join(', ') : null, n.topics.length ? `# ${n.topics.join(', ')}` : null].filter(Boolean).join('\n')}
               </Text>
-              <Text style={s.meta}>{n.creatorName} · {n.mediaProvider} · written {when(n.createdAt)}{n.updatedAt !== n.createdAt ? ` · edited ${when(n.updatedAt)}` : ''}</Text>
-              {!inCatalog && <Text style={s.warn}>This post is no longer in the app. Your note and its references are kept.</Text>}
+              <Text style={s.meta}>{isPassageNote(n) ? 'Bible passage note' : `${n.creatorName} · ${n.mediaProvider}`} · written {when(n.createdAt)}{n.updatedAt !== n.createdAt ? ` · edited ${when(n.updatedAt)}` : ''}</Text>
+              {!inCatalog && !isPassageNote(n) && <Text style={s.warn}>This post is no longer in the app. Your note and its references are kept.</Text>}
               <View style={s.row}>
                 {inCatalog ? <Btn label="Go to post" onPress={() => onOpenPost(n.postId)} /> : null}
-                <Btn label="Open original ↗" onPress={() => Linking.openURL(n.mediaUrl).catch(() => {})} />
+                {isPassageNote(n) ? (onExperience ? <Btn label="Experience this Scripture" onPress={() => onExperience(n.scripture[0] ?? n.postTitle)} /> : null) : <Btn label="Open original ↗" onPress={() => { const u = safeExternalUrl(n.mediaUrl); if (u) Linking.openURL(u).catch(() => {}); }} />}
                 <Btn label="Edit" onPress={() => setEditing(n.uid)} />
               </View>
             </View>

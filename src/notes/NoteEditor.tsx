@@ -43,7 +43,7 @@ export function NoteEditor(p: Props) {
       <Text style={s.saved}>Saved with this note: {p.savedWith}</Text>
       {error && <Text style={s.err}>{error}</Text>}
       <View style={s.row}>
-        <Pressable onPress={save} style={s.save} accessibilityRole="button"><Text style={s.saveText}>{p.saveLabel ?? 'Save note'}</Text></Pressable>
+        <Pressable onPress={save} style={s.save} accessibilityRole="button" accessibilityLabel={p.saveLabel ?? "Save note"}><Text style={s.saveText}>{p.saveLabel ?? 'Save note'}</Text></Pressable>
         {p.onCancel && <Pressable onPress={p.onCancel} style={s.ghost} accessibilityRole="button"><Text style={s.ghostText}>Cancel</Text></Pressable>}
         {p.onDelete && <Pressable onPress={confirmDelete} style={s.ghost} accessibilityRole="button"><Text style={[s.ghostText, { color: colors.danger }]}>Delete</Text></Pressable>}
       </View>

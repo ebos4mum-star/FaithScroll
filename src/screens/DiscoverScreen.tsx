@@ -7,10 +7,19 @@ import { buildFacets, postsFor, searchCatalog, FACET_LABEL, FACET_ORDER, type Fa
 import { Card, Empty, Pill, ScreenTitle, Section, k } from '../ui/kit';
 import { colors, lazyStyles, serif } from '../theme';
 import { InfoSheet, type SheetKind } from '../feed/Sheets';
+import { ScriptureExplorer } from '../scripture/Explorer';
+import { formatRef, parseRef, type Passage } from '../scripture/ref';
+import { NoteSheet } from '../notes/NoteSheet';
+import type { Repository } from '../db/repository';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
-export function DiscoverScreen({ onOpenPost }: { onOpenPost: (postId: string) => void }) {
+export function DiscoverScreen({ onOpenPost, initial }: { onOpenPost: (postId: string) => void; initial?: { reference: string; nonce: number } | null }) {
+  const [passage, setPassage] = useState<Passage | null>(() => (initial ? parseRef(initial.reference) : null));
+  const [noteFor, setNoteFor] = useState<{ reference: string; post?: Post | null } | null>(null);
+  const [repo, setRepo] = useState<Repository | null>(null);
+  useEffect(() => { getStores().then((s) => setRepo(s.repo)).catch(() => {}); }, []);
+  useEffect(() => { if (initial) { const p = parseRef(initial.reference); if (p) setPassage(p); } }, [initial?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   const [posts, setPosts] = useState<Post[]>(POSTS);
   const [kind, setKind] = useState<FacetKind>('location');
   const [value, setValue] = useState<string | null>(null);
@@ -20,6 +29,7 @@ export function DiscoverScreen({ onOpenPost }: { onOpenPost: (postId: string) =>
   const facets = useMemo(() => buildFacets(posts), [posts]);
   const search = useMemo(() => searchCatalog(posts, q), [posts, q]);
   const shown = value ? postsFor(posts, kind, value) : null;
+  const asPassage = useMemo(() => (q.trim().length >= 2 ? parseRef(q) : null), [q]);
   const stories = useMemo(() => [...new Map(posts.map((p) => [p.pack.id, p])).values()], [posts]);
 
   return (
@@ -28,10 +38,13 @@ export function DiscoverScreen({ onOpenPost }: { onOpenPost: (postId: string) =>
         <ScreenTitle title="Discover" subtitle="Explore the Bible by place, person, Scripture and theme" />
         <TextInput value={q} onChangeText={(t) => { setQ(t); setValue(null); }} placeholder="Search places, people, Scripture, topics…" placeholderTextColor={colors.textFaint} style={st.search} accessibilityLabel="Search Discover" autoCorrect={false} />
 
-        {q.trim().length >= 2 ? (
+        {passage ? (
+          <ScriptureExplorer passage={passage} posts={posts} onOpenPost={onOpenPost} onPassage={setPassage} onNote={(p) => setNoteFor({ reference: formatRef(p) })} onBack={() => setPassage(null)} />
+        ) : q.trim().length >= 2 ? (
           <Section title={`Results for “${q.trim()}”`}>
+            {asPassage && <Pill icon="scripture" label={`Experience ${formatRef(asPassage)}`} on onPress={() => { setPassage(asPassage); setQ(''); }} />}
             {search.facets.slice(0, 12).map((f) => (
-              <Pill key={f.kind + f.value} label={`${f.value} · ${FACET_LABEL[f.kind]}`} onPress={() => { setKind(f.kind); setValue(f.value); setQ(''); }} />
+              <Pill key={f.kind + f.value} label={`${f.value} · ${FACET_LABEL[f.kind]}`} onPress={() => { setKind(f.kind); setQ(''); const bp = f.kind === 'scripture' ? parseRef(f.value) : null; if (bp) setPassage(bp); else setValue(f.value); }} />
             ))}
             {search.posts.map((p) => <PostRow key={p.id} post={p} onPress={() => onOpenPost(p.id)} />)}
             {!search.facets.length && !search.posts.length && <Empty text="Nothing matched. Try a place like “Galilee”, a person like “Peter”, or a topic like “Peace”." />}
@@ -49,7 +62,7 @@ export function DiscoverScreen({ onOpenPost }: { onOpenPost: (postId: string) =>
             ) : (
               <Section title={FACET_LABEL[kind]}>
                 <View style={st.wrap}>
-                  {facets[kind].map((f) => <Pill key={f.value} label={`${f.value} (${f.postIds.length})`} onPress={() => setValue(f.value)} />)}
+                  {facets[kind].map((f) => <Pill key={f.value} label={`${f.value} (${f.postIds.length})`} onPress={() => { const bp = kind === 'scripture' ? parseRef(f.value) : null; if (bp) setPassage(bp); else setValue(f.value); }} />)}
                 </View>
                 {!facets[kind].length && <Empty text="Nothing here yet." />}
               </Section>
@@ -69,7 +82,8 @@ export function DiscoverScreen({ onOpenPost }: { onOpenPost: (postId: string) =>
           </>
         )}
       </ScrollView>
-      <InfoSheet post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kd) => setSheet((s) => (s ? { ...s, kind: kd } : s))} onNote={() => { const id = sheet?.post.id; setSheet(null); if (id) onOpenPost(id); }} />
+      <NoteSheet post={null} passage={noteFor} repo={repo} onClose={() => setNoteFor(null)} onChanged={() => {}} />
+      <InfoSheet allPosts={posts} onOpenPost={onOpenPost} onPassageNote={(reference, post) => { setSheet(null); setNoteFor({ reference, post }); }} post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kd) => setSheet((s) => (s ? { ...s, kind: kd } : s))} onNote={() => { const id = sheet?.post.id; setSheet(null); if (id) onOpenPost(id); }} />
     </View>
   );
 }

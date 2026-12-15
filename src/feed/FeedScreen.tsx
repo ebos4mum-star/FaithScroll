@@ -41,6 +41,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
   const [sheet, setSheet] = useState<{ post: Post; kind: SheetKind } | null>(null);
   const [commentPost, setCommentPost] = useState<Post | null>(null);
   const [notePost, setNotePost] = useState<Post | null>(null);
+  const [passageNote, setPassageNote] = useState<{ reference: string; post?: Post | null } | null>(null);
   const [morePost, setMorePost] = useState<Post | null>(null);
   const [allPosts, setAllPosts] = useState<Post[]>([]);
   const [following, setFollowing] = useState<string[]>([]);
@@ -185,7 +186,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
 
   const share = (post: Post) => Share.share({ message: `${post.title}\n${post.media.url}`, url: post.media.url }).catch(() => {});
 
-  const sheetOpen = !!sheet || !!commentPost || !!notePost || !!morePost;
+  const sheetOpen = !!sheet || !!commentPost || !!notePost || !!morePost || !!passageNote;
 
   return (
     <View style={styles.root} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
@@ -249,7 +250,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
         </View>
       )}
       {dbError && <Text style={styles.dbErr}>SQLite unavailable ({dbError}); using in-memory catalog.</Text>}
-      <InfoSheet prayerSaved={!!sheet && savedPrayers.has(sheet.post.pack.id)} onTogglePrayer={() => sheet && void togglePrayer(sheet.post.pack.id)} post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kind) => setSheet((s) => (s ? { ...s, kind } : s))} onNote={() => { const p = sheet?.post ?? null; setSheet(null); setNotePost(p); }} />
+      <InfoSheet allPosts={allPosts} onOpenPost={goTo} onPassageNote={(reference, post) => { setSheet(null); setPassageNote({ reference, post }); }} prayerSaved={!!sheet && savedPrayers.has(sheet.post.pack.id)} onTogglePrayer={() => sheet && void togglePrayer(sheet.post.pack.id)} post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kind) => setSheet((s) => (s ? { ...s, kind } : s))} onNote={() => { const p = sheet?.post ?? null; setSheet(null); setNotePost(p); }} />
+      <NoteSheet post={null} passage={passageNote} repo={repo.current} onClose={() => setPassageNote(null)} onChanged={() => { void refreshCounts(); onNotesChanged(); }} />
       <NoteSheet post={notePost} repo={repo.current} onClose={() => setNotePost(null)} onChanged={() => { void refreshCounts(); onNotesChanged(); }} />
       {community.status === 'ready'
         ? <RemoteCommentSheet post={commentPost} community={community} signedIn={signedIn} onClose={() => setCommentPost(null)} onChanged={() => { if (commentPost) community.engagement([commentPost.id]).then((e) => setEngagement((o) => ({ ...o, ...e }))).catch(() => {}); }} />

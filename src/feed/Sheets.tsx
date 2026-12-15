@@ -4,6 +4,8 @@ import type { Claim, Post } from '../types';
 import { Icon, type IconName } from '../ui/Icon';
 import { BASIS_LABEL, colors, lazyStyles, serif } from '../theme';
 import type { Repository } from '../db/repository';
+import { ScriptureExplorer } from '../scripture/Explorer';
+import { formatRef, parseRef, type Passage } from '../scripture/ref';
 
 export type SheetKind = 'heritage' | 'scripture' | 'prayer';
 
@@ -21,7 +23,9 @@ function ClaimList({ title, claims }: { title: string; claims: Claim[] }) {
   );
 }
 
-export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void }) {
+export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer, allPosts, onOpenPost, onPassageNote }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void; allPosts?: Post[]; onOpenPost?: (id: string) => void; onPassageNote?: (reference: string, post: Post) => void }) {
+  const [exploring, setExploring] = useState<Passage | null>(null);
+  useEffect(() => { setExploring(null); }, [post?.id]);
   const tabs: [SheetKind, string, IconName][] = [['heritage', 'Heritage', 'heritage'], ['scripture', 'Scripture', 'scripture'], ['prayer', 'Prayer', 'prayer']];
   const p = post?.pack;
   return (
@@ -73,16 +77,34 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                 </Text>
               </>
             )}
-            {kind === 'scripture' && (
+            {kind === 'scripture' && exploring && allPosts && (
+              <View style={s.block}>
+                <ScriptureExplorer passage={exploring} posts={allPosts} onBack={() => setExploring(null)} onPassage={setExploring}
+                  onOpenPost={(id) => { onClose(); onOpenPost?.(id); }}
+                  onNote={(ps) => onPassageNote?.(formatRef(ps), post!)} />
+              </View>
+            )}
+            {kind === 'scripture' && !exploring && (
               <View style={s.block}>
                 <Text style={s.h2}>Related Scripture</Text>
                 {p.scripture.map((r) => (
-                  <View key={r.reference} style={s.ref} accessible accessibilityLabel={`${r.reference}. ${r.summary}`}>
+                  <View key={r.reference} style={s.ref}>
                     <Text style={s.refTitle}>{r.reference}</Text>
                     <Text style={s.body}>{r.summary}</Text>
+                    {r.passage && (
+                      <View style={s.quote} accessible accessibilityLabel={`Quoted passage, ${r.passage.translation}. ${r.passage.text}`}>
+                        <Text style={[s.body, s.serifBody]}>{r.passage.text}</Text>
+                        <Text style={s.legend}>{r.passage.translation} · {r.passage.attribution}</Text>
+                      </View>
+                    )}
+                    {allPosts && (
+                      <Pressable onPress={() => { const ps = parseRef(r.reference); if (ps) setExploring(ps); }} accessibilityRole="button" accessibilityLabel={`Experience ${r.reference}`} style={s.expBtn}>
+                        <Text style={s.expText}>Experience this Scripture</Text>
+                      </Pressable>
+                    )}
                   </View>
                 ))}
-                <Text style={s.legend}>Summaries are paraphrases. Open your own Bible to read the passage in full.</Text>
+                <Text style={s.legend}>Summaries are paraphrases written for FaithScroll. FaithScroll does not contain the full Bible; the Experience view can link to a full chapter on an external site.</Text>
               </View>
             )}
             {kind === 'prayer' && (
@@ -158,6 +180,9 @@ const s = lazyStyles(() => StyleSheet.create({
   serifBody: { fontFamily: serif, fontSize: 17, lineHeight: 28 },
   bullet: { flexDirection: 'row', gap: 10, marginBottom: 10, alignItems: 'flex-start' },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold, marginTop: 9 },
+  quote: { marginTop: 10, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: colors.goldDim },
+  expBtn: { marginTop: 12, alignSelf: 'flex-start', backgroundColor: colors.gold, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, minHeight: 40, justifyContent: 'center' },
+  expText: { color: colors.onGold, fontWeight: '800', fontSize: 13 },
   prayerCard: { backgroundColor: colors.surface, borderRadius: 20, padding: 22, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   h1: { color: colors.text, fontFamily: serif, fontSize: 30, fontWeight: '700', lineHeight: 36 },
   h2: { color: colors.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: 10 },
