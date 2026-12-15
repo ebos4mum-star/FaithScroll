@@ -6,8 +6,10 @@ import { adapterFor } from './registry';
 import { initialPlayerState, isRevealed, playerReducer, type PlayerStatus } from './playerState';
 import { APP_ORIGIN } from './common';
 import { hasEmbedConsent, setEmbedConsent } from './embedConsent';
+import { youtubeWebCommand, youtubeWebFrame, youtubeWebListen, youtubeWebMessage } from './providers/youtube';
 
 export const LOAD_TIMEOUT_MS = 20_000;
+const YT_ORIGIN = 'https://www.youtube-nocookie.com';
 
 export interface PlayerMetric {
   kind: 'mount' | 'ready' | 'unmount' | 'error' | 'status';
@@ -30,10 +32,24 @@ interface Props {
   onMetric?: (m: PlayerMetric) => void;
 }
 
-/** The same provider HTML the apps use, with a bridge so its posted events reach the page. */
-export function webSrcDoc(html: string, origin: string, token: string): string {
-  const bridge = `<script>window.ReactNativeWebView={postMessage:function(d){parent.postMessage({fsEmbed:${JSON.stringify(token)},d:d},${JSON.stringify(origin)});}};</script>`;
-  return html.split(APP_ORIGIN).join(origin).replace(/<head>/i, '<head>' + bridge);
+/** URL-safe base64 of UTF-8 text (btoa-safe), used to hand the provider page to the sandbox host in the URL fragment. */
+export function b64url(text: string): string {
+  const bin = unescape(encodeURIComponent(text));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/**
+ * Where the iframe loads from. YouTube: a plain cross-origin frame on youtube-nocookie (no script of ours beside it). Everything else: our static
+ * sandbox host `/embed/frame.html`, loaded WITHOUT allow-same-origin, so third-party code runs in an opaque origin with no access to this site's
+ * storage, cookies or DOM (browser security review, 2nd pass).
+ */
+export function embedFrameUrl(media: MediaRef, o: { origin: string; token: string; muted: boolean; loop: boolean }): { src: string; sandbox: string; kind: 'direct' | 'host' } | null {
+  const adapter = adapterFor(media);
+  if (media.provider === 'youtube') return { src: youtubeWebFrame(media.id, o), kind: 'direct', sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox' };
+  const s = adapter.buildSource(media, { autoplay: false, muted: true, loop: o.loop });
+  if (!s.html) return null;
+  const html = s.html.split(APP_ORIGIN).join(o.origin);
+  return { src: `/embed/frame.html#${b64url(JSON.stringify({ h: html, o: o.origin, t: o.token }))}`, kind: 'host', sandbox: 'allow-scripts allow-presentation allow-popups allow-popups-to-escape-sandbox' };
 }
 
 /**
@@ -54,16 +70,16 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
   mutedRef.current = muted;
   const origin = typeof location !== 'undefined' ? location.origin : APP_ORIGIN;
 
-  const srcDoc = useMemo(() => {
-    const s = adapter.buildSource(media, { autoplay: false, muted: true, loop });
-    return s.html ? webSrcDoc(s.html, origin, token.current) : null;
-  }, [adapter, media, loop, origin]);
+  const frameSpec = useMemo(() => embedFrameUrl(media, { origin, token: token.current, muted: true, loop }), [media, loop, origin]);
 
-  const run = useCallback((cmd: Parameters<typeof adapter.commandScript>[0]) => {
-    const js = adapter.commandScript(cmd);
-    const w = frame.current?.contentWindow as (Window & { eval?: (s: string) => unknown }) | null | undefined;
-    try { if (js && w?.eval) w.eval(js); } catch { /* frame not ready */ }
-  }, [adapter]);
+  const run = useCallback((cmd: 'play' | 'pause' | 'mute' | 'unmute') => {
+    const w = frame.current?.contentWindow;
+    if (!w || !frameSpec) return;
+    try {
+      if (frameSpec.kind === 'direct') w.postMessage(youtubeWebCommand(cmd), YT_ORIGIN);
+      else w.postMessage({ fsCmd: cmd }, '*'); // the sandbox host has an opaque origin; it checks that we are its parent
+    } catch { /* frame not ready */ }
+  }, [frameSpec]);
 
   useEffect(() => {
     if (!consent) return;
@@ -86,14 +102,20 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
 
   useEffect(() => {
     const onMsg = (ev: MessageEvent) => {
+      if (ev.source !== frame.current?.contentWindow) return;
+      if (frameSpec?.kind === 'direct') {
+        if (ev.origin !== YT_ORIGIN) return;
+        for (const e of youtubeWebMessage(ev.data)) handleEvent(e);
+        return;
+      }
       const m = ev.data as { fsEmbed?: string; d?: string } | null;
-      if (!m || m.fsEmbed !== token.current || ev.source !== frame.current?.contentWindow || typeof m.d !== 'string') return;
+      if (!m || m.fsEmbed !== token.current || typeof m.d !== 'string') return;
       const parsed = adapter.parseMessage(m.d);
       if (parsed) handleEvent(parsed);
     };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
-  }, [adapter, handleEvent]);
+  }, [adapter, handleEvent, frameSpec]);
 
   useEffect(() => {
     if (!isRevealed(state.status) || !caps.remotePlayPause) return;
@@ -103,7 +125,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
 
   const open = () => { try { window.open(media.url, '_blank', 'noopener,noreferrer'); } catch { /* ignore */ } };
 
-  if (!consent || !srcDoc) {
+  if (!consent || !frameSpec) {
     return (
       <View style={[styles.fallback, { width, height }]} testID="embed-consent">
         <Text style={styles.fbTitle}>Play from {adapter.displayName}</Text>
@@ -142,8 +164,9 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
         key: `${media.provider}:${media.id}:${attempt}`,
         ref: frame,
         title: `${adapter.displayName} video`,
-        srcDoc,
-        sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox',
+        src: frameSpec.src,
+        sandbox: frameSpec.sandbox,
+        onLoad: () => { if (frameSpec.kind === 'direct') { const w = frame.current?.contentWindow; w?.postMessage(youtubeWebListen(), YT_ORIGIN); } },
         allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
         allowFullScreen: true,
         referrerPolicy: 'strict-origin-when-cross-origin',

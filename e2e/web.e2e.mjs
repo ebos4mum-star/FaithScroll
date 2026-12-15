@@ -15,6 +15,7 @@ const test = async (name, fn) => {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (/Content Security Policy|violates the following/i.test(m.text())) errors.push('CSP: ' + m.text().slice(0, 200)); });
   try { await fn(page, ctx); assert.deepEqual(errors, [], 'page errors'); results.push([name, 'ok']); }
   catch (e) { results.push([name, 'FAIL ' + e.message]); }
   await ctx.close();
@@ -110,6 +111,42 @@ await test('PWA: manifest is valid and the service worker precaches the shell so
   await ctx.setOffline(true);
   await page.reload(); await page.waitForTimeout(2000);
   assert.ok(await page.getByRole('tab', { name: 'Discover' }).isVisible(), 'app shell + local data load with no network');
+});
+
+await test('security headers: strict CSP on app pages (no inline/remote script), looser policy only on the embed host', async (page) => {
+  const app = await page.request.get(url + '/');
+  const csp = app.headers()['content-security-policy'] ?? '';
+  assert.match(csp, /script-src 'self' 'wasm-unsafe-eval'/);
+  assert.ok(!/script-src[^;]*unsafe-inline/.test(csp), 'no unsafe-inline for scripts on app pages');
+  assert.match(csp, /frame-ancestors 'none'/);
+  const story = await page.request.get(url + '/story/capernaum/');
+  assert.match(story.headers()['content-security-policy'] ?? '', /script-src 'self'/);
+  const emb = await page.request.get(url + '/embed/frame.html');
+  assert.match(emb.headers()['content-security-policy'] ?? '', /script-src[^;]*unsafe-inline/);
+  // the app itself ran under that policy with no violations (checked by the harness for every test)
+  await page.goto(url); await skipOnboarding(page);
+});
+
+await test('embed isolation: third-party code in the sandbox host cannot read this site\'s storage or DOM', async (page) => {
+  await page.goto(url); await skipOnboarding(page);
+  await page.evaluate(() => localStorage.setItem('fs.auth.secret', 'TOKEN'));
+  const probe = "<script>var r=[];try{r.push('ls:'+localStorage.getItem('fs.auth.secret'))}catch(e){r.push('ls:blocked')}try{r.push('top:'+parent.document.title)}catch(e){r.push('top:blocked')}try{r.push('idb:'+typeof indexedDB.open)}catch(e){r.push('idb:blocked')}parent.postMessage({fsEmbed:'t',d:r.join('|')},'*');<\/script>";
+  const cfg = Buffer.from(JSON.stringify({ h: probe, o: new URL(url).origin, t: 't' })).toString('base64url');
+  const got = await page.evaluate(async ({ src }) => new Promise((ok) => {
+    const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts allow-presentation allow-popups'); f.src = src;
+    window.addEventListener('message', (e) => { if (e.data && e.data.fsEmbed === 't') ok(e.data.d); });
+    document.body.appendChild(f); setTimeout(() => ok('timeout'), 4000);
+  }), { src: '/embed/frame.html#' + cfg });
+  assert.ok(!got.includes('TOKEN'), 'token not readable: ' + got);
+  assert.match(got, /ls:blocked/); assert.match(got, /top:blocked/);
+});
+
+await test('service worker never caches authenticated or private responses', async (page) => {
+  await page.goto(url); await skipOnboarding(page); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(800);
+  const names = await page.evaluate(async () => { const out = []; for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) out.push(new URL(r.url).pathname); } return out; });
+  assert.ok(!names.some((n) => /\/(auth|rest|rpc)\//.test(n)), 'no API paths in caches');
+  const sw = await (await page.request.get(url + '/sw.js')).text();
+  assert.match(sw, /authorization/); assert.match(sw, /no-store/);
 });
 
 await browser.close(); server.close();

@@ -78,19 +78,40 @@ export function webManifest() {
 export function pwaShell(indexHtml: string): string {
   return indexHtml
     .replace('</head>', `<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FaithScroll">\n</head>`)
-    .replace('</body>', `<script>if('serviceWorker'in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>\n</body>`);
+    .replace('</body>', `<script src="/register-sw.js" defer></script>\n</body>`);
 }
 
-/** Security headers for a static host (Netlify/Cloudflare Pages `_headers` syntax). Provider embeds need frame/script/connect hosts below. */
-export function headersFile(opts: { supabaseHost?: string; catalogHost?: string } = {}): string {
+export const APP_HTML_PATHS = ['/', '/index.html', '/discover', '/prayer', '/daily', '/profile', '/post/*', '/scripture/*', '/story/*'];
+
+/** Policy for the app's HTML documents: no inline or remote script at all (only our own bundle and the sql.js WebAssembly). */
+export function appCsp(opts: { supabaseHost?: string; catalogHost?: string } = {}): string {
   const connect = ["'self'", opts.supabaseHost ? `https://${opts.supabaseHost}` : '', opts.catalogHost ? `https://${opts.catalogHost}` : ''].filter(Boolean).join(' ');
-  const csp = [
-    "default-src 'self'", "base-uri 'self'", "object-src 'none'", "form-action 'self'", "frame-ancestors 'none'",
-    // 'wasm-unsafe-eval' for sql.js; 'unsafe-inline' only because Expo's shell and the embed bridge use inline scripts/styles.
-    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https:", "font-src 'self' data:",
-    `connect-src ${connect}`,
-    // srcdoc embed frames inherit this policy; provider script/iframe hosts are allowed so click-to-load players work.
-    "frame-src 'self' about: https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com https://www.instagram.com https://www.facebook.com",
+  return [
+    "default-src 'none'", "base-uri 'none'", "object-src 'none'", "form-action 'none'", "frame-ancestors 'none'", "manifest-src 'self'", "worker-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
+    // React Native Web writes styles at runtime; styles cannot run code, so inline styles are the one 'unsafe-inline' we accept.
+    "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https:", "font-src 'self' data:", `connect-src ${connect}`,
+    // YouTube loads directly (privacy-enhanced domain); every other provider loads inside our sandbox host (/embed/frame.html).
+    "frame-src 'self' https://www.youtube-nocookie.com",
   ].join('; ');
-  return `/*\n  Content-Security-Policy: ${csp}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n  Strict-Transport-Security: max-age=31536000\n/sw.js\n  Cache-Control: no-cache\n/_expo/static/*\n  Cache-Control: public, max-age=31536000, immutable\n`;
+}
+/** Policy for the third-party embed sandbox host. It is loaded only with the iframe sandbox attribute lacking allow-same-origin (opaque origin). */
+export function embedCsp(): string {
+  return ["default-src 'none'", "base-uri 'none'", "form-action 'none'",
+    "script-src 'self' 'unsafe-inline' https://www.tiktok.com https://*.tiktokcdn.com https://*.tiktokv.com https://www.instagram.com https://*.cdninstagram.com https://*.fbcdn.net https://connect.facebook.net https://www.facebook.com https://www.youtube.com https://s.ytimg.com https://www.gstatic.com",
+    "style-src 'unsafe-inline' https:", "img-src https: data:", "media-src https:", "connect-src https:", "font-src https: data:", "frame-src https:"].join('; ');
+}
+
+const COMMON = ['X-Content-Type-Options: nosniff', 'Referrer-Policy: strict-origin-when-cross-origin', 'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()', 'Cross-Origin-Opener-Policy: same-origin'];
+
+/**
+ * Headers for a static host (Netlify / Cloudflare Pages `_headers` syntax). Rules are listed per path rather than `/*` so the strict app policy and the
+ * looser embed-host policy never overlap (overlapping rules would combine and the stricter one would win, breaking embeds).
+ */
+export function headersFile(opts: { supabaseHost?: string; catalogHost?: string } = {}): string {
+  const app = [`Content-Security-Policy: ${appCsp(opts)}`, 'Strict-Transport-Security: max-age=31536000', ...COMMON];
+  const rules = APP_HTML_PATHS.map((p) => `${p}\n${app.map((h) => '  ' + h).join('\n')}`);
+  rules.push(`/embed/*\n  Content-Security-Policy: ${embedCsp()}\n  Strict-Transport-Security: max-age=31536000\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin`);
+  rules.push('/sw.js\n  Cache-Control: no-cache', '/register-sw.js\n  Cache-Control: no-cache', '/_expo/static/*\n  Cache-Control: public, max-age=31536000, immutable');
+  return rules.join('\n\n') + '\n';
 }

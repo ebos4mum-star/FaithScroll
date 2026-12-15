@@ -121,3 +121,37 @@ window.__fsCmd=function(c){if(!player)return;
     return null;
   },
 };
+
+/**
+ * Web only: YouTube is embedded as a plain cross-origin iframe (no script of ours runs next to it) and controlled with YouTube's documented
+ * postMessage protocol. Not verified against live playback in this repository.
+ */
+export function youtubeWebFrame(id: string, o: { origin: string; muted: boolean; loop: boolean }): string {
+  const q = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', controls: '1', mute: o.muted ? '1' : '0', origin: o.origin });
+  if (o.loop) { q.set('loop', '1'); q.set('playlist', id); }
+  return `${YT_PRIVACY_HOST}/embed/${id}?${q.toString()}`;
+}
+/** Message to post to the YouTube frame right after it loads so it starts sending events. */
+export const youtubeWebListen = () => JSON.stringify({ event: 'listening', id: 'fs', channel: 'widget' });
+export function youtubeWebCommand(cmd: 'play' | 'pause' | 'mute' | 'unmute'): string {
+  const func = { play: 'playVideo', pause: 'pauseVideo', mute: 'mute', unmute: 'unMute' }[cmd];
+  return JSON.stringify({ event: 'command', func, args: [], id: 'fs', channel: 'widget' });
+}
+/** Maps YouTube's frame messages to our normalised events. Unknown messages return null. */
+export function youtubeWebMessage(raw: unknown): PlayerEvent[] {
+  const m = typeof raw === 'string' ? parseJson(raw) : null;
+  if (!m || typeof m.event !== 'string') return [];
+  const state = (s: number): PlayerEvent | null => (s === 1 ? { type: 'state', state: 'playing' } : s === 2 ? { type: 'state', state: 'paused' } : s === 3 ? { type: 'state', state: 'buffering' } : s === 0 ? { type: 'state', state: 'ended' } : null);
+  const out: PlayerEvent[] = [];
+  if (m.event === 'onReady') out.push({ type: 'ready' });
+  else if (m.event === 'onStateChange' && typeof m.info === 'number') { const e = state(m.info); if (e) out.push(e); }
+  else if (m.event === 'infoDelivery' && m.info && typeof m.info === 'object') {
+    const i = m.info as { playerState?: number; muted?: boolean };
+    if (typeof i.playerState === 'number') { const e = state(i.playerState); if (e) out.push(e); }
+    if (typeof i.muted === 'boolean') out.push({ type: 'muted', muted: i.muted });
+  } else if (m.event === 'onError') {
+    const code = Number(m.info);
+    out.push({ type: 'error', code: `yt-${code}`, unavailable: UNAVAILABLE_CODES.has(code) });
+  }
+  return out;
+}

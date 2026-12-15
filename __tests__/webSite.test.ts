@@ -1,5 +1,5 @@
 import { POSTS } from '../src/data/posts';
-import { headersFile, publicPosts, pwaShell, sitemap, storyPage, webManifest } from '../src/web/site';
+import { appCsp, headersFile, publicPosts, pwaShell, sitemap, storyPage, webManifest } from '../src/web/site';
 
 const INDEX = '<!doctype html><html><head><title>FaithScroll</title><meta name="description" content="x"></head><body><div id="root"></div></body></html>';
 
@@ -29,10 +29,15 @@ test('reviewed pages are indexable and listed in the sitemap; unreviewed are not
 
 test('PWA shell, manifest and headers', () => {
   expect(pwaShell(INDEX)).toContain('rel="manifest"');
-  expect(pwaShell(INDEX)).toContain("serviceWorker.register('/sw.js')");
+  expect(pwaShell(INDEX)).toContain('<script src="/register-sw.js" defer></script>');
+  expect(pwaShell(INDEX)).not.toMatch(/<script>/); // no inline script, so app pages can forbid unsafe-inline
   expect(webManifest().display).toBe('standalone');
   const h = headersFile({ supabaseHost: 'x.supabase.co' });
   expect(h).toContain("frame-ancestors 'none'");
   expect(h).toContain('https://x.supabase.co');
   expect(h).toContain('youtube-nocookie.com');
+  expect(appCsp()).not.toMatch(/script-src[^;]*unsafe-inline/);
+  expect(appCsp()).not.toMatch(/script-src[^;]*https:/);
+  expect(h).toMatch(/\/embed\/\*\n {2}Content-Security-Policy:/);
+  expect(h).not.toMatch(/^\/\*$/m); // per-path rules so strict and embed policies never overlap
 });
