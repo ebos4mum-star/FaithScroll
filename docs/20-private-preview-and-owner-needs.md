@@ -9,6 +9,16 @@
   - Confirmation dialogs are in-page (`src/ui/alert.ts`); external links fall back to a tappable link card (`src/web/openExternal.ts`).
 - Verified: boots and runs every main flow inside a CSP + sandboxed-iframe harness (`e2e/preview-sandbox.mjs`, Chromium) and loads in the artifact viewer emulator. **Not verified on a real iPhone/Safari.**
 
+## Frontend completion pass (this round)
+- **One sheet component** (`BottomSheet` in `src/ui/kit.tsx`) now serves My Bible Notes, local and community comments, More/Report and backup restore: serif title, close button, centred max width, consistent scrim label.
+- **Restyled to the editorial identity:** My Bible Notes (screen, sheet, editor), comment sheets, Account/registration, Notifications (states, unread rows), Legal/Privacy/Terms/Safety/Contact, About, Community guidelines, Support. No new features.
+- **Authorized photography: supported, none shipped.** Optional `coverImage` with recorded rights; Discover covers show it only when every field is complete (`src/content/coverImage.ts`, validator, dashboard editor, tests). The bundled catalog has no photographs because none are licensed.
+- **Long titles:** story titles clamp to two lines, creator and place to one; checked at 320, 360, 390 and 430 pt widths.
+- **Home action bar:** 48 pt-tall buttons; the 8 actions fit at all four widths. At ≤ 340 pt (very old/small phones) study actions switch to icon-only so labels never truncate. Social icons are 28–39 pt wide on 320–430 pt screens (wider than tall targets are 48 pt high); this is a small-screen trade-off, not verified on a device.
+- **Dashboard:** an 8-step publishing checklist (Link → Title and creator → Context → Scripture → Prayer → Rights → Human review → Checks) updates as you type; labels are now linked to inputs; cover-photograph rights editor. Human steps are only ticked from what a person records.
+- **Journey review:** `e2e/journey-crawl.mjs` clicked every labelled button on all five tabs (59 buttons): no errors; the only no-op controls were already-selected filters and "Refresh". All 16 Profile sub-screens open with a working Back. Not a substitute for a human walkthrough.
+- The preview banner is now a small pill so it never covers a Back button.
+
 ## Decisions (defaults taken without asking)
 - Artifact host reserves `_`-prefixed names → Expo's `_expo/` folder is renamed `app/` by the build script.
 - Demo community selected by build flag, never in production builds.

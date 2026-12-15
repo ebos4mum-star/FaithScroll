@@ -49,6 +49,27 @@ export interface PackReview { biblical?: ReviewSignoff; historical?: ReviewSigno
 /** Attestation about the third-party media of one post. */
 export interface MediaReview { watchedBy: string; watchedOn: string; attributionConfirmed: boolean; embeddingRightsConfirmed: boolean; /** Where the creator's permission or the embed terms were checked (link, e-mail date, licence name). Free text for the owner's records (AD-05). */ evidence?: string }
 
+/**
+ * An optional cover photograph for a story. It is shown ONLY when every rights field is recorded and `rightsConfirmed` is true (a named person
+ * checked the licence or permission). The app never fetches, copies or re-hosts third-party images on its own: the owner supplies an https URL
+ * to an image they are entitled to use, plus the credit line that is shown with it.
+ */
+export interface CoverImage {
+  url: string;
+  /** Describes the picture for screen readers (not decoration). */
+  alt: string;
+  /** Credit line displayed on the image, e.g. "Photo: Name / Source". */
+  credit: string;
+  /** Licence or permission, e.g. "CC BY 4.0", "Public domain", "Licensed from X (receipt 123)". */
+  licence: string;
+  /** Link where the licence/permission can be checked (optional but recommended). */
+  sourceUrl?: string;
+  rightsConfirmed: boolean;
+  confirmedBy: string;
+  /** YYYY-MM-DD */
+  confirmedOn: string;
+}
+
 export interface LocationPack {
   id: string;
   name: string;
@@ -83,6 +104,8 @@ export interface LocationPack {
   reflectionQuestions?: string[];
   /** Human review sign-offs (CT-01). Without all three the pack is shown as pending review and cannot enter a production catalog. */
   review?: PackReview;
+  /** Optional authorized cover photograph (see CoverImage). Absent = original tonal cover art. */
+  coverImage?: CoverImage;
 }
 
 export type VerificationStatus =

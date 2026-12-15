@@ -1,9 +1,9 @@
-import { SheetFrame } from '../ui/kit';
+import { BottomSheet } from '../ui/kit';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import type { Repository } from '../db/repository';
-import { colors, lazyStyles, radius, space, type } from '../theme';
+import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { NoteEditor } from './NoteEditor';
 import { snapshotFromPassage, snapshotFromPassageWithPost, snapshotFromPost } from './snapshot';
 import type { NoteRecord } from './types';
@@ -31,15 +31,9 @@ export function NoteSheet({ post, passage, repo, onClose, onChanged }: { post: P
   const savedWith = passage ? `${passage.reference}${passage.post ? ` · ${passage.post.title}` : ''} · Scripture reference saved automatically` : `${snap.postTitle} · ${snap.creatorName} · ${snap.biblicalLocation ?? 'no location'} · ${snap.scripture.slice(0, 3).join(', ')}${snap.scripture.length > 3 ? '…' : ''}`;
 
   return (
-    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
-<SheetFrame>
-      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close notes" />
-      <View style={s.sheet}>
-        <View style={s.grab} />
-        <Text style={s.h1}>My Bible Notes</Text>
-        <Text style={s.sub}>Private to this device. No account, no cloud. Separate from comments.</Text>
+    <BottomSheet visible onClose={onClose} title="My Bible Notes" subtitle="Private to this device. No account, no cloud. Separate from comments." scrimLabel="Close notes">
         {!repo && <Text style={s.err}>Storage is unavailable, so notes cannot be saved right now.</Text>}
-        <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.md }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xl, gap: space.md }} keyboardShouldPersistTaps="handled">
           {repo && (
             <NoteEditor
               key="new"
@@ -84,20 +78,13 @@ export function NoteSheet({ post, passage, repo, onClose, onChanged }: { post: P
             ),
           )}
         </ScrollView>
-      </View>
-    </SheetFrame>
-</Modal>
+    </BottomSheet>
   );
 }
 
 const s = lazyStyles(() => StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: colors.scrim },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%', paddingBottom: space.md },
-  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: space.sm },
-  h1: { color: colors.text, fontSize: type.title, fontWeight: '700', paddingHorizontal: space.lg },
-  sub: { color: colors.textDim, fontSize: type.caption, paddingHorizontal: space.lg, marginTop: 2 },
-  err: { color: colors.danger, fontSize: type.caption, paddingHorizontal: space.lg, marginTop: space.xs },
-  card: { backgroundColor: colors.surfaceHi, borderRadius: radius.md, padding: space.md, gap: space.xs },
-  body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 22 },
+  err: { color: colors.danger, fontSize: type.caption, paddingHorizontal: space.xl, marginTop: space.xs },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, gap: space.xs },
+  body: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 24 },
   meta: { color: colors.textFaint, fontSize: type.caption },
 }));

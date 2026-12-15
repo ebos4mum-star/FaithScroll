@@ -4,6 +4,7 @@ import { validatePassage } from '../scripture/license';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
 import { mediaReviewGaps, packReviewGaps } from './review';
+import { coverImageGaps } from './coverImage';
 
 /** One owner-supplied item. See docs/10-content-workflow.md. */
 export type OwnerStatus = 'draft' | 'review' | 'ready' | 'unpublished';
@@ -47,6 +48,7 @@ export function validatePack(p: NonNullable<OwnerEntry['newPack']>, id: string, 
   if (!p.id || !SLUG.test(p.id)) err('id must be a lowercase slug');
   for (const k of ['name', 'region', 'modernSetting', 'category', 'spiritual', 'prayer'] as const) if (!p[k] || !String(p[k]).trim()) err(`${k} is required`);
   if (!p.story || p.story.length < 2 || words(p.story.join(' ')) < 100) err('story needs at least 2 paragraphs and ~100 words (original wording, not copied from the video or any translation)');
+  if (p.coverImage) { const g = coverImageGaps(p.coverImage); if (g.length) err(`coverImage is incomplete, so it will not be shown: ${g.join('; ')}`); }
   for (const list of ['heritage', 'historicalContext'] as const) {
     const c = p[list];
     if (!c || !c.length) err(`${list} needs at least one claim`);

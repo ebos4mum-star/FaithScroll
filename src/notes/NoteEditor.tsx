@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Alert } from '../ui/alert';
-import { colors, lazyStyles, radius, space, type } from '../theme';
+import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { parseTopics } from './snapshot';
 
 interface Props {
@@ -54,13 +54,13 @@ export function NoteEditor(p: Props) {
 
 const s = lazyStyles(() => StyleSheet.create({
   box: { gap: space.sm },
-  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 110, fontSize: type.bodyLg, lineHeight: 22 },
-  topics: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, fontSize: type.small },
+  input: { backgroundColor: colors.surface, color: colors.text, borderRadius: radius.lg, padding: space.lg, minHeight: 120, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 25, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  topics: { backgroundColor: colors.surface, color: colors.text, borderRadius: radius.lg, paddingHorizontal: space.lg, minHeight: 44, fontSize: type.small, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   saved: { color: colors.textFaint, fontSize: type.caption, lineHeight: 15 },
   err: { color: colors.danger, fontSize: type.caption },
   row: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
-  save: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: space.sm },
+  save: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.xl, minHeight: 44, justifyContent: 'center' },
   saveText: { color: colors.onGold, fontWeight: '800' },
-  ghost: { paddingHorizontal: space.md, paddingVertical: space.sm },
+  ghost: { paddingHorizontal: space.md, minHeight: 44, justifyContent: 'center' },
   ghostText: { color: colors.textDim, fontWeight: '600' },
 }));

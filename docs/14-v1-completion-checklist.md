@@ -83,3 +83,7 @@ Identity, publication components, Discover collections, Prayer Wall cards, Five 
 
 ## Not started (V2, by instruction)
 Native media uploads, AI features, creator accounts/monetisation, subscriptions, direct messaging.
+
+
+## 8.8 Frontend completion pass
+Notes, comments, account, notifications, legal/about/guidelines/support restyled on the shared BottomSheet and Publication components; authorized cover-image support (no photographs shipped); dashboard publishing checklist; journey crawl (docs/20). Verified: type-check, 496 Jest tests, 43 backend tests, 16 Chromium browser tests, dashboard e2e, sandboxed-preview harness, Android JS export. **Not verified:** native rendering, real iPhone Safari, provider playback, Firefox/WebKit.

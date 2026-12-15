@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useCommunity } from '../community/context';
 import type { AppNotification } from '../community/types';
-import { Button, Card, Empty, Pill } from '../ui/kit';
-import { colors, lazyStyles, space, type } from '../theme';
+import { Button, StateCard, Pill } from '../ui/kit';
+import { colors, lazyStyles, radius, space, type } from '../theme';
 
 const PAGE = 20;
 const TEXT: Record<AppNotification['kind'], string> = {
@@ -37,8 +37,8 @@ export function NotificationsScreen({ onOpenPrayerWall, onOpenPost, onChanged }:
   }, [community]);
   useEffect(() => { if (session) void load(true); }, [session, load]);
 
-  if (community.status !== 'ready') return <Empty text="Notifications appear here once the community service is switched on. Nothing is sent to your phone as push or email." />;
-  if (!session) return <Empty text="Sign in from Profile → Community account to see notifications about your requests and comments." />;
+  if (community.status !== 'ready') return <StateCard icon="bell" title="Notifications are not switched on" text="They appear here once the community service is on. Nothing is sent to your phone as push or email." />;
+  if (!session) return <StateCard icon="bell" title="Sign in to see notifications" text="Go to Profile → Community account. Notifications are about your own requests and comments." />;
 
   const markRead = async (ids: string[]) => {
     try { await community.markNotificationsRead(ids); setItems((cur) => cur?.map((n) => (ids.includes(n.id) ? { ...n, read: true } : n)) ?? cur); onChanged?.(); } catch (e) { setErr(String((e as Error).message)); }
@@ -56,14 +56,17 @@ export function NotificationsScreen({ onOpenPrayerWall, onOpenPost, onChanged }:
         {unread.length > 0 && <Pill label={`Mark all read (${unread.length})`} onPress={() => void markRead(unread.map((n) => n.id))} />}
       </View>
       {err && <View><Text style={st.err} accessibilityRole="alert">{err}</Text><Button label="Try again" kind="ghost" onPress={() => void load(true)} /></View>}
-      {items === null && <Empty text="Loading…" />}
-      {items?.length === 0 && !err && <Empty text="No notifications yet. You will see activity on your requests and comments here." />}
+      {items === null && <StateCard icon="bell" title="Loading…" />}
+      {items?.length === 0 && !err && <StateCard icon="bell" title="All quiet" text="You will see activity on your requests and comments here." />}
       {items?.map((n) => (
         <Pressable key={n.id} onPress={() => open(n)} accessibilityRole="button" accessibilityLabel={`${n.read ? '' : 'Unread. '}${describeNotification(n)}`}>
-          <Card style={!n.read ? st.unread : undefined}>
-            <Text style={[st.t, !n.read && { fontWeight: '700', color: colors.text }]}>{!n.read ? '● ' : ''}{describeNotification(n)}</Text>
-            <Text style={st.when}>{new Date(n.createdAt).toLocaleString()}</Text>
-          </Card>
+          <View style={[st.item, !n.read && st.unread]}>
+            {!n.read && <View style={st.dot} />}
+            <View style={{ flex: 1 }}>
+              <Text style={[st.t, !n.read && { fontWeight: '700', color: colors.text }]}>{describeNotification(n)}</Text>
+              <Text style={st.when}>{new Date(n.createdAt).toLocaleString()}</Text>
+            </View>
+          </View>
         </Pressable>
       ))}
       {more && items && items.length > 0 && <Button label="Load more" kind="ghost" onPress={() => void load(false, items[items.length - 1].createdAt)} />}
@@ -72,8 +75,10 @@ export function NotificationsScreen({ onOpenPrayerWall, onOpenPost, onChanged }:
 }
 const st = lazyStyles(() => StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: space.xs },
-  t: { color: colors.textDim, fontSize: type.body, lineHeight: 20 },
+  t: { color: colors.textDim, fontSize: type.bodyLg, lineHeight: 22 },
   when: { color: colors.textFaint, fontSize: type.caption, marginTop: space.xs },
-  unread: { borderColor: colors.gold },
+  item: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: space.md, minHeight: 56, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  unread: { backgroundColor: colors.surface, paddingHorizontal: space.md, borderRadius: radius.md },
+  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.gold, marginTop: 7 },
   err: { color: colors.danger, marginVertical: space.xs },
 }));

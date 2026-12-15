@@ -9,6 +9,9 @@ import { OWNER_STATUSES, validateOwnerFile, type Issue, type OwnerEntry, type Ow
 import type { Manifest } from '../src/catalog/types';
 import { CLAIM_BASES, cleanList, cleanTrivia, emptyClaim, emptyLink, emptyPassage, emptyScripture, emptyTrivia, moveItem, referenceHint, removeAt, type Trivia } from '../src/admin/form';
 import { storyBody } from '../src/web/site';
+import { coverImageGaps } from '../src/content/coverImage';
+import { mediaReviewGaps, packReviewGaps } from '../src/content/review';
+import type { CoverImage } from '../src/types';
 import type { Claim, ScriptureLink, ScriptureRef } from '../src/types';
 
 interface State { rev: string; file: OwnerFile; packs: { id: string; name: string; category: string; review?: PackReview }[]; postIds: string[]; dist: Manifest | null }
@@ -36,6 +39,7 @@ const validate = (): Issue[] => validateOwnerFile(S.file, packIds(), S.postIds, 
 const cur = () => S.file.entries.find((e) => e.id === sel) ?? null;
 function tidy() {
   for (const e of S.file.entries) {
+    if (e.newPack?.coverImage && !e.newPack.coverImage.url && !e.newPack.coverImage.alt && !e.newPack.coverImage.credit && !e.newPack.coverImage.licence) delete e.newPack.coverImage;
     if (e.newPack) { const np = e.newPack; for (const k of ['story', 'application', 'prayerAnchors', 'reflectionQuestions'] as const) if (np[k]) np[k] = cleanList(np[k]!); np.heritage = np.heritage?.filter((c) => c.text.trim()); np.historicalContext = np.historicalContext?.filter((c) => c.text.trim()); np.scripture = np.scripture?.filter((r) => r.reference.trim() || r.summary.trim()); }
     if (e.scriptureLinks) e.scriptureLinks = e.scriptureLinks.filter((l) => l.reference.trim());
     if (e.trivia) e.trivia = cleanTrivia(e.trivia);
@@ -43,7 +47,12 @@ function tidy() {
 }
 async function save() {
   tidy(); const r = await api('/api/entries', { method: 'PUT', body: JSON.stringify(S.file), headers: { 'x-base-rev': S.rev } }); S.rev = r.rev; dirty = false; note = 'Saved.'; render(); }
-const touch = () => { dirty = true; };
+const touch = () => {
+  dirty = true;
+  // Keep the publishing checklist current while typing (no full re-render, so focus is kept).
+  const e = cur(); const old = document.getElementById('publish-checklist');
+  if (e && old) old.replaceWith(checklist(e, validate().filter((i) => i.entryId === e.id), analyzeUrl(e.url).ok));
+};
 
 function renderSide() {
   const issues = validate();
@@ -98,7 +107,9 @@ async function release(write: boolean) {
   note = r.summary + (r.written ? ' Written to content/dist/.' : '') + (r.issues.filter((i: Issue) => i.level === 'error').length ? ' ' + r.issues.filter((i: Issue) => i.level === 'error').map((i: Issue) => `${i.entryId}: ${i.message}`).join(' | ') : '');
   render();
 }
-function field(label: string, input: HTMLElement) { return h('div', {}, h('label', {}, label), input); }
+let fieldSeq = 0;
+/** Label and control are linked (for/id) so screen readers announce the label. */
+function field(label: string, input: HTMLElement) { const id = input.id || `f${++fieldSeq}`; if (/^(INPUT|TEXTAREA|SELECT)$/.test(input.tagName)) input.id = id; return h('div', {}, h('label', { htmlFor: id }, label), input); }
 function textField(label: string, value: string, set: (v: string) => void, area = false) {
   const el = area ? h('textarea', { value }) : h('input', { value });
   el.addEventListener('input', () => { set((el as HTMLInputElement).value); touch(); });
@@ -191,6 +202,46 @@ function signoff(label: string, rv: PackReview, k: keyof PackReview) {
   by.addEventListener('input', upd); on.addEventListener('input', upd);
   return h('div', {}, h('label', {}, `${label} — reviewer and date`), h('div', { class: 'row' }, h('div', { class: 'grow' }, by), on));
 }
+/** Optional authorized cover photograph. Shown in the app only when every field is complete and the rights box is ticked. */
+function coverEditor(np: Partial<LocationPack>) {
+  const ci = (np.coverImage ??= { url: '', alt: '', credit: '', licence: '', rightsConfirmed: false, confirmedBy: '', confirmedOn: '' } as CoverImage);
+  const status = h('div', { class: 'small' });
+  const refresh = () => {
+    const gaps = coverImageGaps(ci); const empty = !ci.url && !ci.alt && !ci.credit && !ci.licence;
+    status.className = empty ? 'small' : gaps.length ? 'warn' : 'ok';
+    status.textContent = empty ? 'No photograph: the original cover art is used.' : gaps.length ? 'Will not be shown yet. Missing: ' + gaps.join('; ') : 'Complete: this photograph will be shown on Discover.';
+  };
+  const t = (label: string, k: 'url' | 'alt' | 'credit' | 'licence' | 'sourceUrl' | 'confirmedBy' | 'confirmedOn') => textField(label, (ci[k] as string | undefined) ?? '', (v) => { if (v.trim() || k !== 'sourceUrl') (ci as unknown as Record<string, string>)[k] = v; else delete ci.sourceUrl; refresh(); });
+  const c = h('input', { type: 'checkbox', checked: ci.rightsConfirmed, style: 'width:auto' }); c.addEventListener('change', () => { ci.rightsConfirmed = c.checked; touch(); refresh(); });
+  refresh();
+  return h('div', { class: 'card sub' }, h('b', {}, 'Cover photograph (optional)'),
+    h('p', { class: 'small' }, 'Use only an image you own, have licensed or that is public domain. FaithScroll never fetches or copies images for you. Leave empty to use the original cover art.'),
+    t('Image link (https)', 'url'), t('Alt text (what the picture shows)', 'alt'), t('Credit line shown on the image', 'credit'), t('Licence or permission', 'licence'), t('Where the licence can be checked (link, optional)', 'sourceUrl'),
+    h('label', {}, c, ' A person has checked that this image may be used in FaithScroll'), t('Checked by (name)', 'confirmedBy'), t('Date checked (YYYY-MM-DD)', 'confirmedOn'), status);
+}
+
+/** Publishing checklist: the order a story is prepared in, each step ticked from the entry itself. Software never ticks a human step on its own. */
+function checklist(e: OwnerEntry, issues: Issue[], urlOk: boolean) {
+  const pk = (e.pack ? S.packs.find((p) => p.id === e.pack) : e.newPack) as { review?: PackReview; scripture?: unknown[] } | undefined;
+  const packErrors = issues.filter((i) => i.level === 'error' && /^newPack:/.test(i.message));
+  const mr = e.mediaReview;
+  const steps: { n: number; label: string; hint: string; done: boolean; jump: string }[] = [
+    { n: 1, label: 'Link', hint: 'A YouTube, TikTok, Instagram or Facebook link that the app can embed.', done: urlOk, jump: 'sec-source' },
+    { n: 2, label: 'Title and creator', hint: 'Your own title, and the creator’s name for attribution.', done: !!e.title.trim() && !!e.creator?.name?.trim(), jump: 'sec-source' },
+    { n: 3, label: 'Context', hint: 'Story, heritage and historical claims labelled by basis, spiritual meaning and application.', done: !!e.pack || (!!e.newPack && packErrors.length === 0), jump: 'sec-teaching' },
+    { n: 4, label: 'Scripture', hint: 'At least one passage connected to the story.', done: !!e.pack || ((e.newPack?.scripture?.length ?? 0) > 0), jump: 'sec-scripture' },
+    { n: 5, label: 'Prayer', hint: 'A prayer that echoes the story’s own wording (prayer anchors).', done: !!e.pack || (!!e.newPack?.prayer?.trim() && (e.newPack?.prayerAnchors?.length ?? 0) > 0), jump: 'sec-teaching' },
+    { n: 6, label: 'Rights and attribution', hint: 'You reviewed the provider’s embed terms, and a person confirmed attribution and embedding rights.', done: !!e.ownerConfirmedEmbedRights && !!mr && !!mr.attributionConfirmed && !!mr.embeddingRightsConfirmed, jump: 'sec-review' },
+    { n: 7, label: 'Human review', hint: 'A named person watched the media; biblical, historical and theological reviewers signed off the teaching text.', done: mediaReviewGaps(mr).length === 0 && (pk ? packReviewGaps({ review: pk.review }).length === 0 : false), jump: 'sec-review' },
+    { n: 8, label: 'All checks pass', hint: 'No errors in the checks list below.', done: issues.every((i) => i.level !== 'error'), jump: 'sec-checks' },
+  ];
+  const left = steps.filter((x) => !x.done).length;
+  const row = (x: (typeof steps)[number]) => h('button', { class: 'step ' + (x.done ? 'done' : ''), title: x.hint, onclick: () => document.getElementById(x.jump)?.scrollIntoView({ behavior: 'smooth' }) },
+    h('span', { class: 'mark' }, x.done ? '✓' : String(x.n)), h('span', {}, x.label));
+  return h('div', { class: 'card', id: 'publish-checklist' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, 'Publishing checklist'), h('span', { class: left ? 'warn' : 'ok' }, left ? `${left} step${left === 1 ? '' : 's'} left` : 'Ready to publish')),
+    h('div', { class: 'steps' }, ...steps.map(row)),
+    h('p', { class: 'small' }, left ? 'Select a step to jump to it. Hover for what it needs. Publish becomes available when every step is done.' : 'Every step is complete. Use Publish above, Save, then Generate catalog to release it.'));
+}
 function renderMain() {
   const main = document.getElementById('main')!; main.replaceChildren();
   if (note) main.append(h('div', { class: 'card' }, note));
@@ -218,7 +269,8 @@ function renderMain() {
   const u = h('input', { value: e.url });
   const badge = h('div', { class: info.ok ? 'ok' : 'err' }, info.ok ? `${info.platform} · ${info.formatLabel} · id ${info.id}` : info.error);
   u.addEventListener('change', () => { e.url = u.value.trim(); touch(); render(); });
-  main.append(h('h2', {}, 'Source'), field('Link (YouTube, TikTok, Instagram or Facebook)', u), badge);
+  main.append(checklist(e, issues, info.ok));
+  main.append(h('h2', { id: 'sec-source' }, 'Source'), field('Link (YouTube, TikTok, Instagram or Facebook)', u), badge);
   main.append(textField('Your own title (not the creator’s caption)', e.title, (v) => (e.title = v)));
   main.append(textField('Creator name (attribution)', e.creator?.name ?? '', (v) => (e.creator = { ...e.creator, name: v })), textField('Creator profile link', e.creator?.profileUrl ?? '', (v) => (e.creator = { ...e.creator, profileUrl: v || undefined })));
   const rights = h('input', { type: 'checkbox', checked: !!e.ownerConfirmedEmbedRights, style: 'width:auto' });
@@ -228,7 +280,7 @@ function renderMain() {
   // CT-01: human review attestations. Only enter these once the named person has actually done the review.
   const mr = (e.mediaReview ??= { watchedBy: '', watchedOn: '', attributionConfirmed: false, embeddingRightsConfirmed: false });
   const chk = (label: string, key: 'attributionConfirmed' | 'embeddingRightsConfirmed') => { const c = h('input', { type: 'checkbox', checked: mr[key], style: 'width:auto' }); c.addEventListener('change', () => { mr[key] = c.checked; touch(); }); return h('label', {}, c, ' ' + label); };
-  main.append(h('h2', {}, 'Human review (required to publish)'), h('p', { class: 'small' }, 'Record these only after a real person has done the review. Software never fills them in. Unreviewed items stay development-only and cannot enter a production catalog.'),
+  main.append(h('h2', { id: 'sec-review' }, 'Human review (required to publish)'), h('p', { class: 'small' }, 'Record these only after a real person has done the review. Software never fills them in. Unreviewed items stay development-only and cannot enter a production catalog.'),
     textField('Reviewer who WATCHED this media (name)', mr.watchedBy, (v) => (mr.watchedBy = v)), textField('Date watched (YYYY-MM-DD)', mr.watchedOn, (v) => (mr.watchedOn = v)),
     chk('Creator attribution confirmed', 'attributionConfirmed'), chk('Embedding rights confirmed for this media', 'embeddingRightsConfirmed'),
     textField('Rights evidence (where the permission or the provider’s embed terms were checked: link, e-mail date, licence)', mr.evidence ?? '', (v) => { if (v.trim()) mr.evidence = v; else delete mr.evidence; }, true));
@@ -237,7 +289,7 @@ function renderMain() {
     for (const [k, label] of [['biblical', 'Biblical accuracy'], ['historical', 'Historical / archaeological'], ['theological', 'Theological']] as const) main.append(signoff(label, rv, k));
   }
 
-  main.append(h('h2', {}, 'Heritage & teaching'));
+  main.append(h('h2', { id: 'sec-teaching' }, 'Heritage & teaching'));
   const mode = h('select', {}, h('option', { value: 'existing' }, 'Use an existing location pack'), h('option', { value: 'new' }, 'Write a new pack'));
   mode.value = e.pack ? 'existing' : 'new';
   mode.addEventListener('change', () => { if (mode.value === 'existing') { e.pack = S.packs[0].id; delete e.newPack; } else { delete e.pack; e.newPack = { id: `${e.id}-pack`, language: 'en' }; } touch(); render(); });
@@ -258,12 +310,12 @@ function renderMain() {
       C('topics', 'Topics'), C('characters', 'Characters'), C('miracles', 'Miracles'), C('events', 'Events'),
       scriptureEditor(np.scripture ?? [], (v) => { np.scripture = v; }),
       T('prayer', 'Prayer', true), listEditor('Prayer anchors', 'Phrases the prayer must echo; each must also appear in the teaching text.', L('prayerAnchors'), setL('prayerAnchors'), { add: 'Add anchor' }),
-      T('reflection', 'Reflection', true), listEditor('Reflection questions', '', L('reflectionQuestions'), setL('reflectionQuestions'), { area: true, add: 'Add reflection question' }));
+      T('reflection', 'Reflection', true), listEditor('Reflection questions', '', L('reflectionQuestions'), setL('reflectionQuestions'), { area: true, add: 'Add reflection question' }), coverEditor(np));
   }
-  main.append(h('h2', {}, 'Scripture connections'), linksEditor(e.scriptureLinks ?? [], (v) => { if (v.length) e.scriptureLinks = v; else delete e.scriptureLinks; }));
+  main.append(h('h2', { id: 'sec-scripture' }, 'Scripture connections'), linksEditor(e.scriptureLinks ?? [], (v) => { if (v.length) e.scriptureLinks = v; else delete e.scriptureLinks; }));
   main.append(h('h2', {}, 'Bible trivia (optional)'), triviaEditor(e.trivia ?? [], e.id, (v) => { if (v.length) e.trivia = v; else delete e.trivia; }));
 
-  main.append(h('h2', {}, 'Checks'));
+  main.append(h('h2', { id: 'sec-checks' }, 'Checks'));
   main.append(issues.length ? h('ul', {}, ...issues.map((i) => h('li', { class: i.level === 'error' ? 'err' : 'warn' }, `${i.level}: ${i.message}`))) : h('div', { class: 'ok' }, 'All checks pass.'));
 
   main.append(h('h2', {}, 'Preview (the same text the public story page shows)'));

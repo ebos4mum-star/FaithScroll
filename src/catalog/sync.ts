@@ -1,3 +1,4 @@
+import { coverImageGaps } from '../content/coverImage';
 import { parseSignatureFile, verifyManifestSignature, type TrustedKey } from './signature';
 import type { LocationPack, Post, ScriptureLink, VerificationStatus } from '../types';
 import { parseRef } from '../scripture/ref';
@@ -34,6 +35,8 @@ export function validateRemotePost(x: any): Post | null { // eslint-disable-line
     const media = parseMediaUrl(String(x.media?.url ?? ''));
     if (!media) return null;
     const issues: Issue[] = [];
+    // An incomplete cover image never blocks a story; it is simply not shown (usableCoverImage re-checks at display time).
+    if (x.pack && typeof x.pack === 'object' && x.pack.coverImage && coverImageGaps(x.pack.coverImage).length) x = { ...x, pack: { ...x.pack, coverImage: undefined } };
     validatePack(x.pack ?? {}, x.id, issues);
     if (issues.some((i) => !/reflectionQuestions/.test(i.message))) return null;
     const pack = { ...(x.pack as LocationPack), language: typeof x.pack.language === 'string' ? x.pack.language : 'en' };

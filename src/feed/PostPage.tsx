@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useState } from 'react';
 import { openExternal } from '../web/openExternal';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import type { Post } from '../types';
 import { EmbedPlayer, type PlayerMetric } from '../media/EmbedPlayer';
 import type { PlayerStatus } from '../media/playerState';
@@ -102,6 +102,8 @@ export const PostPage = memo(PostPageImpl);
 
 function Action(a: { quiet?: boolean; count?: number; icon: IconName; filled?: boolean; label: string; on?: boolean; gold?: boolean; badge?: number; hint?: string; onPress: () => void }) {
   const tint = a.on || a.gold ? colors.gold : colors.text;
+  // Very narrow phones (≤ 340 pt, e.g. iPhone SE 1st gen): icons only, so labels never truncate ("Herita…"). Names stay available to screen readers.
+  const narrow = useWindowDimensions().width <= 340;
   return (
     <Pressable onPress={a.onPress} style={styles.action} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} accessibilityState={{ selected: !!a.on }} hitSlop={4}>
       <View>
@@ -112,7 +114,7 @@ function Action(a: { quiet?: boolean; count?: number; icon: IconName; filled?: b
           </View>
         )}
       </View>
-      {(!a.quiet || (a.count !== undefined && a.count > 0)) && <Text style={[styles.cap, a.on && { color: colors.gold }, a.gold && { color: colors.gold }]} numberOfLines={1}>{a.count !== undefined && a.count > 0 ? String(a.count) : a.label}</Text>}
+      {(narrow ? (a.count !== undefined && a.count > 0) : (!a.quiet || (a.count !== undefined && a.count > 0))) && <Text style={[styles.cap, a.on && { color: colors.gold }, a.gold && { color: colors.gold }]} numberOfLines={1}>{a.count !== undefined && a.count > 0 ? String(a.count) : a.label}</Text>}
     </Pressable>
   );
 }

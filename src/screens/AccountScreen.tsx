@@ -4,9 +4,9 @@ import { clearAuthStorage, getKeepSignedIn, setKeepSignedIn } from '../community
 import { Alert } from '../ui/alert';
 import { useCommunity } from '../community/context';
 import { checkHandle } from '../community/guard';
-import { Banner, Button, Card, Empty, Pill, Section } from '../ui/kit';
+import { Banner, Button, Card, Empty, Eyebrow, Pill, Section } from '../ui/kit';
 import { GuidelinesGate } from './GuidelinesScreen';
-import { colors, lazyStyles, space, type, radius } from '../theme';
+import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
 const msg = (e: unknown) => String((e as Error)?.message ?? e);
 
@@ -36,7 +36,9 @@ export function AccountScreen() {
   if (community.status === 'unconfigured') {
     return (
       <View>
-        <Banner title="Accounts are not switched on in this build" text="You do not need an account to use FaithScroll. When the community service is activated, you will be able to create an optional account to post prayer requests, respond to others, like and comment. Everything private stays on your phone either way." />
+        <Eyebrow>Optional</Eyebrow>
+        <Text style={st.hero}>Accounts are not switched on yet</Text>
+        <Text style={st.lead}>You do not need an account to use FaithScroll. When the community service is activated, you will be able to create an optional account to post prayer requests, respond to others, like and comment. Everything private stays on your phone either way.</Text>
       </View>
     );
   }
@@ -44,7 +46,9 @@ export function AccountScreen() {
   if (!session) {
     return (
       <View>
-        <Banner title="Optional" text="An account is only for community features (prayer wall, public likes and comments, following). Sign in with an email code — no password. Your notes, reflections, history and private prayers are never uploaded." />
+        <Eyebrow>Optional</Eyebrow>
+        <Text style={st.hero}>Join the prayer community</Text>
+        <Text style={st.lead}>An account is only for community features: the Prayer Wall, public likes and comments, and following. Sign in with an email code, no password. Your notes, reflections, history and private prayers are never uploaded.</Text>
         {notice && <Banner title="Signed out" text={notice} />}
         {web && <KeepSwitch keep={keep} onChange={(v) => { setKeepSignedIn(v); setKeep(v); }} />}
         <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Email address" />
@@ -64,7 +68,9 @@ export function AccountScreen() {
 
   return (
     <View>
-      <Text style={st.lead}>Signed in as {session.email ?? 'your account'}</Text>
+      <Eyebrow>Signed in</Eyebrow>
+      <Text style={st.hero}>{profile?.displayName || 'Your account'}</Text>
+      <Text style={st.lead}>{session.email ?? 'Signed in with an email code'}</Text>
       <Section title="Public profile">
         <Text style={st.fine}>Your handle and display name are what other people see. Anonymous prayer requests hide them.</Text>
         <TextInput value={handle} onChangeText={setHandle} autoCapitalize="none" placeholder="handle (letters, numbers, _)" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Handle" />
@@ -105,9 +111,10 @@ function KeepSwitch({ keep, onChange }: { keep: boolean; onChange: (v: boolean) 
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  lead: { color: colors.textDim, fontSize: type.small, marginVertical: space.xs },
-  fine: { color: colors.textFaint, fontSize: type.caption, lineHeight: 17, marginBottom: space.xs },
-  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 48, marginVertical: space.xs, fontSize: type.bodyLg },
-  ok: { color: colors.evidence, marginVertical: space.xs, fontSize: type.small },
+  lead: { color: colors.textDim, fontSize: type.body, lineHeight: 21, marginVertical: space.xs },
+  hero: { color: colors.text, fontFamily: serif, fontSize: type.title, marginTop: space.xs },
+  fine: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginBottom: space.xs },
+  input: { backgroundColor: colors.surface, color: colors.text, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 52, marginVertical: space.xs, fontSize: type.bodyLg },
+  ok: { color: colors.olive, fontWeight: '600', marginVertical: space.xs, fontSize: type.small },
   err: { color: colors.danger, marginVertical: space.xs },
 }));

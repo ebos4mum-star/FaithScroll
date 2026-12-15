@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon, type IconName } from './Icon';
 import { colors, lazyStyles, serif, radius, space, stage, type } from '../theme';
 
@@ -87,7 +87,7 @@ export function StateCard({ icon = 'sparkle', title, text, action }: { icon?: Ic
  * Original cover artwork for a collection or story: a quiet tonal field with an editorial initial.
  * It is drawn by the app (no photographs are fetched, copied or re-hosted). Tone is chosen from the title so a collection keeps its look.
  */
-export function Cover({ title, eyebrow, meta, height = 150, tone, onPress, a11y, style }: { title: string; eyebrow?: string; meta?: string; height?: number; tone?: number; onPress?: () => void; a11y?: string; style?: StyleProp<ViewStyle> }) {
+export function Cover({ title, eyebrow, meta, height = 150, tone, onPress, a11y, style, image }: { image?: { url: string; alt: string; credit: string } | null; title: string; eyebrow?: string; meta?: string; height?: number; tone?: number; onPress?: () => void; a11y?: string; style?: StyleProp<ViewStyle> }) {
   const i = tone ?? [...title].reduce((a, c) => a + c.charCodeAt(0), 0) % 4;
   const tones = [
     { bg: colors.oliveSoft, fg: colors.olive, glyph: colors.olive, title: colors.text, dim: colors.textDim },
@@ -96,15 +96,43 @@ export function Cover({ title, eyebrow, meta, height = 150, tone, onPress, a11y,
     { bg: stage.bg, fg: stage.gold, glyph: stage.gold, title: stage.text, dim: stage.dim },
   ][i];
   const body = (
-    <View style={[k.cover, { height, backgroundColor: tones.bg }, style]}>
-      <Text style={[k.coverGlyph, { color: tones.glyph }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{title.replace(/^(The|A)\s+/i, '').charAt(0).toUpperCase()}</Text>
+    <View style={[k.cover, { height, backgroundColor: image ? stage.bg : tones.bg }, style]}>
+      {image ? <Image source={{ uri: image.url }} accessibilityLabel={image.alt} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
+      {image ? <View style={k.coverShade} pointerEvents="none" /> : null}
+      {!image && <Text style={[k.coverGlyph, { color: tones.glyph }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{title.replace(/^(The|A)\s+/i, '').charAt(0).toUpperCase()}</Text>}
       <View style={{ flex: 1 }} />
-      {eyebrow ? <Text style={[k.coverEyebrow, { color: tones.fg }]}>{eyebrow}</Text> : null}
-      <Text style={[k.coverTitle, { color: tones.title }]} numberOfLines={2}>{title}</Text>
-      {meta ? <Text style={[k.coverMeta, { color: tones.dim }]} numberOfLines={1}>{meta}</Text> : null}
+      {eyebrow ? <Text style={[k.coverEyebrow, { color: image ? stage.gold : tones.fg }]}>{eyebrow}</Text> : null}
+      <Text style={[k.coverTitle, { color: image ? stage.text : tones.title }]} numberOfLines={2}>{title}</Text>
+      {meta ? <Text style={[k.coverMeta, { color: image ? stage.dim : tones.dim }]} numberOfLines={1}>{meta}</Text> : null}
+      {image ? <Text style={k.coverCredit} numberOfLines={1}>{image.credit}</Text> : null}
     </View>
   );
   return onPress ? <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? title} style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>{body}</Pressable> : body;
+}
+
+/**
+ * The one bottom sheet used by notes, comments, "More" and report flows: dimmed scrim, rounded ivory sheet, serif title, close button,
+ * and a centred max width so it is not stretched on tablets/desktop. `scrimLabel` names the tap-outside-to-close target for screen readers.
+ */
+export function BottomSheet({ visible, onClose, title, subtitle, scrimLabel, children, tall }: { visible: boolean; onClose: () => void; title: string; subtitle?: string; scrimLabel?: string; children: React.ReactNode; tall?: boolean }) {
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <SheetFrame>
+        <Pressable style={k.sheetScrim} onPress={onClose} accessibilityLabel={scrimLabel ?? `Close ${title}`} />
+        <View style={[k.sheet, tall && { height: '88%' }]}>
+          <View style={k.sheetGrab} />
+          <View style={k.sheetHead}>
+            <View style={{ flex: 1 }}>
+              <Text style={k.sheetTitle} accessibilityRole="header">{title}</Text>
+              {subtitle ? <Text style={k.sheetSub}>{subtitle}</Text> : null}
+            </View>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={`Close ${title}`} style={k.sheetClose} hitSlop={6}><Icon name="close" size={18} color={colors.textDim} /></Pressable>
+          </View>
+          {children}
+        </View>
+      </SheetFrame>
+    </Modal>
+  );
 }
 
 export const Empty = ({ text }: { text: string }) => <Text style={k.empty}>{text}</Text>;
@@ -132,9 +160,18 @@ export const k = lazyStyles(() => StyleSheet.create({
   stateText: { color: colors.textDim, fontSize: type.body, lineHeight: 21, textAlign: 'center', maxWidth: 420 },
   cover: { borderRadius: radius.lg, padding: space.lg, overflow: 'hidden' },
   coverGlyph: { position: 'absolute', right: space.md, top: space.xs, fontFamily: serif, fontSize: 72, lineHeight: 84, opacity: 0.3 },
+  coverShade: { ...StyleSheet.absoluteFill as object, backgroundColor: 'rgba(18,17,14,0.55)' },
+  coverCredit: { color: stage.dim, fontSize: 10, marginTop: space.xs, opacity: 0.85 },
   coverEyebrow: { fontSize: type.caption, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase', marginBottom: space.xs },
   coverTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, lineHeight: 27 },
   coverMeta: { color: colors.textDim, fontSize: type.small, marginTop: space.xs },
+  sheetScrim: { flex: 1, backgroundColor: colors.scrim },
+  sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '88%', width: '100%', maxWidth: 820, alignSelf: 'center', paddingBottom: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  sheetGrab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginTop: space.sm },
+  sheetHead: { flexDirection: 'row', alignItems: 'flex-start', paddingLeft: space.xl, paddingRight: space.sm, paddingTop: space.sm, paddingBottom: space.sm },
+  sheetTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', lineHeight: 28, marginTop: space.xs },
+  sheetSub: { color: colors.textDim, fontSize: type.small, lineHeight: 18, marginTop: space.xs },
+  sheetClose: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   empty: { color: colors.textDim, fontSize: type.body, lineHeight: 21, paddingVertical: space.sm },
 }));
 

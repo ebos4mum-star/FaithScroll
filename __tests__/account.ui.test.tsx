@@ -21,7 +21,7 @@ const show = (community: CommunityService, signedIn: boolean, refresh = jest.fn(
 describe('AccountScreen', () => {
   it('explains that accounts are off when the service is unconfigured', async () => {
     await show(svc({ status: 'unconfigured' } as never), false);
-    expect(screen.getByText(/not switched on in this build/i)).toBeTruthy();
+    expect(screen.getByText(/not switched on yet/i)).toBeTruthy();
     expect(screen.queryByLabelText('Email address')).toBeNull();
   });
   it('signs in with an emailed code in two steps and refreshes the session', async () => {

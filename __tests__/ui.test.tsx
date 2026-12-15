@@ -132,7 +132,7 @@ describe('NotesScreen (real SQLite repository, mocked WebView/Share)', () => {
     await waitFor(() => expect(screen.queryByText('Friends carried him to Jesus')).toBeNull());
     expect(screen.getByText('Do whatever he tells you')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Search notes'), 'zzzz');
-    await waitFor(() => expect(screen.getByText('No notes match your search or filter.')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('No notes match')).toBeTruthy());
   });
 
   it('filters by location chip and clears it', async () => {

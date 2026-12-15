@@ -49,8 +49,14 @@ try {
   await page.getByRole('button', { name: 'Add trivia question' }).click();
   await page.getByLabel('Option 2 is correct').check();
   assert.ok(await page.locator('iframe[title="Story preview"]').count() === 1, 'preview rendered from the shared story renderer');
+  const cl = page.locator('#publish-checklist');
+  assert.ok(await cl.isVisible(), 'publishing checklist shown');
+  assert.ok((await cl.locator('button.step').count()) === 8, 'eight checklist steps');
+  assert.ok(/steps? left|Ready to publish/.test(await cl.innerText()), 'checklist states what is left');
+  await page.getByLabel('Image link (https)').fill('https://example.org/a.jpg');
+  assert.ok(await page.getByText('Will not be shown yet. Missing:', { exact: false }).first().isVisible(), 'incomplete cover photograph is explained');
   assert.deepEqual(errs, []);
-  console.log('PASS  structured dashboard editor');
+  console.log('PASS  structured dashboard editor + publishing checklist + cover photograph rights');
 
   // release history + rollback through the real UI
   await page.goto(`http://127.0.0.1:${PORT}/`);

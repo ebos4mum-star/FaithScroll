@@ -1,6 +1,6 @@
-import { SheetFrame } from '../ui/kit';
+import { BottomSheet } from '../ui/kit';
 import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Post } from '../types';
 import type { CommentNode, CommunityService, ReportReason } from '../community/types';
 import { REPORT_REASONS } from '../community/types';
@@ -11,20 +11,7 @@ import { GuidelinesGate } from '../screens/GuidelinesScreen';
 
 const msg = (e: unknown) => String((e as Error)?.message ?? e);
 
-function Shell({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
-  return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-<SheetFrame>
-      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel={`Close ${title}`} />
-      <View style={s.sheet}>
-        <View style={s.grab} />
-        <Text style={s.h1}>{title}</Text>
-        {children}
-      </View>
-    </SheetFrame>
-</Modal>
-  );
-}
+const Shell = ({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) => <BottomSheet visible={visible} onClose={onClose} title={title}>{children}</BottomSheet>;
 
 /** "More" menu: follow creator, not interested, related posts, report. */
 export function MoreSheet(p: {
@@ -128,29 +115,25 @@ export function RemoteCommentSheet({ post, community, signedIn, onClose, onChang
           <TextInput value={draft} onChangeText={setDraft} maxLength={500} placeholder={replyTo ? `Reply to ${replyTo.authorDisplay}…` : 'Add a comment…'} placeholderTextColor={colors.textFaint} style={s.input} multiline accessibilityLabel="Comment text" />
           <Pressable onPress={submit} style={s.send} accessibilityRole="button" accessibilityLabel="Post comment"><Text style={s.sendText}>Post</Text></Pressable>
         </View></GuidelinesGate>
-      ) : <Text style={[s.fine, { paddingHorizontal: space.lg }]}>You are browsing as a guest. Sign in from Profile → Community account to comment. For private study notes, use Note.</Text>}
+      ) : <Text style={[s.fine, { paddingHorizontal: space.xl }]}>You are browsing as a guest. Sign in from Profile → Community account to comment. For private study notes, use Note.</Text>}
     </Shell>
   );
 }
 
 const s = lazyStyles(() => StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: colors.scrim },
-  sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '75%', paddingBottom: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: space.sm },
-  h1: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '700', paddingHorizontal: space.lg },
-  content: { padding: space.lg, paddingBottom: space.xl },
-  row: { paddingVertical: space.md, minHeight: 48, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line, justifyContent: 'center' },
+  content: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xl },
+  row: { paddingVertical: space.md, minHeight: 52, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line, justifyContent: 'center' },
   rowText: { color: colors.text, fontSize: type.bodyLg },
-  fine: { color: colors.textDim, fontSize: type.caption, lineHeight: 18, marginTop: space.sm },
-  ok: { color: colors.evidence, marginTop: space.sm, fontSize: type.small },
+  fine: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginTop: space.sm },
+  ok: { color: colors.olive, marginTop: space.sm, fontSize: type.small, fontWeight: '600' },
   err: { color: colors.danger, marginTop: space.sm },
-  comment: { marginBottom: space.md },
-  who: { color: colors.gold, fontSize: type.caption, fontWeight: '700' },
-  body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 22, marginTop: 2 },
+  comment: { marginBottom: space.lg, paddingBottom: space.md, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  who: { color: colors.gold, fontSize: type.caption, fontWeight: '700', letterSpacing: 0.4 },
+  body: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 24, marginTop: space.xs },
   inline: { flexDirection: 'row', gap: space.lg, marginTop: space.xs },
-  link: { color: colors.textDim, fontSize: type.caption, fontWeight: '600' },
-  compose: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg, alignItems: 'flex-end' },
-  input: { flex: 1, color: colors.text, backgroundColor: colors.surfaceHi, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, maxHeight: 100 },
-  send: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: space.md },
+  link: { color: colors.textDim, fontSize: type.caption, fontWeight: '600', paddingVertical: space.sm },
+  compose: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.xl, paddingTop: space.sm, alignItems: 'flex-end' },
+  input: { flex: 1, color: colors.text, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 48, maxHeight: 110 },
+  send: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.xl, minHeight: 48, justifyContent: 'center' },
   sendText: { color: colors.onGold, fontWeight: '700' },
 }));

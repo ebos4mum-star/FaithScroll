@@ -1,14 +1,14 @@
 import React from 'react';
-import { Platform, StyleSheet, Text } from 'react-native';
-import { Card } from '../ui/kit';
+import { Platform } from 'react-native';
+import { Footnote, Para, PubSection } from '../feed/Publication';
 import { platformNotes, type PlatformId } from '../legal/platform';
-import { colors, lazyStyles, space, type } from '../theme';
 
 /** Honest list of what differs on this platform (web vs iOS/Android), so limitations are never a surprise. */
 export function AboutScreen({ os = Platform.OS as PlatformId }: { os?: PlatformId }) {
-  return <>{platformNotes(os).map((n) => <Card key={n.title}><Text style={st.h} accessibilityRole="header">{n.title}</Text><Text style={st.p}>{n.text}</Text></Card>)}</>;
+  return (
+    <>
+      {platformNotes(os).map((n, i) => <PubSection key={n.title} title={n.title} first={i === 0}><Para>{n.text}</Para></PubSection>)}
+      <Footnote>FaithScroll helps you discover the Bible through places, stories and short videos. It is not a Bible reader, and teaching text is original to FaithScroll.</Footnote>
+    </>
+  );
 }
-const st = lazyStyles(() => StyleSheet.create({
-  h: { color: colors.text, fontWeight: '700', fontSize: type.bodyLg, marginBottom: space.xs },
-  p: { color: colors.textDim, fontSize: type.small, lineHeight: 19 },
-}));

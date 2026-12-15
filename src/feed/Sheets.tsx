@@ -1,4 +1,4 @@
-import { SheetFrame } from '../ui/kit';
+import { BottomSheet, SheetFrame } from '../ui/kit';
 import { isPackReviewed } from '../content/review';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -115,30 +115,16 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
     setNotes(await repo.listComments(post.id));
   };
   return (
-    <Modal visible={!!post} animationType="slide" transparent onRequestClose={onClose}>
-<SheetFrame>
-      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close comments" />
-      <View style={[s.sheet, { maxHeight: '60%' }]}>
-        <View style={s.grab} />
-        <Text style={[s.h1, { paddingHorizontal: space.lg }]}>Comments</Text>
-        <Text style={[s.legend, { paddingHorizontal: space.lg }]}>
-          Demo only: real community comments arrive in a later phase. These sample comments are stored on this device and are not visible to anyone. For private study notes, use Note.
-        </Text>
-        <ScrollView contentContainerStyle={s.content}>
-          {notes.length === 0 && <Text style={s.meta}>No demo comments yet.</Text>}
-          {notes.map((n) => (
-            <Text key={n.id} style={[s.body, s.note]}>{n.body}</Text>
-          ))}
-        </ScrollView>
-        <View style={s.compose}>
-          <TextInput value={draft} onChangeText={setDraft} placeholder="Write a demo comment…" placeholderTextColor={colors.textFaint} style={s.input} multiline />
-          <Pressable onPress={submit} style={s.send} accessibilityRole="button" accessibilityLabel="Save demo comment">
-            <Text style={s.sendText}>Save</Text>
-          </Pressable>
-        </View>
+    <BottomSheet visible={!!post} onClose={onClose} title="Comments" subtitle="Demo only: real community comments need the live community service. These sample comments stay on this device and are not visible to anyone. For private study notes, use Note.">
+      <ScrollView contentContainerStyle={s.content}>
+        {notes.length === 0 && <Text style={s.meta}>No demo comments yet.</Text>}
+        {notes.map((n) => <Text key={n.id} style={[s.body, s.note]}>{n.body}</Text>)}
+      </ScrollView>
+      <View style={s.compose}>
+        <TextInput value={draft} onChangeText={setDraft} placeholder="Write a demo comment…" placeholderTextColor={colors.textFaint} style={s.input} multiline accessibilityLabel="Demo comment text" />
+        <Pressable onPress={submit} style={s.send} accessibilityRole="button" accessibilityLabel="Save demo comment"><Text style={s.sendText}>Save</Text></Pressable>
       </View>
-    </SheetFrame>
-</Modal>
+    </BottomSheet>
   );
 }
 
@@ -166,9 +152,9 @@ const s = lazyStyles(() => StyleSheet.create({
   meta: { color: colors.textDim, fontSize: type.small, marginTop: space.xs },
   legend: { color: colors.textDim, fontSize: type.caption, marginTop: space.lg, lineHeight: 18 },
   body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 25 },
-  note: { backgroundColor: colors.surfaceHi, padding: space.md, borderRadius: radius.md, marginBottom: space.sm },
-  compose: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg, alignItems: 'flex-end' },
-  input: { flex: 1, color: colors.text, backgroundColor: colors.surfaceHi, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, maxHeight: 100 },
-  send: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: space.md },
+  note: { backgroundColor: colors.surface, padding: space.lg, borderRadius: radius.lg, marginBottom: space.sm },
+  compose: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.xl, paddingTop: space.sm, alignItems: 'flex-end' },
+  input: { flex: 1, color: colors.text, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 48, maxHeight: 110 },
+  send: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.xl, minHeight: 48, justifyContent: 'center' },
   sendText: { color: colors.onGold, fontWeight: '700' },
 }));

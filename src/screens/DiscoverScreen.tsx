@@ -5,6 +5,7 @@ import type { Post } from '../types';
 import { getStores } from '../db/open';
 import { POSTS } from '../data/posts';
 import { buildFacets, postsFor, searchCatalog, FACET_LABEL, FACET_ORDER, type FacetKind } from '../discover';
+import { usableCoverImage } from '../content/coverImage';
 import { Card, Cover, Eyebrow, Pill, ScreenTitle, Section, StateCard, k } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, serif, radius, space, type } from '../theme';
@@ -80,7 +81,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
                 <View style={st.grid}>
                   {facets[kind].map((f) => (
                     <View key={f.value} style={{ width: `${100 / cols}%`, padding: space.xs }}>
-                      <Cover title={f.value} meta={`${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`} height={cols >= 3 ? 150 : 136}
+                      <Cover image={usableCoverImage(posts.find((x) => f.postIds.includes(x.id) && usableCoverImage(x.pack))?.pack)} title={f.value} meta={`${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`} height={cols >= 3 ? 150 : 136}
                         a11y={`${f.value}, ${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`}
                         onPress={() => { const bp = kind === 'scripture' ? parseRef(f.value) : null; if (bp) setPassage(bp); else setValue(f.value); }} />
                     </View>
