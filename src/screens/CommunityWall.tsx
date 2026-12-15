@@ -4,6 +4,7 @@ import { useCommunity } from '../community/context';
 import { PRAYER_CATEGORIES, REPORT_REASONS, type PrayerCategory, type PrayerResponse, type ReportReason, type WallFilter, type WallRequest } from '../community/types';
 import { checkText as check, isScriptureRef } from '../community/guard';
 import { Banner, Button, Card, Empty, Pill } from '../ui/kit';
+import { GuidelinesGate } from './GuidelinesScreen';
 import { colors, lazyStyles } from '../theme';
 
 const FILTERS: [WallFilter, string][] = [['all', 'All'], ['open', 'Open'], ['answered', 'Answered'], ['mine', 'Mine']];
@@ -12,6 +13,7 @@ const checkText = (raw: string, kind: 'request' | 'comment' | 'response' | 'test
 const msg = (e: unknown) => String((e as Error)?.message ?? e);
 
 /** The live community wall. Only mounted when a backend is configured; every authorization decision is made server-side. */
+const PAGE = 20;
 export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) => Promise<void>; isSaved: (id: string) => Promise<boolean> }) {
   const { community, session, profile } = useCommunity();
   const [filter, setFilter] = useState<WallFilter>('all');
@@ -22,12 +24,26 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
   const [cat, setCat] = useState<PrayerCategory>('Guidance');
   const [anon, setAnon] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  const [exhausted, setExhausted] = useState(false);
 
   const reload = useCallback(async (f: WallFilter) => {
-    try { setErr(null); setList(await community.listWall(f)); } catch (e) { setErr(msg(e)); setList([]); }
+    try { setErr(null); const page = await community.listWall(f, { limit: PAGE }); setList(page); setExhausted(page.length < PAGE); } catch (e) { setErr(msg(e)); setList((cur) => cur ?? []); }
   }, [community]);
   useEffect(() => { void reload(filter); }, [reload, filter, session?.userId]);
 
+  const loadMore = async () => {
+    const last = list?.[list.length - 1];
+    if (!last || more) return;
+    setMore(true);
+    try {
+      setErr(null);
+      const page = await community.listWall(filter, { limit: PAGE, before: last.createdAt });
+      setList((cur) => [...(cur ?? []), ...page.filter((p) => !(cur ?? []).some((c) => c.id === p.id))]);
+      setExhausted(page.length < PAGE);
+    } catch (e) { setErr(msg(e)); }
+    setMore(false);
+  };
   const canPost = !!session && !!profile;
   const submit = async () => {
     const problem = checkText(body, 'request');
@@ -48,20 +64,23 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
       <View style={st.row}>{FILTERS.map(([f, l]) => <Pill key={f} label={l} on={filter === f} onPress={() => setFilter(f)} />)}</View>
       {canPost && !composing && <Button label="＋ Share a prayer request" onPress={() => setComposing(true)} />}
       {composing && (
-        <Card>
+        <Card><GuidelinesGate>
           <Text style={st.lead}>This will be visible to the community. Please do not include phone numbers, addresses or other private details.</Text>
           <TextInput value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Prayer request text" />
           <View style={st.row}>{PRAYER_CATEGORIES.map((c) => <Pill key={c} label={c} on={cat === c} onPress={() => setCat(c)} />)}</View>
           <View style={st.switchRow}><Text style={st.lead}>Show as “Anonymous”</Text><Switch value={anon} onValueChange={setAnon} accessibilityLabel="Show as anonymous" /></View>
           <Text style={st.fine}>Anonymous hides your name from other members. It does not remove accountability: your account is still tied to the post so abuse can be stopped, and moderators can identify it when a serious report requires it.</Text>
           <View style={st.row}><Button label="Post request" onPress={submit} /><Button label="Cancel" kind="ghost" onPress={() => setComposing(false)} /></View>
-        </Card>
+        </GuidelinesGate></Card>
       )}
       {note && <Text style={st.ok}>{note}</Text>}
       {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
+      {err && <Button label="Try again" kind="ghost" onPress={() => void reload(filter)} />}
       {list === null && <Empty text="Loading the wall…" />}
       {list?.length === 0 && !err && <Empty text={filter === 'mine' ? 'You have not shared any requests.' : 'No requests here yet. Be the first to share one.'} />}
       {list?.map((r) => <RequestCard key={r.id} r={r} signedIn={canPost} onChanged={() => reload(filter)} onSave={onSave} isSaved={isSaved} />)}
+      {list && list.length > 0 && !exhausted && <Button label={more ? 'Loading…' : 'Load more requests'} kind="ghost" onPress={() => void loadMore()} />}
+      {list !== null && <Button label="Refresh" kind="ghost" onPress={() => void reload(filter)} />}
     </View>
   );
 }

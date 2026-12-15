@@ -97,7 +97,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
         {tab === 'discover' && <DiscoverScreen onOpenPost={openPost} initial={experience} />}
         {tab === 'prayer' && <PrayerScreen />}
         {tab === 'daily' && <DailyFaithScreen active muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => {}} />}
-        {tab === 'profile' && <ProfileScreen onOpenPost={openPost} onExperience={(reference) => { setExperience({ reference, nonce: Date.now() }); setTab('discover'); }} notesVersion={notesVersion} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} />}
+        {tab === 'profile' && <ProfileScreen onOpenPost={openPost} onOpenPrayerWall={() => setTab('prayer')} onExperience={(reference) => { setExperience({ reference, nonce: Date.now() }); setTab('discover'); }} notesVersion={notesVersion} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} />}
       </View>
       <View style={styles.bar} accessibilityRole="tablist">
         {TABS.map((t) => {

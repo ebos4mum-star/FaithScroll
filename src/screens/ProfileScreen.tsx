@@ -12,10 +12,13 @@ import { buildLibraryBackup, parseLibraryBackup } from '../library/backup';
 import type { DayProgress, ReflectionRecord, ViewRecord } from '../db/library';
 import { AccountScreen } from './AccountScreen';
 import { SupportScreen } from './SupportScreen';
+import { GuidelinesScreen } from './GuidelinesScreen';
+import { NotificationsScreen } from './NotificationsScreen';
+import { useCommunity } from '../community/context';
 import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '../ui/kit';
 import { colors, lazyStyles, serif } from '../theme';
 
-type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support';
+type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support' | 'notifications' | 'guidelines';
 const MENU: [View_, string, string, IconName][] = [
   ['notes', 'My Bible Notes', 'Private notes with Scripture references', 'notes'],
   ['saved', 'Saved posts', 'Posts you saved from Home', 'save'],
@@ -23,19 +26,26 @@ const MENU: [View_, string, string, IconName][] = [
   ['reflections', 'Personal reflections', 'Your own words, only on this device', 'reflect'],
   ['daily', 'Daily Faith history', 'Past Five Minutes journeys', 'daily'],
   ['history', 'Viewing history', 'Used for on-device suggestions only', 'history'],
+  ['notifications', 'Notifications', 'Replies, prayers and moderator notices (in-app only)', 'bell'],
+  ['guidelines', 'Community guidelines', 'How we pray for and encourage one another', 'help'],
   ['account', 'Community account', 'Optional — only for the Prayer Wall, comments and following', 'profile'],
   ['support', 'Support FaithScroll', 'Optional and voluntary — not active yet', 'like'],
   ['settings', 'Settings', 'Appearance, interests, language, trivia, developer tools', 'settings'],
   ['data', 'Export & restore', 'Back up everything you wrote', 'export'],
 ];
 
-export function ProfileScreen({ onOpenPost, onExperience, notesVersion, muted, onMutedChange, onPrefsChanged }: { onOpenPost: (id: string) => void; onExperience: (reference: string) => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
+export function ProfileScreen({ onOpenPost, onExperience, onOpenPrayerWall, notesVersion, muted, onMutedChange, onPrefsChanged }: { onOpenPost: (id: string) => void; onExperience: (reference: string) => void; onOpenPrayerWall: () => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
   const [view, setView] = useState<View_>('menu');
+  const { community, session } = useCommunity();
+  const [unread, setUnread] = useState(0);
+  useEffect(() => { if (community.status === 'ready' && session) community.unreadCount().then(setUnread).catch(() => {}); else setUnread(0); }, [community, session, view]);
   const [stores, setStores] = useState<Stores | null>(null);
   const [posts, setPosts] = useState<Post[]>(POSTS);
   useEffect(() => { getStores().then(async (s) => { setStores(s); setPosts(await s.repo.loadPosts()); }).catch(() => {}); }, []);
   const name = (id: string) => posts.find((p) => p.pack.id === id)?.pack.name ?? id;
 
+  if (view === 'notifications') return <Sub title="Notifications" back={() => { setView('menu');  }}><NotificationsScreen onOpenPrayerWall={onOpenPrayerWall} onOpenPost={onOpenPost} onChanged={() => void community.unreadCount().then(setUnread).catch(() => {})} /></Sub>;
+  if (view === 'guidelines') return <Sub title="Community guidelines" back={() => setView('menu')}><GuidelinesScreen /></Sub>;
   if (view === 'support') return <Sub title="Support FaithScroll" back={() => setView('menu')}><SupportScreen /></Sub>;
   if (view === 'account') return <Sub title="Community account" back={() => setView('menu')}><AccountScreen /></Sub>;
   if (view === 'notes') return <Sub title="My Bible Notes" back={() => setView('menu')} flush><NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} onExperience={onExperience} /></Sub>;
@@ -46,7 +56,7 @@ export function ProfileScreen({ onOpenPost, onExperience, notesVersion, muted, o
         <Banner title="Private by design" text="You do not need an account. Notes, reflections, history, saved prayers and suggestions stay only on this device and are never uploaded. An optional community account is used only for shared features like the Prayer Wall." />
         {MENU.map(([v, t, d, ic]) => (
           <Pressable key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t}>
-            <Card style={st.menuCard}><View style={st.menuIcon}><Icon name={ic} size={20} color={colors.gold} /></View><View style={{ flex: 1 }}><Text style={st.menuT}>{t}</Text><Text style={st.menuD}>{d}</Text></View><Icon name="next" size={18} color={colors.textFaint} /></Card>
+            <Card style={st.menuCard}><View style={st.menuIcon}><Icon name={ic} size={20} color={colors.gold} /></View><View style={{ flex: 1 }}><Text style={st.menuT}>{t}{v === 'notifications' && unread > 0 ? `  ·  ${unread >= 100 ? '99+' : unread} unread` : ''}</Text><Text style={st.menuD}>{d}</Text></View><Icon name="next" size={18} color={colors.textFaint} /></Card>
           </Pressable>
         ))}
       </Page>

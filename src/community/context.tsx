@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getStores } from '../db/open';
 import { getCommunity, nullCommunity } from './index';
+import { GUIDELINES_VERSION } from './guidelines';
 import type { CommunityService, Profile, Session } from './types';
 
 export interface CommunityCtx {
@@ -9,9 +10,12 @@ export interface CommunityCtx {
   session: Session | null;
   profile: Profile | null;
   ready: boolean;
+  /** Whether this device's user has read the community guidelines (stored locally). */
+  guidelinesOk: boolean;
+  acceptGuidelines: () => Promise<void>;
   refresh: () => Promise<void>;
 }
-export const CommunityContext = createContext<CommunityCtx>({ community: nullCommunity, session: null, profile: null, ready: true, refresh: async () => {} });
+export const CommunityContext = createContext<CommunityCtx>({ community: nullCommunity, session: null, profile: null, ready: true, guidelinesOk: true, acceptGuidelines: async () => {}, refresh: async () => {} });
 export const useCommunity = () => useContext(CommunityContext);
 
 /** Sign-in state is the only account data kept; tokens live in the on-device SQLite prefs (key prefix "sb."). */
@@ -20,6 +24,8 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ready, setReady] = useState(false);
+  const [guidelinesOk, setGuidelinesOk] = useState(false);
+  const acceptGuidelines = useCallback(async () => { setGuidelinesOk(true); const { repo } = await getStores(); await repo.setPref('community.guidelines', String(GUIDELINES_VERSION)); }, []);
 
   const load = useCallback(async (c: CommunityService) => {
     const s = await c.getSession().catch(() => null);
@@ -31,6 +37,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
     let off = () => {};
     let alive = true;
     getStores().then(async ({ repo }) => {
+      setGuidelinesOk((await repo.getPref('community.guidelines')) === String(GUIDELINES_VERSION));
       const c = await getCommunity({ get: (k) => repo.getPref('sb.' + k), set: (k, v) => repo.setPref('sb.' + k, v), remove: (k) => repo.deletePref('sb.' + k) });
       if (!alive) return;
       setCommunity(c);
@@ -41,6 +48,6 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
   }, [load]);
 
   const refresh = useCallback(() => load(community), [community, load]);
-  const value = useMemo(() => ({ community, session, profile, ready, refresh }), [community, session, profile, ready, refresh]);
+  const value = useMemo(() => ({ community, session, profile, ready, guidelinesOk, acceptGuidelines, refresh }), [community, session, profile, ready, guidelinesOk, acceptGuidelines, refresh]);
   return <CommunityContext.Provider value={value}>{children}</CommunityContext.Provider>;
 }

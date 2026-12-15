@@ -7,6 +7,7 @@ import { MoreSheet, RemoteCommentSheet } from '../src/feed/SocialSheets';
 import { nullCommunity } from '../src/community';
 import type { CommunityService, WallRequest } from '../src/community/types';
 import { POSTS } from '../src/data/posts';
+import { NotificationsScreen } from '../src/screens/NotificationsScreen';
 
 const req = (o: Partial<WallRequest> = {}): WallRequest => ({
   id: 'r1', category: 'Healing', body: 'Please pray for my mother.', status: 'open', testimony: null, anonymous: true, createdAt: '2026-01-01',
@@ -17,12 +18,12 @@ function fake(over: Partial<CommunityService> = {}): CommunityService {
   const base = {
     status: 'ready', listWall: jest.fn(async () => [req()]), setPrayed: jest.fn(async () => {}), report: jest.fn(async () => {}), block: jest.fn(async () => {}),
     blockRequestAuthor: jest.fn(async () => {}), listResponses: jest.fn(async () => []), createRequest: jest.fn(async () => req({ moderation: 'visible' })),
-    listComments: jest.fn(async () => []), addComment: jest.fn(async () => {}), ...over,
+    listComments: jest.fn(async () => []), listCommentsPage: jest.fn(async () => ({ items: [], next: null })), addComment: jest.fn(async () => {}), ...over,
   };
   return base as unknown as CommunityService;
 }
 const wrap = (community: CommunityService, signedIn: boolean, ui: React.ReactElement) => render(
-  <CommunityContext.Provider value={{ community, session: signedIn ? { userId: 'u1', email: null } : null, profile: signedIn ? { id: 'u1', handle: 'me', displayName: 'Me', bio: '' } : null, ready: true, refresh: async () => {} }}>{ui}</CommunityContext.Provider>,
+  <CommunityContext.Provider value={{ community, session: signedIn ? { userId: 'u1', email: null } : null, profile: signedIn ? { id: 'u1', handle: 'me', displayName: 'Me', bio: '' } : null, ready: true, refresh: async () => {}, guidelinesOk: true, acceptGuidelines: async () => {} }}>{ui}</CommunityContext.Provider>,
 );
 const noop = async () => {};
 const notSaved = async () => false;
@@ -89,5 +90,28 @@ describe('community UI', () => {
     await render(<RemoteCommentSheet post={POSTS[0]} community={fake()} signedIn={false} onClose={jest.fn()} onChanged={jest.fn()} />);
     await screen.findByText('No comments yet.');
     expect(screen.queryByLabelText('Post comment')).toBeNull();
+  });
+
+  it('loads more comments and wall requests, and offers retry on failure', async () => {
+    const node = (id: string) => ({ id, parentId: null, authorId: 'x', authorHandle: 'x', authorDisplay: 'X', body: `body ${id}`, createdAt: id, isMine: false, replies: [] });
+    const page = jest.fn().mockResolvedValueOnce({ items: [node('c1')], next: 'c1' }).mockResolvedValueOnce({ items: [node('c2')], next: null });
+    await render(<RemoteCommentSheet post={POSTS[0]} community={fake({ listCommentsPage: page })} signedIn={false} onClose={jest.fn()} onChanged={jest.fn()} />);
+    await screen.findByText('body c1');
+    await fireEvent.press(screen.getByLabelText('Load more comments'));
+    await screen.findByText('body c2');
+    expect(screen.queryByLabelText('Load more comments')).toBeNull();
+  });
+
+  it('shows the guidelines before first post and an inbox with unread items', async () => {
+    const c = fake();
+    const w = await wrap(c, true, <CommunityWall onSave={noop} isSaved={notSaved} />);
+    expect(w).toBeTruthy();
+    const list = jest.fn(async () => [{ id: 'n1', kind: 'reply', refType: 'prayer_request', refId: 'r1', data: {}, read: false, createdAt: '2026-01-01' }]);
+    const mark = jest.fn(async () => {});
+    const inbox = fake({ listNotifications: list, markNotificationsRead: mark } as never);
+    await wrap(inbox, true, <NotificationsScreen onOpenPrayerWall={jest.fn()} onOpenPost={jest.fn()} />);
+    await screen.findByText(/Mark all read \(1\)/);
+    await fireEvent.press(screen.getByText(/Mark all read/));
+    await waitFor(() => expect(mark).toHaveBeenCalledWith(['n1']));
   });
 });

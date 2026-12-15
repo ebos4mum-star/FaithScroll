@@ -6,6 +6,7 @@ import { REPORT_REASONS } from '../community/types';
 import { checkText } from '../community/guard';
 import { relatedPosts } from '../reco/engine';
 import { colors, lazyStyles, serif } from '../theme';
+import { GuidelinesGate } from '../screens/GuidelinesScreen';
 
 const msg = (e: unknown) => String((e as Error)?.message ?? e);
 
@@ -76,7 +77,17 @@ export function RemoteCommentSheet({ post, community, signedIn, onClose, onChang
   const [replyTo, setReplyTo] = useState<CommentNode | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const load = async (id: string) => { try { setList(await community.listComments(id)); } catch (e) { setErr(msg(e)); setList([]); } };
+  const [next, setNext] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  const load = async (id: string, append = false) => {
+    try {
+      setErr(null);
+      const page = await community.listCommentsPage(id, { limit: 20, after: append ? next ?? undefined : undefined });
+      setList((cur) => (append ? [...(cur ?? []), ...page.items.filter((n) => !(cur ?? []).some((c) => c.id === n.id))] : page.items));
+      setNext(page.next);
+    } catch (e) { setErr(msg(e)); if (!append) setList((cur) => cur ?? []); }
+  };
+  const loadMore = async () => { if (!post || more) return; setMore(true); await load(post.id, true); setMore(false); };
   useEffect(() => { if (post) { setList(null); setErr(null); setInfo(null); void load(post.id); } }, [post?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const submit = async () => {
     if (!post) return;
@@ -103,14 +114,16 @@ export function RemoteCommentSheet({ post, community, signedIn, onClose, onChang
         {list === null && <Text style={s.fine}>Loading…</Text>}
         {list?.length === 0 && !err && <Text style={s.fine}>No comments yet.</Text>}
         {list?.map((c) => one(c))}
+        {next && <Pressable onPress={() => void loadMore()} accessibilityRole="button" accessibilityLabel="Load more comments" style={s.row}><Text style={s.link}>{more ? 'Loading…' : 'Load more comments'}</Text></Pressable>}
+        {err && <Pressable onPress={() => post && void load(post.id, list !== null && list.length > 0 && !!next)} accessibilityRole="button" accessibilityLabel="Retry loading comments" style={s.row}><Text style={s.link}>Try again</Text></Pressable>}
         {info && <Text style={s.ok}>{info}</Text>}
         {err && <Text style={s.err} accessibilityRole="alert">{err}</Text>}
       </ScrollView>
       {signedIn ? (
-        <View style={s.compose}>
+        <GuidelinesGate><View style={s.compose}>
           <TextInput value={draft} onChangeText={setDraft} maxLength={500} placeholder={replyTo ? `Reply to ${replyTo.authorDisplay}…` : 'Add a comment…'} placeholderTextColor={colors.textFaint} style={s.input} multiline accessibilityLabel="Comment text" />
           <Pressable onPress={submit} style={s.send} accessibilityRole="button" accessibilityLabel="Post comment"><Text style={s.sendText}>Post</Text></Pressable>
-        </View>
+        </View></GuidelinesGate>
       ) : <Text style={[s.fine, { paddingHorizontal: 20 }]}>You are browsing as a guest. Sign in from Profile → Community account to comment. For private study notes, use Note.</Text>}
     </Shell>
   );

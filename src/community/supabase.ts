@@ -81,7 +81,9 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
     let rows: WallRequest[];
     if (filter === 'mine') {
       const id = await this.uid();
-      const own = await ok<Row[]>(this.c.from('prayer_requests').select('*').eq('author_id', id).is('deleted_at', null).order('created_at', { ascending: false }).limit(opts.limit ?? 50) as any);
+      let oq: any = this.c.from('prayer_requests').select('*').eq('author_id', id).is('deleted_at', null).order('created_at', { ascending: false }).limit(opts.limit ?? 30);
+      if (opts.before) oq = oq.lt('created_at', opts.before);
+      const own = await ok<Row[]>(oq);
       const wall = await ok<Row[]>(this.c.from('prayer_wall').select('*').eq('is_mine', true) as any);
       const byId = new Map(wall.map((w) => [w.id, w]));
       rows = own.map((r) => (byId.has(r.id) ? mapWall(byId.get(r.id)!) : mapWall({ ...r, author_display: r.anonymous ? 'Anonymous' : 'You', is_mine: true }, r.moderation_status)));
@@ -151,6 +153,14 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
     for (const n of nodes.values()) (n.parentId && nodes.get(n.parentId) ? nodes.get(n.parentId)!.replies : roots).push(n);
     return roots;
   }
+  async listCommentsPage(postId: string, opts: { limit?: number; after?: string } = {}) {
+    const limit = Math.min(Math.max(opts.limit ?? 20, 1), 50);
+    const rows = await ok<Row[]>(this.c.rpc('post_comments_page', { p_post: postId, p_limit: limit, p_after: opts.after ?? null }) as any);
+    const nodes = new Map<string, CommentNode>(rows.map((r) => [r.id, { id: r.id, parentId: r.parent_id ?? null, authorId: r.author_id, authorHandle: r.author_handle, authorDisplay: r.author_display, body: r.body, createdAt: r.created_at, isMine: !!r.is_mine, replies: [] }]));
+    const roots: CommentNode[] = [];
+    for (const r of rows) { const n = nodes.get(r.id)!; if (r.is_root || !n.parentId || !nodes.get(n.parentId)) roots.push(n); else nodes.get(n.parentId)!.replies.push(n); }
+    return { items: roots, next: roots.length >= limit ? roots[roots.length - 1].createdAt : null };
+  }
   async addComment(postId: string, body: string, parentId?: string): Promise<void> {
     const t = checkText('comment', body);
     if (!t.ok) throw new CommunityError('invalid', t.message!);
@@ -186,8 +196,13 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
   }
 
   // ---- notifications ----
-  async listNotifications(limit = 50): Promise<AppNotification[]> {
-    return (await ok<Row[]>(this.c.from('notifications').select('*').order('created_at', { ascending: false }).limit(limit) as any)).map((r) => ({ id: r.id, kind: r.kind, actorId: r.actor_id ?? null, refType: r.ref_type, refId: r.ref_id, data: r.data ?? {}, read: !!r.read_at, createdAt: r.created_at }));
+  async listNotifications(limit = 30, before?: string): Promise<AppNotification[]> {
+    let q: any = this.c.from('notifications').select('*').order('created_at', { ascending: false }).limit(Math.min(limit, 100));
+    if (before) q = q.lt('created_at', before);
+    return (await ok<Row[]>(q)).map((r) => ({ id: r.id, kind: r.kind, actorId: r.actor_id ?? null, refType: r.ref_type, refId: r.ref_id, data: r.data ?? {}, read: !!r.read_at, createdAt: r.created_at }));
+  }
+  async unreadCount(): Promise<number> {
+    return (await ok<Row[]>(this.c.from('notifications').select('id').is('read_at', null).limit(100) as any)).length;
   }
   async markNotificationsRead(ids: string[]): Promise<void> {
     if (ids.length) await ok(this.c.from('notifications').update({ read_at: new Date().toISOString() }).in('id', ids) as any);

@@ -67,6 +67,8 @@ export interface CommunityService {
   engagement(postIds: string[]): Promise<Record<string, Engagement>>;
   setLike(postId: string, liked: boolean): Promise<void>;
   listComments(postId: string): Promise<CommentNode[]>;
+  /** One page of top-level comments (oldest first, after `after`) with their replies. `next` is the cursor for the following page, or null at the end. */
+  listCommentsPage(postId: string, opts?: { limit?: number; after?: string }): Promise<{ items: CommentNode[]; next: string | null }>;
   addComment(postId: string, body: string, parentId?: string): Promise<void>;
   deleteComment(id: string): Promise<void>;
   // social graph + safety
@@ -80,7 +82,9 @@ export interface CommunityService {
   unblock(userId: string): Promise<void>;
   listBlocked(): Promise<string[]>;
   // notifications
-  listNotifications(limit?: number): Promise<AppNotification[]>;
+  listNotifications(limit?: number, before?: string): Promise<AppNotification[]>;
+  /** Unread count, capped at 100. */
+  unreadCount(): Promise<number>;
   markNotificationsRead(ids: string[]): Promise<void>;
 }
 

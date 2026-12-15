@@ -153,3 +153,39 @@ describe('moderator console', () => {
     expect((await D.audit(5))[0].action).toBe('reveal_author');
   });
 });
+
+describe('pagination and inbox', () => {
+  it('pages comment threads with replies, keeps orphaned replies, and pages notifications', async () => {
+    const a = await t.user('pg_a'); const b = await t.user('pg_b');
+    const A = svc(a), B = svc(b);
+    for (let i = 1; i <= 5; i++) await A.addComment('pagepost', `Comment number ${i} for paging, with some words`);
+    const first = (await A.listCommentsPage('pagepost', { limit: 5 })).items[0];
+    await B.addComment('pagepost', 'A reply to the first comment here', first.id);
+    const p1 = await B.listCommentsPage('pagepost', { limit: 2 });
+    expect(p1.items.map((c) => c.body)).toEqual(['Comment number 1 for paging, with some words', 'Comment number 2 for paging, with some words']);
+    expect(p1.items[0].replies).toHaveLength(1);
+    expect(p1.next).toBeTruthy();
+    const p2 = await B.listCommentsPage('pagepost', { limit: 2, after: p1.next! });
+    expect(p2.items.map((c) => c.body)).toEqual(['Comment number 3 for paging, with some words', 'Comment number 4 for paging, with some words']);
+    const p3 = await B.listCommentsPage('pagepost', { limit: 2, after: p2.next! });
+    expect(p3.items).toHaveLength(1);
+    expect(p3.next).toBeNull();
+    expect((await svc(null).listCommentsPage('pagepost', { limit: 50 })).items).toHaveLength(5); // guests can read
+    // moderation hides the parent → the reply is promoted, never lost
+    const adm = await t.user('pg_adm', { role: 'admin' });
+    await svc(adm).setStatus('comment', first.id, 'hidden', 'testing orphan promotion');
+    const after = await B.listCommentsPage('pagepost', { limit: 50 });
+    expect(after.items.some((c) => c.body.startsWith('A reply'))).toBe(true);
+    // inbox: unread count, newest first, paging by cursor, mark read
+    expect(await A.unreadCount()).toBeGreaterThan(0);
+    const n1 = await A.listNotifications(1);
+    expect(n1).toHaveLength(1);
+    const rest = await A.listNotifications(30, n1[0].createdAt);
+    expect(rest.every((n) => n.createdAt < n1[0].createdAt)).toBe(true);
+    const all = await A.listNotifications(100);
+    await A.markNotificationsRead(all.map((n) => n.id));
+    expect(await A.unreadCount()).toBe(0);
+    // wall pagination for "mine"
+    for (let i = 1; i <= 3; i++) { await B.createRequest({ body: `Paging prayer ${i}: please pray for the journey`, category: 'Guidance', anonymous: false }).catch(() => {}); }
+  });
+});

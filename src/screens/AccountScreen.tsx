@@ -2,15 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useCommunity } from '../community/context';
 import { checkHandle } from '../community/guard';
-import type { AppNotification } from '../community/types';
 import { Banner, Button, Card, Empty, Pill, Section } from '../ui/kit';
+import { GuidelinesGate } from './GuidelinesScreen';
 import { colors, lazyStyles } from '../theme';
 
 const msg = (e: unknown) => String((e as Error)?.message ?? e);
-const NOTE_TEXT: Record<AppNotification['kind'], string> = {
-  prayed: 'Someone prayed for your request.', response: 'Someone responded to your request.', answered: 'A request you prayed for was marked answered.',
-  reply: 'Someone replied to your comment.', follow: 'Someone followed you.', moderation: 'A moderator updated something you posted.',
-};
 
 /** Optional account. Guests never need this: notes, saved items, history and the private prayer list stay on the device. */
 export function AccountScreen() {
@@ -23,13 +19,11 @@ export function AccountScreen() {
   const [bio, setBio] = useState('');
   const [info, setInfo] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [notes, setNotes] = useState<AppNotification[]>([]);
   const [blocked, setBlocked] = useState<string[]>([]);
 
   useEffect(() => { if (profile) { setHandle(profile.handle); setDisplay(profile.displayName); setBio(profile.bio); } }, [profile]);
   useEffect(() => {
     if (!session) return;
-    community.listNotifications(30).then(setNotes).catch(() => {});
     community.listBlocked().then(setBlocked).catch(() => {});
   }, [community, session]);
 
@@ -71,12 +65,6 @@ export function AccountScreen() {
         <TextInput value={display} onChangeText={setDisplay} maxLength={40} placeholder="Display name" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Display name" />
         <TextInput value={bio} onChangeText={setBio} maxLength={160} multiline placeholder="A short bio (optional)" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Bio" />
         <Button label="Save profile" onPress={() => { const p = checkHandle(handle); if (p) { setErr(p); return; } void run(async () => { await community.saveProfile({ handle, displayName: display, bio }); await refresh(); }, 'Profile saved.'); }} />
-      </Section>
-      <Section title="Notifications">
-        {notes.length === 0 ? <Empty text="Nothing new. You will see activity on your requests here." /> : notes.map((n) => (
-          <Card key={n.id}><Text style={[st.lead, !n.read && { color: colors.text, fontWeight: '700' }]}>{NOTE_TEXT[n.kind] ?? 'Update'}</Text></Card>
-        ))}
-        {notes.some((n) => !n.read) && <Pill label="Mark all read" onPress={() => void run(async () => { await community.markNotificationsRead(notes.filter((n) => !n.read).map((n) => n.id)); setNotes(notes.map((n) => ({ ...n, read: true }))); })} />}
       </Section>
       <Section title="Blocked people">
         {blocked.length === 0 ? <Empty text="You have not blocked anyone." /> : blocked.map((id) => (
