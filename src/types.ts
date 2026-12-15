@@ -44,6 +44,16 @@ export interface LocationPack {
   application: string[];
   /** Searchable themes, e.g. "Healing". Pre-filled into notes. */
   topics: string[];
+  /** Broad browse category, e.g. "Miracles". */
+  category: string;
+  /** Biblical people featured in the story. */
+  characters: string[];
+  /** Named miracles/signs in the story (may be empty). */
+  miracles: string[];
+  /** Named biblical/historical events. */
+  events: string[];
+  /** Language of all teaching text (BCP-47). Only "en" ships today. */
+  language: string;
   /** Phrases the prayer must echo; each must also appear in this pack's teaching text (enforced by tests). */
   prayerAnchors: string[];
   scripture: ScriptureRef[];

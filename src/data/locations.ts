@@ -9,7 +9,7 @@ import { DEPTH } from './depth';
  * Scripture entries are references plus an original summary, not quotations of any translation.
  * NOTE: content was drafted by an AI assistant and has NOT had theological or scholarly review.
  */
-type BasePack = Omit<LocationPack, 'story' | 'application' | 'topics' | 'prayerAnchors' | 'prayer'>;
+type BasePack = Omit<LocationPack, 'story' | 'application' | 'topics' | 'prayerAnchors' | 'prayer' | 'category' | 'characters' | 'miracles' | 'events' | 'language'>;
 
 const BASE: Record<string, BasePack> = {
   capernaum: {
@@ -264,5 +264,5 @@ const BASE: Record<string, BasePack> = {
 };
 
 export const LOCATIONS: Record<string, LocationPack> = Object.fromEntries(
-  Object.entries(BASE).map(([id, b]) => [id, { ...b, ...DEPTH[id] }]),
+  Object.entries(BASE).map(([id, b]) => [id, { ...b, language: 'en', ...DEPTH[id] }]),
 );

@@ -73,3 +73,12 @@ Copy the table into an issue or doc. For each fail, capture: provider, post, pho
 
 ## 7 · Report back
 Send the filled matrix. The owner then decides, per provider: **ship / tap-to-play / open-on-provider only / drop**.
+
+## Phase 2 additions to the device checklist
+1. First launch: onboarding appears once; chosen interests visibly influence Home order after relaunch.
+2. Five tabs reachable one-handed; no Create tab; tab bar clear of the home indicator.
+3. Home: mute chip and format label sit below the player; no overlay on any provider; trivia card appears after ~5 posts, can be skipped, shows explanation + reference.
+4. Discover: facet browse, search, open-in-Home lands on the right page; story card opens the sheet.
+5. Prayer: banner visible; sample rows labelled; "I prayed for you" ↔ "You prayed"; own request create/answer/delete; keyboard does not hide the compose box.
+6. Daily Faith: journey stable across relaunch on the same day; Watch step plays/falls back; reflection saves; reminder permission prompt appears and a notification arrives at the set time (also test denied permission).
+7. Profile: notes, saved posts, saved prayers, history clear, reflections edit/delete, library export via share sheet and restore by paste.

@@ -1,0 +1,126 @@
+import type { SqlDb } from './types';
+import { newUid } from '../notes/snapshot';
+
+export interface ViewRecord { postId: string; firstViewedAt: number; lastViewedAt: number; viewCount: number; totalMs: number }
+export interface ReflectionRecord { uid: string; kind: 'daily' | 'free'; refDate: string | null; packId: string | null; prompt: string; body: string; createdAt: number; updatedAt: number }
+export interface DayProgress { date: string; packId: string; steps: Record<string, boolean>; startedAt: number; completedAt: number | null }
+
+/** Local-only personal library data: viewing history, trivia, saved prayers, reflections, Daily Faith progress. */
+export class LibraryStore {
+  constructor(private readonly db: SqlDb) {}
+
+  // ---- Viewing history (never leaves the device) ----
+  async recordView(postId: string, now: number, dwellMs = 0): Promise<void> {
+    await this.db.runAsync(
+      `INSERT INTO view_history (post_id, first_viewed_at, last_viewed_at, view_count, total_ms) VALUES (?,?,?,1,?)
+       ON CONFLICT(post_id) DO UPDATE SET last_viewed_at=excluded.last_viewed_at, view_count=view_count+1, total_ms=total_ms+excluded.total_ms`,
+      [postId, now, now, Math.max(0, Math.round(dwellMs))],
+    );
+  }
+  async addDwell(postId: string, ms: number): Promise<void> {
+    if (ms > 0) await this.db.runAsync('UPDATE view_history SET total_ms = total_ms + ? WHERE post_id = ?', [Math.round(ms), postId]);
+  }
+  async viewStats(): Promise<Record<string, ViewRecord>> {
+    const rows = await this.db.getAllAsync<{ post_id: string; first_viewed_at: number; last_viewed_at: number; view_count: number; total_ms: number }>('SELECT * FROM view_history');
+    return Object.fromEntries(rows.map((r) => [r.post_id, { postId: r.post_id, firstViewedAt: r.first_viewed_at, lastViewedAt: r.last_viewed_at, viewCount: r.view_count, totalMs: r.total_ms }]));
+  }
+  async listHistory(limit = 100): Promise<ViewRecord[]> {
+    return Object.values(await this.viewStats()).sort((a, b) => b.lastViewedAt - a.lastViewedAt).slice(0, limit);
+  }
+  async clearHistory(): Promise<void> {
+    await this.db.execAsync('DELETE FROM view_history');
+  }
+
+  // ---- Trivia (no points or streaks) ----
+  async recordTrivia(questionId: string, chosen: number, correct: boolean, now = Date.now()): Promise<void> {
+    await this.db.runAsync('INSERT OR REPLACE INTO trivia_answers (question_id, chosen, correct, answered_at) VALUES (?,?,?,?)', [questionId, chosen, correct ? 1 : 0, now]);
+  }
+  async triviaAnswers(): Promise<Record<string, { chosen: number; correct: boolean; answeredAt: number }>> {
+    const rows = await this.db.getAllAsync<{ question_id: string; chosen: number; correct: number; answered_at: number }>('SELECT * FROM trivia_answers');
+    return Object.fromEntries(rows.map((r) => [r.question_id, { chosen: r.chosen, correct: !!r.correct, answeredAt: r.answered_at }]));
+  }
+
+  // ---- Saved prayers ----
+  async savePrayer(packId: string, now = Date.now()): Promise<void> {
+    await this.db.runAsync('INSERT OR IGNORE INTO saved_prayers (pack_id, saved_at) VALUES (?,?)', [packId, now]);
+  }
+  async unsavePrayer(packId: string): Promise<void> {
+    await this.db.runAsync('DELETE FROM saved_prayers WHERE pack_id = ?', [packId]);
+  }
+  async savedPrayers(): Promise<{ packId: string; savedAt: number }[]> {
+    const rows = await this.db.getAllAsync<{ pack_id: string; saved_at: number }>('SELECT * FROM saved_prayers ORDER BY saved_at DESC');
+    return rows.map((r) => ({ packId: r.pack_id, savedAt: r.saved_at }));
+  }
+
+  // ---- Personal reflections ----
+  async createReflection(input: { kind: 'daily' | 'free'; refDate?: string | null; packId?: string | null; prompt: string; body: string }, now = Date.now()): Promise<ReflectionRecord> {
+    const body = input.body.trim();
+    if (!body) throw new Error('A reflection cannot be empty.');
+    const rec: ReflectionRecord = { uid: newUid(), kind: input.kind, refDate: input.refDate ?? null, packId: input.packId ?? null, prompt: input.prompt, body, createdAt: now, updatedAt: now };
+    await this.insertReflection(rec);
+    return rec;
+  }
+  private async insertReflection(r: ReflectionRecord): Promise<void> {
+    await this.db.runAsync('INSERT INTO reflections (uid, kind, ref_date, pack_id, prompt, body, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)', [r.uid, r.kind, r.refDate, r.packId, r.prompt, r.body, r.createdAt, r.updatedAt]);
+  }
+  async updateReflection(uid: string, body: string, now = Date.now()): Promise<void> {
+    if (!body.trim()) throw new Error('A reflection cannot be empty.');
+    await this.db.runAsync('UPDATE reflections SET body = ?, updated_at = ? WHERE uid = ?', [body.trim(), now, uid]);
+  }
+  async deleteReflection(uid: string): Promise<void> {
+    await this.db.runAsync('DELETE FROM reflections WHERE uid = ?', [uid]);
+  }
+  async listReflections(): Promise<ReflectionRecord[]> {
+    const rows = await this.db.getAllAsync<{ uid: string; kind: 'daily' | 'free'; ref_date: string | null; pack_id: string | null; prompt: string; body: string; created_at: number; updated_at: number }>('SELECT * FROM reflections ORDER BY updated_at DESC, id DESC');
+    return rows.map((r) => ({ uid: r.uid, kind: r.kind, refDate: r.ref_date, packId: r.pack_id, prompt: r.prompt, body: r.body, createdAt: r.created_at, updatedAt: r.updated_at }));
+  }
+  /** Merge by uid; the newer copy wins. */
+  async importReflections(list: ReflectionRecord[]): Promise<number> {
+    let n = 0;
+    for (const r of list) {
+      const cur = await this.db.getFirstAsync<{ updated_at: number }>('SELECT updated_at FROM reflections WHERE uid = ?', [r.uid]);
+      if (!cur) { await this.insertReflection(r); n++; }
+      else if (r.updatedAt > cur.updated_at) { await this.db.runAsync('UPDATE reflections SET body=?, updated_at=? WHERE uid=?', [r.body, r.updatedAt, r.uid]); n++; }
+    }
+    return n;
+  }
+
+  // ---- Daily Faith progress ----
+  async getDay(date: string): Promise<DayProgress | null> {
+    const r = await this.db.getFirstAsync<{ date: string; pack_id: string; steps_json: string; started_at: number; completed_at: number | null }>('SELECT * FROM daily_progress WHERE date = ?', [date]);
+    return r ? toDay(r) : null;
+  }
+  async startDay(date: string, packId: string, now = Date.now()): Promise<DayProgress> {
+    await this.db.runAsync('INSERT OR IGNORE INTO daily_progress (date, pack_id, steps_json, started_at) VALUES (?,?,?,?)', [date, packId, '{}', now]);
+    return (await this.getDay(date))!;
+  }
+  async setStep(date: string, step: string, done: boolean): Promise<DayProgress | null> {
+    const d = await this.getDay(date);
+    if (!d) return null;
+    const steps = { ...d.steps, [step]: done };
+    await this.db.runAsync('UPDATE daily_progress SET steps_json = ? WHERE date = ?', [JSON.stringify(steps), date]);
+    return { ...d, steps };
+  }
+  async completeDay(date: string, now = Date.now()): Promise<void> {
+    await this.db.runAsync('UPDATE daily_progress SET completed_at = coalesce(completed_at, ?) WHERE date = ?', [now, date]);
+  }
+  async listDays(limit = 60): Promise<DayProgress[]> {
+    const rows = await this.db.getAllAsync<{ date: string; pack_id: string; steps_json: string; started_at: number; completed_at: number | null }>('SELECT * FROM daily_progress ORDER BY date DESC LIMIT ?', [limit]);
+    return rows.map(toDay);
+  }
+  async importDays(list: DayProgress[]): Promise<number> {
+    let n = 0;
+    for (const d of list) {
+      const cur = await this.getDay(d.date);
+      if (!cur) { await this.db.runAsync('INSERT INTO daily_progress (date, pack_id, steps_json, started_at, completed_at) VALUES (?,?,?,?,?)', [d.date, d.packId, JSON.stringify(d.steps), d.startedAt, d.completedAt]); n++; }
+      else if (d.completedAt && !cur.completedAt) { await this.db.runAsync('UPDATE daily_progress SET completed_at=?, steps_json=? WHERE date=?', [d.completedAt, JSON.stringify(d.steps), d.date]); n++; }
+    }
+    return n;
+  }
+}
+
+function toDay(r: { date: string; pack_id: string; steps_json: string; started_at: number; completed_at: number | null }): DayProgress {
+  let steps: Record<string, boolean> = {};
+  try { steps = JSON.parse(r.steps_json); } catch { /* keep empty */ }
+  return { date: r.date, packId: r.pack_id, steps, startedAt: r.started_at, completedAt: r.completed_at };
+}

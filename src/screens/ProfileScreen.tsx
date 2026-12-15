@@ -1,0 +1,227 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import type { Post } from '../types';
+import { getStores, type Stores } from '../db/open';
+import { POSTS } from '../data/posts';
+import { NotesScreen } from '../notes/NotesScreen';
+import { ProbeScreen } from './ProbeScreen';
+import { DiagnosticsPanel } from './DiagnosticsPanel';
+import { loadPrefs, savePrefs, interestOptions, LANGUAGES, DEFAULT_PREFS, type Prefs } from '../state/prefs';
+import { buildLibraryBackup, parseLibraryBackup } from '../library/backup';
+import type { DayProgress, ReflectionRecord, ViewRecord } from '../db/library';
+import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section } from '../ui/kit';
+import { colors, serif } from '../theme';
+
+type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data';
+const MENU: [View_, string, string][] = [
+  ['notes', '📝 My Bible Notes', 'Private notes with Scripture references'],
+  ['saved', '🔖 Saved posts', 'Posts you saved from Home'],
+  ['prayers', '🙏 Saved prayers', 'Heritage prayers you kept'],
+  ['reflections', '✍️ Personal reflections', 'Your own words, only on this device'],
+  ['daily', '🌅 Daily Faith history', 'Past Five Minutes journeys'],
+  ['history', '🕘 Viewing history', 'Used for on-device suggestions only'],
+  ['settings', '⚙️ Settings', 'Interests, language, trivia, developer tools'],
+  ['data', '💾 Export & restore', 'Back up everything you wrote'],
+];
+
+export function ProfileScreen({ onOpenPost, notesVersion, muted, onMutedChange, onPrefsChanged }: { onOpenPost: (id: string) => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
+  const [view, setView] = useState<View_>('menu');
+  const [stores, setStores] = useState<Stores | null>(null);
+  const [posts, setPosts] = useState<Post[]>(POSTS);
+  useEffect(() => { getStores().then(async (s) => { setStores(s); setPosts(await s.repo.loadPosts()); }).catch(() => {}); }, []);
+  const name = (id: string) => posts.find((p) => p.pack.id === id)?.pack.name ?? id;
+
+  if (view === 'notes') return <Sub title="My Bible Notes" back={() => setView('menu')} flush><NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} /></Sub>;
+  if (view === 'menu') {
+    return (
+      <Page>
+        <ScreenTitle title="Profile" subtitle="Your spiritual library" />
+        <Banner title="Private by design" text="There is no account. Everything here is stored only on this device and is never uploaded. Suggestions on Home are computed on your phone." />
+        {MENU.map(([v, t, d]) => (
+          <Pressable key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t}>
+            <Card style={{ paddingVertical: 14 }}><Text style={st.menuT}>{t}</Text><Text style={st.menuD}>{d}</Text></Card>
+          </Pressable>
+        ))}
+      </Page>
+    );
+  }
+  const back = () => setView('menu');
+  if (!stores) return <Sub title="Loading" back={back}><Empty text="Opening your library…" /></Sub>;
+  if (view === 'saved') return <Saved stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} />;
+  if (view === 'prayers') return <SavedPrayers stores={stores} posts={posts} back={back} />;
+  if (view === 'history') return <History stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} />;
+  if (view === 'daily') return <DailyHistory stores={stores} name={name} back={back} />;
+  if (view === 'reflections') return <Reflections stores={stores} name={name} back={back} />;
+  if (view === 'settings') return <Settings stores={stores} posts={posts} muted={muted} onMutedChange={onMutedChange} onPrefsChanged={onPrefsChanged} back={back} />;
+  return <Data stores={stores} back={back} />;
+}
+
+function Sub({ title, back, children, flush }: { title: string; back: () => void; children: React.ReactNode; flush?: boolean }) {
+  return (
+    <View style={{ flex: 1 }}>
+      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to Profile" style={st.back}><Text style={st.backT}>‹ Profile</Text></Pressable>
+      {flush ? children : <Page><ScreenTitle title={title} />{children}</Page>}
+    </View>
+  );
+}
+
+function useLoad<T>(fn: () => Promise<T>, init: T): [T, () => void] {
+  const [v, setV] = useState<T>(init);
+  const ref = useRef(fn);
+  ref.current = fn;
+  const load = useCallback(() => { ref.current().then(setV).catch(() => {}); }, []);
+  useEffect(load, [load]); // once on mount; callers call the returned reload() after changes
+  return [v, load];
+}
+
+function Saved({ stores, posts, onOpenPost, back }: { stores: Stores; posts: Post[]; onOpenPost: (id: string) => void; back: () => void }) {
+  const [ids] = useLoad(async () => Object.entries(await stores.repo.getUserStates()).filter(([, s]) => s.saved).map(([id]) => id), [] as string[]);
+  const list = posts.filter((p) => ids.includes(p.id));
+  return (
+    <Sub title="Saved posts" back={back}>
+      {!list.length && <Empty text="Tap Save under any post in Home and it will appear here." />}
+      {list.map((p) => <Pressable key={p.id} onPress={() => onOpenPost(p.id)} accessibilityRole="button"><Card><Text style={st.menuT}>{p.title}</Text><Text style={st.menuD}>{p.sourcePlatform} · 📍 {p.biblicalLocation}</Text></Card></Pressable>)}
+    </Sub>
+  );
+}
+function SavedPrayers({ stores, posts, back }: { stores: Stores; posts: Post[]; back: () => void }) {
+  const [list, reload] = useLoad(() => stores.library.savedPrayers(), [] as { packId: string; savedAt: number }[]);
+  return (
+    <Sub title="Saved prayers" back={back}>
+      {!list.length && <Empty text="Open Prayer under any post and tap “Save this prayer”." />}
+      {list.map((sp) => {
+        const pack = posts.find((p) => p.pack.id === sp.packId)?.pack;
+        if (!pack) return null;
+        return (
+          <Card key={sp.packId}>
+            <Text style={st.menuT}>{pack.name}</Text>
+            <Text style={st.prayer}>{pack.prayer}</Text>
+            <Button label="Remove" kind="ghost" onPress={async () => { await stores.library.unsavePrayer(sp.packId); reload(); }} />
+          </Card>
+        );
+      })}
+    </Sub>
+  );
+}
+function History({ stores, posts, onOpenPost, back }: { stores: Stores; posts: Post[]; onOpenPost: (id: string) => void; back: () => void }) {
+  const [list, reload] = useLoad(() => stores.library.listHistory(), [] as ViewRecord[]);
+  return (
+    <Sub title="Viewing history" back={back}>
+      <Text style={st.menuD}>Only on this device. It shapes your suggestions and is never sent anywhere.</Text>
+      {!!list.length && <Button label="Clear viewing history" kind="danger" onPress={() => Alert.alert('Clear history?', 'Suggestions will start fresh.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Clear', style: 'destructive', onPress: async () => { await stores.library.clearHistory(); reload(); } }])} />}
+      {!list.length && <Empty text="Nothing yet. Posts you spend a moment on appear here." />}
+      {list.map((h) => {
+        const p = posts.find((x) => x.id === h.postId);
+        return p ? <Pressable key={h.postId} onPress={() => onOpenPost(p.id)} accessibilityRole="button"><Card style={{ paddingVertical: 12 }}><Text style={st.menuT}>{p.title}</Text><Text style={st.menuD}>{new Date(h.lastViewedAt).toLocaleString()} · seen {h.viewCount}×</Text></Card></Pressable> : null;
+      })}
+    </Sub>
+  );
+}
+function DailyHistory({ stores, name, back }: { stores: Stores; name: (id: string) => string; back: () => void }) {
+  const [list] = useLoad(() => stores.library.listDays(90), [] as DayProgress[]);
+  return (
+    <Sub title="Daily Faith history" back={back}>
+      {!list.length && <Empty text="Visit Daily Faith to begin your first journey." />}
+      {list.map((d) => <Card key={d.date} style={{ paddingVertical: 12 }}><Text style={st.menuT}>{d.date} · {name(d.packId)}</Text><Text style={st.menuD}>{d.completedAt ? '✓ Completed' : `${Object.values(d.steps).filter(Boolean).length}/5 steps`}</Text></Card>)}
+    </Sub>
+  );
+}
+function Reflections({ stores, name, back }: { stores: Stores; name: (id: string) => string; back: () => void }) {
+  const [list, reload] = useLoad(() => stores.library.listReflections(), [] as ReflectionRecord[]);
+  const [text, setText] = useState('');
+  const [edit, setEdit] = useState<{ uid: string; body: string } | null>(null);
+  return (
+    <Sub title="Personal reflections" back={back}>
+      <TextInput value={text} onChangeText={setText} multiline placeholder="Write a private reflection…" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="New reflection" />
+      <Button label="Save reflection" disabled={!text.trim()} onPress={async () => { await stores.library.createReflection({ kind: 'free', prompt: 'Free reflection', body: text }); setText(''); reload(); }} />
+      {list.map((r) => (
+        <Card key={r.uid}>
+          <Text style={st.menuD}>{new Date(r.updatedAt).toLocaleDateString()} · {r.kind === 'daily' ? `Daily Faith · ${r.packId ? name(r.packId) : ''}` : 'Free reflection'}</Text>
+          {r.kind === 'daily' && <Text style={st.menuD}>{r.prompt}</Text>}
+          {edit?.uid === r.uid ? (
+            <>
+              <TextInput value={edit.body} onChangeText={(b) => setEdit({ uid: r.uid, body: b })} multiline style={st.input} accessibilityLabel="Edit reflection" />
+              <Button label="Save" onPress={async () => { await stores.library.updateReflection(r.uid, edit.body); setEdit(null); reload(); }} />
+            </>
+          ) : <Text style={st.prayer}>{r.body}</Text>}
+          <View style={{ flexDirection: 'row' }}>
+            <Button label="Edit" kind="ghost" onPress={() => setEdit({ uid: r.uid, body: r.body })} />
+            <Button label="Delete" kind="danger" onPress={() => Alert.alert('Delete reflection?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await stores.library.deleteReflection(r.uid); reload(); } }])} />
+          </View>
+        </Card>
+      ))}
+    </Sub>
+  );
+}
+function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }: { stores: Stores; posts: Post[]; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void; back: () => void }) {
+  const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
+  const [dev, setDev] = useState(false);
+  useEffect(() => { loadPrefs(stores.repo).then(setPrefs).catch(() => {}); }, [stores]);
+  const update = async (patch: Partial<Prefs>) => { setPrefs((p) => ({ ...p, ...patch })); await savePrefs(stores.repo, patch); onPrefsChanged(); };
+  if (dev) return (
+    <Sub title="Developer tools" back={() => setDev(false)} flush>
+      <DiagnosticsPanel />
+      <ProbeScreen muted={muted} onMutedChange={onMutedChange} />
+    </Sub>
+  );
+  return (
+    <Sub title="Settings" back={back}>
+      <Section title="Interests (used on this device only)">
+        <View style={st.wrap}>{interestOptions(posts).map((i) => <Pill key={i} label={i} on={prefs.interests.includes(i)} onPress={() => update({ interests: prefs.interests.includes(i) ? prefs.interests.filter((x) => x !== i) : [...prefs.interests, i] })} />)}</View>
+      </Section>
+      <Section title="Language">
+        <View style={st.wrap}>{LANGUAGES.map((l) => <Pill key={l.code} label={l.label} on={prefs.language === l.code} onPress={() => l.available && update({ language: l.code })} />)}</View>
+        <Text style={st.menuD}>All current teaching content is in English. Other languages are planned.</Text>
+      </Section>
+      <Section title="Bible trivia">
+        <View style={st.sw}><Text style={st.menuT}>Occasional questions in Home</Text><Switch value={prefs.triviaEnabled} onValueChange={(v) => update({ triviaEnabled: v })} accessibilityLabel="Show Bible trivia in Home" /></View>
+      </Section>
+      <Section title="Developer">
+        <Button label="Open playback probe & diagnostics" kind="ghost" onPress={() => setDev(true)} />
+      </Section>
+    </Sub>
+  );
+}
+function Data({ stores, back }: { stores: Stores; back: () => void }) {
+  const [paste, setPaste] = useState('');
+  const [msg, setMsg] = useState<string | null>(null);
+  const exportAll = async () => {
+    const [notes, reflections, sp, st_, daily, mine] = await Promise.all([stores.repo.exportNotes(), stores.library.listReflections(), stores.library.savedPrayers(), stores.repo.getUserStates(), stores.library.listDays(1000), stores.wall.myRequests()]);
+    const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine });
+    await Share.share({ message: json, title: 'FaithScroll library backup' }).catch(() => {});
+  };
+  const restore = async () => {
+    try {
+      const lib = parseLibraryBackup(paste);
+      const n = await stores.repo.importNotes(lib.notes);
+      const r = await stores.library.importReflections(lib.reflections);
+      const d = await stores.library.importDays(lib.daily);
+      const m = await stores.wall.importMine(lib.myPrayerRequests);
+      for (const id of lib.savedPrayers) await stores.library.savePrayer(id);
+      for (const id of lib.savedPosts) await stores.repo.setUserState(id, { saved: true });
+      setMsg(`Restored ${n.added + n.updated} notes, ${r} reflections, ${d} journeys, ${m} requests.`); setPaste('');
+    } catch (e) { setMsg((e as Error).message); }
+  };
+  return (
+    <Sub title="Export & restore" back={back}>
+      <Text style={st.menuD}>One JSON file with your notes, reflections, saved posts and prayers, Daily Faith progress and your own prayer requests. Viewing history is not included. Nothing is uploaded: you choose where it goes.</Text>
+      <Button label="Export my library" onPress={exportAll} />
+      <Section title="Restore">
+        <TextInput value={paste} onChangeText={setPaste} multiline placeholder="Paste a FaithScroll library backup here" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Backup text" />
+        <Button label="Restore (merges, never deletes)" disabled={!paste.trim()} onPress={restore} />
+        {msg && <Text style={st.menuD} accessibilityLiveRegion="polite">{msg}</Text>}
+      </Section>
+    </Sub>
+  );
+}
+
+const st = StyleSheet.create({
+  menuT: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  menuD: { color: colors.textDim, fontSize: 13, lineHeight: 19, marginTop: 3 },
+  prayer: { color: colors.text, fontFamily: serif, fontSize: 16, lineHeight: 25, marginTop: 8 },
+  back: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 2 },
+  backT: { color: colors.gold, fontSize: 15, fontWeight: '700' },
+  input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: 12, padding: 12, minHeight: 80, marginVertical: 8, fontSize: 15, textAlignVertical: 'top' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  sw: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+});

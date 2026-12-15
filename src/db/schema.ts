@@ -1,8 +1,8 @@
 import type { SqlDb } from './types';
 
 /** Bump when catalog content changes; content tables are rebuilt, user tables are preserved. */
-export const CONTENT_VERSION = 2;
-export const SCHEMA_VERSION = 2;
+export const CONTENT_VERSION = 3;
+export const SCHEMA_VERSION = 3;
 
 const V1 = `
 CREATE TABLE IF NOT EXISTS location_packs (
@@ -75,6 +75,68 @@ CREATE INDEX IF NOT EXISTS idx_bible_notes_post ON bible_notes(post_id);
 CREATE INDEX IF NOT EXISTS idx_bible_notes_updated ON bible_notes(updated_at);
 `;
 
+// v3 (Phase 2): local personalisation, trivia, daily faith, reflections, saved prayers, Prayer Wall (local/demo).
+const V3 = `
+CREATE TABLE IF NOT EXISTS view_history (
+  post_id TEXT PRIMARY KEY NOT NULL,
+  first_viewed_at INTEGER NOT NULL,
+  last_viewed_at INTEGER NOT NULL,
+  view_count INTEGER NOT NULL DEFAULT 1,
+  total_ms INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_view_last ON view_history(last_viewed_at);
+CREATE TABLE IF NOT EXISTS trivia_answers (
+  question_id TEXT PRIMARY KEY NOT NULL,
+  chosen INTEGER NOT NULL,
+  correct INTEGER NOT NULL,
+  answered_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS saved_prayers (
+  pack_id TEXT PRIMARY KEY NOT NULL,
+  saved_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reflections (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  kind TEXT NOT NULL,
+  ref_date TEXT,
+  pack_id TEXT,
+  prompt TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS daily_progress (
+  date TEXT PRIMARY KEY NOT NULL,
+  pack_id TEXT NOT NULL,
+  steps_json TEXT NOT NULL,
+  started_at INTEGER NOT NULL,
+  completed_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS prayer_requests (
+  id TEXT PRIMARY KEY NOT NULL,
+  source TEXT NOT NULL,
+  category TEXT NOT NULL,
+  body TEXT NOT NULL,
+  anonymous INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at INTEGER NOT NULL,
+  answered_at INTEGER,
+  answer_note TEXT
+);
+CREATE TABLE IF NOT EXISTS prayer_prayed (
+  request_id TEXT PRIMARY KEY NOT NULL,
+  at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS prayer_encouragements (
+  id TEXT PRIMARY KEY NOT NULL,
+  request_id TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_enc_req ON prayer_encouragements(request_id);
+`;
+
 export async function migrate(db: SqlDb): Promise<void> {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
@@ -87,6 +149,17 @@ export async function migrate(db: SqlDb): Promise<void> {
     await db.execAsync('BEGIN');
     try {
       await db.execAsync(V2);
+      await db.execAsync('PRAGMA user_version = 2');
+      await db.execAsync('COMMIT');
+    } catch (e) {
+      await db.execAsync('ROLLBACK');
+      throw e;
+    }
+  }
+  if (from < 3) {
+    await db.execAsync('BEGIN');
+    try {
+      await db.execAsync(V3);
       await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
       await db.execAsync('COMMIT');
     } catch (e) {

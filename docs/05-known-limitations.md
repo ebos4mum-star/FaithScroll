@@ -35,3 +35,12 @@
 - `INFO_HEIGHT` (214) is a fixed constant; small phones / large font sizes may clip the info panel. Needs responsive handling.
 - Metrics are in-memory only; there is no native memory probe in-app.
 - `window.__fsCmd` bridge scripts are plain strings; they are unit-tested for content but not executed in a JS engine.
+
+## Phase 2 limitations
+- Prayer Wall is **local demonstration only**: no other person ever sees a request, encouragement or "prayed". There is no moderation, reporting or safety system; one must exist before any shared backend.
+- Personalisation is a small transparent heuristic over 15 posts / 10 packs; it will feel repetitive until the catalog grows. Language selection exists but only English content ships.
+- Trivia: 20 questions only.
+- Daily Faith watch step uses the pack's first post; a provider embed may be unavailable (card handles this).
+- Reminders are untested on a device; iOS adds the push entitlement automatically (see `09`).
+- Emoji tab/action icons and `SafeAreaView` (deprecated in RN 0.8x) remain; replace with a vector icon set and `react-native-safe-area-context` when dependencies are approved.
+- Personal data backup is share-sheet/paste based; no file picker or automatic backup.

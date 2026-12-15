@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, FlatList, Share, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
-import { getRepository } from '../db/open';
+import { getStores } from '../db/open';
+import type { LibraryStore } from '../db/library';
 import type { Repository, UserState } from '../db/repository';
 import { POSTS } from '../data/posts';
 import { colors } from '../theme';
@@ -10,6 +11,12 @@ import { record } from '../diagnostics';
 import { PostPage } from './PostPage';
 import { CommentSheet, InfoSheet, type SheetKind } from './Sheets';
 import { NoteSheet } from '../notes/NoteSheet';
+import { TRIVIA } from '../data/trivia';
+import { rankPosts, emptySignals } from '../reco/engine';
+import { interleaveTrivia, type FeedItem } from '../daily/trivia';
+import { loadPrefs } from '../state/prefs';
+import { TriviaPage } from './TriviaPage';
+import { ViewTracker } from './viewTracker';
 
 interface ViewToken {
   index?: number | null;
@@ -18,8 +25,9 @@ interface ViewToken {
 
 const VIEWABILITY = { itemVisiblePercentThreshold: 60 }; // YouTube policy: autoplay only when >50% visible
 
-export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChanged }: { muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void }) {
-  const [posts, setPosts] = useState<Post[]>([]);
+export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChanged, prefsVersion = 0 }: { prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void }) {
+  const [items, setItems] = useState<FeedItem<Post>[]>([]);
+  const [savedPrayers, setSavedPrayers] = useState<Set<string>>(new Set());
   const [states, setStates] = useState<Record<string, UserState>>({});
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [activeIndex, setActiveIndex] = useState(0);
@@ -30,32 +38,42 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
   const [noteCounts, setNoteCounts] = useState<Record<string, number>>({});
   const [dbError, setDbError] = useState<string | null>(null);
   const repo = useRef<Repository | null>(null);
-  const listRef = useRef<FlatList<Post>>(null);
+  const lib = useRef<LibraryStore | null>(null);
+  const listRef = useRef<FlatList<FeedItem<Post>>>(null);
+  const tracker = useRef(new ViewTracker({ record: (id, now) => void lib.current?.recordView(id, now).catch(() => {}), dwell: (id, ms) => void lib.current?.addDwell(id, ms).catch(() => {}) })).current;
   const refreshCounts = useCallback(async () => {
     if (repo.current) setNoteCounts(await repo.current.noteCountsByPost());
   }, []);
 
+  // Personalised order is computed on this device from local signals only, and recomputed when preferences change.
   useEffect(() => {
     let alive = true;
-    getRepository()
-      .then(async (r) => {
+    getStores()
+      .then(async ({ repo: r, library }) => {
         repo.current = r;
-        const [p, st, nc] = await Promise.all([r.loadPosts(), r.getUserStates(), r.noteCountsByPost()]);
+        lib.current = library;
+        const [all, st, nc, prefs, views, answers, sp] = await Promise.all([r.loadPosts(), r.getUserStates(), r.noteCountsByPost(), loadPrefs(r), library.viewStats(), library.triviaAnswers(), library.savedPrayers()]);
+        const sig = {
+          ...emptySignals(Date.now()), interests: prefs.interests, language: prefs.language,
+          liked: new Set(Object.entries(st).filter(([, v]) => v.liked).map(([k]) => k)),
+          saved: new Set(Object.entries(st).filter(([, v]) => v.saved).map(([k]) => k)),
+          notedPosts: new Set(Object.keys(nc)),
+          views: Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { viewCount: v.viewCount, lastViewedAt: v.lastViewedAt, totalMs: v.totalMs }])),
+        };
         if (alive) {
-          setPosts(p);
+          setItems(interleaveTrivia(rankPosts(all, sig), TRIVIA, new Set(Object.keys(answers)), prefs.triviaEnabled));
           setStates(st);
           setNoteCounts(nc);
+          setSavedPrayers(new Set(sp.map((x) => x.packId)));
         }
       })
       .catch((e) => {
         // Fall back to the in-memory catalog so playback testing never depends on SQLite.
         setDbError(String(e?.message ?? e));
-        if (alive) setPosts(POSTS);
+        if (alive) setItems(POSTS.map((post) => ({ kind: 'post' as const, post })));
       });
-    return () => {
-      alive = false;
-    };
-  }, []);
+    return () => { alive = false; };
+  }, [prefsVersion]);
 
   // Pause everything when the app leaves the foreground.
   useEffect(() => {
@@ -65,17 +83,32 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
 
   useEffect(() => {
     if (!jumpTo || size.h === 0) return;
-    const i = posts.findIndex((p) => p.id === jumpTo.postId);
+    const i = items.findIndex((it) => it.kind === 'post' && it.post.id === jumpTo.postId);
     if (i >= 0) {
       listRef.current?.scrollToIndex({ index: i, animated: false });
       setActiveIndex(i);
     }
-  }, [jumpTo, posts, size.h]);
+  }, [jumpTo, items, size.h]);
 
   const onViewable = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
     const first = viewableItems.find((v) => v.isViewable && v.index != null);
     if (first?.index != null) setActiveIndex(first.index);
   }).current;
+
+  // View history: a post counts as viewed after ~1.5 s on screen while the Home tab is visible.
+  useEffect(() => {
+    const it = items[activeIndex];
+    if (!it || it.kind !== 'post' || paused || !appActive) { tracker.leave(Date.now()); return; }
+    tracker.enter(it.post.id, Date.now());
+    const t = setInterval(() => tracker.tick(Date.now()), 500);
+    return () => { clearInterval(t); tracker.leave(Date.now()); };
+  }, [items, activeIndex, paused, appActive, tracker]);
+
+  const togglePrayer = useCallback(async (packId: string) => {
+    const on = savedPrayers.has(packId);
+    setSavedPrayers((s) => { const n = new Set(s); if (on) n.delete(packId); else n.add(packId); return n; });
+    await (on ? lib.current?.unsavePrayer(packId) : lib.current?.savePrayer(packId))?.catch?.(() => {});
+  }, [savedPrayers]);
 
   const patchState = useCallback(async (post: Post, patch: Partial<UserState>) => {
     setStates((s) => ({ ...s, [post.id]: { ...{ liked: false, saved: false }, ...s[post.id], ...patch } }));
@@ -88,11 +121,11 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
 
   return (
     <View style={styles.root} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      {size.h > 0 && posts.length > 0 ? (
+      {size.h > 0 && items.length > 0 ? (
         <FlatList
           ref={listRef}
-          data={posts}
-          keyExtractor={(p) => p.id}
+          data={items}
+          keyExtractor={(it) => (it.kind === 'post' ? it.post.id : `q-${it.question.id}`)}
           pagingEnabled
           snapToInterval={size.h}
           snapToAlignment="start"
@@ -106,8 +139,17 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
           maxToRenderPerBatch={2}
           initialNumToRender={1}
           removeClippedSubviews
-          extraData={{ activeIndex, muted, appActive, sheetOpen, states, noteCounts, paused }}
-          renderItem={({ item, index }) => (
+          extraData={{ savedPrayers, activeIndex, muted, appActive, sheetOpen, states, noteCounts, paused }}
+          renderItem={({ item: entry, index }) => {
+            if (entry.kind === 'trivia') {
+              return (
+                <TriviaPage q={entry.question} width={size.w} height={size.h}
+                  onAnswer={(c, ok) => void lib.current?.recordTrivia(entry.question.id, c, ok).catch(() => {})}
+                  onSkip={() => listRef.current?.scrollToIndex({ index: Math.min(items.length - 1, index + 1), animated: true })} />
+              );
+            }
+            const item = entry.post;
+            return (
             <PostPage
               post={item}
               width={size.w}
@@ -127,7 +169,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
               onOpenSheet={(kind) => setSheet({ post: item, kind })}
               onMetric={record}
             />
-          )}
+            );
+          }}
         />
       ) : (
         <View style={styles.center}>
@@ -135,7 +178,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onNotesChange
         </View>
       )}
       {dbError && <Text style={styles.dbErr}>SQLite unavailable ({dbError}); using in-memory catalog.</Text>}
-      <InfoSheet post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kind) => setSheet((s) => (s ? { ...s, kind } : s))} onNote={() => { const p = sheet?.post ?? null; setSheet(null); setNotePost(p); }} />
+      <InfoSheet prayerSaved={!!sheet && savedPrayers.has(sheet.post.pack.id)} onTogglePrayer={() => sheet && void togglePrayer(sheet.post.pack.id)} post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kind) => setSheet((s) => (s ? { ...s, kind } : s))} onNote={() => { const p = sheet?.post ?? null; setSheet(null); setNotePost(p); }} />
       <NoteSheet post={notePost} repo={repo.current} onClose={() => setNotePost(null)} onChanged={() => { void refreshCounts(); onNotesChanged(); }} />
       <CommentSheet post={commentPost} repo={repo.current} onClose={() => setCommentPost(null)} />
     </View>

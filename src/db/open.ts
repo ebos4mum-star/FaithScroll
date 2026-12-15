@@ -2,6 +2,8 @@ import * as SQLite from 'expo-sqlite';
 import { POSTS } from '../data/posts';
 import { Repository } from './repository';
 import type { SqlDb } from './types';
+import { LibraryStore } from './library';
+import { LocalPrayerWall } from '../prayer/store';
 
 function adapt(db: SQLite.SQLiteDatabase): SqlDb {
   return {
@@ -25,4 +27,20 @@ export function getRepository(): Promise<Repository> {
     })();
   }
   return repo;
+}
+
+export interface Stores { repo: Repository; library: LibraryStore; wall: LocalPrayerWall }
+let stores: Promise<Stores> | null = null;
+
+/** All on-device stores, sharing one database connection. Demo prayer requests are seeded (and labelled) once. */
+export function getStores(): Promise<Stores> {
+  if (!stores) {
+    stores = (async () => {
+      const repo = await getRepository();
+      const wall = new LocalPrayerWall(repo.db);
+      await wall.seedDemo();
+      return { repo, library: new LibraryStore(repo.db), wall };
+    })();
+  }
+  return stores;
 }

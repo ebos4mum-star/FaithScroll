@@ -58,7 +58,12 @@ function PostPageImpl(p: Props) {
             <Text style={styles.creator} numberOfLines={1}>by {p.post.creator.name}</Text>
           </Pressable>
           {p.post.biblicalLocation && <Text style={styles.loc} numberOfLines={1}>📍 {p.post.biblicalLocation}</Text>}
+          <Text style={styles.fmt}>{FORMAT_LABEL[m.format]}</Text>
           {status === 'buffering' && <Text style={styles.buffer}>Buffering…</Text>}
+          <View style={{ flex: 1 }} />
+          <Pressable onPress={() => p.onMutedChange(!p.muted)} accessibilityRole="button" accessibilityLabel={p.muted ? 'Unmute' : 'Mute'} style={styles.mute} hitSlop={8}>
+            <Text style={styles.muteText}>{p.muted ? '🔇' : '🔊'}</Text>
+          </Pressable>
         </View>
         <Text style={styles.title} numberOfLines={2}>{p.post.title}</Text>
 
@@ -96,7 +101,12 @@ function Action(a: { icon: string; label: string; on?: boolean; gold?: boolean; 
   );
 }
 
+const FORMAT_LABEL = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
+
 const styles = StyleSheet.create({
+  fmt: { color: colors.textDim, fontSize: 11, borderColor: colors.line, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999 },
+  mute: { backgroundColor: colors.surfaceHi, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
+  muteText: { fontSize: 13 },
   bar: { flex: 1, paddingHorizontal: 10, paddingTop: 8, gap: 4 },
   attrRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
   platform: { color: colors.bg, backgroundColor: colors.gold, fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },

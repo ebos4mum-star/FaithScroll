@@ -1,74 +1,92 @@
-import React, { useCallback, useState } from 'react';
-import { Platform, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { FeedScreen } from './src/feed/FeedScreen';
-import { NotesScreen } from './src/notes/NotesScreen';
-import { ProbeScreen } from './src/screens/ProbeScreen';
-import { DiagnosticsPanel } from './src/screens/DiagnosticsPanel';
+import { DiscoverScreen } from './src/screens/DiscoverScreen';
+import { PrayerScreen } from './src/screens/PrayerScreen';
+import { DailyFaithScreen } from './src/screens/DailyFaithScreen';
+import { ProfileScreen } from './src/screens/ProfileScreen';
+import { Onboarding } from './src/screens/Onboarding';
+import { getStores } from './src/db/open';
+import { POSTS } from './src/data/posts';
+import { interestOptions, loadPrefs, savePrefs } from './src/state/prefs';
 import { colors } from './src/theme';
 
-type Tab = 'feed' | 'notes' | 'probe';
+/** Five tabs. There is deliberately no Create tab: FaithScroll does not host user media. */
+export type Tab = 'home' | 'discover' | 'prayer' | 'daily' | 'profile';
+export const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: 'home', label: 'Home', icon: '✦' },
+  { id: 'discover', label: 'Discover', icon: '🧭' },
+  { id: 'prayer', label: 'Prayer', icon: '🙏' },
+  { id: 'daily', label: 'Daily Faith', icon: '🌅' },
+  { id: 'profile', label: 'Profile', icon: '👤' },
+];
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>('feed');
+  const [tab, setTab] = useState<Tab>('home');
   const [muted, setMuted] = useState(true); // autoplay is only permitted muted
-  const [diag, setDiag] = useState(false);
   const [jump, setJump] = useState<{ postId: string; nonce: number } | null>(null);
   const [notesVersion, setNotesVersion] = useState(0);
+  const [prefsVersion, setPrefsVersion] = useState(0);
+  const [onboarding, setOnboarding] = useState<'loading' | 'show' | 'done'>('loading');
+
+  useEffect(() => {
+    getStores().then(async (s) => setOnboarding((await loadPrefs(s.repo)).onboarded ? 'done' : 'show')).catch(() => setOnboarding('done'));
+  }, []);
 
   const openPost = useCallback((postId: string) => {
     setJump({ postId, nonce: Date.now() });
-    setTab('feed');
+    setTab('home');
   }, []);
+
+  if (onboarding !== 'done') {
+    return (
+      <SafeAreaView style={styles.root}>
+        <StatusBar barStyle="light-content" />
+        {onboarding === 'loading' ? <ActivityIndicator color={colors.gold} style={{ flex: 1 }} /> : (
+          <Onboarding options={interestOptions(POSTS)} onDone={async (interests) => {
+            const s = await getStores().catch(() => null);
+            if (s) await savePrefs(s.repo, { interests, onboarded: true });
+            setPrefsVersion((v) => v + 1);
+            setOnboarding('done');
+          }} />
+        )}
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.root}>
       <StatusBar barStyle="light-content" />
-      <View style={styles.header}>
-        <Text style={styles.brand}>FaithScroll</Text>
-        <View style={styles.right}>
-          <Tab label="Feed" on={tab === 'feed'} onPress={() => setTab('feed')} />
-          <Tab label="Notes" on={tab === 'notes'} onPress={() => setTab('notes')} />
-          <Tab label="Probe" on={tab === 'probe'} onPress={() => setTab('probe')} />
-          <Chip label={muted ? '🔇' : '🔊'} onPress={() => setMuted((m) => !m)} a11y={muted ? 'Unmute' : 'Mute'} />
-          <Chip label="📊" onPress={() => setDiag((d) => !d)} a11y="Toggle diagnostics" />
-        </View>
-      </View>
-      {diag && <DiagnosticsPanel />}
       <View style={{ flex: 1 }}>
-        {/* Feed stays mounted (scroll position kept); its players pause while another tab is open */}
-        <View style={{ flex: 1, display: tab === 'feed' ? 'flex' : 'none' }}>
-          <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'feed'} jumpTo={jump} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
+        {/* Home stays mounted (scroll position kept); its players pause while another tab is open */}
+        <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
+          <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} jumpTo={jump} prefsVersion={prefsVersion} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
         </View>
-        {tab === 'notes' && <NotesScreen onOpenPost={openPost} refreshKey={notesVersion} />}
-        {tab === 'probe' && <ProbeScreen muted={muted} onMutedChange={setMuted} />}
+        {tab === 'discover' && <DiscoverScreen onOpenPost={openPost} />}
+        {tab === 'prayer' && <PrayerScreen />}
+        {tab === 'daily' && <DailyFaithScreen active muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => {}} />}
+        {tab === 'profile' && <ProfileScreen onOpenPost={openPost} notesVersion={notesVersion} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => setPrefsVersion((v) => v + 1)} />}
+      </View>
+      <View style={styles.bar} accessibilityRole="tablist">
+        {TABS.map((t) => {
+          const on = tab === t.id;
+          return (
+            <Pressable key={t.id} onPress={() => setTab(t.id)} style={styles.tab} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} hitSlop={4}>
+              <Text style={[styles.icon, { opacity: on ? 1 : 0.55 }]}>{t.icon}</Text>
+              <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>{t.label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
     </SafeAreaView>
   );
 }
 
-function Tab({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={[styles.tab, on && styles.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: on }} hitSlop={4}>
-      <Text style={[styles.tabText, on && { color: '#1A1408' }]}>{label}</Text>
-    </Pressable>
-  );
-}
-function Chip({ label, onPress, a11y }: { label: string; onPress: () => void; a11y: string }) {
-  return (
-    <Pressable onPress={onPress} style={styles.chip} accessibilityRole="button" accessibilityLabel={a11y} hitSlop={6}>
-      <Text style={styles.chipText}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0 },
-  header: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12 },
-  brand: { color: colors.gold, fontSize: 16, fontWeight: '800', letterSpacing: 0.4 },
-  right: { flexDirection: 'row', gap: 4, alignItems: 'center' },
-  tab: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
-  tabOn: { backgroundColor: colors.gold },
-  tabText: { color: colors.textDim, fontSize: 12, fontWeight: '700' },
-  chip: { backgroundColor: colors.surfaceHi, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 5 },
-  chipText: { color: colors.text, fontSize: 12 },
+  bar: { flexDirection: 'row', backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, paddingBottom: Platform.OS === 'ios' ? 2 : 6 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingTop: 4 },
+  icon: { fontSize: 20 },
+  label: { color: colors.textDim, fontSize: 10.5, marginTop: 1, fontWeight: '600' },
+  labelOn: { color: colors.gold, fontWeight: '800' },
 });

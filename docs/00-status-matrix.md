@@ -33,3 +33,6 @@ Updated for the Phase 1 refinement. **Nothing has been run on a phone or emulato
 
 ## Not implemented (by instruction or because blocked)
 Cloud sync, accounts, Supabase, paid APIs, AI calls, uploads, emulator setup, on-device telemetry, any scraping/downloading/re-hosting.
+
+## Phase 2 additions
+See `docs/08-phase-2-product.md` for the full table. Summary: schema v3 + stores, recommender, Discover index, Five Minutes with God, trivia, Prayer Wall (local demo), library export/restore are **implemented and verified by automated tests** (real SQL / pure logic); the five-tab shell and screens are **verified with mocked WebView**; layout feel, keyboard/safe-area behaviour, notification delivery and all embedded playback **need a physical device**. Test count: 226.

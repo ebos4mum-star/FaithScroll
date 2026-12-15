@@ -27,7 +27,7 @@ interface PostRow {
 }
 
 export class Repository {
-  constructor(private readonly db: SqlDb) {}
+  constructor(readonly db: SqlDb) {}
 
   /** Create schema and (re)seed content when CONTENT_VERSION changes. User tables are never touched. */
   async init(seed: Post[]): Promise<void> {

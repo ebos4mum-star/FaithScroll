@@ -20,7 +20,7 @@ function ClaimList({ title, claims }: { title: string; claims: Claim[] }) {
   );
 }
 
-export function InfoSheet({ post, kind, onClose, onKind, onNote }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void }) {
+export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void }) {
   const tabs: [SheetKind, string][] = [['heritage', 'Heritage'], ['scripture', 'Scripture'], ['prayer', 'Prayer']];
   const p = post?.pack;
   return (
@@ -87,6 +87,11 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote }: { post: Post 
                 <Text style={s.h2}>A prayer for {p.name}</Text>
                 <Text style={[s.body, s.prayer]}>{p.prayer}</Text>
                 <Text style={s.legend}>This prayer draws on: {p.prayerAnchors.join(' · ')}</Text>
+                {onTogglePrayer && (
+                  <Pressable onPress={onTogglePrayer} style={s.noteCta} accessibilityRole="button" accessibilityLabel={prayerSaved ? 'Remove saved prayer' : 'Save this prayer'}>
+                    <Text style={s.noteCtaText}>{prayerSaved ? '✓ Prayer saved — tap to remove' : '🙏 Save this prayer'}</Text>
+                  </Pressable>
+                )}
               </View>
             )}
             <Pressable onPress={onNote} style={s.noteCta} accessibilityRole="button">
