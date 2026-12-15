@@ -1,0 +1,114 @@
+/** Core domain types for FaithScroll Phase 1. */
+
+export type ProviderId = 'youtube' | 'tiktok' | 'instagram' | 'facebook';
+
+export type MediaFormat = 'video' | 'short' | 'reel' | 'photo' | 'carousel';
+
+/** A parsed, provider-specific reference to third-party media. Never contains media bytes. */
+export interface MediaRef {
+  provider: ProviderId;
+  format: MediaFormat;
+  /** Provider-native identifier (YouTube video id, TikTok post id, IG shortcode, FB canonical URL). */
+  id: string;
+  /** Original public URL. Always retained for attribution and "open on provider" links. */
+  url: string;
+}
+
+/** How a statement in the educational content is grounded. Shown to the user as a badge. */
+export type ClaimBasis = 'account' | 'tradition' | 'evidence';
+
+export interface Claim {
+  basis: ClaimBasis;
+  text: string;
+}
+
+export interface ScriptureRef {
+  /** e.g. "Mark 1:21-28" */
+  reference: string;
+  /** Original one-line summary (not a quotation of any translation). */
+  summary: string;
+}
+
+export interface LocationPack {
+  id: string;
+  name: string;
+  region: string;
+  /** Modern-day setting, so users can find it on a map. */
+  modernSetting: string;
+  heritage: Claim[];
+  historicalContext: Claim[];
+  spiritual: string;
+  scripture: ScriptureRef[];
+  prayer: string;
+  reflection?: string;
+}
+
+export type VerificationStatus =
+  | 'oembed-verified' // provider's official oEmbed endpoint returned 200 for this URL on `checkedOn`
+  | 'unverified'; // URL found publicly but embeddability not confirmed
+
+export interface Post {
+  id: string;
+  title: string;
+  media: MediaRef;
+  creator: { name: string; profileUrl?: string };
+  sourcePlatform: string;
+  verification: { status: VerificationStatus; checkedOn: string; method: string };
+  biblicalLocation: string | null;
+  pack: LocationPack;
+}
+
+/** Normalised events every provider adapter must emit. */
+export type PlayerEvent =
+  | { type: 'ready' }
+  | { type: 'state'; state: 'playing' | 'paused' | 'buffering' | 'ended' }
+  | { type: 'muted'; muted: boolean }
+  | { type: 'imageIndex'; index: number }
+  | { type: 'error'; code: string; unavailable: boolean; message?: string };
+
+export type PlayerCommand = 'play' | 'pause' | 'mute' | 'unmute';
+
+export interface ProviderCapabilities {
+  /** Provider documents a way to start playback without a tap. */
+  autoplay: 'documented' | 'muted-only' | 'none';
+  /** Host can pause/play after load through a documented API. */
+  remotePlayPause: boolean;
+  remoteMute: boolean;
+  loop: 'param' | 'none';
+  /** Embed reports ready/state/error back to the host. */
+  events: boolean;
+  carousel: boolean;
+  /** Provider's terms forbid covering any part of the embed. */
+  noOverlay: boolean;
+  /** Minimum rendered size in dp the provider documents (0 = none documented). */
+  minSize: { width: number; height: number };
+}
+
+export interface WebViewSourceSpec {
+  html?: string;
+  uri?: string;
+  /** Origin sent as Referer; required by YouTube (error 153 otherwise). */
+  baseUrl: string;
+}
+
+export interface BuildOptions {
+  autoplay: boolean;
+  muted: boolean;
+  loop: boolean;
+}
+
+export interface ProviderAdapter {
+  id: ProviderId;
+  displayName: string;
+  capabilities: ProviderCapabilities;
+  parse(url: string): MediaRef | null;
+  /** Width / height of the media area for this reference. */
+  aspectRatio(ref: MediaRef): number;
+  buildSource(ref: MediaRef, opts: BuildOptions): WebViewSourceSpec;
+  /** JS to inject for a command, or null if unsupported by the provider. */
+  commandScript(cmd: PlayerCommand): string | null;
+  /** Translate a raw WebView message into a normalised event. */
+  parseMessage(raw: string): PlayerEvent | null;
+  /** Hosts the WebView may navigate to in-frame; everything else opens externally. */
+  allowedHosts: string[];
+}

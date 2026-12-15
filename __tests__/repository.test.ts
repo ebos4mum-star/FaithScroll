@@ -1,0 +1,68 @@
+// Real SQL via Node's built-in SQLite, adapted to the same interface expo-sqlite satisfies.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { DatabaseSync } = require('node:sqlite');
+import { Repository } from '../src/db/repository';
+import type { SqlDb } from '../src/db/types';
+import { POSTS } from '../src/data/posts';
+
+function memoryDb(): SqlDb {
+  const db = new DatabaseSync(':memory:');
+  return {
+    execAsync: async (sql) => void db.exec(sql),
+    runAsync: async (sql, p = []) => {
+      const r = db.prepare(sql).run(...p);
+      return { lastInsertRowId: Number(r.lastInsertRowid), changes: Number(r.changes) };
+    },
+    getAllAsync: async <T,>(sql: string, p: (string | number | null)[] = []) => db.prepare(sql).all(...p) as T[],
+    getFirstAsync: async <T,>(sql: string, p: (string | number | null)[] = []) => (db.prepare(sql).get(...p) as T) ?? null,
+  };
+}
+
+describe('Repository (SQLite)', () => {
+  it('seeds the catalog and returns it intact and ordered', async () => {
+    const repo = new Repository(memoryDb());
+    await repo.init(POSTS);
+    const loaded = await repo.loadPosts();
+    expect(loaded).toHaveLength(POSTS.length);
+    expect(loaded.map((p) => p.id)).toEqual(POSTS.map((p) => p.id));
+    expect(loaded[0].pack.prayer).toBe(POSTS[0].pack.prayer);
+    expect(loaded[0].media).toEqual(POSTS[0].media);
+  });
+  it('seeding twice is idempotent', async () => {
+    const db = memoryDb();
+    const repo = new Repository(db);
+    await repo.init(POSTS);
+    await repo.init(POSTS);
+    expect(await repo.countPosts()).toBe(POSTS.length);
+  });
+  it('persists local demo state per post and preserves it across reseed', async () => {
+    const db = memoryDb();
+    const repo = new Repository(db);
+    await repo.init(POSTS);
+    await repo.setUserState('capernaum', { liked: true });
+    await repo.setUserState('capernaum', { saved: true });
+    expect((await repo.getUserStates()).capernaum).toEqual({ liked: true, saved: true });
+    await repo.setUserState('capernaum', { liked: false });
+    expect((await repo.getUserStates()).capernaum).toEqual({ liked: false, saved: true });
+    await db.runAsync("DELETE FROM prefs WHERE key='content_version'");
+    await repo.init(POSTS);
+    expect((await repo.getUserStates()).capernaum.saved).toBe(true);
+  });
+  it('stores private notes newest-first and ignores blanks', async () => {
+    const repo = new Repository(memoryDb());
+    await repo.init(POSTS);
+    await repo.addNote('cana', 'first');
+    await repo.addNote('cana', '   ');
+    await repo.addNote('cana', 'second');
+    expect((await repo.listNotes('cana')).map((n) => n.body)).toEqual(['second', 'first']);
+    expect(await repo.listNotes('jericho')).toEqual([]);
+  });
+  it('stores preferences', async () => {
+    const repo = new Repository(memoryDb());
+    await repo.init(POSTS);
+    await repo.setPref('muted', '1');
+    await repo.setPref('muted', '0');
+    expect(await repo.getPref('muted')).toBe('0');
+    expect(await repo.getPref('nope')).toBeNull();
+  });
+});

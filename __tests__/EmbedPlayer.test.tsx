@@ -1,0 +1,111 @@
+import React from 'react';
+import { Linking } from 'react-native';
+import { act, render, screen } from '@testing-library/react-native';
+
+const mockInject = jest.fn();
+let mockProps: Record<string, any> = {};
+jest.mock('react-native-webview', () => {
+  const R = require('react');
+  const { View } = require('react-native');
+  class WebView extends R.Component {
+    injectJavaScript = (js: string) => mockInject(js);
+    render() {
+      mockProps = this.props;
+      return R.createElement(View, { testID: 'webview' });
+    }
+  }
+  return { WebView };
+});
+
+import { EmbedPlayer, LOAD_TIMEOUT_MS } from '../src/media/EmbedPlayer';
+import { parseMediaUrl } from '../src/media/registry';
+
+const yt = parseMediaUrl('https://www.youtube.com/watch?v=5t6EEYsx81E')!;
+const ig = parseMediaUrl('https://www.instagram.com/reel/Cabc123XYZ/')!;
+const msg = async (o: object) => {
+  await act(async () => {
+    mockProps.onMessage({ nativeEvent: { data: JSON.stringify(o) } });
+  });
+};
+
+beforeEach(() => {
+  mockInject.mockClear();
+  jest.useFakeTimers();
+});
+afterEach(() => jest.useRealTimers());
+
+const el = (p: Partial<React.ComponentProps<typeof EmbedPlayer>> = {}) => (
+  <EmbedPlayer media={yt} width={320} height={180} active muted {...p} />
+);
+
+describe('EmbedPlayer lifecycle', () => {
+  it('uses the Referer base URL and blocks off-provider navigation', async () => {
+    await render(el());
+    expect(mockProps.source.baseUrl).toMatch(/^https:\/\//);
+    expect(mockProps.onShouldStartLoadWithRequest({ url: 'https://www.youtube.com/embed/x' })).toBe(true);
+    const open = jest.spyOn(Linking, 'openURL').mockImplementation(async () => undefined);
+    expect(mockProps.onShouldStartLoadWithRequest({ url: 'https://evil.example/ad' })).toBe(false);
+    expect(open).toHaveBeenCalledWith('https://evil.example/ad');
+    expect(mockProps.mediaPlaybackRequiresUserAction).toBe(false);
+  });
+
+  it('plays muted once ready and active', async () => {
+    await render(el());
+    expect(mockInject).not.toHaveBeenCalled();
+    await msg({ p: 'yt', t: 'ready' });
+    const calls = mockInject.mock.calls.map((c) => c[0]);
+    expect(calls.some((c) => c.includes("'mute'"))).toBe(true);
+    expect(calls.some((c) => c.includes("'play'"))).toBe(true);
+  });
+
+  it('pauses automatically when the post stops being active', async () => {
+    const { rerender } = await render(el());
+    await msg({ p: 'yt', t: 'ready' });
+    mockInject.mockClear();
+    await act(async () => rerender(el({ active: false })));
+    expect(mockInject.mock.calls.map((c) => c[0]).some((c) => c.includes("'pause'"))).toBe(true);
+  });
+
+  it('applies mute / unmute changes', async () => {
+    const { rerender } = await render(el());
+    await msg({ p: 'yt', t: 'ready' });
+    mockInject.mockClear();
+    await act(async () => rerender(el({ muted: false })));
+    expect(mockInject.mock.calls.map((c) => c[0]).some((c) => c.includes("'unmute'"))).toBe(true);
+  });
+
+  it('reports user-initiated mute changes from the provider UI', async () => {
+    const onMutedChange = jest.fn();
+    await render(el({ onMutedChange }));
+    await msg({ p: 'yt', t: 'muted', m: false });
+    expect(onMutedChange).toHaveBeenCalledWith(false);
+  });
+
+  it('shows an unavailable card for removed/private/embedding-disabled videos', async () => {
+    await render(el());
+    await msg({ p: 'yt', t: 'error', c: 101 });
+    expect(screen.getByText('This post is no longer available')).toBeTruthy();
+    expect(screen.getByText('Open on YouTube')).toBeTruthy();
+    expect(screen.queryByTestId('webview')).toBeNull();
+  });
+
+  it('times out a player that never loads and offers retry', async () => {
+    await render(el());
+    await act(async () => void jest.advanceTimersByTime(LOAD_TIMEOUT_MS + 10));
+    expect(screen.getByText("Couldn't load this post")).toBeTruthy();
+    expect(screen.getByText('Try again')).toBeTruthy();
+  });
+
+  it('does not time out after the player is ready', async () => {
+    await render(el());
+    await msg({ p: 'yt', t: 'ready' });
+    await act(async () => void jest.advanceTimersByTime(LOAD_TIMEOUT_MS + 10));
+    expect(screen.queryByText("Couldn't load this post")).toBeNull();
+  });
+
+  it('never sends commands to providers without a control API', async () => {
+    await render(<EmbedPlayer media={ig} width={320} height={500} active muted />);
+    await msg({ p: 'ig', t: 'ready' });
+    expect(mockInject).not.toHaveBeenCalled();
+  });
+});

@@ -1,0 +1,119 @@
+import type { ProviderAdapter, MediaRef, PlayerEvent } from '../../types';
+import { APP_ORIGIN, BRIDGE_POST, PAGE_CSS, hostMatches, parseJson, safeParseUrl } from '../common';
+
+const ID_RE = /^[\w-]{11}$/;
+
+/** Documented in the IFrame Player API `onError` reference. 100/101/150 = removed, private or embedding disabled. */
+const UNAVAILABLE_CODES = new Set([100, 101, 150]);
+
+export const youtube: ProviderAdapter = {
+  id: 'youtube',
+  displayName: 'YouTube',
+  allowedHosts: ['youtube.com', 'youtube-nocookie.com', 'google.com', 'gstatic.com', 'ytimg.com'],
+  capabilities: {
+    autoplay: 'documented', // only when >50% visible, one autoplaying player per screen (Required Minimum Functionality)
+    remotePlayPause: true,
+    remoteMute: true,
+    loop: 'param', // loop=1 + playlist=<same id>
+    events: true,
+    carousel: false,
+    noOverlay: true, // developer policy: no overlays/frames in front of any part of the player
+    minSize: { width: 200, height: 200 }, // viewport minimum; 480x270 recommended for 16:9
+  },
+
+  parse(url): MediaRef | null {
+    const u = safeParseUrl(url);
+    if (!u) return null;
+    const host = u.hostname.replace(/^www\./, '').replace(/^m\./, '');
+    let id: string | null = null;
+    let short = false;
+    if (host === 'youtu.be') {
+      id = u.pathname.slice(1).split('/')[0];
+    } else if (hostMatches(host, 'youtube.com') || hostMatches(host, 'youtube-nocookie.com')) {
+      const parts = u.pathname.split('/').filter(Boolean);
+      if (parts[0] === 'shorts') {
+        id = parts[1];
+        short = true;
+      } else if (parts[0] === 'embed' || parts[0] === 'live') {
+        id = parts[1];
+      } else if (parts[0] === 'watch') {
+        id = u.searchParams.get('v');
+      }
+    }
+    if (!id || !ID_RE.test(id)) return null;
+    return { provider: 'youtube', format: short ? 'short' : 'video', id, url: url.trim() };
+  },
+
+  aspectRatio: (ref) => (ref.format === 'short' ? 9 / 16 : 16 / 9),
+
+  buildSource(ref, opts) {
+    const cfg = JSON.stringify({
+      videoId: ref.id,
+      autoplay: opts.autoplay ? 1 : 0,
+      mute: opts.muted ? 1 : 0,
+      loop: opts.loop,
+      origin: APP_ORIGIN,
+    });
+    const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>${PAGE_CSS}#p{width:100%;height:100%}</style></head><body><div id="p"></div>
+<script>
+${BRIDGE_POST}
+var C=${cfg},player=null;
+var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
+function onYouTubeIframeAPIReady(){
+  var pv={playsinline:1,autoplay:C.autoplay,mute:C.mute,controls:1,rel:0,enablejsapi:1,origin:C.origin};
+  if(C.loop){pv.loop=1;pv.playlist=C.videoId;}
+  player=new YT.Player('p',{videoId:C.videoId,width:'100%',height:'100%',playerVars:pv,events:{
+    onReady:function(){post({p:'yt',t:'ready',muted:player.isMuted()});},
+    onStateChange:function(e){post({p:'yt',t:'state',s:e.data});},
+    onError:function(e){post({p:'yt',t:'error',c:e.data});}
+  }});
+}
+window.__fsCmd=function(c){if(!player)return;
+  if(c==='play')player.playVideo();else if(c==='pause')player.pauseVideo();
+  else if(c==='mute'){player.mute();post({p:'yt',t:'muted',m:true});}
+  else if(c==='unmute'){player.unMute();post({p:'yt',t:'muted',m:false});}};
+</script></body></html>`;
+    return { html, baseUrl: APP_ORIGIN };
+  },
+
+  commandScript: (cmd) => `window.__fsCmd&&window.__fsCmd('${cmd}');true;`,
+
+  parseMessage(raw): PlayerEvent | null {
+    const m = parseJson(raw);
+    if (!m || m.p !== 'yt') return null;
+    switch (m.t) {
+      case 'ready':
+        return { type: 'ready' };
+      case 'muted':
+        return { type: 'muted', muted: !!m.m };
+      case 'state': {
+        // -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued
+        const s = m.s as number;
+        if (s === 1) return { type: 'state', state: 'playing' };
+        if (s === 2) return { type: 'state', state: 'paused' };
+        if (s === 3) return { type: 'state', state: 'buffering' };
+        if (s === 0) return { type: 'state', state: 'ended' };
+        return null;
+      }
+      case 'error': {
+        const code = Number(m.c);
+        return {
+          type: 'error',
+          code: `yt-${code}`,
+          unavailable: UNAVAILABLE_CODES.has(code),
+          message:
+            code === 153
+              ? 'Missing Referer / client identification'
+              : code === 101 || code === 150
+                ? 'Owner disabled embedding'
+                : code === 100
+                  ? 'Video removed or private'
+                  : undefined,
+        };
+      }
+    }
+    return null;
+  },
+};
