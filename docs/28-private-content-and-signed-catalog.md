@@ -34,7 +34,7 @@ The history of `content/` (4 commits) plus the template files (`content-repo/`) 
 | Project | Setting |
 |---|---|
 | `faithscroll-app` | Git: public repo, branch `claude/beautiful-einstein-hetdn8`; preview deployments **off**; PR comments off; variables incl. `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS` |
-| `faithscroll-catalog` | Git: private repo `FaithScroll-content` (to connect); build `bash cloudflare-build.sh`; output `content/dist`; variables `NODE_VERSION=22`, `CODE_REF=<code branch>`, `CATALOG_SIGNING_KEY_ID=k1`; secret `CATALOG_SIGNING_KEY` (set) |
+| `faithscroll-catalog` | Git: private repo `FaithScroll-content` (to connect); build `bash cloudflare-build.sh`; output `content/dist`; variables `NODE_VERSION=22`, `CODE_REF=<full 40-character commit SHA, enforced by cloudflare-build.sh>`, `CATALOG_SIGNING_KEY_ID=k1`; secret `CATALOG_SIGNING_KEY` (set) |
 | `faithscroll-dashboard` | untouched until Cloudflare Access is enabled |
 
 ## Bug fixed on the way
