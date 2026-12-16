@@ -16,7 +16,10 @@ apps ─► fetch catalog (CORS open, read-only) ─► verify Ed25519 signature
 - **Version continuity:** Pages builds cannot commit back to git, so each build restores the live catalog as the baseline and numbers the new release above it; devices never see a lower version. `content/releases/` snapshots (which hold full confidential entries) are deleted before deployment. Signed-rollback (`catalog rollback`) therefore needs the release snapshots, which only exist where `content/releases` is committed (a local run); this is a known limitation.
 - **Leak scan:** `scripts/cloudflare-catalog-build.mjs` deletes the output and fails the build if it holds anything but manifest, signature, hashed item files, `_headers` and `robots.txt`, key material, or any reviewer/approval/notes text from `entries.json`.
 
-## Preparing the private repository (prepared, waiting for the repository to exist)
+## Private repository (created and populated 2026-12-16)
+`ebos4mum-star/FaithScroll-content` (private, branch `main`) holds the pushed history of `content/` plus the template files; file hashes were verified identical to the public copies before the public copies were removed. The public repository now carries only `content/entries.json` as an empty skeleton (guarded by `__tests__/publicRepoGuard.test.ts`), `content/example.entry.json` and the public draft pack library.
+
+### Original preparation notes
 The history of `content/` (4 commits) plus the template files (`content-repo/`) was prepared as a ready-to-push repository. Contents: `content/entries.json` (6 drafts), `content/example.entry.json`, `content/library/packs.json`, `content/sources/candidates.json`, `cloudflare-build.sh`, `README.md`, `.gitignore`, and the optional `publish-content.yml` Actions fallback. After it is pushed and verified, the public repository's `content/entries.json` is emptied (so reviewer data can never be committed publicly) and the staff dashboard is pointed at the private repository.
 
 ## Public history audit (2026-12-16, all 71 commits, all refs)

@@ -3,7 +3,8 @@
 // is it public and embeddable, and who is the creator? Writes the result back. This is NOT a rights check: a named person must still
 // watch each video and confirm attribution and embedding permission (see docs/23). Only public information is read or written.
 import { readFileSync, writeFileSync } from 'node:fs';
-const path = new URL('../content/sources/candidates.json', import.meta.url);
+// The candidate list is a confidential editorial record: it lives in the PRIVATE content repository. Run this from that repository's root, or set FAITHSCROLL_CONTENT_ROOT.
+const path = new URL('content/sources/candidates.json', 'file://' + (process.env.FAITHSCROLL_CONTENT_ROOT || process.cwd()).replace(/\/?$/, '/'));
 const data = JSON.parse(readFileSync(path, 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
 for (const c of data.candidates) {

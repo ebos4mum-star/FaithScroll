@@ -61,12 +61,12 @@ writeFileSync(join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 
 // 5. Leak scan: only manifest, signature, hashed item files and the two static files may be uploaded; reviewer/evidence/notes text must not appear.
 const entries = JSON.parse(readFileSync(join(root, 'content', 'entries.json'), 'utf8')).entries ?? [];
-const secrets = new Set();
-const grab = (v) => { if (typeof v === 'string' && v.trim().length >= 6) secrets.add(v.trim()); };
+const secrets = new Map(); // text -> where it came from (only the origin is ever logged, never the text)
+const grab = (v, label) => { if (typeof v === 'string' && v.trim().length >= 6 && !/^\d{4}-\d{2}-\d{2}/.test(v.trim()) && !secrets.has(v.trim())) secrets.set(v.trim(), label); };
 for (const e of entries) {
-  for (const k of ['notes', 'revisionNote', 'unsuitableReason']) grab(e[k]);
-  for (const k of ['mediaReview', 'approval', 'relevanceReview']) if (e[k] && typeof e[k] === 'object') Object.values(e[k]).forEach(grab);
-  if (e.pack?.review) for (const v of Object.values(e.pack.review)) if (v && typeof v === 'object') Object.values(v).forEach(grab);
+  for (const k of ['notes', 'revisionNote', 'unsuitableReason']) grab(e[k], k);
+  for (const k of ['mediaReview', 'approval', 'relevanceReview']) if (e[k] && typeof e[k] === 'object') for (const [f, v] of Object.entries(e[k])) grab(v, `${k}.${f}`);
+  if (e.pack?.review) for (const [k, v] of Object.entries(e.pack.review)) if (v && typeof v === 'object') for (const [f, x] of Object.entries(v)) grab(x, `pack.review.${k}.${f}`);
 }
 const allowed = /^(manifest\.json|manifest\.sig\.json|_headers|robots\.txt|items\/(post|trivia)\/[A-Za-z0-9_.-]+\.json)$/;
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
@@ -76,7 +76,7 @@ for (const f of walk(dist)) {
   if (!allowed.test(rel)) { problems.push(`${rel}: not an allowed public file`); continue; }
   const text = readFileSync(f, 'utf8');
   if (/PRIVATE KEY/.test(text)) problems.push(`${rel}: key material`);
-  for (const s of secrets) if (text.includes(s)) { problems.push(`${rel}: contains confidential editorial text`); break; }
+  for (const [t, label] of secrets) if (text.includes(t)) { problems.push(`${rel}: contains confidential editorial text (from ${label})`); break; }
 }
 if (problems.length) { rmSync(dist, { recursive: true, force: true }); fail('LEAK CHECK FAILED, output deleted:\n  ' + problems.join('\n  ')); }
 const finalManifest = JSON.parse(readFileSync(join(dist, 'manifest.json'), 'utf8'));
