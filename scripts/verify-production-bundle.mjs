@@ -40,5 +40,11 @@ for (const f of files) {
     for (const m of markers) if (text.includes(m)) { problems.push(`${rel}: contains development/confidential marker "${m.slice(0, 60)}"`); break; }
   }
 }
+// Configuration that was supplied to the build must actually be inside the bundle (Expo inlines only static process.env.EXPO_PUBLIC_NAME reads).
+const jsText = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n');
+for (const name of ['EXPO_PUBLIC_CATALOG_URL', 'EXPO_PUBLIC_CATALOG_PUBLIC_KEYS']) {
+  const v = process.env[name]?.trim();
+  if (v && !jsText.includes(v)) problems.push(`${name} was set for this build but is not in the bundle (a dynamic process.env read?). The app would silently ignore it.`);
+}
 if (problems.length) { console.error('PRODUCTION BUNDLE CHECK FAILED:\n  ' + problems.join('\n  ')); process.exit(1); }
 console.log(`Production bundle check passed: ${files.length} files scanned against ${markers.size} development/confidential markers.`);

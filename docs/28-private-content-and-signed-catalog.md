@@ -1,0 +1,38 @@
+# 28 · Private content repository and signed catalog (Cloudflare-native, no GitHub Actions)
+
+## Architecture
+```
+phone dashboard (behind Cloudflare Access, later) ─► private repo FaithScroll-content  (entries.json, reviewers, evidence, notes)
+                                                              │  Cloudflare Pages Git integration (project faithscroll-catalog)
+                                                              ▼  build: bash cloudflare-build.sh   output: content/dist
+                       public code (this repo) ── tooling ──► validate → sign (encrypted secret CATALOG_SIGNING_KEY) → leak scan
+                                                              ▼
+                                       https://faithscroll-catalog.pages.dev/  (manifest + signature + hashed items; public, no confidential text)
+apps ─► fetch catalog (CORS open, read-only) ─► verify Ed25519 signature with the PUBLIC key built into the app ─► show published items. No app update.
+```
+- **Only entries with status `ready` can be published**, and validation requires reviewer sign-offs, rights confirmation and a duration. Draft, review, approved, rejected and unpublished entries never enter the catalog (tests: `__tests__/publishing.test.ts`).
+- **Signing key:** generated on 2026-12-16 and stored only as the encrypted Pages secret `CATALOG_SIGNING_KEY` on `faithscroll-catalog` (key id `k1`). It was never written to disk, a log or any repository. Cloudflare cannot show it again. If it is ever lost or suspected leaked: generate a new key, add it as `k2`, ship `k1:…,k2:…` in `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS` (a web rebuild), then switch signing to `k2`.
+- **Public key** (safe to publish): `k1:RIaoBhazvWDt8fjmOllSIJk31JIxLoPwXneNVONrPxo=` — set as `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS` on `faithscroll-app`.
+- **Version continuity:** Pages builds cannot commit back to git, so each build restores the live catalog as the baseline and numbers the new release above it; devices never see a lower version. `content/releases/` snapshots (which hold full confidential entries) are deleted before deployment. Signed-rollback (`catalog rollback`) therefore needs the release snapshots, which only exist where `content/releases` is committed (a local run); this is a known limitation.
+- **Leak scan:** `scripts/cloudflare-catalog-build.mjs` deletes the output and fails the build if it holds anything but manifest, signature, hashed item files, `_headers` and `robots.txt`, key material, or any reviewer/approval/notes text from `entries.json`.
+
+## Preparing the private repository (prepared, waiting for the repository to exist)
+The history of `content/` (4 commits) plus the template files (`content-repo/`) was prepared as a ready-to-push repository. Contents: `content/entries.json` (6 drafts), `content/example.entry.json`, `content/library/packs.json`, `content/sources/candidates.json`, `cloudflare-build.sh`, `README.md`, `.gitignore`, and the optional `publish-content.yml` Actions fallback. After it is pushed and verified, the public repository's `content/entries.json` is emptied (so reviewer data can never be committed publicly) and the staff dashboard is pointed at the private repository.
+
+## Public history audit (2026-12-16, all 71 commits, all refs)
+- No tokens, API keys, service keys, `eyJ…` JWTs, Cloudflare/GitHub/Slack/AWS credentials, key files or `.env` files were ever committed. The only "PRIVATE KEY" text is a string in a test that asserts keys never reach the catalog.
+- No email addresses were ever committed.
+- `content/entries.json` appears in 2 commits: six DRAFT entries (public YouTube links, generic sourcing notes). No reviewer or approver names, no permission evidence. Nothing confidential.
+- `supabase/migrations/0009_service_roles_grant.sql` only contains SQL grants for the `service_role` database role; no secret.
+- The Supabase URL, the Cloudflare account id and the public catalog host appear in workflows and docs. None is secret (the Supabase anon key is public by design and is not committed).
+- **Remediation: none required; no history rewrite.** Rule from now on: real editorial records live only in the private repository.
+
+## Cloudflare Pages settings
+| Project | Setting |
+|---|---|
+| `faithscroll-app` | Git: public repo, branch `claude/beautiful-einstein-hetdn8`; preview deployments **off**; PR comments off; variables incl. `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS` |
+| `faithscroll-catalog` | Git: private repo `FaithScroll-content` (to connect); build `bash cloudflare-build.sh`; output `content/dist`; variables `NODE_VERSION=22`, `CODE_REF=<code branch>`, `CATALOG_SIGNING_KEY_ID=k1`; secret `CATALOG_SIGNING_KEY` (set) |
+| `faithscroll-dashboard` | untouched until Cloudflare Access is enabled |
+
+## Bug fixed on the way
+The app read its settings through a dynamic `process.env` object, which Expo does not inline, so a production build silently ignored the catalog URL and public key (the app could never have synced a catalog). Settings are now read through `src/config/buildEnv.ts` (static reads), a test forbids the old pattern, and `scripts/verify-production-bundle.mjs` fails a build whose configured catalog URL or key is not inside the bundle.

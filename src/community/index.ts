@@ -1,4 +1,5 @@
 import { CommunityError, type CommunityService } from './types';
+import { buildEnv } from '../config/buildEnv';
 import type { SupabaseCommunity } from './supabase';
 import { createDemoCommunity } from './demo';
 
@@ -6,7 +7,7 @@ export * from './types';
 export * from './guard';
 
 /** Backend settings come from build-time public env vars. Absent = community features are off (guests lose nothing). */
-export function communityConfig(env: Record<string, string | undefined> = process.env): { url: string; anonKey: string } | null {
+export function communityConfig(env: Record<string, string | undefined> = buildEnv()): { url: string; anonKey: string } | null {
   const url = env.EXPO_PUBLIC_SUPABASE_URL?.trim();
   const anonKey = env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
   if (!url || !anonKey || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url)) return null;

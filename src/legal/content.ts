@@ -5,6 +5,7 @@
  * owner and counsel have an accurate starting point. It must be reviewed, edited and approved by the owner/legal counsel before release.
  * `LEGAL_APPROVED` stays false until a human sets it; while false every legal screen shows a visible "Draft" banner.
  */
+import { buildEnv } from '../config/buildEnv';
 export const LEGAL_APPROVED = false;
 export const LEGAL_DRAFT_NOTICE = 'Draft: this text has not yet been approved by the FaithScroll owner or legal counsel. It describes how the app works today and may change before release.';
 
@@ -12,7 +13,7 @@ export interface LegalSection { title: string; text: string }
 export interface LegalDoc { id: 'privacy' | 'terms' | 'safety' | 'contact'; title: string; sections: LegalSection[] }
 
 /** Owner-supplied values come from build-time config; nothing is invented. */
-export function contactConfig(env: Record<string, string | undefined> = process.env) {
+export function contactConfig(env: Record<string, string | undefined> = buildEnv()) {
   const ok = (u?: string) => (u && /^https:\/\//i.test(u.trim()) ? u.trim() : null);
   const email = env.EXPO_PUBLIC_SUPPORT_EMAIL?.trim();
   return {
