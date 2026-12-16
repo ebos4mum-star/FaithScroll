@@ -5,6 +5,7 @@ import { findBook } from './books';
 import { parseRef, type Passage } from './ref';
 import { colors, lazyStyles, radius, reading, serif, space, type } from '../theme';
 import { Skeleton } from '../ui/kit';
+import { useBibleNav } from './nav';
 
 type Block = { key: string; lines: { n: number; text: string; on: boolean }[] };
 
@@ -42,6 +43,7 @@ export function VerseText({ blocksIn, highlight }: { blocksIn: Block[]; highligh
 export function PassageReader({ reference, startInChapter = false, showTitle = true, onChapter, onNote }: {
   reference: string | Passage; startInChapter?: boolean; showTitle?: boolean; onChapter?: (book: string, chapter: number) => void; onNote?: (p: Passage) => void;
 }) {
+  const { openBible } = useBibleNav();
   const p = typeof reference === 'string' ? parseRef(reference) : reference;
   const key = p ? `${p.book}|${p.chapter}|${p.verse}|${p.endChapter}|${p.endVerse}` : '';
   const [chapterNo, setChapterNo] = useState<number>(p?.chapter ?? 1);
@@ -101,6 +103,7 @@ export function PassageReader({ reference, startInChapter = false, showTitle = t
         )}
         {whole && chapterNo > 1 && <Pressable onPress={() => { setChapterNo(chapterNo - 1); onChapter?.(p.book, chapterNo - 1); }} accessibilityRole="button" accessibilityLabel={`Previous chapter, ${chapterNo - 1}`} style={st.btn}><Text style={st.btnText}>‹ Chapter {chapterNo - 1}</Text></Pressable>}
         {whole && chapterNo < lastChapter && <Pressable onPress={() => { setChapterNo(chapterNo + 1); onChapter?.(p.book, chapterNo + 1); }} accessibilityRole="button" accessibilityLabel={`Next chapter, ${chapterNo + 1}`} style={st.btn}><Text style={st.btnText}>Chapter {chapterNo + 1} ›</Text></Pressable>}
+        <Pressable onPress={() => openBible(typeof reference === 'string' ? reference : undefined)} accessibilityRole="button" accessibilityLabel="Read in the Bible section" style={st.btn}><Text style={st.btnText}>Open in Bible</Text></Pressable>
         {onNote && <Pressable onPress={() => onNote(p)} accessibilityRole="button" accessibilityLabel="Write a note on this passage" style={st.btn}><Text style={st.btnText}>Write a note</Text></Pressable>}
       </View>
     </View>

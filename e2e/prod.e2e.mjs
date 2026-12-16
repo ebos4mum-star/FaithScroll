@@ -77,6 +77,29 @@ await test('the whole Bible reads from the first launch with no story published'
   assert.ok(existsSync(path.join(root, 'bible', 'web', 'PSA.json')));
 });
 
+await test('Bible reader: search, highlight, bookmark and continue reading all persist across a reload, with no story published', async (page) => {
+  await page.goto(url);
+  await page.getByRole('tab', { name: 'Discover' }).click();
+  await page.getByRole('button', { name: 'Read the Bible' }).click();
+  await page.getByLabel('Search the Bible').fill('valley of the shadow');
+  await page.getByText('Psalms 23:4').first().waitFor({ timeout: 30000 });
+  await page.getByText('Psalms 23:4').first().click();
+  // opening a search result selects its verse, so the actions are already showing
+  await page.getByRole('button', { name: 'Highlight olive' }).click();
+  await page.getByRole('button', { name: 'Bookmark' }).click();
+  await page.getByLabel('Reading settings: text size, font and appearance').click();
+  await page.getByRole('button', { name: 'Larger text' }).click();
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await page.getByRole('tab', { name: 'Discover' }).click();
+  await page.getByRole('button', { name: 'Read the Bible' }).click();
+  await page.getByText('Continue reading').waitFor({ timeout: 20000 });
+  await page.getByText('Psalms 23', { exact: true }).first().waitFor();
+  await page.getByRole('button', { name: 'Psalms 23:4' }).first().waitFor(); // the bookmark chip
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByLabel(/^Verse 4, highlighted, bookmarked/).first().waitFor({ timeout: 20000 });
+});
+
 await test('pre-launch: pages, headers and robots.txt all tell search engines to stay away', async (page) => {
   await page.goto(url);
   assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex,nofollow');

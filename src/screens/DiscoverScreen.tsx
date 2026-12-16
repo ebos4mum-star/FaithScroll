@@ -12,6 +12,7 @@ import { colors, lazyStyles, serif, radius, space, type } from '../theme';
 import { InfoSheet, type SheetKind } from '../feed/Sheets';
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { BibleBooks } from '../scripture/BibleBooks';
+import { BibleScreen } from '../scripture/BibleScreen';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
 import { NoteSheet } from '../notes/NoteSheet';
 import type { Repository } from '../db/repository';
@@ -20,7 +21,9 @@ import { useCommunity } from '../community/context';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
-export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active = true }: { onOpenPost: (postId: string) => void; initial?: { reference: string; nonce: number } | null; onInitialConsumed?: () => void; active?: boolean }) {
+export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active = true, bibleRequest, onBibleConsumed, onPrefsChanged }: { bibleRequest?: { reference?: string; nonce: number } | null; onBibleConsumed?: () => void; onPrefsChanged?: () => void; onOpenPost: (postId: string) => void; initial?: { reference: string; nonce: number } | null; onInitialConsumed?: () => void; active?: boolean }) {
+  const [mode, setMode] = useState<'explore' | 'bible'>('explore');
+  useEffect(() => { if (bibleRequest) setMode('bible'); }, [bibleRequest?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   const [passage, setPassage] = useState<Passage | null>(() => (initial ? parseRef(initial.reference) : null));
   const [noteFor, setNoteFor] = useState<{ reference: string; post?: Post | null } | null>(null);
   const { community } = useCommunity();
@@ -45,10 +48,28 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   const cols = width >= 1000 ? 4 : width >= 640 ? 3 : 2;
   const stories = useMemo(() => [...new Map(posts.map((p) => [p.pack.id, p])).values()], [posts]);
 
+  const modeSwitch = (
+    <View style={{ flexDirection: 'row', marginBottom: space.sm }} accessibilityRole="tablist">
+      <Pill label="Explore" on={mode === 'explore'} onPress={() => setMode('explore')} a11y="Explore stories" />
+      <Pill icon="scripture" label="Bible" on={mode === 'bible'} onPress={() => setMode('bible')} a11y="Read the Bible" />
+    </View>
+  );
+  if (mode === 'bible') {
+    return (
+      <View style={{ flex: 1 }}>
+        <View style={{ paddingHorizontal: space.lg, paddingTop: space.lg }}>
+          <ScreenTitle title="Bible" />
+          {modeSwitch}
+        </View>
+        <BibleScreen request={bibleRequest} onRequestConsumed={onBibleConsumed} active={active} onPrefsChanged={onPrefsChanged} />
+      </View>
+    );
+  }
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
         <ScreenTitle title="Discover" subtitle="Explore the Bible by place, person, Scripture and theme" />
+        {modeSwitch}
         <View style={st.searchWrap}>
           <Icon name="search" size={18} color={colors.textDim} />
           <TextInput value={q} onChangeText={(t) => { setQ(t); setValue(null); }} placeholder="Search places, people, Scripture, topics…" placeholderTextColor={colors.textFaint} style={st.search} accessibilityLabel="Search Discover" autoCorrect={false} />

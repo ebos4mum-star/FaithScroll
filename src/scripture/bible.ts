@@ -14,6 +14,8 @@ export interface Verse { n: number; text: string; /** starts a new paragraph or 
 export interface ChapterText { book: string; chapter: number; title?: string; verses: Verse[] }
 
 const cache = new Map<string, BookFile>();
+/** A whole book (all chapters) from the bundled text, or null if it cannot be opened. */
+export const getBook = (name: string): Promise<BookFile | null> => book(name);
 async function book(name: string): Promise<BookFile | null> {
   const code = codeOf(name); if (!code) return null;
   const hit = cache.get(code); if (hit) return hit;

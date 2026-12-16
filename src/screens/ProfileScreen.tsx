@@ -2,6 +2,8 @@ import { useBackHandler } from '../state/back';
 import { session as feedSession } from '../state/session';
 import { isReadingId, localDate, REF_PREFIX } from '../daily/journey';
 import { dayStreak } from '../daily/streak';
+import { useBibleNav } from '../scripture/nav';
+import { loadReaderState, saveBookmarks, saveHighlights } from '../scripture/readerState';
 import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
@@ -80,6 +82,7 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
     return () => { alive = false; };
   }, [stores, view, notesVersion]);
   const name = (id: string) => (isReadingId(id) ? id.slice(REF_PREFIX.length) : posts.find((p) => p.pack.id === id)?.pack.name ?? id);
+  const { openBible } = useBibleNav();
   const [streak, setStreak] = useState({ current: 0, doneToday: false, total: 0 });
   useEffect(() => { if (stores && view === 'menu') stores.library.listDays(365).then((d) => setStreak(dayStreak(d, localDate()))).catch(() => {}); }, [stores, view, notesVersion]);
   const lastPost = feedSession.feedPostId ? posts.find((p) => p.id === feedSession.feedPostId) : undefined;
@@ -101,6 +104,7 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
           <Text style={st.privateD}>{streak.total} {streak.total === 1 ? 'journey' : 'journeys'} completed with Five Minutes with God. A missed day never loses anything.</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
             {onOpenDaily && <Button label={streak.doneToday ? 'Revisit today’s journey' : 'Continue today’s Five Minutes'} onPress={onOpenDaily} />}
+            <Button label="Read the Bible" kind="ghost" onPress={() => openBible()} />
             {lastPost && <Button label={`Continue watching: ${lastPost.pack.name}`} kind="ghost" onPress={() => onOpenPost(lastPost.id)} />}
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: space.sm }}>
@@ -326,7 +330,8 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   const exportAll = async () => {
     const [notes, reflections, sp, st_, daily, mine] = await Promise.all([stores.repo.exportNotes(), stores.library.listReflections(), stores.library.savedPrayers(), stores.repo.getUserStates(), stores.library.listDays(1000), stores.wall.myRequests()]);
-    const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine });
+    const rs = await loadReaderState(stores.repo);
+    const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine, bible: { highlights: rs.highlights, bookmarks: rs.bookmarks } });
     // PR-13: delivered as a real file (share sheet / download), so size is no longer a truncation risk. Text sharing is only the fallback.
     const how = await shareText('FaithScroll library backup', json, 'faithscroll-library.json');
     setExportMsg(how === 'text' ? 'File sharing is unavailable here, so the backup was shared as text. Very long text can be cut off by some apps; use Restore on a spare copy to confirm it is complete.' : how === 'failed' ? 'Could not export. Nothing was changed.' : how === 'download' ? 'Backup downloaded.' : null);
@@ -340,6 +345,11 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
       const m = await stores.wall.importMine(lib.myPrayerRequests);
       for (const id of lib.savedPrayers) await stores.library.savePrayer(id);
       for (const id of lib.savedPosts) await stores.repo.setUserState(id, { saved: true });
+      if (lib.bible) { // merge: restored marks never remove the ones already here
+        const cur = await loadReaderState(stores.repo);
+        await saveHighlights(stores.repo, { ...lib.bible.highlights, ...cur.highlights });
+        await saveBookmarks(stores.repo, [...cur.bookmarks, ...lib.bible.bookmarks.filter((b) => !cur.bookmarks.some((c) => c.ref === b.ref))]);
+      }
       setMsg(`Restored ${n.added + n.updated} notes, ${r} reflections, ${d} journeys, ${m} requests.`); setPaste('');
     } catch (e) { setMsg((e as Error).message); }
   };

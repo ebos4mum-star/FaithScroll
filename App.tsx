@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { BibleNavContext } from './src/scripture/nav';
 import { ActivityIndicator, BackHandler, Pressable, StatusBar, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './src/ui/Icon';
@@ -70,6 +71,8 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   const [notesVersion, setNotesVersion] = useState(0);
   const [prefsVersion, setPrefsVersion] = useState(0);
   const [dailyVersion, setDailyVersion] = useState(0);
+  const [bibleReq, setBibleReq] = useState<{ reference?: string; nonce: number } | null>(null);
+  const bibleNav = useMemo(() => ({ openBible: (reference?: string) => { setBibleReq({ reference, nonce: Date.now() }); setTab('discover'); } }), [setTab]);
   const [onboarding] = useState<'done'>('done'); // Home is the feed: there is no welcome or setup screen before it. Interests are chosen later in Profile → Settings.
   // Tabs that hold drafts or sub-navigation stay mounted once opened (audit PR-02/UX-04). Daily Faith is not retained: it owns a WebView.
   const [visited, setVisited] = useState<Set<Tab>>(() => new Set([session.tab]));
@@ -110,6 +113,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   useBrowserNav({ tab, setTab, openPost, openScripture, focus, enabled: onboarding === 'done' && !IS_PREVIEW });
 
   return (
+    <BibleNavContext.Provider value={bibleNav}>
     <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar barStyle={scheme === 'light' ? 'dark-content' : 'light-content'} />
       {wide && <Rail tab={tab} setTab={setTab} />}
@@ -121,7 +125,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
         <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
           <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} suspended={tab === 'daily'} jumpTo={jump} onJumpConsumed={() => setJump(null)} prefsVersion={prefsVersion} onOpenDaily={() => setTab('daily')} dailyVersion={dailyVersion} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
         </View>
-        {visited.has('discover') && <View style={{ flex: 1, display: tab === 'discover' ? 'flex' : 'none' }}><DiscoverScreen active={tab === 'discover'} onOpenPost={openPost} initial={experience} onInitialConsumed={() => setExperience(null)} /></View>}
+        {visited.has('discover') && <View style={{ flex: 1, display: tab === 'discover' ? 'flex' : 'none' }}><DiscoverScreen active={tab === 'discover'} bibleRequest={bibleReq} onBibleConsumed={() => setBibleReq(null)} onPrefsChanged={() => { void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} onOpenPost={openPost} initial={experience} onInitialConsumed={() => setExperience(null)} /></View>}
         {visited.has('prayer') && <View style={{ flex: 1, display: tab === 'prayer' ? 'flex' : 'none' }}><PrayerScreen onOpenPost={openPost} onDiscover={() => setTab('discover')} /></View>}
         {tab === 'daily' && <DailyFaithScreen active muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => setDailyVersion((v) => v + 1)} onOpenScripture={openScripture} onOpenPrayer={() => setTab('prayer')} onDiscover={() => setTab('discover')} />}
         {visited.has('profile') && <View style={{ flex: 1, display: tab === 'profile' ? 'flex' : 'none' }}><ProfileScreen active={tab === 'profile'} onOpenPost={openPost} onOpenPrayerWall={() => setTab('prayer')} onExperience={openScripture} notesVersion={notesVersion} muted={muted} onOpenDaily={() => setTab('daily')} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} /></View>}
@@ -139,6 +143,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
         })}
       </View>}
     </SafeAreaView>
+    </BibleNavContext.Provider>
   );
 }
 
