@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { getStores } from '../db/open';
 import { isComplete, JOURNEY_STEPS, localDate } from '../daily/journey';
+import { dayStreak } from '../daily/streak';
 import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, radius, space, type } from '../theme';
 
@@ -10,12 +11,14 @@ export function useDailyStatus(version: number): { label: string; done: boolean 
   const [s, setS] = useState({ label: 'Today’s Five Minutes', done: false });
   useEffect(() => {
     let alive = true;
-    getStores().then((st) => st.library.getDay(localDate())).then((d) => {
+    getStores().then(async (st) => ({ d: await st.library.getDay(localDate()), days: await st.library.listDays(365) })).then(({ d, days }) => {
       if (!alive) return;
-      if (!d) return setS({ label: 'Today’s Five Minutes', done: false });
-      if (isComplete(d.steps)) return setS({ label: 'Done today', done: true });
+      const streak = dayStreak(days, localDate()).current;
+      const base = streak > 0 ? `Today · ${streak}-day streak` : 'Today’s Five Minutes';
+      if (!d) return setS({ label: base, done: false });
+      if (isComplete(d.steps)) return setS({ label: streak > 0 ? `Done · ${streak}-day streak` : 'Done today', done: true });
       const n = JOURNEY_STEPS.filter((x) => d.steps[x]).length;
-      setS({ label: n ? `Continue · ${n}/5` : 'Today’s Five Minutes', done: false });
+      setS({ label: n ? `Continue · ${n}/5` : base, done: false });
     }).catch(() => {});
     return () => { alive = false; };
   }, [version]);

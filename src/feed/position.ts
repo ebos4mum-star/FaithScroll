@@ -18,4 +18,6 @@ export async function loadPosition(repo: Repository): Promise<string | null> {
   try { const v = typeof localStorage !== 'undefined' ? localStorage.getItem(LS_KEY) : null; if (v) return v; } catch { /* ignore */ }
   return (await repo.getPref(FEED_POSITION_PREF).catch(() => null)) || null;
 }
+/** The first-run swipe cue is remembered in the on-device preferences, which "Clear data" erases with everything else. */
+export const SWIPE_HINT_PREF = 'p6.swipeHint';
 export function clearPosition(): void { try { if (typeof localStorage !== 'undefined') localStorage.removeItem(LS_KEY); } catch { /* ignore */ } }

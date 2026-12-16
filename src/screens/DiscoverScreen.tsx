@@ -130,7 +130,7 @@ function PostRow({ post, onPress, watched }: { post: Post; onPress: () => void; 
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${post.title} in Home`} style={({ pressed }) => [st.row, pressed && { opacity: 0.85 }]}>
       <View style={{ flex: 1 }}>
-        <Eyebrow tone="dim">{watched ? '✓ Watched · ' : ''}{FORMAT[post.media.format]} · {post.sourcePlatform}{post.biblicalLocation ? ` · ${post.biblicalLocation}` : ''}</Eyebrow>
+        <Eyebrow tone="dim">{watched ? 'Watched · ' : ''}{FORMAT[post.media.format]} · {post.sourcePlatform}{post.biblicalLocation ? ` · ${post.biblicalLocation}` : ''}</Eyebrow>
         <Text style={st.rowTitle} numberOfLines={2}>{post.title}</Text>
       </View>
       <Icon name="next" size={18} color={colors.textDim} />

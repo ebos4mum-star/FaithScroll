@@ -12,10 +12,19 @@ export function bookOf(reference: string): string {
   return m ? m[1] : reference.trim();
 }
 
+/**
+ * One collection per place: "Capernaum" and "Capernaum: the Town of Jesus" are the same place, so their stories share a collection. Only the part
+ * before a colon is used; nothing is removed from any story, and saved items, notes and prayers are keyed by story, not by collection name.
+ */
+export function placeOf(packName: string): string {
+  const base = packName.split(':')[0].trim();
+  return base || packName;
+}
+
 function valuesFor(p: Post, kind: FacetKind): string[] {
   const k = p.pack;
   switch (kind) {
-    case 'location': return [k.name];
+    case 'location': return [placeOf(k.name)];
     case 'character': return k.characters;
     case 'scripture': return [...new Set(k.scripture.map((s) => bookOf(s.reference)))];
     case 'miracle': return k.miracles;

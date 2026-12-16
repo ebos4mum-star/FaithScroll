@@ -9,7 +9,7 @@ import type { SqlDb } from '../src/db/types';
 import { POSTS } from '../src/data/posts';
 import { TRIVIA } from '../src/data/trivia';
 import { rankPosts, emptySignals, whyShown } from '../src/reco/engine';
-import { buildFacets, postsFor, searchCatalog, bookOf } from '../src/discover';
+import { buildFacets, postsFor, searchCatalog, bookOf, placeOf } from '../src/discover';
 import { pickJourneyPack, buildJourney, localDate, isComplete, JOURNEY_STEPS } from '../src/daily/journey';
 import { interleaveTrivia } from '../src/daily/trivia';
 import { applyReminder, parseTime, type ReminderAdapter } from '../src/daily/reminders';
@@ -181,7 +181,7 @@ describe('discover', () => {
   it('builds all six facets and filters posts', () => {
     const f = buildFacets(POSTS);
     for (const k of Object.keys(f) as (keyof typeof f)[]) expect(f[k].length).toBeGreaterThan(0);
-    expect(f.location).toHaveLength(17); // 10 bundled sample places + 7 distinct development location packs
+    expect(f.location.reduce((n, x) => n + x.postIds.length, 0)).toBe(POSTS.length); // every story stays in exactly one place collection
     const jesus = f.character.find((x) => x.value === 'Jesus')!;
     expect(postsFor(POSTS, 'character', 'Jesus')).toHaveLength(jesus.postIds.length);
   });
@@ -256,5 +256,19 @@ describe('view tracker', () => {
     t.tick(3000); t.leave(4000);
     expect(rec).toEqual(['b']);
     expect(dw).toEqual([['b', 2800]]);
+  });
+});
+
+
+describe('one collection per place', () => {
+  it('merges variants of a place name without dropping any story', () => {
+    expect(placeOf('Capernaum: the Town of Jesus')).toBe('Capernaum');
+    expect(placeOf('Bethlehem')).toBe('Bethlehem');
+    const facets = buildFacets(POSTS);
+    const total = facets.location.reduce((n, f) => n + f.postIds.length, 0);
+    expect(total).toBe(POSTS.length);
+    const names = facets.location.map((f) => f.value);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names.some((n) => n.includes(':'))).toBe(false);
   });
 });

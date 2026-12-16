@@ -1,4 +1,7 @@
 import { useBackHandler } from '../state/back';
+import { session as feedSession } from '../state/session';
+import { isReadingId, localDate, REF_PREFIX } from '../daily/journey';
+import { dayStreak } from '../daily/streak';
 import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
@@ -57,7 +60,7 @@ const GROUPS: [string, View_[]][] = [
   ['Your device', ['settings', 'data', 'support']],
 ];
 
-export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenPrayerWall, notesVersion, muted, onMutedChange, onPrefsChanged }: { active?: boolean; onOpenPost: (id: string) => void; onExperience: (reference: string) => void; onOpenPrayerWall: () => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
+export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenPrayerWall, notesVersion, muted, onMutedChange, onPrefsChanged, onOpenDaily }: { onOpenDaily?: () => void; active?: boolean; onOpenPost: (id: string) => void; onExperience: (reference: string) => void; onOpenPrayerWall: () => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
   const [view, setView] = useState<View_>('menu');
   useBackHandler(active && view !== 'menu', () => setView('menu'));
   const { community, session } = useCommunity();
@@ -76,7 +79,10 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
       .catch(() => {});
     return () => { alive = false; };
   }, [stores, view, notesVersion]);
-  const name = (id: string) => posts.find((p) => p.pack.id === id)?.pack.name ?? id;
+  const name = (id: string) => (isReadingId(id) ? id.slice(REF_PREFIX.length) : posts.find((p) => p.pack.id === id)?.pack.name ?? id);
+  const [streak, setStreak] = useState({ current: 0, doneToday: false, total: 0 });
+  useEffect(() => { if (stores && view === 'menu') stores.library.listDays(365).then((d) => setStreak(dayStreak(d, localDate()))).catch(() => {}); }, [stores, view, notesVersion]);
+  const lastPost = feedSession.feedPostId ? posts.find((p) => p.id === feedSession.feedPostId) : undefined;
 
   if (view === 'notifications') return <Sub title="Notifications" back={() => { setView('menu');  }}><NotificationsScreen onOpenPrayerWall={onOpenPrayerWall} onOpenPost={onOpenPost} onChanged={() => void community.unreadCount().then(setUnread).catch(() => {})} /></Sub>;
   if (view === 'guidelines') return <Sub title="Community guidelines" back={() => setView('menu')}><GuidelinesScreen /></Sub>;
@@ -90,6 +96,14 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
       <Page>
         <Column>
         <ScreenTitle title="Profile" subtitle="Your spiritual library" />
+        <View style={st.journeyCard} accessibilityLabel="Your journey">
+          <Text style={st.journeyBig}>{streak.current > 0 ? `${streak.current}-day streak` : 'Start your streak today'}</Text>
+          <Text style={st.privateD}>{streak.total} {streak.total === 1 ? 'journey' : 'journeys'} completed with Five Minutes with God. A missed day never loses anything.</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            {onOpenDaily && <Button label={streak.doneToday ? 'Revisit today’s journey' : 'Continue today’s Five Minutes'} onPress={onOpenDaily} />}
+            {lastPost && <Button label={`Continue watching: ${lastPost.pack.name}`} kind="ghost" onPress={() => onOpenPost(lastPost.id)} />}
+          </View>
+        </View>
         <View style={st.private} accessibilityLabel="Private by design">
           <Icon name="save" size={18} color={colors.olive} />
           <View style={{ flex: 1 }}>
@@ -347,6 +361,8 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
 }
 
 const st = lazyStyles(() => StyleSheet.create({
+  journeyCard: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.lg, marginBottom: space.lg },
+  journeyBig: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', marginBottom: space.xs },
   count: { color: colors.gold, fontFamily: serif, fontSize: type.bodyLg, fontWeight: '600', marginRight: space.sm },
   menuT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '600' },
   menuD: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginTop: 3 },

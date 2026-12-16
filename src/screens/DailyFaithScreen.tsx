@@ -6,6 +6,7 @@ import { POSTS } from '../data/posts';
 import { withoutHeld } from '../catalog/holds';
 import { useCommunity } from '../community/context';
 import { loadPrefs, savePrefs, type Prefs, DEFAULT_PREFS } from '../state/prefs';
+import { dayStreak } from '../daily/streak';
 import { buildJourney, buildReadingJourney, isComplete, isReadingId, JOURNEY_STEPS, localDate, pickJourneyPack, pickReadingRef, READING_PRAYER_STEPS, READING_STEP_LABEL, REF_PREFIX, STEP_LABEL, type JourneyStep } from '../daily/journey';
 import { applyReminder, expoReminderAdapter, parseTime } from '../daily/reminders';
 import type { DayProgress, ReflectionRecord } from '../db/library';
@@ -116,6 +117,8 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
   const done = isComplete(day.steps);
   const mediaH = Math.round(Math.min(width * 1.05, 440));
 
+  const streak = dayStreak(history, today);
+  const streakText = streak.current > 0 ? `${streak.current} ${streak.current === 1 ? 'day' : 'days'} in a row.` : 'A new streak begins today.';
   const doneCount = JOURNEY_STEPS.filter((s) => day.steps[s]).length;
   const idx = JOURNEY_STEPS.indexOf(step);
   const hour = new Date().getHours();
@@ -129,7 +132,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
         <Eyebrow>Five Minutes with God</Eyebrow>
         <Text style={st.greet} accessibilityRole="header">{doneCount === 0 ? greeting : done ? 'Thank you for this time' : 'Welcome back'}</Text>
         <Text style={st.date}>{niceDate}</Text>
-        <Text style={st.sub}>{done ? `You finished today’s journey: ${p ? p.name : journey.scripture.reference}. There is no streak to protect, so return whenever you can.` : `Five quiet minutes with ${p ? p.name : journey.scripture.reference}. Scripture, a short watch, a teaching, a prayer and one question to carry with you.`}</Text>
+        <Text style={st.sub}>{done ? `You finished today’s journey: ${p ? p.name : journey.scripture.reference}. ${streakText} Return whenever you can; missing a day never loses anything.` : `Five quiet minutes with ${p ? p.name : journey.scripture.reference}. Scripture, a short watch, a teaching, a prayer and one question to carry with you.`}</Text>
       </View>
       <View style={st.rail} accessibilityRole="tablist">
         {JOURNEY_STEPS.map((s, i) => {

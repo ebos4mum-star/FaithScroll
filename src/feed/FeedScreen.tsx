@@ -30,7 +30,7 @@ import { withoutHeld } from '../catalog/holds';
 import { preconnectHosts } from '../media/support';
 import { hasEmbedConsent } from '../media/embedConsent';
 
-import { loadPosition, savePosition } from './position';
+import { loadPosition, savePosition, SWIPE_HINT_PREF } from './position';
 import { DailyChip, DailyHero } from './DailyEntry';
 
 interface ViewToken {
@@ -136,14 +136,11 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
     if (cued.current || !restored.current || items.length < 2 || paused) return;
     cued.current = true;
     let msg: string | null = null;
-    if (initialIndex.current) msg = 'Continuing where you left off';
-    else {
-      try { if (typeof localStorage !== 'undefined' && !localStorage.getItem('faithscroll.swipeHint.v1')) { localStorage.setItem('faithscroll.swipeHint.v1', '1'); msg = 'Swipe up for the next story'; } } catch { /* storage blocked: no cue */ }
+    const show = () => { if (!msg) return; setShareNote(msg); const m = msg; setTimeout(() => setShareNote((n) => (n === m ? null : n)), 3500); };
+    if (initialIndex.current) { msg = 'Continuing where you left off'; show(); }
+    else if (repo.current) {
+      void repo.current.getPref(SWIPE_HINT_PREF).then((v) => { if (v) return; msg = 'Swipe up for the next story'; show(); void repo.current?.setPref(SWIPE_HINT_PREF, '1').catch(() => {}); }).catch(() => {});
     }
-    if (!msg) return;
-    setShareNote(msg);
-    const t = setTimeout(() => setShareNote((n) => (n === msg ? null : n)), 3500);
-    return () => clearTimeout(t);
   }, [items, size.h, paused, activeIndex]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -335,7 +332,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
           ) : <ActivityIndicator color={colors.gold} accessibilityLabel="Loading" />}
         </View>
       )}
-      {shareNote && <View style={styles.toast} accessibilityRole="alert"><Text style={styles.dbErr}>{shareNote}</Text></View>}
+      {shareNote && <View style={styles.toast} pointerEvents="none" accessibilityRole="alert"><Text style={styles.dbErr}>{shareNote}</Text></View>}
       {dbError && (
         <View style={styles.dbBar} accessibilityRole="alert">
           <Text style={styles.dbErr}>Your library could not be opened, so Home is showing the built-in catalog. Notes and saved items are unavailable until it opens.</Text>

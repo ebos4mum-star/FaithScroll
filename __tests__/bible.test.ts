@@ -70,3 +70,17 @@ describe('reading journeys (Daily Faith without a catalog)', () => {
     expect(isReadingId(REF_PREFIX + first)).toBe(true); expect(isReadingId('nazareth')).toBe(false);
   });
 });
+
+import { dayStreak } from '../src/daily/streak';
+describe('daily streak', () => {
+  const d = (date: string, ok = true) => ({ date, completedAt: ok ? 1 : null });
+  it('counts consecutive completed days, forgives an unfinished today, and restarts after a gap', () => {
+    expect(dayStreak([], '2026-12-16')).toEqual({ current: 0, doneToday: false, total: 0 });
+    expect(dayStreak([d('2026-12-16'), d('2026-12-15'), d('2026-12-14')], '2026-12-16')).toMatchObject({ current: 3, doneToday: true });
+    expect(dayStreak([d('2026-12-15'), d('2026-12-14')], '2026-12-16')).toMatchObject({ current: 2, doneToday: false });
+    expect(dayStreak([d('2026-12-16'), d('2026-12-14')], '2026-12-16').current).toBe(1);
+    expect(dayStreak([d('2026-12-12'), d('2026-12-16', false)], '2026-12-16').current).toBe(0);
+    expect(dayStreak([d('2026-03-01'), d('2026-02-28'), d('2026-02-27')], '2026-03-01').current).toBe(3); // month boundary
+    expect(dayStreak([d('2027-01-01'), d('2026-12-31')], '2027-01-01').current).toBe(2); // year boundary
+  });
+});
