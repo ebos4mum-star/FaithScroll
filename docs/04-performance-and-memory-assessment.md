@@ -24,7 +24,7 @@ Header 📊 button shows: players mounted now, **peak mounted** (should be 1), t
 
 ## Procedure for the real assessment
 1. Android release-like build (`npx expo run:android --variant release`) on a mid-range device; iPhone equivalent.
-2. Baseline: `adb shell dumpsys meminfo app.faithscroll.prototype` (note TOTAL PSS, "WebViews" and Native Heap) at launch.
+2. Baseline: `adb shell dumpsys meminfo app.faithscroll.mobile` (note TOTAL PSS, "WebViews" and Native Heap) at launch.
 3. Swipe through all 13 posts, 3 full passes; sample `dumpsys meminfo` after each pass and after 2 min idle. Expected shape if healthy: PSS plateaus; growth per pass ≈ 0.
 4. Repeat with `DEFAULT_WINDOW = { preloadAhead: 1, preloadBehind: 0 }`; compare PSS peak and ms-to-ready.
 5. `adb shell dumpsys gfxinfo` (janky frames) while paging; Xcode Instruments (Allocations, Core Animation FPS) on iOS.

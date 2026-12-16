@@ -47,7 +47,7 @@ Computed from `src/theme.ts` palettes:
 `src/theme.ts` exports palette, fonts (`serif`) and `BASIS_LABEL`; spacing, radii, type scale and elevation are literals repeated per file (e.g. `borderRadius: 14/18/28`, paddings 8/10/12/14/16/20). Seven stray hex colours remain in `EmbedPlayer.tsx` (player letterbox/fallback, defensible) and one in `kit.tsx` (the defect in UX-01). Impact is consistency drift rather than a user-visible bug today.
 
 ### UX-08 · P2 · App icon / splash may still be placeholders `[DEVICE: visual]`
-`docs/11-brand-assets-and-privacy.md` heading says current files are "Expo template placeholders" while Phase 3 notes say icons were produced. `assets/` contains `icon.png` (393 KB), adaptive foreground/background/monochrome, `splash-icon.png`, `favicon.png`. I could not judge them visually. The bundle id is still `app.faithscroll.prototype` and the app name is a "temporary name" per the brief.
+`docs/11-brand-assets-and-privacy.md` heading says current files are "Expo template placeholders" while Phase 3 notes say icons were produced. `assets/` contains `icon.png` (393 KB), adaptive foreground/background/monochrome, `splash-icon.png`, `favicon.png`. I could not judge them visually. The bundle id is still `app.faithscroll.mobile` and the app name is a "temporary name" per the brief.
 
 ### UX-09 · P3 · Loading/empty copy is inconsistent
 Feed: bare spinner (no text, no empty state, PR-04); wall: "Loading the wall…"; profile: "Opening your library…"; Discover/Daily have none (bundled data). `FeedScreen.tsx:252` shows developer text to users. Glyphs: "＋ Share a prayer request" uses a full-width plus rather than the icon set (the emoji test in `design.test.ts` does not cover it).

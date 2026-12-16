@@ -1,7 +1,7 @@
 # 09 · First internal TestFlight build — readiness (nothing submitted, no credentials touched)
 
 ## Verified in this repo (Linux container, no Xcode)
-- `npx expo prebuild --platform ios --no-install` in a throw-away copy succeeded and produced: bundle id `app.faithscroll.prototype`, version `1.0.0` build `1`, deployment target iOS 16.4, `ITSAppUsesNonExemptEncryption=false`, `UIUserInterfaceStyle=Automatic`, portrait, iPhone only, **empty entitlements file (no `aps-environment`)**, and `PrivacyInfo.xcprivacy`. Nothing from the scratch copy was committed.
+- `npx expo prebuild --platform ios --no-install` in a throw-away copy succeeded and produced: bundle id `app.faithscroll.mobile`, version `1.0.0` build `1`, deployment target iOS 16.4, `ITSAppUsesNonExemptEncryption=false`, `UIUserInterfaceStyle=Automatic`, portrait, iPhone only, **empty entitlements file (no `aps-environment`)**, and `PrivacyInfo.xcprivacy`. Nothing from the scratch copy was committed.
 - Hermes bundles for **iOS and Android** compile (`expo export`); 250 automated tests pass; `tsc` is clean.
 - **Not run:** a native iOS compile, signing, archive or upload (needs macOS/EAS; `api.expo.dev` is blocked here).
 
@@ -13,7 +13,7 @@ iOS distribution needs an Apple **Distribution certificate** and an **App Store 
 
 ## Owner inputs (blocking)
 1. Apple Developer Program membership; Team ID; App Store Connect access (App Manager or Admin).
-2. **Final bundle identifier** (reverse-DNS you control; permanent). Replace `app.faithscroll.prototype` in `app.json` (`ios.bundleIdentifier`, `android.package`).
+2. **Final bundle identifier** (reverse-DNS you control; permanent). Replace `app.faithscroll.mobile` in `app.json` (`ios.bundleIdentifier`, `android.package`).
 3. **Domain** for the YouTube Referer (`https://faithscroll.app` in `src/media/providers/youtube.ts` is a placeholder) plus privacy-policy and support URLs.
 4. Final app name and brand assets per `11-brand-assets-and-privacy.md`.
 5. Confirmation of the export-compliance answer (`ITSAppUsesNonExemptEncryption=false`: standard HTTPS only) — a legal declaration.

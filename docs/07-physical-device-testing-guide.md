@@ -59,10 +59,10 @@ Do each row on both phones.
 
 ## 5 · Memory and performance (20 min, Android)
 ```bash
-adb shell dumpsys meminfo app.faithscroll.prototype | head -40   # baseline after launch
+adb shell dumpsys meminfo app.faithscroll.mobile | head -40   # baseline after launch
 # swipe through all posts, 3 passes; after each pass:
-adb shell dumpsys meminfo app.faithscroll.prototype | grep -E "TOTAL|Native Heap|Java Heap|WebViews"
-adb shell dumpsys gfxinfo app.faithscroll.prototype | grep -E "Janky|50th|90th"
+adb shell dumpsys meminfo app.faithscroll.mobile | grep -E "TOTAL|Native Heap|Java Heap|WebViews"
+adb shell dumpsys gfxinfo app.faithscroll.mobile | grep -E "Janky|50th|90th"
 ```
 Record TOTAL PSS at baseline, after each pass, and after 2 min idle. **Healthy:** plateau, <~50 MB growth per pass. Also note ms-to-ready per provider from 📊 diagnostics. iPhone: Xcode → Instruments → Allocations + Time Profiler while swiping.
 

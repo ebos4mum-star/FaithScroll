@@ -2,7 +2,7 @@
 
 ## Native build status (checked in this repository)
 - `npx expo export --platform ios --platform android` succeeds: Android 1139 modules, iOS 1138 modules, each a ~10 MB Hermes bundle that includes the bundled World English Bible.
-- App id `app.faithscroll.prototype`, version 1.0.0. `eas.json` has `development` (dev client, internal), `preview` (internal) and `production` profiles.
+- App id `app.faithscroll.mobile`, version 1.0.0. `eas.json` has `development` (dev client, internal), `preview` (internal) and `production` profiles.
 - **Not done:** no installable iOS/Android build has been produced or run on a device. The build service cannot be reached from the cloud sandbox and iOS device builds need Apple signing credentials. No device results are claimed anywhere in the docs.
 
 ## Build for a phone (owner steps)

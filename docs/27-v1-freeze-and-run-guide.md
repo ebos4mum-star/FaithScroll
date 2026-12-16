@@ -50,7 +50,7 @@ A **development build** is required (not Expo Go) because of WebView and SQLite.
 Needs a Mac with Xcode and an Apple developer account for device installs.
 1. `npx expo run:ios --device` for a development build, **or** `npx eas-cli build --profile development --platform ios` (internal distribution; the device must be registered).
 2. `npm start` and open the build.
-3. Bundle id is `app.faithscroll.prototype` (change it before any store submission). TestFlight steps and the privacy manifest are in `docs/09-testflight-readiness.md`. **Do not start TestFlight yet.**
+3. Bundle id is `app.faithscroll.mobile` (change it before any store submission). TestFlight steps and the privacy manifest are in `docs/09-testflight-readiness.md`. **Do not start TestFlight yet.**
 
 ## 8 · Configuration (all optional for the V1 test run)
 Public, non-secret values only, set as `EXPO_PUBLIC_*` environment variables at build time: `EXPO_PUBLIC_PREVIEW`, `EXPO_PUBLIC_CATALOG_URL`, `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS`, `EXPO_PUBLIC_CATALOG_ALLOW_UNSIGNED`, `EXPO_PUBLIC_PRIVACY_URL`, `EXPO_PUBLIC_TERMS_URL`, `EXPO_PUBLIC_APPEALS_URL`, `EXPO_PUBLIC_SUPPORT_EMAIL`, and the Supabase URL and anon key (unused while authentication is on hold). Private signing keys and service keys must never be put in `EXPO_PUBLIC_*`.

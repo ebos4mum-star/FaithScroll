@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.faithscroll.prototype",
+      "bundleIdentifier": "app.faithscroll.mobile",
       "buildNumber": "1",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -81,7 +81,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.faithscroll.prototype"
+      "package": "app.faithscroll.mobile"
     },
     "web": {
       "bundler": "metro",
