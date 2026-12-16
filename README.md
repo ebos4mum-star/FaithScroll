@@ -4,6 +4,8 @@
 
 A local-first React Native (Expo, TypeScript) prototype that tests **official embedding** of YouTube, TikTok, Instagram and Facebook media in a vertical, Reels-style feed paired with biblical heritage, Scripture and prayer panels. No backend, no uploads, no AI calls, no scraping or downloading.
 
+> **V1 scope is frozen at commit `c95a359`. For running on web, Android and iOS, deferred items and the device test checklist, start with `docs/27-v1-freeze-and-run-guide.md`.** The Run section and layout notes below are from the early prototype and are partly out of date.
+
 > **Status: logic verified, playback NOT device-tested.** Start with `docs/00-status-matrix.md` (implemented / verified / mocked / needs-device) and `docs/07-physical-device-testing-guide.md`.
 
 ## Run
