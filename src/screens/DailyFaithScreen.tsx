@@ -31,6 +31,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
   const [remMsg, setRemMsg] = useState<string | null>(null);
   const today = localDate();
   const [loadErr, setLoadErr] = useState(false);
+  const [noContent, setNoContent] = useState(false); // nothing is published yet: not an error
   const [attempt, setAttempt] = useState(0);
   const [prayerSaved, setPrayerSaved] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -47,6 +48,8 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
       const [p, pr] = await Promise.all([s.repo.loadPosts().then((ps) => withoutHeld(ps, community)), loadPrefs(s.repo)]);
       if (!alive) return;
       setStores(s); setPosts(p); setPrefs(pr); setTime(pr.reminder ?? '');
+      setNoContent(p.length === 0);
+      if (p.length === 0) { setLoadErr(false); return; }
       let d = await s.library.getDay(today);
       if (!d) {
         const past = (await s.library.listDays()).map((x) => x.packId);
@@ -97,6 +100,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
     else setRemMsg(res.reason ?? 'Could not set the reminder.');
   };
 
+  if (noContent) return <Page><Column><ScreenTitle title="Five Minutes with God" subtitle="Scripture, a story, a prayer and a reflection" /><StateCard icon="daily" title="Today’s journey is almost ready" text="FaithScroll is preparing its first Bible-place stories. Each one is reviewed before it appears, and your daily journey begins as soon as the first is published." action={{ label: 'Check again', onPress: () => setAttempt((n) => n + 1) }} /></Column></Page>;
   if (loadErr && (!journey || !day)) return <Page><Column><ScreenTitle title="Five Minutes with God" subtitle="Today’s journey could not be prepared" /><StateCard icon="daily" title="Your library did not open" text="Nothing was lost. Try again; if it keeps happening, close and reopen FaithScroll." action={{ label: 'Try again', onPress: () => { setLoadErr(false); setAttempt((n) => n + 1); } }} /></Column></Page>;
   if (!journey || !day) return <Page><Column><ScreenTitle title="Five Minutes with God" subtitle="Preparing today’s journey…" /><Skeleton height={14} width="40%" /><Skeleton height={28} width="70%" style={{ marginTop: space.md }} /><Skeleton height={14} style={{ marginTop: space.lg }} /><Skeleton height={14} style={{ marginTop: space.sm }} /><Skeleton height={14} width="85%" style={{ marginTop: space.sm }} /></Column></Page>;
   const p = journey.pack;

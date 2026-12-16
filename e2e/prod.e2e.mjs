@@ -39,9 +39,16 @@ await test('the other four tabs open without sample content and without errors',
   await page.getByText('New stories are on their way').waitFor({ timeout: 20000 });
   for (const tab of ['Discover', 'Prayer', 'Daily Faith', 'Profile']) {
     await page.getByRole('tab', { name: tab }).click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1200);
     assert.equal(await page.getByText('Capernaum').count(), 0, `${tab}: no sample place`);
+    assert.equal(await page.getByText('Your library did not open').count(), 0, `${tab}: an empty catalog is not an error`);
   }
+});
+
+await test('Daily Faith explains that the first journey is being prepared', async (page) => {
+  await page.goto(url);
+  await page.getByRole('tab', { name: 'Daily Faith' }).click();
+  await page.getByText('Today’s journey is almost ready').waitFor({ timeout: 20000 });
 });
 
 await test('pre-launch: pages, headers and robots.txt all tell search engines to stay away', async (page) => {
