@@ -18,4 +18,4 @@ await p.getByRole('tab', { name: 'Home' }).click(); await p.getByRole('button', 
 await p.getByRole('tab', { name: /^Daily Faith/ }).click(); await p.getByText(/1-day streak/).first().waitFor({ timeout: 10000 }); ok('Daily Faith shows streak');
 assert.deepEqual(errs, []); ok('no page errors');
 const third = [...hosts].filter((h) => /youtube|tiktok|facebook|instagram|google/.test(h)); assert.deepEqual(third, []); ok('no third-party media hosts contacted');
-await p.screenshot({ path: process.argv[3] ?? 'live-profile.png' }); await b.close();
+await p.screenshot({ path: process.argv[3] ?? (process.env.TMPDIR ?? '/tmp') + '/faithscroll-live-check.png' }); await b.close();
