@@ -28,12 +28,11 @@ describe('every catalog reference is indexable', () => {
 });
 
 describe('Scripture explorer UI', () => {
-  it('shows direct connections, background and an external-link disclaimer, with no Bible text', async () => {
+  it('shows the Bible text, direct connections and background', async () => {
     const onOpen = jest.fn();
     await render(<ScriptureExplorer passage={parseRef(REF)!} posts={POSTS} onOpenPost={onOpen} />);
     await screen.findByText('Direct connections');
-    expect(screen.getByText(/does not contain the Bible text/i)).toBeTruthy();
-    expect(screen.getByLabelText(/Read the full chapter/)).toBeTruthy();
+    expect((await screen.findAllByText(/World English Bible/)).length).toBeGreaterThan(0);
     await fireEvent.press(screen.getAllByLabelText(/^Open /)[0]);
     expect(onOpen).toHaveBeenCalled();
   });

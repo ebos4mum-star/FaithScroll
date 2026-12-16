@@ -12,6 +12,7 @@ import type { DayProgress, ReflectionRecord } from '../db/library';
 import { EmbedPlayer } from '../media/EmbedPlayer';
 import { Button, Card, Empty, Eyebrow, Page, ScreenTitle, Section, Skeleton, StateCard } from '../ui/kit';
 import { Icon } from '../ui/Icon';
+import { PassageReader } from '../scripture/PassageReader';
 import { Column, Para, PrayerBlock, PubSection, ReflectionPanel } from '../feed/Publication';
 import { FadeIn, haptic } from '../ui/motion';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
@@ -141,7 +142,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
         {step === 'scripture' && (
           <PubSection title={journey.scripture.reference} first>
             <Para lede>{journey.scripture.summary}</Para>
-            <Text style={st.note}>Open your own Bible to read the passage in your preferred translation.</Text>
+            <PassageReader reference={journey.scripture.reference} />
             {onOpenScripture && <Button label="Experience this Scripture" kind="ghost" onPress={() => onOpenScripture(journey.scripture.reference)} />}
           </PubSection>
         )}

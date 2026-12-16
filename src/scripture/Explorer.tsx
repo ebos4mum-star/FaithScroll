@@ -1,25 +1,29 @@
-import { openExternal } from '../web/openExternal';
 import React, { useMemo } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import { browseScripture, experienceFor, groupByChapter, type Connection } from './index';
-import { externalChapterUrl, formatRef, type Passage } from './ref';
-import { safeExternalUrl } from '../community/guard';
+import { formatRef, type Passage } from './ref';
 import { BASIS_LABEL, colors, lazyStyles, serif, radius, space, type } from '../theme';
 import { Button, Card, Empty, Pill } from '../ui/kit';
+import { PassageReader } from './PassageReader';
+import { chapterCount } from './bible';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
 /**
  * "Experience this Scripture": everything in the catalog connected to a passage, with DIRECT and THEMATIC connections kept visibly apart.
- * No Bible text is shown here; only the explanations, prayers and reflections already attached to catalog posts.
+ * Above the connections sits the Bible text itself (bundled World English Bible, public domain): the verses, the chapter around them, and a
+ * chapter picker when only a book was chosen.
  */
 export function ScriptureExplorer({ passage, posts, onOpenPost, onPassage, onNote, onBack }: {
   passage: Passage; posts: Post[]; onOpenPost: (id: string) => void; onPassage?: (p: Passage) => void; onNote?: (p: Passage) => void; onBack?: () => void;
 }) {
   const exp = useMemo(() => experienceFor(posts, passage), [posts, passage]);
-  const chapters = useMemo(() => (passage.chapter === undefined ? browseScripture(posts).find((b) => b.book === passage.book)?.chapters ?? [] : []), [posts, passage]);
-  const link = safeExternalUrl(externalChapterUrl(passage));
+  const chapters = useMemo(() => {
+    if (passage.chapter !== undefined) return [];
+    const withPosts = new Map((browseScripture(posts).find((b) => b.book === passage.book)?.chapters ?? []).map((c) => [c.chapter, c.posts]));
+    return Array.from({ length: chapterCount(passage.book) }, (_, i) => ({ chapter: i + 1, posts: withPosts.get(i + 1) ?? 0 }));
+  }, [posts, passage]);
   const empty = exp.direct.length === 0 && exp.thematic.length === 0;
   return (
     <View>
@@ -27,18 +31,17 @@ export function ScriptureExplorer({ passage, posts, onOpenPost, onPassage, onNot
       <Text style={st.title} accessibilityRole="header">{exp.label}</Text>
       <View style={st.row}>
         {onNote && <Pill icon="note" label="Write a note on this passage" onPress={() => onNote(passage)} />}
-        {link && <Pill icon="external" label="Read the full chapter (external site)" onPress={() => openExternal(link)} />}
       </View>
-      <Text style={st.fine}>FaithScroll does not contain the Bible text. The link opens a third-party website in your browser.</Text>
+      {passage.chapter !== undefined && <PassageReader reference={passage} startInChapter showTitle={false} onChapter={(b, c) => onPassage?.({ book: b, chapter: c })} />}
 
       {chapters.length > 0 && (
         <View>
-          <Text style={st.h2}>Chapters with connected media</Text>
-          <View style={st.row}>{chapters.map((c) => <Pill key={c.chapter} label={`${c.chapter} (${c.posts})`} a11y={`${passage.book} chapter ${c.chapter}`} onPress={() => onPassage?.({ book: passage.book, chapter: c.chapter })} />)}</View>
+          <Text style={st.h2}>Choose a chapter</Text>
+          <View style={st.row}>{chapters.map((c) => <Pill key={c.chapter} label={c.posts ? `${c.chapter} · ${c.posts}` : String(c.chapter)} a11y={`${passage.book} chapter ${c.chapter}`} onPress={() => onPassage?.({ book: passage.book, chapter: c.chapter })} />)}</View>
         </View>
       )}
 
-      {empty && <Empty text={`Nothing in the catalog is connected to ${exp.label} yet. You can still write a note on it, read it through the link above, or explore related people and places in Discover.`} />}
+      {empty && <Empty text={`Nothing in the catalog is connected to ${exp.label} yet. You can still read it above, write a note on it, or explore related people and places in Discover.`} />}
 
       {exp.direct.length > 0 && (
         <View>

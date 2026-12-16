@@ -91,15 +91,16 @@ describe('licensed passages and "no Bible" guarantees', () => {
   it('the catalog contains no unlicensed or oversized quotation', () => {
     for (const p of POSTS) for (const s of p.pack.scripture) expect(validatePassage(s.reference, s.passage)).toEqual([]);
   });
-  it('ships no Bible database, reader, API client or translation selector', () => {
+  it('ships no Bible API client, other translations or translation selector; only the verified public-domain WEB is bundled', () => {
     const pkg = readFileSync('package.json', 'utf8');
     expect(pkg).not.toMatch(/bible-api|scrollmapper|react-native-bible|youversion|esv-api|biblia/i);
     const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = `${d}/${n}`; return statSync(p).isDirectory() ? walk(p) : [p]; });
     const files = walk('src').filter((f) => /\.(ts|tsx)$/.test(f));
     const code = files.map((f) => readFileSync(f, 'utf8')).join('\n');
-    expect(code).not.toMatch(/translationSelector|BibleReader|selectedTranslation|bible\.db/i);
-    expect(files.some((f) => /bible(reader|api|text)/i.test(f))).toBe(false);
+    expect(code).not.toMatch(/translationSelector|selectedTranslation|bible\.db/i);
     expect(walk('assets').some((f) => /\.(db|sqlite)$/.test(f))).toBe(false);
+    expect(readdirSync('assets/bible')).toEqual(['web']);
+    expect(readFileSync('assets/bible/web/NOTICE.txt', 'utf8')).toMatch(/Public domain/);
     // The only bulk scripture-shaped data is structural: 66 books, no verse text.
     expect(JSON.stringify(BOOKS).length).toBeLessThan(10_000);
     // No post quotes more than a short passage in total.

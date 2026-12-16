@@ -1,3 +1,4 @@
+import { PassageReader } from '../scripture/PassageReader';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { Claim } from '../types';
@@ -92,7 +93,7 @@ export function ScriptureEntry({ reference, summary, passage }: { reference: str
           <Text style={pub.quoteText}>{passage.text}</Text>
           <Text style={pub.quoteSrc}>{passage.translation} · {passage.attribution}</Text>
         </View>
-      ) : null}
+      ) : <PassageReader reference={reference} />}
     </View>
   );
 }

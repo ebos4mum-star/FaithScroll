@@ -1,0 +1,5 @@
+World English Bible (WEB), Classic edition, 2020 stable text, by eBible.org.
+Public domain. "World English Bible" is a trademark of eBible.org: the text must not be altered and still be called the World English Bible.
+Source: https://ebible.org/Scriptures/eng-web_usfm.zip (SHA-256 984d0b408d89bad316f591e10f333b6f8184462fba6e57cd9de557970c7c5fc1, downloaded 2026-12-16)
+Terms page: https://ebible.org/eng-web/copyright.htm (retrieved 2026-12-16): "The World English Bible is in the Public Domain ... You may copy, publish, ... and use the World English Bible as much as you want".
+Converted with scripts/import-web-bible.mjs: only markup (Strong's numbers, footnotes, cross references) is removed; the 66 books of the Protestant canon are included, apocrypha are not.

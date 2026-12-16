@@ -4,7 +4,7 @@ export type PlatformId = 'ios' | 'android' | 'web';
 
 const COMMON: PlatformNote[] = [
   { title: 'Your private data stays on this device', text: 'Notes, reflections, saved items, viewing history and what you like to see are stored only here. They are not synced between your phone, tablet and browsers. Use Export & restore to move them yourself.' },
-  { title: 'Not a Bible reader', text: 'FaithScroll shows videos, stories and short quotations that are licensed for it. It does not contain the Bible. Open your own Bible to read passages in full.' },
+  { title: 'Bible text', text: 'FaithScroll includes the World English Bible, a public-domain translation, so you can read the passages in each story and whole chapters without a connection. FaithScroll is not a full Bible-study app and does not offer other translations.' },
   { title: 'Content review', text: 'Teaching text labelled “Pending expert review” has not yet been checked by named reviewers.' },
 ];
 const WEB: PlatformNote[] = [

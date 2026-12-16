@@ -11,6 +11,7 @@ import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, serif, radius, space, type } from '../theme';
 import { InfoSheet, type SheetKind } from '../feed/Sheets';
 import { ScriptureExplorer } from '../scripture/Explorer';
+import { BibleBooks } from '../scripture/BibleBooks';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
 import { NoteSheet } from '../notes/NoteSheet';
 import type { Repository } from '../db/repository';
@@ -84,6 +85,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
                 {shown.map((p) => <PostRow key={p.id} post={p} onPress={() => onOpenPost(p.id)} />)}
               </Section>
             ) : (
+              <>
               <Section title={`Collections · ${FACET_LABEL[kind]}`}>
                 <View style={st.grid}>
                   {facets[kind].map((f) => (
@@ -94,8 +96,10 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
                     </View>
                   ))}
                 </View>
-                {!facets[kind].length && <StateCard icon="discover" title="Nothing here yet" text="New stories arrive with catalog updates." />}
+                {!facets[kind].length && kind !== 'scripture' && <StateCard icon="discover" title="Nothing here yet" text="New stories arrive with catalog updates." />}
               </Section>
+              {kind === 'scripture' && <BibleBooks onPick={(book) => setPassage({ book })} />}
+              </>
             )}
             <Section title="Stories to explore">
               <View style={st.grid}>

@@ -120,7 +120,7 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                     )}
                   </View>
                 ))}
-                <Footnote>Summaries are paraphrases written for FaithScroll. FaithScroll does not contain the full Bible; the Experience view can link to a full chapter on an external site.</Footnote>
+                <Footnote>Summaries are paraphrases written for FaithScroll. The Bible text is the World English Bible (public domain), stored on your device. Tap “Read all of chapter” to read the verses around it.</Footnote>
                 <ContinueCta label="Continue to Prayer" onPress={() => { haptic('tap'); onKind('prayer'); }} />
               </PubSection>
             )}

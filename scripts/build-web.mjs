@@ -63,11 +63,13 @@ else {
   writeFileSync(join(out, 'sitemap.xml'), site.sitemap(origin, list));
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${origin.replace(/\/+$/, '')}/sitemap.xml\n`);
 }
+// The offline Bible (public-domain World English Bible, about 4 MB): fetched per book on first read and kept by the service worker; not precached.
+cpSync(join(root, 'assets', 'bible', 'web'), join(out, 'bible', 'web'), { recursive: true });
 writeFileSync(join(out, '_headers'), site.headersFile({ supabaseHost: process.env.SUPABASE_HOST, catalogHost: process.env.CATALOG_HOST, prelaunch }));
 
 // Service worker: precache the app shell only (hashed bundles, wasm, icons). Story pages are fetched on demand.
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
-const shellFiles = walk(out).map((p) => '/' + relative(out, p).split('\\').join('/')).filter((u) => !u.startsWith('/story/') && !/^\/(sw\.js|_headers|sitemap\.xml|robots\.txt)$/.test(u));
+const shellFiles = walk(out).map((p) => '/' + relative(out, p).split('\\').join('/')).filter((u) => !u.startsWith('/story/') && !u.startsWith('/bible/') && !/^\/(sw\.js|_headers|sitemap\.xml|robots\.txt)$/.test(u));
 const id = createHash('sha256').update(shellFiles.join() + readFileSync(indexPath, 'utf8')).digest('hex').slice(0, 12);
 const sw = readFileSync(join(root, 'public', 'sw.js'), 'utf8').replace('__BUILD__', id).replace('__PRECACHE__', JSON.stringify(['/', ...shellFiles]));
 writeFileSync(join(out, 'sw.js'), sw);
