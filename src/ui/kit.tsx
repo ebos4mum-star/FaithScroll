@@ -1,3 +1,4 @@
+import { useReducedMotion } from './motion';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon, type IconName } from './Icon';
@@ -60,14 +61,16 @@ export function Eyebrow({ children, tone = 'gold' }: { children: React.ReactNode
 /** Pulsing placeholder block for content that is still loading. */
 export function Skeleton({ height = 16, width = '100%', radiusSize = radius.sm, style }: { height?: number; width?: number | `${number}%`; radiusSize?: number; style?: StyleProp<ViewStyle> }) {
   const v = useRef(new Animated.Value(0.4)).current;
+  const reduced = useReducedMotion();
   useEffect(() => {
+    if (reduced) { v.setValue(0.6); return; } // Reduce Motion: a still placeholder instead of a pulse
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(v, { toValue: 0.9, duration: 800, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
       Animated.timing(v, { toValue: 0.4, duration: 800, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
     ]));
     loop.start();
     return () => loop.stop();
-  }, [v]);
+  }, [v, reduced]);
   return <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ height, width, borderRadius: radiusSize, backgroundColor: colors.surfaceHi, opacity: v }, style]} />;
 }
 
@@ -99,8 +102,9 @@ export function Cover({ title, eyebrow, meta, height = 150, tone, onPress, a11y,
     <View style={[k.cover, { height, backgroundColor: image ? stage.bg : tones.bg }, style]}>
       {image ? <Image source={{ uri: image.url }} accessibilityLabel={image.alt} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
       {image ? <View style={k.coverShade} pointerEvents="none" /> : null}
-      {!image && <Text style={[k.coverGlyph, { color: tones.glyph }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{title.replace(/^(The|A)\s+/i, '').charAt(0).toUpperCase()}</Text>}
+      {!image && <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}><View style={[k.coverSun, { backgroundColor: tones.glyph }]} /></View>}
       <View style={{ flex: 1 }} />
+      {!image && <View style={[k.coverHorizon, { backgroundColor: tones.glyph }]} />}
       {eyebrow ? <Text style={[k.coverEyebrow, { color: image ? stage.gold : tones.fg }]}>{eyebrow}</Text> : null}
       <Text style={[k.coverTitle, { color: image ? stage.text : tones.title }]} numberOfLines={2}>{title}</Text>
       {meta ? <Text style={[k.coverMeta, { color: image ? stage.dim : tones.dim }]} numberOfLines={1}>{meta}</Text> : null}
@@ -159,6 +163,8 @@ export const k = lazyStyles(() => StyleSheet.create({
   stateTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, textAlign: 'center' },
   stateText: { color: colors.textDim, fontSize: type.body, lineHeight: 21, textAlign: 'center', maxWidth: 420 },
   cover: { borderRadius: radius.lg, padding: space.lg, overflow: 'hidden' },
+  coverSun: { position: 'absolute', right: space.lg, top: space.lg, width: 34, height: 34, borderRadius: 17, opacity: 0.32 },
+  coverHorizon: { height: StyleSheet.hairlineWidth * 2, opacity: 0.35, marginBottom: space.sm },
   coverGlyph: { position: 'absolute', right: space.md, top: space.xs, fontFamily: serif, fontSize: 72, lineHeight: 84, opacity: 0.3 },
   coverShade: { ...StyleSheet.absoluteFill as object, backgroundColor: 'rgba(18,17,14,0.55)' },
   coverCredit: { color: stage.dim, fontSize: 10, marginTop: space.xs, opacity: 0.85 },

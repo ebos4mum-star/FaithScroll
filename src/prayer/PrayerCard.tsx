@@ -1,13 +1,25 @@
+import { haptic } from '../ui/motion';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '../ui/Icon';
-import { colors, lazyStyles, radius, serif, space, type } from '../theme';
+import { colors, lazyStyles, radius, reading, serif, space, type } from '../theme';
 
 /**
  * A prayer request, presented as a letter rather than a post: who is asking (or "Anonymous"), the words in serif,
  * and a calm row of actions. The main gesture is "I prayed for you". There are no like counts, rankings or streaks.
  */
-export function PrayerCard(p: { who: string; anonymous?: boolean; category: string; answered?: boolean; tag?: string; body: string; footnote?: string; testimony?: string; children?: React.ReactNode }) {
+export function PrayerCard(p: { who: string; anonymous?: boolean; category: string; answered?: boolean; tag?: string; body: string; footnote?: string; testimony?: string; contemplative?: boolean; children?: React.ReactNode }) {
+  if (p.contemplative) {
+    // A prayer kept from a place: no avatar or metadata, just the place and the words, set with room to breathe.
+    return (
+      <View style={[st.card, st.still]} accessibilityLabel={`Prayer for ${p.who}`}>
+        <Text style={st.stillPlace}>{p.who}</Text>
+        <View style={st.stillRule} />
+        <Text style={st.stillBody}>{p.body}</Text>
+        {p.children}
+      </View>
+    );
+  }
   return (
     <View style={[st.card, p.answered && st.cardAnswered]} accessibilityLabel={`${p.anonymous ? 'Anonymous' : p.who} prayer request, ${p.category}${p.answered ? ', answered' : ''}`}>
       {p.tag ? <Text style={st.tag}>{p.tag}</Text> : null}
@@ -32,7 +44,7 @@ export function PrayerCard(p: { who: string; anonymous?: boolean; category: stri
 /** The one warm primary action on a request. Not a counter: pressing it quietly lets the person know. */
 export function PrayAction({ done, onPress, labelDone = 'You prayed', label = 'I prayed for you' }: { done: boolean; onPress: () => void; labelDone?: string; label?: string }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={done ? labelDone : label} accessibilityState={{ selected: done }} style={[st.pray, done && st.prayDone]}>
+    <Pressable onPress={() => { haptic('success'); onPress(); }} accessibilityRole="button" accessibilityLabel={done ? labelDone : label} accessibilityState={{ selected: done }} style={[st.pray, done && st.prayDone]}>
       <Icon name="prayer" size={16} color={done ? colors.olive : colors.onGold} strokeWidth={1.75} />
       <Text style={[st.prayText, done && { color: colors.olive }]}>{done ? labelDone : label}</Text>
     </Pressable>
@@ -63,6 +75,10 @@ export function Quote({ children, by }: { children: React.ReactNode; by?: string
 
 const st = lazyStyles(() => StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.xl, marginBottom: space.lg },
+  still: { paddingVertical: space.xxl, alignItems: 'center' },
+  stillPlace: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.6, textTransform: 'uppercase', textAlign: 'center' },
+  stillRule: { width: 36, height: 1, backgroundColor: colors.goldDim, marginVertical: space.lg },
+  stillBody: { color: colors.text, fontFamily: serif, fontStyle: 'italic', fontSize: reading.size, lineHeight: reading.line, textAlign: 'center' },
   cardAnswered: { borderLeftWidth: 3, borderLeftColor: colors.olive },
   tag: { color: colors.dawn, fontSize: type.caption, fontWeight: '700', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: space.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.md },

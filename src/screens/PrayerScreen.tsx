@@ -62,7 +62,7 @@ function SavedHeritagePrayers({ onOpenPost, onDiscover }: { onOpenPost?: (id: st
       {items.length === 0 ? (
         <StateCard icon="prayer" title="No saved place prayers yet" text="Open a story from Home or Discover, choose Prayer, and keep the prayer. It will wait for you here." action={onDiscover ? { label: 'Explore places', onPress: onDiscover } : undefined} />
       ) : items.map(({ sp, post }) => (
-        <PrayerCard key={sp.packId} who={post.pack.name} anonymous={false} category="Heritage prayer" answered={false} body={post.pack.prayer}>
+        <PrayerCard key={sp.packId} who={post.pack.name} anonymous={false} category="Heritage prayer" answered={false} contemplative body={post.pack.prayer}>
           <ActionRow>
             {onOpenPost && <QuietAction icon="heritage" label="Open the place" onPress={() => onOpenPost(post.id)} />}
             <QuietAction label="Remove" onPress={() => { void lib?.unsavePrayer(sp.packId).then(() => lib && load(lib)); }} />

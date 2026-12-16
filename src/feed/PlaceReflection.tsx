@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { LibraryStore, ReflectionRecord } from '../db/library';
 import { Button } from '../ui/kit';
+import { haptic } from '../ui/motion';
 import { Eyebrow } from '../ui/kit';
 import { colors, lazyStyles, radius, space, type } from '../theme';
 
@@ -20,7 +21,7 @@ export function PlaceReflection({ packId, placeName, questions }: { packId: stri
   const prompt = questions[q] ?? `What stays with you from ${placeName}?`;
   const save = async () => {
     if (!lib) return;
-    try { await lib.createReflection({ kind: 'free', packId, prompt, body }); setBody(''); setMsg('Saved to Profile → Personal reflections. Only on this device.'); await reload(lib); }
+    try { await lib.createReflection({ kind: 'free', packId, prompt, body }); haptic('success'); setBody(''); setMsg('Saved to Profile → Personal reflections. Only on this device.'); await reload(lib); }
     catch (e) { setMsg(String((e as Error).message)); }
   };
   return (

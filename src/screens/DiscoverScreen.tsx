@@ -88,7 +88,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
                 <View style={st.grid}>
                   {facets[kind].map((f) => (
                     <View key={f.value} style={{ width: `${100 / cols}%`, padding: space.xs }}>
-                      <Cover image={usableCoverImage(posts.find((x) => f.postIds.includes(x.id) && usableCoverImage(x.pack))?.pack)} title={f.value} meta={`${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`} height={cols >= 3 ? 150 : 136}
+                      <Cover image={usableCoverImage(posts.find((x) => f.postIds.includes(x.id) && usableCoverImage(x.pack))?.pack)} title={f.value} eyebrow={kind === 'location' ? posts.find((x) => f.postIds.includes(x.id))?.pack.region : undefined} meta={`${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`} height={cols >= 3 ? 150 : 136}
                         a11y={`${f.value}, ${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`}
                         onPress={() => { const bp = kind === 'scripture' ? parseRef(f.value) : null; if (bp) setPassage(bp); else setValue(f.value); }} />
                     </View>

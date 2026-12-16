@@ -284,12 +284,13 @@ await test('Profile list screens open in a browser (confirmation dialogs are in-
     await page.getByRole('tab', { name: 'Discover' }).click();
     await page.getByText('Sea of Galilee').first().click();
     await page.getByRole('button', { name: /Read the story of/ }).first().click();
+    await page.getByRole('button', { name: 'Continue to Scripture' }).click();
+    await page.getByRole('button', { name: 'Continue to Prayer' }).click(); // watching → learning → Scripture → praying
+    await page.getByRole('button', { name: 'Save this prayer' }).click();
+    await page.getByText('Saved to your library').waitFor();
     await page.getByLabel('Your reflection').last().fill('Lord, steady me in the storm.');
     await page.getByRole('button', { name: 'Save my reflection' }).click();
     await page.getByText('Saved to Profile').waitFor();
-    await page.getByRole('tab', { name: 'Prayer' }).last().click();
-    await page.getByRole('button', { name: 'Save this prayer' }).click();
-    await page.getByText('Saved to your library').waitFor();
     await page.getByRole('button', { name: 'Close panel' }).first().click(); await page.waitForTimeout(1200);
     await page.reload(); await page.waitForTimeout(2500);
     await page.getByRole('tab', { name: 'Prayer' }).click();

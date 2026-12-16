@@ -13,6 +13,7 @@ import { EmbedPlayer } from '../media/EmbedPlayer';
 import { Button, Card, Empty, Eyebrow, Page, ScreenTitle, Section, Skeleton, StateCard } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { Column, Para, PrayerBlock, PubSection, ReflectionPanel } from '../feed/Publication';
+import { FadeIn, haptic } from '../ui/motion';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
 export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onChanged, onOpenScripture, onOpenPrayer, onDiscover }: { active: boolean; muted: boolean; onMutedChange: (m: boolean) => void; onOpenPost: (id: string) => void; onChanged: () => void; onOpenScripture?: (reference: string) => void; onOpenPrayer?: () => void; onDiscover?: () => void }) {
@@ -73,6 +74,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
 
   const finish = async (s: JourneyStep) => {
     if (!stores || !day) return;
+    haptic(s === 'reflect' ? 'success' : 'tap');
     const upd = await stores.library.setStep(today, s, true);
     if (upd && isComplete(upd.steps)) await stores.library.completeDay(today);
     await refresh(stores);
@@ -131,7 +133,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
         })}
       </View>
 
-      <View style={st.stage}>
+      <FadeIn k={step} style={st.stage}>
         {step === 'scripture' && (
           <PubSection title={journey.scripture.reference} first>
             <Para lede>{journey.scripture.summary}</Para>
@@ -194,7 +196,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
           {step !== 'reflect' && <Button label={day.steps[step] ? 'Next ›' : 'Done — next step ›'} onPress={() => (day.steps[step] ? setStep(JOURNEY_STEPS[idx + 1]) : finish(step))} />}
           {step === 'reflect' && !day.steps.reflect && <Button label="Skip reflection" kind="ghost" onPress={() => finish('reflect')} />}
         </View>
-      </View>
+      </FadeIn>
 
       {Platform.OS !== 'web' ? <Section title="Daily reminder (optional)">
         <Card>

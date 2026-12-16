@@ -1,6 +1,6 @@
 import { BottomSheet, SheetFrame } from '../ui/kit';
 import { isPackReviewed } from '../content/review';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Claim, Post } from '../types';
 import { Icon, type IconName } from '../ui/Icon';
@@ -8,11 +8,22 @@ import { BASIS_LABEL, colors, lazyStyles, serif, radius, space, type } from '../
 import type { Repository } from '../db/repository';
 import { Column, ClaimBlock, Footnote, Para, PrayerBlock, PubHeader, PubSection, ReflectionPanel, ScriptureEntry } from './Publication';
 import { PlaceReflection } from './PlaceReflection';
+import { FadeIn, haptic } from '../ui/motion';
 const openStores = () => import('../db/open').then((m) => m.getStores());
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
 
 export type SheetKind = 'heritage' | 'scripture' | 'prayer';
+
+/** The quiet bridge from one panel to the next: watching, learning, Scripture, prayer, reflection. */
+function ContinueCta({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={s.continueCta}>
+      <Text style={s.continueText}>{label}</Text>
+      <Icon name="next" size={15} color={colors.gold} />
+    </Pressable>
+  );
+}
 
 function useOwnPrayerSave(packId: string | null, enabled: boolean) {
   const [saved, setSaved] = useState(false);
@@ -34,6 +45,8 @@ function useOwnPrayerSave(packId: string | null, enabled: boolean) {
 
 export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer, allPosts, onOpenPost, onPassageNote }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void; allPosts?: Post[]; onOpenPost?: (id: string) => void; onPassageNote?: (reference: string, post: Post) => void }) {
   const [exploring, setExploring] = useState<Passage | null>(null);
+  const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => { scroller.current?.scrollTo({ y: 0, animated: false }); }, [kind, post?.id]);
   // Discover (and anywhere else) can save a heritage prayer without the caller wiring it: the sheet reads and writes the same on-device library.
   const own = useOwnPrayerSave(post?.pack.id ?? null, !onTogglePrayer);
   if (!onTogglePrayer) { prayerSaved = own.saved; onTogglePrayer = own.toggle; }
@@ -58,7 +71,8 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close panel" style={s.closeBtn} hitSlop={6}><Icon name="close" size={18} color={colors.textDim} /></Pressable>
         </View>
         {p && post && (
-          <ScrollView contentContainerStyle={s.content}>
+          <ScrollView ref={scroller} contentContainerStyle={s.content}>
+            <FadeIn k={`${post.id}:${kind}`}>
             <Column>
             <PubHeader eyebrow={kind === 'heritage' ? p.category : kind === 'scripture' ? 'Scripture' : 'Prayer'} title={p.name} place={`${p.country ? p.country + ' · ' : ''}${p.region} · ${p.modernSetting}`}
               note={kind === 'heritage' ? (reviewed ? 'Reviewed by named reviewers.' : 'Pending expert review. Treat historical and archaeological notes as study aids and check them against reliable sources.') : undefined} />
@@ -83,7 +97,7 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                   ))}
                 </PubSection>
                 {(p.reflection || !!p.reflectionQuestions?.length) && <ReflectionPanel intro={p.reflection} questions={p.reflectionQuestions} />}
-                <PlaceReflection packId={p.id} placeName={p.name} questions={p.reflectionQuestions ?? []} />
+                <ContinueCta label="Continue to Scripture" onPress={() => { haptic('tap'); onKind('scripture'); }} />
                 <Footnote>Labels separate what the Bible says, what church tradition holds, and what archaeology or ancient sources support. Educational text is original to FaithScroll and has not yet had theological review.</Footnote>
               </>
             )}
@@ -107,17 +121,20 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                   </View>
                 ))}
                 <Footnote>Summaries are paraphrases written for FaithScroll. FaithScroll does not contain the full Bible; the Experience view can link to a full chapter on an external site.</Footnote>
+                <ContinueCta label="Continue to Prayer" onPress={() => { haptic('tap'); onKind('prayer'); }} />
               </PubSection>
             )}
             {kind === 'prayer' && (
               <>
                 <PrayerBlock title={`A prayer for ${p.name}`} text={p.prayer} anchors={p.prayerAnchors} />
                 {onTogglePrayer && (
-                  <Pressable onPress={onTogglePrayer} style={[s.ghostCta, prayerSaved && { backgroundColor: colors.oliveSoft }]} accessibilityRole="button" accessibilityLabel={prayerSaved ? 'Remove saved prayer' : 'Save this prayer'}>
+                  <Pressable onPress={() => { haptic('success'); onTogglePrayer?.(); }} style={[s.ghostCta, prayerSaved && { backgroundColor: colors.oliveSoft }]} accessibilityRole="button" accessibilityLabel={prayerSaved ? 'Remove saved prayer' : 'Save this prayer'}>
                     <Icon name="save" size={16} color={prayerSaved ? colors.olive : colors.text} filled={prayerSaved} />
                     <Text style={s.ghostText}>{prayerSaved ? 'Saved to your library' : 'Save this prayer'}</Text>
                   </Pressable>
                 )}
+                <Text style={s.afterPrayer}>When you have prayed, put into your own words what stays with you.</Text>
+                <PlaceReflection packId={p.id} placeName={p.name} questions={p.reflectionQuestions ?? []} />
               </>
             )}
             <Pressable onPress={onNote} style={s.noteCta} accessibilityRole="button">
@@ -125,6 +142,7 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
               <Text style={s.noteCtaText}>Write a Bible note about this</Text>
             </Pressable>
             </Column>
+            </FadeIn>
           </ScrollView>
         )}
       </View>
@@ -177,6 +195,9 @@ const s = lazyStyles(() => StyleSheet.create({
   expText: { color: colors.gold, fontWeight: '700', fontSize: type.small },
   ghostCta: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.xl, minHeight: 44 },
   ghostText: { color: colors.text, fontWeight: '600', fontSize: type.body },
+  continueCta: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.xl, marginTop: space.xl, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.goldDim },
+  continueText: { color: colors.gold, fontWeight: '700', fontSize: type.body, letterSpacing: 0.3 },
+  afterPrayer: { color: colors.textDim, fontFamily: serif, fontStyle: 'italic', fontSize: type.bodyLg, lineHeight: 24, textAlign: 'center', marginTop: space.xl },
   noteCta: { marginTop: space.xl, backgroundColor: colors.gold, borderRadius: radius.pill, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
   noteCtaText: { color: colors.onGold, fontWeight: '700' },
   h1: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', lineHeight: 28 },

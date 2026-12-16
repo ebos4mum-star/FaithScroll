@@ -64,6 +64,16 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
   const [stores, setStores] = useState<Stores | null>(null);
   const [posts, setPosts] = useState<Post[]>(POSTS);
   useEffect(() => { getStores().then(async (s) => { setStores(s); setPosts(await s.repo.loadPosts()); }).catch(() => {}); }, []);
+  // How much is in each part of the library, so the menu reads as a personal collection rather than a list of links.
+  const [counts, setCounts] = useState<Partial<Record<View_, number>>>({});
+  useEffect(() => {
+    if (!stores || view !== 'menu') return;
+    let alive = true;
+    Promise.all([stores.repo.exportNotes(), stores.repo.getUserStates(), stores.library.savedPrayers(), stores.library.listReflections(), stores.library.listDays(365), stores.library.listHistory()])
+      .then(([n, st_, sp, rf, dy, hs]) => alive && setCounts({ notes: n.length, saved: Object.values(st_).filter((x) => x.saved).length, prayers: sp.length, reflections: rf.length, daily: dy.filter((d) => d.completedAt).length, history: hs.length }))
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [stores, view, notesVersion]);
   const name = (id: string) => posts.find((p) => p.pack.id === id)?.pack.name ?? id;
 
   if (view === 'notifications') return <Sub title="Notifications" back={() => { setView('menu');  }}><NotificationsScreen onOpenPrayerWall={onOpenPrayerWall} onOpenPost={onOpenPost} onChanged={() => void community.unreadCount().then(setUnread).catch(() => {})} /></Sub>;
@@ -82,7 +92,7 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
           <Icon name="save" size={18} color={colors.olive} />
           <View style={{ flex: 1 }}>
             <Text style={st.privateT}>Private by design</Text>
-            <Text style={st.privateD}>You do not need an account. Notes, reflections, history, saved prayers and suggestions stay only on this device and are never uploaded. An optional community account is used only for shared features like the Prayer Wall.</Text>
+            <Text style={st.privateD}>Your notes, reflections, prayers and history stay on this device and are never uploaded. No account is needed.</Text>
           </View>
         </View>
         {GROUPS.map(([heading, keys]) => (
@@ -95,6 +105,7 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
                   <Pressable key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t} style={({ pressed }) => [st.item, i > 0 && st.itemSep, pressed && { backgroundColor: colors.surfaceHi }]}>
                     <View style={st.menuIcon}><Icon name={ic} size={18} color={colors.gold} /></View>
                     <View style={{ flex: 1 }}><Text style={st.menuT}>{t}{v === 'notifications' && unread > 0 ? `  ·  ${unread >= 100 ? '99+' : unread} unread` : ''}</Text><Text style={st.menuD}>{d}</Text></View>
+                    {counts[v] ? <Text style={st.count} accessibilityLabel={`${counts[v]} items`}>{counts[v]}</Text> : null}
                     <Icon name="next" size={18} color={colors.textFaint} />
                   </Pressable>
                 );
@@ -309,6 +320,7 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
 }
 
 const st = lazyStyles(() => StyleSheet.create({
+  count: { color: colors.gold, fontFamily: serif, fontSize: type.bodyLg, fontWeight: '600', marginRight: space.sm },
   menuT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '600' },
   menuD: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginTop: 3 },
   prayer: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 25, marginTop: space.sm },

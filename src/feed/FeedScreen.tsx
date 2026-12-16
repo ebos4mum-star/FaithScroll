@@ -17,6 +17,7 @@ import { NoteSheet } from '../notes/NoteSheet';
 import { rankPosts, emptySignals } from '../reco/engine';
 import { interleaveTrivia, type FeedItem } from '../daily/trivia';
 import { loadPrefs } from '../state/prefs';
+import { haptic } from '../ui/motion';
 import { TriviaPage } from './TriviaPage';
 import { ViewTracker } from './viewTracker';
 import { session } from '../state/session';
@@ -282,8 +283,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
               noteCount={noteCounts[item.id] ?? 0}
               onNote={() => setNotePost(item)}
               onMutedChange={onMutedChange}
-              onLike={() => patchState(item, { liked: !states[item.id]?.liked })}
-              onSave={() => patchState(item, { saved: !states[item.id]?.saved })}
+              onLike={() => { haptic('tap'); patchState(item, { liked: !states[item.id]?.liked }); }}
+              onSave={() => { haptic('tap'); patchState(item, { saved: !states[item.id]?.saved }); }}
               onComment={() => setCommentPost(item)}
               onShare={() => share(item)}
               onOpenSheet={(kind) => setSheet({ post: item, kind })}
