@@ -36,7 +36,7 @@ const shot = process.env.SHOTS;
 
 await step('app boots under the viewer restrictions (no WebAssembly, opaque origin) and shows onboarding', async () => { await f.getByText('Welcome to FaithScroll').waitFor({ timeout: 20000 }); });
 await step('skipping reaches the feed with the preview banner and a watch-on-provider card (no embedded player)', async () => {
-  await f.getByText('Skip for now').click();
+  await f.getByText('Skip for now').click({ timeout: 1500 }).catch(() => {});
   await f.getByText(/Private preview/).first().waitFor({ timeout: 15000 });
   await f.getByTestId('embed-preview').waitFor({ timeout: 15000 });
   assert.equal(await page.locator('iframe').count(), 1, 'no cross-site iframe');

@@ -13,7 +13,7 @@ await ctx.addInitScript(() => { try { localStorage.setItem('faithscroll.embedCon
 const page = await ctx.newPage();
 const failedHosts = new Map(); // host -> count
 page.on('requestfailed', (r) => { try { const h = new URL(r.url()).hostname; failedHosts.set(h, (failedHosts.get(h) ?? 0) + 1); } catch { /* */ } });
-await page.goto(url.replace('127.0.0.1', 'app.faithscroll.test')); /* TikTok refuses localhost-style embedder origins (error 2005), so test under a normal hostname */ await page.getByText('Skip for now').click(); await page.waitForTimeout(1500);
+await page.goto(url.replace('127.0.0.1', 'app.faithscroll.test')); /* TikTok refuses localhost-style embedder origins (error 2005), so test under a normal hostname */ await page.getByText('Skip for now').click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(1500);
 
 const who = () => page.evaluate(() => [...document.querySelectorAll('[aria-label^="Creator "]')].filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }).map((e) => e.getAttribute('aria-label').replace('Creator ', '')).join('|'));
 const scrollTo = async (i) => {

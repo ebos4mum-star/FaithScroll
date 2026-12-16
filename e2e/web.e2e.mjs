@@ -38,17 +38,18 @@ const test = async (name, fn) => {
   catch (e) { results.push([name, 'FAIL ' + e.message]); }
   await ctx.close();
 };
-const skipOnboarding = async (page) => { await page.getByText('Skip for now').click(); await page.waitForTimeout(500); };
+// Home is the feed itself: there is no welcome screen to skip. This only waits for the tab bar and asserts nothing sits in front of the feed.
+const skipOnboarding = async (page) => { await page.getByRole('tab', { name: 'Home' }).waitFor(); assert.equal(await page.getByText('Skip for now').count(), 0, 'no welcome screen before the feed'); await page.waitForTimeout(500); };
 
-await test('first run shows onboarding; skipping reaches the feed; choice persists across reload (IndexedDB)', async (page) => {
+await test('first run opens straight into the feed (no welcome screen) and stays there across reload (IndexedDB)', async (page) => {
   await page.goto(url);
-  await page.getByText('Welcome to FaithScroll').waitFor();
   await skipOnboarding(page);
   assert.ok(await page.getByRole('tab', { name: 'Discover' }).isVisible());
   await page.waitForTimeout(800); // debounce flush
   await page.reload();
   await page.getByRole('tab', { name: 'Discover' }).waitFor();
   assert.equal(await page.getByText('Welcome to FaithScroll').count(), 0);
+  assert.ok(await page.getByLabel(/^Creator /).first().isVisible(), 'the feed (creator attribution) is on screen');
 });
 
 await test('tabs update the URL; browser Back/Forward move between them', async (page) => {
@@ -167,15 +168,17 @@ await test('service worker never caches authenticated or private responses', asy
   assert.match(sw, /authorization/); assert.match(sw, /no-store/);
 });
 
-await test('shared-browser privacy: "Clear data" erases the library, tokens, caches and consent, and returns to first run', async (page) => {
+await test('shared-browser privacy: "Clear data" erases the library, tokens, caches and consent, and returns to a clean first run', async (page) => {
   await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(800);
   await page.evaluate(() => { localStorage.setItem('fs.auth.sb-token', 'x'); sessionStorage.setItem('fs.auth.sb-token', 'x'); localStorage.setItem('faithscroll.embedConsent.v1', '{"youtube":true}'); });
   await page.getByRole('tab', { name: 'Profile' }).click(); await page.getByLabel('Privacy').first().click();
   await page.getByLabel('Clear FaithScroll data from this browser').click();
   await page.locator('#fs-dialog button').last().click();
-  await page.getByText('Welcome to FaithScroll').waitFor({ timeout: 10000 });
+  await page.getByRole('tab', { name: 'Home' }).waitFor({ timeout: 10000 });
+  await page.waitForTimeout(1500);
   const left = await page.evaluate(async () => ({ ls: Object.keys(localStorage), ss: Object.keys(sessionStorage), caches: await caches.keys(), dbs: (await indexedDB.databases?.())?.map((d) => d.name) ?? [] }));
-  assert.deepEqual(left.ls.filter((k) => /^fs\.|faithscroll/.test(k)), []);
+  // The feed opens again straight after the wipe and may note its first position; everything the person had (sign-in, consent, library) is gone.
+  assert.deepEqual(left.ls.filter((k) => /^fs\.|faithscroll/.test(k) && k !== 'faithscroll.feedPost.v1'), []);
   assert.deepEqual(left.ss, []);
 });
 
@@ -211,7 +214,6 @@ await test('Profile list screens open in a browser (confirmation dialogs are in-
     for (const [w, h] of [[360, 740], [820, 1180], [1440, 900]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(url); await page.waitForTimeout(700);
-      if (await page.getByText('Skip for now').count()) await skipOnboarding(page);
       assert.ok(await page.getByRole('tab', { name: 'Discover' }).isVisible(), `nav visible at ${w}`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(overflow <= 1, `no horizontal overflow at ${w} (got ${overflow})`);

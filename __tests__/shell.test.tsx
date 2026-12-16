@@ -47,10 +47,8 @@ describe('App shell', () => {
     expect(TABS.map((t) => t.label)).toEqual(['Home', 'Discover', 'Prayer', 'Daily Faith', 'Profile']);
   });
 
-  it('shows onboarding first, then the tab bar once interests are chosen', async () => {
+  it('opens straight into the feed with the five-tab bar: no welcome or setup screen first', async () => {
     await render(<App />);
-    await screen.findByText('Welcome to FaithScroll');
-    await fireEvent.press(screen.getByLabelText('Skip for now'));
     for (const t of TABS) expect(await screen.findByLabelText(t.label)).toBeTruthy();
     expect(screen.queryByLabelText('Create')).toBeNull();
   });

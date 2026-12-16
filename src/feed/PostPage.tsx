@@ -43,16 +43,21 @@ interface Props {
  * One full-screen page. LAYOUT RULE: the player fills the area above the action bar and NOTHING is drawn
  * over it. Attribution, title and all eight actions live in the native bar below.
  */
+const BRAND_HEIGHT = 30;
+
 function PostPageImpl(p: Props) {
   const [status, setStatus] = useState<PlayerStatus>('idle');
   const m = p.post.media;
   const support = playbackSupport(m);
   // The note is part of the bar, so reserve its height up front: without it the eight actions are pushed past the page bottom (under the tab bar).
-  const { mediaW, mediaH } = pageLayout(p.width, p.height, ACTION_BAR_HEIGHT + (support.note ? NOTE_HEIGHT : 0));
+  const laid = pageLayout(p.width, p.height, ACTION_BAR_HEIGHT + (support.note ? NOTE_HEIGHT : 0));
+  // A slim FaithScroll mark sits above the video, never over it (providers forbid overlays on their players).
+  const mediaW = laid.mediaW, mediaH = Math.max(200, laid.mediaH - BRAND_HEIGHT);
   const onStatus = useCallback((st: PlayerStatus) => setStatus(st), []);
 
   return (
     <View style={{ width: p.width, height: p.height, backgroundColor: colors.bg }}>
+      <View style={styles.brand} accessibilityRole="header"><Text style={styles.brandText}>FaithScroll</Text></View>
       <View style={{ height: mediaH, backgroundColor: colors.mediaBg, alignItems: 'center' }}>
         {p.mounted && p.post.slides?.length ? (
           <Slideshow slides={p.post.slides} width={mediaW} height={mediaH} active={p.active} title={p.post.title} />
@@ -87,7 +92,7 @@ function PostPageImpl(p: Props) {
         </View>
         {support.note && p.active ? <Text style={styles.note} accessibilityRole="text" testID="playback-note">{support.note}</Text> : null}
         <Text style={styles.title} numberOfLines={2}>{p.post.title}</Text>
-        {p.post.biblicalLocation ? <View style={styles.locRow}><Icon name="pin" size={12} color={colors.olive} /><Text style={styles.loc} numberOfLines={1}>{p.post.biblicalLocation}</Text></View> : null}
+        {p.post.biblicalLocation ? <View style={styles.locRow}><Icon name="pin" size={12} color={colors.olive} /><Text style={styles.loc} numberOfLines={1}>{p.post.biblicalLocation}{p.post.pack.region ? <Text style={styles.locDim}> · {p.post.pack.region}</Text> : null}{p.post.pack.scripture?.length ? <Text style={styles.locDim}> · {p.post.pack.scripture.slice(0, 2).map((r) => r.reference).join(' · ')}</Text> : null}</Text></View> : null}
 
         <View style={styles.actions}>
           <View style={styles.social}>
@@ -131,6 +136,9 @@ function Action(a: { quiet?: boolean; count?: number; icon: IconName; filled?: b
 const FORMAT_LABEL = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
 const styles = lazyStyles(() => StyleSheet.create({
+  brand: { height: BRAND_HEIGHT, backgroundColor: colors.mediaBg, alignItems: 'center', justifyContent: 'center' },
+  brandText: { color: colors.gold, fontFamily: serif, fontSize: type.small, letterSpacing: 3, textTransform: 'uppercase', fontWeight: '600' },
+  locDim: { color: colors.textDim, fontWeight: '400' },
   note: { color: colors.textDim, fontSize: type.caption, lineHeight: 15, paddingHorizontal: space.xs },
   fmt: { color: colors.textDim, fontSize: type.caption },
   mute: { backgroundColor: colors.surfaceHi, borderRadius: radius.pill, minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' },

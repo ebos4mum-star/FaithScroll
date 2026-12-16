@@ -34,7 +34,7 @@ for (const [vname, vp] of Object.entries(VIEWS)) for (const scheme of ['light', 
       await p.goto(url);
       if (step === null) { await p.getByText('Welcome to FaithScroll').waitFor(); await p.waitForTimeout(500); }
       else {
-        await p.getByText('Skip for now').click(); await p.waitForTimeout(1200);
+        await p.getByText('Skip for now').click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(1200);
         // panels are reached from the feed; tabs from anywhere
         await step(p);
       }

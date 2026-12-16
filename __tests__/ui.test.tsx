@@ -69,7 +69,9 @@ describe('PostPage', () => {
     expect(screen.getByText(post.title)).toBeTruthy();
     expect(screen.getByText(`by ${post.creator.name}`)).toBeTruthy();
     expect(screen.getByText('YouTube')).toBeTruthy();
-    expect(screen.getByText(post.biblicalLocation!)).toBeTruthy();
+    expect(screen.getByText(new RegExp(post.biblicalLocation!))).toBeTruthy();
+    expect(screen.getByText(new RegExp(post.pack.region))).toBeTruthy(); // region and biblical connection sit with the place name
+    expect(screen.getByText('FaithScroll')).toBeTruthy(); // minimal brand mark above the video
     expect(screen.getByText('3')).toBeTruthy();
   });
   it('shows no engagement counts for demo actions', async () => {

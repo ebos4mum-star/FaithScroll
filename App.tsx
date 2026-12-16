@@ -7,7 +7,6 @@ import { DiscoverScreen } from './src/screens/DiscoverScreen';
 import { PrayerScreen } from './src/screens/PrayerScreen';
 import { DailyFaithScreen } from './src/screens/DailyFaithScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
-import { Onboarding } from './src/screens/Onboarding';
 import { getStores } from './src/db/open';
 import { maybeSyncCatalog } from './src/catalog/auto';
 import { POSTS } from './src/data/posts';
@@ -70,7 +69,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   const wide = isWeb && width >= WIDE_BREAKPOINT;
   const [notesVersion, setNotesVersion] = useState(0);
   const [prefsVersion, setPrefsVersion] = useState(0);
-  const [onboarding, setOnboarding] = useState<'loading' | 'show' | 'done'>('loading');
+  const [onboarding] = useState<'done'>('done'); // Home is the feed: there is no welcome or setup screen before it. Interests are chosen later in Profile → Settings.
   // Tabs that hold drafts or sub-navigation stay mounted once opened (audit PR-02/UX-04). Daily Faith is not retained: it owns a WebView.
   const [visited, setVisited] = useState<Set<Tab>>(() => new Set([session.tab]));
   useEffect(() => { setVisited((v) => (v.has(tab) ? v : new Set(v).add(tab))); }, [tab]);
@@ -86,7 +85,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   }, [tab, setTab]);
 
   useEffect(() => {
-    getStores().then(async (s) => { const p = await loadPrefs(s.repo); onAppearance(p.appearance); setOnboarding(p.onboarded ? 'done' : 'show'); }).catch(() => setOnboarding('done'));
+    getStores().then(async (s) => { const p = await loadPrefs(s.repo); onAppearance(p.appearance); if (!p.onboarded) await savePrefs(s.repo, { onboarded: true }); }).catch(() => {});
   }, [onAppearance]);
 
   // Background catalog refresh (static files only; no-op unless a catalog URL is configured at build time).
@@ -108,22 +107,6 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
     setFocus({ kind: 'scripture', reference });
   }, [setTab]);
   useBrowserNav({ tab, setTab, openPost, openScripture, focus, enabled: onboarding === 'done' && !IS_PREVIEW });
-
-  if (onboarding !== 'done') {
-    return (
-      <SafeAreaView style={styles.root} edges={['top', 'left', 'right', 'bottom']}>
-        <StatusBar barStyle={scheme === 'light' ? 'dark-content' : 'light-content'} />
-        {onboarding === 'loading' ? <ActivityIndicator color={colors.gold} style={{ flex: 1 }} /> : (
-          <Onboarding options={interestOptions(POSTS)} onDone={async (interests) => {
-            const s = await getStores().catch(() => null);
-            if (s) await savePrefs(s.repo, { interests, onboarded: true });
-            setPrefsVersion((v) => v + 1);
-            setOnboarding('done');
-          }} />
-        )}
-      </SafeAreaView>
-    );
-  }
 
   return (
     <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
