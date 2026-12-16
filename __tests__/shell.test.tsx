@@ -64,6 +64,7 @@ describe('App shell', () => {
   it('Prayer Wall is clearly labelled demonstration data with no fabricated counts', async () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Prayer'));
+    await fireEvent.press(await screen.findByLabelText('Community')); // without a live service the wall opens on the person's own list
     // Unconfigured backend: no fictional requests until the user explicitly asks to see samples.
     await screen.findByText(/not live in this build/i);
     expect(screen.queryByText(/Sample · demonstration only/)).toBeNull();
@@ -83,6 +84,7 @@ describe('App shell', () => {
   it('Prayer Wall: "I prayed for you" toggles to "You prayed"', async () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Prayer'));
+    await fireEvent.press(await screen.findByLabelText('Community'));
     await fireEvent.press(await screen.findByLabelText('Show sample requests (fictional)'));
     const btns = await screen.findAllByLabelText('I prayed for you');
     await fireEvent.press(btns[0]);

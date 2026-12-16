@@ -1,19 +1,42 @@
 import { BottomSheet, SheetFrame } from '../ui/kit';
 import { isPackReviewed } from '../content/review';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Claim, Post } from '../types';
 import { Icon, type IconName } from '../ui/Icon';
 import { BASIS_LABEL, colors, lazyStyles, serif, radius, space, type } from '../theme';
 import type { Repository } from '../db/repository';
 import { Column, ClaimBlock, Footnote, Para, PrayerBlock, PubHeader, PubSection, ReflectionPanel, ScriptureEntry } from './Publication';
+import { PlaceReflection } from './PlaceReflection';
+const openStores = () => import('../db/open').then((m) => m.getStores());
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
 
 export type SheetKind = 'heritage' | 'scripture' | 'prayer';
 
+function useOwnPrayerSave(packId: string | null, enabled: boolean) {
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!enabled || !packId) return;
+    let alive = true;
+    openStores().then((st) => st.library.savedPrayers()).then((l) => alive && setSaved(l.some((x) => x.packId === packId))).catch(() => {});
+    return () => { alive = false; };
+  }, [packId, enabled]);
+  const toggle = useCallback(async () => {
+    if (!packId) return;
+    const st = await openStores().catch(() => null);
+    if (!st) return;
+    if (saved) await st.library.unsavePrayer(packId); else await st.library.savePrayer(packId);
+    setSaved(!saved);
+  }, [packId, saved]);
+  return { saved, toggle };
+}
+
 export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer, allPosts, onOpenPost, onPassageNote }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void; allPosts?: Post[]; onOpenPost?: (id: string) => void; onPassageNote?: (reference: string, post: Post) => void }) {
   const [exploring, setExploring] = useState<Passage | null>(null);
+  // Discover (and anywhere else) can save a heritage prayer without the caller wiring it: the sheet reads and writes the same on-device library.
+  const own = useOwnPrayerSave(post?.pack.id ?? null, !onTogglePrayer);
+  if (!onTogglePrayer) { prayerSaved = own.saved; onTogglePrayer = own.toggle; }
   useEffect(() => { setExploring(null); }, [post?.id]);
   const tabs: [SheetKind, string, IconName][] = [['heritage', 'Heritage', 'heritage'], ['scripture', 'Scripture', 'scripture'], ['prayer', 'Prayer', 'prayer']];
   const p = post?.pack;
@@ -60,6 +83,7 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                   ))}
                 </PubSection>
                 {(p.reflection || !!p.reflectionQuestions?.length) && <ReflectionPanel intro={p.reflection} questions={p.reflectionQuestions} />}
+                <PlaceReflection packId={p.id} placeName={p.name} questions={p.reflectionQuestions ?? []} />
                 <Footnote>Labels separate what the Bible says, what church tradition holds, and what archaeology or ancient sources support. Educational text is original to FaithScroll and has not yet had theological review.</Footnote>
               </>
             )}

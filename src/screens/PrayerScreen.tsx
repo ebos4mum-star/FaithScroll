@@ -10,13 +10,18 @@ import { ActionRow, PrayAction, PrayerCard, QuietAction, Quote } from '../prayer
 import { Column } from '../feed/Publication';
 import { useCommunity } from '../community/context';
 import { CommunityWall } from './CommunityWall';
+import { POSTS } from '../data/posts';
+import type { Post } from '../types';
 import { colors, lazyStyles, space, type, radius } from '../theme';
 
 const FILTERS: [PrayerFilter, string][] = [['all', 'All'], ['open', 'Open'], ['answered', 'Answered'], ['mine', 'Mine']];
 
-export function PrayerScreen() {
+export function PrayerScreen({ onOpenPost, onDiscover }: { onOpenPost?: (postId: string) => void; onDiscover?: () => void } = {}) {
   const { community, ready } = useCommunity();
-  const [pane, setPane] = useState<'community' | 'mine'>('community');
+  // Until the community service is live there is nothing real on the wall, so the first thing shown is the person's own prayer list.
+  const [pane, setPane] = useState<'community' | 'mine'>(ready && community.status === 'ready' ? 'community' : 'mine');
+  const [chose, setChose] = useState(false);
+  useEffect(() => { if (!chose && ready) setPane(community.status === 'ready' ? 'community' : 'mine'); }, [ready, community.status, chose]);
   const [wallStore, setWallStore] = useState<LocalPrayerWall | null>(null);
   useEffect(() => { getStores().then((s) => setWallStore(s.wall)).catch(() => {}); }, []);
   const isSaved = useCallback((id: string) => wallStore?.isSavedRemote(id) ?? Promise.resolve(false), [wallStore]);
@@ -25,10 +30,10 @@ export function PrayerScreen() {
       <Column>
       <ScreenTitle title="Prayer Wall" subtitle="Carry one another's burdens" />
       <View style={st.row}>
-        <Pill label="Community" on={pane === 'community'} onPress={() => setPane('community')} />
-        <Pill label="My prayer list" on={pane === 'mine'} onPress={() => setPane('mine')} />
+        <Pill label="My prayer list" on={pane === 'mine'} onPress={() => { setChose(true); setPane('mine'); }} />
+        <Pill label="Community" on={pane === 'community'} onPress={() => { setChose(true); setPane('community'); }} />
       </View>
-      {pane === 'mine' ? <LocalList mode="mine" /> : !ready ? <Skeleton height={120} radiusSize={radius.lg} /> : community.status === 'ready' ? (
+      {pane === 'mine' ? <><SavedHeritagePrayers onOpenPost={onOpenPost} onDiscover={onDiscover} /><LocalList mode="mine" /></> : !ready ? <Skeleton height={120} radiusSize={radius.lg} /> : community.status === 'ready' ? (
         <CommunityWall isSaved={isSaved} onSave={async (r) => { await wallStore?.saveRemote(r); }} />
       ) : (
         <View>
@@ -38,6 +43,34 @@ export function PrayerScreen() {
       )}
       </Column>
     </Page>
+  );
+}
+
+/** Heritage prayers the person kept from a place, shown beside their own requests, each linked back to its place. */
+function SavedHeritagePrayers({ onOpenPost, onDiscover }: { onOpenPost?: (id: string) => void; onDiscover?: () => void }) {
+  const [list, setList] = useState<{ packId: string; savedAt: number }[] | null>(null);
+  const [err, setErr] = useState(false);
+  const [lib, setLib] = useState<import('../db/library').LibraryStore | null>(null);
+  const load = useCallback(async (l: import('../db/library').LibraryStore) => setList(await l.savedPrayers()), []);
+  useEffect(() => { getStores().then((s) => { setLib(s.library); return load(s.library); }).catch(() => setErr(true)); }, [load]);
+  if (err) return <StateCard icon="prayer" title="Saved prayers could not be loaded" text="Your library did not open. Your own prayer requests below still work." />;
+  if (!list) return <Skeleton height={90} radiusSize={radius.lg} />;
+  const items = list.flatMap((sp) => { const post: Post | undefined = POSTS.find((p) => p.pack.id === sp.packId); return post ? [{ sp, post }] : []; });
+  return (
+    <View>
+      <Text style={st.section}>Prayers from the places you have visited</Text>
+      {items.length === 0 ? (
+        <StateCard icon="prayer" title="No saved place prayers yet" text="Open a story from Home or Discover, choose Prayer, and keep the prayer. It will wait for you here." action={onDiscover ? { label: 'Explore places', onPress: onDiscover } : undefined} />
+      ) : items.map(({ sp, post }) => (
+        <PrayerCard key={sp.packId} who={post.pack.name} anonymous={false} category="Heritage prayer" answered={false} body={post.pack.prayer}>
+          <ActionRow>
+            {onOpenPost && <QuietAction icon="heritage" label="Open the place" onPress={() => onOpenPost(post.id)} />}
+            <QuietAction label="Remove" onPress={() => { void lib?.unsavePrayer(sp.packId).then(() => lib && load(lib)); }} />
+          </ActionRow>
+        </PrayerCard>
+      ))}
+      <Text style={st.section}>Your own requests</Text>
+    </View>
   );
 }
 
@@ -114,6 +147,7 @@ function LocalWall({ mode, onHideSamples }: { mode: 'mine' | 'sample'; onHideSam
 const st = lazyStyles(() => StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: space.xs },
   switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: space.sm },
+  section: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: space.lg, marginBottom: space.xs },
   lead: { color: colors.textDim, fontSize: type.small },
   input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 48, marginVertical: space.sm, fontSize: type.bodyLg },
   tag: { color: colors.dawn, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2 },

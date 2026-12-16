@@ -109,10 +109,10 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
   const back = () => setView('menu');
   if (!stores) return <Sub title="Loading" back={back}><Empty text="Opening your library…" /></Sub>;
   if (view === 'saved') return <Saved stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} />;
-  if (view === 'prayers') return <SavedPrayers stores={stores} posts={posts} back={back} />;
+  if (view === 'prayers') return <SavedPrayers stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} />;
   if (view === 'history') return <History stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} />;
   if (view === 'daily') return <DailyHistory stores={stores} name={name} back={back} />;
-  if (view === 'reflections') return <Reflections stores={stores} name={name} back={back} />;
+  if (view === 'reflections') return <Reflections stores={stores} name={name} posts={posts} onOpenPost={onOpenPost} back={back} />;
   if (view === 'settings') return <Settings stores={stores} posts={posts} muted={muted} onMutedChange={onMutedChange} onPrefsChanged={onPrefsChanged} back={back} />;
   return <Data stores={stores} back={back} />;
 }
@@ -149,7 +149,7 @@ function Saved({ stores, posts, onOpenPost, back }: { stores: Stores; posts: Pos
     </Sub>
   );
 }
-function SavedPrayers({ stores, posts, back }: { stores: Stores; posts: Post[]; back: () => void }) {
+function SavedPrayers({ stores, posts, onOpenPost, back }: { stores: Stores; posts: Post[]; onOpenPost: (id: string) => void; back: () => void }) {
   const [list, reload, loadErr] = useLoad(() => stores.library.savedPrayers(), [] as { packId: string; savedAt: number }[]);
   return (
     <Sub title="Saved prayers" back={back}>
@@ -162,7 +162,10 @@ function SavedPrayers({ stores, posts, back }: { stores: Stores; posts: Post[]; 
           <Card key={sp.packId}>
             <Text style={st.menuT}>{pack.name}</Text>
             <Text style={st.prayer}>{pack.prayer}</Text>
-            <Button label="Remove" kind="ghost" onPress={async () => { await stores.library.unsavePrayer(sp.packId); reload(); }} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              <Button label="Open the place" kind="ghost" onPress={() => { const post = posts.find((x) => x.pack.id === sp.packId); if (post) onOpenPost(post.id); }} />
+              <Button label="Remove" kind="ghost" onPress={async () => { await stores.library.unsavePrayer(sp.packId); reload(); }} />
+            </View>
           </Card>
         );
       })}
@@ -194,7 +197,7 @@ function DailyHistory({ stores, name, back }: { stores: Stores; name: (id: strin
     </Sub>
   );
 }
-function Reflections({ stores, name, back }: { stores: Stores; name: (id: string) => string; back: () => void }) {
+function Reflections({ stores, name, posts, onOpenPost, back }: { stores: Stores; name: (id: string) => string; posts: Post[]; onOpenPost: (id: string) => void; back: () => void }) {
   const [list, reload, loadErr] = useLoad(() => stores.library.listReflections(), [] as ReflectionRecord[]);
   const [text, setText] = useState('');
   const [edit, setEdit] = useState<{ uid: string; body: string } | null>(null);
@@ -205,8 +208,8 @@ function Reflections({ stores, name, back }: { stores: Stores; name: (id: string
       <Button label="Save reflection" disabled={!text.trim()} onPress={async () => { await stores.library.createReflection({ kind: 'free', prompt: 'Free reflection', body: text }); setText(''); reload(); }} />
       {list.map((r) => (
         <Card key={r.uid}>
-          <Text style={st.menuD}>{new Date(r.updatedAt).toLocaleDateString()} · {r.kind === 'daily' ? `Daily Faith · ${r.packId ? name(r.packId) : ''}` : 'Free reflection'}</Text>
-          {r.kind === 'daily' && <Text style={st.menuD}>{r.prompt}</Text>}
+          <Text style={st.menuD}>{new Date(r.updatedAt).toLocaleDateString()} · {r.kind === 'daily' ? `Daily Faith · ${r.packId ? name(r.packId) : ''}` : r.packId ? `Reflection · ${name(r.packId)}` : 'Free reflection'}</Text>
+          {(r.kind === 'daily' || r.packId) && <Text style={st.menuD}>{r.prompt}</Text>}
           {edit?.uid === r.uid ? (
             <>
               <TextInput value={edit.body} onChangeText={(b) => setEdit({ uid: r.uid, body: b })} multiline style={st.input} accessibilityLabel="Edit reflection" />
@@ -215,6 +218,7 @@ function Reflections({ stores, name, back }: { stores: Stores; name: (id: string
           ) : <Text style={st.prayer}>{r.body}</Text>}
           <View style={{ flexDirection: 'row' }}>
             <Button label="Edit" kind="ghost" onPress={() => setEdit({ uid: r.uid, body: r.body })} />
+            {r.packId && posts.some((x) => x.pack.id === r.packId) && <Button label="Open the place" kind="ghost" onPress={() => onOpenPost(posts.find((x) => x.pack.id === r.packId)!.id)} />}
             <Button label="Delete" kind="danger" onPress={() => Alert.alert('Delete reflection?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await stores.library.deleteReflection(r.uid); reload(); } }])} />
           </View>
         </Card>

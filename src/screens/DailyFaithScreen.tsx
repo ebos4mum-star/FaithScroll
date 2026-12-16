@@ -10,12 +10,12 @@ import { buildJourney, isComplete, JOURNEY_STEPS, localDate, pickJourneyPack, ST
 import { applyReminder, expoReminderAdapter, parseTime } from '../daily/reminders';
 import type { DayProgress, ReflectionRecord } from '../db/library';
 import { EmbedPlayer } from '../media/EmbedPlayer';
-import { Button, Card, Empty, Eyebrow, Page, ScreenTitle, Section, Skeleton } from '../ui/kit';
+import { Button, Card, Empty, Eyebrow, Page, ScreenTitle, Section, Skeleton, StateCard } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { Column, Para, PrayerBlock, PubSection, ReflectionPanel } from '../feed/Publication';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
-export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onChanged }: { active: boolean; muted: boolean; onMutedChange: (m: boolean) => void; onOpenPost: (id: string) => void; onChanged: () => void }) {
+export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onChanged, onOpenScripture, onOpenPrayer, onDiscover }: { active: boolean; muted: boolean; onMutedChange: (m: boolean) => void; onOpenPost: (id: string) => void; onChanged: () => void; onOpenScripture?: (reference: string) => void; onOpenPrayer?: () => void; onDiscover?: () => void }) {
   const { community } = useCommunity();
   const { width } = useWindowDimensions();
   const [stores, setStores] = useState<Stores | null>(null);
@@ -29,6 +29,10 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
   const [time, setTime] = useState('');
   const [remMsg, setRemMsg] = useState<string | null>(null);
   const today = localDate();
+  const [loadErr, setLoadErr] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [prayerSaved, setPrayerSaved] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const refresh = useCallback(async (s: Stores) => {
     const [d, h, r] = await Promise.all([s.library.getDay(today), s.library.listDays(), s.library.listReflections()]);
@@ -50,9 +54,16 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
       await refresh(s);
       const first = JOURNEY_STEPS.find((x) => !d!.steps[x]);
       if (first) setStep(first);
-    })().catch(() => {});
+      setLoadErr(false);
+    })().catch(() => { if (alive) setLoadErr(true); });
     return () => { alive = false; };
-  }, [today, refresh]);
+  }, [today, refresh, attempt]);
+  useEffect(() => { if (!stores || !day) return; void stores.library.savedPrayers().then((l) => setPrayerSaved(l.some((x) => x.packId === day.packId))).catch(() => {}); }, [stores, day]);
+  const togglePrayer = async () => {
+    if (!stores || !day) return;
+    if (prayerSaved) await stores.library.unsavePrayer(day.packId); else await stores.library.savePrayer(day.packId);
+    setPrayerSaved(!prayerSaved);
+  };
 
   const journey = useMemo(() => {
     if (!day) return null;
@@ -69,8 +80,10 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
     if (next) setStep(next);
     onChanged();
   };
+  const todays = reflections.find((r) => r.kind === 'daily' && r.refDate === today) ?? null;
   const saveReflection = async () => {
     if (!stores || !journey || !text.trim()) return;
+    if (todays) { await stores.library.updateReflection(todays.uid, text); setText(''); setEditing(false); await refresh(stores); return; }
     await stores.library.createReflection({ kind: 'daily', refDate: today, packId: journey.pack.id, prompt: journey.reflectionPrompt, body: text });
     setText('');
     await finish('reflect');
@@ -82,6 +95,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
     else setRemMsg(res.reason ?? 'Could not set the reminder.');
   };
 
+  if (loadErr && (!journey || !day)) return <Page><Column><ScreenTitle title="Five Minutes with God" subtitle="Today’s journey could not be prepared" /><StateCard icon="daily" title="Your library did not open" text="Nothing was lost. Try again; if it keeps happening, close and reopen FaithScroll." action={{ label: 'Try again', onPress: () => { setLoadErr(false); setAttempt((n) => n + 1); } }} /></Column></Page>;
   if (!journey || !day) return <Page><Column><ScreenTitle title="Five Minutes with God" subtitle="Preparing today’s journey…" /><Skeleton height={14} width="40%" /><Skeleton height={28} width="70%" style={{ marginTop: space.md }} /><Skeleton height={14} style={{ marginTop: space.lg }} /><Skeleton height={14} style={{ marginTop: space.sm }} /><Skeleton height={14} width="85%" style={{ marginTop: space.sm }} /></Column></Page>;
   const p = journey.pack;
   const done = isComplete(day.steps);
@@ -122,6 +136,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
           <PubSection title={journey.scripture.reference} first>
             <Para lede>{journey.scripture.summary}</Para>
             <Text style={st.note}>Open your own Bible to read the passage in your preferred translation.</Text>
+            {onOpenScripture && <Button label="Experience this Scripture" kind="ghost" onPress={() => onOpenScripture(journey.scripture.reference)} />}
           </PubSection>
         )}
         {step === 'watch' && (
@@ -143,12 +158,36 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
             <Para>{p.spiritual}</Para>
           </PubSection>
         )}
-        {step === 'prayer' && <PrayerBlock title="Pray" text={p.prayer} anchors={p.prayerAnchors} />}
+        {step === 'prayer' && (
+          <>
+            <PrayerBlock title="Pray" text={p.prayer} anchors={p.prayerAnchors} />
+            <View style={st.steps}>
+              <Button label={prayerSaved ? 'Saved to your prayer list' : 'Keep this prayer'} kind={prayerSaved ? 'ghost' : 'primary'} onPress={() => void togglePrayer()} />
+              {onOpenPrayer && <Button label="My prayer list" kind="ghost" onPress={onOpenPrayer} />}
+            </View>
+          </>
+        )}
         {step === 'reflect' && (
           <>
             <ReflectionPanel intro={journey.reflectionPrompt} />
-            <TextInput value={text} onChangeText={setText} multiline placeholder="Write privately. Saved only on this device." placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Your reflection" />
-            <Button label="Save reflection & finish" onPress={saveReflection} disabled={!text.trim()} />
+            {todays && !editing ? (
+              <Card>
+                <Text style={st.note}>Your reflection today (saved on this device)</Text>
+                <Text style={st.body}>“{todays.body}”</Text>
+                <Button label="Edit" kind="ghost" onPress={() => { setText(todays.body); setEditing(true); }} />
+              </Card>
+            ) : (
+              <>
+                <TextInput value={text} onChangeText={setText} multiline placeholder="Write privately. Saved only on this device." placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Your reflection" />
+                <Button label={todays ? 'Save changes' : 'Save reflection & finish'} onPress={saveReflection} disabled={!text.trim()} />
+              </>
+            )}
+            {done && (
+              <View style={st.steps}>
+                {onDiscover && <Button label="Explore more places" kind="ghost" onPress={onDiscover} />}
+                {onOpenPrayer && <Button label="Go to prayer" kind="ghost" onPress={onOpenPrayer} />}
+              </View>
+            )}
           </>
         )}
         <View style={st.nav}>

@@ -74,6 +74,13 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
             {shown ? (
               <Section title={`${FACET_LABEL[kind]} › ${value}`}>
                 <Pill label="← All " onPress={() => setValue(null)} a11y="Back to all values" />
+                {[...new Map(shown.map((p) => [p.pack.id, p])).values()].slice(0, 3).map((p) => (
+                  <Pressable key={p.pack.id} onPress={() => setSheet({ post: p, kind: 'heritage' })} accessibilityRole="button" accessibilityLabel={`Read the story of ${p.pack.name}`} style={st.storyCta}>
+                    <Icon name="heritage" size={18} color={colors.onGold} />
+                    <Text style={st.storyCtaText}>Read the story of {p.pack.name}</Text>
+                    <Icon name="next" size={14} color={colors.onGold} />
+                  </Pressable>
+                ))}
                 {shown.map((p) => <PostRow key={p.id} post={p} onPress={() => onOpenPost(p.id)} />)}
               </Section>
             ) : (
@@ -126,6 +133,8 @@ function PostRow({ post, onPress }: { post: Post; onPress: () => void }) {
 }
 
 const st = lazyStyles(() => StyleSheet.create({
+  storyCta: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.gold, borderRadius: radius.pill, minHeight: 48, paddingHorizontal: space.lg, marginVertical: space.sm },
+  storyCtaText: { flex: 1, color: colors.onGold, fontWeight: '700', fontSize: type.body },
   searchWrap: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.lg, marginBottom: space.md },
   search: { flex: 1, color: colors.text, paddingVertical: space.md, fontSize: type.bodyLg, minHeight: 48, outlineStyle: 'none' } as object,
   facetRow: { gap: space.lg, paddingVertical: space.xs, paddingRight: space.lg },

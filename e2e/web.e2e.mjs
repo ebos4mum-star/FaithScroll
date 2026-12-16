@@ -279,6 +279,27 @@ await test('Profile list screens open in a browser (confirmation dialogs are in-
     assert.equal(await current(page), before, 'after reload: ' + await current(page));
   });
 
+  await test('journey: a place\u2019s prayer and reflection are kept, reach the Prayer tab and Profile, and survive a reload', async (page) => {
+    await page.goto(url); await skipOnboarding(page);
+    await page.getByRole('tab', { name: 'Discover' }).click();
+    await page.getByText('Sea of Galilee').first().click();
+    await page.getByRole('button', { name: /Read the story of/ }).first().click();
+    await page.getByLabel('Your reflection').last().fill('Lord, steady me in the storm.');
+    await page.getByRole('button', { name: 'Save my reflection' }).click();
+    await page.getByText('Saved to Profile').waitFor();
+    await page.getByRole('tab', { name: 'Prayer' }).last().click();
+    await page.getByRole('button', { name: 'Save this prayer' }).click();
+    await page.getByText('Saved to your library').waitFor();
+    await page.getByRole('button', { name: 'Close panel' }).first().click(); await page.waitForTimeout(1200);
+    await page.reload(); await page.waitForTimeout(2500);
+    await page.getByRole('tab', { name: 'Prayer' }).click();
+    await page.getByText('Prayers from the places you have visited').waitFor();
+    assert.ok(await page.getByRole('button', { name: 'Open the place' }).count() >= 1, 'saved prayer links back to its place');
+    await page.getByRole('tab', { name: 'Profile' }).click();
+    await page.getByText('Personal reflections').first().click();
+    await page.getByText('Lord, steady me in the storm.').waitFor();
+  });
+
   await test('feed: Facebook and Instagram show an honest note and no dead mute button; YouTube and TikTok keep the sound control', async (page) => {
     await page.goto(url); await skipOnboarding(page);
     let sawFb = false, sawYt = false;
