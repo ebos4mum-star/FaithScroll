@@ -1,6 +1,8 @@
 # Phone dashboard and publishing (Cloudflare + signed catalogs)
 
-> **ON HOLD (owner decision, 2026-12-15).** The private content repository, GitHub Actions publishing and Cloudflare Access are paused until the app and the first content library are ready. Everything built is preserved: the three Cloudflare Pages projects, the workflows, the phone dashboard and the private-repo template. Development continues on media, content and core features. Resume from the setup steps below when you are ready.
+> **RESUMED 2026-12-16 (Phase 4).** Status below: the GitHub Actions billing lock is still active (jobs fail with "not started because your account is locked due to a billing issue"), so nothing can be deployed yet. From the build sandbox, direct Cloudflare uploads are refused (authorization failure on `/pages/assets/check-missing`), so deployment must run from GitHub Actions. Cloudflare Access is not enabled on the account. The three Pages projects exist and are reused; their `*.pages.dev` URLs return HTTP 500/522 until a real deployment is made. Added tests prove that only `ready` entries enter the signed catalog and that reviewer names, notes and keys never appear in uploaded files.
+>
+> **Previously ON HOLD (owner decision, 2026-12-15).** The private content repository, GitHub Actions publishing and Cloudflare Access are paused until the app and the first content library are ready. Everything built is preserved: the three Cloudflare Pages projects, the workflows, the phone dashboard and the private-repo template. Development continues on media, content and core features. Resume from the setup steps below when you are ready.
 
 The code repository is **public** (kept public until development is complete). Because of that, **nothing confidential lives in it**:
 

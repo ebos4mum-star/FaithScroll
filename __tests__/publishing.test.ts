@@ -134,3 +134,37 @@ describe('publishing workflow end to end', () => {
     expect(() => planRollback(root, 99)).toThrow(/no saved copy/);
   });
 });
+
+describe('what can and cannot reach the production catalog', () => {
+  const published = (): string[] => {
+    const m = JSON.parse(distFiles()['manifest.json'] ?? '{}');
+    return (m.items ?? []).filter((i: { kind: string }) => i.kind === 'post').map((i: { id: string }) => i.id);
+  };
+  const allDist = () => Object.values(distFiles()).join('\n');
+
+  it('only entries marked ready (published) are in the catalog; draft, review, approved, rejected and unpublished never are', () => {
+    const statuses = ['draft', 'review', 'approved', 'rejected', 'unpublished'] as const;
+    const ids = ['yt01', 'yt02', 'yt03', 'yt04', 'yt05'];
+    setFile({ version: 1, entries: [
+      mkEntry('live', '5t6EEYsx81E'),
+      ...statuses.map((s, i) => mkEntry(`not-${s}`, `AAAAAAAA${ids[i].slice(2)}${i}`.slice(0, 11), { status: s, approval: { by: 'Fictional Approver', on: '2027-01-01' } })),
+    ] });
+    generate(root, true);
+    const ids2 = published();
+    expect(ids2).toContain('live');
+    for (const s of statuses) expect(ids2).not.toContain(`not-${s}`);
+  });
+
+  it('development sample posts never appear in a signed catalog', () => {
+    const dev = CATALOG_POSTS.map((p) => p.id);
+    const ids2 = published();
+    for (const id of dev) expect(ids2).not.toContain(id);
+  });
+
+  it('reviewer names, evidence, approvals and notes never appear in anything that is uploaded', () => {
+    setFile({ version: 1, entries: [mkEntry('live', '5t6EEYsx81E', { notes: 'PRIVATE-OWNER-NOTE', approval: { by: 'Secret Approver Name', on: '2027-01-01' } })] });
+    generate(root, true);
+    const out = allDist();
+    for (const secret of ['Fictional Test Reviewer', 'Secret Approver Name', 'PRIVATE-OWNER-NOTE', 'Fixture', 'BEGIN PRIVATE KEY', key.privatePem.split('\n')[1]]) expect(out).not.toContain(secret);
+  });
+});
