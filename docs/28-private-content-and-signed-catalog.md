@@ -11,8 +11,8 @@ phone dashboard (behind Cloudflare Access, later) ─► private repo FaithScrol
 apps ─► fetch catalog (CORS open, read-only) ─► verify Ed25519 signature with the PUBLIC key built into the app ─► show published items. No app update.
 ```
 - **Only entries with status `ready` can be published**, and validation requires reviewer sign-offs, rights confirmation and a duration. Draft, review, approved, rejected and unpublished entries never enter the catalog (tests: `__tests__/publishing.test.ts`).
-- **Signing key:** generated on 2026-12-16 and stored only as the encrypted Pages secret `CATALOG_SIGNING_KEY` on `faithscroll-catalog` (key id `k1`). It was never written to disk, a log or any repository. Cloudflare cannot show it again. If it is ever lost or suspected leaked: generate a new key, add it as `k2`, ship `k1:…,k2:…` in `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS` (a web rebuild), then switch signing to `k2`.
-- **Public key** (safe to publish): `k1:RIaoBhazvWDt8fjmOllSIJk31JIxLoPwXneNVONrPxo=` — set as `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS` on `faithscroll-app`.
+- **Signing key:** regenerated on 2026-12-16 when the catalog project was recreated as a Git-connected project, and stored only as the encrypted Pages secret `CATALOG_SIGNING_KEY` on `faithscroll-catalog` (key id `k1`). It was never written to disk, a log or any repository. Cloudflare cannot show it again. If it is ever lost or suspected leaked: generate a new key, add it as `k2`, ship `k1:…,k2:…` in `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS` (a web rebuild), then switch signing to `k2`.
+- **Public key** (safe to publish): `k1:k+jTLLurWvs9Qpj1RBB2giDf6NVpsS3omnKLsgTXOSc=` — set as `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS` on `faithscroll-app`.
 - **Version continuity:** Pages builds cannot commit back to git, so each build restores the live catalog as the baseline and numbers the new release above it; devices never see a lower version. `content/releases/` snapshots (which hold full confidential entries) are deleted before deployment. Signed-rollback (`catalog rollback`) therefore needs the release snapshots, which only exist where `content/releases` is committed (a local run); this is a known limitation.
 - **Leak scan:** `scripts/cloudflare-catalog-build.mjs` deletes the output and fails the build if it holds anything but manifest, signature, hashed item files, `_headers` and `robots.txt`, key material, or any reviewer/approval/notes text from `entries.json`.
 
@@ -39,3 +39,8 @@ The history of `content/` (4 commits) plus the template files (`content-repo/`) 
 
 ## Bug fixed on the way
 The app read its settings through a dynamic `process.env` object, which Expo does not inline, so a production build silently ignored the catalog URL and public key (the app could never have synced a catalog). Settings are now read through `src/config/buildEnv.ts` (static reads), a test forbids the old pattern, and `scripts/verify-production-bundle.mjs` fails a build whose configured catalog URL or key is not inside the bundle.
+
+## Production status (2026-12-16)
+- `faithscroll-catalog` is a Git-connected Cloudflare Pages project on the private repository (`main`), previews and PR comments off, `CODE_REF` pinned to commit `26c899fe87bc212c79bcb6601dad0e224613995c`. Pushes to `main` build automatically (verified with a documentation-only commit: trigger `github:push`, build succeeded, live catalog unchanged at v1 with a valid signature).
+- Live catalog v1 is a signed EMPTY catalog (no entry is `ready`; the six drafts stay private and unpublished). The live app fetched `manifest.json` and `manifest.sig.json` (HTTP 200, no CORS/CSP errors) and stored `catalog.version=1`.
+- Upgrading the signing tooling: review the new public commit, then change `CODE_REF` on the project.
