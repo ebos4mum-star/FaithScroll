@@ -103,6 +103,12 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
             {onOpenDaily && <Button label={streak.doneToday ? 'Revisit today’s journey' : 'Continue today’s Five Minutes'} onPress={onOpenDaily} />}
             {lastPost && <Button label={`Continue watching: ${lastPost.pack.name}`} kind="ghost" onPress={() => onOpenPost(lastPost.id)} />}
           </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: space.sm }}>
+            <Pill label={`Saved stories · ${counts.saved ?? 0}`} onPress={() => setView('saved')} />
+            <Pill label={`Saved prayers · ${counts.prayers ?? 0}`} onPress={() => setView('prayers')} />
+            <Pill label={`My notes · ${counts.notes ?? 0}`} onPress={() => setView('notes')} />
+            <Pill label={`Reflections · ${counts.reflections ?? 0}`} onPress={() => setView('reflections')} />
+          </View>
         </View>
         <View style={st.private} accessibilityLabel="Private by design">
           <Icon name="save" size={18} color={colors.olive} />
