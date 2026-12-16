@@ -31,6 +31,7 @@ import { preconnectHosts } from '../media/support';
 import { hasEmbedConsent } from '../media/embedConsent';
 
 import { loadPosition, savePosition } from './position';
+import { DailyChip, DailyHero } from './DailyEntry';
 
 interface ViewToken {
   index?: number | null;
@@ -40,7 +41,7 @@ interface ViewToken {
 const VIEWABILITY = { itemVisiblePercentThreshold: 60 }; // YouTube policy: autoplay only when >50% visible
 
 const ENGAGEMENT_TTL_MS = 5 * 60_000;
-export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0 }: { onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void }) {
+export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0, onOpenDaily, dailyVersion = 0 }: { onOpenDaily?: () => void; dailyVersion?: number; onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void }) {
   const [items, setItems] = useState<FeedItem<Post>[]>([]);
   const [savedPrayers, setSavedPrayers] = useState<Set<string>>(new Set());
   const [states, setStates] = useState<Record<string, UserState>>({});
@@ -242,6 +243,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
   return (
     <View style={styles.root} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {size.h > 0 && items.length > 0 ? (
+        <>
+        {onOpenDaily && <DailyChip onPress={onOpenDaily} version={dailyVersion} />}
         <FlatList
           ref={listRef}
           data={items}
@@ -296,14 +299,16 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
             );
           }}
         />
+        </>
       ) : (
         <View style={styles.center}>
           {loaded && size.h > 0 && allPosts.length === 0 && !dbError ? (
             <View style={{ padding: space.xl, alignItems: 'center', maxWidth: 420 }}>
               <Text style={styles.brandMark} accessibilityElementsHidden>FaithScroll</Text>
               <StateCard icon="sparkle" title="New stories are on their way"
-                text="FaithScroll is preparing its first Bible-place videos. Each one is reviewed before it appears here. Your notes, prayers and reflections stay safely on this device while you wait."
-                action={{ label: 'Check again', onPress: () => setReload((n) => n + 1) }} />
+                text="FaithScroll is preparing its first Bible-place videos. Each one is reviewed before it appears here. Meanwhile, today’s Scripture reading and the whole Bible are ready for you." />
+              {onOpenDaily && <DailyHero onPress={onOpenDaily} version={dailyVersion} />}
+              <Button label="Check again" kind="ghost" onPress={() => setReload((n) => n + 1)} />
             </View>
           ) : loaded && size.h > 0 ? (
             <View style={{ padding: space.xl, alignItems: 'center' }}>

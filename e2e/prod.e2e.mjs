@@ -3,7 +3,7 @@
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { serve } from '../scripts/serve-web.mjs';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
@@ -18,7 +18,7 @@ const test = async (name, fn) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   try { await fn(page); assert.deepEqual(errors, [], 'page errors'); results.push([name, 'ok']); }
-  catch (e) { results.push([name, 'FAIL ' + e.message]); }
+  catch (e) { results.push([name, 'FAIL ' + (process.env.DEBUG_E2E ? e.stack : e.message)]); }
   await ctx.close();
 };
 
@@ -45,10 +45,36 @@ await test('the other four tabs open without sample content and without errors',
   }
 });
 
-await test('Daily Faith explains that the first journey is being prepared', async (page) => {
+await test('Daily Faith works with an empty catalog: a reading, five steps, a saved reflection, and it is still there after a reload', async (page) => {
   await page.goto(url);
   await page.getByRole('tab', { name: 'Daily Faith' }).click();
-  await page.getByText('Today’s journey is almost ready').waitFor({ timeout: 20000 });
+  await page.getByText('Five Minutes with God').first().waitFor({ timeout: 20000 });
+  await page.getByText(/World English Bible \(WEB\), public domain/).first().waitFor({ timeout: 20000 });
+  assert.equal(await page.getByText('Today’s journey is almost ready').count(), 0);
+  assert.equal(await page.getByText('Your library did not open').count(), 0);
+  for (const step of ['Read the passage once more', 'Read the verses before and after', 'Be still for a moment']) {
+    await page.getByText('Done — next step ›').click();
+    await page.getByText(step).first().waitFor({ timeout: 10000 });
+  }
+  await page.getByText('Done — next step ›').click();
+  await page.getByLabel('Your reflection').fill('Thank you for this quiet time.');
+  await page.getByText('Save reflection & finish').click();
+  await page.getByText('Thank you for this time').waitFor({ timeout: 10000 });
+  await page.waitForTimeout(1500); // the browser database is written shortly after the save
+  await page.reload();
+  await page.getByRole('tab', { name: 'Daily Faith' }).click();
+  await page.getByText('Thank you for this time').waitFor({ timeout: 20000 });
+  await page.getByText('Your reflection today').waitFor({ timeout: 5000 }).catch(() => {});
+});
+
+await test('the whole Bible reads from the first launch with no story published', async (page) => {
+  await page.goto(url);
+  await page.getByRole('tab', { name: 'Discover' }).click();
+  await page.getByRole('tab', { name: 'Scripture' }).click();
+  await page.getByRole('button', { name: 'Read Psalms' }).click();
+  await page.getByRole('button', { name: '23' }).first().click();
+  await page.getByText('Yahweh is my shepherd').waitFor({ timeout: 20000 });
+  assert.ok(existsSync(path.join(root, 'bible', 'web', 'PSA.json')));
 });
 
 await test('pre-launch: pages, headers and robots.txt all tell search engines to stay away', async (page) => {

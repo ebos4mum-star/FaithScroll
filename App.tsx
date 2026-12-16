@@ -69,6 +69,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   const wide = isWeb && width >= WIDE_BREAKPOINT;
   const [notesVersion, setNotesVersion] = useState(0);
   const [prefsVersion, setPrefsVersion] = useState(0);
+  const [dailyVersion, setDailyVersion] = useState(0);
   const [onboarding] = useState<'done'>('done'); // Home is the feed: there is no welcome or setup screen before it. Interests are chosen later in Profile → Settings.
   // Tabs that hold drafts or sub-navigation stay mounted once opened (audit PR-02/UX-04). Daily Faith is not retained: it owns a WebView.
   const [visited, setVisited] = useState<Set<Tab>>(() => new Set([session.tab]));
@@ -118,11 +119,11 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
       <View style={[{ flex: 1 }, wide && { width: '100%', maxWidth: tab === 'home' ? 560 : 900 }]}>
         {/* Home stays mounted (scroll position kept); its players pause while another tab is open */}
         <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
-          <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} suspended={tab === 'daily'} jumpTo={jump} onJumpConsumed={() => setJump(null)} prefsVersion={prefsVersion} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
+          <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} suspended={tab === 'daily'} jumpTo={jump} onJumpConsumed={() => setJump(null)} prefsVersion={prefsVersion} onOpenDaily={() => setTab('daily')} dailyVersion={dailyVersion} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
         </View>
         {visited.has('discover') && <View style={{ flex: 1, display: tab === 'discover' ? 'flex' : 'none' }}><DiscoverScreen active={tab === 'discover'} onOpenPost={openPost} initial={experience} onInitialConsumed={() => setExperience(null)} /></View>}
         {visited.has('prayer') && <View style={{ flex: 1, display: tab === 'prayer' ? 'flex' : 'none' }}><PrayerScreen onOpenPost={openPost} onDiscover={() => setTab('discover')} /></View>}
-        {tab === 'daily' && <DailyFaithScreen active muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => {}} onOpenScripture={openScripture} onOpenPrayer={() => setTab('prayer')} onDiscover={() => setTab('discover')} />}
+        {tab === 'daily' && <DailyFaithScreen active muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => setDailyVersion((v) => v + 1)} onOpenScripture={openScripture} onOpenPrayer={() => setTab('prayer')} onDiscover={() => setTab('discover')} />}
         {visited.has('profile') && <View style={{ flex: 1, display: tab === 'profile' ? 'flex' : 'none' }}><ProfileScreen active={tab === 'profile'} onOpenPost={openPost} onOpenPrayerWall={() => setTab('prayer')} onExperience={openScripture} notesVersion={notesVersion} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} /></View>}
       </View>
       </View>

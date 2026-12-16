@@ -47,3 +47,26 @@ describe('bundled World English Bible', () => {
     expect(lp.attribution).toBe(WEB_ATTRIBUTION);
   });
 });
+
+import { READING_PLAN } from '../src/daily/readingPlan';
+import { buildReadingJourney, isReadingId, pickReadingRef, REF_PREFIX } from '../src/daily/journey';
+
+describe('reading journeys (Daily Faith without a catalog)', () => {
+  it('every planned passage parses, resolves in the WEB and is short enough for five minutes', async () => {
+    expect(new Set(READING_PLAN).size).toBe(READING_PLAN.length);
+    for (const r of READING_PLAN) {
+      const p = parseRef(r); expect(p).not.toBeNull();
+      const pt = await getPassage(p!); expect(pt).not.toBeNull();
+      expect(pt!.verses.length).toBeLessThanOrEqual(60);
+    }
+  });
+  it('is the same all day, avoids recent readings, and never carries teaching text', () => {
+    expect(pickReadingRef('2026-12-16', [])).toBe(pickReadingRef('2026-12-16', []));
+    const first = pickReadingRef('2026-12-16', []);
+    const next = pickReadingRef('2026-12-17', [REF_PREFIX + first]);
+    expect(next).not.toBe(first);
+    const j = buildReadingJourney('2026-12-16', first);
+    expect(j.pack).toBeNull(); expect(j.post).toBeNull(); expect(j.scripture.summary).toBe('');
+    expect(isReadingId(REF_PREFIX + first)).toBe(true); expect(isReadingId('nazareth')).toBe(false);
+  });
+});

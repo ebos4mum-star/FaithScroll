@@ -6,7 +6,7 @@ import { POSTS } from '../data/posts';
 import { withoutHeld } from '../catalog/holds';
 import { useCommunity } from '../community/context';
 import { loadPrefs, savePrefs, type Prefs, DEFAULT_PREFS } from '../state/prefs';
-import { buildJourney, isComplete, JOURNEY_STEPS, localDate, pickJourneyPack, STEP_LABEL, type JourneyStep } from '../daily/journey';
+import { buildJourney, buildReadingJourney, isComplete, isReadingId, JOURNEY_STEPS, localDate, pickJourneyPack, pickReadingRef, READING_PRAYER_STEPS, READING_STEP_LABEL, REF_PREFIX, STEP_LABEL, type JourneyStep } from '../daily/journey';
 import { applyReminder, expoReminderAdapter, parseTime } from '../daily/reminders';
 import type { DayProgress, ReflectionRecord } from '../db/library';
 import { EmbedPlayer } from '../media/EmbedPlayer';
@@ -32,7 +32,8 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
   const [remMsg, setRemMsg] = useState<string | null>(null);
   const today = localDate();
   const [loadErr, setLoadErr] = useState(false);
-  const [noContent, setNoContent] = useState(false); // nothing is published yet: not an error
+  const [ownPrayer, setOwnPrayer] = useState('');
+  const [ownPrayerSaved, setOwnPrayerSaved] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [prayerSaved, setPrayerSaved] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -49,12 +50,11 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
       const [p, pr] = await Promise.all([s.repo.loadPosts().then((ps) => withoutHeld(ps, community)), loadPrefs(s.repo)]);
       if (!alive) return;
       setStores(s); setPosts(p); setPrefs(pr); setTime(pr.reminder ?? '');
-      setNoContent(p.length === 0);
-      if (p.length === 0) { setLoadErr(false); return; }
       let d = await s.library.getDay(today);
       if (!d) {
         const past = (await s.library.listDays()).map((x) => x.packId);
-        d = await s.library.startDay(today, pickJourneyPack(today, p, pr.interests, past).id);
+        // With no published story the day uses a reading from the plan, so Five Minutes with God never depends on the catalog.
+        d = await s.library.startDay(today, p.length === 0 ? REF_PREFIX + pickReadingRef(today, past) : pickJourneyPack(today, p, pr.interests, past).id);
       }
       await refresh(s);
       const first = JOURNEY_STEPS.find((x) => !d!.steps[x]);
@@ -72,9 +72,11 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
 
   const journey = useMemo(() => {
     if (!day) return null;
+    if (isReadingId(day.packId)) return buildReadingJourney(today, day.packId.slice(REF_PREFIX.length));
     const pack = posts.find((p) => p.pack.id === day.packId)?.pack;
-    return pack ? buildJourney(today, pack, posts) : null;
-  }, [day, posts, today]);
+    // The story this day started with is no longer published: keep the day going with a reading instead of leaving it stuck.
+    return pack ? buildJourney(today, pack, posts) : buildReadingJourney(today, pickReadingRef(today, history.map((h) => h.packId)));
+  }, [day, posts, today, history]);
 
   const finish = async (s: JourneyStep) => {
     if (!stores || !day) return;
@@ -90,7 +92,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
   const saveReflection = async () => {
     if (!stores || !journey || !text.trim()) return;
     if (todays) { await stores.library.updateReflection(todays.uid, text); setText(''); setEditing(false); await refresh(stores); return; }
-    await stores.library.createReflection({ kind: 'daily', refDate: today, packId: journey.pack.id, prompt: journey.reflectionPrompt, body: text });
+    await stores.library.createReflection({ kind: 'daily', refDate: today, packId: journey.pack?.id ?? REF_PREFIX + journey.scripture.reference, prompt: journey.reflectionPrompt, body: text });
     setText('');
     await finish('reflect');
   };
@@ -101,10 +103,16 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
     else setRemMsg(res.reason ?? 'Could not set the reminder.');
   };
 
-  if (noContent) return <Page><Column><ScreenTitle title="Five Minutes with God" subtitle="Scripture, a story, a prayer and a reflection" /><StateCard icon="daily" title="Today’s journey is almost ready" text="FaithScroll is preparing its first Bible-place stories. Each one is reviewed before it appears, and your daily journey begins as soon as the first is published." action={{ label: 'Check again', onPress: () => setAttempt((n) => n + 1) }} /></Column></Page>;
   if (loadErr && (!journey || !day)) return <Page><Column><ScreenTitle title="Five Minutes with God" subtitle="Today’s journey could not be prepared" /><StateCard icon="daily" title="Your library did not open" text="Nothing was lost. Try again; if it keeps happening, close and reopen FaithScroll." action={{ label: 'Try again', onPress: () => { setLoadErr(false); setAttempt((n) => n + 1); } }} /></Column></Page>;
   if (!journey || !day) return <Page><Column><ScreenTitle title="Five Minutes with God" subtitle="Preparing today’s journey…" /><Skeleton height={14} width="40%" /><Skeleton height={28} width="70%" style={{ marginTop: space.md }} /><Skeleton height={14} style={{ marginTop: space.lg }} /><Skeleton height={14} style={{ marginTop: space.sm }} /><Skeleton height={14} width="85%" style={{ marginTop: space.sm }} /></Column></Page>;
   const p = journey.pack;
+  const labels = p ? STEP_LABEL : READING_STEP_LABEL;
+  const journeyName = (id: string) => (isReadingId(id) ? id.slice(REF_PREFIX.length) : posts.find((x) => x.pack.id === id)?.pack.name ?? id);
+  const saveOwnPrayer = async () => {
+    if (!stores || !ownPrayer.trim()) return;
+    await stores.library.createReflection({ kind: 'free', packId: journey.pack?.id ?? REF_PREFIX + journey.scripture.reference, prompt: `Prayer · ${journey.scripture.reference}`, body: ownPrayer });
+    setOwnPrayer(''); setOwnPrayerSaved(true); await refresh(stores);
+  };
   const done = isComplete(day.steps);
   const mediaH = Math.round(Math.min(width * 1.05, 440));
 
@@ -121,17 +129,17 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
         <Eyebrow>Five Minutes with God</Eyebrow>
         <Text style={st.greet} accessibilityRole="header">{doneCount === 0 ? greeting : done ? 'Thank you for this time' : 'Welcome back'}</Text>
         <Text style={st.date}>{niceDate}</Text>
-        <Text style={st.sub}>{done ? `You finished today’s journey: ${p.name}. There is no streak to protect, so return whenever you can.` : `Five quiet minutes with ${p.name}. Scripture, a short watch, a teaching, a prayer and one question to carry with you.`}</Text>
+        <Text style={st.sub}>{done ? `You finished today’s journey: ${p ? p.name : journey.scripture.reference}. There is no streak to protect, so return whenever you can.` : `Five quiet minutes with ${p ? p.name : journey.scripture.reference}. Scripture, a short watch, a teaching, a prayer and one question to carry with you.`}</Text>
       </View>
       <View style={st.rail} accessibilityRole="tablist">
         {JOURNEY_STEPS.map((s, i) => {
           const on = step === s; const isDone = !!day.steps[s];
           return (
-            <Pressable key={s} onPress={() => setStep(s)} accessibilityRole="tab" accessibilityLabel={isDone ? `${STEP_LABEL[s]}, done` : STEP_LABEL[s]} accessibilityState={{ selected: on }} aria-selected={on} style={st.railItem} hitSlop={4}>
+            <Pressable key={s} onPress={() => setStep(s)} accessibilityRole="tab" accessibilityLabel={isDone ? `${labels[s]}, done` : labels[s]} accessibilityState={{ selected: on }} aria-selected={on} style={st.railItem} hitSlop={4}>
               <View style={[st.bar, (isDone || on) && { backgroundColor: isDone ? colors.olive : colors.gold }]} />
               <View style={st.railLabelRow}>
                 {isDone ? <Icon name="check" size={12} color={colors.olive} /> : <Text style={[st.railNum, on && { color: colors.gold }]}>{i + 1}</Text>}
-                <Text style={[st.railLabel, on && { color: colors.text, fontWeight: '700' }]} numberOfLines={1}>{STEP_LABEL[s]}</Text>
+                <Text style={[st.railLabel, on && { color: colors.text, fontWeight: '700' }]} numberOfLines={1}>{labels[s]}</Text>
               </View>
             </Pressable>
           );
@@ -141,12 +149,18 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
       <FadeIn k={step} style={st.stage}>
         {step === 'scripture' && (
           <PubSection title={journey.scripture.reference} first>
-            <Para lede>{journey.scripture.summary}</Para>
+            {journey.scripture.summary ? <Para lede>{journey.scripture.summary}</Para> : null}
             <PassageReader reference={journey.scripture.reference} />
             {onOpenScripture && <Button label="Experience this Scripture" kind="ghost" onPress={() => onOpenScripture(journey.scripture.reference)} />}
           </PubSection>
         )}
-        {step === 'watch' && (
+        {step === 'watch' && !p && (
+          <PubSection title="Pause" first>
+            <Para lede>Read the passage once more, slowly, perhaps aloud. Then be quiet for a minute and let one word or phrase come to the front.</Para>
+            <PassageReader reference={journey.scripture.reference} />
+          </PubSection>
+        )}
+        {step === 'watch' && !!p && (
           <PubSection title="Watch" first>
             {journey.post ? (
               <>
@@ -159,13 +173,29 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
             ) : <Para>No media available for this journey.</Para>}
           </PubSection>
         )}
-        {step === 'teaching' && (
+        {step === 'teaching' && !p && (
+          <PubSection title="In context" first>
+            <Para lede>Read the verses before and after to see where this passage sits. Who is speaking? To whom? What has just happened?</Para>
+            <PassageReader reference={journey.scripture.reference} startInChapter />
+          </PubSection>
+        )}
+        {step === 'teaching' && !!p && (
           <PubSection title={p.name} first>
             {p.story.slice(0, 2).map((para, i) => <Para key={i} lede={i === 0}>{para}</Para>)}
             <Para>{p.spiritual}</Para>
           </PubSection>
         )}
-        {step === 'prayer' && (
+        {step === 'prayer' && !p && (
+          <PubSection title="Pray" first>
+            {READING_PRAYER_STEPS.map((t, i) => <Para key={i} lede={i === 0}>{t}</Para>)}
+            <TextInput value={ownPrayer} onChangeText={(t) => { setOwnPrayer(t); setOwnPrayerSaved(false); }} multiline placeholder="Write your own prayer (optional). Saved only on this device." placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Your prayer" />
+            <View style={st.steps}>
+              <Button label={ownPrayerSaved ? 'Saved to your reflections' : 'Keep this prayer'} kind={ownPrayerSaved ? 'ghost' : 'primary'} onPress={() => void saveOwnPrayer()} disabled={!ownPrayer.trim()} />
+              {onOpenPrayer && <Button label="My prayer list" kind="ghost" onPress={onOpenPrayer} />}
+            </View>
+          </PubSection>
+        )}
+        {step === 'prayer' && !!p && (
           <>
             <PrayerBlock title="Pray" text={p.prayer} anchors={p.prayerAnchors} />
             <View style={st.steps}>
@@ -223,7 +253,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
           const r = reflections.find((x) => x.refDate === h.date);
           return (
             <Card key={h.date}>
-              <Text style={st.h}>{h.date} · {posts.find((x) => x.pack.id === h.packId)?.pack.name ?? h.packId}</Text>
+              <Text style={st.h}>{h.date} · {journeyName(h.packId)}</Text>
               <Text style={st.note}>{h.completedAt ? 'Completed' : `${Object.values(h.steps).filter(Boolean).length}/5 steps`}</Text>
               {r ? <Text style={st.body}>“{r.body}”</Text> : null}
             </Card>
