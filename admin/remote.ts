@@ -1,21 +1,23 @@
 /**
  * Remote (phone-friendly) data layer for the content dashboard. Same contract as the local server's /api/* routes, but the content lives in the
  * private GitHub repo: entries.json is read and written through the GitHub contents API with a fine-grained token that the owner pastes on their
- * own device. Signing and publishing never happen here: the dashboard only records the owner's decision (it saves entries.json and starts the
- * "Publish content" GitHub Actions workflow, where the signing key is held as an encrypted secret). No secret is ever stored in this code.
+ * own device. Signing and publishing never happen here: the dashboard only records the owner's decision by saving entries.json. Cloudflare Pages
+ * builds every change to that private repository, validates it, signs it with the encrypted secret key it holds, and deploys it. No secret is ever stored in this code.
  */
 import { LOCATIONS } from '../src/data/locations';
 import { CATALOG_POSTS, DEV_LOCATION_POSTS } from '../src/data/posts';
 import { planCatalog } from '../src/admin/logic';
 import { OWNER_STATUSES, type OwnerFile } from '../src/content/validate';
 import type { Manifest } from '../src/catalog/types';
+import { parseManifest } from '../src/catalog/sync';
 
-export interface RemoteConfig { owner: string; repo: string; branch: string; token: string }
+export interface RemoteConfig { owner: string; repo: string; branch: string; token: string; catalogUrl?: string }
+/** The public signed catalog. It is the source of truth for "what is live" and for numbering the next release. */
+export const LIVE_CATALOG_URL = 'https://faithscroll-catalog.pages.dev/';
 export type FetchLike = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<{ ok: boolean; status: number; json(): Promise<any> }>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const API = 'https://api.github.com';
 const ENTRIES = 'content/entries.json';
-export const WORKFLOW_FILE = 'publish-content.yml';
 export const NAME = /^[A-Za-z0-9_.-]{1,100}$/;
 export const BRANCH = /^[A-Za-z0-9_./-]{1,100}$/;
 
@@ -42,7 +44,7 @@ export function createRemoteApi(cfg: RemoteConfig, fetchImpl: FetchLike) {
   };
   const explain = (r: { status: number; j: any }, what: string) => { // eslint-disable-line @typescript-eslint/no-explicit-any
     if (r.status === 401) return `GitHub rejected the token (${what}). Create a new token and reconnect.`;
-    if (r.status === 403) return `GitHub refused ${what}: the token needs Contents and Actions write access to this repository, or you hit a rate limit.`;
+    if (r.status === 403) return `GitHub refused ${what}: the token needs Contents (read and write) access to this repository, or you hit a rate limit.`;
     if (r.status === 404) return `Not found while ${what}: check the owner, repository and branch names and that the token can see this private repository.`;
     return `GitHub error ${r.status} while ${what}${r.j?.message ? ': ' + String(r.j.message).slice(0, 160) : ''}.`;
   };
@@ -54,12 +56,15 @@ export function createRemoteApi(cfg: RemoteConfig, fetchImpl: FetchLike) {
     return { text: b64dec(r.j.content), sha: String(r.j.sha) };
   };
 
+  /** What is live right now. Fetched WITHOUT the GitHub token (a different host must never see it). */
+  async function liveManifest(): Promise<Manifest | null> {
+    try { const r = await fetchImpl((cfg.catalogUrl ?? LIVE_CATALOG_URL).replace(/\/?$/, '/') + 'manifest.json', { headers: {} }); return r.ok ? parseManifest(JSON.stringify(await r.json())) : null; } catch { return null; }
+  }
   async function state() {
     const f = await readFile(ENTRIES);
     if (!f) throw new Error(`content/entries.json was not found on branch "${cfg.branch}". Create the branch from your main branch, or check the branch name.`);
     const file = JSON.parse(f.text) as OwnerFile;
-    let dist: Manifest | null = null;
-    try { const d = await readFile('content/dist/manifest.json'); dist = d ? (JSON.parse(d.text) as Manifest) : null; } catch { dist = null; }
+    const dist = await liveManifest();
     let library: Record<string, unknown>[] = [];
     try { const l = await readFile('content/library/packs.json'); library = l ? JSON.parse(l.text) : []; } catch { library = []; }
     return { rev: f.sha, file, packs: Object.values(LOCATIONS).map((p) => ({ id: p.id, name: p.name, category: p.category, review: p.review })), postIds: [...DEV_LOCATION_POSTS, ...CATALOG_POSTS].map((p) => p.id), dist, library };
@@ -85,10 +90,54 @@ export function createRemoteApi(cfg: RemoteConfig, fetchImpl: FetchLike) {
     const plan = planCatalog({ file: s.file, packIds: s.packs.map((p) => p.id), postIds: s.postIds, lookup, previous: s.dist, checkedOn: new Date().toISOString().slice(0, 10) });
     const out = { ok: plan.ok, changed: plan.changed, version: plan.version, summary: plan.summary, issues: plan.issues, written: false };
     if (!write || !plan.ok || !plan.changed) return out;
-    // Publishing = start the workflow that signs and deploys. Nothing is signed or uploaded from this device.
-    const r = await call(`/actions/workflows/${WORKFLOW_FILE}/dispatches`, { method: 'POST', body: { ref: cfg.branch } });
-    if (r.status !== 204 && !r.ok) throw new Error(explain(r, 'starting the publish workflow') + ' Is .github/workflows/' + WORKFLOW_FILE + ' on this branch?');
-    return { ...out, written: true, summary: `${plan.summary} Publishing started: GitHub is signing and uploading it now (usually about a minute). Reload to see the new release.` };
+    // Nothing is started from here: the saved entries.json IS the publish request. Cloudflare builds every change to the private repository,
+    // validates it, signs it with the secret key it holds, and deploys it. A release that fails validation is never deployed.
+    return { ...out, written: true, summary: `${plan.summary} It is saved in your private repository, so Cloudflare is validating, signing and publishing it now (usually about a minute). Reload to see the new release.` };
+  }
+  /* ----- restoring an earlier saved state of the content (the private repository's own history) ----- */
+  interface Snap { version: number; sha: string; date: string; published: number; message: string }
+  let snaps: Snap[] = [];
+  const countReady = (text: string) => { try { return (JSON.parse(text) as OwnerFile).entries.filter((e) => e.status === 'ready').length; } catch { return 0; } };
+  async function releases() {
+    const r = await call(`/commits?sha=${encodeURIComponent(cfg.branch)}&path=${ENTRIES}&per_page=30`);
+    if (!r.ok || !Array.isArray(r.j)) throw new Error(explain(r, 'reading the content history'));
+    const list = r.j as { sha: string; commit: { message: string; committer?: { date?: string } } }[];
+    const rows = await Promise.all(list.map(async (c, i) => {
+      const f = await call(`/contents/${ENTRIES}?ref=${c.sha}`);
+      return { version: list.length - i, sha: c.sha, date: c.commit.committer?.date ?? '', published: f.ok && typeof f.j?.content === 'string' ? countReady(b64dec(f.j.content)) : 0, message: c.commit.message.split('\n')[0] } as Snap;
+    }));
+    snaps = rows;
+    return rows.map((x, i) => ({ version: x.version, generatedAt: x.date, published: x.published, current: i === 0 }));
+  }
+  async function rollbackPlan(version: number) {
+    if (!snaps.length) await releases();
+    const snap = snaps.find((x) => x.version === version);
+    if (!snap) throw new Error('That saved state is no longer in the history list. Reload the page.');
+    const f = await call(`/contents/${ENTRIES}?ref=${snap.sha}`);
+    if (!f.ok || typeof f.j?.content !== 'string') throw new Error(explain(f, 'reading that saved state'));
+    const old = JSON.parse(b64dec(f.j.content)) as OwnerFile;
+    const s = await state();
+    if (!s.dist) throw new Error('No catalog has been published yet, so there is nothing to restore against.');
+    const plan = planCatalog({ file: old, packIds: s.packs.map((p) => p.id), postIds: s.postIds, lookup, previous: s.dist, checkedOn: new Date().toISOString().slice(0, 10) });
+    const nowIds = new Set(plan.catalog?.manifest.items.map((i) => `${i.kind}:${i.id}`) ?? []);
+    const before = new Set(s.dist.items.map((i) => `${i.kind}:${i.id}`));
+    const gone = new Set(s.dist.removed.map((x) => `${x.kind}:${x.id}`));
+    return { old, snap, plan, s,
+      view: { ok: plan.ok, issues: plan.issues, fromVersion: version, currentVersion: s.dist.version, newVersion: plan.version, changed: plan.changed,
+        // Items taken down on purpose (for example at a creator's request) would go live again: the owner must confirm.
+        republished: [...nowIds].filter((k) => gone.has(k)), added: [...nowIds].filter((k) => !before.has(k) && !gone.has(k)), removed: [...before].filter((k) => !nowIds.has(k)),
+        summary: !plan.ok ? plan.summary : !plan.changed ? 'That saved state already matches what is live; nothing to do.' : `Restoring this saved state publishes version ${plan.version} (the live version is ${s.dist.version}). Apps never go backwards: it is a new, higher, freshly signed release.` } };
+  }
+  async function rollback(version: number, write: boolean, confirm: boolean, baseRev?: string) {
+    const p = await rollbackPlan(version);
+    if (!write || !p.view.ok || !p.view.changed) return { ...p.view, written: false };
+    if (p.view.republished.length && !confirm) throw new Error(`Restoring would put back ${p.view.republished.length} item(s) that were taken down since. Confirm that this is intended.`);
+    const cur = await readFile(ENTRIES);
+    if (!cur) throw new Error('content/entries.json is missing on this branch.');
+    if (baseRev !== undefined && cur.sha !== baseRev) throw new Error('The content changed since you opened it. Reload the page, then try again.');
+    const r = await call(`/contents/${ENTRIES}`, { method: 'PUT', body: { message: `Restore saved content state of ${p.snap.date.slice(0, 10)} (dashboard)`, content: b64enc(JSON.stringify(p.old, null, 2) + '\n'), sha: cur.sha, branch: cfg.branch } });
+    if (!r.ok) throw new Error(explain(r, 'restoring'));
+    return { ...p.view, written: true };
   }
   /** Same routes as the local server, so the dashboard UI is identical in both modes. */
   return async function api(path: string, init: { method?: string; body?: string; headers?: Record<string, string> } = {}) {
@@ -96,8 +145,8 @@ export function createRemoteApi(cfg: RemoteConfig, fetchImpl: FetchLike) {
     if (u.pathname === '/api/state' && m === 'GET') return state();
     if (u.pathname === '/api/entries' && m === 'PUT') return save(JSON.parse(init.body ?? 'null'), init.headers?.['x-base-rev']);
     if (u.pathname === '/api/generate' && m === 'POST') return generate(u.searchParams.get('write') === '1');
-    if (u.pathname === '/api/releases') return [];
-    if (u.pathname === '/api/rollback') throw new Error('Restoring an earlier release is done from the repository (docs/22), not from the phone dashboard.');
+    if (u.pathname === '/api/releases') return releases();
+    if (u.pathname === '/api/rollback' && m === 'POST') return rollback(Number(u.searchParams.get('version')), u.searchParams.get('write') === '1', u.searchParams.get('confirm') === '1', init.headers?.['x-base-rev']);
     throw new Error('unsupported');
   };
 }

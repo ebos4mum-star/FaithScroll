@@ -4,7 +4,7 @@
  */
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { DatabaseSync } = require('node:sqlite');
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -150,5 +150,51 @@ describe('Cloudflare catalog build: signing, verification, leak prevention, reco
     const items = Object.keys(filesOf(liveDir)).filter((f) => f.startsWith('items/post/'));
     rmSync(join(liveDir, items[0]));
     const r = await build(); expect(r.code).toBe(1); expect(r.log).toMatch(/incomplete baseline/);
+  });
+});
+
+describe('content recovery from the private repository history (real git)', () => {
+  const git = (...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: root(), encoding: 'utf8' }).trim();
+  const commit = (entries: OwnerEntry[], msg: string) => { setEntries(entries); git('add', 'content/entries.json'); git('commit', '-q', '-m', msg); return git('rev-parse', 'HEAD'); };
+  const published = () => JSON.parse(readFileSync(join(liveDir, 'manifest.json'), 'utf8'));
+  let s1 = '', s2 = '';
+  let v3Files: Record<string, string> = {};
+
+  it('builds three releases from three commits', async () => {
+    rmSync(liveDir, { recursive: true, force: true }); mkdirSync(liveDir);
+    rmSync(join(root(), 'content', 'dist'), { recursive: true, force: true });
+    git('init', '-q'); git('checkout', '-q', '-b', 'main');
+    s1 = commit([mk('alpha', '5t6EEYsx81E')], 'state 1: alpha published');
+    expect((await build()).code).toBe(0); deploy(); expect(liveVersion()).toBe(1);
+    s2 = commit([mk('alpha', '5t6EEYsx81E'), mk('beta', 'DWifaEKjjtc')], 'state 2: alpha + beta');
+    expect((await build()).code).toBe(0); deploy(); expect(liveVersion()).toBe(2);
+    commit([mk('alpha', '5t6EEYsx81E'), mk('beta', 'DWifaEKjjtc', { status: 'unpublished' })], 'state 3: beta withdrawn');
+    expect((await build()).code).toBe(0); deploy(); expect(liveVersion()).toBe(3);
+    expect(published().items.map((i: { id: string }) => i.id)).toEqual(['alpha']);
+  });
+
+  it('restoring the approved state of commit 1 publishes a NEW, higher, signed release that devices accept', async () => {
+    v3Files = filesOf(liveDir);
+    const device = await apps(); expect(await device.sync()).toMatchObject({ version: 3 });
+    // The restore is an ordinary new commit whose content equals the old state (history is never rewritten).
+    setEntries(JSON.parse(git('show', `${s1}:content/entries.json`)).entries); git('add', 'content/entries.json'); git('commit', '-q', '-m', 'Restore saved content state 1');
+    // (state 1 equals today's published set, so nothing changes: still version 3, no regression)
+    const same = await build(); expect(same.code).toBe(0); expect(same.log).toMatch(/stays at version 3/);
+    // Restore state 2 (re-publishes beta, which had been withdrawn): a higher version, and the tombstone is lifted.
+    setEntries(JSON.parse(git('show', `${s2}:content/entries.json`)).entries); git('add', 'content/entries.json'); git('commit', '-q', '-m', 'Restore saved content state 2');
+    const r = await build(); expect(r.code).toBe(0); expect(r.log).toMatch(/version 4/); deploy();
+    expect(liveVersion()).toBe(4);
+    expect(published().items.map((i: { id: string }) => i.id)).toEqual(['alpha', 'beta']);
+    expect(await device.sync()).toMatchObject({ status: 'updated', version: 4 });
+    expect(git('log', '--oneline').split('\n').length).toBe(5); // nothing was rewritten or lost
+  });
+
+  it('the anti-rollback protection is untouched: a device at version 4 ignores a replayed, validly signed version 3', async () => {
+    const device = await apps(); expect(await device.sync()).toMatchObject({ version: 4 });
+    rmSync(liveDir, { recursive: true, force: true });
+    for (const [f, text] of Object.entries(v3Files)) { mkdirSync(join(liveDir, f, '..'), { recursive: true }); writeFileSync(join(liveDir, f), text); }
+    expect(liveVersion()).toBe(3);
+    expect((await device.sync()).status).not.toBe('updated');
+    expect((await device.store.state()).version).toBe(4);
   });
 });

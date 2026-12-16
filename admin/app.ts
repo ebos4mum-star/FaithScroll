@@ -106,8 +106,8 @@ function renderSide() {
       filter === 'all' ? h('div', { class: 'row' }, btn('↑', () => { S.file = moveEntry(S.file, e.id, -1); touch(); render(); }, '', `Move ${e.title || e.id} up`), btn('↓', () => { S.file = moveEntry(S.file, e.id, 1); touch(); render(); }, '', `Move ${e.title || e.id} down`)) : null));
   }
   side.append(h('h2', {}, 'Release'), h('button', { class: 'p', onclick: () => void release(false) }, 'Check catalog'), ' ', h('button', { onclick: () => void release(true) }, 'Generate catalog'));
-  side.append(h('h2', {}, 'Release history'), h('div', { class: 'small' }, 'Restoring an old release publishes it as a NEW, higher-numbered, freshly signed release. Apps never go backwards.'));
-  for (const r of releases) side.append(h('div', { class: 'item' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, `Version ${r.version}${r.current ? ' (live)' : ''}`), r.current ? null : btn('Restore…', () => void previewRollback(r.version), '', `Preview restoring version ${r.version}`)), h('div', { class: 'small' }, `${r.generatedAt.slice(0, 10)} · ${r.published} published`)));
+  side.append(h('h2', {}, REMOTE ? 'Saved states (history)' : 'Release history'), h('div', { class: 'small' }, 'Restoring an earlier state publishes it as a NEW, higher-numbered, freshly signed release. Apps never go backwards.'));
+  for (const r of releases) side.append(h('div', { class: 'item' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, `${REMOTE ? 'Saved state' : 'Version'} ${r.version}${r.current ? (REMOTE ? ' (latest)' : ' (live)') : ''}`), r.current ? null : btn('Restore…', () => void previewRollback(r.version), '', `Preview restoring version ${r.version}`)), h('div', { class: 'small' }, `${r.generatedAt.slice(0, 10)} · ${r.published} published`)));
   side.append(h('div', { class: 'small', style: 'margin-top:8px', id: 'rel' }, S.dist ? `Current release: version ${S.dist.version}, ${S.dist.items.length} items, ${S.dist.removed.length} withdrawn.` : 'No catalog generated yet.'));
 }
 async function loadReleases() { releases = await api('/api/releases').catch(() => []); }
@@ -121,7 +121,7 @@ async function applyRollback() {
   const confirm = rb.republished.length ? '&confirm=1' : '';
   try {
     const r = await api(`/api/rollback?version=${rb.fromVersion}&write=1${confirm}`, { method: 'POST', headers: { 'x-base-rev': S.rev } });
-    note = r.written ? `Published version ${r.newVersion} (a restore of version ${rb.fromVersion}). Upload content/dist/ to your host.` : r.summary;
+    note = r.written ? REMOTE ? `Restore saved: version ${r.newVersion} is being published (a restore of saved state ${rb.fromVersion}). Cloudflare validates, signs and deploys it in about a minute.` : `Published version ${r.newVersion} (a restore of version ${rb.fromVersion}). Upload content/dist/ to your host.` : r.summary;
   } catch (e) { note = String((e as Error).message); }
   rb = null; S = await api('/api/state'); await loadReleases(); sel = null; render();
 }
@@ -341,7 +341,7 @@ function renderMain() {
         if (s === 'draft' && e.status === 'review') { const why = window.prompt('What needs to change? (this note stays on the entry until it is resubmitted)') ?? ''; const r = requestRevision(S.file, e.id, why); if (!r.ok) { note = `Not sent back: ${r.reason}`; render(); return; } S.file = r.file; touch(); note = 'Sent back for revision with your note.'; render(); return; }
         const r = tryMove(S.file, e.id, s, packIds(), S.postIds, lookupPack);
         if (!r.ok) { note = `Cannot move to ${s}: ${r.reason}`; render(); return; }
-        S.file = r.file; touch(); note = `Moved to ${s === 'ready' ? 'published' : s}. Save, then Generate catalog to release it.`; render();
+        S.file = r.file; touch(); note = `Moved to ${s === 'ready' ? 'published' : s}. ${REMOTE ? 'Save to ' + (s === 'ready' ? 'publish it' : 'record it') + '.' : 'Save, then Generate catalog to release it.'}`; render();
       } }, s === 'ready' ? 'Publish' : s === 'approved' ? 'Approve (stays private)' : s === 'unpublished' ? 'Unpublish' : s === 'rejected' ? 'Reject' : s === 'draft' && e.status === 'review' ? 'Send back for revision' : `Move to ${s}`)),
       e.status === 'ready' ? btn(e.featured ? 'Unfeature' : 'Feature', () => { const r = setFeatured(S.file, e.id, !e.featured); if (!r.ok) { note = r.reason ?? ''; render(); return; } S.file = r.file; touch(); render(); }) : null,
       h('button', { class: 'p', onclick: () => void save().catch((x) => { note = String(x.message); render(); }) }, 'Save')));
