@@ -34,6 +34,8 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   const [value, setValue] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [sheet, setSheet] = useState<{ post: Post; kind: SheetKind } | null>(null);
+  const [watchedIds, setWatchedIds] = useState<Set<string>>(new Set());
+  useEffect(() => { if (active) getStores().then((s) => s.library.viewStats()).then((v) => setWatchedIds(new Set(Object.values(v).filter((r) => r.totalMs >= 8000).map((r) => r.postId)))).catch(() => {}); }, [active]);
   useEffect(() => { getStores().then((s) => s.repo.loadPosts()).then((ps) => withoutHeld(ps, community)).then(setPosts).catch(() => {}); }, [community]);
   const facets = useMemo(() => buildFacets(posts), [posts]);
   const search = useMemo(() => searchCatalog(posts, q), [posts, q]);
@@ -60,7 +62,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
             {search.facets.slice(0, 12).map((f) => (
               <Pill key={f.kind + f.value} label={`${f.value} · ${FACET_LABEL[f.kind]}`} onPress={() => { setKind(f.kind); setQ(''); const bp = f.kind === 'scripture' ? parseRef(f.value) : null; if (bp) setPassage(bp); else setValue(f.value); }} />
             ))}
-            {search.posts.map((p) => <PostRow key={p.id} post={p} onPress={() => onOpenPost(p.id)} />)}
+            {search.posts.map((p) => <PostRow key={p.id} post={p} watched={watchedIds.has(p.id)} onPress={() => onOpenPost(p.id)} />)}
             {!search.facets.length && !search.posts.length && <StateCard icon="search" title="Nothing matched" text="Try a place like “Galilee”, a person like “Peter”, or a topic like “Peace”." />}
           </Section>
         ) : (
@@ -82,7 +84,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
                     <Icon name="next" size={14} color={colors.onGold} />
                   </Pressable>
                 ))}
-                {shown.map((p) => <PostRow key={p.id} post={p} onPress={() => onOpenPost(p.id)} />)}
+                {shown.map((p) => <PostRow key={p.id} post={p} watched={watchedIds.has(p.id)} onPress={() => onOpenPost(p.id)} />)}
               </Section>
             ) : (
               <>
@@ -124,11 +126,11 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   );
 }
 
-function PostRow({ post, onPress }: { post: Post; onPress: () => void }) {
+function PostRow({ post, onPress, watched }: { post: Post; onPress: () => void; watched?: boolean }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${post.title} in Home`} style={({ pressed }) => [st.row, pressed && { opacity: 0.85 }]}>
       <View style={{ flex: 1 }}>
-        <Eyebrow tone="dim">{FORMAT[post.media.format]} · {post.sourcePlatform}{post.biblicalLocation ? ` · ${post.biblicalLocation}` : ''}</Eyebrow>
+        <Eyebrow tone="dim">{watched ? '✓ Watched · ' : ''}{FORMAT[post.media.format]} · {post.sourcePlatform}{post.biblicalLocation ? ` · ${post.biblicalLocation}` : ''}</Eyebrow>
         <Text style={st.rowTitle} numberOfLines={2}>{post.title}</Text>
       </View>
       <Icon name="next" size={18} color={colors.textDim} />

@@ -130,6 +130,22 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
     if (initialIndex.current) setActiveIndex(initialIndex.current);
   }, [items, size.h, jumpTo]);
 
+  // One quiet cue per visit: where you left off, or (the first time ever) how to reach the next story.
+  const cued = useRef(false);
+  useEffect(() => {
+    if (cued.current || !restored.current || items.length < 2 || paused) return;
+    cued.current = true;
+    let msg: string | null = null;
+    if (initialIndex.current) msg = 'Continuing where you left off';
+    else {
+      try { if (typeof localStorage !== 'undefined' && !localStorage.getItem('faithscroll.swipeHint.v1')) { localStorage.setItem('faithscroll.swipeHint.v1', '1'); msg = 'Swipe up for the next story'; } } catch { /* storage blocked: no cue */ }
+    }
+    if (!msg) return;
+    setShareNote(msg);
+    const t = setTimeout(() => setShareNote((n) => (n === msg ? null : n)), 3500);
+    return () => clearTimeout(t);
+  }, [items, size.h, paused, activeIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     const it = items[activeIndex];
     if (it?.kind !== 'post') return;

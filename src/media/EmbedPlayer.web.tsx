@@ -158,7 +158,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
     const gone = state.status === 'unavailable';
     return (
       <MediaCard width={width} height={height} icon={gone ? 'close' : 'help'} title={gone ? 'This post is no longer available' : "Couldn't load this post"}
-        body={gone ? state.errorMessage ?? 'It may have been removed, made private, or its owner disabled embedding.' : `${adapter.displayName} player error${state.errorCode ? ` (${state.errorCode})` : ''}.`}
+        body={gone ? state.errorMessage ?? 'It may have been removed, made private, or its owner disabled embedding.' : typeof navigator !== 'undefined' && navigator.onLine === false ? 'You are offline. Videos need a connection; everything else in FaithScroll still works. Swipe up for the next story, or try again when you are back online.' : `${adapter.displayName} could not load this video${state.errorCode ? ` (${state.errorCode})` : ''}. Swipe up for the next story, or try again.`}
         cta={gone ? undefined : 'Try again'} onPress={gone ? undefined : () => setAttempt((n) => n + 1)}
         secondary={{ label: `Open on ${adapter.displayName}`, onPress: open }} />
     );
@@ -177,7 +177,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
         allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
         allowFullScreen: true,
         referrerPolicy: 'strict-origin-when-cross-origin',
-        style: { width, height, border: 0, opacity: revealed ? 1 : 0, display: 'block' },
+        style: { width, height, border: 0, opacity: revealed ? 1 : 0, display: 'block', transition: 'opacity 350ms ease' },
       })}
     </View>
   );
