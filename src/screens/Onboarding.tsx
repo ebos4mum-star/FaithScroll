@@ -17,7 +17,7 @@ export function Onboarding({ options, onDone }: { options: string[]; onDone: (in
           <Text style={st.title} accessibilityRole="header">Welcome to FaithScroll</Text>
           <Text style={st.tag}>Watch the Bible come alive</Text>
         </View>
-        <Text style={st.lead}>Choose what draws you in. Your choices stay on this device and only shape what you see first. You can change them anytime in Profile → Settings.</Text>
+        <Text style={st.lead}>Choose what draws you in. Your choices stay on this device and only shape what you see first. You can change them anytime in Settings → Appearance & preferences.</Text>
         <View style={st.chips}>
           {shown.map((o) => <Pill key={o} label={o} on={sel.includes(o)} onPress={() => setSel((s) => (s.includes(o) ? s.filter((x) => x !== o) : [...s, o]))} />)}
           {options.length > 12 && <Pill label={all ? 'Fewer topics' : `More topics (${options.length - 12})`} onPress={() => setAll((v) => !v)} />}
@@ -27,7 +27,7 @@ export function Onboarding({ options, onDone }: { options: string[]; onDone: (in
           <Button label="Skip for now" kind="ghost" onPress={() => onDone([])} />
         </View>
         <View style={st.privacy}>
-          <Text style={st.privacyText} accessibilityLabel="Privacy note about videos">Videos play from YouTube, TikTok, Instagram or Facebook inside the app. Those companies may receive your IP address and device details when a video loads. FaithScroll adds no ads or trackers. See Profile → Privacy.</Text>
+          <Text style={st.privacyText} accessibilityLabel="Privacy note about videos">Videos play from YouTube, TikTok, Instagram or Facebook inside the app. Those companies may receive your IP address and device details when a video loads. FaithScroll adds no ads or trackers. See Settings → Privacy.</Text>
         </View>
       </Column>
     </Page>

@@ -26,7 +26,7 @@ export function MoreSheet(p: {
   const close = () => { setView('menu'); p.onClose(); };
   const report = async (reason: ReportReason) => {
     if (!post) return;
-    try { setErr(null); await p.community.report({ type: 'post', id: post.id }, reason); setMsgOk(reason === 'self_harm' ? 'Thank you. Moderators will review this. If someone may be in danger, contact your local emergency number now; see Profile → Help & safety for crisis lines.' : 'Thank you. Moderators will review this.'); setView('menu'); } catch (e) { setErr(msg(e)); }
+    try { setErr(null); await p.community.report({ type: 'post', id: post.id }, reason); setMsgOk(reason === 'self_harm' ? 'Thank you. Moderators will review this. If someone may be in danger, contact your local emergency number now; see Settings → Help & safety for crisis lines.' : 'Thank you. Moderators will review this.'); setView('menu'); } catch (e) { setErr(msg(e)); }
   };
   return (
     <Shell visible={!!post} onClose={close} title={view === 'related' ? 'Related posts' : view === 'report' ? 'Report this post' : 'More'}>
@@ -47,7 +47,7 @@ export function MoreSheet(p: {
         {post && view === 'report' && (
           <View>
             {p.community.status !== 'ready' && <Text style={s.fine}>Reports go to FaithScroll moderators through the community service, which is not live in this build, so a report cannot be sent from here yet.</Text>}
-            {p.community.status === 'ready' && !p.signedIn && <Text style={s.fine}>Sign in from Profile → Community account to send a report.</Text>}
+            {p.community.status === 'ready' && !p.signedIn && <Text style={s.fine}>Sign in from Settings → Community account to send a report.</Text>}
             {REPORT_REASONS.map((r) => <Row key={r.id} label={r.label} hint={`Report: ${r.label}`} onPress={() => void report(r.id)} />)}
           </View>
         )}
@@ -115,7 +115,7 @@ export function RemoteCommentSheet({ post, community, signedIn, onClose, onChang
           <TextInput value={draft} onChangeText={setDraft} maxLength={500} placeholder={replyTo ? `Reply to ${replyTo.authorDisplay}…` : 'Add a comment…'} placeholderTextColor={colors.textFaint} style={s.input} multiline accessibilityLabel="Comment text" />
           <Pressable onPress={submit} style={s.send} accessibilityRole="button" accessibilityLabel="Post comment"><Text style={s.sendText}>Post</Text></Pressable>
         </View></GuidelinesGate>
-      ) : <Text style={[s.fine, { paddingHorizontal: space.xl }]}>You are browsing as a guest. Sign in from Profile → Community account to comment. For private study notes, use Note.</Text>}
+      ) : <Text style={[s.fine, { paddingHorizontal: space.xl }]}>You are browsing as a guest. Sign in from Settings → Community account to comment. For private study notes, use Note.</Text>}
     </Shell>
   );
 }

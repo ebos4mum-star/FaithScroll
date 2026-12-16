@@ -149,7 +149,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
   if (!consent || !frameSpec) {
     return (
       <MediaCard width={width} height={height} testID="embed-consent" eyebrow={`Hosted by ${adapter.displayName}`} title={`Play from ${adapter.displayName}`}
-        body={`${adapter.displayName} may set cookies and see your IP address once the video loads. Nothing loads until you tap Play, and you will only be asked once. You can change this in Profile → Privacy.`}
+        body={`${adapter.displayName} may set cookies and see your IP address once the video loads. Nothing loads until you tap Play, and you will only be asked once. You can change this in Settings → Privacy.`}
         cta="Play video" onPress={() => { setEmbedConsent(media.provider, true); setConsent(true); }}
         secondary={{ label: `Open on ${adapter.displayName}`, onPress: open }} />
     );

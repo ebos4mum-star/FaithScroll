@@ -5,15 +5,17 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './src/ui/Icon';
 import { FeedScreen } from './src/feed/FeedScreen';
 import { DiscoverScreen } from './src/screens/DiscoverScreen';
-import { PrayerScreen } from './src/screens/PrayerScreen';
-import { DailyFaithScreen } from './src/screens/DailyFaithScreen';
-import { ProfileScreen } from './src/screens/ProfileScreen';
+import { DailyHub } from './src/screens/DailyHub';
+import { SavedScreen, SettingsScreen } from './src/screens/ProfileScreen';
+import { BibleHub } from './src/scripture/BibleHub';
+import { useDailyStatus } from './src/feed/DailyEntry';
+import { BackBar } from './src/ui/kit';
 import { getStores } from './src/db/open';
 import { maybeSyncCatalog } from './src/catalog/auto';
 import { POSTS } from './src/data/posts';
 import { interestOptions, loadPrefs, savePrefs, type Appearance } from './src/state/prefs';
 import { colors, lazyStyles, serif, setScheme, space, type, radius } from './src/theme';
-import { session } from './src/state/session';
+import { primaryOf, session } from './src/state/session';
 import { handleBack } from './src/state/back';
 import { CommunityProvider } from './src/community/context';
 import { IS_PREVIEW } from './src/web/preview';
@@ -24,17 +26,15 @@ import type { Route } from './src/web/routes';
 /** Width from which the web build shows a side rail and a centred reel column instead of a phone layout. */
 export const WIDE_BREAKPOINT = 900;
 const boot = initialRoute();
-if (boot?.kind === 'tab') session.tab = boot.tab;
+if (boot?.kind === 'tab') { session.tab = boot.tab; if (boot.seg) session.dailySeg = boot.seg; }
 if (boot && boot.kind !== 'tab') session.tab = boot.kind === 'post' ? 'home' : 'discover';
 
-/** Five tabs. There is deliberately no Create tab: FaithScroll does not host user media. */
+/** Three tabs. Discover, Saved and Settings open from Home. There is deliberately no Create tab: FaithScroll does not host user media. */
 export type Tab = import('./src/state/session').TabId;
 export const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
-  { id: 'discover', label: 'Discover', icon: 'discover' },
-  { id: 'prayer', label: 'Prayer', icon: 'prayer' },
+  { id: 'bible', label: 'Bible', icon: 'scripture' },
   { id: 'daily', label: 'Daily Faith', icon: 'daily' },
-  { id: 'profile', label: 'Profile', icon: 'profile' },
 ];
 
 // Accessibility policy (UX-06): text follows the system/browser font size up to 1.6x so layouts stay usable; beyond that it stops growing.
@@ -71,8 +71,9 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   const [notesVersion, setNotesVersion] = useState(0);
   const [prefsVersion, setPrefsVersion] = useState(0);
   const [dailyVersion, setDailyVersion] = useState(0);
+  const dailyDone = useDailyStatus(dailyVersion).done;
   const [bibleReq, setBibleReq] = useState<{ reference?: string; nonce: number } | null>(null);
-  const bibleNav = useMemo(() => ({ openBible: (reference?: string) => { setBibleReq({ reference, nonce: Date.now() }); setTab('discover'); } }), [setTab]);
+  const bibleNav = useMemo(() => ({ openBible: (reference?: string) => { setBibleReq({ reference, nonce: Date.now() }); setTab('bible'); } }), [setTab]);
   const [onboarding] = useState<'done'>('done'); // Home is the feed: there is no welcome or setup screen before it. Interests are chosen later in Profile → Settings.
   // Tabs that hold drafts or sub-navigation stay mounted once opened (audit PR-02/UX-04). Daily Faith is not retained: it owns a WebView.
   const [visited, setVisited] = useState<Set<Tab>>(() => new Set([session.tab]));
@@ -116,27 +117,31 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
     <BibleNavContext.Provider value={bibleNav}>
     <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar barStyle={scheme === 'light' ? 'dark-content' : 'light-content'} />
-      {wide && <Rail tab={tab} setTab={setTab} />}
+      {wide && <Rail tab={tab} setTab={setTab} dailyDone={dailyDone} />}
       {IS_PREVIEW && <View style={styles.preview} pointerEvents="none" accessibilityRole="summary"><Text style={styles.previewText}>Preview · demo community, resets on reload</Text></View>}
       {!online && <View style={styles.offline} accessibilityRole="alert"><Text style={styles.offlineText}>You’re offline. Stories, notes and saved items still work; videos, the community and updates need a connection.</Text></View>}
       <View style={[{ flex: 1 }, wide && { alignItems: 'center', backgroundColor: tab === 'home' ? '#0A0907' : colors.bg }]}>
       <View style={[{ flex: 1 }, wide && { width: '100%', maxWidth: tab === 'home' ? 560 : 900 }]}>
         {/* Home stays mounted (scroll position kept); its players pause while another tab is open */}
         <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
-          <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} suspended={tab === 'daily'} jumpTo={jump} onJumpConsumed={() => setJump(null)} prefsVersion={prefsVersion} onOpenDaily={() => setTab('daily')} dailyVersion={dailyVersion} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
+          <FeedScreen muted={muted} onMutedChange={setMuted} paused={tab !== 'home'} suspended={tab === 'daily'} jumpTo={jump} onJumpConsumed={() => setJump(null)} prefsVersion={prefsVersion} onOpenDaily={() => setTab('daily')} dailyVersion={dailyVersion} onOpenDiscover={() => setTab('discover')} onOpenSaved={() => setTab('saved')} onOpenSettings={() => setTab('settings')} onNotesChanged={() => setNotesVersion((v) => v + 1)} />
         </View>
-        {visited.has('discover') && <View style={{ flex: 1, display: tab === 'discover' ? 'flex' : 'none' }}><DiscoverScreen active={tab === 'discover'} bibleRequest={bibleReq} onBibleConsumed={() => setBibleReq(null)} onPrefsChanged={() => { void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} onOpenPost={openPost} initial={experience} onInitialConsumed={() => setExperience(null)} /></View>}
-        {visited.has('prayer') && <View style={{ flex: 1, display: tab === 'prayer' ? 'flex' : 'none' }}><PrayerScreen onOpenPost={openPost} onDiscover={() => setTab('discover')} /></View>}
-        {tab === 'daily' && <DailyFaithScreen active muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => setDailyVersion((v) => v + 1)} onOpenScripture={openScripture} onOpenPrayer={() => setTab('prayer')} onDiscover={() => setTab('discover')} />}
-        {visited.has('profile') && <View style={{ flex: 1, display: tab === 'profile' ? 'flex' : 'none' }}><ProfileScreen active={tab === 'profile'} onOpenPost={openPost} onOpenPrayerWall={() => setTab('prayer')} onExperience={openScripture} notesVersion={notesVersion} muted={muted} onOpenDaily={() => setTab('daily')} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} /></View>}
+        {visited.has('discover') && <View style={{ flex: 1, display: tab === 'discover' ? 'flex' : 'none' }}><BackBar label="Home" onPress={() => setTab('home')} /><DiscoverScreen active={tab === 'discover'} onOpenPost={openPost} initial={experience} onInitialConsumed={() => setExperience(null)} /></View>}
+        {tab === 'saved' && <SavedScreen active onClose={() => setTab('home')} onOpenPost={openPost} version={notesVersion} />}
+        {tab === 'settings' && <SettingsScreen active onClose={() => setTab('home')} onOpenPost={openPost} onOpenPrayerWall={() => { session.dailySeg = 'prayer'; setTab('daily'); }} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} />}
+        {visited.has('bible') && <View style={{ flex: 1, display: tab === 'bible' ? 'flex' : 'none' }}><BibleHub active={tab === 'bible'} request={bibleReq} onRequestConsumed={() => setBibleReq(null)} onPrefsChanged={() => { void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} onOpenPost={openPost} onExperience={openScripture} notesVersion={notesVersion} /></View>}
+        {tab === 'daily' && <DailyHub muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => setDailyVersion((v) => v + 1)} onOpenScripture={openScripture} onDiscover={() => setTab('discover')} version={dailyVersion} />}
       </View>
       </View>
       {!wide && <View style={styles.bar} accessibilityRole="tablist">
         {TABS.map((t) => {
-          const on = tab === t.id;
+          const on = primaryOf(tab) === t.id;
           return (
-            <Pressable key={t.id} onPress={() => setTab(t.id)} style={styles.tab} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} aria-selected={on} hitSlop={4}>
-              <Icon name={t.icon} size={22} color={on ? colors.gold : colors.textDim} strokeWidth={on ? 2.2 : 1.75} />
+            <Pressable key={t.id} onPress={() => setTab(t.id)} style={styles.tab} accessibilityRole="tab" accessibilityLabel={t.id === 'daily' && !dailyDone ? 'Daily Faith, today’s session not done' : t.label} accessibilityState={{ selected: on }} aria-selected={on} hitSlop={4}>
+              <View>
+                <Icon name={t.icon} size={22} color={on ? colors.gold : colors.textDim} strokeWidth={on ? 2.2 : 1.75} />
+                {t.id === 'daily' && !dailyDone && <View style={styles.dot} testID="daily-dot" />}
+              </View>
               <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>{t.label}</Text>
             </Pressable>
           );
@@ -148,14 +153,14 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
 }
 
 /** Desktop/tablet navigation: the same five destinations as a left rail (web only, >= WIDE_BREAKPOINT). */
-function Rail({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
+function Rail({ tab, setTab, dailyDone }: { tab: Tab; setTab: (t: Tab) => void; dailyDone: boolean }) {
   return (
     <View style={styles.rail} accessibilityRole="tablist">
       <Text style={styles.brand}>FaithScroll</Text>
       {TABS.map((t) => {
-        const on = tab === t.id;
+        const on = primaryOf(tab) === t.id;
         return (
-          <Pressable key={t.id} onPress={() => setTab(t.id)} style={[styles.railItem, on && styles.railOn]} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} aria-selected={on}>
+          <Pressable key={t.id} onPress={() => setTab(t.id)} style={[styles.railItem, on && styles.railOn]} accessibilityRole="tab" accessibilityLabel={t.id === 'daily' && !dailyDone ? 'Daily Faith, today’s session not done' : t.label} accessibilityState={{ selected: on }} aria-selected={on}>
             <Icon name={t.icon} size={22} color={on ? colors.gold : colors.textDim} strokeWidth={on ? 2.2 : 1.75} />
             <Text style={[styles.railLabel, on && styles.labelOn]}>{t.label}</Text>
           </Pressable>
@@ -170,6 +175,7 @@ const styles = lazyStyles(() => StyleSheet.create({
   bar: { flexDirection: 'row', backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, paddingBottom: 2 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingTop: space.xs },
   label: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
+  dot: { position: 'absolute', top: -1, right: -4, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold, borderWidth: 1, borderColor: colors.surface },
   labelOn: { color: colors.gold, fontWeight: '700' },
   offline: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, backgroundColor: colors.bannerBg, paddingVertical: space.xs, paddingHorizontal: space.md },
   preview: { position: 'absolute', top: 4, right: 8, zIndex: 9, backgroundColor: colors.oliveSoft, borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: space.sm, opacity: 0.92 },

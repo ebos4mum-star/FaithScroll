@@ -7,7 +7,7 @@ import { Eyebrow } from '../ui/kit';
 import { colors, lazyStyles, radius, space, type } from '../theme';
 
 /**
- * Where a place's reflection questions become the viewer's own words. Saved on this device (Profile → Personal reflections),
+ * Where a place's reflection questions become the viewer's own words. Saved on this device (Daily Faith → Journey → Personal reflections),
  * tied to the place, and shown again here so the thread from Scripture to prayer to reflection is never lost.
  */
 export function PlaceReflection({ packId, placeName, questions }: { packId: string; placeName: string; questions: string[] }) {
@@ -21,7 +21,7 @@ export function PlaceReflection({ packId, placeName, questions }: { packId: stri
   const prompt = questions[q] ?? `What stays with you from ${placeName}?`;
   const save = async () => {
     if (!lib) return;
-    try { await lib.createReflection({ kind: 'free', packId, prompt, body }); haptic('success'); setBody(''); setMsg('Saved to Profile → Personal reflections. Only on this device.'); await reload(lib); }
+    try { await lib.createReflection({ kind: 'free', packId, prompt, body }); haptic('success'); setBody(''); setMsg('Saved to Daily Faith → Journey → Personal reflections. Only on this device.'); await reload(lib); }
     catch (e) { setMsg(String((e as Error).message)); }
   };
   return (

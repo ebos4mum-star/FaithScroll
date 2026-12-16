@@ -31,7 +31,8 @@ import { preconnectHosts } from '../media/support';
 import { hasEmbedConsent } from '../media/embedConsent';
 
 import { loadPosition, savePosition, SWIPE_HINT_PREF } from './position';
-import { DailyChip, DailyHero } from './DailyEntry';
+import { DailyHero } from './DailyEntry';
+import { HomeActions } from './HomeActions';
 
 interface ViewToken {
   index?: number | null;
@@ -41,7 +42,7 @@ interface ViewToken {
 const VIEWABILITY = { itemVisiblePercentThreshold: 60 }; // YouTube policy: autoplay only when >50% visible
 
 const ENGAGEMENT_TTL_MS = 5 * 60_000;
-export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0, onOpenDaily, dailyVersion = 0 }: { onOpenDaily?: () => void; dailyVersion?: number; onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void }) {
+export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0, onOpenDaily, dailyVersion = 0, onOpenDiscover, onOpenSaved, onOpenSettings }: { onOpenDiscover?: () => void; onOpenSaved?: () => void; onOpenSettings?: () => void; onOpenDaily?: () => void; dailyVersion?: number; onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void }) {
   const [items, setItems] = useState<FeedItem<Post>[]>([]);
   const [savedPrayers, setSavedPrayers] = useState<Set<string>>(new Set());
   const [states, setStates] = useState<Record<string, UserState>>({});
@@ -255,9 +256,9 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
 
   return (
     <View style={styles.root} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      <HomeActions onDiscover={onOpenDiscover} onSaved={onOpenSaved} onSettings={onOpenSettings} />
       {size.h > 0 && items.length > 0 ? (
         <>
-        {onOpenDaily && <DailyChip onPress={onOpenDaily} version={dailyVersion} />}
         <FlatList
           ref={listRef}
           data={items}

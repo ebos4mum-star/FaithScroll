@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
-import type { TabId } from '../state/session';
+import { session, type TabId } from '../state/session';
 import { handleBack } from '../state/back';
 import { parsePath, pathFor, type Route } from './routes';
 
@@ -46,7 +46,7 @@ export function useBrowserNav({ tab, setTab, openPost, openScripture, focus, ena
       if (handleBack()) { history.pushState({ fs: 1 }, '', current.current || '/'); return; }
       const r = parsePath(location.pathname);
       current.current = pathFor(r);
-      if (r.kind === 'tab') apply.current.setTab(r.tab);
+      if (r.kind === 'tab') { if (r.seg) session.dailySeg = r.seg; apply.current.setTab(r.tab); }
       else if (r.kind === 'post') apply.current.openPost(r.postId);
       else apply.current.openScripture(r.reference);
     };

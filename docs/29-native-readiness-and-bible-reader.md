@@ -28,3 +28,6 @@
 
 ## Bible reader
 Search across all 66 books, verse highlights (4 colours), verse bookmarks, notes on verses (existing Notes), text size, serif or sans, line spacing, light or dark, continue reading, copy and share. Personal marks are stored in the existing preferences table, are included in the library backup, and are erased by Clear data. Reach it from Discover (Explore | Bible), Profile (Read the Bible), or "Open in Bible" in a story or Daily Faith passage.
+
+## Navigation (three tabs)
+Home, Bible and Daily Faith are the only bottom tabs. Discover, Saved and Settings open from small icons on Home and return with "‹ Home". Bible has Read, Notes, Highlights and Bookmarks. Daily Faith has Today, Prayer and Journey (streak, reflections, prayer and journey history), with a gold dot on the tab until today's session is done. Old `/prayer` and `/profile` links open Daily Faith → Prayer and Settings. No personal record moved: the same tables and preferences are used. In production the Prayer section shows no sample community requests.

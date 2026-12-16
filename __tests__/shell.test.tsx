@@ -33,7 +33,7 @@ function memoryDb(): SqlDb {
 }
 
 beforeEach(async () => {
-  session.tab = 'home'; session.feedPostId = null; session.muted = true;
+  session.tab = 'home'; session.feedPostId = null; session.muted = true; session.dailySeg = 'today'; session.bibleSeg = 'read';
   const db = memoryDb();
   const repo = new Repository(db);
   await repo.init(POSTS);
@@ -43,13 +43,14 @@ beforeEach(async () => {
 });
 
 describe('App shell', () => {
-  it('has exactly the five required tabs and no Create tab', () => {
-    expect(TABS.map((t) => t.label)).toEqual(['Home', 'Discover', 'Prayer', 'Daily Faith', 'Profile']);
+  it('has exactly the three tabs and no Create tab', () => {
+    expect(TABS.map((t) => t.label)).toEqual(['Home', 'Bible', 'Daily Faith']);
   });
 
-  it('opens straight into the feed with the five-tab bar: no welcome or setup screen first', async () => {
+  it('opens straight into the feed with the three-tab bar: no welcome or setup screen first', async () => {
     await render(<App />);
-    for (const t of TABS) expect(await screen.findByLabelText(t.label)).toBeTruthy();
+    for (const t of TABS) expect(await screen.findByLabelText(new RegExp(`^${t.label}`))).toBeTruthy();
+    for (const l of ['Discover', 'Saved', 'Settings']) expect(screen.getByLabelText(l)).toBeTruthy(); // small shortcuts on Home
     expect(screen.queryByLabelText('Create')).toBeNull();
   });
 
@@ -61,7 +62,8 @@ describe('App shell', () => {
 
   it('Prayer Wall is clearly labelled demonstration data with no fabricated counts', async () => {
     await openApp();
-    await fireEvent.press(screen.getByLabelText('Prayer'));
+    await fireEvent.press(screen.getByLabelText(/^Daily Faith/));
+    await fireEvent.press(await screen.findByLabelText('Daily Faith Prayer'));
     await fireEvent.press(await screen.findByLabelText('Community')); // without a live service the wall opens on the person's own list
     // Unconfigured backend: no fictional requests until the user explicitly asks to see samples.
     await screen.findByText(/not live in this build/i);
@@ -81,7 +83,8 @@ describe('App shell', () => {
 
   it('Prayer Wall: "I prayed for you" toggles to "You prayed"', async () => {
     await openApp();
-    await fireEvent.press(screen.getByLabelText('Prayer'));
+    await fireEvent.press(screen.getByLabelText(/^Daily Faith/));
+    await fireEvent.press(await screen.findByLabelText('Daily Faith Prayer'));
     await fireEvent.press(await screen.findByLabelText('Community'));
     await fireEvent.press(await screen.findByLabelText('Show sample requests (fictional)'));
     const btns = await screen.findAllByLabelText('I prayed for you');
@@ -100,7 +103,7 @@ describe('App shell', () => {
 
   it('Daily Faith builds today’s journey and tracks step completion', async () => {
     await openApp();
-    await fireEvent.press(screen.getByLabelText('Daily Faith'));
+    await fireEvent.press(screen.getByLabelText(/^Daily Faith/));
     await screen.findByText('Five Minutes with God');
     const done = await screen.findByLabelText('Done — next step ›');
     await fireEvent.press(done);
@@ -114,7 +117,7 @@ describe('App shell', () => {
     const real = lib.listHistory.bind(lib);
     let fail = true;
     lib.listHistory = () => (fail ? Promise.reject(new Error('disk')) : real());
-    await fireEvent.press(screen.getByLabelText('Profile'));
+    await fireEvent.press(screen.getByLabelText('Settings'));
     await fireEvent.press(await screen.findByLabelText('Viewing history'));
     await screen.findByText(/Couldn't load this list/);
     fail = false;
@@ -138,15 +141,31 @@ describe('App shell', () => {
     delete (global as unknown as { window?: unknown }).window;
   });
 
-  it('Profile exposes the spiritual library and keeps data on-device', async () => {
+  it('Settings keeps data on-device; Saved and Daily Faith → Journey hold the personal library', async () => {
     await openApp();
-    await fireEvent.press(screen.getByLabelText('Profile'));
-    await screen.findByText(/Private by design/i);
-    for (const l of ['My Bible Notes', 'Saved posts', 'Saved prayers', 'Viewing history', 'Daily Faith history', 'Personal reflections', 'Export & restore']) expect(screen.getByLabelText(l)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Settings'));
+    await screen.findByText(/Everything stays on this device/i);
+    for (const l of ['Viewing history', 'Export & restore', 'Appearance & preferences', 'Privacy', 'Community account']) expect(screen.getByLabelText(l)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Back to Home'));
+    await fireEvent.press(screen.getByLabelText('Saved'));
+    await screen.findByLabelText(/^Stories · /);
+    expect(screen.getByLabelText(/^Prayers · /)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Back to Home'));
+    await fireEvent.press(screen.getByLabelText(/^Daily Faith/));
+    await fireEvent.press(await screen.findByLabelText('Daily Faith Journey'));
+    for (const l of ['Personal reflections', 'Prayer history', 'Journey history']) expect(await screen.findByLabelText(l)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Personal reflections'));
     await fireEvent.changeText(await screen.findByLabelText('New reflection'), 'Grateful today');
     await fireEvent.press(screen.getByLabelText('Save reflection'));
     await screen.findByText('Grateful today', {}, { timeout: 2000 });
+  });
+
+  it('Bible tab offers Read, Notes, Highlights and Bookmarks', async () => {
+    await openApp();
+    await fireEvent.press(screen.getByLabelText('Bible'));
+    for (const l of ['Read the Bible', 'Bible notes', 'Bible highlights', 'Bible bookmarks']) expect(await screen.findByLabelText(l)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Bible highlights'));
+    await screen.findByText(/choose a colour/i);
   });
 
   // --- audit PR-02 / PR-06 / UX-04: navigation and state ---
@@ -156,12 +175,12 @@ describe('App shell', () => {
     const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_: string, h: () => boolean) => { handlers.push(h); return { remove: () => { const i = handlers.indexOf(h); if (i >= 0) handlers.splice(i, 1); } }; }) as never);
     const back = () => handlers[handlers.length - 1]();
     await openApp();
-    await fireEvent.press(screen.getByLabelText('Profile'));
-    await fireEvent.press(await screen.findByLabelText('Personal reflections'));
-    await screen.findByLabelText('New reflection');
-    await waitFor(() => expect(back()).toBe(true)); // sub-screen -> Profile menu
-    await screen.findByText(/Private by design/i);
-    expect(back()).toBe(true); // Profile menu -> Home
+    await fireEvent.press(screen.getByLabelText('Settings'));
+    await fireEvent.press(await screen.findByLabelText('Viewing history'));
+    await screen.findByText(/Only on this device/i);
+    await waitFor(() => expect(back()).toBe(true)); // sub-screen -> Settings menu
+    await screen.findByText(/Everything stays on this device/i);
+    expect(back()).toBe(true); // Settings menu -> Home
     await waitFor(() => expect(session.tab).toBe('home'));
     await waitFor(() => expect(back()).toBe(false)); // Home: let the OS leave the app
     spy.mockRestore();
@@ -171,7 +190,8 @@ describe('App shell', () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Discover'));
     await fireEvent.changeText(await screen.findByLabelText('Search Discover'), 'jordan');
-    await fireEvent.press(screen.getByLabelText('Profile'));
+    await fireEvent.press(screen.getByLabelText('Bible'));
+    await fireEvent.press(screen.getByLabelText('Home'));
     await fireEvent.press(screen.getByLabelText('Discover'));
     expect(screen.getByLabelText('Search Discover').props.value).toBe('jordan');
   });

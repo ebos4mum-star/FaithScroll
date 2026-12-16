@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { BOOKS, findBook } from './books';
 import { getChapter, WEB_ATTRIBUTION, type ChapterText } from './bible';
 import { parseRef, type Passage } from './ref';
+import { useBackHandler } from '../state/back';
 import { searchBible, type Hit } from './search';
 import { copyVerses, shareVerses } from './verseShare';
 import { DEFAULT_READING, FONT_SIZES, HUES, loadReaderState, notedVerses, quoteVerses, saveBookmarks, saveHighlights, saveLastRead, saveReadingPrefs, selectionLabel, verseRef, type Hue, type ReaderState } from './readerState';
@@ -23,11 +24,13 @@ type View_ = { k: 'home' } | { k: 'book'; book: string } | { k: 'chapter'; book:
  * The Bible: search all 66 books, read any chapter, highlight and bookmark verses, attach private notes to verses, copy and share, adjust the text,
  * and pick up where you stopped. All of it is on the device and works offline; personal marks live in the existing preferences and notes.
  */
-export function BibleScreen({ request, onRequestConsumed, active = true, onPrefsChanged }: { request?: { reference?: string; nonce: number } | null; onRequestConsumed?: () => void; active?: boolean; onPrefsChanged?: () => void }) {
+export function BibleScreen({ request, onRequestConsumed, active = true, onPrefsChanged, onDepth }: { /** Tells the Bible tab whether a book or chapter is open, so it can hide its own header while reading */ onDepth?: (deep: boolean) => void; request?: { reference?: string; nonce: number } | null; onRequestConsumed?: () => void; active?: boolean; onPrefsChanged?: () => void }) {
   const [repo, setRepo] = useState<Repository | null>(null);
   const [st, setSt] = useState<ReaderState>({ highlights: {}, bookmarks: [], last: null, prefs: DEFAULT_READING });
   const [view, setView] = useState<View_>({ k: 'home' });
   const [loaded, setLoaded] = useState(false);
+  useEffect(() => { onDepth?.(view.k !== 'home'); }, [view.k]); // eslint-disable-line react-hooks/exhaustive-deps
+  useBackHandler(active && view.k !== 'home', () => setView((v) => (v.k === 'chapter' ? { k: 'book', book: v.book } : { k: 'home' })));
   useEffect(() => { getStores().then(async (s) => { setRepo(s.repo); setSt(await loadReaderState(s.repo)); setLoaded(true); }).catch(() => setLoaded(true)); }, []);
 
   const open = useCallback((p: Passage | null) => {
@@ -92,13 +95,6 @@ function HomeView({ st, loaded, onOpen }: { st: ReaderState; loaded: boolean; on
               <Button label="Read John 1" onPress={() => onOpen({ book: 'John', chapter: 1 })} />
             </Card>
           ) : <Skeleton height={90} />}
-          {st.bookmarks.length > 0 && (
-            <Section title={`Bookmarks · ${st.bookmarks.length}`}>
-              <View style={s.rowWrap}>
-                {[...st.bookmarks].sort((a, b) => b.at - a.at).slice(0, 40).map((b) => <Pill key={b.ref} icon="save" label={b.ref} onPress={() => onOpen(parseRef(b.ref)!)} />)}
-              </View>
-            </Section>
-          )}
           {groups.map(([title, list]) => (
             <Section key={title} title={title}>
               <View style={s.rowWrap}>{list.map((b) => <Pill key={b.name} label={b.name} a11y={`Read ${b.name}`} onPress={() => onOpen({ book: b.name })} />)}</View>

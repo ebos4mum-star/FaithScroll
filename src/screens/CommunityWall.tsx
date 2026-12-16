@@ -61,13 +61,13 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
 
   return (
     <View>
-      {!session && <Banner title="You are browsing as a guest" text="You can read the wall. To post, pray for someone or respond, create a free account in Profile → Account. Your private notes and prayer list never need one." />}
-      {session && !profile && <Banner title="Choose a name first" text="Open Profile → Account and pick a handle. It is the only thing other people see unless you post anonymously." />}
+      {!session && <Banner title="You are browsing as a guest" text="You can read the wall. To post, pray for someone or respond, create a free account in Settings → Community account. Your private notes and prayer list never need one." />}
+      {session && !profile && <Banner title="Choose a name first" text="Open Settings → Community account and pick a handle. It is the only thing other people see unless you post anonymously." />}
       <View style={st.row}>{FILTERS.map(([f, l]) => <Pill key={f} label={l} on={filter === f} onPress={() => setFilter(f)} />)}</View>
       {canPost && !composing && <Button label="＋ Share a prayer request" onPress={() => setComposing(true)} />}
       {composing && (
         <Card><GuidelinesGate>
-          <Text style={st.lead}>This will be visible to the community. Please do not include phone numbers, addresses or other private details. If you are in crisis or in danger, please contact your local emergency number or a crisis line (Profile → Help & safety) rather than waiting for replies.</Text>
+          <Text style={st.lead}>This will be visible to the community. Please do not include phone numbers, addresses or other private details. If you are in crisis or in danger, please contact your local emergency number or a crisis line (Settings → Help & safety) rather than waiting for replies.</Text>
           <TextInput value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Prayer request text" />
           <View style={st.row}>{PRAYER_CATEGORIES.map((c) => <Pill key={c} label={c} on={cat === c} onPress={() => setCat(c)} />)}</View>
           <View style={st.switchRow}><Text style={st.lead}>Show as “Anonymous”</Text><Switch value={anon} onValueChange={setAnon} accessibilityLabel="Show as anonymous" /></View>
@@ -131,7 +131,7 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
         </View>
       )}
       <ActionRow>
-        <PrayAction done={r.prayedByMe} onPress={() => signedIn ? void run(() => community.setPrayed(r.id, !r.prayedByMe)) : setErr('Sign in from Profile → Account to let them know you prayed.')} />
+        <PrayAction done={r.prayedByMe} onPress={() => signedIn ? void run(() => community.setPrayed(r.id, !r.prayedByMe)) : setErr('Sign in from Settings → Community account to let them know you prayed.')} />
         <QuietAction icon="comment" label="Respond" onPress={openResponses} />
         <QuietAction icon="save" label={saved ? 'Saved to my list' : 'Save to my list'} on={saved} onPress={() => void run(async () => { await onSave(r); setSaved(true); }, 'Saved privately on this device.')} />
         {r.isMine && <QuietAction icon="edit" label="Edit" onPress={() => { setText(r.body); setMode('edit'); }} />}
@@ -149,7 +149,7 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
       {mode === 'report' && (
         <View>
           <Text style={st.lead}>Why are you reporting this?</Text>
-          <View style={st.row}>{REPORT_REASONS.map((x) => <Pill key={x.id} label={x.label} onPress={() => signedIn ? void run(async () => { await community.report({ type: 'prayer_request', id: r.id }, x.id as ReportReason); setMode(null); }, 'Thank you. Moderators will review this.') : setErr('Sign in from Profile → Account to send a report.')} />)}</View>
+          <View style={st.row}>{REPORT_REASONS.map((x) => <Pill key={x.id} label={x.label} onPress={() => signedIn ? void run(async () => { await community.report({ type: 'prayer_request', id: r.id }, x.id as ReportReason); setMode(null); }, 'Thank you. Moderators will review this.') : setErr('Sign in from Settings → Community account to send a report.')} />)}</View>
         </View>
       )}
       {mode === 'respond' && (
@@ -165,7 +165,7 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
               <TextInput value={text} onChangeText={setText} multiline maxLength={500} placeholder={kind === 'scripture' ? 'The verse or a few words about it' : 'A few words of encouragement'} placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Response text" />
               <Button label="Send response" onPress={sendResponse} />
             </View>
-          ) : <Text style={st.lead}>Sign in from Profile → Account to respond.</Text>}
+          ) : <Text style={st.lead}>Sign in from Settings → Community account to respond.</Text>}
         </View>
       )}
       {info && <Text style={st.ok}>{info}</Text>}

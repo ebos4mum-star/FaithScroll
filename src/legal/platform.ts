@@ -1,4 +1,4 @@
-/** Plain-language notes on what works differently depending on where FaithScroll runs. Shown in Profile > About this version. */
+/** Plain-language notes on what works differently depending on where FaithScroll runs. Shown in Settings > About this version. */
 export interface PlatformNote { title: string; text: string }
 export type PlatformId = 'ios' | 'android' | 'web';
 

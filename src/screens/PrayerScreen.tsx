@@ -10,13 +10,13 @@ import { ActionRow, PrayAction, PrayerCard, QuietAction, Quote } from '../prayer
 import { Column } from '../feed/Publication';
 import { useCommunity } from '../community/context';
 import { CommunityWall } from './CommunityWall';
-import { POSTS } from '../data/posts';
+import { HAS_DEV_CONTENT, POSTS } from '../data/posts';
 import type { Post } from '../types';
 import { colors, lazyStyles, space, type, radius } from '../theme';
 
 const FILTERS: [PrayerFilter, string][] = [['all', 'All'], ['open', 'Open'], ['answered', 'Answered'], ['mine', 'Mine']];
 
-export function PrayerScreen({ onOpenPost, onDiscover }: { onOpenPost?: (postId: string) => void; onDiscover?: () => void } = {}) {
+export function PrayerScreen({ onOpenPost, onDiscover, embedded = false }: { onOpenPost?: (postId: string) => void; onDiscover?: () => void; /** Shown inside Daily Faith, which supplies the title */ embedded?: boolean } = {}) {
   const { community, ready } = useCommunity();
   // Until the community service is live there is nothing real on the wall, so the first thing shown is the person's own prayer list.
   const [pane, setPane] = useState<'community' | 'mine'>(ready && community.status === 'ready' ? 'community' : 'mine');
@@ -28,7 +28,7 @@ export function PrayerScreen({ onOpenPost, onDiscover }: { onOpenPost?: (postId:
   return (
     <Page>
       <Column>
-      <ScreenTitle title="Prayer Wall" subtitle="Carry one another's burdens" />
+      {!embedded && <ScreenTitle title="Prayer Wall" subtitle="Carry one another's burdens" />}
       <View style={st.row}>
         <Pill label="My prayer list" on={pane === 'mine'} onPress={() => { setChose(true); setPane('mine'); }} />
         <Pill label="Community" on={pane === 'community'} onPress={() => { setChose(true); setPane('community'); }} />
@@ -37,8 +37,8 @@ export function PrayerScreen({ onOpenPost, onDiscover }: { onOpenPost?: (postId:
         <CommunityWall isSaved={isSaved} onSave={async (r) => { await wallStore?.saveRemote(r); }} />
       ) : (
         <View>
-          <Banner title="The community wall is not live in this build" text="Real prayer requests from other people appear here only once the FaithScroll community service is switched on. Nothing below is from real people unless it says so. Your personal prayer list works fully offline." />
-          <LocalList mode="sample" />
+          <Banner title={HAS_DEV_CONTENT ? "The community wall is not live in this build" : "The community wall opens soon"} text={HAS_DEV_CONTENT ? 'Real prayer requests from other people appear here only once the FaithScroll community service is switched on. Nothing below is from real people unless it says so. Your personal prayer list works fully offline.' : 'Prayer requests from other people will appear here once the FaithScroll community opens. Until then your personal prayer list, below “My prayer list”, works fully offline.'} />
+          {HAS_DEV_CONTENT && <LocalList mode="sample" />}
         </View>
       )}
       </Column>

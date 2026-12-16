@@ -15,6 +15,15 @@ export function ScreenTitle({ title, subtitle, right }: { title: string; subtitl
     </View>
   );
 }
+/** The "‹ Home" link at the top of a secondary screen. */
+export function BackBar({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Back to ${label}`} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: 2, minHeight: 44 }}>
+      <Icon name="back" size={20} color={colors.gold} />
+      <Text style={{ color: colors.gold, fontSize: type.bodyLg, fontWeight: '700' }}>{label}</Text>
+    </Pressable>
+  );
+}
 export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[k.card, style]}>{children}</View>;
 }

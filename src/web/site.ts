@@ -86,7 +86,7 @@ export function pwaShell(indexHtml: string, opts: { prelaunch?: boolean } = {}):
     .replace('</body>', `<script src="/register-sw.js" defer></script>\n</body>`);
 }
 
-export const APP_HTML_PATHS = ['/', '/index.html', '/discover', '/prayer', '/daily', '/profile', '/post/*', '/scripture/*', '/story/*'];
+export const APP_HTML_PATHS = ['/', '/index.html', '/bible', '/discover', '/saved', '/settings', '/prayer', '/daily', '/profile', '/post/*', '/scripture/*', '/story/*'];
 
 /** Policy for the app's HTML documents: no inline or remote script at all (only our own bundle and the sql.js WebAssembly). */
 export function appCsp(opts: { supabaseHost?: string; catalogHost?: string } = {}): string {

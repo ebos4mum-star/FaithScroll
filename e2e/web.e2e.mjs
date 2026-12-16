@@ -41,34 +41,48 @@ const test = async (name, fn) => {
 // Home is the feed itself: there is no welcome screen to skip. This only waits for the tab bar and asserts nothing sits in front of the feed.
 const skipOnboarding = async (page) => { await page.getByRole('tab', { name: 'Home' }).waitFor(); assert.equal(await page.getByText('Skip for now').count(), 0, 'no welcome screen before the feed'); await page.waitForTimeout(500); };
 
+// Discover, Saved and Settings open from small icons on Home; the bottom bar has three tabs.
+const openFromHome = async (page, name) => { await page.getByRole('tab', { name: 'Home' }).click(); await page.waitForTimeout(300); await page.getByRole('button', { name, exact: true }).first().click(); };
+
 await test('first run opens straight into the feed (no welcome screen) and stays there across reload (IndexedDB)', async (page) => {
   await page.goto(url);
   await skipOnboarding(page);
-  assert.ok(await page.getByRole('tab', { name: 'Discover' }).isVisible());
+  assert.ok(await page.getByRole('tab', { name: 'Bible' }).isVisible());
   await page.waitForTimeout(800); // debounce flush
   await page.reload();
-  await page.getByRole('tab', { name: 'Discover' }).waitFor();
+  await page.getByRole('tab', { name: 'Bible' }).waitFor();
   assert.equal(await page.getByText('Welcome to FaithScroll').count(), 0);
   await page.getByLabel(/^Creator /).first().waitFor({ timeout: 10000 }); // the feed (creator attribution) is on screen
 });
 
 await test('tabs update the URL; browser Back/Forward move between them', async (page) => {
   await page.goto(url); await skipOnboarding(page);
-  await page.getByRole('tab', { name: 'Discover' }).click();
-  assert.equal(new URL(page.url()).pathname, '/discover');
-  await page.getByRole('tab', { name: 'Prayer' }).click();
-  assert.equal(new URL(page.url()).pathname, '/prayer');
+  await page.getByRole('tab', { name: 'Bible' }).click();
+  assert.equal(new URL(page.url()).pathname, '/bible');
+  await page.getByRole('tab', { name: /^Daily Faith/ }).click();
+  assert.equal(new URL(page.url()).pathname, '/daily');
   await page.goBack(); await page.waitForTimeout(300);
-  assert.equal(new URL(page.url()).pathname, '/discover');
+  assert.equal(new URL(page.url()).pathname, '/bible');
   await page.goForward(); await page.waitForTimeout(300);
-  assert.equal(new URL(page.url()).pathname, '/prayer');
+  assert.equal(new URL(page.url()).pathname, '/daily');
+  // secondary screens: their own URL, a back link to Home, and browser Back returns to Home
+  await openFromHome(page, 'Discover');
+  assert.equal(new URL(page.url()).pathname, '/discover');
+  await page.getByRole('button', { name: 'Back to Home' }).click(); await page.waitForTimeout(300);
+  assert.equal(new URL(page.url()).pathname, '/');
+  await openFromHome(page, 'Settings'); assert.equal(new URL(page.url()).pathname, '/settings');
+  await page.goBack(); await page.waitForTimeout(300);
+  assert.equal(new URL(page.url()).pathname, '/');
 });
 
 await test('direct URL navigation opens the right tab', async (page, ctx) => {
   await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(800);
   await page.goto(url + '/daily'); await page.waitForTimeout(800);
   assert.equal(new URL(page.url()).pathname, '/daily');
-  assert.ok(await page.getByRole('tab', { name: 'Daily Faith', selected: true }).isVisible());
+  assert.ok(await page.getByRole('tab', { name: /^Daily Faith/, selected: true }).isVisible());
+  // the old five-tab links still land somewhere sensible
+  await page.goto(url + '/prayer'); await page.waitForTimeout(800); await page.getByText(/My prayer list/).first().waitFor();
+  await page.goto(url + '/profile'); await page.waitForTimeout(800); await page.getByText(/Everything stays on this device/i).waitFor();
 });
 
 await test('wide screens get a side rail and a centred reel column', async (page) => {
@@ -83,13 +97,18 @@ await test('wide screens get a side rail and a centred reel column', async (page
   assert.ok(like && like.y + like.height <= 800, 'action bar is on screen');
 });
 
-await test('every main area opens in the browser: Home, Discover, Prayer, Daily Faith, Profile (+ privacy, backup)', async (page) => {
+await test('every area opens in the browser: Home, Bible, Daily Faith (Today, Prayer, Journey), Discover, Saved, Settings (+ privacy, backup)', async (page) => {
   await page.goto(url); await skipOnboarding(page);
-  await page.getByRole('tab', { name: 'Discover' }).click(); await page.getByText('Stories').first().waitFor();
-  await page.getByRole('tab', { name: 'Prayer' }).click(); await page.getByText(/Prayer/).first().waitFor();
-  await page.getByRole('tab', { name: 'Daily Faith' }).click(); await page.getByText('Five Minutes with God').waitFor();
+  await openFromHome(page, 'Discover'); await page.getByText('Stories').first().waitFor();
+  await openFromHome(page, 'Saved'); await page.getByRole('button', { name: /^Stories · / }).waitFor();
+  await page.getByRole('tab', { name: 'Bible' }).click();
+  for (const n of ['Bible notes', 'Bible highlights', 'Bible bookmarks', 'Read the Bible']) await page.getByRole('button', { name: n }).waitFor();
+  await page.getByRole('tab', { name: /^Daily Faith/ }).click();
+  await page.getByRole('button', { name: 'Daily Faith Prayer' }).click(); await page.getByText(/My prayer list/).first().waitFor();
+  await page.getByRole('button', { name: 'Daily Faith Journey' }).click(); await page.getByText('Personal reflections').first().waitFor();
+  await page.getByRole('button', { name: 'Daily Faith Today' }).click(); await page.getByText('Five Minutes with God').waitFor();
   assert.ok(await page.getByText('Scheduled reminders are available in the iOS and Android apps', { exact: false }).isVisible(), 'native-only reminders are replaced by a note');
-  await page.getByRole('tab', { name: 'Profile' }).click(); await page.getByText(/Private by design/i).waitFor();
+  await openFromHome(page, 'Settings'); await page.getByText(/Everything stays on this device/i).waitFor();
   await page.getByLabel('Privacy').first().click();
   await page.getByText('In a web browser').waitFor();
   await page.getByText('Forget my video choices', { exact: false }).waitFor();
@@ -129,7 +148,7 @@ await test('PWA: manifest is valid and the service worker precaches the shell so
   await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(1500);
   await ctx.setOffline(true);
   await page.reload(); await page.waitForTimeout(2000);
-  assert.ok(await page.getByRole('tab', { name: 'Discover' }).isVisible(), 'app shell + local data load with no network');
+  assert.ok(await page.getByRole('tab', { name: 'Bible' }).isVisible(), 'app shell + local data load with no network');
 });
 
 await test('security headers: strict CSP on app pages (no inline/remote script), looser policy only on the embed host', async (page) => {
@@ -171,7 +190,7 @@ await test('service worker never caches authenticated or private responses', asy
 await test('shared-browser privacy: "Clear data" erases the library, tokens, caches and consent, and returns to a clean first run', async (page) => {
   await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(800);
   await page.evaluate(() => { localStorage.setItem('fs.auth.sb-token', 'x'); sessionStorage.setItem('fs.auth.sb-token', 'x'); localStorage.setItem('faithscroll.embedConsent.v1', '{"youtube":true}'); });
-  await page.getByRole('tab', { name: 'Profile' }).click(); await page.getByLabel('Privacy').first().click();
+  await openFromHome(page, 'Settings'); await page.getByLabel('Privacy').first().click();
   await page.getByLabel('Clear FaithScroll data from this browser').click();
   await page.locator('#fs-dialog button').last().click();
   await page.getByRole('tab', { name: 'Home' }).waitFor({ timeout: 10000 });
@@ -187,8 +206,8 @@ await test('provider consent persists across reloads, is managed in Settings, an
   await page.evaluate(() => localStorage.setItem('faithscroll.embedConsent.v1', JSON.stringify({ youtube: true, tiktok: true, instagram: true, facebook: true })));
   await page.reload(); await skipOnboarding(page); await page.waitForTimeout(800);
   assert.equal(await page.getByText('Play video').count(), 0, 'accepted providers are not asked again');
-  await page.getByRole('tab', { name: 'Profile' }).click();
-  await page.getByLabel('Settings').first().click();
+  await openFromHome(page, 'Settings');
+  await page.getByLabel('Appearance & preferences').first().click();
   await page.getByText('Video providers').first().waitFor();
   assert.equal(await page.getByLabel(/^Revoke /).count(), 4);
   for (let i = 0; i < 4; i++) await page.getByLabel(/^Revoke /).first().click();
@@ -200,7 +219,7 @@ await test('provider consent persists across reloads, is managed in Settings, an
 await test('Clear data does not bring deleted choices back when the page is left (no stale snapshot is saved on pagehide)', async (page) => {
   await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(800);
   await page.evaluate(() => localStorage.setItem('faithscroll.embedConsent.v1', '{"youtube":true}'));
-  await page.getByRole('tab', { name: 'Profile' }).click(); await page.getByLabel('Privacy').first().click();
+  await openFromHome(page, 'Settings'); await page.getByLabel('Privacy').first().click();
   await page.getByLabel('Clear FaithScroll data from this browser').click();
   await page.locator('#fs-dialog button').last().click();
   await page.getByRole('tab', { name: 'Home' }).waitFor({ timeout: 10000 });
@@ -211,9 +230,9 @@ await test('Clear data does not bring deleted choices back when the page is left
   assert.ok(await page.getByText('Play video').first().isVisible(), 'the prompt is back after clearing');
 });
 
-await test('Profile list screens open in a browser (confirmation dialogs are in-page, via src/ui/alert)', async (page) => {
+await test('Settings list screens open in a browser (confirmation dialogs are in-page, via src/ui/alert)', async (page) => {
   await page.goto(url); await skipOnboarding(page);
-  await page.getByRole('tab', { name: 'Profile' }).click(); await page.getByLabel('Viewing history').click();
+  await openFromHome(page, 'Settings'); await page.getByLabel('Viewing history').click();
   await page.getByText(/history/i).first().waitFor();
 });
 
@@ -231,9 +250,9 @@ await test('Profile list screens open in a browser (confirmation dialogs are in-
     await consent.focus();
     assert.ok(await consent.evaluate((e) => e === document.activeElement), 'consent button takes focus');
     // tabs are reachable by Tab and selectable by Enter
-    const discover = page.getByRole('tab', { name: 'Discover' });
+    const discover = page.getByRole('tab', { name: 'Bible' });
     await discover.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
-    assert.equal(new URL(page.url()).pathname, '/discover');
+    assert.equal(new URL(page.url()).pathname, '/bible');
     // reduced motion / zoom: 200% text zoom keeps the tab bar usable
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     assert.ok(await discover.isVisible());
@@ -243,7 +262,7 @@ await test('Profile list screens open in a browser (confirmation dialogs are in-
     for (const [w, h] of [[360, 740], [820, 1180], [1440, 900]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(url); await page.waitForTimeout(700);
-      assert.ok(await page.getByRole('tab', { name: 'Discover' }).isVisible(), `nav visible at ${w}`);
+      assert.ok(await page.getByRole('tab', { name: 'Bible' }).isVisible(), `nav visible at ${w}`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(overflow <= 1, `no horizontal overflow at ${w} (got ${overflow})`);
     }
@@ -310,9 +329,9 @@ await test('Profile list screens open in a browser (confirmation dialogs are in-
     assert.equal(await current(page), before, 'after reload: ' + await current(page));
   });
 
-  await test('journey: a place\u2019s prayer and reflection are kept, reach the Prayer tab and Profile, and survive a reload', async (page) => {
+  await test('journey: a place\u2019s prayer and reflection are kept, reach Daily Faith → Prayer and Journey, and survive a reload', async (page) => {
     await page.goto(url); await skipOnboarding(page);
-    await page.getByRole('tab', { name: 'Discover' }).click();
+    await openFromHome(page, 'Discover');
     await page.getByText('Sea of Galilee').first().click();
     await page.getByRole('button', { name: /Read the story of/ }).first().click();
     await page.getByRole('button', { name: 'Continue to Scripture' }).click();
@@ -321,13 +340,14 @@ await test('Profile list screens open in a browser (confirmation dialogs are in-
     await page.getByText('Saved to your library').waitFor();
     await page.getByLabel('Your reflection').last().fill('Lord, steady me in the storm.');
     await page.getByRole('button', { name: 'Save my reflection' }).click();
-    await page.getByText('Saved to Profile').waitFor();
+    await page.getByText(/Saved to Daily Faith/).waitFor();
     await page.getByRole('button', { name: 'Close panel' }).first().click(); await page.waitForTimeout(1200);
     await page.reload(); await page.waitForTimeout(2500);
-    await page.getByRole('tab', { name: 'Prayer' }).click();
+    await page.getByRole('tab', { name: /^Daily Faith/ }).click();
+    await page.getByRole('button', { name: 'Daily Faith Prayer' }).click();
     await page.getByText('Prayers from the places you have visited').waitFor();
     assert.ok(await page.getByRole('button', { name: 'Open the place' }).count() >= 1, 'saved prayer links back to its place');
-    await page.getByRole('tab', { name: 'Profile' }).click();
+    await page.getByRole('button', { name: 'Daily Faith Journey' }).click();
     await page.getByText('Personal reflections').first().click();
     await page.getByText('Lord, steady me in the storm.').waitFor();
   });

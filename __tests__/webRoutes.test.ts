@@ -1,7 +1,11 @@
 import { parsePath, pathFor, shareUrl } from '../src/web/routes';
 
 test('tab paths round-trip', () => {
-  for (const tab of ['home', 'discover', 'prayer', 'daily', 'profile'] as const) expect(parsePath(pathFor({ kind: 'tab', tab }))).toEqual({ kind: 'tab', tab });
+  for (const tab of ['home', 'bible', 'daily', 'discover', 'saved', 'settings'] as const) expect(parsePath(pathFor({ kind: 'tab', tab }))).toEqual({ kind: 'tab', tab });
+});
+test('old five-tab links still work: Prayer opens Daily Faith → Prayer, Profile opens Settings', () => {
+  expect(parsePath('/prayer')).toEqual({ kind: 'tab', tab: 'daily', seg: 'prayer' });
+  expect(parsePath('/profile')).toEqual({ kind: 'tab', tab: 'settings' });
 });
 test('post and scripture deep links round-trip, with trailing slash and .html tolerated', () => {
   expect(parsePath('/post/abc-1')).toEqual({ kind: 'post', postId: 'abc-1' });

@@ -34,12 +34,15 @@ await test('production home shows the empty state, never a sample video', async 
   await page.getByText('New stories are on their way').waitFor();
 });
 
-await test('the other four tabs open without sample content and without errors', async (page) => {
+await test('every other area opens without sample content and without errors', async (page) => {
   await page.goto(url);
   await page.getByText('New stories are on their way').waitFor({ timeout: 20000 });
-  for (const tab of ['Discover', 'Prayer', 'Daily Faith', 'Profile']) {
-    await page.getByRole('tab', { name: tab }).click();
+  for (const tab of ['Discover', 'Saved', 'Settings', 'Bible', 'Daily Faith', 'Prayer', 'Journey']) {
+    if (['Discover', 'Saved', 'Settings'].includes(tab)) { await page.getByRole('tab', { name: 'Home' }).click(); await page.getByRole('button', { name: tab, exact: true }).first().click(); }
+    else if (tab === 'Bible' || tab === 'Daily Faith') await page.getByRole('tab', { name: new RegExp(`^${tab}`) }).click();
+    else await page.getByRole('button', { name: `Daily Faith ${tab}` }).click();
     await page.waitForTimeout(1200);
+    if (tab === 'Prayer') { assert.equal(await page.getByText(/Show sample requests/).count(), 0, 'no sample community requests in production'); assert.equal(await page.getByText(/fictional|Sample · demonstration/i).count(), 0); }
     assert.equal(await page.getByText('Capernaum').count(), 0, `${tab}: no sample place`);
     assert.equal(await page.getByText('Your library did not open').count(), 0, `${tab}: an empty catalog is not an error`);
   }
@@ -47,7 +50,7 @@ await test('the other four tabs open without sample content and without errors',
 
 await test('Daily Faith works with an empty catalog: a reading, five steps, a saved reflection, and it is still there after a reload', async (page) => {
   await page.goto(url);
-  await page.getByRole('tab', { name: 'Daily Faith' }).click();
+  await page.getByRole('tab', { name: /^Daily Faith/ }).click();
   await page.getByText('Five Minutes with God').first().waitFor({ timeout: 20000 });
   await page.getByText(/World English Bible \(WEB\), public domain/).first().waitFor({ timeout: 20000 });
   assert.equal(await page.getByText('Today’s journey is almost ready').count(), 0);
@@ -62,14 +65,14 @@ await test('Daily Faith works with an empty catalog: a reading, five steps, a sa
   await page.getByText('Thank you for this time').waitFor({ timeout: 10000 });
   await page.waitForTimeout(1500); // the browser database is written shortly after the save
   await page.reload();
-  await page.getByRole('tab', { name: 'Daily Faith' }).click();
+  await page.getByRole('tab', { name: /^Daily Faith/ }).click();
   await page.getByText('Thank you for this time').waitFor({ timeout: 20000 });
   await page.getByText('Your reflection today').waitFor({ timeout: 5000 }).catch(() => {});
 });
 
 await test('the whole Bible reads from the first launch with no story published', async (page) => {
   await page.goto(url);
-  await page.getByRole('tab', { name: 'Discover' }).click();
+  await page.getByRole('button', { name: 'Discover', exact: true }).first().click();
   await page.getByRole('tab', { name: 'Scripture' }).click();
   await page.getByRole('button', { name: 'Read Psalms' }).click();
   await page.getByRole('button', { name: '23' }).first().click();
@@ -79,8 +82,7 @@ await test('the whole Bible reads from the first launch with no story published'
 
 await test('Bible reader: search, highlight, bookmark and continue reading all persist across a reload, with no story published', async (page) => {
   await page.goto(url);
-  await page.getByRole('tab', { name: 'Discover' }).click();
-  await page.getByRole('button', { name: 'Read the Bible' }).click();
+  await page.getByRole('tab', { name: 'Bible' }).click();
   await page.getByLabel('Search the Bible').fill('valley of the shadow');
   await page.getByText('Psalms 23:4').first().waitFor({ timeout: 30000 });
   await page.getByText('Psalms 23:4').first().click();
@@ -91,11 +93,14 @@ await test('Bible reader: search, highlight, bookmark and continue reading all p
   await page.getByRole('button', { name: 'Larger text' }).click();
   await page.waitForTimeout(1500);
   await page.reload();
-  await page.getByRole('tab', { name: 'Discover' }).click();
-  await page.getByRole('button', { name: 'Read the Bible' }).click();
+  await page.getByRole('tab', { name: 'Bible' }).click();
   await page.getByText('Continue reading').waitFor({ timeout: 20000 });
   await page.getByText('Psalms 23', { exact: true }).first().waitFor();
-  await page.getByRole('button', { name: 'Psalms 23:4' }).first().waitFor(); // the bookmark chip
+  await page.getByRole('button', { name: 'Bible bookmarks' }).click();
+  await page.getByRole('button', { name: 'Open Psalms 23:4' }).waitFor({ timeout: 10000 });
+  await page.getByRole('button', { name: 'Bible highlights' }).click();
+  await page.getByRole('button', { name: 'Open Psalms 23:4' }).waitFor({ timeout: 10000 });
+  await page.getByRole('button', { name: 'Read the Bible' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByLabel(/^Verse 4, highlighted, bookmarked/).first().waitFor({ timeout: 20000 });
 });

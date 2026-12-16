@@ -1,12 +1,12 @@
-import type { TabId } from '../state/session';
+import type { DailySeg, TabId } from '../state/session';
 
 /** URL <-> app location for the web build. Pure so it is unit-tested without a browser. */
 export type Route =
-  | { kind: 'tab'; tab: TabId }
+  | { kind: 'tab'; tab: TabId; /** Daily Faith section when opened through a legacy URL such as /prayer */ seg?: DailySeg }
   | { kind: 'post'; postId: string }
   | { kind: 'scripture'; reference: string };
 
-const TAB_PATH: Record<TabId, string> = { home: '/', discover: '/discover', prayer: '/prayer', daily: '/daily', profile: '/profile' };
+const TAB_PATH: Record<TabId, string> = { home: '/', bible: '/bible', daily: '/daily', discover: '/discover', saved: '/saved', settings: '/settings' };
 const PATH_TAB = Object.fromEntries(Object.entries(TAB_PATH).map(([t, p]) => [p, t])) as Record<string, TabId>;
 
 export function pathFor(r: Route): string {
@@ -17,6 +17,9 @@ export function pathFor(r: Route): string {
 
 export function parsePath(pathname: string): Route {
   const p = (pathname.replace(/\/+$/, '') || '/').replace(/\.html$/, '');
+  // Old five-tab URLs keep working: Prayer now lives in Daily Faith, Profile became Settings.
+  if (p === '/prayer') return { kind: 'tab', tab: 'daily', seg: 'prayer' };
+  if (p === '/profile') return { kind: 'tab', tab: 'settings' };
   if (PATH_TAB[p]) return { kind: 'tab', tab: PATH_TAB[p] };
   const m = p.match(/^\/(post|story)\/([^/]+)$/);
   if (m) {

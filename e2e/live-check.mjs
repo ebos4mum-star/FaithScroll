@@ -10,12 +10,12 @@ const r = await fetch(url + '/'); assert.match(r.headers.get('x-robots-tag') ?? 
 const bible = await fetch(url + '/bible/web/JHN.json'); assert.equal(bible.status, 200); const j = await bible.json(); assert.match(j.c[2].v[15][1], /For God so loved the world/); ok('Bible file served, John 3:16 unaltered');
 await p.goto(url); await p.getByText('New stories are on their way').waitFor({ timeout: 30000 }); assert.equal(await p.getByText('Play video').count(), 0); ok('empty-catalog Home, no sample video');
 await p.getByText('Start today’s Five Minutes with God').waitFor(); ok('Daily Faith entry on Home');
-await p.getByRole('tab', { name: 'Daily Faith' }).click(); await p.getByText(/World English Bible \(WEB\), public domain/).first().waitFor({ timeout: 30000 }); ok('Daily Faith shows WEB text with no catalog');
+await p.getByRole('tab', { name: /^Daily Faith/ }).click(); await p.getByText(/World English Bible \(WEB\), public domain/).first().waitFor({ timeout: 30000 }); ok('Daily Faith shows WEB text with no catalog');
 for (let i = 0; i < 4; i++) await p.getByText('Done — next step ›').click();
 await p.getByLabel('Your reflection').fill('Live check reflection'); await p.getByText('Save reflection & finish').click(); await p.getByText('Thank you for this time').waitFor(); await p.waitForTimeout(1500);
-await p.reload(); await p.getByRole('tab', { name: 'Daily Faith' }).click(); await p.getByText('Thank you for this time').waitFor({ timeout: 30000 }); ok('journey saved and survives reload');
-await p.getByRole('tab', { name: 'Discover' }).click(); await p.getByRole('tab', { name: 'Scripture' }).click(); await p.getByRole('button', { name: 'Read Psalms' }).click(); await p.getByRole('button', { name: '23' }).first().click(); await p.getByText('Yahweh is my shepherd').waitFor({ timeout: 30000 }); ok('Bible reader: Psalm 23');
-await p.getByRole('tab', { name: 'Profile' }).click(); await p.getByText(/1-day streak/).waitFor({ timeout: 10000 }); ok('Profile shows streak');
+await p.reload(); await p.getByRole('tab', { name: /^Daily Faith/ }).click(); await p.getByText('Thank you for this time').waitFor({ timeout: 30000 }); ok('journey saved and survives reload');
+await p.getByRole('tab', { name: 'Home' }).click(); await p.getByRole('button', { name: 'Discover', exact: true }).first().click(); await p.getByRole('tab', { name: 'Scripture' }).click(); await p.getByRole('button', { name: 'Read Psalms' }).click(); await p.getByRole('button', { name: '23' }).first().click(); await p.getByText('Yahweh is my shepherd').waitFor({ timeout: 30000 }); ok('Bible reader: Psalm 23');
+await p.getByRole('tab', { name: /^Daily Faith/ }).click(); await p.getByText(/1-day streak/).first().waitFor({ timeout: 10000 }); ok('Daily Faith shows streak');
 assert.deepEqual(errs, []); ok('no page errors');
 const third = [...hosts].filter((h) => /youtube|tiktok|facebook|instagram|google/.test(h)); assert.deepEqual(third, []); ok('no third-party media hosts contacted');
 await p.screenshot({ path: process.argv[3] ?? 'live-profile.png' }); await b.close();

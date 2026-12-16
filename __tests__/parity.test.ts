@@ -20,7 +20,7 @@ describe('cross-platform consistency', () => {
   });
   it('the five approved destinations exist on every platform (no per-platform tab list)', () => {
     const app = readFileSync(join(__dirname, '..', 'App.tsx'), 'utf8');
-    expect([...app.matchAll(/\{ id: '(\w+)', label: '[^']+', icon:/g)].map((m) => m[1])).toEqual(['home', 'discover', 'prayer', 'daily', 'profile']);
+    expect([...app.matchAll(/\{ id: '(\w+)', label: '[^']+', icon:/g)].map((m) => m[1])).toEqual(['home', 'bible', 'daily']);
     expect(app).not.toMatch(/Platform\.OS\s*[!=]==?\s*'(ios|android)'.*TABS/);
   });
   it('every platform tells the user what differs; web and native lists are non-empty and share the common notes', () => {

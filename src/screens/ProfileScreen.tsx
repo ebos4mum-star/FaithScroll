@@ -1,20 +1,17 @@
 import { useBackHandler } from '../state/back';
-import { session as feedSession } from '../state/session';
 import { isReadingId, localDate, REF_PREFIX } from '../daily/journey';
 import { dayStreak } from '../daily/streak';
-import { useBibleNav } from '../scripture/nav';
 import { loadReaderState, saveBookmarks, saveHighlights } from '../scripture/readerState';
 import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Alert } from '../ui/alert';
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
 import { POSTS } from '../data/posts';
 import { Icon, type IconName } from '../ui/Icon';
-import { NotesScreen } from '../notes/NotesScreen';
 import { ProbeScreen } from './ProbeScreen';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
 import { clearPosition } from '../feed/position';
@@ -30,17 +27,12 @@ import { LegalScreen } from './LegalScreen';
 import { LEGAL_DOCS } from '../legal/content';
 import { NotificationsScreen } from './NotificationsScreen';
 import { useCommunity } from '../community/context';
-import { Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section, k } from '../ui/kit';
+import { BackBar, Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section, k } from '../ui/kit';
 import { Column } from '../feed/Publication';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
 type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support' | 'notifications' | 'guidelines' | 'safety' | 'privacy' | 'terms' | 'contact' | 'about';
 const MENU: [View_, string, string, IconName][] = [
-  ['notes', 'My Bible Notes', 'Private notes with Scripture references', 'notes'],
-  ['saved', 'Saved posts', 'Posts you saved from Home', 'save'],
-  ['prayers', 'Saved prayers', 'Heritage prayers you kept', 'prayer'],
-  ['reflections', 'Personal reflections', 'Your own words, only on this device', 'reflect'],
-  ['daily', 'Daily Faith history', 'Past Five Minutes journeys', 'daily'],
   ['history', 'Viewing history', 'Used for on-device suggestions only', 'history'],
   ['notifications', 'Notifications', 'Replies, prayers and moderator notices (in-app only)', 'bell'],
   ['guidelines', 'Community guidelines', 'How we pray for and encourage one another', 'help'],
@@ -51,18 +43,21 @@ const MENU: [View_, string, string, IconName][] = [
   ['account', 'Community account', 'Optional — only for the Prayer Wall, comments and following', 'profile'],
   ['about', 'About this version', 'What works differently on this device', 'help'],
   ['support', 'Support FaithScroll', 'Optional and voluntary — not active yet', 'like'],
-  ['settings', 'Settings', 'Appearance, interests, language, trivia, developer tools', 'settings'],
+  ['settings', 'Appearance & preferences', 'Appearance, interests, language, trivia, video providers', 'settings'],
   ['data', 'Export & restore', 'Back up everything you wrote', 'export'],
 ];
 
 const GROUPS: [string, View_[]][] = [
-  ['Your library', ['notes', 'saved', 'prayers', 'reflections', 'daily', 'history']],
+  ['Your device', ['settings', 'data', 'history']],
   ['Community', ['account', 'notifications', 'guidelines']],
-  ['Privacy and help', ['privacy', 'safety', 'terms', 'contact', 'about']],
-  ['Your device', ['settings', 'data', 'support']],
+  ['Privacy, help and legal', ['privacy', 'safety', 'terms', 'contact', 'about']],
+  ['Support', ['support']],
 ];
+/** Where a secondary screen's "‹ Back" goes, so the same list views can sit under Settings, Saved or Daily Faith. */
+const SubCtx = createContext<{ label: string; bare: boolean }>({ label: 'Settings', bare: false });
 
-export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenPrayerWall, notesVersion, muted, onMutedChange, onPrefsChanged, onOpenDaily }: { onOpenDaily?: () => void; active?: boolean; onOpenPost: (id: string) => void; onExperience: (reference: string) => void; onOpenPrayerWall: () => void; notesVersion: number; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
+/** Settings: account, privacy and consent, backup, appearance, help and legal. Opens from the gear on Home. */
+export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPrayerWall, muted, onMutedChange, onPrefsChanged }: { active?: boolean; onClose: () => void; onOpenPost: (id: string) => void; onOpenPrayerWall: () => void; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void }) {
   const [view, setView] = useState<View_>('menu');
   useBackHandler(active && view !== 'menu', () => setView('menu'));
   const { community, session } = useCommunity();
@@ -71,21 +66,6 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
   const [stores, setStores] = useState<Stores | null>(null);
   const [posts, setPosts] = useState<Post[]>(POSTS);
   useEffect(() => { getStores().then(async (s) => { setStores(s); setPosts(await s.repo.loadPosts()); }).catch(() => {}); }, []);
-  // How much is in each part of the library, so the menu reads as a personal collection rather than a list of links.
-  const [counts, setCounts] = useState<Partial<Record<View_, number>>>({});
-  useEffect(() => {
-    if (!stores || view !== 'menu') return;
-    let alive = true;
-    Promise.all([stores.repo.exportNotes(), stores.repo.getUserStates(), stores.library.savedPrayers(), stores.library.listReflections(), stores.library.listDays(365), stores.library.listHistory()])
-      .then(([n, st_, sp, rf, dy, hs]) => alive && setCounts({ notes: n.length, saved: Object.values(st_).filter((x) => x.saved).length, prayers: sp.length, reflections: rf.length, daily: dy.filter((d) => d.completedAt).length, history: hs.length }))
-      .catch(() => {});
-    return () => { alive = false; };
-  }, [stores, view, notesVersion]);
-  const name = (id: string) => (isReadingId(id) ? id.slice(REF_PREFIX.length) : posts.find((p) => p.pack.id === id)?.pack.name ?? id);
-  const { openBible } = useBibleNav();
-  const [streak, setStreak] = useState({ current: 0, doneToday: false, total: 0 });
-  useEffect(() => { if (stores && view === 'menu') stores.library.listDays(365).then((d) => setStreak(dayStreak(d, localDate()))).catch(() => {}); }, [stores, view, notesVersion]);
-  const lastPost = feedSession.feedPostId ? posts.find((p) => p.id === feedSession.feedPostId) : undefined;
 
   if (view === 'notifications') return <Sub title="Notifications" back={() => { setView('menu');  }}><NotificationsScreen onOpenPrayerWall={onOpenPrayerWall} onOpenPost={onOpenPost} onChanged={() => void community.unreadCount().then(setUnread).catch(() => {})} /></Sub>;
   if (view === 'guidelines') return <Sub title="Community guidelines" back={() => setView('menu')}><GuidelinesScreen /></Sub>;
@@ -93,32 +73,18 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
   if (view === 'about') return <Sub title="About this version" back={() => setView('menu')}><AboutScreen /></Sub>;
   if (view === 'support') return <Sub title="Support FaithScroll" back={() => setView('menu')}><SupportScreen /></Sub>;
   if (view === 'account') return <Sub title="Community account" back={() => setView('menu')}><AccountScreen /></Sub>;
-  if (view === 'notes') return <Sub title="My Bible Notes" back={() => setView('menu')} flush><NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} onExperience={onExperience} /></Sub>;
   if (view === 'menu') {
     return (
+      <View style={{ flex: 1 }}>
+      <BackBar label="Home" onPress={onClose} />
       <Page>
         <Column>
-        <ScreenTitle title="Profile" subtitle="Your spiritual library" />
-        <View style={st.journeyCard} accessibilityLabel="Your journey">
-          <Text style={st.journeyBig}>{streak.current > 0 ? `${streak.current}-day streak` : 'Start your streak today'}</Text>
-          <Text style={st.privateD}>{streak.total} {streak.total === 1 ? 'journey' : 'journeys'} completed with Five Minutes with God. A missed day never loses anything.</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-            {onOpenDaily && <Button label={streak.doneToday ? 'Revisit today’s journey' : 'Continue today’s Five Minutes'} onPress={onOpenDaily} />}
-            <Button label="Read the Bible" kind="ghost" onPress={() => openBible()} />
-            {lastPost && <Button label={`Continue watching: ${lastPost.pack.name}`} kind="ghost" onPress={() => onOpenPost(lastPost.id)} />}
-          </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: space.sm }}>
-            <Pill label={`Saved stories · ${counts.saved ?? 0}`} onPress={() => setView('saved')} />
-            <Pill label={`Saved prayers · ${counts.prayers ?? 0}`} onPress={() => setView('prayers')} />
-            <Pill label={`My notes · ${counts.notes ?? 0}`} onPress={() => setView('notes')} />
-            <Pill label={`Reflections · ${counts.reflections ?? 0}`} onPress={() => setView('reflections')} />
-          </View>
-        </View>
+        <ScreenTitle title="Settings" subtitle="Private by design" />
         <View style={st.private} accessibilityLabel="Private by design">
           <Icon name="save" size={18} color={colors.olive} />
           <View style={{ flex: 1 }}>
-            <Text style={st.privateT}>Private by design</Text>
-            <Text style={st.privateD}>Your notes, reflections, prayers and history stay on this device and are never uploaded. No account is needed.</Text>
+            <Text style={st.privateT}>Everything stays on this device</Text>
+            <Text style={st.privateD}>Your notes, reflections, prayers and history are never uploaded. No account is needed.</Text>
           </View>
         </View>
         {GROUPS.map(([heading, keys]) => (
@@ -131,7 +97,6 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
                   <Pressable key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t} style={({ pressed }) => [st.item, i > 0 && st.itemSep, pressed && { backgroundColor: colors.surfaceHi }]}>
                     <View style={st.menuIcon}><Icon name={ic} size={18} color={colors.gold} /></View>
                     <View style={{ flex: 1 }}><Text style={st.menuT}>{t}{v === 'notifications' && unread > 0 ? `  ·  ${unread >= 100 ? '99+' : unread} unread` : ''}</Text><Text style={st.menuD}>{d}</Text></View>
-                    {counts[v] ? <Text style={st.count} accessibilityLabel={`${counts[v]} items`}>{counts[v]}</Text> : null}
                     <Icon name="next" size={18} color={colors.textFaint} />
                   </Pressable>
                 );
@@ -141,23 +106,22 @@ export function ProfileScreen({ active = true, onOpenPost, onExperience, onOpenP
         ))}
         </Column>
       </Page>
+      </View>
     );
   }
   const back = () => setView('menu');
   if (!stores) return <Sub title="Loading" back={back}><Empty text="Opening your library…" /></Sub>;
-  if (view === 'saved') return <Saved stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} />;
-  if (view === 'prayers') return <SavedPrayers stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} />;
   if (view === 'history') return <History stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} />;
-  if (view === 'daily') return <DailyHistory stores={stores} name={name} back={back} />;
-  if (view === 'reflections') return <Reflections stores={stores} name={name} posts={posts} onOpenPost={onOpenPost} back={back} />;
   if (view === 'settings') return <Settings stores={stores} posts={posts} muted={muted} onMutedChange={onMutedChange} onPrefsChanged={onPrefsChanged} back={back} />;
   return <Data stores={stores} back={back} />;
 }
 
 function Sub({ title, back, children, flush }: { title: string; back: () => void; children: React.ReactNode; flush?: boolean }) {
+  const ctx = useContext(SubCtx);
+  if (ctx.bare) return <View>{children}</View>;
   return (
     <View style={{ flex: 1 }}>
-      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to Profile" style={st.back}><Icon name="back" size={20} color={colors.gold} /><Text style={st.backT}>Profile</Text></Pressable>
+      <BackBar label={ctx.label} onPress={back} />
       {flush ? children : <Page><Column><ScreenTitle title={title} />{children}</Column></Page>}
     </View>
   );
@@ -373,6 +337,93 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
         {msg && <Text style={st.menuD} accessibilityLiveRegion="polite">{msg}</Text>}
       </Section>
     </Sub>
+  );
+}
+
+function useLibrary(): { stores: Stores | null; posts: Post[] } {
+  const [stores, setStores] = useState<Stores | null>(null);
+  const [posts, setPosts] = useState<Post[]>(POSTS);
+  useEffect(() => { getStores().then(async (s) => { setStores(s); setPosts(await s.repo.loadPosts()); }).catch(() => {}); }, []);
+  return { stores, posts };
+}
+
+/** Saved: the stories and prayers kept from Home. Opens from the bookmark on Home. */
+export function SavedScreen({ active = true, onClose, onOpenPost, version = 0 }: { active?: boolean; onClose: () => void; onOpenPost: (id: string) => void; version?: number }) {
+  const { stores, posts } = useLibrary();
+  const [seg, setSeg] = useState<'stories' | 'prayers'>('stories');
+  const [counts, setCounts] = useState<[number, number]>([0, 0]);
+  useBackHandler(active, onClose);
+  useEffect(() => {
+    if (!stores) return;
+    Promise.all([stores.repo.getUserStates(), stores.library.savedPrayers()]).then(([us, sp]) => setCounts([Object.values(us).filter((x) => x.saved).length, sp.length])).catch(() => {});
+  }, [stores, seg, version]);
+  return (
+    <SubCtx.Provider value={{ label: 'Home', bare: false }}>
+      <Sub title="Saved" back={onClose}>
+        <View style={st.wrap} accessibilityRole="tablist">
+          <Pill label={`Stories · ${counts[0]}`} on={seg === 'stories'} onPress={() => setSeg('stories')} />
+          <Pill label={`Prayers · ${counts[1]}`} on={seg === 'prayers'} onPress={() => setSeg('prayers')} />
+        </View>
+        {!stores ? <Empty text="Opening your library…" /> : (
+          <SubCtx.Provider value={{ label: 'Home', bare: true }}>
+            {seg === 'stories' ? <Saved key="s" stores={stores} posts={posts} onOpenPost={onOpenPost} back={onClose} /> : <SavedPrayers key="p" stores={stores} posts={posts} onOpenPost={onOpenPost} back={onClose} />}
+          </SubCtx.Provider>
+        )}
+      </Sub>
+    </SubCtx.Provider>
+  );
+}
+
+type JView = 'home' | 'reflections' | 'prayers' | 'history';
+/** Daily Faith → Journey: the streak plus your reflections, saved prayers and past journeys. */
+export function JourneyTab({ active = true, onToday, onOpenPost, version = 0 }: { active?: boolean; onToday: () => void; onOpenPost: (id: string) => void; version?: number }) {
+  const { stores, posts } = useLibrary();
+  const [view, setView] = useState<JView>('home');
+  useBackHandler(active && view !== 'home', () => setView('home'));
+  const [streak, setStreak] = useState({ current: 0, doneToday: false, total: 0 });
+  const [counts, setCounts] = useState({ reflections: 0, prayers: 0, history: 0 });
+  useEffect(() => {
+    if (!stores || view !== 'home') return;
+    let alive = true;
+    Promise.all([stores.library.listDays(365), stores.library.listReflections(), stores.library.savedPrayers()]).then(([dy, rf, sp]) => {
+      if (!alive) return;
+      setStreak(dayStreak(dy, localDate()));
+      setCounts({ reflections: rf.length, prayers: sp.length, history: dy.filter((d) => d.completedAt).length });
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [stores, view, version]);
+  const name = (id: string) => (isReadingId(id) ? id.slice(REF_PREFIX.length) : posts.find((p) => p.pack.id === id)?.pack.name ?? id);
+  const back = () => setView('home');
+  if (view !== 'home' && !stores) return <Empty text="Opening your library…" />;
+  if (view === 'reflections' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Reflections stores={stores} name={name} posts={posts} onOpenPost={onOpenPost} back={back} /></SubCtx.Provider>;
+  if (view === 'prayers' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><SavedPrayers stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} /></SubCtx.Provider>;
+  if (view === 'history' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><DailyHistory stores={stores} name={name} back={back} /></SubCtx.Provider>;
+  const rows: [JView, string, string, IconName, number][] = [
+    ['reflections', 'Personal reflections', 'Your own words, only on this device', 'reflect', counts.reflections],
+    ['prayers', 'Prayer history', 'Prayers you kept and wrote', 'prayer', counts.prayers],
+    ['history', 'Journey history', 'Past Five Minutes sessions', 'daily', counts.history],
+  ];
+  return (
+    <Page>
+      <Column>
+        <View style={st.journeyCard} accessibilityLabel="Your journey">
+          <Text style={st.journeyBig}>{streak.current > 0 ? `${streak.current}-day streak` : 'Start your streak today'}</Text>
+          <Text style={st.privateD}>{streak.total} {streak.total === 1 ? 'journey' : 'journeys'} completed with Five Minutes with God. A missed day never loses anything.</Text>
+          <Button label={streak.doneToday ? 'Revisit today’s journey' : 'Continue today’s Five Minutes'} onPress={onToday} />
+        </View>
+        <Text style={k.section} accessibilityRole="header">Your record</Text>
+        <View style={st.group}>
+          {rows.map(([v, t, d, ic, n], i) => (
+            <Pressable key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t} style={({ pressed }) => [st.item, i > 0 && st.itemSep, pressed && { backgroundColor: colors.surfaceHi }]}>
+              <View style={st.menuIcon}><Icon name={ic} size={18} color={colors.gold} /></View>
+              <View style={{ flex: 1 }}><Text style={st.menuT}>{t}</Text><Text style={st.menuD}>{d}</Text></View>
+              {n ? <Text style={st.count} accessibilityLabel={`${n} items`}>{n}</Text> : null}
+              <Icon name="next" size={18} color={colors.textFaint} />
+            </Pressable>
+          ))}
+        </View>
+      </Column>
+    </Page>
   );
 }
 

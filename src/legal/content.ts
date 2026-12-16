@@ -34,7 +34,7 @@ export const PRIVACY: LegalDoc = {
     { title: 'Community counts', text: 'When the community service is on, the app asks it for like and comment counts for the posts near the one you are watching, so it can see which catalog posts those are (no account is needed for this). Counts are cached for a few minutes.' },
     { title: 'Reports and safety', text: 'If you report content, the report and the reported item are visible to moderators, who can hide content, warn, mute or ban accounts. Moderators cannot see who wrote an anonymous request.' },
     { title: 'Children', text: 'The community features are not for children. [OWNER TO DECIDE minimum age — a draft default of 13+ is assumed, 16+ in some regions. Requires legal advice.]' },
-    { title: 'Your choices', text: 'You can export or delete local data from Profile, delete your community account in Account, and uninstall the app to remove everything stored on the device. [OWNER/LEGAL: add the controller name, contact address and regional rights text (GDPR/UK GDPR/CCPA).]' },
+    { title: 'Your choices', text: 'You can export or delete local data from Settings, delete your community account in Account, and uninstall the app to remove everything stored on the device. [OWNER/LEGAL: add the controller name, contact address and regional rights text (GDPR/UK GDPR/CCPA).]' },
   ],
 };
 

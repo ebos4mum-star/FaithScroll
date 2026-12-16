@@ -36,7 +36,7 @@ describe('community UI', () => {
     expect(screen.getByText(/browsing as a guest/i)).toBeTruthy();
     expect(screen.queryByLabelText('Share a prayer request')).toBeNull();
     await fireEvent.press(screen.getByLabelText('I prayed for you'));
-    await screen.findByText(/Sign in from Profile/);
+    await screen.findByText(/Sign in from Settings/);
     expect(c.setPrayed).not.toHaveBeenCalled();
   });
 
