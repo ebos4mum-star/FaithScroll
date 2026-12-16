@@ -49,7 +49,7 @@ await test('first run opens straight into the feed (no welcome screen) and stays
   await page.reload();
   await page.getByRole('tab', { name: 'Discover' }).waitFor();
   assert.equal(await page.getByText('Welcome to FaithScroll').count(), 0);
-  assert.ok(await page.getByLabel(/^Creator /).first().isVisible(), 'the feed (creator attribution) is on screen');
+  await page.getByLabel(/^Creator /).first().waitFor({ timeout: 10000 }); // the feed (creator attribution) is on screen
 });
 
 await test('tabs update the URL; browser Back/Forward move between them', async (page) => {

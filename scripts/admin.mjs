@@ -14,7 +14,8 @@ const root = codeRoot; // where the dashboard code lives
 const contentRoot = process.env.FAITHSCROLL_CONTENT_ROOT || codeRoot; // where content/ is read and written (tests point this at a temp folder)
 const out = join(root, 'admin', '.build');
 mkdirSync(out, { recursive: true });
-const common = { bundle: true, logLevel: 'error', loader: { '.json': 'json' }, absWorkingDir: root };
+// The staff tool runs on the owner's machine and compares against the sample catalog, so it always sees development content.
+const common = { define: { __DEV__: 'true' }, bundle: true, logLevel: 'error', loader: { '.json': 'json' }, absWorkingDir: root };
 await build({ ...common, entryPoints: ['admin/api.ts'], outfile: join(out, 'api.mjs'), platform: 'node', format: 'esm', target: 'node20' });
 const api = await import(pathToFileURL(join(out, 'api.mjs')).href + '?t=' + Date.now());
 

@@ -50,6 +50,7 @@
     "admin": "node scripts/admin.mjs",
     "catalog:build": "node scripts/admin.mjs catalog",
     "web:build": "node scripts/build-web.mjs",
+    "test:prod": "node scripts/build-web.mjs --out dist-prod && node e2e/prod.e2e.mjs dist-prod",
     "test:web": "node scripts/build-web.mjs --include-dev --out dist-web && node e2e/web.e2e.mjs dist-web",
     "catalog:rollback": "node scripts/admin.mjs catalog rollback",
     "preview:build": "node scripts/build-preview.mjs",

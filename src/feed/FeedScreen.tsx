@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, FlatList, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { shareLink } from '../web/share';
-import { Button } from '../ui/kit';
+import { Button, StateCard } from '../ui/kit';
 import type { Post } from '../types';
 import { getStores } from '../db/open';
 import type { LibraryStore } from '../db/library';
@@ -298,7 +298,14 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
         />
       ) : (
         <View style={styles.center}>
-          {loaded && size.h > 0 ? (
+          {loaded && size.h > 0 && allPosts.length === 0 && !dbError ? (
+            <View style={{ padding: space.xl, alignItems: 'center', maxWidth: 420 }}>
+              <Text style={styles.brandMark} accessibilityElementsHidden>FaithScroll</Text>
+              <StateCard icon="sparkle" title="New stories are on their way"
+                text="FaithScroll is preparing its first Bible-place videos. Each one is reviewed before it appears here. Your notes, prayers and reflections stay safely on this device while you wait."
+                action={{ label: 'Check again', onPress: () => setReload((n) => n + 1) }} />
+            </View>
+          ) : loaded && size.h > 0 ? (
             <View style={{ padding: space.xl, alignItems: 'center' }}>
               <Text style={styles.emptyT} accessibilityRole="header">Nothing left to show</Text>
               <Text style={styles.emptyP}>You have hidden every post, or the catalog is empty. You can bring your suggestions back at any time.</Text>
@@ -333,6 +340,7 @@ const styles = lazyStyles(() => StyleSheet.create({
   toast: { position: 'absolute', bottom: 24, alignSelf: 'center', backgroundColor: colors.bannerBg, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: space.sm },
   dbErr: { color: colors.text, fontSize: type.caption, lineHeight: 17 },
   dbRetry: { color: colors.gold, fontWeight: '700', fontSize: type.small, marginTop: space.xs },
+  brandMark: { color: colors.gold, fontSize: type.caption ?? 12, fontWeight: '700', letterSpacing: 2.4, textTransform: 'uppercase', marginBottom: space.md },
   emptyT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '700', marginBottom: space.xs, textAlign: 'center' },
   emptyP: { color: colors.textDim, fontSize: type.body, lineHeight: 20, textAlign: 'center', marginBottom: space.md },
 }));

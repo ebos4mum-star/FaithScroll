@@ -40,8 +40,12 @@ ${p.story.map((x, i) => `<p${i === 0 ? ' class="ss-lede"' : ''}>${esc(x)}</p>`).
 </div></article>`;
 }
 
+/** Pre-launch: every page, header and robots file tells search engines to stay away. Lifted only by building with `--launch`. */
+export const NOINDEX_META = '<meta name="robots" content="noindex,nofollow">';
+export const PRELAUNCH_ROBOTS_TXT = 'User-agent: *\nDisallow: /\n';
+
 /** Turns the app's index.html into a story page: unique title/description/Open Graph tags, canonical URL, crawlable text. */
-export function storyPage(indexHtml: string, post: Post, opts: { origin: string; reviewed: boolean }): string {
+export function storyPage(indexHtml: string, post: Post, opts: { origin: string; reviewed: boolean; prelaunch?: boolean }): string {
   const url = `${opts.origin.replace(/\/+$/, '')}/story/${encodeURIComponent(post.id)}`;
   const desc = esc(storyDescription(post));
   const title = esc(`${post.title} · ${SITE_NAME}`);
@@ -51,7 +55,7 @@ export function storyPage(indexHtml: string, post: Post, opts: { origin: string;
     `<meta property="og:type" content="article"><meta property="og:site_name" content="${SITE_NAME}">`,
     `<meta property="og:title" content="${esc(post.title)}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${esc(url)}">`,
     `<meta name="twitter:card" content="summary">`,
-    opts.reviewed ? '' : '<meta name="robots" content="noindex,nofollow">',
+    opts.reviewed && !opts.prelaunch ? '' : indexHtml.includes('name="robots"') ? '' : NOINDEX_META,
     `<style>body>noscript{display:none}#root:empty{display:none}#root:not(:empty)~#static-story{display:none}#static-story{--bg:#F6F1E6;--fg:#23201A;--dim:#585243;--gold:#85621A;--rule:#DFD5BE;background:var(--bg);color:var(--fg);min-height:100vh;font:18px/1.65 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif}@media(prefers-color-scheme:dark){#static-story{--bg:#12110E;--fg:#F1EAD9;--dim:#ABA38D;--gold:#C7A65E;--rule:#312E26}}#static-story .ss-col{max-width:640px;margin:0 auto;padding:48px 24px 72px}#static-story .ss-brand{font:700 12px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 16px}#static-story h1{font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 12px}#static-story h2{font-size:22px;font-weight:600;margin:40px 0 12px}#static-story .ss-place,#static-story .ss-small{color:var(--dim);font:14px/1.5 system-ui,sans-serif}#static-story .ss-note{color:var(--gold);font:13px/1.5 system-ui,sans-serif}#static-story .ss-lede{font-size:20px}#static-story ul{padding-left:20px}#static-story li{margin-bottom:12px}#static-story .ss-cta{display:inline-block;margin-top:16px;padding:12px 24px;border-radius:999px;background:var(--gold);color:var(--bg);font:700 15px system-ui,sans-serif;text-decoration:none}</style>`,
   ].join('\n');
   return indexHtml
@@ -76,8 +80,8 @@ export function webManifest() {
 }
 
 /** Inject manifest link, theme colour, iOS home-screen tags and the service-worker registration into the app shell. */
-export function pwaShell(indexHtml: string): string {
-  return indexHtml
+export function pwaShell(indexHtml: string, opts: { prelaunch?: boolean } = {}): string {
+  return (opts.prelaunch ? indexHtml.replace('</head>', NOINDEX_META + '\n</head>') : indexHtml)
     .replace('</head>', `<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FaithScroll">\n</head>`)
     .replace('</body>', `<script src="/register-sw.js" defer></script>\n</body>`);
 }
@@ -109,10 +113,12 @@ const COMMON = ['X-Content-Type-Options: nosniff', 'Referrer-Policy: strict-orig
  * Headers for a static host (Netlify / Cloudflare Pages `_headers` syntax). Rules are listed per path rather than `/*` so the strict app policy and the
  * looser embed-host policy never overlap (overlapping rules would combine and the stricter one would win, breaking embeds).
  */
-export function headersFile(opts: { supabaseHost?: string; catalogHost?: string } = {}): string {
+export function headersFile(opts: { supabaseHost?: string; catalogHost?: string; prelaunch?: boolean } = {}): string {
   const app = [`Content-Security-Policy: ${appCsp(opts)}`, 'Strict-Transport-Security: max-age=31536000', ...COMMON];
   const rules = APP_HTML_PATHS.map((p) => `${p}\n${app.map((h) => '  ' + h).join('\n')}`);
   rules.push(`/embed/*\n  Content-Security-Policy: ${embedCsp()}\n  Strict-Transport-Security: max-age=31536000\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin`);
   rules.push('/sw.js\n  Cache-Control: no-cache', '/register-sw.js\n  Cache-Control: no-cache', '/_expo/static/*\n  Cache-Control: public, max-age=31536000, immutable');
+  // X-Robots-Tag is a different header from the policies above, so this catch-all does not interfere with them.
+  if (opts.prelaunch) rules.push('/*\n  X-Robots-Tag: noindex, nofollow, noarchive');
   return rules.join('\n\n') + '\n';
 }

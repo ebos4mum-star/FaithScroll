@@ -68,3 +68,10 @@ Public, non-secret values only, set as `EXPO_PUBLIC_*` environment variables at 
 
 ## 10 · Making bug fixes during testing
 Branch from the frozen baseline, keep fixes minimal, run section 4's checks, then `npm run test:web` for anything touching web.
+
+## 11 · Production content isolation (added 2026-12-16)
+- **Production builds contain no sample content.** `src/data/posts.ts` loads the sample videos, unreviewed teaching packs, sample trivia, probe URLs and the owner's draft records (`content/entries.json`) from `src/data/devContent.ts` only when `__DEV__` is true (Metro dev server, Jest) or the build sets `EXPO_PUBLIC_DEV_CONTENT=1`. The production bundler folds that condition away, so the module is not in the bundle. The feed fills only from the verified, signed catalog; with nothing published it shows "New stories are on their way".
+- **Cannot be enabled by accident.** `scripts/build-web.mjs` sets the flag itself (only with `--include-dev`), ignores a stray value in the environment, and refuses `--include-dev`, `EXPO_PUBLIC_DEV_CONTENT` or `EXPO_PUBLIC_PREVIEW` when `CF_PAGES` or `GITHUB_ACTIONS` is set. Every non-dev build then runs `scripts/verify-production-bundle.mjs`, which scans all output files for sample titles, media URLs, ids and owner notes, key material, source maps, and `entries.json`; on failure the output is deleted and the build fails.
+- **Pre-launch not indexable.** Default builds add a `noindex,nofollow` meta tag to every page, an `X-Robots-Tag: noindex, nofollow, noarchive` header for all paths, `Disallow: /` in `robots.txt`, and no sitemap. Build with `--launch` only when you decide to go public.
+- Commands: `npm run web:build` (production), `npm run test:prod` (production build + bundle scan + Chromium check), `npm run test:web` (development build + full e2e).
+- Still present in production and labelled in the app: the Prayer tab's fictional "Demonstration data" prayer requests. They are not videos or unreviewed teaching content; tell me if you want them removed from production too.

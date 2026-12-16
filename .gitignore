@@ -45,3 +45,4 @@ content/.backup/
 dist-web/
 dist-preview/
 dist-dashboard/
+dist-prod/

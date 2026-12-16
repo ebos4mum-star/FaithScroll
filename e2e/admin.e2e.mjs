@@ -18,7 +18,7 @@ copyFileSync('content/library/packs.json', join(tmp, 'content', 'library', 'pack
 writeFileSync(join(tmp, 'content', 'entries.json'), JSON.stringify({ version: 1, entries: [] }));
 writeFileSync(join(tmp, 'key.pem'), generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }));
 process.env.FAITHSCROLL_SIGNING_KEY_FILE = join(tmp, 'key.pem');
-await build({ entryPoints: ['e2e/seed.ts'], outfile: join(tmp, 'seed.mjs'), bundle: true, platform: 'node', format: 'esm', logLevel: 'error', loader: { '.json': 'json' } });
+await build({ entryPoints: ['e2e/seed.ts'], outfile: join(tmp, 'seed.mjs'), bundle: true, platform: 'node', format: 'esm', logLevel: 'error', define: { __DEV__: 'true' }, loader: { '.json': 'json' } });
 (await import(pathToFileURL(join(tmp, 'seed.mjs')).href)).seed(tmp);
 const PORT = 4391;
 const srv = spawn('node', ['scripts/admin.mjs'], { env: { ...process.env, ADMIN_PORT: String(PORT), FAITHSCROLL_CONTENT_ROOT: tmp }, stdio: ['ignore', 'pipe', 'inherit'] });
