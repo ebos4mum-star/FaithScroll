@@ -64,8 +64,8 @@ describe('Clear data from this browser (shared computers)', () => {
     await webSessionStore(s).set('t', 'x'); local.setItem('faithscroll.embedConsent.v1', '{}'); local.setItem('other', '1');
     const calls: string[] = [];
     const done = await wipeBrowserData({ local, session, deleteDatabase: async (n) => void calls.push('db:' + n), cacheKeys: async () => ['a', 'b'], deleteCache: async (k) => void calls.push('cache:' + k), unregisterWorkers: async () => void calls.push('sw') });
-    expect(calls).toEqual(['db:faithscroll', 'cache:a', 'cache:b', 'sw']);
-    expect(done).toEqual(['sign-in', 'library', 'caches', 'workers', 'settings']);
+    expect(calls).toEqual(['db:faithscroll', 'cache:a', 'cache:b', 'sw', 'db:faithscroll']); // the database is deleted twice, in case a snapshot was mid-write
+    expect(done).toEqual(['sign-in', 'library', 'caches', 'workers', 'library again', 'settings']);
     expect(local.m.size + session.m.size).toBe(0);
   });
   it('keeps going if one step fails', async () => {

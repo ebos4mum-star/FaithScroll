@@ -182,6 +182,35 @@ await test('shared-browser privacy: "Clear data" erases the library, tokens, cac
   assert.deepEqual(left.ss, []);
 });
 
+await test('provider consent persists across reloads, is managed in Settings, and revoking brings the prompt back', async (page) => {
+  await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(800);
+  await page.evaluate(() => localStorage.setItem('faithscroll.embedConsent.v1', JSON.stringify({ youtube: true, tiktok: true, instagram: true, facebook: true })));
+  await page.reload(); await skipOnboarding(page); await page.waitForTimeout(800);
+  assert.equal(await page.getByText('Play video').count(), 0, 'accepted providers are not asked again');
+  await page.getByRole('tab', { name: 'Profile' }).click();
+  await page.getByLabel('Settings').first().click();
+  await page.getByText('Video providers').first().waitFor();
+  assert.equal(await page.getByLabel(/^Revoke /).count(), 4);
+  for (let i = 0; i < 4; i++) await page.getByLabel(/^Revoke /).first().click();
+  assert.equal(await page.getByLabel(/^Allow /).count(), 4);
+  await page.getByRole('tab', { name: 'Home' }).click(); await page.waitForTimeout(800);
+  assert.ok(await page.getByText('Play video').first().isVisible(), 'revoked consent asks again immediately');
+});
+
+await test('Clear data does not bring deleted choices back when the page is left (no stale snapshot is saved on pagehide)', async (page) => {
+  await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(800);
+  await page.evaluate(() => localStorage.setItem('faithscroll.embedConsent.v1', '{"youtube":true}'));
+  await page.getByRole('tab', { name: 'Profile' }).click(); await page.getByLabel('Privacy').first().click();
+  await page.getByLabel('Clear FaithScroll data from this browser').click();
+  await page.locator('#fs-dialog button').last().click();
+  await page.getByRole('tab', { name: 'Home' }).waitFor({ timeout: 10000 });
+  await page.waitForTimeout(1500);
+  await page.reload(); await skipOnboarding(page); await page.waitForTimeout(800);
+  const consent = await page.evaluate(() => localStorage.getItem('faithscroll.embedConsent.v1'));
+  assert.ok(!consent || consent === '{}', 'consent is not restored');
+  assert.ok(await page.getByText('Play video').first().isVisible(), 'the prompt is back after clearing');
+});
+
 await test('Profile list screens open in a browser (confirmation dialogs are in-page, via src/ui/alert)', async (page) => {
   await page.goto(url); await skipOnboarding(page);
   await page.getByRole('tab', { name: 'Profile' }).click(); await page.getByLabel('Viewing history').click();

@@ -8,14 +8,15 @@ export interface SqlJsDatabase {
   getRowsModified(): number;
   export(): Uint8Array;
 }
+import { isWiping } from '../web/wipeState';
 export interface Persistence { load(): Promise<Uint8Array | null>; save(bytes: Uint8Array): Promise<void> }
 
 /** SqlDb over sql.js. Writes schedule a debounced snapshot to `persist`; `flush()` forces one (used on page hide). */
 export function sqlJsAdapter(db: SqlJsDatabase, persist: Persistence | null, debounceMs = 400): SqlDb & { flush(): Promise<void> } {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let chain: Promise<void> = Promise.resolve();
-  const save = () => { timer = null; const bytes = db.export(); chain = chain.then(() => persist?.save(bytes)).catch(() => {}); return chain; };
-  const dirty = () => { if (!persist) return; if (timer) clearTimeout(timer); timer = setTimeout(save, debounceMs); };
+  const save = () => { timer = null; if (isWiping()) return chain; const bytes = db.export(); chain = chain.then(() => persist?.save(bytes)).catch(() => {}); return chain; };
+  const dirty = () => { if (!persist || isWiping()) return; if (timer) clearTimeout(timer); timer = setTimeout(save, debounceMs); };
   const all = <T,>(sql: string, p: (string | number | null)[] = []): T[] => {
     const st = db.prepare(sql);
     try { st.bind(p); const out: T[] = []; while (st.step()) out.push(st.getAsObject() as T); return out; } finally { st.free(); }

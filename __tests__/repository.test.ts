@@ -93,3 +93,27 @@ describe('Repository (SQLite)', () => {
     expect(await repo.getPref('nope')).toBeNull();
   });
 });
+
+describe('erase all personal data', () => {
+  it('removes notes, states, history, reflections, prayers and every preference, and keeps the shipped catalog', async () => {
+    const { LibraryStore } = require('../src/db/library');
+    const db = memoryDb();
+    const repo = new Repository(db);
+    await repo.init(POSTS);
+    const lib = new LibraryStore(db);
+    await repo.setPref('p6.feedPost', POSTS[3].id);
+    await repo.setPref('appearance', 'dark');
+    await repo.setUserState(POSTS[0].id, { liked: true, saved: true });
+    await lib.recordView(POSTS[0].id, Date.now());
+    await lib.savePrayer(POSTS[0].pack.id);
+    await lib.createReflection({ kind: 'free', prompt: 'p', body: 'private words' });
+    await repo.eraseAllPersonalData();
+    expect(await repo.getPref('p6.feedPost')).toBeNull();
+    expect(await repo.getPref('appearance')).toBeNull();
+    expect(await repo.getUserStates()).toEqual({});
+    expect(await lib.listHistory()).toEqual([]);
+    expect(await lib.savedPrayers()).toEqual([]);
+    expect(await lib.listReflections()).toEqual([]);
+    expect((await repo.loadPosts()).length).toBe(POSTS.length); // the catalog is not personal data
+  });
+});

@@ -3,7 +3,7 @@ import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Alert } from '../ui/alert';
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
@@ -12,6 +12,8 @@ import { Icon, type IconName } from '../ui/Icon';
 import { NotesScreen } from '../notes/NotesScreen';
 import { ProbeScreen } from './ProbeScreen';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
+import { clearPosition } from '../feed/position';
+import { CONSENT_PROVIDERS, clearEmbedConsent, hasEmbedConsent, setEmbedConsent, subscribeEmbedConsent } from '../media/embedConsent';
 import { loadPrefs, savePrefs, interestOptions, LANGUAGES, DEFAULT_PREFS, type Prefs } from '../state/prefs';
 import { buildLibraryBackup, parseLibraryBackup } from '../library/backup';
 import type { DayProgress, ReflectionRecord, ViewRecord } from '../db/library';
@@ -237,6 +239,22 @@ function Reflections({ stores, name, posts, onOpenPost, back }: { stores: Stores
     </Sub>
   );
 }
+/** Which video providers this browser has agreed to load. Allow or revoke any of them; revoking stops the video at once and Home asks again next time. */
+function VideoChoices() {
+  const [, bump] = useState(0);
+  useEffect(() => subscribeEmbedConsent(() => bump((n) => n + 1)), []);
+  return (
+    <Section title="Video providers">
+      <Text style={st.menuD}>Videos play from YouTube, TikTok, Facebook and Instagram, which may set cookies under their own policies. Nothing loads from a provider until you allow it. Your choices stay in this browser.</Text>
+      <View style={st.wrap}>
+        {CONSENT_PROVIDERS.map((p) => {
+          const on = hasEmbedConsent(p.id);
+          return <Pill key={p.id} icon={on ? 'check' : undefined} label={`${p.label}: ${on ? 'allowed' : 'asks first'}`} on={on} a11y={on ? `Revoke ${p.label}` : `Allow ${p.label}`} onPress={() => setEmbedConsent(p.id, !on)} />;
+        })}
+      </View>
+    </Section>
+  );
+}
 function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }: { stores: Stores; posts: Post[]; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void; back: () => void }) {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [dev, setDev] = useState(false);
@@ -259,6 +277,7 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
       <Section title="Interests (used on this device only)">
         <View style={st.wrap}>{interestOptions(posts).map((i) => <Pill key={i} label={i} on={prefs.interests.includes(i)} onPress={() => update({ interests: prefs.interests.includes(i) ? prefs.interests.filter((x) => x !== i) : [...prefs.interests, i] })} />)}</View>
       </Section>
+      {Platform.OS === 'web' && <VideoChoices />}
       <Section title="Language">
         <View style={st.wrap}>{LANGUAGES.map((l) => <Pill key={l.code} label={l.label} on={prefs.language === l.code} onPress={() => l.available && update({ language: l.code })} />)}</View>
         <Text style={st.menuD}>All current teaching content is in English. Other languages are planned.</Text>
@@ -304,11 +323,19 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
       setMsg(`Restored ${n.added + n.updated} notes, ${r} reflections, ${d} journeys, ${m} requests.`); setPaste('');
     } catch (e) { setMsg((e as Error).message); }
   };
+  const eraseAll = () => Alert.alert('Delete all your data on this device?', 'This permanently deletes your notes, reflections, saved posts and prayers, Daily Faith progress, your own prayer requests, viewing history, feed position and settings. Export a backup first if you want to keep any of it.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete everything', style: 'destructive', onPress: async () => {
+      try { await stores.repo.eraseAllPersonalData(); clearPosition(); clearEmbedConsent(); setMsg('Everything was deleted from this device. Close and reopen FaithScroll to start fresh.'); }
+      catch (e) { setMsg(`Could not delete everything: ${(e as Error).message}`); }
+    } },
+  ]);
   return (
     <Sub title="Export & restore" back={back}>
       <Text style={st.menuD}>One JSON file with your notes, reflections, saved posts and prayers, Daily Faith progress and your own prayer requests. Viewing history is not included. Nothing is uploaded: you choose where it goes.</Text>
       <Button label="Export my library" onPress={exportAll} />
       {exportMsg && <Text style={st.menuD} accessibilityLiveRegion="polite">{exportMsg}</Text>}
+      {Platform.OS !== 'web' && <Section title="Delete my data"><Text style={st.menuD}>Removes everything you have saved in FaithScroll from this device. This cannot be undone.</Text><Button label="Delete all my data on this device" kind="danger" onPress={eraseAll} /></Section>}
       <Section title="Restore">
         <TextInput value={paste} onChangeText={setPaste} multiline placeholder="Paste a FaithScroll library backup here" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Backup text" />
         <Button label="Choose backup file…" kind="ghost" onPress={() => { pickBackupText().then((t) => { if (t !== null) setPaste(t); }).catch((e: Error) => setMsg(e.message)); }} />

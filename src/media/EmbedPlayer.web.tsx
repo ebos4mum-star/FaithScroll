@@ -8,7 +8,7 @@ import type { MediaRef, PlayerEvent } from '../types';
 import { adapterFor } from './registry';
 import { initialPlayerState, isRevealed, playerReducer, type PlayerStatus } from './playerState';
 import { APP_ORIGIN } from './common';
-import { hasEmbedConsent, setEmbedConsent } from './embedConsent';
+import { hasEmbedConsent, setEmbedConsent, subscribeEmbedConsent } from './embedConsent';
 import { tiktokCommand, tiktokPlayerSrc, tiktokWebMessage } from './providers/tiktok';
 import { youtubeWebCommand, youtubeWebFrame, youtubeWebListen, youtubeWebMessage } from './providers/youtube';
 
@@ -68,6 +68,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
   const adapter = adapterFor(media);
   const caps = adapter.capabilities;
   const [consent, setConsent] = useState(() => hasEmbedConsent(media.provider));
+  useEffect(() => { setConsent(hasEmbedConsent(media.provider)); return subscribeEmbedConsent(() => setConsent(hasEmbedConsent(media.provider))); }, [media.provider]);
   const [state, dispatch] = useReducer(playerReducer, muted, initialPlayerState);
   const [attempt, setAttempt] = useState(0);
   const frame = useRef<HTMLIFrameElement | null>(null);

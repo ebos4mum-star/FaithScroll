@@ -31,8 +31,24 @@ interface PostRow {
   slides_json: string | null;
 }
 
+/** Every table that holds something the person created or a preference they chose. Catalog tables are not listed. */
+export const PERSONAL_TABLES = ['user_state', 'local_notes', 'prefs', 'bible_notes', 'view_history', 'trivia_answers', 'saved_prayers', 'reflections', 'daily_progress', 'prayer_requests', 'prayer_prayed', 'prayer_encouragements'] as const;
+
 export class Repository {
   constructor(readonly db: SqlDb) {}
+
+  /**
+   * Deletes everything personal: notes, likes and saves, viewing history, trivia answers, saved prayers, reflections, Daily Faith progress,
+   * the person's own prayer requests, and all preferences (including the saved feed position). The shipped catalog (posts, packs) stays.
+   */
+  async eraseAllPersonalData(): Promise<void> {
+    await this.db.execAsync('BEGIN');
+    try {
+      const have = new Set((await this.db.getAllAsync<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table'")).map((r) => r.name));
+      for (const t of PERSONAL_TABLES) if (have.has(t)) await this.db.execAsync(`DELETE FROM ${t}`);
+      await this.db.execAsync('COMMIT');
+    } catch (e) { await this.db.execAsync('ROLLBACK').catch(() => {}); throw e; }
+  }
 
   /** Create schema and (re)seed content when CONTENT_VERSION changes. User tables are never touched. */
   async init(seed: Post[]): Promise<void> {
