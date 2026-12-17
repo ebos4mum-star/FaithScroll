@@ -1,8 +1,8 @@
 import { BottomSheet, SheetFrame } from '../ui/kit';
 import { isPackReviewed } from '../content/review';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import type { Claim, Post } from '../types';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { Claim, LocationPack, Post } from '../types';
 import { Icon, type IconName } from '../ui/Icon';
 import { BASIS_LABEL, colors, lazyStyles, serif, radius, space, type } from '../theme';
 import type { Repository } from '../db/repository';
@@ -12,6 +12,15 @@ import { FadeIn, haptic } from '../ui/motion';
 const openStores = () => import('../db/open').then((m) => m.getStores());
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
+import { LOCATIONS } from '../data/locations';
+
+const STATUS_LABEL: Record<NonNullable<LocationPack['identificationStatus']>, string> = {
+  documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain',
+};
+const STATUS_NOTE: Record<NonNullable<LocationPack['identificationStatus']>, string> = {
+  documented: 'The modern site is essentially uncontested.', traditional: 'A long church or pilgrim tradition names this site; it is not independently provable.',
+  disputed: 'Scholars propose more than one possible site; no identification is settled.', unknown: 'No specific modern site is confidently identified.',
+};
 
 export type SheetKind = 'heritage' | 'scripture' | 'prayer';
 
@@ -78,6 +87,22 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
               note={kind === 'heritage' ? (reviewed ? 'Reviewed by named reviewers.' : 'Pending expert review. Treat historical and archaeological notes as study aids and check them against reliable sources.') : undefined} />
             {kind === 'heritage' && (
               <>
+                {(p.identificationStatus || p.coordinates || p.modernName) && (
+                  <View style={s.placeRow}>
+                    {p.identificationStatus && (
+                      <View style={[s.statusBadge, { borderColor: colors[p.identificationStatus === 'disputed' ? 'disputed' : p.identificationStatus === 'traditional' ? 'tradition' : p.identificationStatus === 'documented' ? 'evidence' : 'textDim'] }]}>
+                        <Text style={[s.statusText, { color: colors[p.identificationStatus === 'disputed' ? 'disputed' : p.identificationStatus === 'traditional' ? 'tradition' : p.identificationStatus === 'documented' ? 'evidence' : 'textDim'] }]}>{STATUS_LABEL[p.identificationStatus]}</Text>
+                      </View>
+                    )}
+                    {p.modernName && p.modernName !== p.name && <Text style={s.modernName}>Known today as {p.modernName}</Text>}
+                    {p.coordinates && (
+                      <Pressable onPress={() => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${p.coordinates!.lat},${p.coordinates!.lng}`)} accessibilityRole="link" accessibilityLabel={`Open ${p.name} in Maps`} style={s.mapLink}>
+                        <Icon name="pin" size={14} color={colors.gold} /><Text style={s.mapLinkText}>Open in Maps</Text>
+                      </Pressable>
+                    )}
+                    {p.identificationStatus && <Text style={s.statusNote}>{STATUS_NOTE[p.identificationStatus]}</Text>}
+                  </View>
+                )}
                 <PubSection title="The story" first>
                   {p.story.map((para, i) => <Para key={i} lede={i === 0}>{para}</Para>)}
                 </PubSection>
@@ -97,6 +122,13 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                   ))}
                 </PubSection>
                 {(p.reflection || !!p.reflectionQuestions?.length) && <ReflectionPanel intro={p.reflection} questions={p.reflectionQuestions} />}
+                {!!p.relatedLocationIds?.length && (
+                  <PubSection title="Related places">
+                    <View style={s.relatedRow}>
+                      {p.relatedLocationIds.map((id) => { const name = LOCATIONS[id]?.name; return name ? <View key={id} style={s.relatedChip}><Text style={s.relatedText}>{name}</Text></View> : null; })}
+                    </View>
+                  </PubSection>
+                )}
                 <ContinueCta label="Continue to Scripture" onPress={() => { haptic('tap'); onKind('scripture'); }} />
                 <Footnote>Labels separate what the Bible says, what church tradition holds, and what archaeology or ancient sources support. Educational text is original to FaithScroll and has not yet had theological review.</Footnote>
               </>
@@ -178,6 +210,16 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
 }
 
 const s = lazyStyles(() => StyleSheet.create({
+  placeRow: { marginTop: space.md, marginBottom: space.sm, gap: space.xs },
+  statusBadge: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 3 },
+  statusText: { fontSize: type.caption, fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' },
+  statusNote: { color: colors.textFaint, fontSize: type.caption, lineHeight: 17, marginTop: 2 },
+  modernName: { color: colors.textDim, fontSize: type.small, fontStyle: 'italic' },
+  mapLink: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
+  mapLinkText: { color: colors.gold, fontWeight: '700', fontSize: type.small },
+  relatedRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  relatedChip: { backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.xs },
+  relatedText: { color: colors.text, fontSize: type.small, fontWeight: '600' },
   scrim: { flex: 1, backgroundColor: colors.scrim },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '90%', width: '100%', maxWidth: 820, alignSelf: 'center', paddingBottom: space.lg },
   grab: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: space.sm },

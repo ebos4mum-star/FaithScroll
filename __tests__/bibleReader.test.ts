@@ -31,14 +31,14 @@ describe('reading marks live in the existing preferences', () => {
     const r = memRepo();
     await saveHighlights(r, { 'John 3:16': 'gold', 'Nowhere 1:1': 'gold', 'John 3:17': 'pink' as never } as never);
     await saveBookmarks(r, [{ ref: 'Psalms 23:1', at: 5 }, { ref: 'Psalms 23:1', at: 6 }, { ref: 'junk', at: 1 }]);
-    await saveLastRead(r, { book: 'John', chapter: 3, at: 9 }); await saveReadingPrefs(r, { size: 4, font: 'sans', relaxed: true });
+    await saveLastRead(r, { book: 'John', chapter: 3, at: 9 }); await saveReadingPrefs(r, { size: 4, font: 'sans', relaxed: true, mode: 'read' });
     // values are validated on load, so the raw store above holds the bad entries but the state does not
     const st = await loadReaderState(r);
     expect(st.highlights).toEqual({ 'John 3:16': 'gold' });
     expect(st.bookmarks).toEqual([{ ref: 'Psalms 23:1', at: 5 }]);
     expect(st.last).toEqual({ book: 'John', chapter: 3, at: 9 });
-    expect(st.prefs).toEqual({ size: 4, font: 'sans', relaxed: true });
-    expect((await loadReaderState(memRepo())).prefs).toEqual({ size: 1, font: 'serif', relaxed: false });
+    expect(st.prefs).toEqual({ size: 4, font: 'sans', relaxed: true, mode: 'read' });
+    expect((await loadReaderState(memRepo())).prefs).toEqual({ size: 1, font: 'serif', relaxed: false, mode: 'read' });
     expect(cleanHighlights(null)).toEqual({}); expect(cleanBookmarks('x')).toEqual([]);
   });
   it('is part of the library backup and restores from older backups that have none', () => {

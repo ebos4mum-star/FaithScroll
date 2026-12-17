@@ -17,3 +17,18 @@ export function dayStreak(days: { date: string; completedAt: number | null }[], 
   while (done.has(cursor)) { n++; cursor = shift(cursor, -1); }
   return { current: n, doneToday, total: done.size };
 }
+
+/**
+ * The longest unbroken run of completed days ever recorded, independent of today. Permanent: it only grows as more
+ * days are completed, and a missed day never reduces it (used so an achievement like "Month of Faith" stays earned).
+ */
+export function longestStreak(days: { date: string; completedAt: number | null }[]): number {
+  const dates = [...new Set(days.filter((d) => d.completedAt).map((d) => d.date))].sort();
+  let best = 0, run = 0, prev: string | null = null;
+  for (const d of dates) {
+    run = prev && shift(prev, 1) === d ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = d;
+  }
+  return best;
+}

@@ -110,6 +110,19 @@ export interface LocationPack {
   country?: string;
   /** Short, checkable facts about the place. */
   interestingFacts?: string[];
+  /**
+   * How confidently the modern site named in `modernSetting` is identified with the place Scripture names. Never shown as
+   * more certain than this: `documented` = the identification is essentially uncontested; `traditional` = a long church
+   * or pilgrim tradition names this site, not independently provable; `disputed` = scholars propose more than one site;
+   * `unknown` = no specific modern site is identified. Absent = not yet assessed (treat as unknown).
+   */
+  identificationStatus?: 'documented' | 'traditional' | 'disputed' | 'unknown';
+  /** Present-day place name, when it differs from the biblical name in `name` (e.g. name "Capernaum", modernName "Kfar Nahum"). */
+  modernName?: string;
+  /** Verified coordinates of the modern site, for an external map link. Absent when no specific site is confidently located. */
+  coordinates?: { lat: number; lng: number };
+  /** Other LOCATIONS ids for nearby or narratively related places (same region, route or story). */
+  relatedLocationIds?: string[];
 }
 
 export type VerificationStatus =

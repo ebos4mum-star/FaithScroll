@@ -1,7 +1,8 @@
 export interface ReminderAdapter {
   requestPermission(): Promise<boolean>;
-  cancelAll(): Promise<void>;
-  scheduleDaily(hour: number, minute: number, title: string, body: string): Promise<void>;
+  /** Cancels only the named reminder, leaving any other identified reminder (e.g. the other of Five Minutes / Encouragement) scheduled. */
+  cancelAll(identifier: string): Promise<void>;
+  scheduleDaily(hour: number, minute: number, title: string, body: string, identifier: string): Promise<void>;
 }
 
 export function parseTime(v: string): { hour: number; minute: number } | null {
@@ -20,21 +21,27 @@ export function expoReminderAdapter(): ReminderAdapter {
       if (cur.granted) return true;
       return !!(await n.requestPermissionsAsync()).granted;
     },
-    async cancelAll() { await N().cancelAllScheduledNotificationsAsync(); },
-    async scheduleDaily(hour, minute, title, body) {
+    async cancelAll(identifier) { await N().cancelScheduledNotificationAsync(identifier).catch(() => {}); },
+    async scheduleDaily(hour, minute, title, body, identifier) {
       const n = N();
-      await n.scheduleNotificationAsync({ content: { title, body }, trigger: { type: n.SchedulableTriggerInputTypes.DAILY, hour, minute } });
+      await n.scheduleNotificationAsync({ identifier, content: { title, body }, trigger: { type: n.SchedulableTriggerInputTypes.DAILY, hour, minute } });
     },
   };
 }
 
-/** Enables (or with null disables) the single local daily reminder. All on-device; no push server. */
-export async function applyReminder(adapter: ReminderAdapter, time: string | null): Promise<{ ok: boolean; reason?: string }> {
-  await adapter.cancelAll();
+export const FIVE_MINUTES_REMINDER_ID = 'faithscroll.reminder.five-minutes';
+export const HEART_REMINDER_ID = 'faithscroll.reminder.encouragement';
+
+/**
+ * Enables (or with null disables) one named local daily reminder, identified so Five Minutes with God and the
+ * optional For Your Heart encouragement reminder never cancel each other.
+ */
+export async function applyReminder(adapter: ReminderAdapter, time: string | null, identifier: string = FIVE_MINUTES_REMINDER_ID, title = 'Five Minutes with God', body = 'Your quiet time is ready.'): Promise<{ ok: boolean; reason?: string }> {
+  await adapter.cancelAll(identifier);
   if (!time) return { ok: true };
   const t = parseTime(time);
   if (!t) return { ok: false, reason: 'Use a 24-hour time like 07:30.' };
   if (!(await adapter.requestPermission())) return { ok: false, reason: 'Notifications are turned off for FaithScroll in system Settings.' };
-  await adapter.scheduleDaily(t.hour, t.minute, 'Five Minutes with God', 'Your quiet time is ready.');
+  await adapter.scheduleDaily(t.hour, t.minute, title, body, identifier);
   return { ok: true };
 }

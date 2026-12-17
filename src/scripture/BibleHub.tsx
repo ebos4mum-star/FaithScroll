@@ -8,6 +8,7 @@ import { parseRef } from './ref';
 import { loadReaderState, saveBookmarks, saveHighlights, type Hue, type ReaderState } from './readerState';
 import { getStores } from '../db/open';
 import type { Repository } from '../db/repository';
+import type { Post } from '../types';
 import { session, type BibleSeg } from '../state/session';
 import { Empty, Pill, ScreenTitle } from '../ui/kit';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
@@ -16,7 +17,7 @@ const SEGS: [BibleSeg, string][] = [['read', 'Read'], ['notes', 'Notes'], ['high
 const HUE_COLOR: Record<Hue, string> = { gold: '#C7A65E', olive: '#A4AF74', rose: '#D98E86', sky: '#86B4CF' };
 
 /** The Bible tab: Read (the reader), and your Notes, Highlights and Bookmarks. All personal records are the existing ones. */
-export function BibleHub({ request, onRequestConsumed, active, onPrefsChanged, onOpenPost, onExperience, notesVersion }: { request?: { reference?: string; nonce: number } | null; onRequestConsumed?: () => void; active: boolean; onPrefsChanged?: () => void; onOpenPost: (id: string) => void; onExperience?: (reference: string) => void; notesVersion: number }) {
+export function BibleHub({ request, onRequestConsumed, active, onPrefsChanged, onOpenPost, onExperience, notesVersion, posts = [] }: { request?: { reference?: string; nonce: number } | null; onRequestConsumed?: () => void; active: boolean; onPrefsChanged?: () => void; onOpenPost: (id: string) => void; onExperience?: (reference: string) => void; notesVersion: number; /** The catalog, so Read and Scroll can show "see the real place" cards. */ posts?: Post[] }) {
   const [seg, setSegState] = useState<BibleSeg>(session.bibleSeg);
   const setSeg = (s: BibleSeg) => { session.bibleSeg = s; setSegState(s); };
   const [deep, setDeep] = useState(false);
@@ -32,7 +33,7 @@ export function BibleHub({ request, onRequestConsumed, active, onPrefsChanged, o
           <View style={st.segs} accessibilityRole="tablist">{SEGS.map(([id, label]) => <Pill key={id} label={label} on={seg === id} onPress={() => setSeg(id)} a11y={id === 'read' ? 'Read the Bible' : `Bible ${label.toLowerCase()}`} />)}</View>
         </View>
       )}
-      {seg === 'read' && <BibleScreen request={req} onRequestConsumed={() => { setReq(null); onRequestConsumed?.(); }} active={active} onPrefsChanged={onPrefsChanged} onDepth={setDeep} />}
+      {seg === 'read' && <BibleScreen request={req} onRequestConsumed={() => { setReq(null); onRequestConsumed?.(); }} active={active} onPrefsChanged={onPrefsChanged} onDepth={setDeep} posts={posts} onOpenPost={onOpenPost} />}
       {seg === 'notes' && <NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} onExperience={onExperience} />}
       {seg === 'highlights' && <Marks kind="highlights" onOpen={open} />}
       {seg === 'bookmarks' && <Marks kind="bookmarks" onOpen={open} />}

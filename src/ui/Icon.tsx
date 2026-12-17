@@ -37,6 +37,39 @@ import User from 'lucide-react-native/icons/user';
 import Volume2 from 'lucide-react-native/icons/volume-2';
 import VolumeX from 'lucide-react-native/icons/volume-x';
 import X from 'lucide-react-native/icons/x';
+import Shield from 'lucide-react-native/icons/shield';
+import Wind from 'lucide-react-native/icons/wind';
+import Users from 'lucide-react-native/icons/users';
+import UsersRound from 'lucide-react-native/icons/users-round';
+import CloudRain from 'lucide-react-native/icons/cloud-rain';
+import CloudLightning from 'lucide-react-native/icons/cloud-lightning';
+import HeartCrack from 'lucide-react-native/icons/heart-crack';
+import DoorClosed from 'lucide-react-native/icons/door-closed';
+import CloudDrizzle from 'lucide-react-native/icons/cloud-drizzle';
+import Leaf from 'lucide-react-native/icons/leaf';
+import Footprints from 'lucide-react-native/icons/footprints';
+import Hourglass from 'lucide-react-native/icons/hourglass';
+import Lightbulb from 'lucide-react-native/icons/lightbulb';
+import Target from 'lucide-react-native/icons/target';
+import Star from 'lucide-react-native/icons/star';
+import RouteIcon from 'lucide-react-native/icons/route';
+import Infinity_ from 'lucide-react-native/icons/infinity';
+import Handshake from 'lucide-react-native/icons/handshake';
+import HeartHandshake from 'lucide-react-native/icons/heart-handshake';
+import Sprout from 'lucide-react-native/icons/sprout';
+import Scale from 'lucide-react-native/icons/scale';
+import Anchor from 'lucide-react-native/icons/anchor';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
+import Droplet from 'lucide-react-native/icons/droplet';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import Coins from 'lucide-react-native/icons/coins';
+import Signpost from 'lucide-react-native/icons/signpost';
+import AlertCircle from 'lucide-react-native/icons/alert-circle';
+import Feather from 'lucide-react-native/icons/feather';
+import CloudSun from 'lucide-react-native/icons/cloud-sun';
+import Umbrella from 'lucide-react-native/icons/umbrella';
+import Mountain from 'lucide-react-native/icons/mountain';
+import Link2 from 'lucide-react-native/icons/link-2';
 
 const MAP = {
   home: House,
@@ -78,6 +111,40 @@ const MAP = {
   teaching: GraduationCap,
   sun: Sun,
   moon: Moon,
+  // For Your Heart — topic illustrations (one consistent line-icon family, no separate asset pipeline)
+  shield: Shield,
+  wind: Wind,
+  users: Users,
+  usersRound: UsersRound,
+  cloudRain: CloudRain,
+  cloudLightning: CloudLightning,
+  heartCrack: HeartCrack,
+  doorClosed: DoorClosed,
+  cloudDrizzle: CloudDrizzle,
+  leaf: Leaf,
+  footprints: Footprints,
+  hourglass: Hourglass,
+  lightbulb: Lightbulb,
+  target: Target,
+  star: Star,
+  route: RouteIcon,
+  infinity: Infinity_,
+  handshake: Handshake,
+  heartHandshake: HeartHandshake,
+  sprout: Sprout,
+  scale: Scale,
+  anchor: Anchor,
+  refresh: RefreshCw,
+  droplet: Droplet,
+  briefcase: Briefcase,
+  coins: Coins,
+  signpost: Signpost,
+  alert: AlertCircle,
+  feather: Feather,
+  cloudSun: CloudSun,
+  umbrella: Umbrella,
+  mountain: Mountain,
+  link2: Link2,
 } as const;
 export type IconName = keyof typeof MAP;
 

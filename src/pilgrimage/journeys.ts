@@ -1,0 +1,51 @@
+/**
+ * Guided journey definitions: an ordered sequence of existing locations (src/data/locations.ts), each with existing
+ * catalog reels and Scripture. No new editorial content, no new videos: a journey is an ordered view onto the one
+ * canonical location/Scripture library, so Home, Bible, Discover and a journey stop always agree.
+ *
+ * `published: false` journeys are prepared (title, intro, stop order) but hold no stops yet or reuse locations that
+ * have no approved catalog post — they are never shown to users until the editorial workflow approves real stops,
+ * per "do not publish incomplete or unapproved journeys".
+ */
+export interface JourneyStop { locationId: string }
+export interface JourneyDef {
+  id: string; title: string; intro: string; estMinutes: number;
+  geographicalOverview: string;
+  stops: JourneyStop[];
+  published: boolean;
+}
+
+export const JOURNEYS: JourneyDef[] = [
+  {
+    id: 'footsteps-of-jesus',
+    title: 'In the Footsteps of Jesus',
+    intro: 'From his birth in Bethlehem to the empty tomb in Jerusalem: walk through the real places of the Gospels, each with its own Scripture, reel and history.',
+    estMinutes: 35,
+    geographicalOverview: 'Judea and Galilee, roughly south to north and back: Bethlehem and Jerusalem in the Judean hill country, the Jordan Valley, then the towns and shoreline around the Sea of Galilee, returning to Jerusalem for the passion and resurrection.',
+    published: true,
+    stops: [
+      { locationId: 'bethlehem' },
+      { locationId: 'jordan' },
+      { locationId: 'galilee' },
+      { locationId: 'capernaum' },
+      { locationId: 'feeding5000' },
+      { locationId: 'beatitudes' },
+      { locationId: 'cana' },
+      { locationId: 'jericho' },
+      { locationId: 'jerusalem' },
+      { locationId: 'gethsemane' },
+    ],
+  },
+  // Prepared, not yet published: no approved stops with a catalog reel exist for these places yet.
+  { id: 'moses-and-the-exodus', title: 'Moses and the Exodus', intro: 'Egypt, the Red Sea crossing and the wilderness years toward Sinai.', estMinutes: 30, geographicalOverview: 'Egypt, the Sinai Peninsula and the wilderness between Egypt and Canaan.', published: false, stops: [] },
+  { id: 'journey-of-abraham', title: 'The Journey of Abraham', intro: 'From Ur and Haran to Canaan, a life of promises and journeys.', estMinutes: 25, geographicalOverview: 'Mesopotamia (Ur, Haran) south-west into Canaan.', published: false, stops: [] },
+  { id: 'pauls-missionary-journeys', title: "The Missionary Journeys of Paul", intro: 'Antioch, Ephesus, Corinth, Rome: the spread of the early church across the Roman world.', estMinutes: 40, geographicalOverview: 'The eastern and central Mediterranean: Asia Minor, Greece and Italy.', published: false, stops: [] },
+  { id: 'kingdom-of-david', title: 'The Kingdom of David', intro: "From the fields of Bethlehem to the throne in Jerusalem.", estMinutes: 20, geographicalOverview: 'Judea, centred on Bethlehem and Jerusalem.', published: false, stops: [] },
+  { id: 'seven-churches-of-revelation', title: 'The Seven Churches of Revelation', intro: 'Ephesus, Smyrna, Pergamum, Thyatira, Sardis, Philadelphia and Laodicea.', estMinutes: 30, geographicalOverview: 'Western Asia Minor (modern western Türkiye).', published: false, stops: [] },
+  { id: 'women-of-the-bible', title: 'Women of the Bible', intro: 'The places where Ruth, Mary, Mary Magdalene and others lived out their part of the story.', estMinutes: 25, geographicalOverview: 'Spans Judea and Galilee.', published: false, stops: [] },
+  { id: 'miracles-of-jesus', title: 'The Miracles of Jesus', intro: 'The towns and shoreline where Jesus healed, fed and calmed storms.', estMinutes: 25, geographicalOverview: 'Mostly around the Sea of Galilee.', published: false, stops: [] },
+  { id: 'genesis-to-revelation', title: 'From Genesis to Revelation', intro: 'A long-form journey across the whole biblical story, place by place.', estMinutes: 90, geographicalOverview: 'The whole biblical world, Mesopotamia to Rome.', published: false, stops: [] },
+];
+
+export const PUBLISHED_JOURNEYS = JOURNEYS.filter((j) => j.published);
+export const journeyById = (id: string): JourneyDef | undefined => JOURNEYS.find((j) => j.id === id);

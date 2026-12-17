@@ -1,7 +1,13 @@
 import { useBackHandler } from '../state/back';
 import { isReadingId, localDate, REF_PREFIX } from '../daily/journey';
 import { dayStreak } from '../daily/streak';
+import { PUBLISHED_JOURNEYS, journeyById } from '../pilgrimage/journeys';
+import { journeyCompletion, loadPilgrimage, mergePilgrimage, savePilgrimage } from '../pilgrimage/progress';
+import { Achievements, JourneyDetail, JourneyList, Passport, StopView } from '../pilgrimage/WalkThrough';
 import { loadReaderState, saveBookmarks, saveHighlights } from '../scripture/readerState';
+import { SavedEncouragementList } from '../heart/HeartScreens';
+import { loadHeart, mergeHeart, saveHeart } from '../heart/state';
+import { session } from '../state/session';
 import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
@@ -295,7 +301,9 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
   const exportAll = async () => {
     const [notes, reflections, sp, st_, daily, mine] = await Promise.all([stores.repo.exportNotes(), stores.library.listReflections(), stores.library.savedPrayers(), stores.repo.getUserStates(), stores.library.listDays(1000), stores.wall.myRequests()]);
     const rs = await loadReaderState(stores.repo);
-    const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine, bible: { highlights: rs.highlights, bookmarks: rs.bookmarks } });
+    const pilgrimage = await loadPilgrimage(stores.repo);
+    const heart = await loadHeart(stores.repo);
+    const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine, bible: { highlights: rs.highlights, bookmarks: rs.bookmarks }, pilgrimage, heart });
     // PR-13: delivered as a real file (share sheet / download), so size is no longer a truncation risk. Text sharing is only the fallback.
     const how = await shareText('FaithScroll library backup', json, 'faithscroll-library.json');
     setExportMsg(how === 'text' ? 'File sharing is unavailable here, so the backup was shared as text. Very long text can be cut off by some apps; use Restore on a spare copy to confirm it is complete.' : how === 'failed' ? 'Could not export. Nothing was changed.' : how === 'download' ? 'Backup downloaded.' : null);
@@ -313,6 +321,14 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
         const cur = await loadReaderState(stores.repo);
         await saveHighlights(stores.repo, { ...lib.bible.highlights, ...cur.highlights });
         await saveBookmarks(stores.repo, [...cur.bookmarks, ...lib.bible.bookmarks.filter((b) => !cur.bookmarks.some((c) => c.ref === b.ref))]);
+      }
+      if (lib.pilgrimage) { // merge: restored journey progress and passport stamps never remove the ones already here
+        const cur = await loadPilgrimage(stores.repo);
+        await savePilgrimage(stores.repo, mergePilgrimage(cur, lib.pilgrimage));
+      }
+      if (lib.heart) { // merge: restored favorites, featured topics and saved encouragement cards never remove the ones already here
+        const cur = await loadHeart(stores.repo);
+        await saveHeart(stores.repo, mergeHeart(cur, lib.heart));
       }
       setMsg(`Restored ${n.added + n.updated} notes, ${r} reflections, ${d} journeys, ${m} requests.`); setPaste('');
     } catch (e) { setMsg((e as Error).message); }
@@ -348,14 +364,14 @@ function useLibrary(): { stores: Stores | null; posts: Post[] } {
 }
 
 /** Saved: the stories and prayers kept from Home. Opens from the bookmark on Home. */
-export function SavedScreen({ active = true, onClose, onOpenPost, version = 0 }: { active?: boolean; onClose: () => void; onOpenPost: (id: string) => void; version?: number }) {
+export function SavedScreen({ active = true, onClose, onOpenPost, onOpenEncouragement, version = 0 }: { active?: boolean; onClose: () => void; onOpenPost: (id: string) => void; onOpenEncouragement?: (topicId: string, cardId: string) => void; version?: number }) {
   const { stores, posts } = useLibrary();
-  const [seg, setSeg] = useState<'stories' | 'prayers'>('stories');
-  const [counts, setCounts] = useState<[number, number]>([0, 0]);
+  const [seg, setSeg] = useState<'stories' | 'prayers' | 'encouragement'>('stories');
+  const [counts, setCounts] = useState<[number, number, number]>([0, 0, 0]);
   useBackHandler(active, onClose);
   useEffect(() => {
     if (!stores) return;
-    Promise.all([stores.repo.getUserStates(), stores.library.savedPrayers()]).then(([us, sp]) => setCounts([Object.values(us).filter((x) => x.saved).length, sp.length])).catch(() => {});
+    Promise.all([stores.repo.getUserStates(), stores.library.savedPrayers(), loadHeart(stores.repo)]).then(([us, sp, h]) => setCounts([Object.values(us).filter((x) => x.saved).length, sp.length, h.savedCards.length])).catch(() => {});
   }, [stores, seg, version]);
   return (
     <SubCtx.Provider value={{ label: 'Home', bare: false }}>
@@ -363,10 +379,13 @@ export function SavedScreen({ active = true, onClose, onOpenPost, version = 0 }:
         <View style={st.wrap} accessibilityRole="tablist">
           <Pill label={`Stories · ${counts[0]}`} on={seg === 'stories'} onPress={() => setSeg('stories')} />
           <Pill label={`Prayers · ${counts[1]}`} on={seg === 'prayers'} onPress={() => setSeg('prayers')} />
+          <Pill label={`For Your Heart · ${counts[2]}`} on={seg === 'encouragement'} onPress={() => setSeg('encouragement')} />
         </View>
         {!stores ? <Empty text="Opening your library…" /> : (
           <SubCtx.Provider value={{ label: 'Home', bare: true }}>
-            {seg === 'stories' ? <Saved key="s" stores={stores} posts={posts} onOpenPost={onOpenPost} back={onClose} /> : <SavedPrayers key="p" stores={stores} posts={posts} onOpenPost={onOpenPost} back={onClose} />}
+            {seg === 'stories' && <Saved key="s" stores={stores} posts={posts} onOpenPost={onOpenPost} back={onClose} />}
+            {seg === 'prayers' && <SavedPrayers key="p" stores={stores} posts={posts} onOpenPost={onOpenPost} back={onClose} />}
+            {seg === 'encouragement' && <SavedEncouragementList key="h" stores={stores} onOpenCard={(topicId, cardId) => onOpenEncouragement?.(topicId, cardId)} />}
           </SubCtx.Provider>
         )}
       </Sub>
@@ -374,30 +393,47 @@ export function SavedScreen({ active = true, onClose, onOpenPost, version = 0 }:
   );
 }
 
-type JView = 'home' | 'reflections' | 'prayers' | 'history';
-/** Daily Faith → Journey: the streak plus your reflections, saved prayers and past journeys. */
-export function JourneyTab({ active = true, onToday, onOpenPost, version = 0 }: { active?: boolean; onToday: () => void; onOpenPost: (id: string) => void; version?: number }) {
+type JView = 'home' | 'reflections' | 'prayers' | 'history' | 'walkthrough' | 'journey' | 'stop' | 'passport' | 'achievements';
+/** Daily Faith → Journey: the streak plus your reflections, saved prayers, past journeys, Walk Through the Bible, your passport and achievements. */
+export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, onChanged }: { active?: boolean; onToday: () => void; onOpenPost: (id: string) => void; version?: number; onChanged?: () => void }) {
   const { stores, posts } = useLibrary();
-  const [view, setView] = useState<JView>('home');
-  useBackHandler(active && view !== 'home', () => setView('home'));
+  const pending = session.pendingJourneyId;
+  const [view, setView] = useState<JView>(pending ? 'journey' : 'home');
+  const [journeyId, setJourneyId] = useState<string | null>(pending);
+  const [stopIndex, setStopIndex] = useState(0);
+  const [bump, setBump] = useState(0);
+  useEffect(() => { if (session.pendingJourneyId) session.pendingJourneyId = null; }, []);
+  useBackHandler(active && view !== 'home', () => (view === 'stop' ? setView('journey') : setView('home')));
   const [streak, setStreak] = useState({ current: 0, doneToday: false, total: 0 });
   const [counts, setCounts] = useState({ reflections: 0, prayers: 0, history: 0 });
+  const [stamps, setStamps] = useState(0);
+  const [continueJourneyId, setContinueJourneyId] = useState<string | null>(null);
   useEffect(() => {
     if (!stores || view !== 'home') return;
     let alive = true;
-    Promise.all([stores.library.listDays(365), stores.library.listReflections(), stores.library.savedPrayers()]).then(([dy, rf, sp]) => {
+    Promise.all([stores.library.listDays(365), stores.library.listReflections(), stores.library.savedPrayers(), loadPilgrimage(stores.repo)]).then(([dy, rf, sp, pil]) => {
       if (!alive) return;
       setStreak(dayStreak(dy, localDate()));
       setCounts({ reflections: rf.length, prayers: sp.length, history: dy.filter((d) => d.completedAt).length });
+      setStamps(Object.keys(pil.firstExploredAt).length);
+      const inProgress = PUBLISHED_JOURNEYS.find((j) => pil.progress[j.id] && !journeyCompletion(pil, j).finished);
+      setContinueJourneyId(inProgress?.id ?? null);
     }).catch(() => {});
     return () => { alive = false; };
-  }, [stores, view, version]);
+  }, [stores, view, version, bump]);
   const name = (id: string) => (isReadingId(id) ? id.slice(REF_PREFIX.length) : posts.find((p) => p.pack.id === id)?.pack.name ?? id);
   const back = () => setView('home');
+  const openJourney = (id: string) => { setJourneyId(id); setView('journey'); };
+  const openStop = (i: number) => { setStopIndex(i); setView('stop'); };
   if (view !== 'home' && !stores) return <Empty text="Opening your library…" />;
   if (view === 'reflections' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Reflections stores={stores} name={name} posts={posts} onOpenPost={onOpenPost} back={back} /></SubCtx.Provider>;
   if (view === 'prayers' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><SavedPrayers stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} /></SubCtx.Provider>;
   if (view === 'history' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><DailyHistory stores={stores} name={name} back={back} /></SubCtx.Provider>;
+  if (view === 'walkthrough' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Walk Through the Bible" back={back}><JourneyList stores={stores} posts={posts} onOpenJourney={openJourney} /></Sub></SubCtx.Provider>;
+  if (view === 'journey' && stores && journeyId) return <Page><Column><JourneyDetail stores={stores} posts={posts} journeyId={journeyId} onOpenStop={openStop} back={() => setView('walkthrough')} /></Column></Page>;
+  if (view === 'stop' && stores && journeyId) return <Page><Column><StopView stores={stores} posts={posts} journeyId={journeyId} stopIndex={stopIndex} onOpenPost={onOpenPost} onChangeStop={setStopIndex} onComplete={() => { setBump((n) => n + 1); onChanged?.(); }} back={() => setView('journey')} /></Column></Page>;
+  if (view === 'passport' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="My Biblical Passport" back={back}><Passport stores={stores} posts={posts} onOpenPost={onOpenPost} /></Sub></SubCtx.Provider>;
+  if (view === 'achievements' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Achievements" back={back}><Achievements stores={stores} /></Sub></SubCtx.Provider>;
   const rows: [JView, string, string, IconName, number][] = [
     ['reflections', 'Personal reflections', 'Your own words, only on this device', 'reflect', counts.reflections],
     ['prayers', 'Prayer history', 'Prayers you kept and wrote', 'prayer', counts.prayers],
@@ -410,6 +446,28 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0 }: 
           <Text style={st.journeyBig}>{streak.current > 0 ? `${streak.current}-day streak` : 'Start your streak today'}</Text>
           <Text style={st.privateD}>{streak.total} {streak.total === 1 ? 'journey' : 'journeys'} completed with Five Minutes with God. A missed day never loses anything.</Text>
           <Button label={streak.doneToday ? 'Revisit today’s journey' : 'Continue today’s Five Minutes'} onPress={onToday} />
+        </View>
+        <Text style={k.section} accessibilityRole="header">Walk Through the Bible</Text>
+        <View style={st.journeyCard} accessibilityLabel="Walk Through the Bible">
+          <Text style={st.journeyBig}>{continueJourneyId ? `Continue: ${journeyById(continueJourneyId)?.title}` : 'See the real places of Scripture'}</Text>
+          <Text style={st.privateD}>Real present-day footage of biblical places, Scripture and history, one stop at a time. {stamps} {stamps === 1 ? 'location' : 'locations'} explored so far.</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            <Button label={continueJourneyId ? 'Continue journey' : 'Start walking'} onPress={() => (continueJourneyId ? openJourney(continueJourneyId) : setView('walkthrough'))} />
+            <Button label="All journeys" kind="ghost" onPress={() => setView('walkthrough')} />
+          </View>
+        </View>
+        <View style={st.group}>
+          <Pressable onPress={() => setView('passport')} accessibilityRole="button" accessibilityLabel="My Biblical Passport" style={st.item}>
+            <View style={st.menuIcon}><Icon name="pin" size={18} color={colors.gold} /></View>
+            <View style={{ flex: 1 }}><Text style={st.menuT}>My Biblical Passport</Text><Text style={st.menuD}>A record of the places you have virtually explored</Text></View>
+            {stamps ? <Text style={st.count} accessibilityLabel={`${stamps} stamps`}>{stamps}</Text> : null}
+            <Icon name="next" size={18} color={colors.textFaint} />
+          </Pressable>
+          <Pressable onPress={() => setView('achievements')} accessibilityRole="button" accessibilityLabel="Achievements" style={[st.item, st.itemSep]}>
+            <View style={st.menuIcon}><Icon name="sparkle" size={18} color={colors.gold} /></View>
+            <View style={{ flex: 1 }}><Text style={st.menuT}>Achievements</Text><Text style={st.menuD}>Earned permanently, no leaderboards</Text></View>
+            <Icon name="next" size={18} color={colors.textFaint} />
+          </Pressable>
         </View>
         <Text style={k.section} accessibilityRole="header">Your record</Text>
         <View style={st.group}>

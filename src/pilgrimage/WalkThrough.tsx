@@ -1,0 +1,212 @@
+import React, { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { Post } from '../types';
+import type { Stores } from '../db/open';
+import { localDate } from '../daily/journey';
+import { dayStreak } from '../daily/streak';
+import { JOURNEYS, PUBLISHED_JOURNEYS, journeyById, type JourneyDef } from './journeys';
+import { completeStop, computeAchievements, journeyCompletion, loadPilgrimage, startJourney, type PilgrimageState } from './progress';
+import { ClaimBlock, Para, PrayerBlock, PubSection, ScriptureEntry } from '../feed/Publication';
+import { Button, Card, Cover, Empty, Pill } from '../ui/kit';
+import { usableCoverImage } from '../content/coverImage';
+import { Icon } from '../ui/Icon';
+import { colors, lazyStyles, radius, serif, space, type } from '../theme';
+
+const stopName = (posts: Post[], locationId: string) => posts.find((p) => p.pack.id === locationId)?.pack.name ?? locationId;
+const stopPack = (posts: Post[], locationId: string) => posts.find((p) => p.pack.id === locationId)?.pack ?? null;
+
+/** "Walk Through the Bible": the published guided journeys, each with its progress and a Continue/Start button. */
+export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; posts: Post[]; onOpenJourney: (id: string) => void }) {
+  const [state, setState] = useState<PilgrimageState | null>(null);
+  useEffect(() => { loadPilgrimage(stores.repo).then(setState).catch(() => {}); }, [stores]);
+  if (!state) return <Empty text="Opening your journeys…" />;
+  return (
+    <View>
+      <Text style={s.lede}>Real present-day footage of biblical places, in a meaningful order — Scripture, the place, and the history behind it, one stop at a time.</Text>
+      {PUBLISHED_JOURNEYS.map((j) => {
+        const { done, total, finished } = journeyCompletion(state, j);
+        const started = !!state.progress[j.id];
+        return (
+          <Card key={j.id}>
+            <Text style={s.jTitle}>{j.title}</Text>
+            <Text style={s.jIntro}>{j.intro}</Text>
+            <Text style={s.jMeta}>{total} stops · about {j.estMinutes} min{finished ? ' · Completed' : started ? ` · ${done}/${total} stops` : ''}</Text>
+            <Button label={finished ? 'Revisit journey' : started ? 'Continue journey' : 'Start journey'} onPress={() => onOpenJourney(j.id)} />
+          </Card>
+        );
+      })}
+      {JOURNEYS.filter((j) => !j.published).length > 0 && (
+        <Text style={s.fine}>More journeys — {JOURNEYS.filter((j) => !j.published).map((j) => j.title).join(', ')} — are being prepared and will appear here once their stops are approved.</Text>
+      )}
+    </View>
+  );
+}
+
+/** One journey: its overview, an illustrative stop map (not a verified route), and the ordered stop list. */
+export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { stores: Stores; posts: Post[]; journeyId: string; onOpenStop: (index: number) => void; back: () => void }) {
+  const journey = journeyById(journeyId);
+  const [state, setState] = useState<PilgrimageState | null>(null);
+  useEffect(() => { if (journey) void startJourney(stores.repo, journey.id).then(setState); }, [stores, journey?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!journey) return <Empty text="This journey could not be opened." />;
+  const completed = new Set(state?.progress[journey.id]?.completedStopIds ?? []);
+  const firstUpcoming = journey.stops.findIndex((st) => !completed.has(st.locationId));
+  return (
+    <View>
+      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to Walk Through the Bible" style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>Walk Through the Bible</Text></Pressable>
+      <Text style={s.jTitle}>{journey.title}</Text>
+      <Text style={s.jIntro}>{journey.intro}</Text>
+      <Text style={s.jMeta}>{journey.geographicalOverview}</Text>
+
+      <Text style={s.mapNote}>Stops shown in a meaningful reading order, not a verified historical route.</Text>
+      <View style={s.map}>
+        {journey.stops.map((st_, i) => {
+          const done = completed.has(st_.locationId);
+          const current = i === firstUpcoming;
+          return (
+            <Pressable key={st_.locationId} onPress={() => onOpenStop(i)} accessibilityRole="button" accessibilityLabel={`${stopName(posts, st_.locationId)}, stop ${i + 1}${done ? ', completed' : current ? ', current stop' : ''}`} style={s.mapRow}>
+              <View style={s.mapLine}>
+                <View style={[s.mapDot, done ? s.mapDotDone : current ? s.mapDotCurrent : s.mapDotUpcoming]} />
+                {i < journey.stops.length - 1 && <View style={s.mapConnector} />}
+              </View>
+              <View style={{ flex: 1, paddingBottom: space.lg }}>
+                <Text style={s.mapStopName}>{stopName(posts, st_.locationId)}</Text>
+                <Text style={s.mapStopMeta}>{stopPack(posts, st_.locationId)?.scripture[0]?.reference ?? ''}{done ? ' · Completed' : current ? ' · Current' : ''}</Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** One stop: the real place, its Scripture, history and an optional reflection, with Complete and Next actions. */
+export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onChangeStop, onComplete, back }: {
+  stores: Stores; posts: Post[]; journeyId: string; stopIndex: number; onOpenPost: (id: string) => void; onChangeStop: (i: number) => void; onComplete: () => void; back: () => void;
+}) {
+  const journey = journeyById(journeyId);
+  const [state, setState] = useState<PilgrimageState | null>(null);
+  useEffect(() => { loadPilgrimage(stores.repo).then(setState).catch(() => {}); }, [stores]);
+  if (!journey) return <Empty text="This journey could not be opened." />;
+  const stop = journey.stops[stopIndex];
+  if (!stop) return <Empty text="This stop could not be opened." />;
+  const post = posts.find((p) => p.pack.id === stop.locationId) ?? null;
+  const pack = post?.pack ?? null;
+  const done = !!state?.progress[journey.id]?.completedStopIds.includes(stop.locationId);
+  const isLast = stopIndex === journey.stops.length - 1;
+  const complete = async () => { await completeStop(stores, journey.id, stop.locationId); setState(await loadPilgrimage(stores.repo)); onComplete(); };
+  if (!pack) return <Empty text="This stop has no approved location yet." />;
+  return (
+    <View>
+      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${journey.title}`} style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>{journey.title}</Text></Pressable>
+      <Text style={s.stopEyebrow}>STOP {stopIndex + 1} OF {journey.stops.length}</Text>
+      <Text style={s.jTitle}>{pack.name}</Text>
+      {pack.identificationStatus && <Text style={s.statusLine}>{{ documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain' }[pack.identificationStatus]}</Text>}
+      {post && (
+        <Cover title={pack.name} image={usableCoverImage(pack)} eyebrow="SEE THE PLACE" a11y={`Watch the reel: ${pack.name}`} onPress={() => onOpenPost(post.id)} style={{ marginTop: space.sm }} />
+      )}
+      {post && <Button label="Watch the real place" kind="ghost" onPress={() => onOpenPost(post.id)} />}
+      <PubSection title="Scripture" first>
+        {pack.scripture.map((r) => <ScriptureEntry key={r.reference} reference={r.reference} summary={r.summary} passage={r.passage} />)}
+      </PubSection>
+      <PubSection title="The story">{pack.story.slice(0, 2).map((p, i) => <Para key={i} lede={i === 0}>{p}</Para>)}</PubSection>
+      <PubSection title="Historical context"><ClaimBlock claims={pack.historicalContext} /></PubSection>
+      {pack.reflection && <PubSection title="Reflect"><Para italic>{pack.reflection}</Para></PubSection>}
+      <PrayerBlock title={`A prayer for ${pack.name}`} text={pack.prayer} anchors={pack.prayerAnchors} />
+      <View style={s.stopActions}>
+        {!done && <Button label="Complete stop" onPress={() => void complete()} />}
+        {done && !isLast && <Button label="Next destination ›" onPress={() => onChangeStop(stopIndex + 1)} />}
+        {done && isLast && <Text style={s.fine}>You have completed every stop in {journey.title}.</Text>}
+        {stopIndex > 0 && <Button label="‹ Previous stop" kind="ghost" onPress={() => onChangeStop(stopIndex - 1)} />}
+      </View>
+    </View>
+  );
+}
+
+/** My Biblical Passport: one stamp per unique location explored across every journey. A record of virtual exploration, not physical travel. */
+export function Passport({ stores, posts, onOpenPost }: { stores: Stores; posts: Post[]; onOpenPost: (id: string) => void }) {
+  const [state, setState] = useState<PilgrimageState | null>(null);
+  useEffect(() => { loadPilgrimage(stores.repo).then(setState).catch(() => {}); }, [stores]);
+  if (!state) return <Empty text="Opening your passport…" />;
+  const stamped = Object.entries(state.firstExploredAt).sort((a, b) => a[1] - b[1]);
+  const total = PUBLISHED_JOURNEYS.flatMap((j) => j.stops.map((s) => s.locationId)).filter((v, i, a) => a.indexOf(v) === i).length;
+  return (
+    <View>
+      <Text style={s.lede}>A record of the real places you have virtually explored — not a record of physical travel.</Text>
+      <Text style={s.jMeta}>{stamped.length} of {total} locations explored</Text>
+      {!stamped.length && <Empty text="Complete a stop in Walk Through the Bible to earn your first stamp." />}
+      <View style={s.stampGrid}>
+        {stamped.map(([id, at]) => {
+          const pack = stopPack(posts, id);
+          const post = posts.find((p) => p.pack.id === id);
+          if (!pack) return null;
+          return (
+            <Pressable key={id} onPress={() => post && onOpenPost(post.id)} accessibilityRole="button" accessibilityLabel={`${pack.name}, explored ${new Date(at).toLocaleDateString()}`} style={s.stampItem}>
+              <Cover title={pack.name} image={usableCoverImage(pack)} height={92} meta={new Date(at).toLocaleDateString()} />
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** Achievements: permanent once earned, no leaderboards or XP. */
+export function Achievements({ stores }: { stores: Stores }) {
+  const [rows, setRows] = useState<ReturnType<typeof computeAchievements> | null>(null);
+  useEffect(() => {
+    (async () => {
+      const [state, days] = await Promise.all([loadPilgrimage(stores.repo), stores.library.listDays(1000)]);
+      setRows(computeAchievements(state, days));
+    })().catch(() => {});
+  }, [stores]);
+  if (!rows) return <Empty text="Opening your achievements…" />;
+  return (
+    <View style={s.group}>
+      {rows.map((a, i) => (
+        <View key={a.id} style={[s.achRow, i > 0 && s.achSep]}>
+          <View style={[s.achBadge, a.earned && s.achBadgeOn]}><Icon name={a.earned ? 'check' : 'pin'} size={16} color={a.earned ? colors.onGold : colors.textFaint} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={[s.achTitle, !a.earned && { color: colors.textDim }]}>{a.title}</Text>
+            <Text style={s.achDesc}>{a.description}</Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export { dayStreak, localDate };
+
+const s = lazyStyles(() => StyleSheet.create({
+  lede: { color: colors.textDim, fontSize: type.body, lineHeight: 21, marginBottom: space.md },
+  jTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600' },
+  jIntro: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginTop: space.xs },
+  jMeta: { color: colors.gold, fontSize: type.caption, fontWeight: '700', marginTop: space.sm, marginBottom: space.sm },
+  fine: { color: colors.textFaint, fontSize: type.caption, lineHeight: 17, marginTop: space.md },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginBottom: space.md, minHeight: 32 },
+  backText: { color: colors.text, fontWeight: '700', fontSize: type.small },
+  mapNote: { color: colors.textFaint, fontSize: type.caption, marginTop: space.sm, marginBottom: space.sm, fontStyle: 'italic' },
+  map: { marginTop: space.sm },
+  mapRow: { flexDirection: 'row' },
+  mapLine: { alignItems: 'center', width: 24 },
+  mapDot: { width: 14, height: 14, borderRadius: 7 },
+  mapDotDone: { backgroundColor: colors.olive },
+  mapDotCurrent: { backgroundColor: colors.gold },
+  mapDotUpcoming: { backgroundColor: colors.line },
+  mapConnector: { width: 2, flex: 1, backgroundColor: colors.line, marginTop: 2 },
+  mapStopName: { color: colors.text, fontWeight: '700', fontSize: type.body },
+  mapStopMeta: { color: colors.textDim, fontSize: type.caption, marginTop: 1 },
+  stopEyebrow: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.1, textTransform: 'uppercase' },
+  statusLine: { color: colors.textDim, fontSize: type.small, fontStyle: 'italic', marginTop: 2 },
+  stopActions: { marginTop: space.lg, gap: space.sm, alignItems: 'flex-start' },
+  stampGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  stampItem: { width: '31%' },
+  group: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
+  achRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.lg },
+  achSep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  achBadge: { width: 36, height: 36, borderRadius: radius.lg, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
+  achBadgeOn: { backgroundColor: colors.gold },
+  achTitle: { color: colors.text, fontWeight: '700', fontSize: type.body },
+  achDesc: { color: colors.textDim, fontSize: type.caption, marginTop: 2 },
+}));

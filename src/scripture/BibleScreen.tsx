@@ -9,11 +9,15 @@ import { copyVerses, shareVerses } from './verseShare';
 import { DEFAULT_READING, FONT_SIZES, HUES, loadReaderState, notedVerses, quoteVerses, saveBookmarks, saveHighlights, saveLastRead, saveReadingPrefs, selectionLabel, verseRef, type Hue, type ReaderState } from './readerState';
 import { getStores } from '../db/open';
 import type { Repository } from '../db/repository';
+import type { Post } from '../types';
 import { NoteSheet } from '../notes/NoteSheet';
 import { loadPrefs, savePrefs, type Appearance } from '../state/prefs';
 import { Icon } from '../ui/Icon';
 import { Button, Card, Pill, Section, Skeleton } from '../ui/kit';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
+import { placesForChapter } from './placesIndex';
+import { LocationPreview } from './LocationPreview';
+import { ScriptureScroll } from './ScriptureScroll';
 
 const HUE_BG: Record<Hue, string> = { gold: 'rgba(199,166,94,0.38)', olive: 'rgba(120,140,80,0.38)', rose: 'rgba(201,120,120,0.34)', sky: 'rgba(100,150,200,0.34)' };
 const HUE_DOT: Record<Hue, string> = { gold: '#C7A65E', olive: '#7C8F4E', rose: '#C97878', sky: '#6496C8' };
@@ -24,7 +28,7 @@ type View_ = { k: 'home' } | { k: 'book'; book: string } | { k: 'chapter'; book:
  * The Bible: search all 66 books, read any chapter, highlight and bookmark verses, attach private notes to verses, copy and share, adjust the text,
  * and pick up where you stopped. All of it is on the device and works offline; personal marks live in the existing preferences and notes.
  */
-export function BibleScreen({ request, onRequestConsumed, active = true, onPrefsChanged, onDepth }: { /** Tells the Bible tab whether a book or chapter is open, so it can hide its own header while reading */ onDepth?: (deep: boolean) => void; request?: { reference?: string; nonce: number } | null; onRequestConsumed?: () => void; active?: boolean; onPrefsChanged?: () => void }) {
+export function BibleScreen({ request, onRequestConsumed, active = true, onPrefsChanged, onDepth, posts = [], onOpenPost }: { /** Tells the Bible tab whether a book or chapter is open, so it can hide its own header while reading */ onDepth?: (deep: boolean) => void; request?: { reference?: string; nonce: number } | null; onRequestConsumed?: () => void; active?: boolean; onPrefsChanged?: () => void; /** The catalog, for the "see the real place" cards. Empty = no cards are ever shown (never a placeholder). */ posts?: Post[]; onOpenPost?: (id: string) => void }) {
   const [repo, setRepo] = useState<Repository | null>(null);
   const [st, setSt] = useState<ReaderState>({ highlights: {}, bookmarks: [], last: null, prefs: DEFAULT_READING });
   const [view, setView] = useState<View_>({ k: 'home' });
@@ -42,7 +46,7 @@ export function BibleScreen({ request, onRequestConsumed, active = true, onPrefs
   useEffect(() => { if (request) { open(request.reference ? parseRef(request.reference) : st.last ? { book: st.last.book, chapter: st.last.chapter } : null); onRequestConsumed?.(); } }, [request?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const patch = (next: Partial<ReaderState>) => setSt((s) => ({ ...s, ...next }));
-  if (view.k === 'chapter') return <ChapterView key={`${view.book}${view.chapter}`} {...view} repo={repo} st={st} patch={patch} onGo={open} onHome={() => setView({ k: 'home' })} onPrefsChanged={onPrefsChanged} active={active} />;
+  if (view.k === 'chapter') return <ChapterView key={`${view.book}${view.chapter}`} {...view} repo={repo} st={st} patch={patch} onGo={open} onHome={() => setView({ k: 'home' })} onPrefsChanged={onPrefsChanged} active={active} posts={posts} onOpenPost={onOpenPost} />;
   if (view.k === 'book') return <BookView book={view.book} onPick={(c) => open({ book: view.book, chapter: c })} onBack={() => setView({ k: 'home' })} />;
   return <HomeView st={st} loaded={loaded} onOpen={open} />;
 }
@@ -118,7 +122,7 @@ function BookView({ book, onPick, onBack }: { book: string; onPick: (c: number) 
   );
 }
 
-function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPrefsChanged, active }: { book: string; chapter: number; focus?: number[]; repo: Repository | null; st: ReaderState; patch: (p: Partial<ReaderState>) => void; onGo: (p: Passage | null) => void; onHome: () => void; onPrefsChanged?: () => void; active: boolean }) {
+function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPrefsChanged, active, posts, onOpenPost }: { book: string; chapter: number; focus?: number[]; repo: Repository | null; st: ReaderState; patch: (p: Partial<ReaderState>) => void; onGo: (p: Passage | null) => void; onHome: () => void; onPrefsChanged?: () => void; active: boolean; posts: Post[]; onOpenPost?: (id: string) => void }) {
   const [ch, setCh] = useState<ChapterText | null>(null);
   const [failed, setFailed] = useState(false);
   const [sel, setSel] = useState<number[]>(focus ?? []);
@@ -164,12 +168,26 @@ function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPr
   };
   const text = () => quoteVerses(book, chapter, chosen);
   const go = (c: number) => onGo({ book, chapter: c });
+  const places = useMemo(() => placesForChapter(posts, book, chapter), [posts, book, chapter]);
+  const watch = (postId: string) => onOpenPost?.(postId);
+  const setMode = (mode: 'read' | 'scroll') => setPrefs({ mode });
+
+  if (prefs.mode === 'scroll') {
+    return (
+      <ScriptureScroll
+        book={book} chapter={chapter} total={total} startVerse={focus?.[0] ?? (st.last?.book === book && st.last?.chapter === chapter ? st.last?.verse : undefined)} posts={posts}
+        st={st} patch={patch} repo={repo}
+        onGo={onGo} onHome={onHome} onWatch={watch} onSwitchMode={() => setMode('read')}
+      />
+    );
+  }
 
   return (
     <View style={{ flex: 1 }}>
       <View style={s.bar}>
         <Pressable onPress={onHome} accessibilityRole="button" accessibilityLabel="Back to the Bible contents" style={s.barBtn}><Icon name="back" size={20} color={colors.text} /></Pressable>
         <Pressable onPress={() => onGo({ book })} accessibilityRole="button" accessibilityLabel={`${book}, choose a chapter`} style={{ flex: 1 }}><Text style={s.barTitle} numberOfLines={1}>{book} {chapter}</Text></Pressable>
+        <Pressable onPress={() => setMode('scroll')} accessibilityRole="button" accessibilityLabel="Switch to Scroll mode: swipe through verses one at a time" style={s.barBtn}><Text style={s.modeText}>Scroll</Text></Pressable>
         <Pressable onPress={() => setPanel((p) => !p)} accessibilityRole="button" accessibilityLabel="Reading settings: text size, font and appearance" accessibilityState={{ expanded: panel }} style={s.barBtn}><Text style={s.aa}>Aa</Text></Pressable>
       </View>
       {panel && (
@@ -214,6 +232,11 @@ function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPr
             </Text>
           ));
         })()}
+        {ch && places.length > 0 && (
+          <View style={{ marginTop: space.md }}>
+            {places.map((m) => <LocationPreview key={m.post.pack.id} match={m} onWatch={() => watch(m.post.id)} />)}
+          </View>
+        )}
         {ch && (
           <View style={s.pager}>
             {chapter > 1 && <Pill label={`‹ ${chapter - 1}`} a11y={`Previous chapter, ${chapter - 1}`} onPress={() => go(chapter - 1)} />}
@@ -258,6 +281,7 @@ const s = lazyStyles(() => StyleSheet.create({
   barBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   barTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', textAlign: 'center' },
   aa: { color: colors.gold, fontWeight: '800', fontSize: type.bodyLg },
+  modeText: { color: colors.gold, fontWeight: '700', fontSize: type.small },
   panel: { backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line, padding: space.md, gap: space.sm },
   panelRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   panelL: { color: colors.textDim, fontSize: type.small, fontWeight: '700', width: 86 },

@@ -8,11 +8,13 @@ import { parseRef, formatRef, type Passage } from './ref';
 export type Hue = 'gold' | 'olive' | 'rose' | 'sky';
 export const HUES: Hue[] = ['gold', 'olive', 'rose', 'sky'];
 export interface Bookmark { ref: string; at: number }
-export interface LastRead { book: string; chapter: number; at: number }
-export interface ReadingPrefs { size: 0 | 1 | 2 | 3 | 4; font: 'serif' | 'sans'; relaxed: boolean }
+/** `verse` is only meaningful in Scroll mode (the last verse card shown); Read mode remembers only the chapter. */
+export interface LastRead { book: string; chapter: number; at: number; verse?: number }
+export type ReadingMode = 'read' | 'scroll';
+export interface ReadingPrefs { size: 0 | 1 | 2 | 3 | 4; font: 'serif' | 'sans'; relaxed: boolean; mode: ReadingMode }
 export interface ReaderState { highlights: Record<string, Hue>; bookmarks: Bookmark[]; last: LastRead | null; prefs: ReadingPrefs }
 
-export const DEFAULT_READING: ReadingPrefs = { size: 1, font: 'serif', relaxed: false };
+export const DEFAULT_READING: ReadingPrefs = { size: 1, font: 'serif', relaxed: false, mode: 'read' };
 export const FONT_SIZES = [16, 18, 20, 23, 27] as const;
 const K = { hl: 'bible.highlights', bm: 'bible.bookmarks', last: 'bible.last', prefs: 'bible.prefs' };
 
@@ -44,8 +46,8 @@ export async function loadReaderState(repo: Repository): Promise<ReaderState> {
   const l = json<Partial<LastRead> | null>(last, null);
   return {
     highlights: cleanHighlights(json(hl, {})), bookmarks: cleanBookmarks(json(bm, [])),
-    last: l && typeof l.book === 'string' && Number.isInteger(l.chapter) ? { book: l.book, chapter: l.chapter!, at: Number(l.at) || 0 } : null,
-    prefs: { size: ([0, 1, 2, 3, 4] as const).includes(p.size as 0) ? (p.size as ReadingPrefs['size']) : DEFAULT_READING.size, font: p.font === 'sans' ? 'sans' : 'serif', relaxed: p.relaxed === true },
+    last: l && typeof l.book === 'string' && Number.isInteger(l.chapter) ? { book: l.book, chapter: l.chapter!, at: Number(l.at) || 0, ...(Number.isInteger(l.verse) ? { verse: l.verse } : {}) } : null,
+    prefs: { size: ([0, 1, 2, 3, 4] as const).includes(p.size as 0) ? (p.size as ReadingPrefs['size']) : DEFAULT_READING.size, font: p.font === 'sans' ? 'sans' : 'serif', relaxed: p.relaxed === true, mode: p.mode === 'scroll' ? 'scroll' : 'read' },
   };
 }
 export const saveHighlights = (repo: Repository, v: Record<string, Hue>) => repo.setPref(K.hl, JSON.stringify(v));

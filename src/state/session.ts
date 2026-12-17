@@ -8,4 +8,14 @@ export const PRIMARY_TABS = ['home', 'bible', 'daily'] as const;
 export const primaryOf = (t: TabId): (typeof PRIMARY_TABS)[number] => ((PRIMARY_TABS as readonly string[]).includes(t) ? (t as (typeof PRIMARY_TABS)[number]) : 'home');
 export type DailySeg = 'today' | 'prayer' | 'journey';
 export type BibleSeg = 'read' | 'notes' | 'highlights' | 'bookmarks';
-export const session: { tab: TabId; muted: boolean; feedPostId: string | null; dailySeg: DailySeg; bibleSeg: BibleSeg } = { tab: 'home', muted: true, feedPostId: null, dailySeg: 'today', bibleSeg: 'read' };
+export const session: {
+  tab: TabId; muted: boolean; feedPostId: string | null; dailySeg: DailySeg; bibleSeg: BibleSeg;
+  /** Set right before leaving the For Your Heart deck for Scripture, Heritage, a reel or a journey; consumed on the next
+   * Daily Faith → Today mount so returning restores the exact encouragement card, not just the topic. */
+  heartResume: { topicId: string; cardId: string | null } | null;
+  /** Set right before "Continue exploring this biblical story" switches to the Journey segment, so it opens that specific
+   * journey instead of the journey list. Consumed by JourneyTab on mount. */
+  pendingJourneyId: string | null;
+  /** Set when a saved encouragement card is opened from the Saved screen, so its Back goes to Saved instead of the topic. */
+  heartReturnTo: 'saved' | null;
+} = { tab: 'home', muted: true, feedPostId: null, dailySeg: 'today', bibleSeg: 'read', heartResume: null, pendingJourneyId: null, heartReturnTo: null };

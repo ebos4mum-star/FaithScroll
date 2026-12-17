@@ -11,14 +11,20 @@ import { buildJourney, buildReadingJourney, isComplete, isReadingId, JOURNEY_STE
 import { applyReminder, expoReminderAdapter, parseTime } from '../daily/reminders';
 import type { DayProgress, ReflectionRecord } from '../db/library';
 import { EmbedPlayer } from '../media/EmbedPlayer';
-import { Button, Card, Empty, Eyebrow, Page, ScreenTitle, Section, Skeleton, StateCard } from '../ui/kit';
+import { BackBar, Button, Card, Empty, Eyebrow, Page, ScreenTitle, Section, Skeleton, StateCard } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { PassageReader } from '../scripture/PassageReader';
 import { Column, Para, PrayerBlock, PubSection, ReflectionPanel } from '../feed/Publication';
 import { FadeIn, haptic } from '../ui/motion';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
+import { PUBLISHED_JOURNEYS, journeyById } from '../pilgrimage/journeys';
+import { journeyCompletion, loadPilgrimage } from '../pilgrimage/progress';
+import { FeaturedHeart, ExploreTopics, TopicLanding, EncouragementDeck } from '../heart/HeartScreens';
+import { session } from '../state/session';
 
-export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onChanged, onOpenScripture, onOpenPrayer, onDiscover }: { active: boolean; muted: boolean; onMutedChange: (m: boolean) => void; onOpenPost: (id: string) => void; onChanged: () => void; onOpenScripture?: (reference: string) => void; onOpenPrayer?: () => void; onDiscover?: () => void }) {
+type HeartView = 'none' | 'explore' | 'topic' | 'deck';
+
+export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onChanged, onOpenScripture, onOpenPrayer, onOpenJourney, onDiscover, onReturnToSaved }: { active: boolean; muted: boolean; onMutedChange: (m: boolean) => void; onOpenPost: (id: string) => void; onChanged: () => void; onOpenScripture?: (reference: string) => void; onOpenPrayer?: () => void; onOpenJourney?: (journeyId: string) => void; onDiscover?: () => void; onReturnToSaved?: () => void }) {
   const { community } = useCommunity();
   const { width } = useWindowDimensions();
   const [stores, setStores] = useState<Stores | null>(null);
@@ -38,6 +44,12 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
   const [attempt, setAttempt] = useState(0);
   const [prayerSaved, setPrayerSaved] = useState(false);
   const [editing, setEditing] = useState(false);
+  const resume = session.heartResume;
+  const [heartView, setHeartView] = useState<HeartView>(resume ? 'deck' : 'none');
+  const [heartTopicId, setHeartTopicId] = useState<string | null>(resume?.topicId ?? null);
+  const [heartStartCardId, setHeartStartCardId] = useState<string | undefined>(resume?.cardId ?? undefined);
+  const [continueJourneyId, setContinueJourneyId] = useState<string | null>(null);
+  useEffect(() => { if (session.heartResume) session.heartResume = null; }, []);
 
   const refresh = useCallback(async (s: Stores) => {
     const [d, h, r] = await Promise.all([s.library.getDay(today), s.library.listDays(), s.library.listReflections()]);
@@ -65,6 +77,17 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
     return () => { alive = false; };
   }, [today, refresh, attempt]);
   useEffect(() => { if (!stores || !day) return; void stores.library.savedPrayers().then((l) => setPrayerSaved(l.some((x) => x.packId === day.packId))).catch(() => {}); }, [stores, day]);
+  useEffect(() => {
+    if (!stores) return;
+    let alive = true;
+    loadPilgrimage(stores.repo).then((pil) => {
+      if (!alive) return;
+      const inProgress = PUBLISHED_JOURNEYS.find((j) => pil.progress[j.id] && !journeyCompletion(pil, j).finished);
+      setContinueJourneyId(inProgress?.id ?? null);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [stores, heartView]);
+  const openHeartTopic = (id: string, cardId?: string) => { setHeartTopicId(id); setHeartStartCardId(cardId); setHeartView('topic'); };
   const togglePrayer = async () => {
     if (!stores || !day) return;
     if (prayerSaved) await stores.library.unsavePrayer(day.packId); else await stores.library.savePrayer(day.packId);
@@ -104,6 +127,23 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
     else setRemMsg(res.reason ?? 'Could not set the reminder.');
   };
 
+  if (heartView !== 'none' && !stores) return <Empty text="Opening your library…" />;
+  if (heartView === 'explore' && stores) return <Page><BackBar label="Today" onPress={() => setHeartView('none')} /><ExploreTopics stores={stores} onOpenTopic={(id) => { setHeartTopicId(id); setHeartStartCardId(undefined); setHeartView('topic'); }} back={() => setHeartView('none')} /></Page>;
+  if (heartView === 'topic' && stores && heartTopicId) return <Page><BackBar label="For Your Heart" onPress={() => setHeartView('explore')} /><TopicLanding stores={stores} posts={posts} topicId={heartTopicId} onBegin={(cardId) => { setHeartStartCardId(cardId); setHeartView('deck'); }} onOpenTopic={(id) => openHeartTopic(id)} back={() => setHeartView('explore')} /></Page>;
+  if (heartView === 'deck' && stores && heartTopicId) return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <EncouragementDeck
+        stores={stores} posts={posts} topicId={heartTopicId} startCardId={heartStartCardId}
+        onWatch={onOpenPost}
+        onOpenJourney={(journeyId) => { session.pendingJourneyId = journeyId; onOpenJourney?.(journeyId); }}
+        onReadChapter={(ref) => onOpenScripture?.(ref)}
+        back={() => {
+          if (session.heartReturnTo === 'saved') { session.heartReturnTo = null; onReturnToSaved?.(); return; }
+          setHeartView('topic');
+        }}
+      />
+    </View>
+  );
   if (loadErr && (!journey || !day)) return <Page><Column><ScreenTitle title="Five Minutes with God" subtitle="Today’s journey could not be prepared" /><StateCard icon="daily" title="Your library did not open" text="Nothing was lost. Try again; if it keeps happening, close and reopen FaithScroll." action={{ label: 'Try again', onPress: () => { setLoadErr(false); setAttempt((n) => n + 1); } }} /></Column></Page>;
   if (!journey || !day) return <Page><Column><ScreenTitle title="Five Minutes with God" subtitle="Preparing today’s journey…" /><Skeleton height={14} width="40%" /><Skeleton height={28} width="70%" style={{ marginTop: space.md }} /><Skeleton height={14} style={{ marginTop: space.lg }} /><Skeleton height={14} style={{ marginTop: space.sm }} /><Skeleton height={14} width="85%" style={{ marginTop: space.sm }} /></Column></Page>;
   const p = journey.pack;
@@ -134,6 +174,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
         <Text style={st.date}>{niceDate}</Text>
         <Text style={st.sub}>{done ? `You finished today’s journey: ${p ? p.name : journey.scripture.reference}. ${streakText} Return whenever you can; missing a day never loses anything.` : `Five quiet minutes with ${p ? p.name : journey.scripture.reference}. Scripture, a short watch, a teaching, a prayer and one question to carry with you.`}</Text>
       </View>
+      {stores && <FeaturedHeart stores={stores} onOpenTopic={(id) => openHeartTopic(id)} onExploreAll={() => setHeartView('explore')} />}
       <View style={st.rail} accessibilityRole="tablist">
         {JOURNEY_STEPS.map((s, i) => {
           const on = step === s; const isDone = !!day.steps[s];
@@ -236,6 +277,13 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
         </View>
       </FadeIn>
 
+      {continueJourneyId && onOpenJourney && (
+        <Pressable onPress={() => onOpenJourney(continueJourneyId)} accessibilityRole="button" style={st.continueJourney}>
+          <Text style={st.continueJourneyT}>Continue Your Journey: {journeyById(continueJourneyId)?.title}</Text>
+          <Icon name="next" size={16} color={colors.gold} />
+        </Pressable>
+      )}
+
       {Platform.OS !== 'web' ? <Section title="Daily reminder (optional)">
         <Card>
           <Text style={st.note}>A single local notification on this device. No server, no account.</Text>
@@ -274,6 +322,8 @@ const st = lazyStyles(() => StyleSheet.create({
   greet: { color: colors.text, fontFamily: serif, fontSize: type.display, lineHeight: 38, fontWeight: '600', letterSpacing: -0.3, marginTop: space.xs },
   date: { color: colors.olive, fontSize: type.small, fontWeight: '600', marginTop: space.xs },
   sub: { color: colors.textDim, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 25, marginTop: space.sm },
+  continueJourney: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: space.sm, paddingHorizontal: space.md, marginTop: space.lg },
+  continueJourneyT: { color: colors.text, fontWeight: '700', fontSize: type.small, flexShrink: 1 },
   rail: { flexDirection: 'row', gap: space.sm },
   railItem: { flex: 1, minHeight: 44, justifyContent: 'center' },
   bar: { height: 3, borderRadius: 2, backgroundColor: colors.line, marginBottom: space.sm },
