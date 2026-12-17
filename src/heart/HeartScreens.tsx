@@ -22,12 +22,21 @@ import { applyReminder, expoReminderAdapter, parseTime, HEART_REMINDER_ID } from
 import { PRAYER_CATEGORIES } from '../prayer/contracts';
 import { Button, Card, Empty, Pill, ScreenTitle, Section } from '../ui/kit';
 import { Icon, type IconName } from '../ui/Icon';
+import { TopicArt, TOPIC_ART_IDS } from './TopicArt';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 
-export function TopicBadge({ icon, size = 44 }: { icon: IconName; size?: number }) {
+/** Topic illustration in its circular field. Falls back to the plain Lucide glyph only for an id without original art (should not happen for the 42 shipped topics). */
+export function TopicBadge({ icon, topicId, size = 44 }: { icon: IconName; topicId?: string; size?: number }) {
+  const hasArt = topicId && TOPIC_ART_IDS.includes(topicId);
   return (
     <View style={[s.badge, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Icon name={icon} size={Math.round(size * 0.5)} color={colors.gold} />
+      {hasArt ? (
+        <View style={{ width: size * 0.78, height: size * 0.78 }}>
+          <TopicArt topicId={topicId as string} />
+        </View>
+      ) : (
+        <Icon name={icon} size={Math.round(size * 0.5)} color={colors.gold} />
+      )}
     </View>
   );
 }
@@ -79,7 +88,7 @@ export function FeaturedHeart({ stores, onOpenTopic, onExploreAll }: { stores: S
           const t = topicById(id); if (!t) return null;
           return (
             <Pressable key={id} onPress={() => onOpenTopic(id)} accessibilityRole="button" accessibilityLabel={t.title} style={s.gridCell}>
-              <TopicBadge icon={t.icon} />
+              <TopicBadge icon={t.icon} topicId={t.id} />
               <Text style={s.gridLabel} numberOfLines={1}>{t.title}</Text>
             </Pressable>
           );
@@ -116,7 +125,7 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
   };
   const row = (t: Topic) => (
     <Pressable key={t.id} onPress={() => onOpenTopic(t.id)} accessibilityRole="button" style={s.topicRow}>
-      <TopicBadge icon={t.icon} size={36} />
+      <TopicBadge icon={t.icon} topicId={t.id} size={36} />
       <View style={{ flex: 1 }}>
         <Text style={s.topicRowTitle}>{t.title}</Text>
         <Text style={s.topicRowMeta}>{cardsForTopic(t.id).length ? `${cardsForTopic(t.id).length} ${cardsForTopic(t.id).length === 1 ? 'card' : 'cards'}` : 'Being prepared'}</Text>
@@ -199,7 +208,7 @@ export function TopicLanding({ stores, posts, topicId, onBegin, onOpenTopic, bac
   return (
     <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
       <View style={s.landing}>
-        <TopicBadge icon={t.icon} size={72} />
+        <TopicBadge icon={t.icon} topicId={t.id} size={72} />
         <Text style={s.landingTitle}>{t.title}</Text>
         {t.intro && <Text style={s.landingIntro}>{t.intro}</Text>}
         <Text style={s.landingBody}>
