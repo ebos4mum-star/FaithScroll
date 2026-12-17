@@ -17,7 +17,7 @@ const SEGS: [BibleSeg, string][] = [['read', 'Read'], ['notes', 'Notes'], ['high
 const HUE_COLOR: Record<Hue, string> = { gold: '#C7A65E', olive: '#A4AF74', rose: '#D98E86', sky: '#86B4CF' };
 
 /** The Bible tab: Read (the reader), and your Notes, Highlights and Bookmarks. All personal records are the existing ones. */
-export function BibleHub({ request, onRequestConsumed, active, onPrefsChanged, onOpenPost, onExperience, notesVersion, posts = [], onOpenJourney }: { request?: { reference?: string; nonce: number } | null; onRequestConsumed?: () => void; active: boolean; onPrefsChanged?: () => void; onOpenPost: (id: string) => void; onExperience?: (reference: string) => void; notesVersion: number; /** The catalog, so Read and Scroll can show "see the real place" cards. */ posts?: Post[]; onOpenJourney?: (journeyId: string) => void }) {
+export function BibleHub({ request, onRequestConsumed, active, onPrefsChanged, onOpenPost, onExperience, notesVersion, posts = [], onOpenJourney }: { request?: { reference?: string; nonce: number } | null; onRequestConsumed?: () => void; active: boolean; onPrefsChanged?: () => void; onOpenPost: (id: string) => void; onExperience?: (reference: string) => void; notesVersion: number; /** The catalog, so Read and Scroll can show "see the real place" cards. */ posts?: Post[]; onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
   const [seg, setSegState] = useState<BibleSeg>(session.bibleSeg);
   const setSeg = (s: BibleSeg) => { session.bibleSeg = s; setSegState(s); };
   const [deep, setDeep] = useState(false);

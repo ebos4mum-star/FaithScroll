@@ -3,7 +3,7 @@ import { isReadingId, localDate, REF_PREFIX } from '../daily/journey';
 import { heartReflectionCard } from '../heart/state';
 import { cancelAllReminders, expoReminderAdapter } from '../daily/reminders';
 import { dayStreak } from '../daily/streak';
-import { PUBLISHED_JOURNEYS, journeyById } from '../pilgrimage/journeys';
+import { PUBLISHED_JOURNEYS, journeyById, stopId } from '../pilgrimage/journeys';
 import { journeyCompletion, loadPilgrimage, mergePilgrimage, savePilgrimage } from '../pilgrimage/progress';
 import { Achievements, JourneyDetail, JourneyList, Passport, StopView } from '../pilgrimage/WalkThrough';
 import { loadReaderState, saveBookmarks, saveHighlights } from '../scripture/readerState';
@@ -415,11 +415,12 @@ type JView = 'home' | 'reflections' | 'prayers' | 'history' | 'walkthrough' | 'j
 export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, onChanged }: { active?: boolean; onToday: () => void; onOpenPost: (id: string) => void; version?: number; onChanged?: () => void }) {
   const { stores, posts } = useLibrary();
   const pending = session.pendingJourneyId;
-  const [view, setView] = useState<JView>(pending ? 'journey' : 'home');
+  const pendingStop = pending && session.pendingStopId ? journeyById(pending)?.stops.findIndex((s) => stopId(s) === session.pendingStopId) : -1;
+  const [view, setView] = useState<JView>(pending ? (pendingStop !== undefined && pendingStop >= 0 ? 'stop' : 'journey') : 'home');
   const [journeyId, setJourneyId] = useState<string | null>(pending);
-  const [stopIndex, setStopIndex] = useState(0);
+  const [stopIndex, setStopIndex] = useState(pendingStop && pendingStop >= 0 ? pendingStop : 0);
   const [bump, setBump] = useState(0);
-  useEffect(() => { if (session.pendingJourneyId) session.pendingJourneyId = null; }, []);
+  useEffect(() => { session.pendingJourneyId = null; session.pendingStopId = null; }, []);
   useBackHandler(active && view !== 'home', () => (view === 'stop' ? setView('journey') : setView('home')));
   const [streak, setStreak] = useState({ current: 0, doneToday: false, total: 0 });
   const [counts, setCounts] = useState({ reflections: 0, prayers: 0, history: 0 });

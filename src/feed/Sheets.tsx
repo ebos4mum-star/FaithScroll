@@ -53,7 +53,7 @@ function useOwnPrayerSave(packId: string | null, enabled: boolean) {
   return { saved, toggle };
 }
 
-export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer, allPosts, onOpenPost, onPassageNote, onOpenJourney }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void; allPosts?: Post[]; onOpenPost?: (id: string) => void; onPassageNote?: (reference: string, post: Post) => void; /** §12 "Part of a Journey": opens Walk Through the Bible on a journey this location belongs to. */ onOpenJourney?: (journeyId: string) => void }) {
+export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer, allPosts, onOpenPost, onPassageNote, onOpenJourney }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void; allPosts?: Post[]; onOpenPost?: (id: string) => void; onPassageNote?: (reference: string, post: Post) => void; /** §12 "Part of a Journey": opens Walk Through the Bible on the specific event this location/Reel belongs to. */ onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
   const [exploring, setExploring] = useState<Passage | null>(null);
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => { scroller.current?.scrollTo({ y: 0, animated: false }); }, [kind, post?.id]);
@@ -133,7 +133,7 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                 {onOpenJourney && journeysForEvent(p.id).length > 0 && (
                   <PubSection title="Part of a Journey">
                     {journeysForEvent(p.id).map((j) => (
-                      <Pressable key={j.id} onPress={() => onOpenJourney(j.id)} accessibilityRole="button" accessibilityLabel={`Study this story in ${j.title}`} style={s.journeyRow}>
+                      <Pressable key={j.id} onPress={() => onOpenJourney(j.id, p.id)} accessibilityRole="button" accessibilityLabel={`Study this story in ${j.title}`} style={s.journeyRow}>
                         <Icon name="pin" size={14} color={colors.gold} /><Text style={s.journeyText}>Study this story in {j.title}</Text>
                       </Pressable>
                     ))}

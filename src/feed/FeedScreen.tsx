@@ -16,7 +16,8 @@ import { NoteSheet } from '../notes/NoteSheet';
 
 import { rankPosts, emptySignals } from '../reco/engine';
 import { interleaveTrivia, type FeedItem } from '../daily/trivia';
-import { chronologicalOrder } from '../pilgrimage/events';
+import { chronologicalOrder, eventById, adjacentEvents, journeysForEvent } from '../pilgrimage/events';
+import { Icon } from '../ui/Icon';
 import { loadPrefs } from '../state/prefs';
 import { haptic } from '../ui/motion';
 import { TriviaPage } from './TriviaPage';
@@ -31,7 +32,7 @@ import { withoutHeld } from '../catalog/holds';
 import { preconnectHosts } from '../media/support';
 import { hasEmbedConsent } from '../media/embedConsent';
 
-import { loadPosition, savePosition, SWIPE_HINT_PREF } from './position';
+import { loadPosition, savePosition, loadFeedMode, saveFeedMode, SWIPE_HINT_PREF } from './position';
 import { DailyHero } from './DailyEntry';
 import { HomeActions } from './HomeActions';
 
@@ -42,8 +43,58 @@ interface ViewToken {
 
 const VIEWABILITY = { itemVisiblePercentThreshold: 60 }; // YouTube policy: autoplay only when >50% visible
 
+/**
+ * §10's "discreet contextual information" for Chronological mode: era, event title, Scripture reference, journey
+ * name, previous/next, "Study This Event". A thin bar under the existing header — it never touches PostPage or its
+ * own caption, so Discover mode and every existing Reel interaction (swipe, playback, Note/Heritage/Scripture/
+ * Prayer/Save/Share) are completely unaffected.
+ */
+function ChronoCaption({ locationId, onOpenJourney }: { locationId: string; onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
+  const event = eventById(locationId);
+  const journey = journeysForEvent(locationId)[0];
+  // §2: an unclassified Reel appearing at the tail of chronological order is NOT part of the timeline — say so
+  // plainly rather than silently showing nothing, which could read as "this is simply the last event".
+  if (!event?.era || !journey) {
+    return (
+      <View style={cc.wrap} pointerEvents="none">
+        <View style={cc.card}><Text style={cc.era}>NOT YET IN THE TIMELINE</Text></View>
+      </View>
+    );
+  }
+  const { previous, next } = adjacentEvents(journey, event.id);
+  return (
+    <View style={cc.wrap} pointerEvents="box-none">
+      <View style={cc.card}>
+        <Text style={cc.era}>{event.era.title.toUpperCase()}</Text>
+        <Text style={cc.title} numberOfLines={1}>{event.title}</Text>
+        <Text style={cc.meta} numberOfLines={1}>{event.scriptureRefs.join(', ')} · {journey.title}</Text>
+        <View style={cc.row}>
+          <Text style={cc.nav}>{previous ? '‹ Previous event' : ''}</Text>
+          {onOpenJourney && (
+            <Pressable onPress={() => onOpenJourney(journey.id, event.id)} accessibilityRole="button" accessibilityLabel="Study this event" style={cc.studyBtn}>
+              <Icon name="route" size={13} color={colors.onGold} /><Text style={cc.studyText}>Study This Event</Text>
+            </Pressable>
+          )}
+          <Text style={cc.nav}>{next ? 'Next event ›' : ''}</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+const cc = StyleSheet.create({
+  wrap: { position: 'absolute', top: 100, left: 0, right: 0, alignItems: 'center' },
+  card: { backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, maxWidth: '88%' },
+  era: { fontSize: type.caption, color: colors.gold, letterSpacing: 1, fontWeight: '700' },
+  title: { fontSize: type.body, color: '#FFFFFF', fontWeight: '700', marginTop: 2 },
+  meta: { fontSize: type.small, color: 'rgba(255,255,255,0.75)', marginTop: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.sm, gap: space.sm },
+  nav: { fontSize: type.small, color: 'rgba(255,255,255,0.6)' },
+  studyBtn: { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: colors.gold, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs },
+  studyText: { fontSize: type.small, color: colors.onGold, fontWeight: '700' },
+});
+
 const ENGAGEMENT_TTL_MS = 5 * 60_000;
-export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0, onOpenDaily, dailyVersion = 0, onOpenDiscover, onOpenSaved, onOpenSettings, onOpenJourney }: { onOpenDiscover?: () => void; onOpenSaved?: () => void; onOpenSettings?: () => void; onOpenDaily?: () => void; dailyVersion?: number; onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void; onOpenJourney?: (journeyId: string) => void }) {
+export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0, onOpenDaily, dailyVersion = 0, onOpenDiscover, onOpenSaved, onOpenSettings, onOpenJourney }: { onOpenDiscover?: () => void; onOpenSaved?: () => void; onOpenSettings?: () => void; onOpenDaily?: () => void; dailyVersion?: number; onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void; onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
   const [items, setItems] = useState<FeedItem<Post>[]>([]);
   // §10 Discover/Chronological Reel mode: discoverItemsRef holds the normal personalised+trivia order so toggling
   // back from chronological never needs to recompute it; chronological mode itself is a pure reorder of allPosts
@@ -51,6 +102,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
   // pipeline as discover mode, so it inherits every existing playback and scroll behavior unchanged.
   const discoverItemsRef = useRef<FeedItem<Post>[]>([]);
   const [mode, setMode] = useState<'discover' | 'chronological'>(() => session.feedMode ?? 'discover');
+  // Independent remembered positions per mode (§4), by stable post id, never a list index.
+  const positionRef = useRef<{ discover: string | null; chronological: string | null }>({ discover: null, chronological: null });
   const [savedPrayers, setSavedPrayers] = useState<Set<string>>(new Set());
   const [states, setStates] = useState<Record<string, UserState>>({});
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -84,12 +137,18 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
     setMode((m) => {
       const next = m === 'discover' ? 'chronological' : 'discover';
       session.feedMode = next;
-      setItems(next === 'chronological' ? chronologicalOrder(allPosts).map((post) => ({ kind: 'post' as const, post })) : discoverItemsRef.current);
-      listRef.current?.scrollToOffset({ offset: 0, animated: false });
-      setActiveIndex(0);
+      session.feedModeExplicit = true;
+      void saveFeedMode(repo.current, next);
+      const nextItems = next === 'chronological' ? chronologicalOrder(allPosts).map((post) => ({ kind: 'post' as const, post })) : discoverItemsRef.current;
+      setItems(nextItems);
+      // Restore this mode's own remembered position instead of always jumping to the start.
+      const rememberedId = positionRef.current[next];
+      const i = rememberedId ? nextItems.findIndex((it) => it.kind === 'post' && it.post.id === rememberedId) : -1;
+      listRef.current?.scrollToOffset({ offset: i >= 0 ? i * size.h : 0, animated: false });
+      setActiveIndex(i >= 0 ? i : 0);
       return next;
     });
-  }, [allPosts]);
+  }, [allPosts, size.h]);
 
   // Personalised order is computed on this device from local signals only, and recomputed when preferences change.
   useEffect(() => {
@@ -107,11 +166,18 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
           notedPosts: new Set(Object.keys(nc)),
           views: Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { viewCount: v.viewCount, lastViewedAt: v.lastViewedAt, totalMs: v.totalMs }])),
         };
-        // Viewing progress: reopen the app where the viewer left off (kept on this device only).
-        if (!session.feedPostId) session.feedPostId = await loadPosition(r);
+        // Viewing progress: reopen the app where the viewer left off (kept on this device only), per mode (§4).
+        positionRef.current.discover = await loadPosition(r, 'discover');
+        positionRef.current.chronological = await loadPosition(r, 'chronological');
+        if (!session.feedModeExplicit) {
+          const persistedMode = await loadFeedMode(r);
+          if (persistedMode !== session.feedMode) { session.feedMode = persistedMode; if (alive) setMode(persistedMode); }
+        }
+        const activeMode = session.feedMode;
+        if (!session.feedPostId) session.feedPostId = positionRef.current[activeMode];
         if (alive) {
           discoverItemsRef.current = interleaveTrivia(rankPosts(all, sig), trivia, new Set(Object.keys(answers)), prefs.triviaEnabled);
-          setItems(mode === 'chronological' ? chronologicalOrder(all).map((post) => ({ kind: 'post' as const, post })) : discoverItemsRef.current);
+          setItems(activeMode === 'chronological' ? chronologicalOrder(all).map((post) => ({ kind: 'post' as const, post })) : discoverItemsRef.current);
           setStates(st);
           setAllPosts(all);
           setFollowing(prefs.following);
@@ -168,9 +234,10 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
     if (it?.kind !== 'post') return;
     if (!restored.current && !jumpTo) return; // never overwrite the saved position with the first page before it has been restored
     session.feedPostId = it.post.id;
-    const t = setTimeout(() => savePosition(repo.current, it.post.id), 250);
+    positionRef.current[mode] = it.post.id;
+    const t = setTimeout(() => savePosition(repo.current, it.post.id, mode), 250);
     return () => clearTimeout(t);
-  }, [items, activeIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [items, activeIndex, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Lightweight preloading: warm the connection to the NEXT post's provider (web, and only after the viewer consented to that provider).
   // Nothing is mounted or played ahead of time, so there is never a second audio source.
@@ -307,28 +374,31 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
             }
             const item = entry.post;
             return (
-            <PostPage
-              post={item}
-              width={size.w}
-              height={size.h}
-              mounted={!suspended && shouldMount(index, activeIndex, DEFAULT_WINDOW)}
-              active={index === activeIndex && appActive && !sheetOpen && !paused && !suspended}
-              muted={muted}
-              liked={!!states[item.id]?.liked}
-              saved={!!states[item.id]?.saved}
-              noteCount={noteCounts[item.id] ?? 0}
-              onNote={() => setNotePost(item)}
-              onMutedChange={onMutedChange}
-              onLike={() => { haptic('tap'); patchState(item, { liked: !states[item.id]?.liked }); }}
-              onSave={() => { haptic('tap'); patchState(item, { saved: !states[item.id]?.saved }); }}
-              onComment={() => setCommentPost(item)}
-              onShare={() => share(item)}
-              onOpenSheet={(kind) => setSheet({ post: item, kind })}
-              onMetric={record}
-              onMore={() => setMorePost(item)}
-              likeCount={engagement[item.id]?.likes}
-              commentCount={engagement[item.id]?.comments}
-            />
+            <View style={{ width: size.w, height: size.h }}>
+              <PostPage
+                post={item}
+                width={size.w}
+                height={size.h}
+                mounted={!suspended && shouldMount(index, activeIndex, DEFAULT_WINDOW)}
+                active={index === activeIndex && appActive && !sheetOpen && !paused && !suspended}
+                muted={muted}
+                liked={!!states[item.id]?.liked}
+                saved={!!states[item.id]?.saved}
+                noteCount={noteCounts[item.id] ?? 0}
+                onNote={() => setNotePost(item)}
+                onMutedChange={onMutedChange}
+                onLike={() => { haptic('tap'); patchState(item, { liked: !states[item.id]?.liked }); }}
+                onSave={() => { haptic('tap'); patchState(item, { saved: !states[item.id]?.saved }); }}
+                onComment={() => setCommentPost(item)}
+                onShare={() => share(item)}
+                onOpenSheet={(kind) => setSheet({ post: item, kind })}
+                onMetric={record}
+                onMore={() => setMorePost(item)}
+                likeCount={engagement[item.id]?.likes}
+                commentCount={engagement[item.id]?.comments}
+              />
+              {mode === 'chronological' && <ChronoCaption locationId={item.pack.id} onOpenJourney={onOpenJourney} />}
+            </View>
             );
           }}
         />
