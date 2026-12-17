@@ -13,6 +13,7 @@ const openStores = () => import('../db/open').then((m) => m.getStores());
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
 import { LOCATIONS } from '../data/locations';
+import { journeysForEvent } from '../pilgrimage/events';
 
 const STATUS_LABEL: Record<NonNullable<LocationPack['identificationStatus']>, string> = {
   documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain',
@@ -52,7 +53,7 @@ function useOwnPrayerSave(packId: string | null, enabled: boolean) {
   return { saved, toggle };
 }
 
-export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer, allPosts, onOpenPost, onPassageNote }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void; allPosts?: Post[]; onOpenPost?: (id: string) => void; onPassageNote?: (reference: string, post: Post) => void }) {
+export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer, allPosts, onOpenPost, onPassageNote, onOpenJourney }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void; allPosts?: Post[]; onOpenPost?: (id: string) => void; onPassageNote?: (reference: string, post: Post) => void; /** §12 "Part of a Journey": opens Walk Through the Bible on a journey this location belongs to. */ onOpenJourney?: (journeyId: string) => void }) {
   const [exploring, setExploring] = useState<Passage | null>(null);
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => { scroller.current?.scrollTo({ y: 0, animated: false }); }, [kind, post?.id]);
@@ -127,6 +128,15 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                     <View style={s.relatedRow}>
                       {p.relatedLocationIds.map((id) => { const name = LOCATIONS[id]?.name; return name ? <View key={id} style={s.relatedChip}><Text style={s.relatedText}>{name}</Text></View> : null; })}
                     </View>
+                  </PubSection>
+                )}
+                {onOpenJourney && journeysForEvent(p.id).length > 0 && (
+                  <PubSection title="Part of a Journey">
+                    {journeysForEvent(p.id).map((j) => (
+                      <Pressable key={j.id} onPress={() => onOpenJourney(j.id)} accessibilityRole="button" accessibilityLabel={`Study this story in ${j.title}`} style={s.journeyRow}>
+                        <Icon name="pin" size={14} color={colors.gold} /><Text style={s.journeyText}>Study this story in {j.title}</Text>
+                      </Pressable>
+                    ))}
                   </PubSection>
                 )}
                 <ContinueCta label="Continue to Scripture" onPress={() => { haptic('tap'); onKind('scripture'); }} />
@@ -220,6 +230,8 @@ const s = lazyStyles(() => StyleSheet.create({
   relatedRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   relatedChip: { backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.xs },
   relatedText: { color: colors.text, fontSize: type.small, fontWeight: '600' },
+  journeyRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginBottom: space.xs },
+  journeyText: { color: colors.gold, fontWeight: '600', fontSize: type.small },
   scrim: { flex: 1, backgroundColor: colors.scrim },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '90%', width: '100%', maxWidth: 820, alignSelf: 'center', paddingBottom: space.lg },
   grab: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: space.sm },

@@ -17,6 +17,7 @@ import { Button, Card, Pill, Section, Skeleton } from '../ui/kit';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { placesForChapter } from './placesIndex';
 import { LocationPreview } from './LocationPreview';
+import { journeysForEvent } from '../pilgrimage/events';
 import { ScriptureScroll } from './ScriptureScroll';
 
 const HUE_BG: Record<Hue, string> = { gold: 'rgba(199,166,94,0.38)', olive: 'rgba(120,140,80,0.38)', rose: 'rgba(201,120,120,0.34)', sky: 'rgba(100,150,200,0.34)' };
@@ -28,7 +29,7 @@ type View_ = { k: 'home' } | { k: 'book'; book: string } | { k: 'chapter'; book:
  * The Bible: search all 66 books, read any chapter, highlight and bookmark verses, attach private notes to verses, copy and share, adjust the text,
  * and pick up where you stopped. All of it is on the device and works offline; personal marks live in the existing preferences and notes.
  */
-export function BibleScreen({ request, onRequestConsumed, active = true, onPrefsChanged, onDepth, posts = [], onOpenPost }: { /** Tells the Bible tab whether a book or chapter is open, so it can hide its own header while reading */ onDepth?: (deep: boolean) => void; request?: { reference?: string; nonce: number } | null; onRequestConsumed?: () => void; active?: boolean; onPrefsChanged?: () => void; /** The catalog, for the "see the real place" cards. Empty = no cards are ever shown (never a placeholder). */ posts?: Post[]; onOpenPost?: (id: string) => void }) {
+export function BibleScreen({ request, onRequestConsumed, active = true, onPrefsChanged, onDepth, posts = [], onOpenPost, onOpenJourney }: { /** Tells the Bible tab whether a book or chapter is open, so it can hide its own header while reading */ onDepth?: (deep: boolean) => void; request?: { reference?: string; nonce: number } | null; onRequestConsumed?: () => void; active?: boolean; onPrefsChanged?: () => void; /** The catalog, for the "see the real place" cards. Empty = no cards are ever shown (never a placeholder). */ posts?: Post[]; onOpenPost?: (id: string) => void; /** §13: opens Walk Through the Bible on the journey a "see the real place" location belongs to. */ onOpenJourney?: (journeyId: string) => void }) {
   const [repo, setRepo] = useState<Repository | null>(null);
   const [st, setSt] = useState<ReaderState>({ highlights: {}, bookmarks: [], last: null, prefs: DEFAULT_READING });
   const [view, setView] = useState<View_>({ k: 'home' });
@@ -46,7 +47,7 @@ export function BibleScreen({ request, onRequestConsumed, active = true, onPrefs
   useEffect(() => { if (request) { open(request.reference ? parseRef(request.reference) : st.last ? { book: st.last.book, chapter: st.last.chapter } : null); onRequestConsumed?.(); } }, [request?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const patch = (next: Partial<ReaderState>) => setSt((s) => ({ ...s, ...next }));
-  if (view.k === 'chapter') return <ChapterView key={`${view.book}${view.chapter}`} {...view} repo={repo} st={st} patch={patch} onGo={open} onHome={() => setView({ k: 'home' })} onPrefsChanged={onPrefsChanged} active={active} posts={posts} onOpenPost={onOpenPost} />;
+  if (view.k === 'chapter') return <ChapterView key={`${view.book}${view.chapter}`} {...view} repo={repo} st={st} patch={patch} onGo={open} onHome={() => setView({ k: 'home' })} onPrefsChanged={onPrefsChanged} active={active} posts={posts} onOpenPost={onOpenPost} onOpenJourney={onOpenJourney} />;
   if (view.k === 'book') return <BookView book={view.book} onPick={(c) => open({ book: view.book, chapter: c })} onBack={() => setView({ k: 'home' })} />;
   return <HomeView st={st} loaded={loaded} onOpen={open} />;
 }
@@ -122,7 +123,7 @@ function BookView({ book, onPick, onBack }: { book: string; onPick: (c: number) 
   );
 }
 
-function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPrefsChanged, active, posts, onOpenPost }: { book: string; chapter: number; focus?: number[]; repo: Repository | null; st: ReaderState; patch: (p: Partial<ReaderState>) => void; onGo: (p: Passage | null) => void; onHome: () => void; onPrefsChanged?: () => void; active: boolean; posts: Post[]; onOpenPost?: (id: string) => void }) {
+function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPrefsChanged, active, posts, onOpenPost, onOpenJourney }: { book: string; chapter: number; focus?: number[]; repo: Repository | null; st: ReaderState; patch: (p: Partial<ReaderState>) => void; onGo: (p: Passage | null) => void; onHome: () => void; onPrefsChanged?: () => void; active: boolean; posts: Post[]; onOpenPost?: (id: string) => void; onOpenJourney?: (journeyId: string) => void }) {
   const [ch, setCh] = useState<ChapterText | null>(null);
   const [failed, setFailed] = useState(false);
   const [sel, setSel] = useState<number[]>(focus ?? []);
@@ -234,7 +235,10 @@ function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPr
         })()}
         {ch && places.length > 0 && (
           <View style={{ marginTop: space.md }}>
-            {places.map((m) => <LocationPreview key={m.post.pack.id} match={m} onWatch={() => watch(m.post.id)} />)}
+            {places.map((m) => {
+              const journey = onOpenJourney ? journeysForEvent(m.post.pack.id)[0] : undefined;
+              return <LocationPreview key={m.post.pack.id} match={m} onWatch={() => watch(m.post.id)} onStudy={journey ? () => onOpenJourney!(journey.id) : undefined} />;
+            })}
           </View>
         )}
         {ch && (

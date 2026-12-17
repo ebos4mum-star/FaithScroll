@@ -1,16 +1,53 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import type { Stores } from '../db/open';
 import { localDate } from '../daily/journey';
 import { dayStreak } from '../daily/streak';
+import { TRIVIA } from '../data/trivia';
 import { JOURNEYS, PUBLISHED_JOURNEYS, journeyById, type JourneyDef } from './journeys';
 import { completeStop, computeAchievements, journeyCompletion, loadPilgrimage, startJourney, type PilgrimageState } from './progress';
+import { eventById, journeysForEvent } from './events';
 import { ClaimBlock, Para, PrayerBlock, PubSection, ScriptureEntry } from '../feed/Publication';
 import { Button, Card, Cover, Empty, Pill } from '../ui/kit';
 import { usableCoverImage } from '../content/coverImage';
 import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
+
+const STATUS_LABEL = { documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain' } as const;
+const STATUS_NOTE = {
+  documented: 'The modern site is essentially uncontested.', traditional: 'A long church or pilgrim tradition names this site; it is not independently provable.',
+  disputed: 'Scholars propose more than one possible site; no identification is settled.', unknown: 'No specific modern site is confidently identified.',
+} as const;
+
+/** One optional, low-key knowledge question for the Remember section — never graded, never required to complete the stop. */
+function RememberCheck({ packId }: { packId: string }) {
+  const [chosen, setChosen] = useState<number | null>(null);
+  const q = TRIVIA.find((t) => t.packId === packId);
+  if (!q) return null;
+  const answered = chosen !== null;
+  return (
+    <View>
+      <Text style={s.rememberQ}>{q.question}</Text>
+      {q.options.map((o, i) => {
+        const right = answered && i === q.correctIndex;
+        const wrong = answered && i === chosen && i !== q.correctIndex;
+        return (
+          <Pressable key={i} disabled={answered} accessibilityRole="button" accessibilityLabel={`Answer: ${o}`} accessibilityState={{ selected: chosen === i }}
+            onPress={() => setChosen(i)} style={[s.rememberOpt, right && { borderColor: colors.evidence }, wrong && { borderColor: colors.danger }]}>
+            <Text style={s.rememberOptText}>{o}</Text>
+          </Pressable>
+        );
+      })}
+      {answered && (
+        <View accessibilityLiveRegion="polite">
+          <Text style={s.rememberResult}>{chosen === q.correctIndex ? 'Yes — that is right.' : 'Not quite.'}</Text>
+          <Text style={s.rememberExpl}>{q.explanation}</Text>
+        </View>
+      )}
+    </View>
+  );
+}
 
 const stopName = (posts: Post[], locationId: string) => posts.find((p) => p.pack.id === locationId)?.pack.name ?? locationId;
 const stopPack = (posts: Post[], locationId: string) => posts.find((p) => p.pack.id === locationId)?.pack ?? null;
@@ -96,12 +133,14 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
   const isLast = stopIndex === journey.stops.length - 1;
   const complete = async () => { await completeStop(stores, journey.id, stop.locationId); setState(await loadPilgrimage(stores.repo)); onComplete(); };
   if (!pack) return <Empty text="This stop has no approved location yet." />;
+  const event = eventById(stop.locationId);
+  const otherJourneys = journeysForEvent(stop.locationId).filter((j) => j.id !== journey.id);
   return (
     <View>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${journey.title}`} style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>{journey.title}</Text></Pressable>
-      <Text style={s.stopEyebrow}>STOP {stopIndex + 1} OF {journey.stops.length}</Text>
+      <Text style={s.stopEyebrow}>STOP {stopIndex + 1} OF {journey.stops.length}{event?.era ? ` · ${event.era.title.toUpperCase()}` : ''}</Text>
       <Text style={s.jTitle}>{pack.name}</Text>
-      {pack.identificationStatus && <Text style={s.statusLine}>{{ documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain' }[pack.identificationStatus]}</Text>}
+      {pack.identificationStatus && <Text style={s.statusLine}>{STATUS_LABEL[pack.identificationStatus]}</Text>}
       {post && (
         <Cover title={pack.name} image={usableCoverImage(pack)} eyebrow="SEE THE PLACE" a11y={`Watch the reel: ${pack.name}`} onPress={() => onOpenPost(post.id)} style={{ marginTop: space.sm }} />
       )}
@@ -111,7 +150,26 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
       </PubSection>
       <PubSection title="The story">{pack.story.slice(0, 2).map((p, i) => <Para key={i} lede={i === 0}>{p}</Para>)}</PubSection>
       <PubSection title="Historical context"><ClaimBlock claims={pack.historicalContext} /></PubSection>
+      <PubSection title="Explore the place">
+        <View style={s.exploreRow}>
+          {pack.modernName && pack.modernName !== pack.name && <Text style={s.modernName}>Known today as {pack.modernName}</Text>}
+          {pack.coordinates && (
+            <Pressable onPress={() => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${pack.coordinates!.lat},${pack.coordinates!.lng}`)} accessibilityRole="link" accessibilityLabel={`Open ${pack.name} in Maps`} style={s.mapLink}>
+              <Icon name="pin" size={14} color={colors.gold} /><Text style={s.mapLinkText}>Open in Maps</Text>
+            </Pressable>
+          )}
+          {pack.identificationStatus && <Text style={s.statusNote}>{STATUS_NOTE[pack.identificationStatus]}</Text>}
+        </View>
+        {!!pack.interestingFacts?.length && pack.interestingFacts.map((a, i) => (
+          <View key={i} style={s.bullet}><View style={s.dot} /><Text style={s.bulletText}>{a}</Text></View>
+        ))}
+        {otherJourneys.length > 0 && <Text style={s.fine}>Also part of: {otherJourneys.map((j) => j.title).join(', ')}.</Text>}
+      </PubSection>
       {pack.reflection && <PubSection title="Reflect"><Para italic>{pack.reflection}</Para></PubSection>}
+      <PubSection title="Remember">
+        <Para>{pack.spiritual}</Para>
+        <RememberCheck packId={pack.id} />
+      </PubSection>
       <PrayerBlock title={`A prayer for ${pack.name}`} text={pack.prayer} anchors={pack.prayerAnchors} />
       <View style={s.stopActions}>
         {!done && <Button label="Complete stop" onPress={() => void complete()} />}
@@ -199,6 +257,19 @@ const s = lazyStyles(() => StyleSheet.create({
   mapStopMeta: { color: colors.textDim, fontSize: type.caption, marginTop: 1 },
   stopEyebrow: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.1, textTransform: 'uppercase' },
   statusLine: { color: colors.textDim, fontSize: type.small, fontStyle: 'italic', marginTop: 2 },
+  exploreRow: { gap: space.xs, marginBottom: space.sm },
+  modernName: { color: colors.textDim, fontSize: type.small, fontStyle: 'italic' },
+  mapLink: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
+  mapLinkText: { color: colors.gold, fontWeight: '700', fontSize: type.small },
+  statusNote: { color: colors.textFaint, fontSize: type.caption, lineHeight: 17 },
+  bullet: { flexDirection: 'row', gap: space.md, marginBottom: space.md, alignItems: 'flex-start' },
+  bulletText: { flex: 1, color: colors.text, fontSize: type.body, lineHeight: 21 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.olive, marginTop: space.sm },
+  rememberQ: { color: colors.text, fontWeight: '700', fontSize: type.body, marginBottom: space.sm },
+  rememberOpt: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: space.sm, marginBottom: space.xs },
+  rememberOptText: { color: colors.text, fontSize: type.small },
+  rememberResult: { color: colors.text, fontWeight: '700', fontSize: type.small, marginTop: space.xs },
+  rememberExpl: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginTop: 2 },
   stopActions: { marginTop: space.lg, gap: space.sm, alignItems: 'flex-start' },
   stampGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   stampItem: { width: '31%' },

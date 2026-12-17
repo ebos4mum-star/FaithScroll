@@ -13,19 +13,26 @@ import type { PlaceMatch } from './placesIndex';
  * passage being read (no placeholders). `onWatch` opens the reel; the caller is responsible for returning to the
  * exact reading position afterward (the Bible tab stays mounted, so its scroll position is kept automatically).
  */
-export function LocationPreview({ match, onWatch }: { match: PlaceMatch; onWatch: () => void }) {
+export function LocationPreview({ match, onWatch, onStudy }: { match: PlaceMatch; onWatch: () => void; /** Only passed when this location is a stop in a published Walk Through the Bible journey (§13 "Explore This Story"). */ onStudy?: () => void }) {
   const { post, reference } = match;
   const image = usableCoverImage(post.pack);
   return (
-    <Pressable onPress={onWatch} accessibilityRole="button" accessibilityLabel={`Watch ${post.pack.name}, filmed at the real location, ${reference}`} style={s.row}>
-      <Cover title={post.pack.name} image={image} height={64} style={s.thumb} />
-      <View style={{ flex: 1 }}>
-        <Text style={s.eyebrow} numberOfLines={1}>SEE THE PLACE · {reference}</Text>
-        <Text style={s.name} numberOfLines={1}>{post.pack.name}</Text>
-        <Text style={s.meta} numberOfLines={1}>{post.pack.region}{post.durationSec ? ` · ${fmtDuration(post.durationSec)}` : ''}</Text>
-      </View>
-      <View style={s.watch}><Icon name="play" size={14} color={colors.onGold} /><Text style={s.watchText}>Watch</Text></View>
-    </Pressable>
+    <View>
+      <Pressable onPress={onWatch} accessibilityRole="button" accessibilityLabel={`Watch ${post.pack.name}, filmed at the real location, ${reference}`} style={s.row}>
+        <Cover title={post.pack.name} image={image} height={64} style={s.thumb} />
+        <View style={{ flex: 1 }}>
+          <Text style={s.eyebrow} numberOfLines={1}>SEE THE PLACE · {reference}</Text>
+          <Text style={s.name} numberOfLines={1}>{post.pack.name}</Text>
+          <Text style={s.meta} numberOfLines={1}>{post.pack.region}{post.durationSec ? ` · ${fmtDuration(post.durationSec)}` : ''}</Text>
+        </View>
+        <View style={s.watch}><Icon name="play" size={14} color={colors.onGold} /><Text style={s.watchText}>Watch</Text></View>
+      </Pressable>
+      {onStudy && (
+        <Pressable onPress={onStudy} accessibilityRole="button" accessibilityLabel={`Explore this story in Walk Through the Bible`} style={s.studyRow}>
+          <Icon name="pin" size={13} color={colors.gold} /><Text style={s.studyText}>Explore this story in Walk Through the Bible</Text>
+        </Pressable>
+      )}
+    </View>
   );
 }
 
@@ -37,4 +44,6 @@ const s = lazyStyles(() => StyleSheet.create({
   meta: { color: colors.textDim, fontSize: type.caption, marginTop: 1 },
   watch: { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 32, justifyContent: 'center' },
   watchText: { color: colors.onGold, fontWeight: '800', fontSize: type.small },
+  studyRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.xs, paddingLeft: space.sm },
+  studyText: { color: colors.gold, fontWeight: '600', fontSize: type.caption },
 }));

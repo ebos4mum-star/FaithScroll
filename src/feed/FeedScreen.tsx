@@ -42,7 +42,7 @@ interface ViewToken {
 const VIEWABILITY = { itemVisiblePercentThreshold: 60 }; // YouTube policy: autoplay only when >50% visible
 
 const ENGAGEMENT_TTL_MS = 5 * 60_000;
-export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0, onOpenDaily, dailyVersion = 0, onOpenDiscover, onOpenSaved, onOpenSettings }: { onOpenDiscover?: () => void; onOpenSaved?: () => void; onOpenSettings?: () => void; onOpenDaily?: () => void; dailyVersion?: number; onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void }) {
+export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0, onOpenDaily, dailyVersion = 0, onOpenDiscover, onOpenSaved, onOpenSettings, onOpenJourney }: { onOpenDiscover?: () => void; onOpenSaved?: () => void; onOpenSettings?: () => void; onOpenDaily?: () => void; dailyVersion?: number; onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void; onOpenJourney?: (journeyId: string) => void }) {
   const [items, setItems] = useState<FeedItem<Post>[]>([]);
   const [savedPrayers, setSavedPrayers] = useState<Set<string>>(new Set());
   const [states, setStates] = useState<Record<string, UserState>>({});
@@ -340,7 +340,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
           <Pressable onPress={() => setReload((n) => n + 1)} accessibilityRole="button" accessibilityLabel="Try again"><Text style={styles.dbRetry}>Try again</Text></Pressable>
         </View>
       )}
-      <InfoSheet allPosts={allPosts} onOpenPost={goTo} onPassageNote={(reference, post) => { setSheet(null); setPassageNote({ reference, post }); }} prayerSaved={!!sheet && savedPrayers.has(sheet.post.pack.id)} onTogglePrayer={() => sheet && void togglePrayer(sheet.post.pack.id)} post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kind) => setSheet((s) => (s ? { ...s, kind } : s))} onNote={() => { const p = sheet?.post ?? null; setSheet(null); setNotePost(p); }} />
+      <InfoSheet allPosts={allPosts} onOpenPost={goTo} onPassageNote={(reference, post) => { setSheet(null); setPassageNote({ reference, post }); }} prayerSaved={!!sheet && savedPrayers.has(sheet.post.pack.id)} onTogglePrayer={() => sheet && void togglePrayer(sheet.post.pack.id)} post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kind) => setSheet((s) => (s ? { ...s, kind } : s))} onNote={() => { const p = sheet?.post ?? null; setSheet(null); setNotePost(p); }} onOpenJourney={onOpenJourney} />
       <NoteSheet post={null} passage={passageNote} repo={repo.current} onClose={() => setPassageNote(null)} onChanged={() => { void refreshCounts(); onNotesChanged(); }} />
       <NoteSheet post={notePost} repo={repo.current} onClose={() => setNotePost(null)} onChanged={() => { void refreshCounts(); onNotesChanged(); }} />
       {community.status === 'ready'
