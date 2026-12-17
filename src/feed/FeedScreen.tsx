@@ -50,15 +50,20 @@ const VIEWABILITY = { itemVisiblePercentThreshold: 60 }; // YouTube policy: auto
  * own caption, so Discover mode and every existing Reel interaction (swipe, playback, Note/Heritage/Scripture/
  * Prayer/Save/Share) are completely unaffected.
  */
-function ChronoCaption({ locationId, onOpenJourney, onAdjacentEvent }: {
+function ChronoCaption({ locationId, selectedEventId, onOpenJourney, onAdjacentEvent }: {
   locationId: string;
+  /** The specific event currently being viewed at this post, if it differs from the location's own general event
+   * (item 2: Jericho's Joshua-era wall collapse and its Jesus-era Zacchaeus/Bartimaeus stories share one Reel but
+   * must never be conflated — navigating to a specific sub-event must show THAT event, not silently fall back to
+   * the location's default). Absent = the location's general event, exactly as before. */
+  selectedEventId?: string;
   onOpenJourney?: (journeyId: string, eventId?: string) => void;
   /** item 5: previous/next must be functional navigation, not decorative text — the parent decides whether the
    * adjacent event has an approved Reel in the current feed (jump there) or should open its study lesson instead. */
   onAdjacentEvent?: (event: CanonicalEvent, journey: JourneyDef) => void;
 }) {
-  const event = eventById(locationId);
-  const journey = journeysForEvent(locationId)[0];
+  const event = eventById(selectedEventId ?? locationId);
+  const journey = journeysForEvent(selectedEventId ?? locationId)[0];
   // §2: an unclassified Reel appearing at the tail of chronological order is NOT part of the timeline — say so
   // plainly rather than silently showing nothing, which could read as "this is simply the last event".
   if (!event?.era || !journey) {
@@ -317,10 +322,14 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
   // item 5: the adjacent event's own location's Reel, if the current chronological feed actually has one —
   // jump the Reel feed there (preserving everything else about the viewing position); otherwise there is no
   // footage to pretend exists, so open that event's study lesson instead, never silently doing nothing.
+  // item 2: a location's Reel can be shared by several distinct events (Jericho's wall collapse vs. Zacchaeus vs.
+  // Bartimaeus) — eventOverride records which SPECIFIC event is being viewed at that post, so its caption never
+  // silently reverts to the location's unrelated general/default event once you land there.
+  const [eventOverride, setEventOverride] = useState<Record<string, string>>({});
   const onAdjacentEvent = useCallback((event: CanonicalEvent, journey: JourneyDef) => {
     const locId = event.locationIds[0];
     const targetPost = locId ? allPosts.find((p) => p.pack.id === locId) : undefined;
-    if (targetPost) goTo(targetPost.id);
+    if (targetPost) { setEventOverride((prev) => ({ ...prev, [targetPost.id]: event.id })); goTo(targetPost.id); }
     else onOpenJourney?.(journey.id, event.id);
   }, [allPosts, goTo, onOpenJourney]);
 
@@ -423,7 +432,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
                 likeCount={engagement[item.id]?.likes}
                 commentCount={engagement[item.id]?.comments}
               />
-              {mode === 'chronological' && <ChronoCaption locationId={item.pack.id} onOpenJourney={onOpenJourney} onAdjacentEvent={onAdjacentEvent} />}
+              {mode === 'chronological' && <ChronoCaption locationId={item.pack.id} selectedEventId={eventOverride[item.id]} onOpenJourney={onOpenJourney} onAdjacentEvent={onAdjacentEvent} />}
             </View>
             );
           }}

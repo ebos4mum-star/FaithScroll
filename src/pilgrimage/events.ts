@@ -1,6 +1,6 @@
 import { LOCATIONS } from '../data/locations';
 import { eraById, type Era } from './eras';
-import { JOURNEYS, PUBLISHED_JOURNEYS, stopId as stopIdOf, type JourneyDef } from './journeys';
+import { JOURNEYS, stopId as stopIdOf, type JourneyDef } from './journeys';
 
 /**
  * A biblical event is not the same as a location (item 1/§1 of the Walk Through the Bible spec): one place can hold
@@ -40,12 +40,25 @@ export type ChronologyConfidence =
   | 'uncertain';
 export interface CanonicalEvent {
   id: string;
+  /** Other ids this event has been known by (e.g. an old positional id like "capernaum#1"). `eventById` resolves
+   * these too, so progress already stored under a legacy id keeps working even after the id scheme changes. */
+  legacyIds: string[];
   title: string;
   era: Era | undefined;
-  /** Global position across the whole 12-era timeline. Ties keep scripture/source order. */
+  /** This event's own, explicitly authored position within its era (EVENT_SEQUENCE) — never derived from any
+   * journey's stop order. A journey's stop order is free to differ from this; it never feeds back into it. */
+  sequence: number;
+  /** Global position across the whole 12-era timeline: era.order then `sequence`. Ties keep scripture/source order. */
   order: number;
   locationIds: string[];
   scriptureRefs: string[];
+  /** How many of `scriptureRefs` are the primary account(s) (index 0..primaryCount-1); the rest are supporting/
+   * thematic references (item 5's "primary Scripture" vs "supporting Scripture" split). */
+  primaryScriptureCount: number;
+  /** Not yet reviewed by a named theological, biblical or historical reviewer (docs/15) — every event today, since
+   * none has been. Exists as its own field, independent of any location's or journey's status, so a future
+   * reviewer can approve one event without that implying anything about any other. */
+  reviewStatus: 'draft' | 'reviewed';
   /** An original one-line summary of the event's teaching/content, in the same voice as a location's own scripture
    * summaries — used by a text-only lesson (item 6, `locationIds: []`) in place of a LocationPack's story/reflection,
    * since there is no pack to supply that text. Optional for a located event, which already has pack.story etc. */
@@ -86,6 +99,49 @@ const LOCATION_ERA: Record<string, string> = Object.fromEntries(Object.keys(LOCA
  * Gospel/book states in direct sequence get 'scriptural-order'; the few points real scholarship actively disputes
  * get 'uncertain'. This is a distinct, separately maintained judgment from locationConfidence (item 4).
  */
+/**
+ * How many of a merged event's scriptureRefs are primary narrative account(s) vs. supporting/thematic references
+ * (item 5). Absent = every ref is primary (true for synoptic-parallel merges where each account narrates the same
+ * event directly, e.g. the Feeding of the 5,000's three Gospel accounts).
+ */
+const PRIMARY_SCRIPTURE_COUNT: Record<string, number> = {
+  gethsemane: 2, // Matthew + Luke's prayer accounts are primary; Hebrews and the Psalm are supporting reflection
+  bethlehem: 1, // Luke's birth narrative is primary; Micah's prophecy and John 1:14 are supporting
+  jordan: 1, // Matthew's baptism account is primary; John's testimony is a supporting witness to the same event
+  cana: 1, // John's wine-miracle account is primary; Isaiah and Revelation are supporting thematic echoes
+};
+/**
+ * Each event's explicit position within its own era (item 1 — "independently authored chronological ordering
+ * key"), in a reasonable harmonized reading order. This is authored editorial judgment, not a claim of exact
+ * calendar sequence — see `chronologyConfidence` for how firmly each placement is held. It is NEVER derived from
+ * any journey's stop list, so a journey's own stop order can freely differ (e.g. for a themed, non-chronological
+ * walk) without changing any event's real place in the timeline.
+ */
+const EVENT_SEQUENCE: Record<string, number> = {
+  // promised-land era
+  'jordan.crossing': 1, jericho: 2,
+  // kingdom-divided era
+  'jordan.naaman': 1,
+  // early-church era
+  'jerusalem.pentecost': 1,
+  // jesus era: birth and infancy, then baptism and the start of ministry, through to the resurrection
+  bethlehem: 1, 'bethlehem.magi': 2, jordan: 3,
+  'galilee.miraculous-catch': 4, cana: 5, 'cana.officials-son': 6,
+  capernaum: 7, 'capernaum.centurion': 8, 'capernaum.paralytic': 9, 'capernaum.warning': 10,
+  beatitudes: 11, 'beatitudes.salt-and-light': 12, 'beatitudes.lords-prayer': 13, 'beatitudes.rock-and-sand': 14,
+  'parable-sower': 15, 'parable-mustard-seed': 16,
+  galilee: 17, feeding5000: 18, 'feeding5000.bread-of-life': 19, 'galilee.walking-on-water': 20,
+  'parable-lost-sheep': 21, 'parable-lost-coin': 22, 'prodigal-son': 23, 'parable-good-samaritan': 24,
+  'parable-unforgiving-servant': 25, 'parable-workers-vineyard': 26, 'parable-rich-fool': 27,
+  'parable-pharisee-tax-collector': 28, 'parable-persistent-widow': 29,
+  'jericho.zacchaeus': 30, 'jericho.bartimaeus': 31,
+  jerusalem: 32, 'parable-wedding-banquet': 33, 'parable-ten-virgins': 34, 'parable-talents': 35,
+  gethsemane: 36, 'jerusalem.empty-tomb': 37, 'galilee.breakfast': 38, // post-resurrection, after the empty tomb
+};
+/** An event with no explicit EVENT_SEQUENCE entry (none today) would sort after every placed event in its era,
+ * rather than colliding with #1 — honest "not yet sequenced" rather than a silent wrong placement. */
+const UNSEQUENCED = Number.MAX_SAFE_INTEGER;
+
 const EVENT_CHRONOLOGY: Record<string, ChronologyConfidence> = {
   bethlehem: 'scriptural-order', 'bethlehem.magi': 'uncertain', // traditional timing of the Magi's visit relative to the birth is genuinely debated
   jordan: 'scriptural-order', 'jordan.crossing': 'scriptural-order', 'jordan.naaman': 'scriptural-order',
@@ -104,7 +160,7 @@ const EVENT_CHRONOLOGY: Record<string, ChronologyConfidence> = {
  * `summary` is original, one line, in the same voice as a location's own scripture summaries — never a
  * quotation of any translation.
  */
-const TEXT_ONLY_EVENTS: Omit<CanonicalEvent, 'order'>[] = [
+const TEXT_ONLY_EVENTS: Omit<CanonicalEvent, 'order' | 'legacyIds' | 'sequence' | 'primaryScriptureCount' | 'reviewStatus'>[] = [
   {
     id: 'prodigal-son',
     title: 'The Parable of the Lost Son',
@@ -264,56 +320,70 @@ const TEXT_ONLY_EVENTS: Omit<CanonicalEvent, 'order'>[] = [
   },
 ];
 
+/** Known former ids for an event, by its current id — so progress or links saved under an old id still resolve. */
+const LEGACY_IDS: Record<string, string[]> = {
+  'capernaum.paralytic': ['capernaum#1'],
+  'capernaum.centurion': ['capernaum#2'],
+  'cana.officials-son': ['cana#1'],
+  'galilee.walking-on-water': ['galilee#1'],
+  'galilee.miraculous-catch': ['galilee#2'],
+  'jericho.bartimaeus': ['jericho#2'],
+};
+
 export const CANONICAL_EVENTS: CanonicalEvent[] = [
-  ...TEXT_ONLY_EVENTS.map((e) => ({ ...e, order: (e.era ? e.era.order : Number.MAX_SAFE_INTEGER) * 10_000 + withinEraOrder(e.id) * 100 })),
+  ...TEXT_ONLY_EVENTS.map((e) => {
+    const sequence = EVENT_SEQUENCE[e.id] ?? UNSEQUENCED;
+    return { ...e, legacyIds: LEGACY_IDS[e.id] ?? [], sequence, order: (e.era ? e.era.order : UNSEQUENCED) * 10_000 + sequence, primaryScriptureCount: PRIMARY_SCRIPTURE_COUNT[e.id] ?? e.scriptureRefs.length, reviewStatus: 'draft' as const };
+  }),
   ...Object.values(LOCATIONS).flatMap((pack) => {
   // Group this location's scripture entries by their resolved event id, so parallel accounts of one event share a
   // single CanonicalEvent with multiple scriptureRefs instead of being split one-event-per-verse.
-  const groups = new Map<string, { title: string; refs: string[]; order: number }>();
+  const groups = new Map<string, { title: string; refs: string[] }>();
   pack.scripture.forEach((s, n) => {
     const id = s.eventId ?? (n === 0 ? pack.id : `${pack.id}#${n}`);
     const g = groups.get(id);
     if (g) g.refs.push(s.reference);
-    else groups.set(id, { title: n === 0 ? pack.name : s.summary, refs: [s.reference], order: n });
+    else groups.set(id, { title: n === 0 ? pack.name : s.summary, refs: [s.reference] });
   });
   return [...groups.entries()].map(([id, g]) => {
     const eraId = EVENT_ERA_OVERRIDES[id] ?? LOCATION_ERA[pack.id];
     const era = eraById(eraId);
+    const sequence = EVENT_SEQUENCE[id] ?? UNSEQUENCED;
     return {
       id,
+      legacyIds: LEGACY_IDS[id] ?? [],
       title: g.title,
       era,
-      order: (era ? era.order : Number.MAX_SAFE_INTEGER) * 10_000 + withinEraOrder(pack.id) * 100 + g.order,
+      sequence,
+      order: (era ? era.order : UNSEQUENCED) * 10_000 + sequence,
       locationIds: [pack.id],
       scriptureRefs: g.refs,
+      primaryScriptureCount: PRIMARY_SCRIPTURE_COUNT[id] ?? g.refs.length,
       chronologyConfidence: EVENT_CHRONOLOGY[id] ?? 'approximate',
       locationConfidence: [pack.identificationStatus ?? 'unknown'],
+      reviewStatus: 'draft' as const,
     };
   });
   }),
 ];
 
-/**
- * The within-era ordering key for a location or location-less event: its stop index in the first published
- * journey (in JOURNEYS's own declared order) that actually contains it, matched by location id (so every event
- * at that location shares its cluster position) or, for a location-less event (item 6), by its own event id
- * directly. Deliberately NOT "whichever published journey happens to have the most stops": a later, unrelated
- * journey growing longer (e.g. adding more parables) must never silently reassign every OTHER journey's within-era
- * order — each event keeps the position given by the first journey that was actually built to carry it.
- */
-function withinEraOrder(id: string): number {
-  for (const j of PUBLISHED_JOURNEYS) {
-    const i = j.stops.findIndex((s) => s.locationId === id || (!s.locationId && stopIdOf(s) === id));
-    if (i >= 0) return i;
-  }
-  return Number.MAX_SAFE_INTEGER;
-}
-
-export const eventById = (id: string): CanonicalEvent | undefined => CANONICAL_EVENTS.find((e) => e.id === id);
+/** Resolves a current OR legacy event id (e.g. an old positional id like "capernaum#1") to its canonical event. */
+export const eventById = (id: string): CanonicalEvent | undefined => CANONICAL_EVENTS.find((e) => e.id === id || e.legacyIds.includes(id));
 
 /** Every canonical event at a given location, in the location's own scripture order (its first is the "general" event). */
 export function eventsForLocation(locationId: string): CanonicalEvent[] {
   return CANONICAL_EVENTS.filter((e) => e.locationIds.includes(locationId));
+}
+
+/**
+ * The Reels that could illustrate an event (item 1: "zero, one or multiple associated Reels"; item 2: "do not
+ * imply that footage of a location documents a specific biblical event") — every post at one of its `locationIds`.
+ * A caller showing one of these for a SPECIFIC sub-event (e.g. Jericho's Zacchaeus story) must still present the
+ * event's own title/Scripture distinctly, since the same footage is the real place, not footage OF that one
+ * narrative — never assume a location's only Reel exclusively depicts whichever sub-event is being viewed.
+ */
+export function reelsForEvent<P extends { pack: { id: string } }>(event: CanonicalEvent, posts: P[]): P[] {
+  return posts.filter((p) => event.locationIds.includes(p.pack.id));
 }
 
 /** Every canonical event in one biblical era, in global order — the basis for "era filtering" (item 4). */
