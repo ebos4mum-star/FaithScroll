@@ -8,7 +8,7 @@
  * The condition below is written inline, with literal `__DEV__` and `process.env.EXPO_PUBLIC_DEV_CONTENT`, so the bundler can
  * fold it to `false` and drop the `require` (and everything it pulls in) from a production bundle.
  */
-import type { Post, ProviderId } from '../types';
+import type { AuthorizedVideo, Post, ProviderId } from '../types';
 import type { TriviaQuestion } from './trivia';
 
 type Dev = typeof import('./devContent');
@@ -24,3 +24,5 @@ export const OWNER_TRIVIA: TriviaQuestion[] = dev?.OWNER_TRIVIA ?? [];
 export const DEV_TRIVIA: TriviaQuestion[] = dev?.DEV_TRIVIA ?? [];
 export const PROBES: { provider: ProviderId; url: string; note: string; oembedOk: boolean }[] = dev?.PROBES ?? [];
 export const POSTS: Post[] = dev?.POSTS ?? [];
+/** FaithScroll's own native player, technical probe only (src/screens/ProbeScreen.tsx) \u2014 never in POSTS or any feed. */
+export const NATIVE_VIDEO_PROBE: AuthorizedVideo | null = dev?.NATIVE_VIDEO_PROBE ?? null;

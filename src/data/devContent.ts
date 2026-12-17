@@ -3,7 +3,7 @@ import { TRIVIA, type TriviaQuestion } from './trivia';
 import { parseMediaUrl } from '../media/registry';
 import { LOCATIONS } from './locations';
 import { buildOwnerPosts, validateOwnerFile, type OwnerFile } from '../content/validate';
-import { DEV_LOCATION_POSTS } from './devLocations';
+import { DEV_LOCATION_POSTS, NATIVE_VIDEO_PROBE } from './devLocations';
 import ownerFile from '../../content/entries.json';
 
 /**
@@ -102,5 +102,8 @@ export const OWNER_POSTS: Post[] = buildOwnerPosts(OWNER.ready, (id) => LOCATION
 /** The real-location videos come first in the development feed. They are devOnly and unreviewed. */
 export { DEV_LOCATION_POSTS };
 export const POSTS: Post[] = [...DEV_LOCATION_POSTS.filter((p) => !p.unsuitable), ...CATALOG_POSTS, ...OWNER_POSTS];
+
+/** Native-player technical probe only (src/screens/ProbeScreen.tsx); not a Post, never in POSTS or any feed. */
+export { NATIVE_VIDEO_PROBE };
 
 export const DEV_TRIVIA: TriviaQuestion[] = TRIVIA;

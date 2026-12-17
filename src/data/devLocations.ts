@@ -1,4 +1,4 @@
-import type { LocationPack, MediaRef, Post } from '../types';
+import type { AuthorizedVideo, LocationPack, MediaRef, Post } from '../types';
 import { parseMediaUrl } from '../media/registry';
 
 /**
@@ -375,3 +375,22 @@ export const DEV_LOCATION_POSTS: Post[] = rows.map((r, i) => {
     ...(UNSUITABLE[r.id] ? { unsuitable: UNSUITABLE[r.id] } : {}),
   };
 });
+
+/**
+ * Technical probe only (src/screens/ProbeScreen.tsx) for FaithScroll's OWN native player
+ * (src/media/NativeVideo.tsx): a royalty-free 1080x1920 sample clip (samplelib.com, whose licence page states the
+ * content was made for this purpose and "you are welcome to do whatever you want" with it \u2014 confirmed
+ * 2026-12-17). It is NOT a biblical-location video, carries no `biblicalLocation`/`pack`, and is deliberately not
+ * a `Post`: it never enters `POSTS`, so it cannot reach the feed, Discover, a chronological journey or a
+ * geographical collection, in development or in production.
+ */
+export const NATIVE_VIDEO_PROBE: AuthorizedVideo = {
+  url: 'https://samplelib.com/vertical/sample-vertical-10s.mp4',
+  alt: 'Royalty-free vertical sample footage, used only to test FaithScroll\u2019s own native video player.',
+  credit: 'samplelib.com sample footage',
+  licence: 'Site states the content was produced for this purpose and free to use for any purpose (not a named open licence)',
+  sourceUrl: 'https://samplelib.com/sample-vertical-video.html',
+  rightsConfirmed: true,
+  confirmedBy: 'FaithScroll engineering (technical reference only, not biblical content)',
+  confirmedOn: '2026-12-17',
+};

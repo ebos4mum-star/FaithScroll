@@ -11,6 +11,7 @@ import { buildJourney, buildReadingJourney, isComplete, isReadingId, JOURNEY_STE
 import { applyReminder, expoReminderAdapter, parseTime } from '../daily/reminders';
 import type { DayProgress, ReflectionRecord } from '../db/library';
 import { EmbedPlayer } from '../media/EmbedPlayer';
+import { NativeVideo } from '../media/NativeVideo';
 import { BackBar, Button, Card, Empty, Eyebrow, Page, ScreenTitle, Section, Skeleton, StateCard } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { PassageReader } from '../scripture/PassageReader';
@@ -209,9 +210,13 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
             {journey.post ? (
               <>
                 <View style={{ height: mediaH, backgroundColor: colors.mediaBg, alignItems: 'center', overflow: 'hidden', borderRadius: radius.lg }}>
-                  <EmbedPlayer media={journey.post.media} width={Math.min(width - 32, 560)} height={mediaH} active={active && step === 'watch'} muted={muted} onMutedChange={onMutedChange} onStatus={() => {}} onMetric={() => {}} />
+                  {journey.post.video ? (
+                    <NativeVideo video={journey.post.video} width={Math.min(width - 32, 560)} height={mediaH} active={active && step === 'watch'} muted={muted} onMutedChange={onMutedChange} onStatus={() => {}} onMetric={() => {}} />
+                  ) : (
+                    <EmbedPlayer media={journey.post.media} width={Math.min(width - 32, 560)} height={mediaH} active={active && step === 'watch'} muted={muted} onMutedChange={onMutedChange} onStatus={() => {}} onMetric={() => {}} />
+                  )}
                 </View>
-                <Text style={st.note}>{journey.post.title} · {journey.post.sourcePlatform} (third-party embed)</Text>
+                <Text style={st.note}>{journey.post.title} · {journey.post.sourcePlatform}{journey.post.video ? '' : ' (third-party embed)'}</Text>
                 <Button label="Open in Home feed" kind="ghost" onPress={() => onOpenPost(journey.post!.id)} />
               </>
             ) : <Para>No media available for this journey.</Para>}

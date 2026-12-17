@@ -8,6 +8,7 @@ import { Icon, type IconName } from '../ui/Icon';
 import { lazyStyles, radius, serif, space, stage, type } from '../theme';
 import { MediaLoading } from '../media/MediaCard';
 import { Slideshow } from '../media/Slideshow';
+import { NativeVideo } from '../media/NativeVideo';
 import { adapterFor } from '../media/registry';
 import { pageLayout, pageLayoutCover } from './layout';
 import { isFullViewportEligible } from '../media/classification';
@@ -88,7 +89,9 @@ function PostPageImpl(p: Props) {
   return (
     <View style={{ width: p.width, height: p.height, backgroundColor: stage.bg, overflow: 'hidden' }}>
       <View style={[styles.mediaWrap, { left: laid.mediaX, top: laid.mediaY, width: laid.mediaW, height: laid.mediaH }]}>
-        {p.mounted && p.post.slides?.length ? (
+        {p.mounted && p.post.video ? (
+          <NativeVideo video={p.post.video} width={laid.mediaW} height={laid.mediaH} active={p.active} muted={p.muted} onMutedChange={p.onMutedChange} onStatus={onStatus} onMetric={p.onMetric} onProgress={setProgress} />
+        ) : p.mounted && p.post.slides?.length ? (
           <Slideshow slides={p.post.slides} width={laid.mediaW} height={laid.mediaH} active={p.active} title={p.post.title} />
         ) : p.mounted ? (
           <EmbedPlayer media={m} width={laid.mediaW} height={laid.mediaH} active={p.active} muted={p.muted} onMutedChange={p.onMutedChange} onStatus={onStatus} onMetric={p.onMetric} onProgress={setProgress} />

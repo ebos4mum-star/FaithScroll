@@ -26,16 +26,20 @@ describe('sample catalog', () => {
       expect(p.pack.prayer.length).toBeGreaterThan(100);
       expect(p.pack.reflection).toBeTruthy();
     });
-    it('media URL round-trips through its provider adapter', () => {
-      const r = parseMediaUrl(p.media.url)!;
-      expect(r.provider).toBe(p.media.provider);
-      expect(r.id).toBe(p.media.id);
-    });
-    it('records how its embeddability was verified', () => {
-      expect(p.verification.status).toBe('oembed-verified');
-      expect(p.verification.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(p.verification.method).toMatch(/oEmbed/);
-    });
+    // 'authorized' media (a slideshow or FaithScroll's own native video) has no embed adapter and no oEmbed
+    // concept at all (src/media/registry.ts) \u2014 its rights are recorded directly on the slide/video instead.
+    if (p.media.provider !== 'authorized') {
+      it('media URL round-trips through its provider adapter', () => {
+        const r = parseMediaUrl(p.media.url)!;
+        expect(r.provider).toBe(p.media.provider);
+        expect(r.id).toBe(p.media.id);
+      });
+      it('records how its embeddability was verified', () => {
+        expect(p.verification.status).toBe('oembed-verified');
+        expect(p.verification.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(p.verification.method).toMatch(/oEmbed/);
+      });
+    }
     it('prayer is specific to its story', () => {
       const keyword = p.pack.name.split(/[ (]/)[0].toLowerCase();
       const text = (p.pack.prayer + p.pack.spiritual).toLowerCase();

@@ -123,6 +123,25 @@ export interface CoverImage {
   confirmedOn: string;
 }
 
+/**
+ * An optional authorized native 9:16 video FaithScroll owns or has explicit permission to play, rendered by our
+ * own player (never a third-party embed), the reference case for the Immersive Reel Video Standard: full control
+ * over autoplay, mute, loop and cropping, since no provider's embedding terms constrain it. Same rights-gap
+ * pattern as CoverImage \u2014 shown only once every field is recorded and `rightsConfirmed` is true.
+ */
+export interface AuthorizedVideo {
+  url: string;
+  /** Describes the video for screen readers (not decoration). */
+  alt: string;
+  credit: string;
+  licence: string;
+  sourceUrl?: string;
+  rightsConfirmed: boolean;
+  confirmedBy: string;
+  /** YYYY-MM-DD */
+  confirmedOn: string;
+}
+
 export interface LocationPack {
   id: string;
   name: string;
@@ -188,6 +207,8 @@ export interface Post {
   media: MediaRef;
   /** Authorized photo slideshow (provider 'authorized'): 2–12 images, each with its own credit and recorded rights. Never fetched or re-hosted by us. */
   slides?: CoverImage[];
+  /** Authorized native video (provider 'authorized', format 'video'): played by our own player, not a slideshow. Never fetched or re-hosted by us. */
+  video?: AuthorizedVideo;
   creator: { name: string; profileUrl?: string };
   sourcePlatform: string;
   verification: { status: VerificationStatus; checkedOn: string; method: string };

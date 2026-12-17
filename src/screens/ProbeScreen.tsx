@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View, Pressable, useWindowDimensions } from 'react-native';
 import { EmbedPlayer } from '../media/EmbedPlayer';
+import { NativeVideo } from '../media/NativeVideo';
 import { parseMediaUrl, adapterFor } from '../media/registry';
 import type { PlayerStatus } from '../media/playerState';
-import { PROBES } from '../data/posts';
+import { PROBES, NATIVE_VIDEO_PROBE } from '../data/posts';
 import { record } from '../diagnostics';
 import { colors, lazyStyles, radius, space, type } from '../theme';
 
@@ -16,6 +17,8 @@ export function ProbeScreen({ muted, onMutedChange }: { muted: boolean; onMutedC
   const [url, setUrl] = useState<string | null>(null);
   const [status, setStatus] = useState<PlayerStatus>('idle');
   const [active, setActive] = useState(true);
+  const [nativeOn, setNativeOn] = useState(false);
+  const [nativeActive, setNativeActive] = useState(true);
   const { width } = useWindowDimensions();
 
   const ref = url ? parseMediaUrl(url) : null;
@@ -50,6 +53,34 @@ export function ProbeScreen({ muted, onMutedChange }: { muted: boolean; onMutedC
           <Text style={styles.link}>{p.provider} {p.oembedOk ? 'oEmbed ok' : 'oEmbed failed'}: {p.note}</Text>
         </Pressable>
       ))}
+      {NATIVE_VIDEO_PROBE && (
+        <>
+          <Text style={styles.h2}>Native player probe (not biblical footage)</Text>
+          <Text style={styles.dim}>
+            FaithScroll's own player (src/media/NativeVideo.tsx), not a third-party embed. Royalty-free sample clip
+            for testing playback mechanics only \u2014 diagnostics-only, never part of the feed, Discover, a
+            chronological journey or a geographical collection.
+          </Text>
+          <View style={styles.row}>
+            <Btn label={nativeOn ? 'Unload' : 'Load native probe'} onPress={() => setNativeOn((v) => !v)} />
+            {nativeOn && <Btn label={nativeActive ? 'Pause' : 'Play'} onPress={() => setNativeActive((a) => !a)} />}
+            {nativeOn && <Btn label={muted ? 'Unmute' : 'Mute'} onPress={() => onMutedChange(!muted)} />}
+          </View>
+          {nativeOn && (
+            <View style={{ alignSelf: 'center' }}>
+              <NativeVideo
+                video={NATIVE_VIDEO_PROBE}
+                width={mw}
+                height={Math.min(560, (mw * 16) / 9)}
+                active={nativeActive}
+                muted={muted}
+                onMutedChange={onMutedChange}
+                onMetric={record}
+              />
+            </View>
+          )}
+        </>
+      )}
     </ScrollView>
   );
 }

@@ -114,7 +114,8 @@
             "backgroundColor": "#0B0A08"
           }
         }
-      ]
+      ],
+      "expo-video"
     ]
   }
 }

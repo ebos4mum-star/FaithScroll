@@ -187,7 +187,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
       {wide && <Rail tab={tab} setTab={setTab} dailyDone={dailyDone} />}
       {IS_PREVIEW && <View style={styles.preview} pointerEvents="none" accessibilityRole="summary"><Text style={styles.previewText}>Preview · demo community, resets on reload</Text></View>}
       {!online && <View style={styles.offline} accessibilityRole="alert"><Text style={styles.offlineText}>You’re offline. Stories, notes and saved items still work; videos, the community and updates need a connection.</Text></View>}
-      <View style={[{ flex: 1 }, wide && { alignItems: 'center', backgroundColor: tab === 'home' ? '#0A0907' : colors.bg }]}>
+      <View style={[{ flex: 1 }, wide && { alignItems: 'center', backgroundColor: tab === 'home' ? '#000000' : colors.bg }]}>
       <View style={[{ flex: 1 }, wide && { width: '100%', maxWidth: tab === 'home' ? 560 : 900 }]}>
         {/* Home stays mounted (scroll position kept); its players pause while another tab is open */}
         <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
@@ -242,8 +242,10 @@ function Rail({ tab, setTab, dailyDone }: { tab: Tab; setTab: (t: Tab) => void; 
 
 const styles = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  /** Home is always the dark immersive video stage, in either system appearance (matches `barOnHome` below). */
-  rootOnHome: { backgroundColor: '#0A0907' },
+  /** Home is always the dark immersive video stage, in either system appearance (matches `barOnHome` below).
+      Pure black, not a warm near-black, so the safe-area insets never show a seam against the video's own
+      letterboxed backing (`stage.bg`/`mediaBg`), which is pure black too. */
+  rootOnHome: { backgroundColor: '#000000' },
   lockError: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, paddingHorizontal: space.xl },
   lockErrorT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '700', textAlign: 'center' },
   lockErrorD: { color: colors.textDim, fontSize: type.body, textAlign: 'center' },
@@ -251,7 +253,7 @@ const styles = lazyStyles(() => StyleSheet.create({
   lockErrorBtnT: { color: colors.onGold, fontWeight: '700' },
   bar: { flexDirection: 'row', backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, paddingBottom: 2 },
   /** Home's tab bar reads as part of the immersive video experience, in either light or dark system appearance; every other screen keeps its normal adaptive bar. */
-  barOnHome: { backgroundColor: '#0E0C09', borderTopColor: '#2A251D' },
+  barOnHome: { backgroundColor: '#000000', borderTopColor: '#2A251D' },
   labelOnHome: { color: '#9C9484' },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingTop: space.xs },
   label: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },

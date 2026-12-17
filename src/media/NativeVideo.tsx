@@ -1,0 +1,96 @@
+import React, { useEffect, useRef } from 'react';
+import { View } from 'react-native';
+import { VideoView, useVideoPlayer } from 'expo-video';
+import type { AuthorizedVideo } from '../types';
+import type { PlayerMetric } from './EmbedPlayer';
+import type { PlayerStatus } from './playerState';
+import { colors } from '../theme';
+
+interface Props {
+  video: AuthorizedVideo;
+  width: number;
+  height: number;
+  /** True only for the post that is >50% visible. Inactive videos are paused, not unmounted (we own this player). */
+  active: boolean;
+  muted: boolean;
+  loop?: boolean;
+  onMutedChange?: (muted: boolean) => void;
+  onStatus?: (s: PlayerStatus) => void;
+  onMetric?: (m: PlayerMetric) => void;
+  onProgress?: (fraction: number) => void;
+}
+
+/**
+ * FaithScroll's own native player for authorized video it owns or has explicit permission to play \u2014 the
+ * reference case for the Immersive Reel Video Standard. Unlike every third-party provider in `providers/*.ts`,
+ * nothing here is constrained by an embedding plugin: autoplay, mute, loop and edge-to-edge cropping are all
+ * fully ours, which is exactly what this player exists to demonstrate.
+ */
+export function NativeVideo({ video, width, height, active, muted, loop = true, onMutedChange, onStatus, onMetric, onProgress }: Props) {
+  const t0 = useRef(Date.now());
+  const reportedReady = useRef(false);
+  const player = useVideoPlayer(video.url, (p) => {
+    p.loop = loop;
+    p.muted = muted;
+  });
+
+  useEffect(() => {
+    t0.current = Date.now();
+    reportedReady.current = false;
+    onMetric?.({ kind: 'mount', provider: 'authorized', id: video.url });
+    onStatus?.('loading');
+    return () => onMetric?.({ kind: 'unmount', provider: 'authorized', id: video.url, ms: Date.now() - t0.current });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [video.url]);
+
+  useEffect(() => {
+    const sub = player.addListener('statusChange', ({ status, error }) => {
+      if (status === 'readyToPlay' && !reportedReady.current) {
+        reportedReady.current = true;
+        onMetric?.({ kind: 'ready', provider: 'authorized', id: video.url, ms: Date.now() - t0.current });
+        onStatus?.('ready');
+        if (active) player.play();
+      } else if (status === 'error') {
+        onMetric?.({ kind: 'error', provider: 'authorized', id: video.url, detail: error?.message });
+        onStatus?.('error');
+      }
+    });
+    return () => sub.remove();
+  }, [player, video.url, active, onMetric, onStatus]);
+
+  useEffect(() => {
+    const sub = player.addListener('playingChange', ({ isPlaying }) => onStatus?.(isPlaying ? 'playing' : 'paused'));
+    return () => sub.remove();
+  }, [player, onStatus]);
+
+  useEffect(() => {
+    if (!onProgress) return;
+    const id = setInterval(() => {
+      const d = player.duration;
+      if (d > 0) onProgress(Math.max(0, Math.min(1, player.currentTime / d)));
+    }, 500);
+    return () => clearInterval(id);
+  }, [player, onProgress]);
+
+  useEffect(() => {
+    if (active) player.play();
+    else player.pause();
+  }, [player, active]);
+
+  useEffect(() => {
+    player.muted = muted;
+    onMutedChange?.(muted);
+  }, [player, muted]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <View style={{ width, height, backgroundColor: colors.mediaBg }}>
+      <VideoView
+        player={player}
+        style={{ width, height }}
+        contentFit="cover"
+        nativeControls={false}
+        accessibilityLabel={video.alt}
+      />
+    </View>
+  );
+}
