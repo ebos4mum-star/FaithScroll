@@ -10,7 +10,7 @@ import { LocationPreview } from '../scripture/LocationPreview';
 import { NoteSheet } from '../notes/NoteSheet';
 import { Alert } from '../ui/alert';
 import { TOPICS, CATEGORIES, topicById, DEFAULT_FEATURED, type Topic } from './topics';
-import { cardsForTopic, cardById, CARDS, type EncouragementCard } from './cards';
+import { cardsForTopic, cardById, CARDS, customizableTopics, type EncouragementCard } from './cards';
 import { searchTopics } from './search';
 import { loadHeart, featuredTopics, isSaved, toggleFavoriteTopic, toggleSavedCard, recordOpened, finishMoment, setFeaturedTopics, clearEncouragementHistory, clearSavedEncouragement, heartReflectionPackId, type HeartState, type SavedEncouragement } from './state';
 import type { ReflectionRecord } from '../db/library';
@@ -158,7 +158,7 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
                 <View style={s.featuredPicker}>
                   <Text style={s.featuredPickerHint}>Choose up to 6 topics to feature on Today. ({featured.length}/6)</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
-                    {TOPICS.map((t) => (
+                    {customizableTopics().map((t) => (
                       <Pill key={t.id} label={t.title} on={featured.some((f) => f.id === t.id)} onPress={() => toggleFeatured(t.id)} />
                     ))}
                   </View>

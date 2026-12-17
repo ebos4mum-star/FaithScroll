@@ -1,5 +1,6 @@
 import { isCardApproved } from '../content/review';
 import type { CardReview } from '../types';
+import { TOPICS, type Topic } from './topics';
 
 /**
  * Encouragement cards for For Your Heart (FaithScroll V1 §10).
@@ -61,3 +62,11 @@ export const CARDS: EncouragementCard[] = HAS_DEV_HEART_CONTENT
 
 export const cardsForTopic = (topicId: string): EncouragementCard[] => CARDS.filter((c) => c.topicIds.includes(topicId));
 export const cardById = (id: string): EncouragementCard | null => CARDS.find((c) => c.id === id) ?? null;
+
+/**
+ * Topics a person can choose to feature on Today. In dev/test builds every topic qualifies (so the full set can be
+ * exercised before review); in production only a topic that already has at least one live (approved) card
+ * qualifies — featuring an empty "Being prepared" topic on Today would be exactly the exposed-empty-topic
+ * production bug this gate exists to prevent.
+ */
+export const customizableTopics = (): Topic[] => TOPICS.filter((t) => HAS_DEV_HEART_CONTENT || cardsForTopic(t.id).length > 0);

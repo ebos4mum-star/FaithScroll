@@ -6,7 +6,7 @@ import type { SqlDb } from '../src/db/types';
 import type { Stores } from '../src/db/open';
 import { POSTS } from '../src/data/posts';
 import { TOPICS, CATEGORIES, DEFAULT_FEATURED, SEARCH_ALIASES, topicById } from '../src/heart/topics';
-import { CARDS, ALL_DRAFT_CARDS, HAS_DEV_HEART_CONTENT, cardsForTopic, cardById } from '../src/heart/cards';
+import { CARDS, ALL_DRAFT_CARDS, HAS_DEV_HEART_CONTENT, cardsForTopic, cardById, customizableTopics } from '../src/heart/cards';
 import { isCardApproved } from '../src/content/review';
 import { searchTopics } from '../src/heart/search';
 import { cleanHeartState, mergeHeart, featuredTopics, isSaved, toggleFavoriteTopic, toggleSavedCard, setFeaturedTopics, clearEncouragementHistory, clearSavedEncouragement, recordOpened, finishMoment, loadHeart, type HeartState } from '../src/heart/state';
@@ -96,6 +96,11 @@ describe('For Your Heart — production publication gate', () => {
   });
   it('a production build (no dev content) ships zero of today\u2019s cards, since none is yet approved \u2014 this is correct, not a bug', () => {
     expect(ALL_DRAFT_CARDS.every((c) => !isCardApproved(c.review))).toBe(true);
+  });
+  it('customizableTopics never offers a topic with no live cards to feature on Today, in this (dev/test) build offers every topic with a card', () => {
+    const offered = customizableTopics();
+    for (const t of offered) expect(cardsForTopic(t.id).length).toBeGreaterThan(0);
+    expect(offered.length).toBe(TOPICS.length); // every topic has \u22655 draft cards in this build
   });
 });
 
