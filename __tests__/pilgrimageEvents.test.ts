@@ -12,17 +12,28 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
     expect(eraById('nope')).toBeUndefined();
   });
 
-  test('every canonical event is derived from an existing location\'s own scripture entries, never fabricated', () => {
+  test('every canonical event is derived from an existing location\'s own scripture entries, never fabricated (except an explicit, hand-authored location-less event, item 6)', () => {
     expect(CANONICAL_EVENTS.length).toBeGreaterThan(0);
     for (const e of CANONICAL_EVENTS) {
-      expect(e.locationIds).toHaveLength(1);
-      expect(LOCATIONS[e.locationIds[0]]).toBeDefined();
+      expect(e.locationIds.length).toBeLessThanOrEqual(1);
       expect(e.era).toBeDefined();
       expect(e.scriptureRefs.length).toBeGreaterThanOrEqual(1);
-      expect(LOCATIONS[e.locationIds[0]].scripture.map((r) => r.reference)).toEqual(expect.arrayContaining(e.scriptureRefs));
+      if (e.locationIds.length === 1) {
+        expect(LOCATIONS[e.locationIds[0]]).toBeDefined();
+        expect(LOCATIONS[e.locationIds[0]].scripture.map((r) => r.reference)).toEqual(expect.arrayContaining(e.scriptureRefs));
+      }
     }
     expect(eventById('capernaum')?.title).toBe('Capernaum');
     expect(eventById('not-a-real-place')).toBeUndefined();
+  });
+
+  test('a location-less text-only event (item 6) is a real event: no locations, never a geographical identification confidence', () => {
+    const e = eventById('prodigal-son')!;
+    expect(e).toBeDefined();
+    expect(e.locationIds).toEqual([]);
+    expect(e.locationConfidence).toEqual([]);
+    expect(e.scriptureRefs.length).toBeGreaterThan(0);
+    expect(e.summary).toBeTruthy();
   });
 
   test('parallel Gospel accounts of the same event are merged into one canonical event with multiple scriptureRefs, never split one-event-per-verse (item 3)', () => {
@@ -87,7 +98,8 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
 
   test('chronologicalOrder (Home Reels §10) sorts by true biblical era first, not merely a journey\'s own stop order, is stable, and never drops a post', () => {
     const journey = journeyById('footsteps-of-jesus')!;
-    const posts = journey.stops.map((s) => ({ pack: { id: s.locationId } })).reverse(); // scrambled input
+    const locatedStops = journey.stops.filter((s): s is typeof s & { locationId: string } => !!s.locationId);
+    const posts = locatedStops.map((s) => ({ pack: { id: s.locationId } })).reverse(); // scrambled input
     const ordered = chronologicalOrder(posts);
     // Jericho's own canonical "general" event is the Joshua-era wall collapse (item 4: a location's events are not
     // all forced into whichever era the journey that features it happens to be in) — genuinely earlier than any
@@ -95,7 +107,7 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
     expect(ordered[0].pack.id).toBe('jericho');
     expect(eventById('jericho')?.era?.id).toBe('promised-land');
     // every other (genuinely Jesus-era) stop keeps a stable relative order among itself
-    const restExpected = journey.stops.map((s) => s.locationId).filter((id) => id !== 'jericho');
+    const restExpected = locatedStops.map((s) => s.locationId).filter((id) => id !== 'jericho');
     const restActual = ordered.map((p) => p.pack.id).filter((id) => id !== 'jericho');
     expect(restActual).toEqual(restExpected);
 

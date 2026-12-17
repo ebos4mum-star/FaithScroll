@@ -1,6 +1,7 @@
 /** Optional Bible trivia. Each question belongs to a story, and every answer reveals an explanation + reference. */
 export interface TriviaQuestion {
   id: string;
+  /** Either a LocationPack id, or (for a text-only lesson, item 6) a canonical event id with no location at all. */
   packId: string;
   question: string;
   options: string[];
@@ -30,4 +31,6 @@ export const TRIVIA: TriviaQuestion[] = [
   { id: 'jrs-2', packId: 'jerusalem', question: 'What animal did Jesus ride into Jerusalem?', options: ['A horse', 'A camel', 'A donkey', 'An ox'], correctIndex: 2, explanation: 'Jesus rode a donkey, fulfilling Zechariah’s picture of a humble king arriving in peace as crowds spread cloaks on the road.', reference: 'Matthew 21:1-9' },
   { id: 'can-1', packId: 'cana', question: 'What did Jesus turn into wine at the wedding in Cana?', options: ['Grape juice', 'Water', 'Milk', 'Vinegar'], correctIndex: 1, explanation: 'Six stone jars were filled with water and became wine. John calls it the first of Jesus’s signs, revealing his glory.', reference: 'John 2:1-11' },
   { id: 'can-2', packId: 'cana', question: 'What did Mary tell the servants at the wedding?', options: ['“Fill the jars at once.”', '“Do whatever he tells you.”', '“Wait for the master.”', '“Bring more guests.”'], correctIndex: 1, explanation: 'Mary’s simple instruction models trust: she did not tell Jesus what to do, but told the servants to obey him.', reference: 'John 2:5' },
+  // item 6: a text-only lesson's own knowledge question, keyed by its canonical event id (there is no LocationPack).
+  { id: 'prod-1', packId: 'prodigal-son', question: 'In the Parable of the Lost Son, how does the father react when he sees his younger son returning?', options: ['He waits at the door', 'He sends a servant to greet him', 'He runs to meet him', 'He asks him to explain himself first'], correctIndex: 2, explanation: 'While the son was still far off, his father saw him and ran to him, embracing and kissing him before the son could finish his rehearsed apology.', reference: 'Luke 15:20' },
 ];

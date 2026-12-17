@@ -16,7 +16,8 @@ import { NoteSheet } from '../notes/NoteSheet';
 
 import { rankPosts, emptySignals } from '../reco/engine';
 import { interleaveTrivia, type FeedItem } from '../daily/trivia';
-import { chronologicalOrder, eventById, adjacentEvents, journeysForEvent } from '../pilgrimage/events';
+import { chronologicalOrder, eventById, adjacentEvents, journeysForEvent, type CanonicalEvent } from '../pilgrimage/events';
+import type { JourneyDef } from '../pilgrimage/journeys';
 import { Icon } from '../ui/Icon';
 import { loadPrefs } from '../state/prefs';
 import { haptic } from '../ui/motion';
@@ -49,7 +50,13 @@ const VIEWABILITY = { itemVisiblePercentThreshold: 60 }; // YouTube policy: auto
  * own caption, so Discover mode and every existing Reel interaction (swipe, playback, Note/Heritage/Scripture/
  * Prayer/Save/Share) are completely unaffected.
  */
-function ChronoCaption({ locationId, onOpenJourney }: { locationId: string; onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
+function ChronoCaption({ locationId, onOpenJourney, onAdjacentEvent }: {
+  locationId: string;
+  onOpenJourney?: (journeyId: string, eventId?: string) => void;
+  /** item 5: previous/next must be functional navigation, not decorative text — the parent decides whether the
+   * adjacent event has an approved Reel in the current feed (jump there) or should open its study lesson instead. */
+  onAdjacentEvent?: (event: CanonicalEvent, journey: JourneyDef) => void;
+}) {
   const event = eventById(locationId);
   const journey = journeysForEvent(locationId)[0];
   // §2: an unclassified Reel appearing at the tail of chronological order is NOT part of the timeline — say so
@@ -69,13 +76,21 @@ function ChronoCaption({ locationId, onOpenJourney }: { locationId: string; onOp
         <Text style={cc.title} numberOfLines={1}>{event.title}</Text>
         <Text style={cc.meta} numberOfLines={1}>{event.scriptureRefs.join(', ')} · {journey.title}</Text>
         <View style={cc.row}>
-          <Text style={cc.nav}>{previous ? '‹ Previous event' : ''}</Text>
+          {previous ? (
+            <Pressable onPress={() => onAdjacentEvent?.(previous, journey)} accessibilityRole="button" accessibilityLabel={`Previous event: ${previous.title}`} hitSlop={8}>
+              <Text style={cc.navActive}>‹ Previous event</Text>
+            </Pressable>
+          ) : <Text style={cc.nav} />}
           {onOpenJourney && (
             <Pressable onPress={() => onOpenJourney(journey.id, event.id)} accessibilityRole="button" accessibilityLabel="Study this event" style={cc.studyBtn}>
               <Icon name="route" size={13} color={colors.onGold} /><Text style={cc.studyText}>Study This Event</Text>
             </Pressable>
           )}
-          <Text style={cc.nav}>{next ? 'Next event ›' : ''}</Text>
+          {next ? (
+            <Pressable onPress={() => onAdjacentEvent?.(next, journey)} accessibilityRole="button" accessibilityLabel={`Next event: ${next.title}`} hitSlop={8}>
+              <Text style={cc.navActive}>Next event ›</Text>
+            </Pressable>
+          ) : <Text style={cc.nav} />}
         </View>
       </View>
     </View>
@@ -89,6 +104,7 @@ const cc = StyleSheet.create({
   meta: { fontSize: type.small, color: 'rgba(255,255,255,0.75)', marginTop: 2 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.sm, gap: space.sm },
   nav: { fontSize: type.small, color: 'rgba(255,255,255,0.6)' },
+  navActive: { fontSize: type.small, color: 'rgba(255,255,255,0.9)', fontWeight: '600', textDecorationLine: 'underline' },
   studyBtn: { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: colors.gold, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs },
   studyText: { fontSize: type.small, color: colors.onGold, fontWeight: '700' },
 });
@@ -298,6 +314,16 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
     if (i >= 0) { listRef.current?.scrollToIndex({ index: i, animated: false }); setActiveIndex(i); }
   }, [items]);
 
+  // item 5: the adjacent event's own location's Reel, if the current chronological feed actually has one —
+  // jump the Reel feed there (preserving everything else about the viewing position); otherwise there is no
+  // footage to pretend exists, so open that event's study lesson instead, never silently doing nothing.
+  const onAdjacentEvent = useCallback((event: CanonicalEvent, journey: JourneyDef) => {
+    const locId = event.locationIds[0];
+    const targetPost = locId ? allPosts.find((p) => p.pack.id === locId) : undefined;
+    if (targetPost) goTo(targetPost.id);
+    else onOpenJourney?.(journey.id, event.id);
+  }, [allPosts, goTo, onOpenJourney]);
+
   const toggleFollow = useCallback(async (post: Post) => {
     const key = creatorKey(post);
     const on = following.includes(key);
@@ -397,7 +423,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
                 likeCount={engagement[item.id]?.likes}
                 commentCount={engagement[item.id]?.comments}
               />
-              {mode === 'chronological' && <ChronoCaption locationId={item.pack.id} onOpenJourney={onOpenJourney} />}
+              {mode === 'chronological' && <ChronoCaption locationId={item.pack.id} onOpenJourney={onOpenJourney} onAdjacentEvent={onAdjacentEvent} />}
             </View>
             );
           }}

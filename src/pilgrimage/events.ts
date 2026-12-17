@@ -1,6 +1,6 @@
 import { LOCATIONS } from '../data/locations';
 import { eraById, type Era } from './eras';
-import { JOURNEYS, PUBLISHED_JOURNEYS, type JourneyDef } from './journeys';
+import { JOURNEYS, PUBLISHED_JOURNEYS, stopId as stopIdOf, type JourneyDef } from './journeys';
 
 /**
  * A biblical event is not the same as a location (item 1/§1 of the Walk Through the Bible spec): one place can hold
@@ -46,6 +46,12 @@ export interface CanonicalEvent {
   order: number;
   locationIds: string[];
   scriptureRefs: string[];
+  /** An original one-line summary of the event's teaching/content, in the same voice as a location's own scripture
+   * summaries — used by a text-only lesson (item 6, `locationIds: []`) in place of a LocationPack's story/reflection,
+   * since there is no pack to supply that text. Optional for a located event, which already has pack.story etc. */
+  summary?: string;
+  /** An original reflection question for a text-only lesson (item 6), in place of a LocationPack's `reflection`. */
+  reflection?: string;
   /**
    * How confidently this event's PLACE in the chronology is known — a distinct judgment from how confidently its
    * GEOGRAPHICAL site is identified (see `locationConfidence`). A well-attested site can still have an uncertain
@@ -92,7 +98,29 @@ const EVENT_CHRONOLOGY: Record<string, ChronologyConfidence> = {
   cana: 'scriptural-order', 'cana.officials-son': 'approximate',
 };
 
-export const CANONICAL_EVENTS: CanonicalEvent[] = Object.values(LOCATIONS).flatMap((pack) => {
+/**
+ * Hand-authored canonical events with NO geographical location at all (item 6: "support events without a
+ * location" — a real teaching with no real-world setting to film or identify, not a placeholder). Each
+ * `summary` is original, one line, in the same voice as a location's own scripture summaries — never a
+ * quotation of any translation.
+ */
+const TEXT_ONLY_EVENTS: Omit<CanonicalEvent, 'order'>[] = [
+  {
+    id: 'prodigal-son',
+    title: 'The Parable of the Lost Son',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Luke 15:11-32'],
+    summary: 'A father runs to welcome home the younger son who squandered his inheritance, and pleads with the elder son to join the celebration — a parable with no named place, told somewhere along the road toward Jerusalem.',
+    reflection: 'Which son in the parable do you find it easier to recognise in yourself right now: the one who ran away, or the one who stayed but grew resentful?',
+    chronologyConfidence: 'uncertain', // Luke's travel narrative gives no fixed point for when, only that it was on the way to Jerusalem
+    locationConfidence: [],
+  },
+];
+
+export const CANONICAL_EVENTS: CanonicalEvent[] = [
+  ...TEXT_ONLY_EVENTS.map((e) => ({ ...e, order: (e.era ? e.era.order : Number.MAX_SAFE_INTEGER) * 10_000 + withinEraOrder(e.id) * 100 })),
+  ...Object.values(LOCATIONS).flatMap((pack) => {
   // Group this location's scripture entries by their resolved event id, so parallel accounts of one event share a
   // single CanonicalEvent with multiple scriptureRefs instead of being split one-event-per-verse.
   const groups = new Map<string, { title: string; refs: string[]; order: number }>();
@@ -116,12 +144,15 @@ export const CANONICAL_EVENTS: CanonicalEvent[] = Object.values(LOCATIONS).flatM
       locationConfidence: [pack.identificationStatus ?? 'unknown'],
     };
   });
-});
+  }),
+];
 
-/** The within-era ordering key for a location: its stop index in the fullest published journey that contains it. */
-function withinEraOrder(locationId: string): number {
+/** The within-era ordering key for a location or location-less event: its stop index in the fullest published
+ * journey that contains it, matched by location id (so every event at that location shares its cluster position)
+ * or, for a location-less event (item 6), by its own event id directly. */
+function withinEraOrder(id: string): number {
   const fullest = PUBLISHED_JOURNEYS.reduce<JourneyDef | null>((best, j) => (!best || j.stops.length > best.stops.length ? j : best), null);
-  const i = fullest?.stops.findIndex((s) => s.locationId === locationId) ?? -1;
+  const i = fullest?.stops.findIndex((s) => s.locationId === id || (!s.locationId && stopIdOf(s) === id)) ?? -1;
   return i >= 0 ? i : Number.MAX_SAFE_INTEGER;
 }
 
@@ -139,7 +170,7 @@ export function eventsForEra(eraId: string): CanonicalEvent[] {
 
 /** The chronological sequence of events within one journey, in stop order — the basis for "previous/next event". */
 export function eventsForJourney(journey: JourneyDef): CanonicalEvent[] {
-  return journey.stops.map((s) => eventById(s.eventId ?? s.locationId)).filter((e): e is CanonicalEvent => !!e);
+  return journey.stops.map((s) => eventById(stopIdOf(s))).filter((e): e is CanonicalEvent => !!e);
 }
 
 export function adjacentEvents(journey: JourneyDef, eventId: string): { previous: CanonicalEvent | null; next: CanonicalEvent | null } {
@@ -152,7 +183,7 @@ export function adjacentEvents(journey: JourneyDef, eventId: string): { previous
 /** Every published journey that includes this event (by event id) or, for a bare location id, its general event — so a
  * shared event (§5, §12) can list its other journeys. */
 export function journeysForEvent(eventId: string): JourneyDef[] {
-  return JOURNEYS.filter((j) => j.published && j.stops.some((s) => (s.eventId ?? s.locationId) === eventId));
+  return JOURNEYS.filter((j) => j.published && j.stops.some((s) => stopIdOf(s) === eventId));
 }
 
 /**

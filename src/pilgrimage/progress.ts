@@ -86,14 +86,15 @@ export async function startJourney(repo: Repository, journeyId: string): Promise
  * Daily Faith day through the SAME streak counter Five Minutes with God uses — never a second, competing counter.
  * `completeDay` only ever sets `completed_at` once (`coalesce`), so this is also safe to call more than once.
  */
-export async function completeStop(stores: Stores, journeyId: string, stop: { locationId: string; eventId?: string }): Promise<PilgrimageState> {
+export async function completeStop(stores: Stores, journeyId: string, stop: { locationId?: string; eventId?: string }): Promise<PilgrimageState> {
   const state = await loadPilgrimage(stores.repo);
   const key = stopId(stop);
   const p = state.progress[journeyId] ?? { completedStopIds: [], startedAt: Date.now() };
   if (!p.completedStopIds.includes(key)) p.completedStopIds = [...p.completedStopIds, key];
   state.progress[journeyId] = p;
   // Passport stamps are per LOCATION (not per event), so visiting any event at a place stamps that place once.
-  if (state.firstExploredAt[stop.locationId] === undefined) state.firstExploredAt[stop.locationId] = Date.now();
+  // A text-only lesson (item 6) has no location at all, so it must never earn a geographical Passport stamp.
+  if (stop.locationId && state.firstExploredAt[stop.locationId] === undefined) state.firstExploredAt[stop.locationId] = Date.now();
   await save(stores.repo, state);
   const today = localDate();
   await stores.library.startDay(today, `pilgrimage:${journeyId}`).catch(() => {});

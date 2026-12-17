@@ -13,6 +13,7 @@ import { Button, Card, Cover, Empty, Pill } from '../ui/kit';
 import { usableCoverImage } from '../content/coverImage';
 import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
+import { NoteSheet } from '../notes/NoteSheet';
 
 const STATUS_LABEL = { documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain' } as const;
 const STATUS_NOTE = {
@@ -49,8 +50,8 @@ function RememberCheck({ packId }: { packId: string }) {
   );
 }
 
-const stopName = (posts: Post[], locationId: string) => posts.find((p) => p.pack.id === locationId)?.pack.name ?? locationId;
-const stopPack = (posts: Post[], locationId: string) => posts.find((p) => p.pack.id === locationId)?.pack ?? null;
+const stopName = (posts: Post[], locationId: string | undefined) => (locationId ? posts.find((p) => p.pack.id === locationId)?.pack.name ?? locationId : undefined);
+const stopPack = (posts: Post[], locationId: string | undefined) => (locationId ? posts.find((p) => p.pack.id === locationId)?.pack ?? null : null);
 
 /** "Walk Through the Bible": the published guided journeys, each with its progress and a Continue/Start button. */
 export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; posts: Post[]; onOpenJourney: (id: string) => void }) {
@@ -101,11 +102,12 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
           const current = i === firstUpcoming;
           // When a stop is one specific sub-event (not just "the whole location"), show ITS title/reference —
           // otherwise every sub-event at the same place would look identical in this list (same name, same verse).
-          const ev = st_.eventId ? eventById(st_.eventId) : undefined;
-          const name = ev && ev.id !== st_.locationId ? `${stopName(posts, st_.locationId)}: ${ev.title}` : stopName(posts, st_.locationId);
+          const ev = eventById(stopId(st_));
+          const locName = stopName(posts, st_.locationId);
+          const name = !locName ? ev?.title ?? stopId(st_) : (ev && ev.id !== st_.locationId ? `${locName}: ${ev.title}` : locName);
           const ref = ev?.scriptureRefs[0] ?? stopPack(posts, st_.locationId)?.scripture[0]?.reference ?? '';
           return (
-            <Pressable key={`${st_.locationId}-${i}`} onPress={() => onOpenStop(i)} accessibilityRole="button" accessibilityLabel={`${name}, stop ${i + 1}${done ? ', completed' : current ? ', current stop' : ''}`} style={s.mapRow}>
+            <Pressable key={`${stopId(st_)}-${i}`} onPress={() => onOpenStop(i)} accessibilityRole="button" accessibilityLabel={`${name}, stop ${i + 1}${done ? ', completed' : current ? ', current stop' : ''}`} style={s.mapRow}>
               <View style={s.mapLine}>
                 <View style={[s.mapDot, done ? s.mapDotDone : current ? s.mapDotCurrent : s.mapDotUpcoming]} />
                 {i < journey.stops.length - 1 && <View style={s.mapConnector} />}
@@ -128,6 +130,7 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
 }) {
   const journey = journeyById(journeyId);
   const [state, setState] = useState<PilgrimageState | null>(null);
+  const [noteOpen, setNoteOpen] = useState(false);
   useEffect(() => { loadPilgrimage(stores.repo).then(setState).catch(() => {}); }, [stores]);
   if (!journey) return <Empty text="This journey could not be opened." />;
   const stop = journey.stops[stopIndex];
@@ -137,20 +140,25 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
   const done = !!state?.progress[journey.id]?.completedStopIds.includes(stopId(stop));
   const isLast = stopIndex === journey.stops.length - 1;
   const complete = async () => { await completeStop(stores, journey.id, stop); setState(await loadPilgrimage(stores.repo)); onComplete(); };
-  const event = eventById(stop.eventId ?? stop.locationId);
+  const event = eventById(stopId(stop));
   if (!pack && !event) return <Empty text="This stop could not be opened." />;
-  const otherJourneys = journeysForEvent(stop.eventId ?? stop.locationId).filter((j) => j.id !== journey.id);
+  const otherJourneys = journeysForEvent(stopId(stop)).filter((j) => j.id !== journey.id);
   // When a stop points at one specific sub-event rather than the whole location, narrow Scripture to that event's
   // own reference instead of showing every scripture entry at the location (§8 "unified lesson experience").
-  const scripture = event && event.id !== stop.locationId ? pack?.scripture.filter((r) => event.scriptureRefs.includes(r.reference)) ?? [] : pack?.scripture ?? [];
+  // A text-only lesson (item 6) has no pack at all, so its Scripture comes straight from the canonical event
+  // itself — its own references and original summary — never from a LocationPack that doesn't exist.
+  const scripture: { reference: string; summary: string; passage?: NonNullable<Post['pack']['scripture'][number]['passage']> }[] = pack
+    ? (event && event.id !== stop.locationId ? pack.scripture.filter((r) => event.scriptureRefs.includes(r.reference)) : pack.scripture)
+    : (event?.scriptureRefs.map((reference, i) => ({ reference, summary: i === 0 ? event.summary ?? '' : '' })) ?? []);
   const title = event && event.id !== stop.locationId ? event.title : pack?.name ?? event?.title ?? 'This lesson';
+  const primaryRef = scripture[0]?.reference ?? event?.scriptureRefs[0];
   return (
     <View>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${journey.title}`} style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>{journey.title}</Text></Pressable>
       <Text style={s.stopEyebrow}>STOP {stopIndex + 1} OF {journey.stops.length}{event?.era ? ` · ${event.era.title.toUpperCase()}` : ''}</Text>
       <Text style={s.jTitle}>{title}</Text>
       {pack?.identificationStatus && <Text style={s.statusLine}>{STATUS_LABEL[pack.identificationStatus]}</Text>}
-      {!pack && <Text style={s.statusNote}>This lesson does not yet have an approved video or a confirmed location — Scripture and reflection only.</Text>}
+      {!pack && <Text style={s.statusNote}>{stop.locationId ? 'This lesson does not yet have an approved video — Scripture and reflection only.' : 'This lesson has no real-world location: Scripture and reflection only, as the passage itself describes.'}</Text>}
       {post && (
         <Cover title={pack!.name} image={usableCoverImage(pack!)} eyebrow="SEE THE PLACE" a11y={`Watch the reel: ${pack!.name}`} onPress={() => onOpenPost(post.id)} style={{ marginTop: space.sm }} />
       )}
@@ -177,14 +185,21 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
           {otherJourneys.length > 0 && <Text style={s.fine}>Also part of: {otherJourneys.map((j) => j.title).join(', ')}.</Text>}
         </PubSection>
       )}
-      {pack?.reflection && <PubSection title="Reflect"><Para italic>{pack.reflection}</Para></PubSection>}
+      {(pack?.reflection || (!pack && event?.reflection)) && <PubSection title="Reflect"><Para italic>{pack?.reflection ?? event?.reflection}</Para></PubSection>}
       {pack && (
         <PubSection title="Remember">
           <Para>{pack.spiritual}</Para>
           <RememberCheck packId={pack.id} />
         </PubSection>
       )}
+      {!pack && event && TRIVIA.some((t) => t.packId === event.id) && (
+        <PubSection title="Remember"><RememberCheck packId={event.id} /></PubSection>
+      )}
       {pack && <PrayerBlock title={`A prayer for ${pack.name}`} text={pack.prayer} anchors={pack.prayerAnchors} />}
+      <Button label="Study notes" kind="ghost" onPress={() => setNoteOpen(true)} />
+      {noteOpen && primaryRef && (
+        <NoteSheet post={null} passage={{ reference: primaryRef, post }} repo={stores.repo} onClose={() => setNoteOpen(false)} onChanged={() => {}} />
+      )}
       <View style={s.stopActions}>
         {!done && <Button label="Complete stop" onPress={() => void complete()} />}
         {done && !isLast && <Button label="Next destination ›" onPress={() => onChangeStop(stopIndex + 1)} />}

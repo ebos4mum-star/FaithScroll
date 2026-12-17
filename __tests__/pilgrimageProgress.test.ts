@@ -11,6 +11,7 @@ import {
 } from '../src/pilgrimage/progress';
 import { journeyById, stopId } from '../src/pilgrimage/journeys';
 import { eventsForLocation } from '../src/pilgrimage/events';
+import { localDate } from '../src/daily/journey';
 
 function memoryDb(raw = new DatabaseSync(':memory:')): SqlDb {
   return {
@@ -109,9 +110,38 @@ describe('pilgrimage progress — expanded chronological lesson architecture (it
   it('eventsForLocation exposes every distinct event used by completeStop\'s stopId, so progress and the lesson list always agree', () => {
     const journey = journeyById('miracles-of-jesus')!;
     for (const stop of journey.stops) {
+      if (!stop.locationId) continue;
       const events = eventsForLocation(stop.locationId);
       expect(events.some((e) => e.id === stopId(stop))).toBe(true);
     }
+  });
+
+  it('a genuine text-only lesson (item 6) completes through completeStop, counts toward journey completion and the daily streak, but never earns a Passport stamp', async () => {
+    const stores = await freshStores();
+    const journey = journeyById('footsteps-of-jesus')!;
+    const textOnlyStop = journey.stops.find((s) => !s.locationId)!;
+    expect(textOnlyStop).toBeDefined(); // the journey really does contain a stop with no location at all
+    expect(textOnlyStop.eventId).toBe('prodigal-son');
+
+    const before = await loadPilgrimage(stores.repo);
+    const stampsBefore = { ...before.firstExploredAt };
+
+    let state = await completeStop(stores, journey.id, textOnlyStop);
+    expect(state.progress[journey.id].completedStopIds).toContain('prodigal-son');
+    // No locationId was ever touched, so completing it added no Passport stamp of any kind.
+    expect(state.firstExploredAt).toEqual(stampsBefore);
+
+    const { done } = journeyCompletion(state, journey);
+    expect(done).toBe(1); // it counts as a real completed stop toward the journey, same as any located stop
+
+    // Completing a located stop at a genuinely new location afterward still earns its own, separate Passport
+    // stamp — text-only completion neither blocks nor fabricates one.
+    expect(state.firstExploredAt['gethsemane']).toBeUndefined();
+    state = await completeStop(stores, journey.id, { locationId: 'gethsemane' });
+    expect(state.firstExploredAt['gethsemane']).toEqual(expect.any(Number));
+
+    const today = localDate();
+    expect((await stores.library.listDays(1000)).some((d) => d.date === today && d.completedAt)).toBe(true);
   });
 
   it('savePilgrimage/loadPilgrimage round-trip through the real repository (backup/restore path)', async () => {

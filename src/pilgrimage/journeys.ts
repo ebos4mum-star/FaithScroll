@@ -17,11 +17,17 @@
  */
 /** `eventId` is optional and additive: omitted, a stop is "the whole location" (its general canonical event, same
  * as before this field existed — every existing stop and all stored progress keyed by locationId are unaffected).
- * Set it to point a stop at one specific canonical sub-event when a location holds more than one (src/pilgrimage/events.ts). */
-export interface JourneyStop { locationId: string; eventId?: string }
+ * Set it to point a stop at one specific canonical sub-event when a location holds more than one (src/pilgrimage/events.ts).
+ *
+ * `locationId` is itself optional (item 6): a stop with no locationId at all is a genuine text-only lesson — no
+ * geographical site, no video, Scripture and teaching only (e.g. a parable with no real-world setting) — and MUST
+ * then set `eventId` to one of src/pilgrimage/events.ts's location-less canonical events, which is how it is
+ * identified and how its completion is tracked; such a stop never earns a Passport stamp (src/pilgrimage/progress.ts). */
+export interface JourneyStop { locationId?: string; eventId?: string }
 /** A stop's identity for progress/completion: its specific event when set, else its whole location — so two stops
- * at the same location but different events (e.g. two Capernaum events) are tracked, and completed, independently. */
-export const stopId = (stop: JourneyStop): string => stop.eventId ?? stop.locationId;
+ * at the same location but different events (e.g. two Capernaum events) are tracked, and completed, independently.
+ * Every stop has at least one of the two (enforced by how stops are authored below), so this is never undefined. */
+export const stopId = (stop: JourneyStop): string => (stop.eventId ?? stop.locationId)!;
 export interface JourneyDef {
   id: string; title: string; intro: string; estMinutes: number;
   geographicalOverview: string;
@@ -46,6 +52,10 @@ export const JOURNEYS: JourneyDef[] = [
       { locationId: 'beatitudes' },
       { locationId: 'cana' },
       { locationId: 'jericho' },
+      // A genuine text-only lesson (item 6): Luke's travel narrative places this parable during the journey toward
+      // Jerusalem, and the parable itself names no real-world setting ("a certain man had two sons") — there is no
+      // location to film or identify, so this stop has no locationId at all and is Scripture/teaching only.
+      { eventId: 'prodigal-son' },
       { locationId: 'jerusalem' },
       { locationId: 'gethsemane' },
     ],

@@ -8,6 +8,7 @@ import { sourceLabel } from '../src/prayer/contracts';
 import type { SqlDb } from '../src/db/types';
 import { POSTS } from '../src/data/posts';
 import { TRIVIA } from '../src/data/trivia';
+import { CANONICAL_EVENTS } from '../src/pilgrimage/events';
 import { rankPosts, emptySignals, whyShown } from '../src/reco/engine';
 import { buildFacets, postsFor, searchCatalog, bookOf, placeOf } from '../src/discover';
 import { pickJourneyPack, buildJourney, localDate, isComplete, JOURNEY_STEPS } from '../src/daily/journey';
@@ -44,9 +45,11 @@ describe('content: taxonomy, trivia, demo data', () => {
   });
   it('trivia is well formed with explanation and reference', () => {
     const packIds = new Set(POSTS.map((p) => p.pack.id));
+    // A trivia question's packId is either a real LocationPack id, or (item 6) a text-only canonical event's own id.
+    const validKeys = new Set([...packIds, ...CANONICAL_EVENTS.filter((e) => e.locationIds.length === 0).map((e) => e.id)]);
     expect(new Set(TRIVIA.map((q) => q.id)).size).toBe(TRIVIA.length);
     for (const q of TRIVIA) {
-      expect(packIds.has(q.packId)).toBe(true);
+      expect(validKeys.has(q.packId)).toBe(true);
       expect(q.options).toHaveLength(4);
       expect(new Set(q.options).size).toBe(4);
       expect(q.correctIndex).toBeGreaterThanOrEqual(0);
