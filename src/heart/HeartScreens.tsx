@@ -23,6 +23,7 @@ import { PRAYER_CATEGORIES } from '../prayer/contracts';
 import { Button, Card, Empty, Pill, ScreenTitle, Section } from '../ui/kit';
 import { Icon, type IconName } from '../ui/Icon';
 import { TopicArt, TOPIC_ART_IDS } from './TopicArt';
+import { offerPrivacyInvite } from '../security/privacyInvite';
 import { ScriptureCard, exportAndShareCard, cardSize, type CardFormat, type CardShape } from './shareCard';
 import type Svg from 'react-native-svg';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
@@ -440,6 +441,7 @@ function HeartReflection({ stores, topicId, card }: { stores: Stores; topicId: s
     if (existing) await stores.library.updateReflection(existing.uid, text);
     else setExisting(await stores.library.createReflection({ kind: 'free', packId, prompt: card.reflection ?? 'Reflect', body: text }));
     setSavedMsg(true); setTimeout(() => setSavedMsg(false), 1800);
+    void offerPrivacyInvite(stores.repo);
   };
   return (
     <View style={s.collapsible}>

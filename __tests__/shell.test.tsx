@@ -37,6 +37,7 @@ beforeEach(async () => {
   const db = memoryDb();
   const repo = new Repository(db);
   await repo.init(POSTS);
+  await repo.setPref('p2.onboarded', '1'); // these shell tests are about the tab bar/feed, not first-launch onboarding (covered separately)
   const wall = new LocalPrayerWall(db);
   await wall.seedDemo();
   mockStores = { repo, library: new LibraryStore(db), wall };

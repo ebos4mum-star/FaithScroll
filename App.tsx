@@ -23,6 +23,13 @@ import { IS_PREVIEW } from './src/web/preview';
 import { initialRoute, isWeb, useBrowserNav } from './src/web/useBrowserNav';
 import { useOnline } from './src/web/useOnline';
 import type { Route } from './src/web/routes';
+import type { Repository } from './src/db/repository';
+import { useAppLock } from './src/security/useAppLock';
+import { PinUnlockScreen } from './src/security/PinUnlock';
+import { PrivacyInviteSheet } from './src/security/PrivacyInviteSheet';
+import { onPrivacyInviteOffered } from './src/security/privacyInvite';
+import { PinSetupFlow } from './src/security/PinSetup';
+import { OnboardingFlow } from './src/onboarding/OnboardingFlow';
 
 /** Width from which the web build shows a side rail and a centred reel column instead of a phone layout. */
 export const WIDE_BREAKPOINT = 900;
@@ -75,7 +82,19 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   const dailyDone = useDailyStatus(dailyVersion).done;
   const [bibleReq, setBibleReq] = useState<{ reference?: string; nonce: number } | null>(null);
   const bibleNav = useMemo(() => ({ openBible: (reference?: string) => { setBibleReq({ reference, nonce: Date.now() }); setTab('bible'); } }), [setTab]);
-  const [onboarding] = useState<'done'>('done'); // Home is the feed: there is no welcome or setup screen before it. Interests are chosen later in Profile → Settings.
+  // 'checking' until prefs load, then 'show' (fresh install, or a Settings → About replay) or 'done'.
+  const [onboarding, setOnboarding] = useState<'checking' | 'show' | 'done'>('checking');
+  const finishOnboarding = useCallback(() => {
+    setOnboarding('done');
+    void getStores().then((s) => savePrefs(s.repo, { onboarded: true }));
+  }, []);
+  const replayOnboarding = useCallback(() => setOnboarding('show'), []);
+  const [repo, setRepo] = useState<Repository | null>(null);
+  useEffect(() => { getStores().then((s) => setRepo(s.repo)).catch(() => {}); }, []);
+  const { state: lockState, unlock, lock, retry: retryLockCheck } = useAppLock(repo);
+  const [invite, setInvite] = useState(false);
+  const [inviteSetup, setInviteSetup] = useState(false);
+  useEffect(() => onPrivacyInviteOffered(() => setInvite(true)), []);
   // Tabs that hold drafts or sub-navigation stay mounted once opened (audit PR-02/UX-04). Daily Faith is not retained: it owns a WebView.
   const [visited, setVisited] = useState<Set<Tab>>(() => new Set([session.tab]));
   useEffect(() => { setVisited((v) => (v.has(tab) ? v : new Set(v).add(tab))); }, [tab]);
@@ -94,7 +113,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
     getStores().then(async (s) => {
       const p = await loadPrefs(s.repo);
       onAppearance(p.appearance);
-      if (!p.onboarded) await savePrefs(s.repo, { onboarded: true });
+      setOnboarding(p.onboarded ? 'done' : 'show');
       // One-time: installs from before reminders had stable identifiers could otherwise end up with a duplicate,
       // uncancellable "Five Minutes with God" notification alongside a correctly identified new one.
       if (!p.remindersMigrated && Platform.OS !== 'web') {
@@ -124,6 +143,36 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   }, [setTab]);
   useBrowserNav({ tab, setTab, openPost, openScripture, focus, enabled: onboarding === 'done' && !IS_PREVIEW });
 
+  // Fresh installs and a Settings → About replay both show onboarding; 'checking' renders a blank frame rather
+  // than guessing, so a returning user never sees so much as a flash of onboarding before it resolves to 'done'.
+  if (onboarding !== 'done') {
+    return (
+      <SafeAreaView style={styles.root} edges={['top', 'left', 'right', 'bottom']}>
+        <StatusBar barStyle="light-content" />
+        {onboarding === 'show' && <OnboardingFlow onDone={finishOnboarding} />}
+      </SafeAreaView>
+    );
+  }
+
+  // No real content renders before we positively know PIN protection is off ("disabled") or already unlocked
+  // this session ("unlocked"). "initializing" and "error" both fall through to the blank/safe screen below —
+  // a storage fault is never treated as permission to show protected content.
+  if (lockState !== 'disabled' && lockState !== 'unlocked') {
+    return (
+      <SafeAreaView style={styles.root} edges={['top', 'left', 'right', 'bottom']}>
+        <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
+        {lockState === 'locked' && repo && <PinUnlockScreen repo={repo} onUnlocked={unlock} />}
+        {lockState === 'error' && (
+          <View style={styles.lockError}>
+            <Text style={styles.lockErrorT}>FaithScroll couldn't confirm your security settings.</Text>
+            <Text style={styles.lockErrorD}>Your personal records are safe and untouched. Try again before continuing.</Text>
+            <Pressable onPress={retryLockCheck} accessibilityRole="button" style={styles.lockErrorBtn}><Text style={styles.lockErrorBtnT}>Try Again</Text></Pressable>
+          </View>
+        )}
+      </SafeAreaView>
+    );
+  }
+
   return (
     <BibleNavContext.Provider value={bibleNav}>
     <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
@@ -142,7 +191,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
         </View>
         {visited.has('discover') && <View style={{ flex: 1, display: tab === 'discover' ? 'flex' : 'none' }}><BackBar label="Home" onPress={() => setTab('home')} /><DiscoverScreen active={tab === 'discover'} onOpenPost={openPost} initial={experience} onInitialConsumed={() => setExperience(null)} /></View>}
         {tab === 'saved' && <SavedScreen active onClose={() => setTab('home')} onOpenPost={openPost} onOpenEncouragement={(topicId, cardId) => { session.heartResume = { topicId, cardId }; session.heartReturnTo = 'saved'; session.dailySeg = 'today'; setTab('daily'); }} version={notesVersion} />}
-        {tab === 'settings' && <SettingsScreen active onClose={() => setTab('home')} onOpenPost={openPost} onOpenPrayerWall={() => { session.dailySeg = 'prayer'; setTab('daily'); }} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} />}
+        {tab === 'settings' && <SettingsScreen active onClose={() => setTab('home')} onOpenPost={openPost} onOpenPrayerWall={() => { session.dailySeg = 'prayer'; setTab('daily'); }} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} onLockNow={lock} onReplayOnboarding={replayOnboarding} />}
         {visited.has('bible') && <View style={{ flex: 1, display: tab === 'bible' ? 'flex' : 'none' }}><BibleHub active={tab === 'bible'} request={bibleReq} onRequestConsumed={() => setBibleReq(null)} onPrefsChanged={() => { void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} onOpenPost={openPost} onExperience={openScripture} notesVersion={notesVersion} posts={POSTS} /></View>}
         {tab === 'daily' && <DailyHub muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => setDailyVersion((v) => v + 1)} onOpenScripture={openScripture} onDiscover={() => setTab('discover')} onReturnToSaved={() => setTab('saved')} version={dailyVersion} />}
       </View>
@@ -162,7 +211,9 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
           );
         })}
       </View>}
+      {repo && <PrivacyInviteSheet visible={invite} onCreate={() => { setInvite(false); setInviteSetup(true); }} onLater={() => setInvite(false)} />}
     </SafeAreaView>
+    {repo && inviteSetup && <View style={StyleSheet.absoluteFill}><PinSetupFlow repo={repo} onCancel={() => setInviteSetup(false)} onDone={() => setInviteSetup(false)} /></View>}
     </BibleNavContext.Provider>
   );
 }
@@ -187,6 +238,11 @@ function Rail({ tab, setTab, dailyDone }: { tab: Tab; setTab: (t: Tab) => void; 
 
 const styles = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
+  lockError: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, paddingHorizontal: space.xl },
+  lockErrorT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '700', textAlign: 'center' },
+  lockErrorD: { color: colors.textDim, fontSize: type.body, textAlign: 'center' },
+  lockErrorBtn: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingVertical: space.md, paddingHorizontal: space.xl, marginTop: space.sm },
+  lockErrorBtnT: { color: colors.onGold, fontWeight: '700' },
   bar: { flexDirection: 'row', backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, paddingBottom: 2 },
   /** Home's tab bar reads as part of the immersive video experience, in either light or dark system appearance; every other screen keeps its normal adaptive bar. */
   barOnHome: { backgroundColor: '#0E0C09', borderTopColor: '#2A251D' },

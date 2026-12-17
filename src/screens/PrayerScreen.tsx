@@ -13,6 +13,7 @@ import { CommunityWall } from './CommunityWall';
 import { HAS_DEV_CONTENT, POSTS } from '../data/posts';
 import type { Post } from '../types';
 import { colors, lazyStyles, space, type, radius } from '../theme';
+import { offerPrivacyInvite } from '../security/privacyInvite';
 
 const FILTERS: [PrayerFilter, string][] = [['all', 'All'], ['open', 'Open'], ['answered', 'Answered'], ['mine', 'Mine']];
 
@@ -116,7 +117,7 @@ function LocalWall({ mode, onHideSamples }: { mode: 'mine' | 'sample'; onHideSam
           <TextInput value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Prayer request text" />
           <View style={st.row}>{PRAYER_CATEGORIES.map((c) => <Pill key={c} label={c} on={cat === c} onPress={() => setCat(c)} />)}</View>
           <View style={st.row}>
-            <Button label="Save request" onPress={() => run(async () => { await wall!.create({ body, category: cat, anonymous: false }); setBody(''); setComposing(false); })} />
+            <Button label="Save request" onPress={() => run(async () => { await wall!.create({ body, category: cat, anonymous: false }); setBody(''); setComposing(false); void getStores().then((s) => offerPrivacyInvite(s.repo)); })} />
             <Button label="Cancel" kind="ghost" onPress={() => setComposing(false)} />
           </View>
         </Card>
