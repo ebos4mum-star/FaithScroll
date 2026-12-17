@@ -70,15 +70,15 @@ export const JOURNEYS: JourneyDef[] = [
     // already on that same LocationPack, never new text.
     stops: [
       { locationId: 'cana' }, // water turned to wine (the location's general event)
-      { locationId: 'cana', eventId: 'cana#1' }, // the official's son healed
+      { locationId: 'cana', eventId: 'cana.officials-son' }, // the official's son healed
       { locationId: 'capernaum' }, // freeing the man in the synagogue
-      { locationId: 'capernaum', eventId: 'capernaum#1' }, // healing the paralysed man
-      { locationId: 'capernaum', eventId: 'capernaum#2' }, // healing the centurion's servant
+      { locationId: 'capernaum', eventId: 'capernaum.paralytic' }, // healing the paralysed man
+      { locationId: 'capernaum', eventId: 'capernaum.centurion' }, // healing the centurion's servant
       { locationId: 'feeding5000' },
       { locationId: 'galilee' }, // calming the storm
-      { locationId: 'galilee', eventId: 'galilee#1' }, // walking on the water
-      { locationId: 'galilee', eventId: 'galilee#2' }, // the miraculous catch of fish
-      { locationId: 'jericho', eventId: 'jericho#2' }, // healing of Bartimaeus
+      { locationId: 'galilee', eventId: 'galilee.walking-on-water' }, // walking on the water
+      { locationId: 'galilee', eventId: 'galilee.miraculous-catch' }, // the miraculous catch of fish
+      { locationId: 'jericho', eventId: 'jericho.bartimaeus' }, // healing of Bartimaeus
     ],
   },
   { id: 'genesis-to-revelation', title: 'From Genesis to Revelation', intro: 'A long-form journey across the whole biblical story, place by place.', estMinutes: 90, geographicalOverview: 'The whole biblical world, Mesopotamia to Rome.', published: false, stops: [] },

@@ -18,11 +18,21 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
       expect(e.locationIds).toHaveLength(1);
       expect(LOCATIONS[e.locationIds[0]]).toBeDefined();
       expect(e.era).toBeDefined();
-      expect(e.scriptureRefs.length).toBe(1);
+      expect(e.scriptureRefs.length).toBeGreaterThanOrEqual(1);
       expect(LOCATIONS[e.locationIds[0]].scripture.map((r) => r.reference)).toEqual(expect.arrayContaining(e.scriptureRefs));
     }
     expect(eventById('capernaum')?.title).toBe('Capernaum');
     expect(eventById('not-a-real-place')).toBeUndefined();
+  });
+
+  test('parallel Gospel accounts of the same event are merged into one canonical event with multiple scriptureRefs, never split one-event-per-verse (item 3)', () => {
+    const gethsemane = eventById('gethsemane')!;
+    expect(gethsemane.scriptureRefs.length).toBeGreaterThan(1);
+    expect(gethsemane.scriptureRefs).toEqual(expect.arrayContaining(['Matthew 26:36-46', 'Luke 22:39-46']));
+    const feeding = eventById('feeding5000')!;
+    expect(feeding.scriptureRefs).toEqual(expect.arrayContaining(['John 6:1-15', 'Mark 6:30-44', 'Luke 9:10-17']));
+    // the next-day "bread of life" teaching is a genuinely separate event, not merged into the miracle itself
+    expect(eventById('feeding5000.bread-of-life')).toBeDefined();
   });
 
   test('a location with multiple scripture entries exposes multiple distinct canonical events (§1: one place can hold several events)', () => {
@@ -30,8 +40,20 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
     expect(capernaumEvents.length).toBe(LOCATIONS['capernaum'].scripture.length);
     expect(new Set(capernaumEvents.map((e) => e.id)).size).toBe(capernaumEvents.length); // every event has its own stable id
     expect(capernaumEvents[0].id).toBe('capernaum'); // the general/first event keeps the location's own id for backward compatibility
-    expect(capernaumEvents[1].id).toBe('capernaum#1');
+    expect(capernaumEvents[1].id).toBe('capernaum.paralytic'); // durable semantic id, stable even if entries are reordered (item 3)
     expect(capernaumEvents[1].title).not.toBe(capernaumEvents[0].title);
+  });
+
+  test('an event\'s chronology confidence is a distinct judgment from its location\'s identification confidence (item 4)', () => {
+    // Jordan's baptism event and its 2 Kings/Naaman event share the same (well-documented) site, but very different chronology confidence.
+    const baptism = eventById('jordan')!;
+    const naaman = eventById('jordan.naaman')!;
+    expect(baptism.locationConfidence).toEqual(naaman.locationConfidence); // same site
+    expect(['scriptural-order', 'historically-supported', 'approximate', 'uncertain']).toContain(baptism.chronologyConfidence);
+    // The Joshua-era crossing and the Elisha-era Naaman healing at the same site belong to different eras entirely.
+    expect(eventById('jordan.crossing')?.era?.id).toBe('promised-land');
+    expect(naaman.era?.id).toBe('kingdom-divided');
+    expect(baptism.era?.id).toBe('jesus');
   });
 
   test('timeline() returns every canonical event in a single global chronological order', () => {
@@ -63,11 +85,19 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
     expect(journeysForEvent('not-a-real-place')).toEqual([]);
   });
 
-  test('chronologicalOrder (Home Reels §10) sorts known locations into the fullest journey\'s stop order, is stable, and never drops a post', () => {
+  test('chronologicalOrder (Home Reels §10) sorts by true biblical era first, not merely a journey\'s own stop order, is stable, and never drops a post', () => {
     const journey = journeyById('footsteps-of-jesus')!;
     const posts = journey.stops.map((s) => ({ pack: { id: s.locationId } })).reverse(); // scrambled input
     const ordered = chronologicalOrder(posts);
-    expect(ordered.map((p) => p.pack.id)).toEqual(journey.stops.map((s) => s.locationId));
+    // Jericho's own canonical "general" event is the Joshua-era wall collapse (item 4: a location's events are not
+    // all forced into whichever era the journey that features it happens to be in) — genuinely earlier than any
+    // Jesus-era stop — so it must now sort FIRST, ahead of every other stop, unlike the journey's own reading order.
+    expect(ordered[0].pack.id).toBe('jericho');
+    expect(eventById('jericho')?.era?.id).toBe('promised-land');
+    // every other (genuinely Jesus-era) stop keeps a stable relative order among itself
+    const restExpected = journey.stops.map((s) => s.locationId).filter((id) => id !== 'jericho');
+    const restActual = ordered.map((p) => p.pack.id).filter((id) => id !== 'jericho');
+    expect(restActual).toEqual(restExpected);
 
     const withUnranked = [{ pack: { id: 'not-a-real-place' } }, ...posts];
     const result = chronologicalOrder(withUnranked);

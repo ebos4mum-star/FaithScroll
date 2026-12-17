@@ -40,6 +40,14 @@ export interface ScriptureRef {
   reference: string;
   /** Original one-line summary (not a quotation of any translation). */
   summary: string;
+  /**
+   * A durable, semantic canonical-event id (e.g. "capernaum.paralytic"), stable even if this location's scripture
+   * entries are reordered or one is inserted — unlike the positional id src/pilgrimage/events.ts falls back to
+   * (`${locationId}#${index}`) when this is absent. Never set on the pack's first scripture entry: that entry's
+   * event id is always the bare location id itself (e.g. "capernaum"), for backward compatibility with progress
+   * already stored by bare location id and with every stop that has no explicit eventId.
+   */
+  eventId?: string;
 }
 
 /** A named human's attestation, recorded by the owner. Never filled in by software or inferred. */

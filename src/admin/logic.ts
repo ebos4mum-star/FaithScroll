@@ -94,7 +94,7 @@ export function packToText(p: Partial<LocationPack> = {}): PackText {
     id: p.id ?? '', name: p.name ?? '', region: p.region ?? '', modernSetting: p.modernSetting ?? '', category: p.category ?? '', language: p.language ?? 'en', spiritual: p.spiritual ?? '',
     story: (p.story ?? []).join('\n\n'), heritage: claimsToText(p.heritage), historicalContext: claimsToText(p.historicalContext), application: (p.application ?? []).join('\n'),
     topics: (p.topics ?? []).join(', '), characters: (p.characters ?? []).join(', '), miracles: (p.miracles ?? []).join(', '), events: (p.events ?? []).join(', '),
-    scripture: (p.scripture ?? []).map((s) => `${s.reference} | ${s.summary}`).join('\n'),
+    scripture: (p.scripture ?? []).map((s) => `${s.reference} | ${s.summary}${s.eventId ? ` | ${s.eventId}` : ''}`).join('\n'),
     passages: (p.scripture ?? []).filter((s) => s.passage).map((s) => [s.reference, s.passage!.translation, s.passage!.license, s.passage!.attribution, s.passage!.text.replace(/\n/g, ' ')].join(' | ')).join('\n'), prayer: p.prayer ?? '', prayerAnchors: (p.prayerAnchors ?? []).join('\n'),
     reflection: p.reflection ?? '', reflectionQuestions: (p.reflectionQuestions ?? []).join('\n'),
   };
@@ -105,11 +105,17 @@ export function textToPack(t: PackText): Partial<LocationPack> {
     story: t.story.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean), heritage: textToClaims(t.heritage), historicalContext: textToClaims(t.historicalContext), application: lines(t.application),
     topics: csv(t.topics), characters: csv(t.characters), miracles: csv(t.miracles), events: csv(t.events),
     scripture: lines(t.scripture).map((l) => {
-      const [reference, ...rest] = l.split('|');
+      const parts = l.split('|');
+      const reference = parts[0];
+      // An optional trailing " | eventId" segment (item 3's durable semantic event id): only recognised when the
+      // last segment looks like an id slug (e.g. "capernaum.paralytic"), never swallowed into a prose summary.
+      const lastIsEventId = parts.length > 2 && /^[a-z0-9][a-z0-9.-]*$/.test(parts[parts.length - 1].trim());
+      const eventId = lastIsEventId ? parts[parts.length - 1].trim() : undefined;
+      const rest = lastIsEventId ? parts.slice(1, -1) : parts.slice(1);
       const ref = reference.trim();
       const pl = lines(t.passages).map((x) => x.split('|').map((c) => c.trim())).find((c) => c[0] === ref);
       const passage: LicensedPassage | undefined = pl ? { translation: pl[1] ?? '', license: (pl[2] === 'permission' ? 'permission' : 'public-domain'), attribution: pl[3] ?? '', text: pl.slice(4).join(' | ') } : undefined;
-      return { reference: ref, summary: rest.join('|').trim(), ...(passage ? { passage } : {}) };
+      return { reference: ref, summary: rest.join('|').trim(), ...(passage ? { passage } : {}), ...(eventId ? { eventId } : {}) };
     }),
     prayer: t.prayer.trim(), prayerAnchors: lines(t.prayerAnchors), reflection: t.reflection.trim() || undefined, reflectionQuestions: lines(t.reflectionQuestions),
   };
