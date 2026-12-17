@@ -121,5 +121,16 @@ export const JOURNEYS: JourneyDef[] = [
   },
 ];
 
-export const PUBLISHED_JOURNEYS = JOURNEYS.filter((j) => j.published);
+/**
+ * Item 7 — "ensure unapproved material cannot appear in production": every journey's stops reuse src/data/
+ * locations.ts content and/or TEXT_ONLY_EVENTS, and BOTH files state plainly they have not had named theological/
+ * biblical review (docs/15; src/pilgrimage/events.ts CanonicalEvent.reviewStatus is 'draft' for every event today).
+ * `published: true` on a JourneyDef therefore only ever means "demo-ready in a development build" — never
+ * "approved for real app users" — exactly like src/data/posts.ts's own dev/production split. A build with neither
+ * `__DEV__` nor EXPO_PUBLIC_DEV_CONTENT=1 (a genuine production/TestFlight build) sees NO journeys at all, which is
+ * the honest state: nothing has been reviewed yet. The moment any event/journey earns a real review, this is where
+ * that becomes a visible production journey — by filtering on `reviewStatus`, not by removing this gate.
+ */
+const DEV_CONTENT_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_DEV_CONTENT === '1';
+export const PUBLISHED_JOURNEYS = DEV_CONTENT_ENABLED ? JOURNEYS.filter((j) => j.published) : [];
 export const journeyById = (id: string): JourneyDef | undefined => JOURNEYS.find((j) => j.id === id);

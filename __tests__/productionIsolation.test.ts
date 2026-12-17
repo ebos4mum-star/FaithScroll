@@ -39,6 +39,31 @@ describe('production isolation', () => {
     expect(CATALOG_POSTS.length).toBeGreaterThan(0);
   });
 
+  function loadJourneys(dev: boolean, flag?: string) {
+    const prevDev = g.__DEV__; const prevFlag = process.env.EXPO_PUBLIC_DEV_CONTENT;
+    g.__DEV__ = dev; if (flag === undefined) delete process.env.EXPO_PUBLIC_DEV_CONTENT; else process.env.EXPO_PUBLIC_DEV_CONTENT = flag;
+    try { let m!: typeof import('../src/pilgrimage/journeys'); jest.isolateModules(() => { m = require('../src/pilgrimage/journeys'); }); return m; }
+    finally { g.__DEV__ = prevDev; if (prevFlag === undefined) delete process.env.EXPO_PUBLIC_DEV_CONTENT; else process.env.EXPO_PUBLIC_DEV_CONTENT = prevFlag; }
+  }
+
+  // Item 7 (FaithScroll — Complete the Biblical Curriculum): "review the recently added Parables of Jesus journey
+  // and ensure unapproved material cannot appear in production." None of src/data/locations.ts's or
+  // src/pilgrimage/events.ts's content has a named theological/biblical reviewer yet (reviewStatus is 'draft' for
+  // every event), so a genuine production build must see NO journeys at all — not just no Parables of Jesus.
+  it('a production build (no __DEV__, no flag) publishes no journeys at all, Parables of Jesus included', () => {
+    const dev = loadJourneys(true);
+    expect(dev.PUBLISHED_JOURNEYS.find((j) => j.id === 'parables-of-jesus')).toBeDefined(); // visible in dev, as intended
+    const prod = loadJourneys(false);
+    expect(prod.PUBLISHED_JOURNEYS).toEqual([]);
+    expect(prod.JOURNEYS.find((j) => j.id === 'parables-of-jesus')).toBeDefined(); // the definition still exists...
+    // ...it is just never exposed as a published journey outside a development build.
+  });
+
+  it('only the exact opt-in flag restores journeys in a non-dev build', () => {
+    expect(loadJourneys(false, '1').PUBLISHED_JOURNEYS.length).toBeGreaterThan(0);
+    for (const v of ['0', 'true', 'yes', '']) expect(loadJourneys(false, v).PUBLISHED_JOURNEYS).toEqual([]);
+  });
+
   it.each([
     ['--include-dev', { CF_PAGES: '1' }, ['--include-dev']],
     ['EXPO_PUBLIC_DEV_CONTENT', { GITHUB_ACTIONS: 'true', EXPO_PUBLIC_DEV_CONTENT: '1' }, []],

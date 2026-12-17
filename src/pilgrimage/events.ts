@@ -1,6 +1,6 @@
 import { LOCATIONS } from '../data/locations';
 import { eraById, type Era } from './eras';
-import { JOURNEYS, stopId as stopIdOf, type JourneyDef } from './journeys';
+import { JOURNEYS, PUBLISHED_JOURNEYS, stopId as stopIdOf, type JourneyDef } from './journeys';
 
 /**
  * A biblical event is not the same as a location (item 1/§1 of the Walk Through the Bible spec): one place can hold
@@ -406,7 +406,7 @@ export function adjacentEvents(journey: JourneyDef, eventId: string): { previous
 /** Every published journey that includes this event (by event id) or, for a bare location id, its general event — so a
  * shared event (§5, §12) can list its other journeys. */
 export function journeysForEvent(eventId: string): JourneyDef[] {
-  return JOURNEYS.filter((j) => j.published && j.stops.some((s) => stopIdOf(s) === eventId));
+  return PUBLISHED_JOURNEYS.filter((j) => j.stops.some((s) => stopIdOf(s) === eventId));
 }
 
 /**
