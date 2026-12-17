@@ -1,8 +1,8 @@
 import type { SqlDb } from './types';
 
 /** Bump when catalog content changes; content tables are rebuilt, user tables are preserved. */
-export const CONTENT_VERSION = 6; // 6: location packs carry country + interestingFacts; devOnly posts. 4: bundled posts now persist scriptureLinks (PR-01), so existing installs must reseed
-export const SCHEMA_VERSION = 6;
+export const CONTENT_VERSION = 7; // 7: bundled posts now persist a native authorized video (video_json), alongside slides. 6: location packs carry country + interestingFacts; devOnly posts. 4: bundled posts now persist scriptureLinks (PR-01), so existing installs must reseed
+export const SCHEMA_VERSION = 7;
 
 /** Changes whenever the shipped catalog (incl. owner entries) changes, so edits to content/entries.json reseed. */
 export function contentKey(seed: unknown): string {
@@ -165,6 +165,9 @@ const V5 = `ALTER TABLE posts ADD COLUMN links_json TEXT;`;
 // v6: authorized photo slideshows keep their slides (each with its own recorded rights).
 const V6 = `ALTER TABLE posts ADD COLUMN slides_json TEXT;`;
 
+// v7: FaithScroll's own native video posts keep their video (rights recorded on the video itself, like a slide).
+const V7 = `ALTER TABLE posts ADD COLUMN video_json TEXT;`;
+
 /** Thrown when the database was written by a newer app build; opening it with this build could corrupt it. */
 export class SchemaTooNewError extends Error { constructor(readonly found: number) { super(`Database schema ${found} is newer than this app supports (${SCHEMA_VERSION}).`); this.name = 'SchemaTooNewError'; } }
 
@@ -225,6 +228,17 @@ export async function migrate(db: SqlDb): Promise<void> {
     await db.execAsync('BEGIN');
     try {
       await db.execAsync(V6);
+      await db.execAsync('PRAGMA user_version = 6');
+      await db.execAsync('COMMIT');
+    } catch (e) {
+      await db.execAsync('ROLLBACK');
+      throw e;
+    }
+  }
+  if (from < 7) {
+    await db.execAsync('BEGIN');
+    try {
+      await db.execAsync(V7);
       await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
       await db.execAsync('COMMIT');
     } catch (e) {

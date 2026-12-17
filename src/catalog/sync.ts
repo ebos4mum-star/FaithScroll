@@ -1,6 +1,6 @@
-import { coverImageGaps, slideshowGaps, slideshowMedia, MAX_SLIDES } from '../content/coverImage';
+import { coverImageGaps, slideshowGaps, slideshowMedia, videoGaps, videoMedia, MAX_SLIDES } from '../content/coverImage';
 import { parseSignatureFile, verifyManifestSignature, type TrustedKey } from './signature';
-import type { CoverImage, LocationPack, Post, ScriptureLink, VerificationStatus } from '../types';
+import type { AuthorizedVideo, CoverImage, LocationPack, Post, ScriptureLink, VerificationStatus } from '../types';
 import { parseRef } from '../scripture/ref';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
@@ -33,12 +33,20 @@ export function validateRemotePost(x: any): Post | null { // eslint-disable-line
     if (!x || typeof x.id !== 'string' || !SLUG.test(x.id) || typeof x.title !== 'string' || !x.title.trim() || x.title.length > 160) return null;
     if (typeof x.creator?.name !== 'string' || !x.creator.name.trim()) return null;
     let slides: CoverImage[] | undefined = undefined;
+    let video: AuthorizedVideo | undefined = undefined;
     let media;
     if (Array.isArray(x.slides) && x.slides.length) {
       // Untrusted: every slide must be completely authorized or the whole post is dropped (never shown half-credited).
       if (slideshowGaps(x.slides).length) return null;
       slides = x.slides.slice(0, MAX_SLIDES).map((c: CoverImage) => ({ url: c.url, alt: c.alt.trim().slice(0, 300), credit: c.credit.trim().slice(0, 200), licence: c.licence.trim().slice(0, 200), ...(c.sourceUrl ? { sourceUrl: c.sourceUrl } : {}), rightsConfirmed: true, confirmedBy: c.confirmedBy.trim().slice(0, 120), confirmedOn: c.confirmedOn }));
       media = slideshowMedia(x.id, slides!);
+    } else if (x.video && typeof x.video === 'object') {
+      // Untrusted: FaithScroll's own native video is dropped entirely unless its rights record is complete,
+      // exactly like a slideshow photo \u2014 never shown with a missing credit or an unconfirmed licence.
+      if (videoGaps(x.video).length) return null;
+      const v = x.video;
+      video = { url: v.url, alt: String(v.alt).trim().slice(0, 300), credit: String(v.credit).trim().slice(0, 200), licence: String(v.licence).trim().slice(0, 200), ...(v.sourceUrl ? { sourceUrl: v.sourceUrl } : {}), rightsConfirmed: true, confirmedBy: String(v.confirmedBy).trim().slice(0, 120), confirmedOn: v.confirmedOn };
+      media = videoMedia(x.id, video);
     } else media = parseMediaUrl(String(x.media?.url ?? ''));
     if (!media) return null;
     const issues: Issue[] = [];
@@ -49,9 +57,9 @@ export function validateRemotePost(x: any): Post | null { // eslint-disable-line
     const pack = { ...(x.pack as LocationPack), language: typeof x.pack.language === 'string' ? x.pack.language : 'en' };
     const status: VerificationStatus = x.verification?.status === 'oembed-verified' ? 'oembed-verified' : 'unverified';
     return {
-      id: x.id, title: x.title.trim(), media, ...(slides ? { slides } : {}),
+      id: x.id, title: x.title.trim(), media, ...(slides ? { slides } : {}), ...(video ? { video } : {}),
       creator: { name: x.creator.name.trim().slice(0, 120), profileUrl: safeExternalUrl(x.creator.profileUrl) ?? undefined },
-      sourcePlatform: PLATFORM[media.provider],
+      sourcePlatform: video ? 'Authorized native file' : PLATFORM[media.provider],
       verification: { status, checkedOn: String(x.verification?.checkedOn ?? '').slice(0, 10), method: String(x.verification?.method ?? '').slice(0, 300) },
       biblicalLocation: pack.name, pack,
       ...(x.featured === true ? { featured: true } : {}),

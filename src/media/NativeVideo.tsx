@@ -4,6 +4,8 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import type { AuthorizedVideo } from '../types';
 import type { PlayerMetric } from './EmbedPlayer';
 import type { PlayerStatus } from './playerState';
+import { videoGaps } from '../content/coverImage';
+import { MediaCard } from './MediaCard';
 import { colors } from '../theme';
 
 interface Props {
@@ -27,21 +29,26 @@ interface Props {
  * fully ours, which is exactly what this player exists to demonstrate.
  */
 export function NativeVideo({ video, width, height, active, muted, loop = true, onMutedChange, onStatus, onMetric, onProgress }: Props) {
-  const t0 = useRef(Date.now());
-  const reportedReady = useRef(false);
-  const player = useVideoPlayer(video.url, (p) => {
+  // Playback-time rights enforcement (Immersive Reel Video Standard): re-checked here, not trusted from the
+  // caller, exactly like `Slideshow` re-checks `slideshowGaps` before showing a single photo. An incomplete
+  // record (missing credit, licence or a confirming person) never plays, no matter how it reached this component.
+  const gaps = videoGaps(video);
+  const player = useVideoPlayer(gaps.length ? null : video.url, (p) => {
     p.loop = loop;
     p.muted = muted;
   });
+  const t0 = useRef(Date.now());
+  const reportedReady = useRef(false);
 
   useEffect(() => {
+    if (gaps.length) { onStatus?.('error'); return; }
     t0.current = Date.now();
     reportedReady.current = false;
     onMetric?.({ kind: 'mount', provider: 'authorized', id: video.url });
     onStatus?.('loading');
     return () => onMetric?.({ kind: 'unmount', provider: 'authorized', id: video.url, ms: Date.now() - t0.current });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [video.url]);
+  }, [video.url, gaps.length]);
 
   useEffect(() => {
     const sub = player.addListener('statusChange', ({ status, error }) => {
@@ -82,6 +89,9 @@ export function NativeVideo({ video, width, height, active, muted, loop = true, 
     onMutedChange?.(muted);
   }, [player, muted]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (gaps.length) {
+    return <MediaCard width={width} height={height} icon="help" eyebrow="Unavailable" title="This video is not available" body="Its credit or rights confirmation is incomplete, so it is not shown." testID="native-video-withheld" />;
+  }
   return (
     <View style={{ width, height, backgroundColor: colors.mediaBg }}>
       <VideoView

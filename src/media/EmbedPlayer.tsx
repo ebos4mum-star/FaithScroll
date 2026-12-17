@@ -129,7 +129,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
   if (state.status === 'error') {
     return (
       <MediaCard width={width} height={height} icon="help" title="Couldn't load this post"
-        body={`${adapter.displayName} player error${state.errorCode ? ` (${state.errorCode})` : ''}.`}
+        body={state.errorMessage ?? `${adapter.displayName} player error${state.errorCode ? ` (${state.errorCode})` : ''}.`}
         cta="Try again" onPress={() => setAttempt((n) => n + 1)}
         secondary={{ label: `Open on ${adapter.displayName}`, onPress: () => Linking.openURL(media.url).catch(() => {}) }} />
     );

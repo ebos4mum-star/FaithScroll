@@ -1,4 +1,4 @@
-import type { CoverImage, LocationPack, Post, ProviderId, MediaFormat, ScriptureLink } from '../types';
+import type { AuthorizedVideo, CoverImage, LocationPack, Post, ProviderId, MediaFormat, ScriptureLink } from '../types';
 import { contentKey, migrate } from './schema';
 import { CatalogStore } from '../catalog/store';
 import type { TriviaQuestion } from '../data/trivia';
@@ -29,6 +29,7 @@ interface PostRow {
   pack_json: string;
   links_json: string | null;
   slides_json: string | null;
+  video_json: string | null;
 }
 
 /** Every table that holds something the person created or a preference they chose. Catalog tables are not listed. */
@@ -68,11 +69,11 @@ export class Repository {
       for (const p of seed) {
         await this.db.runAsync(
           `INSERT INTO posts (id, position, provider, format, media_id, media_url, title, creator_name, creator_url,
-             source_platform, biblical_location, verification_status, verification_checked_on, verification_method, pack_id, links_json, slides_json)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+             source_platform, biblical_location, verification_status, verification_checked_on, verification_method, pack_id, links_json, slides_json, video_json)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
           [p.id, pos++, p.media.provider, p.media.format, p.media.id, p.media.url, p.title, p.creator.name,
            p.creator.profileUrl ?? null, p.sourcePlatform, p.biblicalLocation, p.verification.status,
-           p.verification.checkedOn, p.verification.method, p.pack.id, p.scriptureLinks?.length ? JSON.stringify(p.scriptureLinks) : null, p.slides?.length ? JSON.stringify(p.slides) : null],
+           p.verification.checkedOn, p.verification.method, p.pack.id, p.scriptureLinks?.length ? JSON.stringify(p.scriptureLinks) : null, p.slides?.length ? JSON.stringify(p.slides) : null, p.video ? JSON.stringify(p.video) : null],
         );
       }
       await this.setPref('content_version', key);
@@ -119,6 +120,7 @@ export class Repository {
       pack: JSON.parse(r.pack_json) as LocationPack,
       ...parseLinks(r.links_json),
       ...parseSlides(r.slides_json),
+      ...parseVideo(r.video_json),
     }));
   }
 
@@ -321,4 +323,9 @@ function likeEscape(s: string): string {
 function parseSlides(json: string | null | undefined): { slides?: CoverImage[] } {
   if (!json) return {};
   try { const v = JSON.parse(json); return Array.isArray(v) && v.length ? { slides: v as CoverImage[] } : {}; } catch { return {}; }
+}
+
+function parseVideo(json: string | null | undefined): { video?: AuthorizedVideo } {
+  if (!json) return {};
+  try { const v = JSON.parse(json); return v && typeof v === 'object' ? { video: v as AuthorizedVideo } : {}; } catch { return {}; }
 }

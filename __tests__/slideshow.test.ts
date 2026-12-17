@@ -47,7 +47,7 @@ describe('photo slideshows', () => {
     expect(m).toMatch(/photo 2: credit line/); expect(m).toMatch(/photo 2: rights confirmed/);
   });
   it('is not both a video link and a slideshow, and still needs human media review', () => {
-    expect(errs(show({ url: 'https://www.youtube.com/watch?v=5t6EEYsx81E' })).join()).toMatch(/not both/);
+    expect(errs(show({ url: 'https://www.youtube.com/watch?v=5t6EEYsx81E' })).join()).toMatch(/exactly one/);
     expect(errs(show({ mediaReview: undefined })).join()).toMatch(/not reviewed/);
   });
   it('drafts may be incomplete', () => { expect(errs(show({ status: 'draft', slides: [photo(1), { ...photo(2), url: '' }] }))).toEqual([]); });

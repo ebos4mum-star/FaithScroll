@@ -1,10 +1,10 @@
-import type { CoverImage, LocationPack, MediaReview, Post, ProviderId, ScriptureLink } from '../types';
+import type { AuthorizedVideo, CoverImage, LocationPack, MediaReview, Post, ProviderId, ScriptureLink } from '../types';
 import { assessDuration } from './duration';
 import { parseRef } from '../scripture/ref';
 import { validatePassage } from '../scripture/license';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
-import { slideshowGaps, slideshowMedia } from './coverImage';
+import { slideshowGaps, slideshowMedia, videoGaps, videoMedia } from './coverImage';
 import { mediaReviewGaps, packReviewGaps } from './review';
 import { coverImageGaps } from './coverImage';
 
@@ -20,6 +20,9 @@ export interface OwnerEntry {
   url: string;
   /** Authorized photo slideshow: 2–12 images, each with credit, licence and a named person who confirmed the rights. */
   slides?: CoverImage[];
+  /** FaithScroll's own native video file, played by our own player (not a third-party embed). Give exactly one of
+   *  `url`, `slides` or `video`. */
+  video?: AuthorizedVideo;
   title: string;
   creator: { name: string; profileUrl?: string };
   /** The owner attests they have reviewed the provider's embed terms and have any permission needed. Required for `ready`. */
@@ -141,10 +144,12 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
     ids.add(e.id);
     if (!OWNER_STATUSES.includes(e.status)) { err('status must be draft, review, approved, ready, unpublished or rejected'); continue; }
     const isShow = !!e.slides?.length;
-    const m = isShow ? slideshowMedia(e.id, e.slides!) : e.url ? parseMediaUrl(e.url) : null;
-    if (!isShow && !m) err('url is not a supported YouTube, TikTok, Instagram or Facebook link (see docs/10 for accepted shapes), and there are no slideshow photos');
-    if (isShow && e.url) err('give either a video link or slideshow photos, not both');
+    const isVideo = !!e.video;
+    const m = isShow ? slideshowMedia(e.id, e.slides!) : isVideo ? videoMedia(e.id, e.video!) : e.url ? parseMediaUrl(e.url) : null;
+    if (!isShow && !isVideo && !m) err('url is not a supported YouTube, TikTok, Instagram or Facebook link (see docs/10 for accepted shapes), there are no slideshow photos, and there is no native video file');
+    if ((isShow ? 1 : 0) + (isVideo ? 1 : 0) + (e.url ? 1 : 0) > 1) err('give exactly one of a video link, slideshow photos, or a native video file, not more than one');
     if (isShow && e.status === 'ready') slideshowGaps(e.slides).forEach((g) => err(`slideshow: ${g}`));
+    if (isVideo && e.status === 'ready') videoGaps(e.video).forEach((g) => err(`video: ${g}`));
     if (e.status === 'draft') { warn('draft: not shown in the app'); continue; }
     if (e.status === 'unpublished') { warn('unpublished: withdrawn from the app'); continue; }
     if (e.status === 'rejected') { warn('rejected: not shown in the app'); continue; }
@@ -183,13 +188,18 @@ export function buildOwnerPosts(ready: OwnerEntry[], lookup: (id: string) => Loc
   for (const e of ready) if (e.newPack) own.set(e.newPack.id!, { ...(e.newPack as LocationPack), language: e.newPack.language ?? 'en' });
   return ready.map((e) => {
     const pack = e.newPack ? own.get(e.newPack.id!)! : own.get(e.pack!) ?? lookup(e.pack!)!;
-    const media = e.slides?.length ? slideshowMedia(e.id, e.slides) : parseMediaUrl(e.url)!;
+    const media = e.slides?.length ? slideshowMedia(e.id, e.slides) : e.video ? videoMedia(e.id, e.video) : parseMediaUrl(e.url)!;
     return {
       id: e.id, title: e.title.trim(), media,
       ...(e.slides?.length ? { slides: e.slides } : {}),
+      ...(e.video ? { video: e.video } : {}),
       creator: { name: e.creator.name.trim(), profileUrl: e.creator.profileUrl },
-      sourcePlatform: PLATFORM[media.provider],
-      verification: e.slides?.length ? { status: 'unverified' as const, checkedOn, method: 'Owner-authorized photographs; rights recorded per photo.' } : { status: 'unverified' as const, checkedOn, method: 'Supplied by the owner; embeddability not yet confirmed. Check on a device.' },
+      sourcePlatform: e.video ? 'Authorized native file' : PLATFORM[media.provider],
+      verification: e.slides?.length
+        ? { status: 'unverified' as const, checkedOn, method: 'Owner-authorized photographs; rights recorded per photo.' }
+        : e.video
+        ? { status: 'unverified' as const, checkedOn, method: 'FaithScroll\u2019s own native video file; not third-party content, so no oEmbed applies. Rights recorded on the video itself.' }
+        : { status: 'unverified' as const, checkedOn, method: 'Supplied by the owner; embeddability not yet confirmed. Check on a device.' },
       biblicalLocation: pack.name,
       pack,
       ...(e.featured ? { featured: true } : {}),

@@ -57,18 +57,32 @@ export const youtube: ProviderAdapter = {
       loop: opts.loop,
       origin: APP_ORIGIN,
       host: YT_PRIVACY_HOST,
+      // A Shorts id, given a narrow/tall (9:16-ish) viewport, makes YouTube's own iframe player switch to its
+      // *Shorts* skin: its own title/channel caption and a right-side like/comment rail baked into the embedded
+      // page, on top of FaithScroll's identical-looking overlay in PostPage.tsx \u2014 the "duplicated caption and
+      // toolbar" bug. The player itself only ever decides this from the box IT renders into, not the id, so the
+      // fix is to always give it a normal 16:9 box (never a narrow one) and crop that to the real viewport with a
+      // CSS scale transform; the player then never sees a Shorts-shaped box and never adds its own chrome.
+      short: ref.format === 'short',
     });
     const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<style>${PAGE_CSS}#p{width:100%;height:100%}</style></head><body><div id="p"></div>
+<style>${PAGE_CSS}#stage{position:absolute;top:50%;left:50%;width:100%;height:100%}#p{width:100%;height:100%}</style></head><body><div id="stage"><div id="p"></div></div>
 <script>
 ${BRIDGE_POST}
-var C=${cfg},player=null;
+var C=${cfg},player=null,BASE_W=640,BASE_H=360;
+if(C.short){
+  var stage=document.getElementById('stage');
+  var scale=Math.max(window.innerWidth/BASE_W,window.innerHeight/BASE_H);
+  stage.style.width=BASE_W+'px';stage.style.height=BASE_H+'px';
+  stage.style.marginLeft=(-BASE_W/2)+'px';stage.style.marginTop=(-BASE_H/2)+'px';
+  stage.style.transform='scale('+scale+')';
+}
 var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
 function onYouTubeIframeAPIReady(){
   var pv={playsinline:1,autoplay:C.autoplay,mute:C.mute,controls:1,rel:0,enablejsapi:1,origin:C.origin};
   if(C.loop){pv.loop=1;pv.playlist=C.videoId;}
-  player=new YT.Player('p',{host:C.host,videoId:C.videoId,width:'100%',height:'100%',playerVars:pv,events:{
+  player=new YT.Player('p',{host:C.host,videoId:C.videoId,width:C.short?BASE_W:'100%',height:C.short?BASE_H:'100%',playerVars:pv,events:{
     onReady:function(){post({p:'yt',t:'ready',muted:player.isMuted()});},
     onStateChange:function(e){post({p:'yt',t:'state',s:e.data});},
     onError:function(e){post({p:'yt',t:'error',c:e.data});}

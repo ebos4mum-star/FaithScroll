@@ -64,13 +64,24 @@ export const tiktok: ProviderAdapter = {
     const src = tiktokPlayerSrc(ref.id, !!opts.loop); // music + creator attribution stay on (music_info, description)
     const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${PAGE_CSS}iframe{border:0;width:100%;height:100%}</style></head><body>
-<iframe id="f" src="${src}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe id="f" src="${src}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen
+  onload="onFrameLoad()" onerror="onFrameError()"></iframe>
 <script>
 ${BRIDGE_POST}
-var f=document.getElementById('f');
+var f=document.getElementById('f'),watchdog=null,gotPlayerMsg=false;
+// A silent timeout here (no onPlayerReady, no onPlayerError, nothing) has one real cause distinguishable from here:
+// the OUTER page (ours) loads fine, so WebView's own onError/onHttpError never fire; only the TikTok iframe itself
+// never responds. That almost always means TikTok's player endpoint rate-limited or blocked this request before it
+// ever sent a frame \u2014 report that specifically and quickly, instead of a generic 20-second "couldn't load".
+function onFrameError(){post({p:'tt',t:'onPlayerError',v:{errorCode:'frame-network',errorType:'TikTok\\u2019s player frame failed to load (network error).'}});}
+function onFrameLoad(){
+  watchdog=setTimeout(function(){
+    if(!gotPlayerMsg)post({p:'tt',t:'onPlayerError',v:{errorCode:'frame-silent',errorType:'TikTok\\u2019s player loaded but never confirmed playback. This usually means TikTok rate\\u2011limited or blocked this request, not an app problem \\u2014 wait and try again later, or open it directly on TikTok.'}});
+  },6000);
+}
 window.addEventListener('message',function(e){var d=e.data;
   if(typeof d==='string'){try{d=JSON.parse(d);}catch(x){return;}}
-  if(d&&d['x-tiktok-player']){post({p:'tt',t:d.type,v:d.value});}});
+  if(d&&d['x-tiktok-player']){gotPlayerMsg=true;if(watchdog){clearTimeout(watchdog);watchdog=null;}post({p:'tt',t:d.type,v:d.value});}});
 window.__fsCmd=function(c){var t={play:'play',pause:'pause',mute:'mute',unmute:'unMute'}[c];if(!t)return;
   f.contentWindow.postMessage({'x-tiktok-player':true,type:t,value:undefined},'*');};
 </script></body></html>`;
