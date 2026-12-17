@@ -1,5 +1,5 @@
 import { ERAS, eraById } from '../src/pilgrimage/eras';
-import { CANONICAL_EVENTS, eventById, eventsForJourney, adjacentEvents, journeysForEvent } from '../src/pilgrimage/events';
+import { CANONICAL_EVENTS, eventById, eventsForJourney, adjacentEvents, journeysForEvent, chronologicalOrder } from '../src/pilgrimage/events';
 import { journeyById } from '../src/pilgrimage/journeys';
 
 describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
@@ -43,5 +43,17 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
     expect(js.every((j) => j.published)).toBe(true);
     expect(js.some((j) => j.id === 'footsteps-of-jesus')).toBe(true);
     expect(journeysForEvent('not-a-real-place')).toEqual([]);
+  });
+
+  test('chronologicalOrder (Home Reels §10) sorts known locations into the fullest journey\'s stop order, is stable, and never drops a post', () => {
+    const journey = journeyById('footsteps-of-jesus')!;
+    const posts = journey.stops.map((s) => ({ pack: { id: s.locationId } })).reverse(); // scrambled input
+    const ordered = chronologicalOrder(posts);
+    expect(ordered.map((p) => p.pack.id)).toEqual(journey.stops.map((s) => s.locationId));
+
+    const withUnranked = [{ pack: { id: 'not-a-real-place' } }, ...posts];
+    const result = chronologicalOrder(withUnranked);
+    expect(result).toHaveLength(withUnranked.length);
+    expect(result[result.length - 1].pack.id).toBe('not-a-real-place'); // unranked posts sort last, never dropped
   });
 });

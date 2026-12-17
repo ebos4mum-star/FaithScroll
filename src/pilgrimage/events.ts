@@ -1,6 +1,6 @@
 import { LOCATIONS } from '../data/locations';
 import { eraById, type Era } from './eras';
-import { JOURNEYS, type JourneyDef } from './journeys';
+import { JOURNEYS, PUBLISHED_JOURNEYS, type JourneyDef } from './journeys';
 
 /**
  * A canonical biblical event, derived from existing approved content — never a duplicate of it (§5 of the spec:
@@ -48,4 +48,31 @@ export function adjacentEvents(journey: JourneyDef, eventId: string): { previous
 /** Every published journey that includes this event, so a shared event (§5, §12) can list its other journeys. */
 export function journeysForEvent(eventId: string): JourneyDef[] {
   return JOURNEYS.filter((j) => j.published && j.stops.some((s) => s.locationId === eventId));
+}
+
+/**
+ * A chronological ordering key for one post's location: its era, and its position within the fullest published
+ * journey that includes it (today, 'footsteps-of-jesus' has every era-9 stop, so it is the narrative tiebreak for
+ * that era). A post whose location has no canonical event sorts after everything that does, keeping its original
+ * relative order — never dropped, just unordered within the chronology (§11: "events without geographical footage").
+ */
+export function chronologicalRank(locationId: string): { eraOrder: number; within: number } | null {
+  const event = eventById(locationId);
+  if (!event?.era) return null;
+  const fullest = PUBLISHED_JOURNEYS.reduce<JourneyDef | null>((best, j) => (!best || j.stops.length > best.stops.length ? j : best), null);
+  const within = fullest?.stops.findIndex((s) => s.locationId === locationId) ?? -1;
+  return { eraOrder: event.era.order, within: within >= 0 ? within : Number.MAX_SAFE_INTEGER };
+}
+
+/** Stable sort of posts into chronological order (§10 "Chronological Reel mode"); ties and unranked posts keep their relative order. */
+export function chronologicalOrder<P extends { pack: { id: string } }>(posts: P[]): P[] {
+  return posts
+    .map((post, i) => ({ post, i, rank: chronologicalRank(post.pack.id) }))
+    .sort((a, b) => {
+      if (!a.rank && !b.rank) return a.i - b.i;
+      if (!a.rank) return 1;
+      if (!b.rank) return -1;
+      return a.rank.eraOrder - b.rank.eraOrder || a.rank.within - b.rank.within || a.i - b.i;
+    })
+    .map((x) => x.post);
 }

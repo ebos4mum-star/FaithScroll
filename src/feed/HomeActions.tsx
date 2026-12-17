@@ -12,9 +12,9 @@ const ICON_SHADOW = { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }
 /** Transparent floating Reels-style header over every page of Home: Discover (left), FaithScroll (center), Saved
  *  and Settings (right). No solid background \u2014 only the soft top scrim behind it, so the video reads as the
  *  page's background right up to the status bar, not a rectangle sitting under a bar. */
-export function HomeActions({ onDiscover, onSaved, onSettings }: { onDiscover?: () => void; onSaved?: () => void; onSettings?: () => void }) {
-  const btn = (icon: IconName, label: string, onPress?: () => void) => onPress ? (
-    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [st.btn, pressed && { opacity: 0.6 }]}>
+export function HomeActions({ onDiscover, onSaved, onSettings, mode, onToggleMode }: { onDiscover?: () => void; onSaved?: () => void; onSettings?: () => void; /** §10 Discover/Chronological Reel mode. Omit mode/onToggleMode to show the plain header (used where this doesn't apply, e.g. tests). */ mode?: 'discover' | 'chronological'; onToggleMode?: () => void }) {
+  const btn = (icon: IconName, label: string, onPress?: () => void, on?: boolean) => onPress ? (
+    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={label} accessibilityState={on !== undefined ? { selected: on } : undefined} style={({ pressed }) => [st.btn, on && st.btnOn, pressed && { opacity: 0.6 }]}>
       <Icon name={icon} size={19} color="#FFFFFF" />
     </Pressable>
   ) : null;
@@ -24,7 +24,10 @@ export function HomeActions({ onDiscover, onSaved, onSettings }: { onDiscover?: 
       <View style={st.row} pointerEvents="box-none">
         <View style={st.side} pointerEvents="box-none">{btn('discover', 'Discover', onDiscover)}</View>
         <Text style={st.brand} accessibilityRole="header">FaithScroll</Text>
-        <View style={st.side} pointerEvents="box-none">{btn('save', 'Saved', onSaved)}{btn('settings', 'Settings', onSettings)}</View>
+        <View style={st.side} pointerEvents="box-none">
+          {onToggleMode && btn('route', mode === 'chronological' ? 'Chronological order: on' : 'Chronological order: off', onToggleMode, mode === 'chronological')}
+          {btn('save', 'Saved', onSaved)}{btn('settings', 'Settings', onSettings)}
+        </View>
       </View>
     </View>
   );
@@ -36,4 +39,5 @@ const st = lazyStyles(() => StyleSheet.create({
   side: { flexDirection: 'row', gap: space.lg, minWidth: 68 },
   brand: { color: '#FFFFFF', fontFamily: serif, fontSize: type.small, letterSpacing: 2.6, fontWeight: '700', textTransform: 'uppercase', ...TEXT_SHADOW },
   btn: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', ...ICON_SHADOW },
+  btnOn: { backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 17 },
 }));

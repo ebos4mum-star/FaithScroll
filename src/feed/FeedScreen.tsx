@@ -16,6 +16,7 @@ import { NoteSheet } from '../notes/NoteSheet';
 
 import { rankPosts, emptySignals } from '../reco/engine';
 import { interleaveTrivia, type FeedItem } from '../daily/trivia';
+import { chronologicalOrder } from '../pilgrimage/events';
 import { loadPrefs } from '../state/prefs';
 import { haptic } from '../ui/motion';
 import { TriviaPage } from './TriviaPage';
@@ -44,6 +45,12 @@ const VIEWABILITY = { itemVisiblePercentThreshold: 60 }; // YouTube policy: auto
 const ENGAGEMENT_TTL_MS = 5 * 60_000;
 export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0, onOpenDaily, dailyVersion = 0, onOpenDiscover, onOpenSaved, onOpenSettings, onOpenJourney }: { onOpenDiscover?: () => void; onOpenSaved?: () => void; onOpenSettings?: () => void; onOpenDaily?: () => void; dailyVersion?: number; onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void; onOpenJourney?: (journeyId: string) => void }) {
   const [items, setItems] = useState<FeedItem<Post>[]>([]);
+  // §10 Discover/Chronological Reel mode: discoverItemsRef holds the normal personalised+trivia order so toggling
+  // back from chronological never needs to recompute it; chronological mode itself is a pure reorder of allPosts
+  // (src/pilgrimage/events.ts chronologicalOrder) fed through the exact same FlatList/viewability/engagement
+  // pipeline as discover mode, so it inherits every existing playback and scroll behavior unchanged.
+  const discoverItemsRef = useRef<FeedItem<Post>[]>([]);
+  const [mode, setMode] = useState<'discover' | 'chronological'>(() => session.feedMode ?? 'discover');
   const [savedPrayers, setSavedPrayers] = useState<Set<string>>(new Set());
   const [states, setStates] = useState<Record<string, UserState>>({});
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -73,6 +80,17 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
     if (repo.current) setNoteCounts(await repo.current.noteCountsByPost());
   }, []);
 
+  const toggleMode = useCallback(() => {
+    setMode((m) => {
+      const next = m === 'discover' ? 'chronological' : 'discover';
+      session.feedMode = next;
+      setItems(next === 'chronological' ? chronologicalOrder(allPosts).map((post) => ({ kind: 'post' as const, post })) : discoverItemsRef.current);
+      listRef.current?.scrollToOffset({ offset: 0, animated: false });
+      setActiveIndex(0);
+      return next;
+    });
+  }, [allPosts]);
+
   // Personalised order is computed on this device from local signals only, and recomputed when preferences change.
   useEffect(() => {
     let alive = true;
@@ -92,7 +110,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
         // Viewing progress: reopen the app where the viewer left off (kept on this device only).
         if (!session.feedPostId) session.feedPostId = await loadPosition(r);
         if (alive) {
-          setItems(interleaveTrivia(rankPosts(all, sig), trivia, new Set(Object.keys(answers)), prefs.triviaEnabled));
+          discoverItemsRef.current = interleaveTrivia(rankPosts(all, sig), trivia, new Set(Object.keys(answers)), prefs.triviaEnabled);
+          setItems(mode === 'chronological' ? chronologicalOrder(all).map((post) => ({ kind: 'post' as const, post })) : discoverItemsRef.current);
           setStates(st);
           setAllPosts(all);
           setFollowing(prefs.following);
@@ -256,7 +275,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
 
   return (
     <View style={styles.root} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      <HomeActions onDiscover={onOpenDiscover} onSaved={onOpenSaved} onSettings={onOpenSettings} />
+      <HomeActions onDiscover={onOpenDiscover} onSaved={onOpenSaved} onSettings={onOpenSettings} mode={mode} onToggleMode={toggleMode} />
       {size.h > 0 && items.length > 0 ? (
         <>
         <FlatList
