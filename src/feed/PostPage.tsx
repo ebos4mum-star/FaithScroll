@@ -8,7 +8,9 @@ import { Icon, type IconName } from '../ui/Icon';
 import { colors, serif, lazyStyles, radius, space, type } from '../theme';
 import { MediaLoading } from '../media/MediaCard';
 import { Slideshow } from '../media/Slideshow';
-import { ACTION_BAR_HEIGHT, NOTE_HEIGHT, pageLayout } from './layout';
+import { adapterFor } from '../media/registry';
+import { pageLayout } from './layout';
+import { Scrim } from './Scrim';
 import type { SheetKind } from './Sheets';
 import { safeExternalUrl } from '../community/guard';
 import { playbackSupport } from '../media/support';
@@ -40,72 +42,89 @@ interface Props {
 }
 
 /**
- * One full-screen page. LAYOUT RULE: the player fills the area above the action bar and NOTHING is drawn
- * over it. Attribution, title and all eight actions live in the native bar below.
+ * One full-screen, immersive Reels-style page (FaithScroll Home redesign).
+ *
+ * LAYOUT RULE, preserved from before and more important than ever: the media box is sized to the post's own
+ * aspect ratio and NOTHING is ever drawn in front of it (every current provider \u2014 YouTube, TikTok, Instagram,
+ * Facebook \u2014 declares `noOverlay: true`; see src/media/providers/*.ts). What makes this read as "Reels" is
+ * that the chrome living in the space around the media box (see src/feed/layout.ts) shares the video's own
+ * near-black background and soft gradient scrims, not that anything sits on top of the player.
  */
-const BRAND_HEIGHT = 30;
-
 function PostPageImpl(p: Props) {
   const [status, setStatus] = useState<PlayerStatus>('idle');
+  const [expanded, setExpanded] = useState(false);
   const m = p.post.media;
   const support = playbackSupport(m);
-  // The note is part of the bar, so reserve its height up front: without it the eight actions are pushed past the page bottom (under the tab bar).
-  const laid = pageLayout(p.width, p.height, ACTION_BAR_HEIGHT + (support.note ? NOTE_HEIGHT : 0));
-  // A slim FaithScroll mark sits above the video, never over it (providers forbid overlays on their players).
-  const mediaW = laid.mediaW, mediaH = Math.max(200, laid.mediaH - BRAND_HEIGHT);
+  const aspect = m.provider === 'authorized' ? 9 / 16 : adapterFor(m).aspectRatio(m);
+  const laid = pageLayout(p.width, p.height, aspect);
+  const narrow = useWindowDimensions().width <= 340;
   const onStatus = useCallback((st: PlayerStatus) => setStatus(st), []);
+  const description = p.post.pack.story?.[0] ?? null;
 
   return (
-    <View style={{ width: p.width, height: p.height, backgroundColor: colors.bg }}>
-      <View style={styles.brand} accessibilityRole="header"><Text style={styles.brandText}>FaithScroll</Text></View>
-      <View style={{ height: mediaH, backgroundColor: colors.mediaBg, alignItems: 'center' }}>
+    <View style={{ width: p.width, height: p.height, backgroundColor: colors.mediaBg }}>
+      <View style={[styles.mediaWrap, { left: laid.mediaX, top: laid.mediaY, width: laid.mediaW, height: laid.mediaH }]}>
         {p.mounted && p.post.slides?.length ? (
-          <Slideshow slides={p.post.slides} width={mediaW} height={mediaH} active={p.active} title={p.post.title} />
+          <Slideshow slides={p.post.slides} width={laid.mediaW} height={laid.mediaH} active={p.active} title={p.post.title} />
         ) : p.mounted ? (
-          <EmbedPlayer media={m} width={mediaW} height={mediaH} active={p.active} muted={p.muted} onMutedChange={p.onMutedChange} onStatus={onStatus} onMetric={p.onMetric} />
+          <EmbedPlayer media={m} width={laid.mediaW} height={laid.mediaH} active={p.active} muted={p.muted} onMutedChange={p.onMutedChange} onStatus={onStatus} onMetric={p.onMetric} />
         ) : (
-          <View style={{ width: mediaW, height: mediaH }}><MediaLoading label="Getting ready…" /></View>
+          <View style={{ width: laid.mediaW, height: laid.mediaH }}><MediaLoading label="Getting ready\u2026" /></View>
         )}
       </View>
 
-      <View style={styles.bar}>
-        <View style={styles.attrRow}>
-          <Pressable onPress={() => open(m.url)} accessibilityRole="link" accessibilityLabel={m.provider === 'authorized' ? 'Open the first photo' : `Open original ${m.format} on ${p.post.sourcePlatform}`} hitSlop={8} style={styles.platformBtn}>
-            <Text style={styles.platform}>{p.post.sourcePlatform}</Text>
-            <Icon name="external" size={11} color={colors.textDim} />
-          </Pressable>
-          <Text style={styles.dot}>·</Text>
-          <Pressable onPress={() => open(p.post.creator.profileUrl)} accessibilityRole="link" accessibilityLabel={`Creator ${p.post.creator.name}`} style={{ flexShrink: 1 }} hitSlop={6}>
-            <Text style={styles.creator} numberOfLines={1}>by {p.post.creator.name}</Text>
-          </Pressable>
-          <Text style={styles.dot}>·</Text>
-          <Text style={styles.fmt}>{status === 'buffering' ? 'Buffering…' : FORMAT_LABEL[m.format]}</Text>
-          <View style={{ flex: 1 }} />
-          <Pressable onPress={p.onMore} accessibilityRole="button" accessibilityLabel="More options" style={styles.mute} hitSlop={8}>
-            <Icon name="more" size={16} />
-          </Pressable>
-          {support.remoteMute && m.provider !== 'authorized' ? (
-            <Pressable onPress={() => p.onMutedChange(!p.muted)} accessibilityRole="button" accessibilityLabel={p.muted ? 'Unmute' : 'Mute'} accessibilityState={{ selected: !p.muted }} style={styles.mute} hitSlop={8}>
-              <Icon name={p.muted ? 'soundOff' : 'soundOn'} size={16} />
+      {/* Right-side Reels action rail \u2014 beside the media box, in the reserved gutter, never over it. */}
+      <View style={[styles.rail, { width: laid.railW, bottom: laid.bottomH + space.md }]}>
+        <Action icon="like" filled={p.liked} on={p.liked} count={p.likeCount} label="Like" onPress={p.onLike} hint="Your like is private to this device unless you are signed in to a community account" />
+        <Action icon="comment" count={p.commentCount} label="Comment" onPress={p.onComment} hint="Open comments" />
+        <Action icon="save" filled={p.saved} on={p.saved} label={p.saved ? 'Saved' : 'Save'} onPress={p.onSave} hint="Stored on this device only" />
+        <Action icon="share" label="Share" onPress={p.onShare} />
+        <Action icon="more" label="More" onPress={p.onMore} />
+      </View>
+
+      {/* Bottom Reels caption + the four distinctive FaithScroll actions \u2014 below the media box, never over it. */}
+      <View style={[styles.bottomWrap, { width: p.width - laid.railW, height: laid.bottomH, bottom: 0 }]}>
+        <Scrim from="bottom" height={Math.min(laid.bottomH + 90, p.height)} />
+        <View style={styles.bottomContent}>
+          <View style={styles.attrRow}>
+            <Pressable onPress={() => open(m.url)} accessibilityRole="link" accessibilityLabel={m.provider === 'authorized' ? 'Open the first photo' : `Open original ${m.format} on ${p.post.sourcePlatform}`} hitSlop={8} style={styles.platformBtn}>
+              <Text style={styles.platform}>{p.post.sourcePlatform}</Text>
+              <Icon name="external" size={11} color="#D8D0BC" />
+            </Pressable>
+            <Text style={styles.dot}>·</Text>
+            <Pressable onPress={() => open(p.post.creator.profileUrl)} accessibilityRole="link" accessibilityLabel={`Creator ${p.post.creator.name}`} style={{ flexShrink: 1 }} hitSlop={6}>
+              <Text style={styles.creator} numberOfLines={1}>by {p.post.creator.name}</Text>
+            </Pressable>
+            <Text style={styles.dot}>·</Text>
+            <Text style={styles.fmt}>{status === 'buffering' ? 'Buffering\u2026' : FORMAT_LABEL[m.format]}</Text>
+            {support.remoteMute && m.provider !== 'authorized' ? (
+              <Pressable onPress={() => p.onMutedChange(!p.muted)} accessibilityRole="button" accessibilityLabel={p.muted ? 'Unmute' : 'Mute'} accessibilityState={{ selected: !p.muted }} style={styles.mute} hitSlop={8}>
+                <Icon name={p.muted ? 'soundOff' : 'soundOn'} size={14} color="#F1EAD9" />
+              </Pressable>
+            ) : null}
+          </View>
+          {support.note && p.active ? <Text style={styles.note} numberOfLines={2}>{support.note}</Text> : null}
+          <Text style={styles.title} numberOfLines={2}>{p.post.title}</Text>
+          {p.post.biblicalLocation ? (
+            <View style={styles.locRow}>
+              <Icon name="pin" size={12} color={colors.olive} />
+              <Text style={styles.loc} numberOfLines={1}>
+                {p.post.biblicalLocation}
+                {p.post.pack.region ? <Text style={styles.locDim}> · {p.post.pack.region}</Text> : null}
+                {p.post.pack.scripture?.length ? <Text style={styles.locDim}> · {p.post.pack.scripture.slice(0, 2).map((r) => r.reference).join(' · ')}</Text> : null}
+              </Text>
+            </View>
+          ) : null}
+          {description ? (
+            <Pressable onPress={() => setExpanded((e) => !e)} accessibilityRole="button" accessibilityLabel={expanded ? 'Show less' : 'Show more'} hitSlop={4}>
+              <Text style={styles.desc} numberOfLines={expanded ? undefined : 2}>{description}{!expanded && description.length > 90 ? '  more' : ''}</Text>
             </Pressable>
           ) : null}
-        </View>
-        {support.note && p.active ? <Text style={styles.note} accessibilityRole="text" testID="playback-note">{support.note}</Text> : null}
-        <Text style={styles.title} numberOfLines={2}>{p.post.title}</Text>
-        {p.post.biblicalLocation ? <View style={styles.locRow}><Icon name="pin" size={12} color={colors.olive} /><Text style={styles.loc} numberOfLines={1}>{p.post.biblicalLocation}{p.post.pack.region ? <Text style={styles.locDim}> · {p.post.pack.region}</Text> : null}{p.post.pack.scripture?.length ? <Text style={styles.locDim}> · {p.post.pack.scripture.slice(0, 2).map((r) => r.reference).join(' · ')}</Text> : null}</Text></View> : null}
-
-        <View style={styles.actions}>
-          <View style={styles.social}>
-            <Action quiet icon="like" filled={p.liked} label="Like" count={p.likeCount} on={p.liked} onPress={p.onLike} hint="Your like is private to this device unless you are signed in to a community account" />
-            <Action quiet icon="comment" label="Comment" count={p.commentCount} onPress={p.onComment} hint="Open comments" />
-            <Action quiet icon="save" filled={p.saved} label={p.saved ? 'Saved' : 'Save'} on={p.saved} onPress={p.onSave} hint="Stored on this device only" />
-            <Action quiet icon="share" label="Share" onPress={p.onShare} />
-          </View>
-          <View style={styles.study}>
-            <Action icon="note" label="Note" badge={p.noteCount} gold onPress={p.onNote} hint="Write a private Bible note about this post" />
-            <Action icon="heritage" label="Heritage" gold onPress={() => p.onOpenSheet('heritage')} />
-            <Action icon="scripture" label="Scripture" gold onPress={() => p.onOpenSheet('scripture')} />
-            <Action icon="prayer" label="Prayer" gold onPress={() => p.onOpenSheet('prayer')} />
+          <View style={styles.toolbar}>
+            <ToolbarAction icon="note" label="Note" badge={p.noteCount} onPress={p.onNote} hint="Write a private Bible note about this post" narrow={narrow} />
+            <ToolbarAction icon="heritage" label="Heritage" onPress={() => p.onOpenSheet('heritage')} narrow={narrow} />
+            <ToolbarAction icon="scripture" label="Scripture" onPress={() => p.onOpenSheet('scripture')} narrow={narrow} />
+            <ToolbarAction icon="prayer" label="Prayer" onPress={() => p.onOpenSheet('prayer')} narrow={narrow} />
           </View>
         </View>
       </View>
@@ -114,21 +133,29 @@ function PostPageImpl(p: Props) {
 }
 export const PostPage = memo(PostPageImpl);
 
-function Action(a: { quiet?: boolean; count?: number; icon: IconName; filled?: boolean; label: string; on?: boolean; gold?: boolean; badge?: number; hint?: string; onPress: () => void }) {
-  const tint = a.on || a.gold ? colors.gold : colors.text;
-  // Very narrow phones (≤ 340 pt, e.g. iPhone SE 1st gen): icons only, so labels never truncate ("Herita…"). Names stay available to screen readers.
-  const narrow = useWindowDimensions().width <= 340;
+function Action(a: { count?: number; icon: IconName; filled?: boolean; label: string; on?: boolean; hint?: string; onPress: () => void }) {
   return (
-    <Pressable onPress={a.onPress} style={styles.action} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} accessibilityState={{ selected: !!a.on }} hitSlop={4}>
+    <Pressable onPress={a.onPress} style={styles.railAction} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} accessibilityState={{ selected: !!a.on }} hitSlop={4}>
+      <View style={styles.railIconWrap}>
+        <Icon name={a.icon} size={25} color={a.on ? colors.gold : '#F1EAD9'} filled={a.filled} />
+      </View>
+      <Text style={styles.railCap} numberOfLines={1}>{a.count !== undefined && a.count > 0 ? String(a.count) : a.label}</Text>
+    </Pressable>
+  );
+}
+
+function ToolbarAction(a: { icon: IconName; label: string; badge?: number; hint?: string; narrow?: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={a.onPress} style={styles.toolbarAction} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} hitSlop={4}>
       <View>
-        <Icon name={a.icon} size={24} color={tint} filled={a.filled} />
+        <Icon name={a.icon} size={18} color={colors.gold} />
         {!!a.badge && (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{a.badge > 9 ? '9+' : a.badge}</Text>
           </View>
         )}
       </View>
-      {(narrow ? (a.count !== undefined && a.count > 0) : (!a.quiet || (a.count !== undefined && a.count > 0))) && <Text style={[styles.cap, a.on && { color: colors.gold }, a.gold && { color: colors.gold }]} numberOfLines={1}>{a.count !== undefined && a.count > 0 ? String(a.count) : a.label}</Text>}
+      {!a.narrow && <Text style={styles.toolbarCap} numberOfLines={1}>{a.label}</Text>}
     </Pressable>
   );
 }
@@ -136,26 +163,29 @@ function Action(a: { quiet?: boolean; count?: number; icon: IconName; filled?: b
 const FORMAT_LABEL = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
 const styles = lazyStyles(() => StyleSheet.create({
-  brand: { height: BRAND_HEIGHT, backgroundColor: colors.mediaBg, alignItems: 'center', justifyContent: 'center' },
-  brandText: { color: colors.gold, fontFamily: serif, fontSize: type.small, letterSpacing: 3, textTransform: 'uppercase', fontWeight: '600' },
-  locDim: { color: colors.textDim, fontWeight: '400' },
-  note: { color: colors.textDim, fontSize: type.caption, lineHeight: 15, paddingHorizontal: space.xs },
-  fmt: { color: colors.textDim, fontSize: type.caption },
-  mute: { backgroundColor: colors.surfaceHi, borderRadius: radius.pill, minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' },
-  locRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs },
-  bar: { flex: 1, paddingHorizontal: space.md, paddingTop: space.sm, gap: space.xs },
+  mediaWrap: { position: 'absolute', backgroundColor: colors.mediaBg },
+  rail: { position: 'absolute', right: 0, alignItems: 'center', gap: space.md, zIndex: 5 },
+  railAction: { alignItems: 'center', minWidth: 44, minHeight: 44, justifyContent: 'center' },
+  railIconWrap: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  railCap: { color: '#F1EAD9', fontSize: 10.5, marginTop: 2, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
+  bottomWrap: { position: 'absolute', left: 0, overflow: 'hidden', justifyContent: 'flex-end' },
+  bottomContent: { paddingHorizontal: space.md, paddingBottom: space.sm, gap: 3 },
+  note: { color: '#D8D0BC', fontSize: type.caption, lineHeight: 15 },
+  fmt: { color: '#D8D0BC', fontSize: type.caption },
+  mute: { marginLeft: 'auto', backgroundColor: 'rgba(241,234,217,0.16)', borderRadius: radius.pill, minWidth: 28, minHeight: 28, alignItems: 'center', justifyContent: 'center' },
+  locRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   attrRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   platformBtn: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  platform: { color: colors.textDim, fontSize: type.caption, fontWeight: '700', letterSpacing: 0.3 },
-  dot: { color: colors.textFaint, fontSize: type.caption },
-  creator: { color: colors.textDim, fontSize: type.caption, flexShrink: 1 },
-  loc: { color: colors.olive, fontSize: type.caption, fontWeight: '600', flexShrink: 2 },
-  title: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, fontWeight: '600', lineHeight: 23, paddingHorizontal: space.xs },
-  actions: { flexDirection: 'row', alignItems: 'center', marginTop: space.xs, gap: space.sm },
-  social: { flex: 0.85, flexDirection: 'row', alignItems: 'center' },
-  study: { flex: 1.3, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceHi, borderRadius: radius.lg, paddingHorizontal: space.xs },
-  action: { flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
-  cap: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
-  badge: { position: 'absolute', top: -4, right: -10, backgroundColor: colors.gold, borderRadius: radius.sm, minWidth: 16, minHeight: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  badgeText: { color: colors.onGold, fontSize: 9, fontWeight: '800' },
+  platform: { color: '#D8D0BC', fontSize: type.caption, fontWeight: '700', letterSpacing: 0.3 },
+  dot: { color: 'rgba(216,208,188,0.6)', fontSize: type.caption },
+  creator: { color: '#D8D0BC', fontSize: type.caption, flexShrink: 1 },
+  loc: { color: colors.olive, fontSize: type.caption, fontWeight: '700', flexShrink: 2, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
+  locDim: { color: '#D8D0BC', fontWeight: '400' },
+  title: { color: '#FFFDF7', fontFamily: serif, fontSize: type.bodyLg, fontWeight: '700', lineHeight: 22, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4 },
+  desc: { color: '#E7E0CE', fontSize: type.small, lineHeight: 18 },
+  toolbar: { flexDirection: 'row', alignItems: 'center', marginTop: space.xs, backgroundColor: 'rgba(20,17,12,0.55)', borderRadius: radius.lg, paddingHorizontal: space.xs, alignSelf: 'flex-start' },
+  toolbarAction: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 40, paddingHorizontal: space.sm, paddingVertical: space.xs },
+  toolbarCap: { color: colors.gold, fontSize: 11.5, fontWeight: '700' },
+  badge: { position: 'absolute', top: -5, right: -9, backgroundColor: colors.gold, borderRadius: radius.sm, minWidth: 14, minHeight: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  badgeText: { color: colors.onGold, fontSize: 8.5, fontWeight: '800' },
 }));

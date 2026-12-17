@@ -1,9 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '../ui/Icon';
-import { lazyStyles, space } from '../theme';
+import { lazyStyles, serif, space, type } from '../theme';
+import { Scrim } from './Scrim';
+import { TOP_BAR_H } from './layout';
 
-/** Three small, quiet shortcuts floating over the video: Discover (left), Saved and Settings (right). */
+/** Floating Reels-style top bar over every page of Home: Discover (left), FaithScroll (center), Saved and Settings (right). */
 export function HomeActions({ onDiscover, onSaved, onSettings }: { onDiscover?: () => void; onSaved?: () => void; onSettings?: () => void }) {
   const btn = (icon: IconName, label: string, onPress?: () => void) => onPress ? (
     <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [st.btn, pressed && { opacity: 0.7 }]}>
@@ -11,15 +13,21 @@ export function HomeActions({ onDiscover, onSaved, onSettings }: { onDiscover?: 
     </Pressable>
   ) : null;
   return (
-    <View style={st.row} pointerEvents="box-none">
-      <View style={st.side} pointerEvents="box-none">{btn('discover', 'Discover', onDiscover)}</View>
-      <View style={st.side} pointerEvents="box-none">{btn('save', 'Saved', onSaved)}{btn('settings', 'Settings', onSettings)}</View>
+    <View style={st.wrap} pointerEvents="box-none">
+      <Scrim from="top" height={TOP_BAR_H + 28} />
+      <View style={st.row} pointerEvents="box-none">
+        <View style={st.side} pointerEvents="box-none">{btn('discover', 'Discover', onDiscover)}</View>
+        <Text style={st.brand} accessibilityRole="header">FaithScroll</Text>
+        <View style={st.side} pointerEvents="box-none">{btn('save', 'Saved', onSaved)}{btn('settings', 'Settings', onSettings)}</View>
+      </View>
     </View>
   );
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  row: { position: 'absolute', top: 6, left: 10, right: 10, zIndex: 6, flexDirection: 'row', justifyContent: 'space-between' },
-  side: { flexDirection: 'row', gap: space.sm },
+  wrap: { position: 'absolute', top: 0, left: 0, right: 0, height: TOP_BAR_H + 28, zIndex: 6 },
+  row: { position: 'absolute', top: 6, left: 10, right: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: TOP_BAR_H - 6 },
+  side: { flexDirection: 'row', gap: space.sm, minWidth: 68 },
+  brand: { color: '#F1EAD9', fontFamily: serif, fontSize: type.small, letterSpacing: 2.6, fontWeight: '700', textTransform: 'uppercase', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 3 },
   btn: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(14,12,9,0.5)' },
 }));

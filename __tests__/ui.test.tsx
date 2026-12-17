@@ -18,6 +18,7 @@ let mockRepo: Repository;
 jest.mock('../src/db/open', () => ({ getRepository: () => Promise.resolve(mockRepo) }));
 
 import { PostPage } from '../src/feed/PostPage';
+import { HomeActions } from '../src/feed/HomeActions';
 import { NoteEditor } from '../src/notes/NoteEditor';
 import { NotesScreen } from '../src/notes/NotesScreen';
 
@@ -71,7 +72,6 @@ describe('PostPage', () => {
     expect(screen.getByText('YouTube')).toBeTruthy();
     expect(screen.getByText(new RegExp(post.biblicalLocation!))).toBeTruthy();
     expect(screen.getByText(new RegExp(post.pack.region))).toBeTruthy(); // region and biblical connection sit with the place name
-    expect(screen.getByText('FaithScroll')).toBeTruthy(); // minimal brand mark above the video
     expect(screen.getByText('3')).toBeTruthy();
   });
   it('shows no engagement counts for demo actions', async () => {
@@ -191,5 +191,19 @@ describe('NotesScreen (real SQLite repository, mocked WebView/Share)', () => {
     await fireEvent.press(screen.getByText('Restore'));
     await waitFor(() => expect(screen.getByText(/Restored: 1 added/)).toBeTruthy());
     await waitFor(() => expect(screen.getByText('From my other phone')).toBeTruthy());
+  });
+});
+
+describe('HomeActions (shared floating Reels top bar)', () => {
+  it('shows the FaithScroll brand mark centered between Discover and Saved/Settings', async () => {
+    const onDiscover = jest.fn(), onSaved = jest.fn(), onSettings = jest.fn();
+    await render(<HomeActions onDiscover={onDiscover} onSaved={onSaved} onSettings={onSettings} />);
+    expect(screen.getByText('FaithScroll')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Discover' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Saved' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Settings' }));
+    expect(onDiscover).toHaveBeenCalled();
+    expect(onSaved).toHaveBeenCalled();
+    expect(onSettings).toHaveBeenCalled();
   });
 });
