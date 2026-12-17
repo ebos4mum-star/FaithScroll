@@ -3,13 +3,19 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '../ui/Icon';
 import { lazyStyles, serif, space, type } from '../theme';
 import { Scrim } from './Scrim';
-import { TOP_BAR_H } from './layout';
 
-/** Floating Reels-style top bar over every page of Home: Discover (left), FaithScroll (center), Saved and Settings (right). */
+export const TOP_BAR_H = 44;
+
+const TEXT_SHADOW = { textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 } as const;
+const ICON_SHADOW = { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.5, shadowRadius: 3, elevation: 4 } as const;
+
+/** Transparent floating Reels-style header over every page of Home: Discover (left), FaithScroll (center), Saved
+ *  and Settings (right). No solid background \u2014 only the soft top scrim behind it, so the video reads as the
+ *  page's background right up to the status bar, not a rectangle sitting under a bar. */
 export function HomeActions({ onDiscover, onSaved, onSettings }: { onDiscover?: () => void; onSaved?: () => void; onSettings?: () => void }) {
   const btn = (icon: IconName, label: string, onPress?: () => void) => onPress ? (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [st.btn, pressed && { opacity: 0.7 }]}>
-      <Icon name={icon} size={16} color="#F1EAD9" />
+    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [st.btn, pressed && { opacity: 0.6 }]}>
+      <Icon name={icon} size={19} color="#FFFFFF" />
     </Pressable>
   ) : null;
   return (
@@ -27,7 +33,7 @@ export function HomeActions({ onDiscover, onSaved, onSettings }: { onDiscover?: 
 const st = lazyStyles(() => StyleSheet.create({
   wrap: { position: 'absolute', top: 0, left: 0, right: 0, height: TOP_BAR_H + 28, zIndex: 6 },
   row: { position: 'absolute', top: 6, left: 10, right: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: TOP_BAR_H - 6 },
-  side: { flexDirection: 'row', gap: space.sm, minWidth: 68 },
-  brand: { color: '#F1EAD9', fontFamily: serif, fontSize: type.small, letterSpacing: 2.6, fontWeight: '700', textTransform: 'uppercase', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 3 },
-  btn: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(14,12,9,0.5)' },
+  side: { flexDirection: 'row', gap: space.lg, minWidth: 68 },
+  brand: { color: '#FFFFFF', fontFamily: serif, fontSize: type.small, letterSpacing: 2.6, fontWeight: '700', textTransform: 'uppercase', ...TEXT_SHADOW },
+  btn: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', ...ICON_SHADOW },
 }));

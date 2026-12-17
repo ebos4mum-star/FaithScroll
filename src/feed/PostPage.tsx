@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useState } from 'react';
 import { openExternal } from '../web/openExternal';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import { EmbedPlayer, type PlayerMetric } from '../media/EmbedPlayer';
 import type { PlayerStatus } from '../media/playerState';
@@ -16,6 +16,12 @@ import { safeExternalUrl } from '../community/guard';
 import { playbackSupport } from '../media/support';
 
 const open = (u: string | undefined) => { const safe = u ? safeExternalUrl(u) : null; if (safe) openExternal(safe); };
+
+/** Kept clear at the very bottom edge of every page, over every content type, so a tapped-open native player
+ *  control (a YouTube/TikTok progress bar, play/pause, volume or fullscreen button, always drawn at the extreme
+ *  edge) is never covered by FaithScroll's own floating chrome, which otherwise overlays the video exactly like
+ *  Instagram Reels or TikTok. */
+const PLAYER_SAFE_EDGE = 40;
 
 interface Props {
   post: Post;
@@ -44,22 +50,29 @@ interface Props {
 /**
  * One full-screen, immersive Reels-style page (FaithScroll Home redesign).
  *
- * LAYOUT RULE, preserved from before and more important than ever: the media box is sized to the post's own
- * aspect ratio and NOTHING is ever drawn in front of it (every current provider \u2014 YouTube, TikTok, Instagram,
- * Facebook \u2014 declares `noOverlay: true`; see src/media/providers/*.ts). What makes this read as "Reels" is
- * that the chrome living in the space around the media box (see src/feed/layout.ts) shares the video's own
- * near-black background and soft gradient scrims, not that anything sits on top of the player.
+ * The video is the background of the page, not a rectangle inside it: it is fit edge to edge to its own aspect
+ * ratio (src/feed/layout.ts), never stretched or cropped, and FaithScroll's own chrome \u2014 header, right-side
+ * action rail, bottom caption, action toolbar \u2014 floats directly on top of it for every content type, exactly
+ * like Instagram Reels or TikTok.
+ *
+ * The one real, disclosed constraint: every third-party provider integrated here (YouTube, TikTok, Instagram,
+ * Facebook; see src/media/providers/*.ts) declares `noOverlay: true` because its embedding terms require that
+ * player's OWN controls, progress bar and branding stay fully visible and reachable. Those always render at the
+ * extreme bottom edge of the player, so PLAYER_SAFE_EDGE keeps that edge clear on every page, for every content
+ * type \u2014 FaithScroll's own chrome sits above it, never across it. That is the only accommodation embeds get;
+ * nothing else is held back, repositioned or hidden for them.
  */
 function PostPageImpl(p: Props) {
   const [status, setStatus] = useState<PlayerStatus>('idle');
   const [expanded, setExpanded] = useState(false);
   const m = p.post.media;
   const support = playbackSupport(m);
-  const aspect = m.provider === 'authorized' ? 9 / 16 : adapterFor(m).aspectRatio(m);
+  const overlay = m.provider === 'authorized';
+  const aspect = overlay ? 9 / 16 : adapterFor(m).aspectRatio(m);
   const laid = pageLayout(p.width, p.height, aspect);
-  const narrow = useWindowDimensions().width <= 340;
   const onStatus = useCallback((st: PlayerStatus) => setStatus(st), []);
   const description = p.post.pack.story?.[0] ?? null;
+  const narrow = p.width <= 340;
 
   return (
     <View style={{ width: p.width, height: p.height, backgroundColor: colors.mediaBg }}>
@@ -73,8 +86,8 @@ function PostPageImpl(p: Props) {
         )}
       </View>
 
-      {/* Right-side Reels action rail \u2014 beside the media box, in the reserved gutter, never over it. */}
-      <View style={[styles.rail, { width: laid.railW, bottom: laid.bottomH + space.md }]}>
+      {/* Right-side Reels action rail: a true floating overlay, kept clear of the bottom safe edge. */}
+      <View style={[styles.rail, { bottom: PLAYER_SAFE_EDGE + 130 }]} pointerEvents="box-none">
         <Action icon="like" filled={p.liked} on={p.liked} count={p.likeCount} label="Like" onPress={p.onLike} hint="Your like is private to this device unless you are signed in to a community account" />
         <Action icon="comment" count={p.commentCount} label="Comment" onPress={p.onComment} hint="Open comments" />
         <Action icon="save" filled={p.saved} on={p.saved} label={p.saved ? 'Saved' : 'Save'} onPress={p.onSave} hint="Stored on this device only" />
@@ -82,12 +95,12 @@ function PostPageImpl(p: Props) {
         <Action icon="more" label="More" onPress={p.onMore} />
       </View>
 
-      {/* Bottom Reels caption + the four distinctive FaithScroll actions \u2014 below the media box, never over it. */}
-      <View style={[styles.bottomWrap, { width: p.width - laid.railW, height: laid.bottomH, bottom: 0 }]}>
-        <Scrim from="bottom" height={Math.min(laid.bottomH + 90, p.height)} />
-        <View style={styles.bottomContent}>
-          <View style={styles.attrRow}>
-            <Pressable onPress={() => open(m.url)} accessibilityRole="link" accessibilityLabel={m.provider === 'authorized' ? 'Open the first photo' : `Open original ${m.format} on ${p.post.sourcePlatform}`} hitSlop={8} style={styles.platformBtn}>
+      {/* Floating story information + the four distinctive FaithScroll actions, over the lower-left of the video. */}
+      <View style={[styles.bottomWrap, { width: p.width, bottom: PLAYER_SAFE_EDGE }]} pointerEvents="box-none">
+        <Scrim from="bottom" height={260} />
+        <View style={styles.bottomContent} pointerEvents="box-none">
+          <View style={styles.attrRow} pointerEvents="box-none">
+            <Pressable onPress={() => open(m.url)} accessibilityRole="link" accessibilityLabel={overlay ? 'Open the first photo' : `Open original ${m.format} on ${p.post.sourcePlatform}`} hitSlop={8} style={styles.platformBtn}>
               <Text style={styles.platform}>{p.post.sourcePlatform}</Text>
               <Icon name="external" size={11} color="#D8D0BC" />
             </Pressable>
@@ -97,7 +110,7 @@ function PostPageImpl(p: Props) {
             </Pressable>
             <Text style={styles.dot}>·</Text>
             <Text style={styles.fmt}>{status === 'buffering' ? 'Buffering\u2026' : FORMAT_LABEL[m.format]}</Text>
-            {support.remoteMute && m.provider !== 'authorized' ? (
+            {support.remoteMute && !overlay ? (
               <Pressable onPress={() => p.onMutedChange(!p.muted)} accessibilityRole="button" accessibilityLabel={p.muted ? 'Unmute' : 'Mute'} accessibilityState={{ selected: !p.muted }} style={styles.mute} hitSlop={8}>
                 <Icon name={p.muted ? 'soundOff' : 'soundOn'} size={14} color="#F1EAD9" />
               </Pressable>
@@ -106,14 +119,11 @@ function PostPageImpl(p: Props) {
           {support.note && p.active ? <Text style={styles.note} numberOfLines={2}>{support.note}</Text> : null}
           <Text style={styles.title} numberOfLines={2}>{p.post.title}</Text>
           {p.post.biblicalLocation ? (
-            <View style={styles.locRow}>
-              <Icon name="pin" size={12} color={colors.olive} />
-              <Text style={styles.loc} numberOfLines={1}>
-                {p.post.biblicalLocation}
-                {p.post.pack.region ? <Text style={styles.locDim}> · {p.post.pack.region}</Text> : null}
-                {p.post.pack.scripture?.length ? <Text style={styles.locDim}> · {p.post.pack.scripture.slice(0, 2).map((r) => r.reference).join(' · ')}</Text> : null}
-              </Text>
-            </View>
+            <Text style={styles.loc}>
+              {p.post.biblicalLocation}
+              {p.post.pack.region ? <Text style={styles.locDim}> · {p.post.pack.region}</Text> : null}
+              {p.post.pack.scripture?.length ? <Text style={styles.locDim}> · {p.post.pack.scripture.map((r) => r.reference).join(' · ')}</Text> : null}
+            </Text>
           ) : null}
           {description ? (
             <Pressable onPress={() => setExpanded((e) => !e)} accessibilityRole="button" accessibilityLabel={expanded ? 'Show less' : 'Show more'} hitSlop={4}>
@@ -137,7 +147,7 @@ function Action(a: { count?: number; icon: IconName; filled?: boolean; label: st
   return (
     <Pressable onPress={a.onPress} style={styles.railAction} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} accessibilityState={{ selected: !!a.on }} hitSlop={4}>
       <View style={styles.railIconWrap}>
-        <Icon name={a.icon} size={25} color={a.on ? colors.gold : '#F1EAD9'} filled={a.filled} />
+        <Icon name={a.icon} size={26} color={a.on ? colors.gold : '#FFFFFF'} filled={a.filled} />
       </View>
       <Text style={styles.railCap} numberOfLines={1}>{a.count !== undefined && a.count > 0 ? String(a.count) : a.label}</Text>
     </Pressable>
@@ -162,24 +172,25 @@ function ToolbarAction(a: { icon: IconName; label: string; badge?: number; hint?
 
 const FORMAT_LABEL = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
+const SHADOW = { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.5, shadowRadius: 3, elevation: 4 } as const;
+
 const styles = lazyStyles(() => StyleSheet.create({
   mediaWrap: { position: 'absolute', backgroundColor: colors.mediaBg },
-  rail: { position: 'absolute', right: 0, alignItems: 'center', gap: space.md, zIndex: 5 },
-  railAction: { alignItems: 'center', minWidth: 44, minHeight: 44, justifyContent: 'center' },
+  rail: { position: 'absolute', right: space.sm, alignItems: 'center', gap: space.md, zIndex: 5 },
+  railAction: { alignItems: 'center', minWidth: 44, minHeight: 44, justifyContent: 'center', ...SHADOW },
   railIconWrap: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  railCap: { color: '#F1EAD9', fontSize: 10.5, marginTop: 2, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
-  bottomWrap: { position: 'absolute', left: 0, overflow: 'hidden', justifyContent: 'flex-end' },
-  bottomContent: { paddingHorizontal: space.md, paddingBottom: space.sm, gap: 3 },
+  railCap: { color: '#FFFFFF', fontSize: 10.5, marginTop: 2, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 3 },
+  bottomWrap: { position: 'absolute', left: 0, justifyContent: 'flex-end' },
+  bottomContent: { paddingHorizontal: space.md, paddingRight: space.xl * 2, gap: 3 },
   note: { color: '#D8D0BC', fontSize: type.caption, lineHeight: 15 },
   fmt: { color: '#D8D0BC', fontSize: type.caption },
   mute: { marginLeft: 'auto', backgroundColor: 'rgba(241,234,217,0.16)', borderRadius: radius.pill, minWidth: 28, minHeight: 28, alignItems: 'center', justifyContent: 'center' },
-  locRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   attrRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   platformBtn: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   platform: { color: '#D8D0BC', fontSize: type.caption, fontWeight: '700', letterSpacing: 0.3 },
   dot: { color: 'rgba(216,208,188,0.6)', fontSize: type.caption },
   creator: { color: '#D8D0BC', fontSize: type.caption, flexShrink: 1 },
-  loc: { color: colors.olive, fontSize: type.caption, fontWeight: '700', flexShrink: 2, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
+  loc: { color: colors.olive, fontSize: type.caption, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
   locDim: { color: '#D8D0BC', fontWeight: '400' },
   title: { color: '#FFFDF7', fontFamily: serif, fontSize: type.bodyLg, fontWeight: '700', lineHeight: 22, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4 },
   desc: { color: '#E7E0CE', fontSize: type.small, lineHeight: 18 },

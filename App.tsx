@@ -144,16 +144,17 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
         {tab === 'daily' && <DailyHub muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => setDailyVersion((v) => v + 1)} onOpenScripture={openScripture} onDiscover={() => setTab('discover')} onReturnToSaved={() => setTab('saved')} version={dailyVersion} />}
       </View>
       </View>
-      {!wide && <View style={styles.bar} accessibilityRole="tablist">
+      {!wide && <View style={[styles.bar, tab === 'home' && styles.barOnHome]} accessibilityRole="tablist">
         {TABS.map((t) => {
           const on = primaryOf(tab) === t.id;
+          const dark = tab === 'home';
           return (
             <Pressable key={t.id} onPress={() => setTab(t.id)} style={styles.tab} accessibilityRole="tab" accessibilityLabel={t.id === 'daily' && !dailyDone ? 'Daily Faith, today’s session not done' : t.label} accessibilityState={{ selected: on }} aria-selected={on} hitSlop={4}>
               <View>
-                <Icon name={t.icon} size={22} color={on ? colors.gold : colors.textDim} strokeWidth={on ? 2.2 : 1.75} />
+                <Icon name={t.icon} size={22} color={on ? colors.gold : dark ? '#9C9484' : colors.textDim} strokeWidth={on ? 2.2 : 1.75} />
                 {t.id === 'daily' && !dailyDone && <View style={styles.dot} testID="daily-dot" />}
               </View>
-              <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>{t.label}</Text>
+              <Text style={[styles.label, dark && styles.labelOnHome, on && styles.labelOn]} numberOfLines={1}>{t.label}</Text>
             </Pressable>
           );
         })}
@@ -184,6 +185,9 @@ function Rail({ tab, setTab, dailyDone }: { tab: Tab; setTab: (t: Tab) => void; 
 const styles = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   bar: { flexDirection: 'row', backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, paddingBottom: 2 },
+  /** Home's tab bar reads as part of the immersive video experience, in either light or dark system appearance; every other screen keeps its normal adaptive bar. */
+  barOnHome: { backgroundColor: '#0E0C09', borderTopColor: '#2A251D' },
+  labelOnHome: { color: '#9C9484' },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingTop: space.xs },
   label: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
   dot: { position: 'absolute', top: -1, right: -4, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold, borderWidth: 1, borderColor: colors.surface },
