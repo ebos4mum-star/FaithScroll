@@ -69,49 +69,42 @@ function ChronoCaption({ locationId, selectedEventId, onOpenJourney, onAdjacentE
   if (!event?.era || !journey) {
     return (
       <View style={cc.wrap} pointerEvents="none">
-        <View style={cc.card}><Text style={cc.era}>NOT YET IN THE TIMELINE</Text></View>
+        <View style={cc.pill}><Text style={cc.era}>NOT YET IN THE TIMELINE</Text></View>
       </View>
     );
   }
   const { previous, next } = adjacentEvents(journey, event.id);
+  // Immersive Reel Video Standard, Home presentation: a compact floating journey label + Study button, not an
+  // oversized panel — the event's own title, Scripture reference and location already show in PostPage's bottom
+  // caption, so repeating them here would only duplicate text and take up extra screen over the video. Previous
+  // /Next are small, accessible icon-only buttons flanking the pill rather than full-width text rows.
   return (
     <View style={cc.wrap} pointerEvents="box-none">
-      <View style={cc.card}>
-        <Text style={cc.era}>{event.era.title.toUpperCase()}</Text>
-        <Text style={cc.title} numberOfLines={1}>{event.title}</Text>
-        <Text style={cc.meta} numberOfLines={1}>{event.scriptureRefs.join(', ')} · {journey.title}</Text>
-        <View style={cc.row}>
-          {previous ? (
-            <Pressable onPress={() => onAdjacentEvent?.(previous, journey)} accessibilityRole="button" accessibilityLabel={`Previous event: ${previous.title}`} hitSlop={8}>
-              <Text style={cc.navActive}>‹ Previous event</Text>
-            </Pressable>
-          ) : <Text style={cc.nav} />}
-          {onOpenJourney && (
-            <Pressable onPress={() => onOpenJourney(journey.id, event.id)} accessibilityRole="button" accessibilityLabel="Study this event" style={cc.studyBtn}>
-              <Icon name="route" size={13} color={colors.onGold} /><Text style={cc.studyText}>Study This Event</Text>
-            </Pressable>
-          )}
-          {next ? (
-            <Pressable onPress={() => onAdjacentEvent?.(next, journey)} accessibilityRole="button" accessibilityLabel={`Next event: ${next.title}`} hitSlop={8}>
-              <Text style={cc.navActive}>Next event ›</Text>
-            </Pressable>
-          ) : <Text style={cc.nav} />}
-        </View>
+      <Pressable onPress={() => previous && onAdjacentEvent?.(previous, journey)} disabled={!previous} accessibilityRole="button" accessibilityLabel={previous ? `Previous event: ${previous.title}` : 'No previous event'} style={[cc.navBtn, !previous && cc.navBtnHidden]} hitSlop={8}>
+        <Icon name="back" size={15} color="#FFFFFF" />
+      </Pressable>
+      <View style={cc.pill}>
+        <Text style={cc.era} numberOfLines={1}>{event.era.title.toUpperCase()} · {journey.title}</Text>
+        {onOpenJourney && (
+          <Pressable onPress={() => onOpenJourney(journey.id, event.id)} accessibilityRole="button" accessibilityLabel="Study this event" style={cc.studyBtn} hitSlop={6}>
+            <Icon name="route" size={12} color={colors.onGold} /><Text style={cc.studyText}>Study This Event</Text>
+          </Pressable>
+        )}
       </View>
+      <Pressable onPress={() => next && onAdjacentEvent?.(next, journey)} disabled={!next} accessibilityRole="button" accessibilityLabel={next ? `Next event: ${next.title}` : 'No next event'} style={[cc.navBtn, !next && cc.navBtnHidden]} hitSlop={8}>
+        <Icon name="next" size={15} color="#FFFFFF" />
+      </Pressable>
     </View>
   );
 }
 const cc = StyleSheet.create({
-  wrap: { position: 'absolute', top: 100, left: 0, right: 0, alignItems: 'center' },
-  card: { backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, maxWidth: '88%' },
-  era: { fontSize: type.caption, color: colors.gold, letterSpacing: 1, fontWeight: '700' },
-  title: { fontSize: type.body, color: '#FFFFFF', fontWeight: '700', marginTop: 2 },
-  meta: { fontSize: type.small, color: 'rgba(255,255,255,0.75)', marginTop: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.sm, gap: space.sm },
-  nav: { fontSize: type.small, color: 'rgba(255,255,255,0.6)' },
-  navActive: { fontSize: type.small, color: 'rgba(255,255,255,0.9)', fontWeight: '600', textDecorationLine: 'underline' },
-  studyBtn: { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: colors.gold, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs },
-  studyText: { fontSize: type.small, color: colors.onGold, fontWeight: '700' },
+  wrap: { position: 'absolute', top: 54, left: space.sm, right: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  pill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 6 },
+  era: { flex: 1, fontSize: 10.5, color: colors.gold, letterSpacing: 0.6, fontWeight: '700' },
+  navBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
+  navBtnHidden: { opacity: 0.25 },
+  studyBtn: { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: colors.gold, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs, flexShrink: 0 },
+  studyText: { fontSize: 10.5, color: colors.onGold, fontWeight: '700' },
 });
 
 const ENGAGEMENT_TTL_MS = 5 * 60_000;

@@ -175,10 +175,14 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
 
   return (
     <BibleNavContext.Provider value={bibleNav}>
-    <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
+    <SafeAreaView style={[styles.root, tab === 'home' && styles.rootOnHome, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
       {/* On Home the status bar sits over the immersive video, so its icons are always white, regardless of
-          system light/dark appearance; every other tab keeps its normal adaptive bar. iOS draws no status bar
-          background of its own, so barStyle alone already gives a seamless, transparent status bar there. */}
+          system light/dark appearance; every other tab keeps its normal adaptive bar. This RN version draws the
+          status bar edge-to-edge with no background prop of its own (Android handles it the same way), so the
+          real fix for "correct status bar contrast" is `styles.rootOnHome` just below: without it the safe-area
+          inset behind the bar paints `colors.bg`, which in light appearance is warm ivory, leaving a visible
+          cream-colored gap — and a light-on-light-background contrast problem — above and below an otherwise
+          full-bleed dark video on Home. */}
       <StatusBar barStyle={tab === 'home' || scheme === 'dark' ? 'light-content' : 'dark-content'} />
       {wide && <Rail tab={tab} setTab={setTab} dailyDone={dailyDone} />}
       {IS_PREVIEW && <View style={styles.preview} pointerEvents="none" accessibilityRole="summary"><Text style={styles.previewText}>Preview · demo community, resets on reload</Text></View>}
@@ -238,6 +242,8 @@ function Rail({ tab, setTab, dailyDone }: { tab: Tab; setTab: (t: Tab) => void; 
 
 const styles = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
+  /** Home is always the dark immersive video stage, in either system appearance (matches `barOnHome` below). */
+  rootOnHome: { backgroundColor: '#0A0907' },
   lockError: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, paddingHorizontal: space.xl },
   lockErrorT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '700', textAlign: 'center' },
   lockErrorD: { color: colors.textDim, fontSize: type.body, textAlign: 'center' },

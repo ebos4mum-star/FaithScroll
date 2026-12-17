@@ -9,7 +9,8 @@ import { lazyStyles, radius, serif, space, stage, type } from '../theme';
 import { MediaLoading } from '../media/MediaCard';
 import { Slideshow } from '../media/Slideshow';
 import { adapterFor } from '../media/registry';
-import { pageLayout } from './layout';
+import { pageLayout, pageLayoutCover } from './layout';
+import { isFullViewportEligible } from '../media/classification';
 import { Scrim } from './Scrim';
 import type { SheetKind } from './Sheets';
 import { safeExternalUrl } from '../community/guard';
@@ -74,13 +75,18 @@ function PostPageImpl(p: Props) {
   const support = playbackSupport(m);
   const overlay = m.provider === 'authorized';
   const aspect = overlay ? 9 / 16 : adapterFor(m).aspectRatio(m);
-  const laid = pageLayout(p.width, p.height, aspect);
+  // Immersive Reel Video Standard, Home presentation §1: FaithScroll's own eligible vertical footage fills the
+  // entire viewport (pageLayoutCover), cropping only the sliver a phone's own aspect ratio differs from 9:16 by.
+  // A third-party embed is never eligible (isFullViewportEligible) and always keeps the letterboxed, uncropped
+  // `pageLayout`, since its embedding terms govern its own presentation and this app never crops it to fit.
+  const fillViewport = isFullViewportEligible(p.post);
+  const laid = fillViewport ? pageLayoutCover(p.width, p.height, aspect) : pageLayout(p.width, p.height, aspect);
   const onStatus = useCallback((st: PlayerStatus) => setStatus(st), []);
   const description = p.post.pack.story?.[0] ?? null;
   const narrow = p.width <= 340;
 
   return (
-    <View style={{ width: p.width, height: p.height, backgroundColor: stage.bg }}>
+    <View style={{ width: p.width, height: p.height, backgroundColor: stage.bg, overflow: 'hidden' }}>
       <View style={[styles.mediaWrap, { left: laid.mediaX, top: laid.mediaY, width: laid.mediaW, height: laid.mediaH }]}>
         {p.mounted && p.post.slides?.length ? (
           <Slideshow slides={p.post.slides} width={laid.mediaW} height={laid.mediaH} active={p.active} title={p.post.title} />

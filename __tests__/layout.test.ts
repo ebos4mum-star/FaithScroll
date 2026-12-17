@@ -1,4 +1,4 @@
-import { MIN_PLAYER_SIDE, pageLayout } from '../src/feed/layout';
+import { MIN_PLAYER_SIDE, pageLayout, pageLayoutCover } from '../src/feed/layout';
 
 describe('immersive Reels layout: the video is the background, fit edge to edge to its own aspect ratio', () => {
   it.each([
@@ -45,5 +45,24 @@ describe('immersive Reels layout: the video is the background, fit edge to edge 
 
   it('exports the provider minimum viewport side for callers that need it', () => {
     expect(MIN_PLAYER_SIDE).toBe(200);
+  });
+});
+
+describe('Immersive Reel Video Standard: pageLayoutCover fills the entire viewport for eligible vertical footage', () => {
+  it.each([
+    ['iPhone SE', 375, 667],
+    ['mid Android', 393, 800],
+    ['iPhone Pro Max (very tall)', 430, 932],
+  ])('%s: a 9:16 Reel covers both the full width AND the full height \u2014 no letterbox gap on either axis', (_n, w, h) => {
+    const l = pageLayoutCover(w, h, 9 / 16);
+    expect(l.mediaW).toBeGreaterThanOrEqual(w - 0.01);
+    expect(l.mediaH).toBeGreaterThanOrEqual(h - 0.01);
+    expect(l.mediaH).toBeCloseTo(l.mediaW / (9 / 16), 1); // never distorted, only cropped
+  });
+
+  it('crops only the lesser axis, centered, never stretching the aspect ratio', () => {
+    const l = pageLayoutCover(390, 844, 9 / 16);
+    expect(l.mediaX).toBeLessThanOrEqual(0); // the overflowing axis is centered via a negative offset
+    expect(l.mediaY).toBeCloseTo(0, 1); // height is the exactly-covering axis here
   });
 });

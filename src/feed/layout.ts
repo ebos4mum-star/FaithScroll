@@ -26,3 +26,17 @@ export function pageLayout(pageW: number, pageH: number, aspectRatio: number): P
   if (mediaH > pageH) { mediaH = pageH; mediaW = mediaH * aspectRatio; }
   return { mediaW, mediaH, mediaX: (pageW - mediaW) / 2, mediaY: (pageH - mediaH) / 2 };
 }
+
+/**
+ * Fills the ENTIRE page, cropping the lesser axis instead of leaving it empty (Immersive Reel Video Standard,
+ * Home presentation §1: "eligible vertical footage must occupy the entire available Reel viewport"). Only ever
+ * used for footage `src/media/classification.ts` `isFullViewportEligible` approves — FaithScroll's own original
+ * or authorized-adapted vertical Reels, never a third-party embed, which keeps `pageLayout` (contain) above so
+ * its own, provider-mandated controls and aspect are never cropped or stretched.
+ */
+export function pageLayoutCover(pageW: number, pageH: number, aspectRatio: number): PageLayout {
+  let mediaH = pageH;
+  let mediaW = mediaH * aspectRatio;
+  if (mediaW < pageW) { mediaW = pageW; mediaH = mediaW / aspectRatio; }
+  return { mediaW, mediaH, mediaX: (pageW - mediaW) / 2, mediaY: (pageH - mediaH) / 2 };
+}

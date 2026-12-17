@@ -1,5 +1,6 @@
 import type { Post } from '../types';
 import { creatorKey } from '../community/creator';
+import { isFullViewportEligible, isSupplementary } from '../media/classification';
 
 /** Everything the on-device recommender sees. None of it ever leaves the device. */
 export interface Signals {
@@ -60,6 +61,12 @@ export function scorePost(p: Post, s: Signals, aff: Map<string, number>): number
   if (!v) score += 2; // novelty
   else score -= Math.min(6, v.viewCount * 1.5) * Math.pow(0.5, Math.max(0, s.now - v.lastViewedAt) / (3 * DAY)) + 1;
   if (p.featured) score += 6; // editors can feature a post (dashboard)
+  // Video classification §2: "Prioritize approved vertical geographical footage in the primary Reel feed." /
+  // "Landscape documentaries and talking-head videos should primarily be supplementary content within Heritage
+  // and study lessons [not the primary feed]." A fixed, modest nudge — large enough to matter in ranking,
+  // never so large it could override a strong personal affinity or featured status above.
+  if (isFullViewportEligible(p)) score += 3;
+  else if (isSupplementary(p)) score -= 5;
   return score;
 }
 

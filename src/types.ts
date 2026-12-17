@@ -4,6 +4,49 @@ export type ProviderId = 'youtube' | 'tiktok' | 'instagram' | 'facebook' | 'auth
 
 export type MediaFormat = 'video' | 'short' | 'reel' | 'photo' | 'carousel';
 
+/**
+ * Immersive Reel Video Standard: what kind of footage a post actually is, so Home can decide how to present it
+ * (full-viewport Reel vs. a conventional, letterboxed player) and so the recommender can prioritize accordingly.
+ * - `original-vertical-reel`: shot or produced by FaithScroll specifically for the vertical Reel feed.
+ * - `authorized-vertical-adaptation`: someone else's footage, cropped/reframed to vertical with their permission
+ *   (see `permittedTransformations` below — never assume a transformation is allowed just because the clip exists).
+ * - `embedded-third-party`: a provider's own embed (YouTube/TikTok/Instagram/Facebook), governed entirely by that
+ *   provider's embedding terms; FaithScroll never crops or stretches it (src/feed/layout.ts `pageLayout`).
+ * - `supplementary-documentary`: longer-form landscape documentary footage; supplementary, not primary-feed content.
+ * - `talking-head-educational`: a landscape talking-head teaching video; supplementary, not primary-feed content.
+ */
+export type VideoClassification =
+  | 'original-vertical-reel'
+  | 'authorized-vertical-adaptation'
+  | 'embedded-third-party'
+  | 'supplementary-documentary'
+  | 'talking-head-educational';
+
+export type VideoOrientation = 'vertical' | 'square' | 'landscape';
+
+/** What the rights holder actually permits FaithScroll to do with this specific clip. Never inferred — recorded
+ *  by a named person, the same discipline as `MediaReview`/`ReviewSignoff` elsewhere in this file. */
+export interface VideoRights {
+  source: string;
+  rightsHolder: string;
+  licence: string;
+  attribution: string;
+  /** e.g. "crop-to-vertical", "burn-in-captions", "add-branding", "trim". Anything not listed here is not permitted. */
+  permittedTransformations: string[];
+  confirmedBy: string;
+  /** YYYY-MM-DD */
+  confirmedOn: string;
+}
+
+/** Editorial classification of a post's video, extending `MediaRef`/`Post` without touching provider parsing. */
+export interface VideoClassificationMeta {
+  classification: VideoClassification;
+  orientation: VideoOrientation;
+  dimensions: { width: number; height: number };
+  durationSec?: number;
+  rights: VideoRights;
+}
+
 /** A parsed, provider-specific reference to third-party media. Never contains media bytes. */
 export interface MediaRef {
   provider: ProviderId;
@@ -167,6 +210,10 @@ export interface Post {
   durationException?: { by: string; on: string; reason: string };
   /** Staff marked this video unsuitable (e.g. embedding restricted). It is never shown; staff replace it. */
   unsuitable?: string;
+  /** Immersive Reel Video Standard classification (orientation, rights, permitted transformations). Absent on
+   *  older posts: `src/media/classification.ts` falls back to a conservative default derived from `media.provider`
+   *  and `media.format`, so every post is still well-defined without requiring a bulk one-time migration. */
+  videoClassification?: VideoClassificationMeta;
 }
 
 /** Normalised events every provider adapter must emit. */

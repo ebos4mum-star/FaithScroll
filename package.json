@@ -59,7 +59,8 @@
     "preview:build": "node scripts/build-preview.mjs",
     "verify:supabase": "node scripts/verify-supabase.mjs",
     "dashboard:build": "node scripts/build-dashboard.mjs",
-    "sources:check": "node scripts/source-check.mjs"
+    "sources:check": "node scripts/source-check.mjs",
+    "reel:produce": "node scripts/produce-reel.mjs"
   },
   "private": true,
   "jest": {
