@@ -94,7 +94,31 @@ export const JOURNEYS: JourneyDef[] = [
   { id: 'genesis-to-revelation', title: 'From Genesis to Revelation', intro: 'A long-form journey across the whole biblical story, place by place.', estMinutes: 90, geographicalOverview: 'The whole biblical world, Mesopotamia to Rome.', published: false, stops: [] },
   { id: 'bibles-big-story', title: "The Bible's Big Story", intro: 'A shorter walk through the whole biblical narrative, one major place at a time.', estMinutes: 45, geographicalOverview: 'The whole biblical world, at a higher level than Genesis to Revelation.', published: false, stops: [] },
   { id: 'journey-of-joseph', title: 'The Journey of Joseph', intro: 'From a Canaanite pit to the courts of Egypt.', estMinutes: 15, geographicalOverview: 'Canaan to Egypt.', published: false, stops: [] },
-  { id: 'parables-of-jesus', title: 'The Parables of Jesus', intro: "The settings behind Jesus's best-known stories.", estMinutes: 20, geographicalOverview: 'Mostly Galilee and Judea.', published: false, stops: [] },
+  {
+    id: 'parables-of-jesus', title: 'Parables of Jesus',
+    intro: "Jesus's best-known stories, told in everyday scenes a crowd would recognise — a farmer, a shepherd, a king's feast — with Scripture and reflection for each, and no location to visit, since the parables themselves name none.",
+    estMinutes: 25,
+    geographicalOverview: "Jesus taught these somewhere in Galilee or on the road to Jerusalem, but the parables themselves describe no real place — every stop here is text-only, with nothing to identify or film.",
+    published: true,
+    // A first batch (item 2): 13 of the 30 targeted parables, each a genuine text-only canonical event
+    // (src/pilgrimage/events.ts TEXT_ONLY_EVENTS) — no location, no video, Scripture and reflection only.
+    stops: [
+      { eventId: 'parable-sower' },
+      { eventId: 'parable-mustard-seed' },
+      { eventId: 'parable-lost-sheep' },
+      { eventId: 'parable-lost-coin' },
+      { eventId: 'prodigal-son' },
+      { eventId: 'parable-good-samaritan' },
+      { eventId: 'parable-workers-vineyard' },
+      { eventId: 'parable-unforgiving-servant' },
+      { eventId: 'parable-rich-fool' },
+      { eventId: 'parable-wedding-banquet' },
+      { eventId: 'parable-ten-virgins' },
+      { eventId: 'parable-talents' },
+      { eventId: 'parable-pharisee-tax-collector' },
+      { eventId: 'parable-persistent-widow' },
+    ],
+  },
 ];
 
 export const PUBLISHED_JOURNEYS = JOURNEYS.filter((j) => j.published);

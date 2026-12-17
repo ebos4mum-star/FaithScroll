@@ -27,6 +27,19 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
     expect(eventById('not-a-real-place')).toBeUndefined();
   });
 
+  test('a located event\'s within-era order comes from the published journey actually built to carry it, not from "whichever journey is currently longest" (regression: adding more parables must never reshuffle Bethlehem/Capernaum/etc.)', () => {
+    const footsteps = journeyById('footsteps-of-jesus')!;
+    const parables = journeyById('parables-of-jesus')!;
+    expect(parables.stops.length).toBeGreaterThan(footsteps.stops.length); // parables is now the LONGEST published journey
+    // Jesus-era stops in footsteps-of-jesus still sort in that journey's own relative order (within their shared
+    // era), rather than all collapsing to a tie because none of them is found in the now-longer parables journey.
+    expect(eventById('jordan')!.order).toBeLessThan(eventById('galilee')!.order);
+    expect(eventById('galilee')!.order).toBeLessThan(eventById('capernaum')!.order);
+    expect(eventById('capernaum')!.order).toBeLessThan(eventById('cana')!.order);
+    expect(eventById('cana')!.order).toBeLessThan(eventById('jerusalem')!.order);
+    expect(eventById('jerusalem')!.order).toBeLessThan(eventById('gethsemane')!.order);
+  });
+
   test('a location-less text-only event (item 6) is a real event: no locations, never a geographical identification confidence', () => {
     const e = eventById('prodigal-son')!;
     expect(e).toBeDefined();

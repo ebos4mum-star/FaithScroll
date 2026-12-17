@@ -116,6 +116,152 @@ const TEXT_ONLY_EVENTS: Omit<CanonicalEvent, 'order'>[] = [
     chronologyConfidence: 'uncertain', // Luke's travel narrative gives no fixed point for when, only that it was on the way to Jerusalem
     locationConfidence: [],
   },
+  // A first batch toward "Parables of Jesus" (item 2): each is told with no real-world setting to film or
+  // identify, so none of these ever needs a location. Where Gospels give parallel accounts of the SAME parable,
+  // they are merged into one event with multiple scriptureRefs (item 3), never split one-event-per-verse.
+  {
+    id: 'parable-sower',
+    title: 'The Parable of the Sower',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Matthew 13:3-9', 'Mark 4:3-9', 'Luke 8:5-8'],
+    summary: 'A farmer scatters seed on path, rocky ground, thorns and good soil — the same word received differently depending on the condition of the heart that hears it.',
+    reflection: 'Which of the four soils most honestly describes how you have been receiving what you hear or read right now?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-mustard-seed',
+    title: 'The Parable of the Mustard Seed',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Matthew 13:31-32', 'Mark 4:30-32', 'Luke 13:18-19'],
+    summary: 'The smallest of seeds grows into a tree large enough for birds to nest in its branches — a small, hidden beginning becoming something that shelters others.',
+    reflection: 'Where in your life might God be growing something small into something that will one day shelter others?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-good-samaritan',
+    title: 'The Parable of the Good Samaritan',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Luke 10:30-37'],
+    summary: 'A traveller is beaten and left for dead; a priest and a Levite pass by, but a Samaritan — someone his hearers would not expect to care — stops, tends his wounds and pays for his care.',
+    reflection: 'Who is someone it would surprise you to be shown compassion by, or to be asked to show compassion to?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-lost-sheep',
+    title: 'The Parable of the Lost Sheep',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Luke 15:3-7', 'Matthew 18:12-14'],
+    summary: 'A shepherd with a hundred sheep leaves the ninety-nine to search for the one that is lost, and rejoices more over finding it than over the ninety-nine who never wandered.',
+    reflection: 'Does it change how you see God to imagine him actively searching, rather than waiting?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-lost-coin',
+    title: 'The Parable of the Lost Coin',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Luke 15:8-10'],
+    summary: 'A woman who has lost one of ten silver coins lights a lamp, sweeps the house and searches carefully until she finds it, then calls her friends to celebrate.',
+    reflection: 'What would it look like to search as carefully for what matters to God as this woman searched for her coin?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-workers-vineyard',
+    title: 'The Parable of the Workers in the Vineyard',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Matthew 20:1-16'],
+    summary: 'A landowner hires workers at different hours of the day, then pays everyone the same wage — generosity that the first-hired resent, though they received exactly what was agreed.',
+    reflection: 'Have you ever resented someone else receiving grace, even though nothing was actually taken from you?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-unforgiving-servant',
+    title: 'The Parable of the Unforgiving Servant',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Matthew 18:21-35'],
+    summary: 'A servant forgiven an enormous debt then refuses to forgive a much smaller debt owed to him — and is handed over to be punished until he pays everything back.',
+    reflection: 'Is there a debt — something owed to you — that you are holding onto more tightly than you have received forgiveness yourself?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-ten-virgins',
+    title: 'The Parable of the Ten Virgins',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Matthew 25:1-13'],
+    summary: 'Ten bridesmaids wait for a bridegroom; five bring extra oil for their lamps and five do not, and when he arrives at midnight the unprepared five are shut out.',
+    reflection: 'What would it mean, practically, for you to be "prepared" rather than merely "waiting"?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-talents',
+    title: 'The Parable of the Talents',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Matthew 25:14-30'],
+    summary: 'A master entrusts three servants with different sums before a journey; two invest and double what they were given, but the third buries his out of fear and is rebuked for it.',
+    reflection: 'What has been entrusted to you that fear might be tempting you to simply bury rather than risk using?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-rich-fool',
+    title: 'The Parable of the Rich Fool',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Luke 12:16-21'],
+    summary: 'A wealthy farmer plans to tear down his barns and build bigger ones to store a bumper harvest, confident of years of ease ahead — the same night, his life is required of him.',
+    reflection: 'What are you storing up that you are more sure of than you are of tomorrow itself?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-pharisee-tax-collector',
+    title: 'The Parable of the Pharisee and the Tax Collector',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Luke 18:9-14'],
+    summary: 'Two men pray in the temple: one lists his own righteousness aloud, the other will not even lift his eyes, asking only for mercy — and it is the second, Jesus says, who goes home justified.',
+    reflection: 'When you picture yourself praying, whose posture is closer to your own — the Pharisee\'s or the tax collector\'s?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-wedding-banquet',
+    title: 'The Parable of the Wedding Banquet',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Matthew 22:1-14', 'Luke 14:16-24'],
+    summary: 'A king invites guests to his son\'s wedding feast, but the invited guests make excuses and refuse to come, so he sends his servants to bring in anyone they can find from the streets.',
+    reflection: 'What excuse might you be making right now for not accepting an invitation that matters?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
+  {
+    id: 'parable-persistent-widow',
+    title: 'The Parable of the Persistent Widow',
+    era: eraById('jesus'),
+    locationIds: [],
+    scriptureRefs: ['Luke 18:1-8'],
+    summary: 'A widow keeps coming before an unjust judge demanding justice until, worn down, he finally grants it — Luke frames it as a story about the need to pray always and not lose heart.',
+    reflection: 'What is something you have stopped asking God for, that this parable might invite you to keep bringing?',
+    chronologyConfidence: 'uncertain',
+    locationConfidence: [],
+  },
 ];
 
 export const CANONICAL_EVENTS: CanonicalEvent[] = [
@@ -147,13 +293,20 @@ export const CANONICAL_EVENTS: CanonicalEvent[] = [
   }),
 ];
 
-/** The within-era ordering key for a location or location-less event: its stop index in the fullest published
- * journey that contains it, matched by location id (so every event at that location shares its cluster position)
- * or, for a location-less event (item 6), by its own event id directly. */
+/**
+ * The within-era ordering key for a location or location-less event: its stop index in the first published
+ * journey (in JOURNEYS's own declared order) that actually contains it, matched by location id (so every event
+ * at that location shares its cluster position) or, for a location-less event (item 6), by its own event id
+ * directly. Deliberately NOT "whichever published journey happens to have the most stops": a later, unrelated
+ * journey growing longer (e.g. adding more parables) must never silently reassign every OTHER journey's within-era
+ * order — each event keeps the position given by the first journey that was actually built to carry it.
+ */
 function withinEraOrder(id: string): number {
-  const fullest = PUBLISHED_JOURNEYS.reduce<JourneyDef | null>((best, j) => (!best || j.stops.length > best.stops.length ? j : best), null);
-  const i = fullest?.stops.findIndex((s) => s.locationId === id || (!s.locationId && stopIdOf(s) === id)) ?? -1;
-  return i >= 0 ? i : Number.MAX_SAFE_INTEGER;
+  for (const j of PUBLISHED_JOURNEYS) {
+    const i = j.stops.findIndex((s) => s.locationId === id || (!s.locationId && stopIdOf(s) === id));
+    if (i >= 0) return i;
+  }
+  return Number.MAX_SAFE_INTEGER;
 }
 
 export const eventById = (id: string): CanonicalEvent | undefined => CANONICAL_EVENTS.find((e) => e.id === id);
