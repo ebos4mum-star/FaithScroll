@@ -7,7 +7,13 @@
  * have no approved catalog post — they are never shown to users until the editorial workflow approves real stops,
  * per "do not publish incomplete or unapproved journeys".
  */
-export interface JourneyStop { locationId: string }
+/** `eventId` is optional and additive: omitted, a stop is "the whole location" (its general canonical event, same
+ * as before this field existed — every existing stop and all stored progress keyed by locationId are unaffected).
+ * Set it to point a stop at one specific canonical sub-event when a location holds more than one (src/pilgrimage/events.ts). */
+export interface JourneyStop { locationId: string; eventId?: string }
+/** A stop's identity for progress/completion: its specific event when set, else its whole location — so two stops
+ * at the same location but different events (e.g. two Capernaum events) are tracked, and completed, independently. */
+export const stopId = (stop: JourneyStop): string => stop.eventId ?? stop.locationId;
 export interface JourneyDef {
   id: string; title: string; intro: string; estMinutes: number;
   geographicalOverview: string;
@@ -49,14 +55,22 @@ export const JOURNEYS: JourneyDef[] = [
     estMinutes: 25, geographicalOverview: 'Mostly around the Sea of Galilee.',
     published: true,
     // Reuses the same approved locations as 'footsteps-of-jesus' (no new content, per spec §5 "the same location can
-    // appear in multiple journeys"), ordered around their miracles.pack field (src/data/depth.ts) rather than the
-    // Gospel narrative's own order.
+    // appear in multiple journeys"), ordered around their miracles field (src/data/depth.ts) rather than the
+    // Gospel narrative's own order. Several stops point at one SPECIFIC canonical sub-event (src/pilgrimage/events.ts)
+    // rather than a location's general event, since a few of these places hold more than one distinct miracle
+    // (§1: "one location can contain multiple biblical events") — each eventId below is a different scripture entry
+    // already on that same LocationPack, never new text.
     stops: [
-      { locationId: 'cana' },
-      { locationId: 'capernaum' },
+      { locationId: 'cana' }, // water turned to wine (the location's general event)
+      { locationId: 'cana', eventId: 'cana#1' }, // the official's son healed
+      { locationId: 'capernaum' }, // freeing the man in the synagogue
+      { locationId: 'capernaum', eventId: 'capernaum#1' }, // healing the paralysed man
+      { locationId: 'capernaum', eventId: 'capernaum#2' }, // healing the centurion's servant
       { locationId: 'feeding5000' },
-      { locationId: 'galilee' },
-      { locationId: 'jericho' },
+      { locationId: 'galilee' }, // calming the storm
+      { locationId: 'galilee', eventId: 'galilee#1' }, // walking on the water
+      { locationId: 'galilee', eventId: 'galilee#2' }, // the miraculous catch of fish
+      { locationId: 'jericho', eventId: 'jericho#2' }, // healing of Bartimaeus
     ],
   },
   { id: 'genesis-to-revelation', title: 'From Genesis to Revelation', intro: 'A long-form journey across the whole biblical story, place by place.', estMinutes: 90, geographicalOverview: 'The whole biblical world, Mesopotamia to Rome.', published: false, stops: [] },

@@ -5,7 +5,7 @@ import type { Stores } from '../db/open';
 import { localDate } from '../daily/journey';
 import { dayStreak } from '../daily/streak';
 import { TRIVIA } from '../data/trivia';
-import { JOURNEYS, PUBLISHED_JOURNEYS, journeyById, type JourneyDef } from './journeys';
+import { JOURNEYS, PUBLISHED_JOURNEYS, journeyById, stopId, type JourneyDef, type JourneyStop } from './journeys';
 import { completeStop, computeAchievements, journeyCompletion, loadPilgrimage, startJourney, type PilgrimageState } from './progress';
 import { eventById, journeysForEvent } from './events';
 import { ClaimBlock, Para, PrayerBlock, PubSection, ScriptureEntry } from '../feed/Publication';
@@ -86,7 +86,7 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
   useEffect(() => { if (journey) void startJourney(stores.repo, journey.id).then(setState); }, [stores, journey?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!journey) return <Empty text="This journey could not be opened." />;
   const completed = new Set(state?.progress[journey.id]?.completedStopIds ?? []);
-  const firstUpcoming = journey.stops.findIndex((st) => !completed.has(st.locationId));
+  const firstUpcoming = journey.stops.findIndex((st) => !completed.has(stopId(st)));
   return (
     <View>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to Walk Through the Bible" style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>Walk Through the Bible</Text></Pressable>
@@ -97,10 +97,10 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
       <Text style={s.mapNote}>Stops shown in a meaningful reading order, not a verified historical route.</Text>
       <View style={s.map}>
         {journey.stops.map((st_, i) => {
-          const done = completed.has(st_.locationId);
+          const done = completed.has(stopId(st_));
           const current = i === firstUpcoming;
           return (
-            <Pressable key={st_.locationId} onPress={() => onOpenStop(i)} accessibilityRole="button" accessibilityLabel={`${stopName(posts, st_.locationId)}, stop ${i + 1}${done ? ', completed' : current ? ', current stop' : ''}`} style={s.mapRow}>
+            <Pressable key={`${st_.locationId}-${i}`} onPress={() => onOpenStop(i)} accessibilityRole="button" accessibilityLabel={`${stopName(posts, st_.locationId)}, stop ${i + 1}${done ? ', completed' : current ? ', current stop' : ''}`} style={s.mapRow}>
               <View style={s.mapLine}>
                 <View style={[s.mapDot, done ? s.mapDotDone : current ? s.mapDotCurrent : s.mapDotUpcoming]} />
                 {i < journey.stops.length - 1 && <View style={s.mapConnector} />}
@@ -127,50 +127,59 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
   if (!journey) return <Empty text="This journey could not be opened." />;
   const stop = journey.stops[stopIndex];
   if (!stop) return <Empty text="This stop could not be opened." />;
-  const post = posts.find((p) => p.pack.id === stop.locationId) ?? null;
+  const post = stop.locationId ? posts.find((p) => p.pack.id === stop.locationId) ?? null : null;
   const pack = post?.pack ?? null;
-  const done = !!state?.progress[journey.id]?.completedStopIds.includes(stop.locationId);
+  const done = !!state?.progress[journey.id]?.completedStopIds.includes(stopId(stop));
   const isLast = stopIndex === journey.stops.length - 1;
-  const complete = async () => { await completeStop(stores, journey.id, stop.locationId); setState(await loadPilgrimage(stores.repo)); onComplete(); };
-  if (!pack) return <Empty text="This stop has no approved location yet." />;
-  const event = eventById(stop.locationId);
-  const otherJourneys = journeysForEvent(stop.locationId).filter((j) => j.id !== journey.id);
+  const complete = async () => { await completeStop(stores, journey.id, stop); setState(await loadPilgrimage(stores.repo)); onComplete(); };
+  const event = eventById(stop.eventId ?? stop.locationId);
+  if (!pack && !event) return <Empty text="This stop could not be opened." />;
+  const otherJourneys = journeysForEvent(stop.eventId ?? stop.locationId).filter((j) => j.id !== journey.id);
+  // When a stop points at one specific sub-event rather than the whole location, narrow Scripture to that event's
+  // own reference instead of showing every scripture entry at the location (§8 "unified lesson experience").
+  const scripture = event && event.id !== stop.locationId ? pack?.scripture.filter((r) => event.scriptureRefs.includes(r.reference)) ?? [] : pack?.scripture ?? [];
+  const title = event && event.id !== stop.locationId ? event.title : pack?.name ?? event?.title ?? 'This lesson';
   return (
     <View>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${journey.title}`} style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>{journey.title}</Text></Pressable>
       <Text style={s.stopEyebrow}>STOP {stopIndex + 1} OF {journey.stops.length}{event?.era ? ` · ${event.era.title.toUpperCase()}` : ''}</Text>
-      <Text style={s.jTitle}>{pack.name}</Text>
-      {pack.identificationStatus && <Text style={s.statusLine}>{STATUS_LABEL[pack.identificationStatus]}</Text>}
+      <Text style={s.jTitle}>{title}</Text>
+      {pack?.identificationStatus && <Text style={s.statusLine}>{STATUS_LABEL[pack.identificationStatus]}</Text>}
+      {!pack && <Text style={s.statusNote}>This lesson does not yet have an approved video or a confirmed location — Scripture and reflection only.</Text>}
       {post && (
-        <Cover title={pack.name} image={usableCoverImage(pack)} eyebrow="SEE THE PLACE" a11y={`Watch the reel: ${pack.name}`} onPress={() => onOpenPost(post.id)} style={{ marginTop: space.sm }} />
+        <Cover title={pack!.name} image={usableCoverImage(pack!)} eyebrow="SEE THE PLACE" a11y={`Watch the reel: ${pack!.name}`} onPress={() => onOpenPost(post.id)} style={{ marginTop: space.sm }} />
       )}
       {post && <Button label="Watch the real place" kind="ghost" onPress={() => onOpenPost(post.id)} />}
       <PubSection title="Scripture" first>
-        {pack.scripture.map((r) => <ScriptureEntry key={r.reference} reference={r.reference} summary={r.summary} passage={r.passage} />)}
+        {scripture.map((r) => <ScriptureEntry key={r.reference} reference={r.reference} summary={r.summary} passage={r.passage} />)}
       </PubSection>
-      <PubSection title="The story">{pack.story.slice(0, 2).map((p, i) => <Para key={i} lede={i === 0}>{p}</Para>)}</PubSection>
-      <PubSection title="Historical context"><ClaimBlock claims={pack.historicalContext} /></PubSection>
-      <PubSection title="Explore the place">
-        <View style={s.exploreRow}>
-          {pack.modernName && pack.modernName !== pack.name && <Text style={s.modernName}>Known today as {pack.modernName}</Text>}
-          {pack.coordinates && (
-            <Pressable onPress={() => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${pack.coordinates!.lat},${pack.coordinates!.lng}`)} accessibilityRole="link" accessibilityLabel={`Open ${pack.name} in Maps`} style={s.mapLink}>
-              <Icon name="pin" size={14} color={colors.gold} /><Text style={s.mapLinkText}>Open in Maps</Text>
-            </Pressable>
-          )}
-          {pack.identificationStatus && <Text style={s.statusNote}>{STATUS_NOTE[pack.identificationStatus]}</Text>}
-        </View>
-        {!!pack.interestingFacts?.length && pack.interestingFacts.map((a, i) => (
-          <View key={i} style={s.bullet}><View style={s.dot} /><Text style={s.bulletText}>{a}</Text></View>
-        ))}
-        {otherJourneys.length > 0 && <Text style={s.fine}>Also part of: {otherJourneys.map((j) => j.title).join(', ')}.</Text>}
-      </PubSection>
-      {pack.reflection && <PubSection title="Reflect"><Para italic>{pack.reflection}</Para></PubSection>}
-      <PubSection title="Remember">
-        <Para>{pack.spiritual}</Para>
-        <RememberCheck packId={pack.id} />
-      </PubSection>
-      <PrayerBlock title={`A prayer for ${pack.name}`} text={pack.prayer} anchors={pack.prayerAnchors} />
+      {pack && <PubSection title="The story">{pack.story.slice(0, 2).map((p, i) => <Para key={i} lede={i === 0}>{p}</Para>)}</PubSection>}
+      {pack && <PubSection title="Historical context"><ClaimBlock claims={pack.historicalContext} /></PubSection>}
+      {pack && (
+        <PubSection title="Explore the place">
+          <View style={s.exploreRow}>
+            {pack.modernName && pack.modernName !== pack.name && <Text style={s.modernName}>Known today as {pack.modernName}</Text>}
+            {pack.coordinates && (
+              <Pressable onPress={() => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${pack.coordinates!.lat},${pack.coordinates!.lng}`)} accessibilityRole="link" accessibilityLabel={`Open ${pack.name} in Maps`} style={s.mapLink}>
+                <Icon name="pin" size={14} color={colors.gold} /><Text style={s.mapLinkText}>Open in Maps</Text>
+              </Pressable>
+            )}
+            {pack.identificationStatus && <Text style={s.statusNote}>{STATUS_NOTE[pack.identificationStatus]}</Text>}
+          </View>
+          {!!pack.interestingFacts?.length && pack.interestingFacts.map((a, i) => (
+            <View key={i} style={s.bullet}><View style={s.dot} /><Text style={s.bulletText}>{a}</Text></View>
+          ))}
+          {otherJourneys.length > 0 && <Text style={s.fine}>Also part of: {otherJourneys.map((j) => j.title).join(', ')}.</Text>}
+        </PubSection>
+      )}
+      {pack?.reflection && <PubSection title="Reflect"><Para italic>{pack.reflection}</Para></PubSection>}
+      {pack && (
+        <PubSection title="Remember">
+          <Para>{pack.spiritual}</Para>
+          <RememberCheck packId={pack.id} />
+        </PubSection>
+      )}
+      {pack && <PrayerBlock title={`A prayer for ${pack.name}`} text={pack.prayer} anchors={pack.prayerAnchors} />}
       <View style={s.stopActions}>
         {!done && <Button label="Complete stop" onPress={() => void complete()} />}
         {done && !isLast && <Button label="Next destination ›" onPress={() => onChangeStop(stopIndex + 1)} />}

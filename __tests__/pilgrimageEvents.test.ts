@@ -1,6 +1,7 @@
 import { ERAS, eraById } from '../src/pilgrimage/eras';
-import { CANONICAL_EVENTS, eventById, eventsForJourney, adjacentEvents, journeysForEvent, chronologicalOrder } from '../src/pilgrimage/events';
-import { journeyById } from '../src/pilgrimage/journeys';
+import { CANONICAL_EVENTS, eventById, eventsForLocation, eventsForJourney, adjacentEvents, journeysForEvent, chronologicalOrder, timeline } from '../src/pilgrimage/events';
+import { journeyById, stopId } from '../src/pilgrimage/journeys';
+import { LOCATIONS } from '../src/data/locations';
 
 describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
   test('twelve eras, uniquely ordered and ided, per the approved chronological framework', () => {
@@ -11,21 +12,38 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
     expect(eraById('nope')).toBeUndefined();
   });
 
-  test('every canonical event is derived from an existing location, never fabricated', () => {
+  test('every canonical event is derived from an existing location\'s own scripture entries, never fabricated', () => {
     expect(CANONICAL_EVENTS.length).toBeGreaterThan(0);
     for (const e of CANONICAL_EVENTS) {
-      expect(e.locationIds).toEqual([e.id]);
+      expect(e.locationIds).toHaveLength(1);
+      expect(LOCATIONS[e.locationIds[0]]).toBeDefined();
       expect(e.era).toBeDefined();
-      expect(e.scriptureRefs.length).toBeGreaterThan(0);
+      expect(e.scriptureRefs.length).toBe(1);
+      expect(LOCATIONS[e.locationIds[0]].scripture.map((r) => r.reference)).toEqual(expect.arrayContaining(e.scriptureRefs));
     }
     expect(eventById('capernaum')?.title).toBe('Capernaum');
     expect(eventById('not-a-real-place')).toBeUndefined();
   });
 
+  test('a location with multiple scripture entries exposes multiple distinct canonical events (§1: one place can hold several events)', () => {
+    const capernaumEvents = eventsForLocation('capernaum');
+    expect(capernaumEvents.length).toBe(LOCATIONS['capernaum'].scripture.length);
+    expect(new Set(capernaumEvents.map((e) => e.id)).size).toBe(capernaumEvents.length); // every event has its own stable id
+    expect(capernaumEvents[0].id).toBe('capernaum'); // the general/first event keeps the location's own id for backward compatibility
+    expect(capernaumEvents[1].id).toBe('capernaum#1');
+    expect(capernaumEvents[1].title).not.toBe(capernaumEvents[0].title);
+  });
+
+  test('timeline() returns every canonical event in a single global chronological order', () => {
+    const t = timeline();
+    expect(t.length).toBe(CANONICAL_EVENTS.length);
+    for (let i = 1; i < t.length; i++) expect(t[i].order).toBeGreaterThanOrEqual(t[i - 1].order);
+  });
+
   test('a published journey exposes its events in stop order, with correct previous/next at the boundaries', () => {
     const journey = journeyById('footsteps-of-jesus')!;
     const seq = eventsForJourney(journey);
-    expect(seq.map((e) => e.id)).toEqual(journey.stops.map((s) => s.locationId));
+    expect(seq.map((e) => e.id)).toEqual(journey.stops.map((s) => stopId(s)));
 
     const first = adjacentEvents(journey, seq[0].id);
     expect(first.previous).toBeNull();

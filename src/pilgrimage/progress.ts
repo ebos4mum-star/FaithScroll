@@ -2,11 +2,12 @@ import type { Stores } from '../db/open';
 import type { Repository } from '../db/repository';
 import { dayStreak, longestStreak } from '../daily/streak';
 import { localDate } from '../daily/journey';
-import { journeyById, JOURNEYS, type JourneyDef } from './journeys';
+import { journeyById, stopId, JOURNEYS, type JourneyDef } from './journeys';
 
 const KEY = 'pilgrimage.state';
 
 /** One journey's progress: which stops (by location id) are complete, and when it was started. Never shrinks. */
+/** completedStopIds holds each completed stop's identity (src/pilgrimage/journeys.ts stopId: its eventId when set, else its locationId). */
 export interface JourneyProgress { completedStopIds: string[]; startedAt: number }
 export interface PilgrimageState {
   progress: Record<string, JourneyProgress>;
@@ -65,7 +66,7 @@ export function startedJourney(state: PilgrimageState, journeyId: string): Journ
 }
 export function journeyCompletion(state: PilgrimageState, journey: JourneyDef): { done: number; total: number; finished: boolean } {
   const p = state.progress[journey.id];
-  const done = journey.stops.filter((s) => p?.completedStopIds.includes(s.locationId)).length;
+  const done = journey.stops.filter((s) => p?.completedStopIds.includes(stopId(s))).length;
   return { done, total: journey.stops.length, finished: journey.stops.length > 0 && done === journey.stops.length };
 }
 
@@ -85,12 +86,14 @@ export async function startJourney(repo: Repository, journeyId: string): Promise
  * Daily Faith day through the SAME streak counter Five Minutes with God uses — never a second, competing counter.
  * `completeDay` only ever sets `completed_at` once (`coalesce`), so this is also safe to call more than once.
  */
-export async function completeStop(stores: Stores, journeyId: string, locationId: string): Promise<PilgrimageState> {
+export async function completeStop(stores: Stores, journeyId: string, stop: { locationId: string; eventId?: string }): Promise<PilgrimageState> {
   const state = await loadPilgrimage(stores.repo);
+  const key = stopId(stop);
   const p = state.progress[journeyId] ?? { completedStopIds: [], startedAt: Date.now() };
-  if (!p.completedStopIds.includes(locationId)) p.completedStopIds = [...p.completedStopIds, locationId];
+  if (!p.completedStopIds.includes(key)) p.completedStopIds = [...p.completedStopIds, key];
   state.progress[journeyId] = p;
-  if (state.firstExploredAt[locationId] === undefined) state.firstExploredAt[locationId] = Date.now();
+  // Passport stamps are per LOCATION (not per event), so visiting any event at a place stamps that place once.
+  if (state.firstExploredAt[stop.locationId] === undefined) state.firstExploredAt[stop.locationId] = Date.now();
   await save(stores.repo, state);
   const today = localDate();
   await stores.library.startDay(today, `pilgrimage:${journeyId}`).catch(() => {});
