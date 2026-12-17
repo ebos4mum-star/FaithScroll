@@ -1,15 +1,16 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { AccessibilityInfo, Dimensions, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { AccessibilityInfo, Dimensions, Image, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useReducedMotion } from '../ui/motion';
 import { Icon, type IconName } from '../ui/Icon';
 import { Scrim } from '../feed/Scrim';
 import { radius, serif, space, type } from '../theme';
+import { ONBOARDING_IMAGE_CREDITS } from './imageCredits';
 
 /**
- * First-launch onboarding (brief §3-§10). No photography is bundled with this codebase yet (see assets/ — only
- * icons and Bible text), so every screen here is a text-forward cinematic placeholder: a dark gradient field plus
- * serif type, not a fake photo of a real place. Swapping in the owner's licensed location photography is an
- * outstanding content task, not a code change — see the completion report.
+ * First-launch onboarding (brief §3-§10). Each screen is a bundled, commercially-licensed location photograph
+ * (assets/onboarding/, credits and license terms in imageCredits.ts — every one verified on its actual Wikimedia
+ * Commons license page, not assumed) under the same dark scrim/serif treatment used by Home's Reels overlay, so
+ * text stays legible over any photo without per-image tuning.
  *
  * The real "I was reading 1st Kings..." quotation on screen one needs the commenter's permission for commercial
  * use, which has not been obtained. __DEV__ shows the real quotation (so the owner can review the intended
@@ -28,7 +29,8 @@ interface ScreenDef {
   description: string;
   supporting?: string;
   button: string;
-  tone: [string, string]; // two-stop vertical gradient, darkest first
+  image: ReturnType<typeof require>;
+  creditFile: string;
 }
 
 const SCREENS: ScreenDef[] = [
@@ -37,27 +39,31 @@ const SCREENS: ScreenDef[] = [
     headline: 'Ever felt the same?',
     description: "That's why we created FaithScroll. To take you beyond the pages and into the real world of the Bible.",
     button: 'Take Me There',
-    tone: ['#1A1712', '#0E0C09'],
+    image: require('../../assets/onboarding/jerusalem.jpg'),
+    creditFile: 'jerusalem.jpg',
   },
   {
     headline: 'Real places. Timeless stories.',
     description: "Walk where Jesus walked. Explore ancient cities, sacred landscapes and the places you've spent your life reading about.",
     supporting: 'The biblical world, one swipe away.',
     button: 'Keep Exploring',
-    tone: ['#15201C', '#0C1412'],
+    image: require('../../assets/onboarding/galilee.jpg'),
+    creditFile: 'galilee.jpg',
   },
   {
     headline: 'Know the places. Understand the Scriptures.',
     description: 'Discover the geography, history and culture behind the verses. See where it happened and understand Scripture in a whole new way.',
     supporting: 'Go beyond reading. Discover the context.',
     button: 'Go Deeper',
-    tone: ['#1C1710', '#110D08'],
+    image: require('../../assets/onboarding/capernaum.jpg'),
+    creditFile: 'capernaum.jpg',
   },
   {
     headline: 'Less doomscrolling. More soul scrolling.',
     description: 'Fill your feed with faith, your mind with Scripture and your heart with encouragement. Make every scroll count.',
     button: 'Start My Journey',
-    tone: ['#171420', '#0D0B12'],
+    image: require('../../assets/onboarding/gethsemane.jpg'),
+    creditFile: 'gethsemane.jpg',
   },
 ];
 const PRODUCTION_SAFE_QUOTE = 'Have you ever been reading the Bible and wondered what those places actually looked like?';
@@ -108,11 +114,12 @@ export function OnboardingFlow({ onDone }: { onDone: () => void }) {
 }
 
 function OnboardingPanel({ screen, width, height, devQuote }: { screen: ScreenDef; width: number; height: number; devQuote: boolean }) {
+  const credit = ONBOARDING_IMAGE_CREDITS.find((c) => c.file === screen.creditFile);
   return (
-    <View style={{ width, height, backgroundColor: screen.tone[1] }}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: screen.tone[0] }]} />
+    <View style={{ width, height, backgroundColor: '#0B0A08' }}>
+      <Image source={screen.image} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
       <Scrim from="top" height={height * 0.55} />
-      <Scrim from="bottom" height={height * 0.5} />
+      <Scrim from="bottom" height={height * 0.6} />
       <View style={styles.content} pointerEvents="box-none">
         {screen.eyebrow && (
           <Text style={styles.quote}>{(devQuote && __DEV__) ? screen.eyebrow : PRODUCTION_SAFE_QUOTE}</Text>
@@ -121,6 +128,7 @@ function OnboardingPanel({ screen, width, height, devQuote }: { screen: ScreenDe
         <Text style={styles.description}>{screen.description}</Text>
         {screen.supporting && <Text style={styles.supporting}>{screen.supporting}</Text>}
       </View>
+      {credit && <Text style={styles.credit} pointerEvents="none">{credit.attribution}</Text>}
     </View>
   );
 }
@@ -141,4 +149,5 @@ const styles = StyleSheet.create({
   primary: { flex: 1, backgroundColor: GOLD, borderRadius: radius.pill, paddingVertical: space.md, alignItems: 'center' },
   primaryT: { color: '#1A1408', fontWeight: '700', fontSize: type.bodyLg },
   footer: { position: 'absolute', bottom: space.xs, left: 0, right: 0, textAlign: 'center', color: DIM, fontSize: type.caption },
+  credit: { position: 'absolute', bottom: 168, right: space.md, color: 'rgba(241,234,217,0.45)', fontSize: type.caption },
 });
