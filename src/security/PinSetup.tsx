@@ -6,6 +6,7 @@ import { deviceSecretStore } from './secureStore';
 import { availableBiometricKind, authenticateWithBiometrics, type BiometricKind } from './biometrics';
 import { setAutoLock, setBiometricEnabled, setPinEnabled } from './settings';
 import { Icon } from '../ui/Icon';
+import { Alert } from '../ui/alert';
 import { Button, ScreenTitle } from '../ui/kit';
 import { colors, radius, serif, space, type } from '../theme';
 import { PinDots, PinKeypad } from './PinPad';
@@ -80,11 +81,16 @@ export function PinSetupFlow({ repo, onCancel, onDone }: { repo: Repository; onC
     const finish = async (useBiometric: boolean) => {
       setBusy(true);
       try {
+        // setPin (the secure-storage write) always runs before setPinEnabled, so an interruption here leaves PIN
+        // protection off — never a half-finished state where protection reads "on" but no credential exists,
+        // which would lock the person out with nothing to unlock with.
         await setPin(deviceSecretStore, first, recoveryKey);
         await setPinEnabled(repo, true);
         await setAutoLock(repo, 'immediate');
         await setBiometricEnabled(repo, useBiometric);
         setStep('done');
+      } catch {
+        Alert.alert("Couldn't finish setup", 'Please try again.');
       } finally { setBusy(false); }
     };
     return (

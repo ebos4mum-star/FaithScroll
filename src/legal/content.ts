@@ -41,7 +41,7 @@ export const PRIVACY: LegalDoc = {
 export const TERMS: LegalDoc = {
   id: 'terms', title: 'Terms of use',
   sections: [
-    { title: 'About FaithScroll', text: 'FaithScroll is a free app for discovering the places, people and stories of the Bible through short videos made by others, with short educational notes, prayers and reflections. It is not a Bible reader and does not replace Scripture, your church, or professional advice.' },
+    { title: 'About FaithScroll', text: 'FaithScroll brings Scripture and the biblical world together: a complete offline Bible, short videos made by others about the places, people and stories of the Bible, short educational notes, prayers and reflections. It does not replace your church or professional advice, and its own teaching text is not a substitute for Scripture itself.' },
     { title: 'Content from others', text: 'Videos belong to their creators and are shown through the platforms’ own embed players, with credit. Educational notes marked “Pending expert review” have not yet been checked by named scholars or clergy; verify important details with trustworthy sources. Creators can ask for their videos to be removed.' },
     { title: 'Community rules', text: 'If you use community features you agree to follow the community guidelines. We may hide content and restrict accounts that break them. You are responsible for what you post. Do not post anything unlawful, abusive, deceptive, or that targets a person.' },
     { title: 'Not emergency or professional help', text: 'Prayer and encouragement are not a substitute for medical, mental-health, legal or emergency services. If you or someone else is in danger, contact your local emergency number.' },

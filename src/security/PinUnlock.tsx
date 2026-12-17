@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Repository } from '../db/repository';
-import { recoverWithKey, tryUnlock } from './pin';
+import { recoverWithKey, tryUnlock, type UnlockResult } from './pin';
 import { deviceSecretStore } from './secureStore';
 import { availableBiometricKind, authenticateWithBiometrics, type BiometricKind } from './biometrics';
 import { isBiometricEnabled } from './settings';
@@ -46,12 +46,15 @@ export function PinUnlockScreen({ repo, onUnlocked }: { repo: Repository; onUnlo
     setEntry(next);
     if (next.length === 6) {
       setVerifying(true);
-      const r = await tryUnlock(deviceSecretStore, next);
+      // A secure-storage read failure here must read as "try again", never as a match: it is caught, not thrown,
+      // and never reaches onUnlocked().
+      let failedToCheck = false;
+      const r = await tryUnlock(deviceSecretStore, next).catch((): UnlockResult => { failedToCheck = true; return { ok: false }; });
       setVerifying(false);
-      if (r.ok) { onUnlocked(); return; }
       setEntry('');
+      if (r.ok) { onUnlocked(); return; }
       if (r.lockedForMs) { setLockedForMs(r.lockedForMs); setError(null); }
-      else setError('Incorrect PIN. Try again.');
+      else setError(failedToCheck ? "Couldn't check your PIN. Please try again." : 'Incorrect PIN. Try again.');
     }
   };
 
@@ -88,11 +91,19 @@ function RecoveryPanel({ onBack, onUnlocked }: { onBack: () => void; onUnlocked:
   const [pin1, setPin1] = useState('');
   const [pin2, setPin2] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const submit = async () => {
     if (pin1.length !== 6 || pin1 !== pin2) { setError('Enter the same new six-digit PIN twice.'); return; }
-    const ok = await recoverWithKey(deviceSecretStore, key, pin1);
-    if (!ok) { setError('That recovery key is not correct.'); return; }
-    onUnlocked();
+    setBusy(true);
+    try {
+      const ok = await recoverWithKey(deviceSecretStore, key, pin1);
+      if (!ok) { setError('That recovery key is not correct.'); return; }
+      onUnlocked();
+    } catch {
+      setError("Couldn't reset your PIN. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <View style={s.page}>
@@ -105,8 +116,9 @@ function RecoveryPanel({ onBack, onUnlocked }: { onBack: () => void; onUnlocked:
         <TextInput value={pin1} onChangeText={setPin1} keyboardType="number-pad" maxLength={6} secureTextEntry placeholder="New six-digit PIN" placeholderTextColor={colors.textFaint} style={s.input} accessibilityLabel="New PIN" />
         <TextInput value={pin2} onChangeText={setPin2} keyboardType="number-pad" maxLength={6} secureTextEntry placeholder="Confirm new PIN" placeholderTextColor={colors.textFaint} style={s.input} accessibilityLabel="Confirm new PIN" />
         {error && <Text style={s.error}>{error}</Text>}
+        {busy && <ActivityIndicator color={colors.gold} />}
       </View>
-      <Button label="Reset PIN" onPress={() => void submit()} disabled={!key.trim() || pin1.length !== 6} />
+      <Button label="Reset PIN" onPress={() => void submit()} disabled={!key.trim() || pin1.length !== 6 || busy} />
     </View>
   );
 }

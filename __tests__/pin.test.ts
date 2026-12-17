@@ -39,6 +39,39 @@ describe('PIN security (app-lock, not database encryption)', () => {
     expect(await a.getItem('faithscroll.pin.v1')).not.toBe(await b.getItem('faithscroll.pin.v1'));
   });
 
+  it('still unlocks a credential written before rounds was stored alongside it (pre-versioning upgrade path)', async () => {
+    const store = fakeStore();
+    await setPin(store, '555555', generateRecoveryKey());
+    // Simulate a credential written by a build that predates the `rounds` field: strip it back out, leaving the
+    // hash as it would have been computed under this project's one shipped legacy round count.
+    const stored = JSON.parse((await store.getItem('faithscroll.pin.v1'))!);
+    delete stored.rounds;
+    // Re-derive the hash the way the legacy (rounds-less) build actually would have, so this test does not merely
+    // assume today's hash happens to still match — it rebuilds the specific legacy digest from scratch.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { pbkdf2 } = require('@noble/hashes/pbkdf2.js');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { sha256 } = require('@noble/hashes/sha2.js');
+    const salt = Uint8Array.from(stored.saltHex.match(/.{2}/g).map((h: string) => parseInt(h, 16)));
+    const legacyHash = Array.from(pbkdf2(sha256, '555555', salt, { c: 100_000, dkLen: 32 }), (b) => (b as number).toString(16).padStart(2, '0')).join('');
+    stored.hash = legacyHash;
+    await store.setItem('faithscroll.pin.v1', JSON.stringify(stored));
+    expect((await tryUnlock(store, '555555')).ok).toBe(true);
+    expect((await tryUnlock(store, '000000')).ok).toBe(false);
+  });
+
+  it('serializes concurrent unlock attempts so a race cannot dodge the attempt counter', async () => {
+    const store = fakeStore();
+    await setPin(store, '555555', generateRecoveryKey());
+    // Fire five wrong attempts "at once" (no await between them) — if they raced instead of serializing, some
+    // could read the same stale attempt count and the throttle would never engage.
+    const results = await Promise.all(Array.from({ length: 5 }, () => tryUnlock(store, '000000')));
+    expect(results.every((r) => !r.ok)).toBe(true);
+    const sixth = await tryUnlock(store, '555555');
+    expect(sixth.ok).toBe(false);
+    expect(sixth.lockedForMs).toBeGreaterThan(0);
+  });
+
   it('throttles after repeated failed attempts instead of allowing unlimited guesses', async () => {
     const store = fakeStore();
     await setPin(store, '555555', generateRecoveryKey());

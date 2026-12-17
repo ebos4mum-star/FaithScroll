@@ -23,14 +23,21 @@ export interface SecretStore {
 // keychain/keystore plus the failed-attempt throttle (THROTTLE_AFTER/THROTTLE_MS below) are. This round count is
 // tuned instead for pure-JS PBKDF2 on Hermes (no JIT for this kind of hot loop) to stay well under a second on
 // real hardware, since it runs synchronously on the JS thread on every unlock attempt, not only at setup.
-const ROUNDS = 10_000;
+//
+// CURRENT_ROUNDS is only ever used to derive a *new* credential (setPin/changePin/recoverWithKey). Verifying an
+// *existing* one always uses the rounds number stored alongside that credential's own salt+hash (see
+// StoredSecret.rounds), never this constant — so lowering this value here can never silently lock out someone
+// whose PIN was derived under a higher round count; it only takes effect the next time they set or recover a PIN.
+// LEGACY_ROUNDS is what every credential wrote before this field existed (this project's one shipped value, 100k).
+const CURRENT_ROUNDS = 10_000;
+const LEGACY_ROUNDS = 100_000;
 const KEY_LEN = 32;
 
 const toHex = (b: Uint8Array): string => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
 const fromHex = (s: string): Uint8Array => Uint8Array.from(s.match(/.{2}/g)?.map((h) => parseInt(h, 16)) ?? []);
 
-function deriveHash(secret: string, salt: Uint8Array): string {
-  return toHex(pbkdf2(sha256, secret, salt, { c: ROUNDS, dkLen: KEY_LEN }));
+function deriveHash(secret: string, salt: Uint8Array, rounds: number): string {
+  return toHex(pbkdf2(sha256, secret, salt, { c: rounds, dkLen: KEY_LEN }));
 }
 
 /** Constant-time-ish compare: both are fixed-length hex digests of the same length, so this avoids a short-circuit on length alone. */
@@ -41,7 +48,7 @@ function secureEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-interface StoredSecret { saltHex: string; hash: string }
+interface StoredSecret { saltHex: string; hash: string; rounds?: number }
 
 const KEYS = {
   pin: 'faithscroll.pin.v1',
@@ -61,12 +68,12 @@ async function readSecret(store: SecretStore, key: string): Promise<StoredSecret
 async function writeSecret(store: SecretStore, key: string, secret: string): Promise<void> {
   const salt = randomBytes(16);
   const saltHex = toHex(salt);
-  await store.setItem(key, JSON.stringify({ saltHex, hash: deriveHash(secret, salt) } satisfies StoredSecret));
+  await store.setItem(key, JSON.stringify({ saltHex, hash: deriveHash(secret, salt, CURRENT_ROUNDS), rounds: CURRENT_ROUNDS } satisfies StoredSecret));
 }
 async function verifySecret(store: SecretStore, key: string, candidate: string): Promise<boolean> {
   const stored = await readSecret(store, key);
   if (!stored) return false;
-  return secureEqual(deriveHash(candidate, fromHex(stored.saltHex)), stored.hash);
+  return secureEqual(deriveHash(candidate, fromHex(stored.saltHex), stored.rounds ?? LEGACY_ROUNDS), stored.hash);
 }
 
 /** A four-group recovery key, e.g. "7F3K-9QRT-2LMX-4H8Z", from a cryptographically random 16-byte value. Not a real
@@ -105,7 +112,19 @@ const THROTTLE_MS = [0, 0, 0, 0, 0, 30_000, 60_000, 5 * 60_000, 15 * 60_000, 60 
 
 export interface UnlockResult { ok: boolean; lockedForMs?: number }
 
-export async function tryUnlock(store: SecretStore, pin: string, now = Date.now()): Promise<UnlockResult> {
+// Serializes tryUnlock calls per store instance, so two concurrent attempts (a stray double-tap, or the
+// auto-prompted biometric firing alongside a manual PIN submit) can't both read the same attempt count and race
+// past the throttle — each call fully reads, checks and writes the attempt counter before the next one starts.
+const unlockQueues = new WeakMap<SecretStore, Promise<unknown>>();
+
+export function tryUnlock(store: SecretStore, pin: string, now = Date.now()): Promise<UnlockResult> {
+  const prior = unlockQueues.get(store) ?? Promise.resolve();
+  const next = prior.then(() => tryUnlockSerialized(store, pin, now), () => tryUnlockSerialized(store, pin, now));
+  unlockQueues.set(store, next.catch(() => {}));
+  return next;
+}
+
+async function tryUnlockSerialized(store: SecretStore, pin: string, now: number): Promise<UnlockResult> {
   const lockedUntilRaw = await store.getItem(KEYS.lockedUntil);
   const lockedUntil = lockedUntilRaw ? Number(lockedUntilRaw) : 0;
   if (lockedUntil > now) return { ok: false, lockedForMs: lockedUntil - now };

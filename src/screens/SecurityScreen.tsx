@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import type { Repository } from '../db/repository';
 import { Alert } from '../ui/alert';
 import { changePin, clearPin, tryUnlock } from '../security/pin';
@@ -104,20 +104,29 @@ function Row({ icon, title, value, right }: { icon: IconName; title: string; val
 
 function DisableConfirm({ repo, onCancel, onDisabled }: { repo: Repository; onCancel: () => void; onDisabled: () => void }) {
   const [entry, setEntry] = useState('');
+  const [busy, setBusy] = useState(false);
   const confirm = async () => {
-    const r = await tryUnlock(deviceSecretStore, entry);
-    if (!r.ok) { Alert.alert('Incorrect PIN', 'Enter your current PIN to disable protection.'); return; }
-    await clearPin(deviceSecretStore);
-    await setPinEnabled(repo, false);
-    onDisabled();
+    setBusy(true);
+    try {
+      const r = await tryUnlock(deviceSecretStore, entry);
+      if (!r.ok) { Alert.alert('Incorrect PIN', 'Enter your current PIN to disable protection.'); return; }
+      await clearPin(deviceSecretStore);
+      await setPinEnabled(repo, false);
+      onDisabled();
+    } catch {
+      Alert.alert("Couldn't check your PIN", 'Please try again.');
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <Card>
       <Text style={s.label}>Enter your PIN to disable protection</Text>
       <PinEntryField value={entry} onChange={setEntry} />
+      {busy && <ActivityIndicator color={colors.gold} />}
       <View style={s.row}>
-        <Button label="Cancel" kind="ghost" onPress={onCancel} />
-        <Button label="Disable" kind="danger" onPress={() => void confirm()} disabled={entry.length !== 6} />
+        <Button label="Cancel" kind="ghost" onPress={onCancel} disabled={busy} />
+        <Button label="Disable" kind="danger" onPress={() => void confirm()} disabled={entry.length !== 6 || busy} />
       </View>
     </Card>
   );
@@ -128,11 +137,19 @@ function ChangePinFlow({ onCancel, onDone }: { onCancel: () => void; onDone: () 
   const [next, setNext] = useState('');
   const [confirmNext, setConfirmNext] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const submit = async () => {
     if (next.length !== 6 || next !== confirmNext) { setError("New PINs don't match."); return; }
-    const ok = await changePin(deviceSecretStore, current, next);
-    if (!ok) { setError('Incorrect current PIN.'); return; }
-    onDone();
+    setBusy(true);
+    try {
+      const ok = await changePin(deviceSecretStore, current, next);
+      if (!ok) { setError('Incorrect current PIN.'); return; }
+      onDone();
+    } catch {
+      setError("Couldn't change your PIN. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <Card>
@@ -143,9 +160,10 @@ function ChangePinFlow({ onCancel, onDone }: { onCancel: () => void; onDone: () 
       <Text style={s.label}>Confirm new PIN</Text>
       <PinEntryField value={confirmNext} onChange={setConfirmNext} />
       {error && <Text style={s.error}>{error}</Text>}
+      {busy && <ActivityIndicator color={colors.gold} />}
       <View style={s.row}>
-        <Button label="Cancel" kind="ghost" onPress={onCancel} />
-        <Button label="Save" onPress={() => void submit()} disabled={current.length !== 6 || next.length !== 6} />
+        <Button label="Cancel" kind="ghost" onPress={onCancel} disabled={busy} />
+        <Button label="Save" onPress={() => void submit()} disabled={current.length !== 6 || next.length !== 6 || busy} />
       </View>
     </Card>
   );
