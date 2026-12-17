@@ -43,7 +43,22 @@ export const JOURNEYS: JourneyDef[] = [
   { id: 'kingdom-of-david', title: 'The Kingdom of David', intro: "From the fields of Bethlehem to the throne in Jerusalem.", estMinutes: 20, geographicalOverview: 'Judea, centred on Bethlehem and Jerusalem.', published: false, stops: [] },
   { id: 'seven-churches-of-revelation', title: 'The Seven Churches of Revelation', intro: 'Ephesus, Smyrna, Pergamum, Thyatira, Sardis, Philadelphia and Laodicea.', estMinutes: 30, geographicalOverview: 'Western Asia Minor (modern western Türkiye).', published: false, stops: [] },
   { id: 'women-of-the-bible', title: 'Women of the Bible', intro: 'The places where Ruth, Mary, Mary Magdalene and others lived out their part of the story.', estMinutes: 25, geographicalOverview: 'Spans Judea and Galilee.', published: false, stops: [] },
-  { id: 'miracles-of-jesus', title: 'The Miracles of Jesus', intro: 'The towns and shoreline where Jesus healed, fed and calmed storms.', estMinutes: 25, geographicalOverview: 'Mostly around the Sea of Galilee.', published: false, stops: [] },
+  {
+    id: 'miracles-of-jesus', title: 'The Miracles of Jesus',
+    intro: 'The towns and shoreline where Jesus healed, fed and calmed storms — the same real places as "In the Footsteps of Jesus", gathered here around one theme.',
+    estMinutes: 25, geographicalOverview: 'Mostly around the Sea of Galilee.',
+    published: true,
+    // Reuses the same approved locations as 'footsteps-of-jesus' (no new content, per spec §5 "the same location can
+    // appear in multiple journeys"), ordered around their miracles.pack field (src/data/depth.ts) rather than the
+    // Gospel narrative's own order.
+    stops: [
+      { locationId: 'cana' },
+      { locationId: 'capernaum' },
+      { locationId: 'feeding5000' },
+      { locationId: 'galilee' },
+      { locationId: 'jericho' },
+    ],
+  },
   { id: 'genesis-to-revelation', title: 'From Genesis to Revelation', intro: 'A long-form journey across the whole biblical story, place by place.', estMinutes: 90, geographicalOverview: 'The whole biblical world, Mesopotamia to Rome.', published: false, stops: [] },
 ];
 
