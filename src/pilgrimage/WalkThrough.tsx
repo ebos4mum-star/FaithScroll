@@ -99,15 +99,20 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
         {journey.stops.map((st_, i) => {
           const done = completed.has(stopId(st_));
           const current = i === firstUpcoming;
+          // When a stop is one specific sub-event (not just "the whole location"), show ITS title/reference —
+          // otherwise every sub-event at the same place would look identical in this list (same name, same verse).
+          const ev = st_.eventId ? eventById(st_.eventId) : undefined;
+          const name = ev && ev.id !== st_.locationId ? `${stopName(posts, st_.locationId)}: ${ev.title}` : stopName(posts, st_.locationId);
+          const ref = ev?.scriptureRefs[0] ?? stopPack(posts, st_.locationId)?.scripture[0]?.reference ?? '';
           return (
-            <Pressable key={`${st_.locationId}-${i}`} onPress={() => onOpenStop(i)} accessibilityRole="button" accessibilityLabel={`${stopName(posts, st_.locationId)}, stop ${i + 1}${done ? ', completed' : current ? ', current stop' : ''}`} style={s.mapRow}>
+            <Pressable key={`${st_.locationId}-${i}`} onPress={() => onOpenStop(i)} accessibilityRole="button" accessibilityLabel={`${name}, stop ${i + 1}${done ? ', completed' : current ? ', current stop' : ''}`} style={s.mapRow}>
               <View style={s.mapLine}>
                 <View style={[s.mapDot, done ? s.mapDotDone : current ? s.mapDotCurrent : s.mapDotUpcoming]} />
                 {i < journey.stops.length - 1 && <View style={s.mapConnector} />}
               </View>
               <View style={{ flex: 1, paddingBottom: space.lg }}>
-                <Text style={s.mapStopName}>{stopName(posts, st_.locationId)}</Text>
-                <Text style={s.mapStopMeta}>{stopPack(posts, st_.locationId)?.scripture[0]?.reference ?? ''}{done ? ' · Completed' : current ? ' · Current' : ''}</Text>
+                <Text style={s.mapStopName}>{name}</Text>
+                <Text style={s.mapStopMeta}>{ref}{done ? ' · Completed' : current ? ' · Current' : ''}</Text>
               </View>
             </Pressable>
           );
