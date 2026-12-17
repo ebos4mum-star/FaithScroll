@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { BibleNavContext } from './src/scripture/nav';
-import { ActivityIndicator, BackHandler, Pressable, StatusBar, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, BackHandler, Platform, Pressable, StatusBar, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './src/ui/Icon';
 import { FeedScreen } from './src/feed/FeedScreen';
@@ -14,6 +14,7 @@ import { getStores } from './src/db/open';
 import { maybeSyncCatalog } from './src/catalog/auto';
 import { POSTS } from './src/data/posts';
 import { interestOptions, loadPrefs, savePrefs, type Appearance } from './src/state/prefs';
+import { expoReminderAdapter, migrateLegacyReminders } from './src/daily/reminders';
 import { colors, lazyStyles, serif, setScheme, space, type, radius } from './src/theme';
 import { primaryOf, session } from './src/state/session';
 import { handleBack } from './src/state/back';
@@ -90,7 +91,17 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   }, [tab, setTab]);
 
   useEffect(() => {
-    getStores().then(async (s) => { const p = await loadPrefs(s.repo); onAppearance(p.appearance); if (!p.onboarded) await savePrefs(s.repo, { onboarded: true }); }).catch(() => {});
+    getStores().then(async (s) => {
+      const p = await loadPrefs(s.repo);
+      onAppearance(p.appearance);
+      if (!p.onboarded) await savePrefs(s.repo, { onboarded: true });
+      // One-time: installs from before reminders had stable identifiers could otherwise end up with a duplicate,
+      // uncancellable "Five Minutes with God" notification alongside a correctly identified new one.
+      if (!p.remindersMigrated && Platform.OS !== 'web') {
+        await migrateLegacyReminders(expoReminderAdapter(), { reminder: p.reminder, heartReminder: p.heartReminder }).catch(() => {});
+        await savePrefs(s.repo, { remindersMigrated: true });
+      }
+    }).catch(() => {});
   }, [onAppearance]);
 
   // Background catalog refresh (static files only; no-op unless a catalog URL is configured at build time).

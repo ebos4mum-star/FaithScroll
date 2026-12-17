@@ -2,10 +2,20 @@ import type { Stores } from '../db/open';
 import type { Repository } from '../db/repository';
 import { localDate } from '../daily/journey';
 import { topicById, DEFAULT_FEATURED } from './topics';
-import { cardById } from './cards';
+import { cardById, type EncouragementCard } from './cards';
 
 const KEY = 'heart.state';
 export const HEART_PACK_PREFIX = 'heart:';
+/** packId prefix for a private reflection written against one encouragement card (src/db/library reflections, kind 'free'). */
+export const HEART_REFLECTION_PREFIX = 'heart-reflection:';
+export const heartReflectionPackId = (topicId: string, cardId: string): string => `${HEART_REFLECTION_PREFIX}${topicId}:${cardId}`;
+export const isHeartReflectionId = (id: string): boolean => id.startsWith(HEART_REFLECTION_PREFIX);
+/** Parses a heart-reflection packId back into its card, for display ("Topic — Card title"). */
+export const heartReflectionCard = (id: string): EncouragementCard | null => {
+  if (!isHeartReflectionId(id)) return null;
+  const cardId = id.slice(HEART_REFLECTION_PREFIX.length).split(':')[1];
+  return cardId ? cardById(cardId) : null;
+};
 
 export interface SavedEncouragement { cardId: string; savedAt: number }
 export interface HeartState {

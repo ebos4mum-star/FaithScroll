@@ -1,5 +1,7 @@
 import { useBackHandler } from '../state/back';
 import { isReadingId, localDate, REF_PREFIX } from '../daily/journey';
+import { heartReflectionCard } from '../heart/state';
+import { cancelAllReminders, expoReminderAdapter } from '../daily/reminders';
 import { dayStreak } from '../daily/streak';
 import { PUBLISHED_JOURNEYS, journeyById } from '../pilgrimage/journeys';
 import { journeyCompletion, loadPilgrimage, mergePilgrimage, savePilgrimage } from '../pilgrimage/progress';
@@ -336,7 +338,12 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
   const eraseAll = () => Alert.alert('Delete all your data on this device?', 'This permanently deletes your notes, reflections, saved posts and prayers, Daily Faith progress, your own prayer requests, viewing history, feed position and settings. Export a backup first if you want to keep any of it.', [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete everything', style: 'destructive', onPress: async () => {
-      try { await stores.repo.eraseAllPersonalData(); clearPosition(); clearEmbedConsent(); setMsg('Everything was deleted from this device. Close and reopen FaithScroll to start fresh.'); }
+      try {
+        await stores.repo.eraseAllPersonalData();
+        clearPosition(); clearEmbedConsent();
+        if (Platform.OS !== 'web') await cancelAllReminders(expoReminderAdapter()).catch(() => {});
+        setMsg('Everything was deleted from this device. Close and reopen FaithScroll to start fresh.');
+      }
       catch (e) { setMsg(`Could not delete everything: ${(e as Error).message}`); }
     } },
   ]);
@@ -421,7 +428,12 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
     }).catch(() => {});
     return () => { alive = false; };
   }, [stores, view, version, bump]);
-  const name = (id: string) => (isReadingId(id) ? id.slice(REF_PREFIX.length) : posts.find((p) => p.pack.id === id)?.pack.name ?? id);
+  const name = (id: string) => {
+    if (isReadingId(id)) return id.slice(REF_PREFIX.length);
+    const heartCard = heartReflectionCard(id);
+    if (heartCard) return `For Your Heart · ${heartCard.title}`;
+    return posts.find((p) => p.pack.id === id)?.pack.name ?? id;
+  };
   const back = () => setView('home');
   const openJourney = (id: string) => { setJourneyId(id); setView('journey'); };
   const openStop = (i: number) => { setStopIndex(i); setView('stop'); };

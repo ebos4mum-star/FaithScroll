@@ -220,14 +220,18 @@ describe('trivia interleave & reminders', () => {
     expect(parseTime('07:30')).toEqual({ hour: 7, minute: 30 });
     expect(parseTime('25:00')).toBeNull();
     const calls: string[] = [];
-    const ad = (granted: boolean): ReminderAdapter => ({ requestPermission: async () => granted, cancelAll: async () => void calls.push('cancel'), scheduleDaily: async (h, m) => void calls.push(`s${h}:${m}`) });
+    const ad = (granted: boolean): ReminderAdapter => ({ requestPermission: async () => granted, cancelAll: async () => void calls.push('cancel'), scheduleDaily: async (h, m) => void calls.push(`s${h}:${m}`), cancelEverything: async () => void calls.push('cancelEverything') });
     expect((await applyReminder(ad(true), '07:30')).ok).toBe(true);
     expect(calls).toEqual(['cancel', 's7:30']);
     calls.length = 0;
+    // Permission denied must not cancel an already-working reminder: nothing in `calls`.
     expect((await applyReminder(ad(false), '07:30')).ok).toBe(false);
-    expect(calls).toEqual(['cancel']);
+    expect(calls).toEqual([]);
     expect((await applyReminder(ad(true), null)).ok).toBe(true);
+    calls.length = 0;
+    // Invalid input must not cancel an already-working reminder either.
     expect((await applyReminder(ad(true), 'abc')).ok).toBe(false);
+    expect(calls).toEqual([]);
   });
 });
 

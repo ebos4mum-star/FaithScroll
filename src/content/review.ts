@@ -1,4 +1,4 @@
-import type { LocationPack, MediaReview, PackReview, Post, ReviewSignoff } from '../types';
+import type { CardReview, LocationPack, MediaReview, PackReview, Post, ReviewSignoff } from '../types';
 
 /**
  * Human-review gate (audit CT-01). These helpers only READ attestations that a named person recorded in the content files.
@@ -22,3 +22,10 @@ export function mediaReviewGaps(m?: MediaReview): string[] {
 export const postReviewGaps = (p: Pick<Post, 'pack' | 'mediaReview'>) => [...packReviewGaps(p.pack), ...mediaReviewGaps(p.mediaReview)];
 export const isPackReviewed = (pack: Pick<LocationPack, 'review'>) => packReviewGaps(pack).length === 0;
 export const isPostReviewed = (p: Pick<Post, 'pack' | 'mediaReview'>) => postReviewGaps(p).length === 0;
+
+/** Same human-review gate (CT-01) applied to one For Your Heart encouragement card: biblical accuracy + theological review. */
+export const CARD_REVIEW_KINDS: [keyof CardReview, string][] = [['biblical', 'Biblical accuracy'], ['theological', 'Theological review']];
+export function cardReviewGaps(review: CardReview | undefined): string[] {
+  return CARD_REVIEW_KINDS.filter(([k]) => !okSignoff(review?.[k])).map(([, label]) => `${label} sign-off (reviewer name and YYYY-MM-DD date)`);
+}
+export const isCardApproved = (review: CardReview | undefined) => cardReviewGaps(review).length === 0;

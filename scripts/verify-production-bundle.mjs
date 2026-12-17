@@ -15,7 +15,7 @@ if (!existsSync(dir)) { console.error(`verify: no such build directory ${dir}`);
 const tmp = join(root, 'admin', '.build');
 mkdirSync(tmp, { recursive: true });
 const outfile = join(tmp, 'dev-markers.mjs');
-await build({ stdin: { contents: "export * from '../../src/data/devContent'; export { default as ENTRIES } from '../../content/entries.json';", resolveDir: tmp, loader: 'ts' }, outfile, bundle: true, platform: 'node', format: 'esm', target: 'node20', logLevel: 'error', loader: { '.json': 'json' }, absWorkingDir: root, define: { __DEV__: 'true' } });
+await build({ stdin: { contents: "export * from '../../src/data/devContent'; export { default as ENTRIES } from '../../content/entries.json'; export { DRAFT_CARDS } from '../../src/heart/draftCards';", resolveDir: tmp, loader: 'ts' }, outfile, bundle: true, platform: 'node', format: 'esm', target: 'node20', logLevel: 'error', loader: { '.json': 'json' }, absWorkingDir: root, define: { __DEV__: 'true' } });
 const dev = await import(pathToFileURL(outfile).href + '?t=' + Date.now());
 rmSync(outfile, { force: true });
 
@@ -26,6 +26,11 @@ const addId = (v) => { if (typeof v === 'string' && /[-\d]/.test(v) && v.length 
 for (const p of dev.POSTS) { addId(p.id); add(p.title); add(p.media?.url); addId(p.pack?.id); }
 for (const q of dev.DEV_TRIVIA) addId(q.id);
 for (const e of dev.ENTRIES.entries ?? []) { addId(e.id); add(e.title); add(e.url); add(e.notes, 12); }
+// For Your Heart draft encouragement cards: none is approved yet (see src/content/review.ts isCardApproved), so none of
+// their ids or original commentary may appear in a production bundle either. Titles are deliberately excluded: many are
+// short, exact phrases also found verbatim in the bundled public-domain WEB Bible text itself (e.g. "Jesus wept"), which
+// would make every production build fail this check for an unrelated, legitimate reason.
+for (const c of dev.DRAFT_CARDS) { addId(c.id); add(c.encouragement, 30); }
 
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = walk(dir);

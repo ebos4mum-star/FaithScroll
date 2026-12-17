@@ -6,11 +6,14 @@ import type { SqlDb } from '../src/db/types';
 import type { Stores } from '../src/db/open';
 import { POSTS } from '../src/data/posts';
 import { TOPICS, CATEGORIES, DEFAULT_FEATURED, SEARCH_ALIASES, topicById } from '../src/heart/topics';
-import { CARDS, cardsForTopic, cardById } from '../src/heart/cards';
+import { CARDS, ALL_DRAFT_CARDS, HAS_DEV_HEART_CONTENT, cardsForTopic, cardById } from '../src/heart/cards';
+import { isCardApproved } from '../src/content/review';
 import { searchTopics } from '../src/heart/search';
 import { cleanHeartState, mergeHeart, featuredTopics, isSaved, toggleFavoriteTopic, toggleSavedCard, setFeaturedTopics, clearEncouragementHistory, clearSavedEncouragement, recordOpened, finishMoment, loadHeart, type HeartState } from '../src/heart/state';
 import { localDate } from '../src/daily/journey';
-import { applyReminder, FIVE_MINUTES_REMINDER_ID, HEART_REMINDER_ID, type ReminderAdapter } from '../src/daily/reminders';
+import { applyReminder, migrateLegacyReminders, cancelAllReminders, FIVE_MINUTES_REMINDER_ID, HEART_REMINDER_ID, type ReminderAdapter } from '../src/daily/reminders';
+import { parseRef } from '../src/scripture/ref';
+import { getPassage } from '../src/scripture/bible';
 
 function memoryDb(raw = new DatabaseSync(':memory:')): SqlDb {
   return {
@@ -47,20 +50,51 @@ describe('For Your Heart — topic library', () => {
   });
 });
 
-describe('For Your Heart — encouragement cards', () => {
-  it('every card resolves a real topic and a parseable Scripture reference', () => {
-    for (const c of CARDS) {
+describe('For Your Heart — encouragement cards (dev/test draft content)', () => {
+  it('every draft card resolves a real topic and a Scripture reference that actually parses', () => {
+    for (const c of ALL_DRAFT_CARDS) {
       expect(c.topicIds.length).toBeGreaterThan(0);
       for (const id of c.topicIds) expect(topicById(id)).toBeTruthy();
+      expect(parseRef(c.scriptureRef)).toBeTruthy();
     }
+  });
+  it('every draft card\u2019s Scripture reference actually resolves against the bundled WEB dataset (no typos, no missing verses)', async () => {
+    for (const c of ALL_DRAFT_CARDS) {
+      const p = parseRef(c.scriptureRef);
+      const passage = p ? await getPassage(p) : null;
+      expect(passage).toBeTruthy();
+    }
+  });
+  it('has ids unique across every draft card, and at least 5 drafts for every one of the 42 topics', () => {
+    expect(new Set(ALL_DRAFT_CARDS.map((c) => c.id)).size).toBe(ALL_DRAFT_CARDS.length);
+    expect(ALL_DRAFT_CARDS.length).toBeGreaterThanOrEqual(210);
+    for (const t of TOPICS) expect(cardsForTopic(t.id).length).toBeGreaterThanOrEqual(5);
+  });
+  it('none of the draft cards is marked approved \u2014 nothing here fabricates a reviewer sign-off', () => {
+    for (const c of ALL_DRAFT_CARDS) expect(isCardApproved(c.review)).toBe(false);
   });
   it('cardsForTopic/cardById are consistent with the raw list', () => {
     const anxiety = cardsForTopic('anxiety');
-    expect(anxiety.length).toBe(3);
+    expect(anxiety.length).toBeGreaterThanOrEqual(5);
     for (const c of anxiety) expect(cardById(c.id)).toBe(c);
   });
-  it('a topic with no cards reports zero, not fabricated placeholders', () => {
-    expect(cardsForTopic('doubt').length).toBe(0);
+  it('dev/test builds show the draft content (so the full experience can be verified before review)', () => {
+    expect(HAS_DEV_HEART_CONTENT).toBe(true);
+    expect(CARDS.length).toBe(ALL_DRAFT_CARDS.length);
+  });
+});
+
+describe('For Your Heart — production publication gate', () => {
+  it('isCardApproved requires both a biblical and a theological sign-off with a real name and date', () => {
+    expect(isCardApproved(undefined)).toBe(false);
+    expect(isCardApproved({})).toBe(false);
+    expect(isCardApproved({ biblical: { by: 'A B', on: '2026-01-01' } })).toBe(false); // theological still missing
+    expect(isCardApproved({ biblical: { by: 'A B', on: '2026-01-01' }, theological: { by: '', on: '2026-01-01' } })).toBe(false); // empty reviewer name
+    expect(isCardApproved({ biblical: { by: 'A B', on: '2026-01-01' }, theological: { by: 'C D', on: 'not-a-date' } })).toBe(false); // bad date
+    expect(isCardApproved({ biblical: { by: 'A B', on: '2026-01-01' }, theological: { by: 'C D', on: '2026-01-02' } })).toBe(true);
+  });
+  it('a production build (no dev content) ships zero of today\u2019s cards, since none is yet approved \u2014 this is correct, not a bug', () => {
+    expect(ALL_DRAFT_CARDS.every((c) => !isCardApproved(c.review))).toBe(true);
   });
 });
 
@@ -153,6 +187,7 @@ describe('For Your Heart — optional encouragement reminder is independent of F
       requestPermission: async () => true,
       cancelAll: async (id) => void calls.push(`cancel:${id}`),
       scheduleDaily: async (h, m, title, body, id) => void calls.push(`schedule:${id}`),
+      cancelEverything: async () => void calls.push('cancelEverything'),
     };
     await applyReminder(adapter, '07:00'); // defaults to the Five Minutes identifier
     await applyReminder(adapter, '08:00', HEART_REMINDER_ID, 'For Your Heart', 'A moment is waiting.');
@@ -160,6 +195,23 @@ describe('For Your Heart — optional encouragement reminder is independent of F
       `cancel:${FIVE_MINUTES_REMINDER_ID}`, `schedule:${FIVE_MINUTES_REMINDER_ID}`,
       `cancel:${HEART_REMINDER_ID}`, `schedule:${HEART_REMINDER_ID}`,
     ]);
+  });
+  it('migrateLegacyReminders wipes every notification once, then reapplies only the reminders actually turned on', async () => {
+    const calls: string[] = [];
+    const adapter: ReminderAdapter = {
+      requestPermission: async () => true,
+      cancelAll: async (id) => void calls.push(`cancel:${id}`),
+      scheduleDaily: async (h, m, title, body, id) => void calls.push(`schedule:${id}`),
+      cancelEverything: async () => void calls.push('cancelEverything'),
+    };
+    await migrateLegacyReminders(adapter, { reminder: '07:00', heartReminder: null });
+    expect(calls).toEqual(['cancelEverything', `cancel:${FIVE_MINUTES_REMINDER_ID}`, `schedule:${FIVE_MINUTES_REMINDER_ID}`]);
+  });
+  it('cancelAllReminders (used by clear-data) wipes every scheduled notification', async () => {
+    const calls: string[] = [];
+    const adapter: ReminderAdapter = { requestPermission: async () => true, cancelAll: async () => {}, scheduleDaily: async () => {}, cancelEverything: async () => void calls.push('cancelEverything') };
+    await cancelAllReminders(adapter);
+    expect(calls).toEqual(['cancelEverything']);
   });
 });
 

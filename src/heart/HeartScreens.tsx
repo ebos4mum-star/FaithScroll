@@ -12,8 +12,10 @@ import { Alert } from '../ui/alert';
 import { TOPICS, CATEGORIES, topicById, DEFAULT_FEATURED, type Topic } from './topics';
 import { cardsForTopic, cardById, CARDS, type EncouragementCard } from './cards';
 import { searchTopics } from './search';
-import { loadHeart, featuredTopics, isSaved, toggleFavoriteTopic, toggleSavedCard, recordOpened, finishMoment, setFeaturedTopics, clearEncouragementHistory, clearSavedEncouragement, type HeartState, type SavedEncouragement } from './state';
+import { loadHeart, featuredTopics, isSaved, toggleFavoriteTopic, toggleSavedCard, recordOpened, finishMoment, setFeaturedTopics, clearEncouragementHistory, clearSavedEncouragement, heartReflectionPackId, type HeartState, type SavedEncouragement } from './state';
+import type { ReflectionRecord } from '../db/library';
 import { journeyById } from '../pilgrimage/journeys';
+import { localDate, hash } from '../daily/journey';
 import { session } from '../state/session';
 import { loadPrefs, savePrefs } from '../state/prefs';
 import { applyReminder, expoReminderAdapter, parseTime, HEART_REMINDER_ID } from '../daily/reminders';
@@ -39,12 +41,13 @@ const ROTATING_SUBS = [
   'Whatever today brings, find a moment in God’s Word.',
   'What is weighing on your heart?',
 ];
-const dayIndex = (mod: number) => Math.floor(Date.now() / 86400000) % mod;
+/** Deterministic per-local-day pick (not UTC epoch days), so it turns over at local midnight like every other Daily Faith pick. */
+const dayIndex = (mod: number, salt = '') => hash(localDate() + salt) % mod;
 
 /** Deterministic pick of one approved card per local calendar day, so "today's encouragement" is the same all day and for everyone who opens it today, without a server. */
 export function todaysCard(): EncouragementCard | null {
   if (CARDS.length === 0) return null;
-  return CARDS[dayIndex(CARDS.length)];
+  return CARDS[dayIndex(CARDS.length, 'today-card')];
 }
 
 /** The compact "For Your Heart" section for Daily Faith → Today (§3): six featured topics, two rows of three. */
@@ -52,7 +55,7 @@ export function FeaturedHeart({ stores, onOpenTopic, onExploreAll }: { stores: S
   const [state, setState] = useState<HeartState | null>(null);
   useEffect(() => { let alive = true; loadHeart(stores.repo).then((h) => alive && setState(h)).catch(() => {}); return () => { alive = false; }; }, [stores]);
   const featured = featuredTopics(state ?? { favoriteTopicIds: [], featuredTopicIds: [], savedCards: [], lastTopicId: null, lastCardId: null, recentTopicIds: [], lastMomentFinishedOn: null });
-  const sub = ROTATING_SUBS[dayIndex(ROTATING_SUBS.length)];
+  const sub = ROTATING_SUBS[dayIndex(ROTATING_SUBS.length, 'sub')];
   const daily = todaysCard();
   return (
     <View style={s.heartSection}>
@@ -316,7 +319,7 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
         <Text style={s.deckBody}>{card.encouragement}</Text>
         {card.context && <Collapsible title="Biblical context" text={card.context} />}
         {card.prayer && <Collapsible title="Prayer" text={card.prayer} />}
-        {card.reflection && <Collapsible title="Reflect" text={card.reflection} italic />}
+        {card.reflection && <HeartReflection stores={stores} topicId={topicId} card={card} />}
         {post && <LocationPreview match={{ post, reference: card.scriptureRef }} onWatch={() => { remember(); onWatch(post.id); }} />}
         {journey && <Pressable onPress={() => { remember(); onOpenJourney(journey.id); }} accessibilityRole="button" style={s.journeyLink}><Icon name="daily" size={16} color={colors.gold} /><Text style={s.journeyLinkText}>Continue exploring this biblical story: {journey.title}</Text></Pressable>}
         <View style={s.deckActions}>
@@ -346,6 +349,40 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
       </ScrollView>
       {msg && <View style={s.toast} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
       <NoteSheet post={null} passage={noteOpen ? { reference: noteOpen } : null} repo={stores.repo} onClose={() => setNoteOpen(null)} onChanged={() => {}} />
+    </View>
+  );
+}
+
+/**
+ * §9 reflection — responds to the card's own prompt (not a general Scripture note) and saves through the same
+ * personal-reflections store as Daily Faith (kind: 'free'), so it shows up in Profile → Personal reflections too.
+ */
+function HeartReflection({ stores, topicId, card }: { stores: Stores; topicId: string; card: EncouragementCard }) {
+  const packId = heartReflectionPackId(topicId, card.id);
+  const [existing, setExisting] = useState<ReflectionRecord | null>(null);
+  const [text, setText] = useState('');
+  const [savedMsg, setSavedMsg] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    stores.library.listReflections().then((list) => {
+      const r = list.find((x) => x.packId === packId) ?? null;
+      if (alive) { setExisting(r); setText(r?.body ?? ''); }
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [stores, packId]);
+  const save = async () => {
+    if (!text.trim()) return;
+    if (existing) await stores.library.updateReflection(existing.uid, text);
+    else setExisting(await stores.library.createReflection({ kind: 'free', packId, prompt: card.reflection ?? 'Reflect', body: text }));
+    setSavedMsg(true); setTimeout(() => setSavedMsg(false), 1800);
+  };
+  return (
+    <View style={s.collapsible}>
+      <Text style={s.collapsibleTitle}>REFLECT</Text>
+      <Text style={[s.collapsibleBody, { fontStyle: 'italic' }]}>{card.reflection}</Text>
+      <TextInput value={text} onChangeText={setText} multiline maxLength={2000} placeholder="Write your reflection…" placeholderTextColor={colors.textFaint} style={s.prayerInput} accessibilityLabel="Your reflection" />
+      <Button label={existing ? 'Update reflection' : 'Save reflection'} kind="ghost" onPress={() => void save()} disabled={!text.trim()} />
+      {savedMsg && <Text style={s.featuredPickerHint}>Saved to your personal reflections.</Text>}
     </View>
   );
 }
