@@ -103,6 +103,18 @@ describe('message parsing', () => {
     const e = yt(JSON.stringify({ p: 'yt', t: 'error', c: code }));
     expect(e).toMatchObject({ type: 'error', unavailable });
   });
+  it('maps YouTube playback progress to a 0..1 fraction', () => {
+    expect(yt(JSON.stringify({ p: 'yt', t: 'progress', f: 0.42 }))).toEqual({ type: 'progress', fraction: 0.42 });
+    expect(yt(JSON.stringify({ p: 'yt', t: 'progress' }))).toBeNull(); // malformed: no fraction
+  });
+  it('the native bridge polls getCurrentTime/getDuration and posts a clamped progress fraction', () => {
+    const ref = parseMediaUrl('https://www.youtube.com/watch?v=5t6EEYsx81E')!;
+    const src = providers.youtube.buildSource(ref, { autoplay: false, muted: true, loop: true });
+    expect(src.html).toContain("t:'progress'");
+    expect(src.html).toContain('getCurrentTime');
+    expect(src.html).toContain('getDuration');
+    expect(src.html).toContain('Math.min(1,'); // never reports past 100%
+  });
   it('maps TikTok events', () => {
     const tt = providers.tiktok.parseMessage;
     expect(tt(JSON.stringify({ p: 'tt', t: 'onPlayerReady' }))).toEqual({ type: 'ready' });

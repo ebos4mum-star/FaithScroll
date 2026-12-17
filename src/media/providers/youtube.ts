@@ -73,6 +73,12 @@ function onYouTubeIframeAPIReady(){
     onStateChange:function(e){post({p:'yt',t:'state',s:e.data});},
     onError:function(e){post({p:'yt',t:'error',c:e.data});}
   }});
+  setInterval(function(){
+    if(!player||typeof player.getDuration!=='function')return;
+    var d=player.getDuration();
+    if(!d)return;
+    post({p:'yt',t:'progress',f:Math.max(0,Math.min(1,player.getCurrentTime()/d))});
+  },1000);
 }
 window.__fsCmd=function(c){if(!player)return;
   if(c==='play')player.playVideo();else if(c==='pause')player.pauseVideo();
@@ -92,6 +98,8 @@ window.__fsCmd=function(c){if(!player)return;
         return { type: 'ready' };
       case 'muted':
         return { type: 'muted', muted: !!m.m };
+      case 'progress':
+        return typeof m.f === 'number' ? { type: 'progress', fraction: m.f } : null;
       case 'state': {
         // -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued
         const s = m.s as number;
@@ -146,9 +154,12 @@ export function youtubeWebMessage(raw: unknown): PlayerEvent[] {
   if (m.event === 'onReady') out.push({ type: 'ready' });
   else if (m.event === 'onStateChange' && typeof m.info === 'number') { const e = state(m.info); if (e) out.push(e); }
   else if (m.event === 'infoDelivery' && m.info && typeof m.info === 'object') {
-    const i = m.info as { playerState?: number; muted?: boolean };
+    const i = m.info as { playerState?: number; muted?: boolean; currentTime?: number; duration?: number };
     if (typeof i.playerState === 'number') { const e = state(i.playerState); if (e) out.push(e); }
     if (typeof i.muted === 'boolean') out.push({ type: 'muted', muted: i.muted });
+    if (typeof i.currentTime === 'number' && typeof i.duration === 'number' && i.duration > 0) {
+      out.push({ type: 'progress', fraction: Math.max(0, Math.min(1, i.currentTime / i.duration)) });
+    }
   } else if (m.event === 'onError') {
     const code = Number(m.info);
     out.push({ type: 'error', code: `yt-${code}`, unavailable: UNAVAILABLE_CODES.has(code) });

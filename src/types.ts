@@ -167,7 +167,10 @@ export type PlayerEvent =
   | { type: 'state'; state: 'playing' | 'paused' | 'buffering' | 'ended' }
   | { type: 'muted'; muted: boolean }
   | { type: 'imageIndex'; index: number }
-  | { type: 'error'; code: string; unavailable: boolean; message?: string };
+  | { type: 'error'; code: string; unavailable: boolean; message?: string }
+  /** Playback position as a 0..1 fraction of duration. Only emitted by a provider whose embed actually reports
+   *  position (currently YouTube); a provider that never sends this event simply never shows a progress indicator. */
+  | { type: 'progress'; fraction: number };
 
 export type PlayerCommand = 'play' | 'pause' | 'mute' | 'unmute';
 

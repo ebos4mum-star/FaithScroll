@@ -31,13 +31,15 @@ interface Props {
   onMutedChange?: (muted: boolean) => void;
   onStatus?: (s: PlayerStatus) => void;
   onMetric?: (m: PlayerMetric) => void;
+  /** 0..1 playback position, only called by a provider whose embed actually reports it. */
+  onProgress?: (fraction: number) => void;
 }
 
 /**
  * Provider-agnostic player. The WebView fills the media rectangle exactly; nothing in this
  * component or its parents may be drawn over it (provider terms forbid obscuring controls/attribution).
  */
-export function EmbedPlayer({ media, width, height, active, muted, loop = true, onMutedChange, onStatus, onMetric }: Props) {
+export function EmbedPlayer({ media, width, height, active, muted, loop = true, onMutedChange, onStatus, onMetric, onProgress }: Props) {
   const adapter = adapterFor(media);
   const caps = adapter.capabilities;
   const [state, dispatch] = useReducer(playerReducer, muted, initialPlayerState);
@@ -92,8 +94,9 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
       if (e.type === 'ready') onMetric?.({ kind: 'ready', provider: media.provider, id: media.id, ms: Date.now() - t0.current });
       if (e.type === 'error') onMetric?.({ kind: 'error', provider: media.provider, id: media.id, detail: e.code });
       if (e.type === 'muted' && e.muted !== mutedRef.current) onMutedChange?.(e.muted);
+      if (e.type === 'progress') onProgress?.(e.fraction);
     },
-    [media.provider, media.id, onMetric, onMutedChange],
+    [media.provider, media.id, onMetric, onMutedChange, onProgress],
   );
 
   const onMessage = useCallback(

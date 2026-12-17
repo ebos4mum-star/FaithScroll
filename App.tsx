@@ -127,7 +127,10 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   return (
     <BibleNavContext.Provider value={bibleNav}>
     <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar barStyle={scheme === 'light' ? 'dark-content' : 'light-content'} />
+      {/* On Home the status bar sits over the immersive video, so its icons are always white, regardless of
+          system light/dark appearance; every other tab keeps its normal adaptive bar. iOS draws no status bar
+          background of its own, so barStyle alone already gives a seamless, transparent status bar there. */}
+      <StatusBar barStyle={tab === 'home' || scheme === 'dark' ? 'light-content' : 'dark-content'} />
       {wide && <Rail tab={tab} setTab={setTab} dailyDone={dailyDone} />}
       {IS_PREVIEW && <View style={styles.preview} pointerEvents="none" accessibilityRole="summary"><Text style={styles.previewText}>Preview · demo community, resets on reload</Text></View>}
       {!online && <View style={styles.offline} accessibilityRole="alert"><Text style={styles.offlineText}>You’re offline. Stories, notes and saved items still work; videos, the community and updates need a connection.</Text></View>}

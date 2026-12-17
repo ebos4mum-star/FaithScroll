@@ -5,7 +5,7 @@ import type { Post } from '../types';
 import { EmbedPlayer, type PlayerMetric } from '../media/EmbedPlayer';
 import type { PlayerStatus } from '../media/playerState';
 import { Icon, type IconName } from '../ui/Icon';
-import { colors, serif, lazyStyles, radius, space, type } from '../theme';
+import { lazyStyles, radius, serif, space, stage, type } from '../theme';
 import { MediaLoading } from '../media/MediaCard';
 import { Slideshow } from '../media/Slideshow';
 import { adapterFor } from '../media/registry';
@@ -21,7 +21,11 @@ const open = (u: string | undefined) => { const safe = u ? safeExternalUrl(u) : 
  *  control (a YouTube/TikTok progress bar, play/pause, volume or fullscreen button, always drawn at the extreme
  *  edge) is never covered by FaithScroll's own floating chrome, which otherwise overlays the video exactly like
  *  Instagram Reels or TikTok. */
-const PLAYER_SAFE_EDGE = 40;
+const PLAYER_SAFE_EDGE = 24;
+
+/** A brighter, fixed gold \u2014 independent of light/dark system appearance, since this page always renders over a
+ *  dark video background \u2014 used for accents that must read clearly over any footage. */
+const BRIGHT_GOLD = '#E8C468';
 
 interface Props {
   post: Post;
@@ -65,6 +69,7 @@ interface Props {
 function PostPageImpl(p: Props) {
   const [status, setStatus] = useState<PlayerStatus>('idle');
   const [expanded, setExpanded] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const m = p.post.media;
   const support = playbackSupport(m);
   const overlay = m.provider === 'authorized';
@@ -75,12 +80,12 @@ function PostPageImpl(p: Props) {
   const narrow = p.width <= 340;
 
   return (
-    <View style={{ width: p.width, height: p.height, backgroundColor: colors.mediaBg }}>
+    <View style={{ width: p.width, height: p.height, backgroundColor: stage.bg }}>
       <View style={[styles.mediaWrap, { left: laid.mediaX, top: laid.mediaY, width: laid.mediaW, height: laid.mediaH }]}>
         {p.mounted && p.post.slides?.length ? (
           <Slideshow slides={p.post.slides} width={laid.mediaW} height={laid.mediaH} active={p.active} title={p.post.title} />
         ) : p.mounted ? (
-          <EmbedPlayer media={m} width={laid.mediaW} height={laid.mediaH} active={p.active} muted={p.muted} onMutedChange={p.onMutedChange} onStatus={onStatus} onMetric={p.onMetric} />
+          <EmbedPlayer media={m} width={laid.mediaW} height={laid.mediaH} active={p.active} muted={p.muted} onMutedChange={p.onMutedChange} onStatus={onStatus} onMetric={p.onMetric} onProgress={setProgress} />
         ) : (
           <View style={{ width: laid.mediaW, height: laid.mediaH }}><MediaLoading label="Getting ready\u2026" /></View>
         )}
@@ -97,22 +102,22 @@ function PostPageImpl(p: Props) {
 
       {/* Floating story information + the four distinctive FaithScroll actions, over the lower-left of the video. */}
       <View style={[styles.bottomWrap, { width: p.width, bottom: PLAYER_SAFE_EDGE }]} pointerEvents="box-none">
-        <Scrim from="bottom" height={260} />
+        <Scrim from="bottom" height={280} />
         <View style={styles.bottomContent} pointerEvents="box-none">
           <View style={styles.attrRow} pointerEvents="box-none">
             <Pressable onPress={() => open(m.url)} accessibilityRole="link" accessibilityLabel={overlay ? 'Open the first photo' : `Open original ${m.format} on ${p.post.sourcePlatform}`} hitSlop={8} style={styles.platformBtn}>
               <Text style={styles.platform}>{p.post.sourcePlatform}</Text>
-              <Icon name="external" size={11} color="#D8D0BC" />
+              <Icon name="external" size={11} color={stage.text} />
             </Pressable>
             <Text style={styles.dot}>·</Text>
-            <Pressable onPress={() => open(p.post.creator.profileUrl)} accessibilityRole="link" accessibilityLabel={`Creator ${p.post.creator.name}`} style={{ flexShrink: 1 }} hitSlop={6}>
+            <Pressable onPress={() => open(p.post.creator.profileUrl)} accessibilityRole="link" accessibilityLabel={`Creator ${p.post.creator.name}`} style={styles.creatorBtn} hitSlop={6}>
               <Text style={styles.creator} numberOfLines={1}>by {p.post.creator.name}</Text>
             </Pressable>
             <Text style={styles.dot}>·</Text>
-            <Text style={styles.fmt}>{status === 'buffering' ? 'Buffering\u2026' : FORMAT_LABEL[m.format]}</Text>
+            <Text style={styles.fmt} numberOfLines={1}>{status === 'buffering' ? 'Buffering\u2026' : FORMAT_LABEL[m.format]}</Text>
             {support.remoteMute && !overlay ? (
               <Pressable onPress={() => p.onMutedChange(!p.muted)} accessibilityRole="button" accessibilityLabel={p.muted ? 'Unmute' : 'Mute'} accessibilityState={{ selected: !p.muted }} style={styles.mute} hitSlop={8}>
-                <Icon name={p.muted ? 'soundOff' : 'soundOn'} size={14} color="#F1EAD9" />
+                <Icon name={p.muted ? 'soundOff' : 'soundOn'} size={14} color={stage.text} />
               </Pressable>
             ) : null}
           </View>
@@ -127,7 +132,10 @@ function PostPageImpl(p: Props) {
           ) : null}
           {description ? (
             <Pressable onPress={() => setExpanded((e) => !e)} accessibilityRole="button" accessibilityLabel={expanded ? 'Show less' : 'Show more'} hitSlop={4}>
-              <Text style={styles.desc} numberOfLines={expanded ? undefined : 2}>{description}{!expanded && description.length > 90 ? '  more' : ''}</Text>
+              <Text style={styles.desc} numberOfLines={expanded ? undefined : 2}>
+                {description}
+                <Text style={styles.more}> {expanded ? 'Less' : 'More'}</Text>
+              </Text>
             </Pressable>
           ) : null}
           <View style={styles.toolbar}>
@@ -137,6 +145,11 @@ function PostPageImpl(p: Props) {
             <ToolbarAction icon="prayer" label="Prayer" onPress={() => p.onOpenSheet('prayer')} narrow={narrow} />
           </View>
         </View>
+        {progress !== null && (
+          <View style={styles.progressTrack} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
+            <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
+          </View>
+        )}
       </View>
     </View>
   );
@@ -147,7 +160,7 @@ function Action(a: { count?: number; icon: IconName; filled?: boolean; label: st
   return (
     <Pressable onPress={a.onPress} style={styles.railAction} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} accessibilityState={{ selected: !!a.on }} hitSlop={4}>
       <View style={styles.railIconWrap}>
-        <Icon name={a.icon} size={26} color={a.on ? colors.gold : '#FFFFFF'} filled={a.filled} />
+        <Icon name={a.icon} size={26} color={a.on ? BRIGHT_GOLD : '#FFFFFF'} filled={a.filled} />
       </View>
       <Text style={styles.railCap} numberOfLines={1}>{a.count !== undefined && a.count > 0 ? String(a.count) : a.label}</Text>
     </Pressable>
@@ -158,7 +171,7 @@ function ToolbarAction(a: { icon: IconName; label: string; badge?: number; hint?
   return (
     <Pressable onPress={a.onPress} style={styles.toolbarAction} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} hitSlop={4}>
       <View>
-        <Icon name={a.icon} size={18} color={colors.gold} />
+        <Icon name={a.icon} size={18} color={BRIGHT_GOLD} />
         {!!a.badge && (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{a.badge > 9 ? '9+' : a.badge}</Text>
@@ -175,28 +188,32 @@ const FORMAT_LABEL = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Pho
 const SHADOW = { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.5, shadowRadius: 3, elevation: 4 } as const;
 
 const styles = lazyStyles(() => StyleSheet.create({
-  mediaWrap: { position: 'absolute', backgroundColor: colors.mediaBg },
+  mediaWrap: { position: 'absolute', backgroundColor: stage.bg },
   rail: { position: 'absolute', right: space.sm, alignItems: 'center', gap: space.md, zIndex: 5 },
   railAction: { alignItems: 'center', minWidth: 44, minHeight: 44, justifyContent: 'center', ...SHADOW },
   railIconWrap: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   railCap: { color: '#FFFFFF', fontSize: 10.5, marginTop: 2, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 3 },
   bottomWrap: { position: 'absolute', left: 0, justifyContent: 'flex-end' },
-  bottomContent: { paddingHorizontal: space.md, paddingRight: space.xl * 2, gap: 3 },
-  note: { color: '#D8D0BC', fontSize: type.caption, lineHeight: 15 },
-  fmt: { color: '#D8D0BC', fontSize: type.caption },
-  mute: { marginLeft: 'auto', backgroundColor: 'rgba(241,234,217,0.16)', borderRadius: radius.pill, minWidth: 28, minHeight: 28, alignItems: 'center', justifyContent: 'center' },
+  bottomContent: { paddingHorizontal: space.md, paddingRight: space.xl * 2, paddingBottom: space.xs, gap: 3 },
+  note: { color: stage.text, fontSize: type.caption, lineHeight: 15 },
+  fmt: { color: stage.text, fontSize: type.caption, flexShrink: 0 },
+  mute: { marginLeft: 'auto', flexShrink: 0, backgroundColor: 'rgba(241,234,217,0.2)', borderRadius: radius.pill, minWidth: 28, minHeight: 28, alignItems: 'center', justifyContent: 'center' },
   attrRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  platformBtn: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  platform: { color: '#D8D0BC', fontSize: type.caption, fontWeight: '700', letterSpacing: 0.3 },
-  dot: { color: 'rgba(216,208,188,0.6)', fontSize: type.caption },
-  creator: { color: '#D8D0BC', fontSize: type.caption, flexShrink: 1 },
-  loc: { color: colors.olive, fontSize: type.caption, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
-  locDim: { color: '#D8D0BC', fontWeight: '400' },
-  title: { color: '#FFFDF7', fontFamily: serif, fontSize: type.bodyLg, fontWeight: '700', lineHeight: 22, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4 },
-  desc: { color: '#E7E0CE', fontSize: type.small, lineHeight: 18 },
-  toolbar: { flexDirection: 'row', alignItems: 'center', marginTop: space.xs, backgroundColor: 'rgba(20,17,12,0.55)', borderRadius: radius.lg, paddingHorizontal: space.xs, alignSelf: 'flex-start' },
+  platformBtn: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0 },
+  platform: { color: stage.text, fontSize: type.caption, fontWeight: '700', letterSpacing: 0.3 },
+  dot: { color: 'rgba(241,234,217,0.7)', fontSize: type.caption, flexShrink: 0 },
+  creatorBtn: { flexShrink: 1, minWidth: 0 },
+  creator: { color: stage.text, fontSize: type.caption, flexShrink: 1 },
+  loc: { color: '#FFFFFF', fontSize: type.caption, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 3 },
+  locDim: { color: stage.dim, fontWeight: '400' },
+  title: { color: '#FFFFFF', fontFamily: serif, fontSize: type.bodyLg, fontWeight: '700', lineHeight: 22, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
+  desc: { color: stage.text, fontSize: type.small, lineHeight: 18 },
+  more: { color: BRIGHT_GOLD, fontWeight: '700' },
+  toolbar: { flexDirection: 'row', alignItems: 'center', marginTop: space.xs, backgroundColor: 'rgba(20,17,12,0.6)', borderRadius: radius.lg, paddingHorizontal: space.xs, alignSelf: 'flex-start' },
   toolbarAction: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 40, paddingHorizontal: space.sm, paddingVertical: space.xs },
-  toolbarCap: { color: colors.gold, fontSize: 11.5, fontWeight: '700' },
-  badge: { position: 'absolute', top: -5, right: -9, backgroundColor: colors.gold, borderRadius: radius.sm, minWidth: 14, minHeight: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  badgeText: { color: colors.onGold, fontSize: 8.5, fontWeight: '800' },
+  toolbarCap: { color: BRIGHT_GOLD, fontSize: 11.5, fontWeight: '700' },
+  badge: { position: 'absolute', top: -5, right: -9, backgroundColor: BRIGHT_GOLD, borderRadius: radius.sm, minWidth: 14, minHeight: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  badgeText: { color: stage.onGold, fontSize: 8.5, fontWeight: '800' },
+  progressTrack: { height: 2.5, backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 2 },
+  progressFill: { height: '100%', backgroundColor: BRIGHT_GOLD, borderRadius: 2 },
 }));

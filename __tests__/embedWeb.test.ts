@@ -16,6 +16,11 @@ test('YouTube frame messages map to normalised events; junk is ignored', () => {
   expect(youtubeWebMessage('not json')).toEqual([]);
   expect(JSON.parse(youtubeWebCommand('mute')).func).toBe('mute');
 });
+test('YouTube web frame info delivery also surfaces playback progress, where the frame reports it', () => {
+  expect(youtubeWebMessage('{"event":"infoDelivery","info":{"currentTime":30,"duration":120}}')).toEqual([{ type: 'progress', fraction: 0.25 }]);
+  expect(youtubeWebMessage('{"event":"infoDelivery","info":{"currentTime":30,"duration":0}}')).toEqual([]); // no duration yet: nothing invented
+  expect(youtubeWebMessage('{"event":"infoDelivery","info":{"playerState":1}}')).toEqual([{ type: 'state', state: 'playing' }]); // unaffected when progress is absent
+});
 test('Facebook and Instagram go to the sandbox host WITHOUT allow-same-origin; YouTube and TikTok are direct cross-origin frames', () => {
   const ttd = embedFrameUrl(parseMediaUrl('https://www.tiktok.com/@scout2015/video/6718335390845095173')!, { origin: 'https://site.example', token: 'tok', muted: true, loop: true })!;
   expect(ttd.kind).toBe('direct'); expect(ttd.src).toMatch(/^https:\/\/www\.tiktok\.com\/player\/v1\/6718335390845095173\?/);
