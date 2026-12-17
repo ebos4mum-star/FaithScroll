@@ -15,7 +15,7 @@ import { colors, lazyStyles, radius, space, type } from '../theme';
 const AUTO_LOCK_LABEL: Record<AutoLock, string> = { immediate: 'Immediately', '1m': 'After 1 minute', '5m': 'After 5 minutes', '15m': 'After 15 minutes' };
 
 /** §9 Privacy and Security — a section inside the existing Settings menu, not a new tab. */
-export function SecurityScreen({ repo, onLockNow }: { repo: Repository; onLockNow: () => void }) {
+export function SecurityScreen({ repo, onLockNow, onSecurityChanged }: { repo: Repository; onLockNow: () => void; onSecurityChanged: () => void }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [autoLock, setAutoLockState] = useState<AutoLock>('immediate');
   const [biometricOn, setBiometricOn] = useState(false);
@@ -41,7 +41,10 @@ export function SecurityScreen({ repo, onLockNow }: { repo: Repository; onLockNo
   }
   if (enabled === null) return null;
 
-  if (setup) return <PinSetupFlow repo={repo} onCancel={() => setSetup(false)} onDone={() => { setSetup(false); load(); }} />;
+  // Enabling or disabling the PIN here must take effect immediately in the running app, not only after a relaunch:
+  // onSecurityChanged tells the top-level lock-state machine (App.tsx's useAppLock) to re-check isPinEnabled() right
+  // now, so Lock Now and backgrounding-based auto-lock actually work for the rest of this session.
+  if (setup) return <PinSetupFlow repo={repo} onCancel={() => setSetup(false)} onDone={() => { setSetup(false); load(); onSecurityChanged(); }} />;
   if (changing) return <Page><Column><ScreenTitle title="Change PIN" /><ChangePinFlow onCancel={() => setChanging(false)} onDone={() => { setChanging(false); load(); }} /></Column></Page>;
 
   return (
@@ -85,7 +88,7 @@ export function SecurityScreen({ repo, onLockNow }: { repo: Repository; onLockNo
             <Button label="Disable PIN Protection" kind="danger" onPress={() => setDisabling(true)} />
           </Card>
 
-          {disabling && <DisableConfirm onCancel={() => setDisabling(false)} onDisabled={() => { setDisabling(false); load(); }} repo={repo} />}
+          {disabling && <DisableConfirm onCancel={() => setDisabling(false)} onDisabled={() => { setDisabling(false); load(); onSecurityChanged(); }} repo={repo} />}
         </>
       )}
     </Column></Page>

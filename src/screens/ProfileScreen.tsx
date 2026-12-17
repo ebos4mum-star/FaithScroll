@@ -67,7 +67,7 @@ const GROUPS: [string, View_[]][] = [
 const SubCtx = createContext<{ label: string; bare: boolean }>({ label: 'Settings', bare: false });
 
 /** Settings: account, privacy and consent, backup, appearance, help and legal. Opens from the gear on Home. */
-export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPrayerWall, muted, onMutedChange, onPrefsChanged, onLockNow, onReplayOnboarding }: { active?: boolean; onClose: () => void; onOpenPost: (id: string) => void; onOpenPrayerWall: () => void; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void; onLockNow?: () => void; onReplayOnboarding?: () => void }) {
+export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPrayerWall, muted, onMutedChange, onPrefsChanged, onLockNow, onSecurityChanged, onReplayOnboarding }: { active?: boolean; onClose: () => void; onOpenPost: (id: string) => void; onOpenPrayerWall: () => void; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void; onLockNow?: () => void; onSecurityChanged?: () => void; onReplayOnboarding?: () => void }) {
   const [view, setView] = useState<View_>('menu');
   useBackHandler(active && view !== 'menu', () => setView('menu'));
   const { community, session } = useCommunity();
@@ -87,7 +87,7 @@ export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPraye
     return (
       <View style={{ flex: 1 }}>
         <BackBar label="Settings" onPress={() => setView('menu')} />
-        {stores ? <SecurityScreen repo={stores.repo} onLockNow={() => { onLockNow?.(); onClose(); }} /> : <Page><Column><Empty text="Opening your library…" /></Column></Page>}
+        {stores ? <SecurityScreen repo={stores.repo} onLockNow={() => { onLockNow?.(); onClose(); }} onSecurityChanged={() => onSecurityChanged?.()} /> : <Page><Column><Empty text="Opening your library…" /></Column></Page>}
       </View>
     );
   }

@@ -191,7 +191,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
         </View>
         {visited.has('discover') && <View style={{ flex: 1, display: tab === 'discover' ? 'flex' : 'none' }}><BackBar label="Home" onPress={() => setTab('home')} /><DiscoverScreen active={tab === 'discover'} onOpenPost={openPost} initial={experience} onInitialConsumed={() => setExperience(null)} /></View>}
         {tab === 'saved' && <SavedScreen active onClose={() => setTab('home')} onOpenPost={openPost} onOpenEncouragement={(topicId, cardId) => { session.heartResume = { topicId, cardId }; session.heartReturnTo = 'saved'; session.dailySeg = 'today'; setTab('daily'); }} version={notesVersion} />}
-        {tab === 'settings' && <SettingsScreen active onClose={() => setTab('home')} onOpenPost={openPost} onOpenPrayerWall={() => { session.dailySeg = 'prayer'; setTab('daily'); }} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} onLockNow={lock} onReplayOnboarding={replayOnboarding} />}
+        {tab === 'settings' && <SettingsScreen active onClose={() => setTab('home')} onOpenPost={openPost} onOpenPrayerWall={() => { session.dailySeg = 'prayer'; setTab('daily'); }} muted={muted} onMutedChange={setMuted} onPrefsChanged={() => { setPrefsVersion((v) => v + 1); void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} onLockNow={lock} onSecurityChanged={retryLockCheck} onReplayOnboarding={replayOnboarding} />}
         {visited.has('bible') && <View style={{ flex: 1, display: tab === 'bible' ? 'flex' : 'none' }}><BibleHub active={tab === 'bible'} request={bibleReq} onRequestConsumed={() => setBibleReq(null)} onPrefsChanged={() => { void getStores().then((st) => loadPrefs(st.repo)).then((p) => onAppearance(p.appearance)).catch(() => {}); }} onOpenPost={openPost} onExperience={openScripture} notesVersion={notesVersion} posts={POSTS} /></View>}
         {tab === 'daily' && <DailyHub muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => setDailyVersion((v) => v + 1)} onOpenScripture={openScripture} onDiscover={() => setTab('discover')} onReturnToSaved={() => setTab('saved')} version={dailyVersion} />}
       </View>
@@ -213,7 +213,7 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
       </View>}
       {repo && <PrivacyInviteSheet visible={invite} onCreate={() => { setInvite(false); setInviteSetup(true); }} onLater={() => setInvite(false)} />}
     </SafeAreaView>
-    {repo && inviteSetup && <View style={StyleSheet.absoluteFill}><PinSetupFlow repo={repo} onCancel={() => setInviteSetup(false)} onDone={() => setInviteSetup(false)} /></View>}
+    {repo && inviteSetup && <View style={StyleSheet.absoluteFill}><PinSetupFlow repo={repo} onCancel={() => setInviteSetup(false)} onDone={() => { setInviteSetup(false); retryLockCheck(); }} /></View>}
     </BibleNavContext.Provider>
   );
 }
