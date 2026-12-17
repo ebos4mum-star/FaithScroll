@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import type { Stores } from '../db/open';
+import { LOCATIONS } from '../data/locations';
 import { localDate } from '../daily/journey';
 import { dayStreak } from '../daily/streak';
 import { TRIVIA } from '../data/trivia';
@@ -50,8 +51,11 @@ function RememberCheck({ packId }: { packId: string }) {
   );
 }
 
-const stopName = (posts: Post[], locationId: string | undefined) => (locationId ? posts.find((p) => p.pack.id === locationId)?.pack.name ?? locationId : undefined);
-const stopPack = (posts: Post[], locationId: string | undefined) => (locationId ? posts.find((p) => p.pack.id === locationId)?.pack ?? null : null);
+// A location's Scripture, history and geography live in LOCATIONS and do not depend on there currently being an
+// eligible video post for it (a provider video can be withheld — e.g. not vertical — while the place itself,
+// already reviewed and recorded, is still real and worth presenting: see item 4 "withhold... content from Home").
+const stopName = (posts: Post[], locationId: string | undefined) => (locationId ? (posts.find((p) => p.pack.id === locationId)?.pack ?? LOCATIONS[locationId])?.name ?? locationId : undefined);
+const stopPack = (posts: Post[], locationId: string | undefined) => (locationId ? posts.find((p) => p.pack.id === locationId)?.pack ?? LOCATIONS[locationId] ?? null : null);
 
 /** "Walk Through the Bible": the published guided journeys, each with its progress and a Continue/Start button. */
 export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; posts: Post[]; onOpenJourney: (id: string) => void }) {
@@ -136,7 +140,7 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
   const stop = journey.stops[stopIndex];
   if (!stop) return <Empty text="This stop could not be opened." />;
   const post = stop.locationId ? posts.find((p) => p.pack.id === stop.locationId) ?? null : null;
-  const pack = post?.pack ?? null;
+  const pack = post?.pack ?? (stop.locationId ? LOCATIONS[stop.locationId] ?? null : null);
   const done = !!state?.progress[journey.id]?.completedStopIds.includes(stopId(stop));
   const isLast = stopIndex === journey.stops.length - 1;
   const complete = async () => { await completeStop(stores, journey.id, stop); setState(await loadPilgrimage(stores.repo)); onComplete(); };
@@ -158,7 +162,8 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
       <Text style={s.stopEyebrow}>STOP {stopIndex + 1} OF {journey.stops.length}{event?.era ? ` · ${event.era.title.toUpperCase()}` : ''}</Text>
       <Text style={s.jTitle}>{title}</Text>
       {pack?.identificationStatus && <Text style={s.statusLine}>{STATUS_LABEL[pack.identificationStatus]}</Text>}
-      {!pack && <Text style={s.statusNote}>{stop.locationId ? 'This lesson does not yet have an approved video — Scripture and reflection only.' : 'This lesson has no real-world location: Scripture and reflection only, as the passage itself describes.'}</Text>}
+      {!pack && <Text style={s.statusNote}>This lesson has no real-world location: Scripture and reflection only, as the passage itself describes.</Text>}
+      {pack && !post && <Text style={s.statusNote}>This stop does not yet have an eligible vertical video — Scripture and history below.</Text>}
       {post && (
         <Cover title={pack!.name} image={usableCoverImage(pack!)} eyebrow="SEE THE PLACE" a11y={`Watch the reel: ${pack!.name}`} onPress={() => onOpenPost(post.id)} style={{ marginTop: space.sm }} />
       )}

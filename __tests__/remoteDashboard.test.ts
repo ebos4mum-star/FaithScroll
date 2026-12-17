@@ -110,7 +110,7 @@ describe('phone dashboard: GitHub-backed data layer', () => {
   describe('restoring an earlier saved state', () => {
     const R = { by: 'Fictional Test Reviewer', on: '2027-01-01' };
     const mk = (id: string, yt: string, over: Partial<OwnerEntry> = {}): OwnerEntry => ({
-      id, status: 'ready', url: `https://www.youtube.com/watch?v=${yt}`, title: `Story ${id}`, creator: { name: 'A Creator' }, ownerConfirmedEmbedRights: true, durationSec: 45,
+      id, status: 'ready', url: `https://www.youtube.com/shorts/${yt}`, title: `Story ${id}`, creator: { name: 'A Creator' }, ownerConfirmedEmbedRights: true, durationSec: 45,
       newPack: { ...(LOCATIONS.capernaum as object), id: `${id}-pack`, review: { biblical: R, historical: R, theological: R } } as OwnerEntry['newPack'],
       mediaReview: { watchedBy: 'Fictional Test Reviewer', watchedOn: '2027-01-01', attributionConfirmed: true, embeddingRightsConfirmed: true, evidence: 'Fixture' },
       approval: { by: 'Fictional Approver', on: '2027-01-01' }, scriptureLinks: [{ reference: 'Mark 1:21-28', relation: 'direct' }], ...over,

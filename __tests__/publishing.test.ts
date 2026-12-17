@@ -37,7 +37,7 @@ let keyFile = '';
 const BASE = 'https://cdn.example.org/fs/';
 
 const mkEntry = (id: string, yt: string, over: Partial<OwnerEntry> = {}): OwnerEntry => ({
-  id, status: 'ready', url: `https://www.youtube.com/watch?v=${yt}`, title: `Story ${id}`, creator: { name: 'A Creator' }, ownerConfirmedEmbedRights: true, durationSec: 45,
+  id, status: 'ready', url: `https://www.youtube.com/shorts/${yt}`, title: `Story ${id}`, creator: { name: 'A Creator' }, ownerConfirmedEmbedRights: true, durationSec: 45,
   newPack: { ...(LOCATIONS.capernaum as object), id: `${id}-pack`, review: { biblical: REVIEWED, historical: REVIEWED, theological: REVIEWED } } as OwnerEntry['newPack'],
   mediaReview: { watchedBy: 'Fictional Test Reviewer', watchedOn: '2027-01-01', attributionConfirmed: true, embeddingRightsConfirmed: true, evidence: 'Fixture' },
   scriptureLinks: [{ reference: 'Mark 1:21-28', relation: 'direct' }],

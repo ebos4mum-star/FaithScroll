@@ -24,7 +24,7 @@ const newPack = () => ({
   prayer: 'Lord Jesus, you grew up in ordinary places and lived through hidden years in Nazareth. Teach me to trust you in the quiet seasons, to honour the small things, and to grow in wisdom and grace.',
   reflection: 'Where are you in a hidden season?', reflectionQuestions: ['What ordinary place can you offer to God today?'],
 });
-const good = (over: Partial<OwnerEntry> = {}): OwnerEntry => ({ id: 'my-nazareth', status: 'ready', mediaReview: FIXTURE_MEDIA, url: 'https://www.youtube.com/watch?v=5t6EEYsx81E', title: 'Nazareth at dawn', creator: { name: 'Someone' }, ownerConfirmedEmbedRights: true, durationSec: 45, newPack: newPack(), ...over });
+const good = (over: Partial<OwnerEntry> = {}): OwnerEntry => ({ id: 'my-nazareth', status: 'ready', mediaReview: FIXTURE_MEDIA, url: 'https://www.youtube.com/shorts/Cxqe8_Ufjo8', title: 'Nazareth at dawn', creator: { name: 'Someone' }, ownerConfirmedEmbedRights: true, durationSec: 45, newPack: newPack(), ...over });
 
 describe('owner content workflow', () => {
   it('the shipped content file is valid (run: npm run content:check)', () => {
@@ -37,8 +37,8 @@ describe('owner content workflow', () => {
       ['https://www.tiktok.com/@u/video/7161876003571191083', 'tiktok'],
       ['https://www.tiktok.com/@u/photo/7161876003571191083', 'tiktok'],
       ['https://www.instagram.com/reel/AbC123xyz/', 'instagram'],
-      ['https://www.instagram.com/p/AbC123xyz/', 'instagram'],
-      ['https://www.facebook.com/SomePage/videos/1234567890/', 'facebook'],
+      ['https://www.instagram.com/reel/XyZ987abc/', 'instagram'],
+      ['https://www.facebook.com/SomePage/reel/1234567890/', 'facebook'],
     ];
     const entries = urls.map(([url], i) => good({ id: `e-${i}`, url, newPack: i === 0 ? newPack() : undefined, pack: i === 0 ? undefined : 'my-pack' }));
     const r = run(entries);
@@ -55,7 +55,7 @@ describe('owner content workflow', () => {
   });
   it.each([
     ['bad id', { id: 'Bad Id' }],
-    ['duplicate of catalog id', { id: 'capernaum' }],
+    ['duplicate of catalog id', { id: 'gethsemane' }],
     ['unsupported link', { url: 'https://example.com/video/1' }],
     ['rights not confirmed', { ownerConfirmedEmbedRights: false }],
     ['both pack and newPack', { pack: 'galilee' }],

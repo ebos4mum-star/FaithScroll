@@ -6,9 +6,18 @@ const REQUIRED_PACKS = ['capernaum', 'feeding5000', 'galilee', 'gethsemane', 'be
 
 describe('sample catalog', () => {
   it('covers all ten required locations', () => {
-    const used = new Set(POSTS.map((p) => p.pack.id));
-    REQUIRED_PACKS.forEach((id) => expect(used.has(id)).toBe(true));
+    // A location's Scripture, history and geography (LOCATIONS) are independent of whether it currently has an
+    // eligible video post: the vertical-only video standard can withhold a regular video from POSTS entirely
+    // (see WalkThrough.tsx, which looks places up in LOCATIONS directly for exactly this reason) while the place
+    // itself remains real and fully documented. This test only covers the ten required locations themselves.
     expect(Object.keys(LOCATIONS).sort()).toEqual([...REQUIRED_PACKS].sort());
+  });
+  it('the vertical-only video standard withholds the regular (non-Short) YouTube video most of these locations used to have; each still with a post keeps one only via an eligible TikTok or Short', () => {
+    const used = new Set(POSTS.map((p) => p.pack.id));
+    // 'galilee' and 'bethlehem' still have a post because a TikTok (always vertical) also targets that pack;
+    // 'gethsemane' keeps its YouTube Short. The other seven required locations currently have no eligible post at
+    // all (their Scripture, history and geography remain available directly through LOCATIONS regardless).
+    expect(REQUIRED_PACKS.filter((id) => used.has(id)).sort()).toEqual(['bethlehem', 'galilee', 'gethsemane']);
   });
   it('has unique ids', () => expect(new Set(POSTS.map((p) => p.id)).size).toBe(POSTS.length));
 

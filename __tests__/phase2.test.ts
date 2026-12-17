@@ -7,6 +7,7 @@ import { DEMO_PRAYER_REQUESTS, DEMO_LABEL } from '../src/prayer/demo';
 import { sourceLabel } from '../src/prayer/contracts';
 import type { SqlDb } from '../src/db/types';
 import { POSTS } from '../src/data/posts';
+import { LOCATIONS } from '../src/data/locations';
 import { TRIVIA } from '../src/data/trivia';
 import { CANONICAL_EVENTS } from '../src/pilgrimage/events';
 import { rankPosts, emptySignals, whyShown } from '../src/reco/engine';
@@ -44,7 +45,9 @@ describe('content: taxonomy, trivia, demo data', () => {
     }
   });
   it('trivia is well formed with explanation and reference', () => {
-    const packIds = new Set(POSTS.map((p) => p.pack.id));
+    // A trivia question is looked up by packId directly (RememberCheck in WalkThrough.tsx), independent of whether
+    // that location currently has an eligible video post, so its validity is checked against LOCATIONS, not POSTS.
+    const packIds = new Set(Object.keys(LOCATIONS));
     // A trivia question's packId is either a real LocationPack id, or (item 6) a text-only canonical event's own id.
     const validKeys = new Set([...packIds, ...CANONICAL_EVENTS.filter((e) => e.locationIds.length === 0).map((e) => e.id)]);
     expect(new Set(TRIVIA.map((q) => q.id)).size).toBe(TRIVIA.length);

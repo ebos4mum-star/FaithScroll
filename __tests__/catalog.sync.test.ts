@@ -139,9 +139,10 @@ describe('catalog builder + sync', () => {
   it('bundled reseeding does not erase downloaded content', async () => {
     const { repo, store } = await setup();
     await syncCatalog({ fetchText: hostFor(buildCatalog({ posts: [owner('extra-1')], trivia: [], version: 1 }).files), baseUrl: BASE, store, appVersion: '1.0.0', allowUnsigned: true });
-    await repo.init(CATALOG_POSTS.slice(0, 5)); // simulate an app update with different bundled content
+    const bundled = CATALOG_POSTS.slice(0, 5); // simulate an app update with different bundled content
+    await repo.init(bundled);
     const ids = (await repo.loadPosts()).map((p) => p.id);
-    expect(ids).toContain('extra-1'); expect(ids).toHaveLength(6);
+    expect(ids).toContain('extra-1'); expect(ids).toHaveLength(bundled.length + 1);
   });
 });
 

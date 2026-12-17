@@ -19,7 +19,9 @@ describe('production isolation', () => {
   it('development mode keeps all the sample content', () => {
     const m = loadPosts(true);
     expect(m.HAS_DEV_CONTENT).toBe(true);
-    expect(m.POSTS.length).toBeGreaterThan(20);
+    // Lower than before the vertical-only video standard: it now withholds every regular (non-Short) YouTube video
+    // and non-Reel Facebook video from POSTS, so fewer of the original sample rows reach the dev feed.
+    expect(m.POSTS.length).toBeGreaterThan(10);
     expect(m.PROBES.length).toBeGreaterThan(0);
     expect(m.DEV_TRIVIA.length).toBeGreaterThan(0);
   });

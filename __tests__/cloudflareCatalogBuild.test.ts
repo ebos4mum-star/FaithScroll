@@ -32,7 +32,7 @@ const key = generateSigningKey();
 const wrongKey = generateSigningKey();
 const NOTE = 'PRIVATE-NOTE-do-not-publish';
 const mk = (id: string, yt: string, over: Partial<OwnerEntry> = {}): OwnerEntry => ({
-  id, status: 'ready', url: `https://www.youtube.com/watch?v=${yt}`, title: `Story ${id}`, creator: { name: 'A Creator' }, ownerConfirmedEmbedRights: true, durationSec: 45, notes: NOTE,
+  id, status: 'ready', url: `https://www.youtube.com/shorts/${yt}`, title: `Story ${id}`, creator: { name: 'A Creator' }, ownerConfirmedEmbedRights: true, durationSec: 45, notes: NOTE,
   newPack: { ...(LOCATIONS.capernaum as object), id: `${id}-pack`, review: { biblical: REVIEWED, historical: REVIEWED, theological: REVIEWED } } as OwnerEntry['newPack'],
   mediaReview: { watchedBy: 'Fictional Secret Reviewer', watchedOn: '2027-01-01', attributionConfirmed: true, embeddingRightsConfirmed: true, evidence: 'Fictional evidence note' },
   approval: { by: 'Fictional Approver Person', on: '2027-01-01' },

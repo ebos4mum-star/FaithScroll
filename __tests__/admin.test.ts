@@ -25,7 +25,7 @@ const REVIEWED = { by: 'Test Reviewer', on: '2027-01-01' };
 // Fixture: treats bundled packs as reviewed so catalog mechanics can be tested. The real packs are NOT reviewed (see content.test.ts).
 const lookup = (id: string) => ({ ...LOCATIONS[id as keyof typeof LOCATIONS], review: { biblical: REVIEWED, historical: REVIEWED, theological: REVIEWED } });
 const entry = (o: Partial<OwnerEntry> = {}): OwnerEntry => ({
-  id: 'my-capernaum-2', status: 'ready', url: 'https://www.youtube.com/watch?v=5t6EEYsx81E', title: 'Capernaum, a second look', creator: { name: 'A Creator' },
+  id: 'my-capernaum-2', status: 'ready', url: 'https://www.youtube.com/shorts/Cxqe8_Ufjo8', title: 'Capernaum, a second look', creator: { name: 'A Creator' },
   ownerConfirmedEmbedRights: true, durationSec: 45, pack: 'capernaum',
   // TEST FIXTURE ONLY: fictional reviewer; real attestations are recorded by the owner.
   mediaReview: { watchedBy: 'Test Reviewer', watchedOn: '2027-01-01', attributionConfirmed: true, embeddingRightsConfirmed: true },
@@ -226,7 +226,7 @@ describe('dashboard concurrency (audit AD-07)', () => {
     const { verifyManifestSignature, parseSignatureFile, parseTrustedKeys } = require('../src/catalog/signature');
     const key = generateSigningKey();
     writeFileSync(join(root, 'key.pem'), key.privatePem);
-    writeFileSync(join(root, 'content', 'entries.json'), JSON.stringify({ version: 1, entries: [], withdraw: ['capernaum'] }));
+    writeFileSync(join(root, 'content', 'entries.json'), JSON.stringify({ version: 1, entries: [], withdraw: ['gethsemane'] }));
     process.env.FAITHSCROLL_SIGNING_KEY_FILE = join(root, 'key.pem');
     try {
       const r = api.generate(root, true);
@@ -234,7 +234,7 @@ describe('dashboard concurrency (audit AD-07)', () => {
       const manifest = readFileSync(join(root, 'content', 'dist', 'manifest.json'), 'utf8');
       const sig = parseSignatureFile(readFileSync(join(root, 'content', 'dist', 'manifest.sig.json'), 'utf8'));
       expect(verifyManifestSignature(manifest, sig, parseTrustedKeys(`k1:${key.publicKey}`))).toBe(true);
-      expect(JSON.parse(manifest).removed).toContainEqual({ kind: 'post', id: 'capernaum' });
+      expect(JSON.parse(manifest).removed).toContainEqual({ kind: 'post', id: 'gethsemane' });
     } finally { delete process.env.FAITHSCROLL_SIGNING_KEY_FILE; }
   });
 });

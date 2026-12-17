@@ -3,9 +3,31 @@ const { DatabaseSync } = require('node:sqlite');
 import { Repository } from '../src/db/repository';
 import { migrate } from '../src/db/schema';
 import type { SqlDb } from '../src/db/types';
-import { POSTS } from '../src/data/posts';
+import { parseMediaUrl } from '../src/media/registry';
+import { LOCATIONS } from '../src/data/locations';
+import type { Post } from '../src/types';
 import { snapshotFromPost, parseTopics } from '../src/notes/snapshot';
 import { BackupError, buildBackup, notesToMarkdown, parseBackup } from '../src/notes/backup';
+
+/**
+ * Note storage is tested against its own fixed, local fixture posts, not the live `POSTS` catalog: this suite is
+ * about SQLite/snapshot mechanics (search, facets, migration, backup), and must keep working the same way
+ * regardless of which content the vertical-only video standard currently allows into the real app feed. These
+ * five mirror catalog entries that predate that standard (regular landscape YouTube videos, since replaced or
+ * withheld in production) purely so this file's long-standing assertions (titles, Scripture, locations) still hold.
+ */
+const ROW = (id: string, title: string, url: string, creator: string, pack: string): Post => ({
+  id, title, media: parseMediaUrl(url)!, creator: { name: creator }, sourcePlatform: 'YouTube',
+  verification: { status: 'oembed-verified', checkedOn: '2026-12-15', method: 'test fixture' },
+  biblicalLocation: LOCATIONS[pack].name, pack: LOCATIONS[pack],
+});
+const POSTS: Post[] = [
+  ROW('capernaum', 'Capernaum: the town Jesus called home', 'https://www.youtube.com/watch?v=5t6EEYsx81E', 'Bible and Theology Matters', 'capernaum'),
+  ROW('cana', 'Cana: the first sign at a wedding', 'https://www.youtube.com/watch?v=7o7-j2uVsNk', 'Jerusalem Experience', 'cana'),
+  ROW('galilee', 'Sea of Galilee: storms, nets and a risen Lord', 'https://www.youtube.com/watch?v=uItl3nfCnos', 'HolyLandTravel', 'galilee'),
+  ROW('jordan', 'The Jordan: where heaven opened', 'https://www.youtube.com/watch?v=oKjZCoCf9zA', 'i24NEWS English', 'jordan'),
+  ROW('jericho', 'Jericho: the city of walls and welcomes', 'https://www.youtube.com/watch?v=weKvIKzL2Ag', 'The Holy Land, by Zahi Shaked', 'jericho'),
+];
 
 function memoryDb(raw = new DatabaseSync(':memory:')): SqlDb {
   return {

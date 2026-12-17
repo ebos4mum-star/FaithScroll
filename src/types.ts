@@ -133,6 +133,7 @@ export interface AuthorizedVideo {
   url: string;
   /** Describes the video for screen readers (not decoration). */
   alt: string;
+  /** Attribution line, e.g. the creator's name or handle as they want to be credited. */
   credit: string;
   licence: string;
   sourceUrl?: string;
@@ -140,6 +141,11 @@ export interface AuthorizedVideo {
   confirmedBy: string;
   /** YYYY-MM-DD */
   confirmedOn: string;
+  /** What the creator permits FaithScroll to change, e.g. "cropping and colour grading only" or "none". Required so
+   *  staff never guess at a creator's intent (creator-authorized footage workflow, item 4). */
+  permittedModifications: string;
+  /** The creator has explicitly granted commercial use, not only non-commercial display. Required for the same reason. */
+  commercialUseConfirmed: boolean;
 }
 
 export interface LocationPack {

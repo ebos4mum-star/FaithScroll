@@ -393,4 +393,6 @@ export const NATIVE_VIDEO_PROBE: AuthorizedVideo = {
   rightsConfirmed: true,
   confirmedBy: 'FaithScroll engineering (technical reference only, not biblical content)',
   confirmedOn: '2026-12-17',
+  permittedModifications: 'none (used unedited, for playback testing only)',
+  commercialUseConfirmed: true,
 };

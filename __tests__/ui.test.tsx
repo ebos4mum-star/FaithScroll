@@ -115,8 +115,8 @@ describe('NotesScreen (real SQLite repository, mocked WebView/Share)', () => {
   beforeEach(async () => {
     mockRepo = new Repository(memoryDb());
     await mockRepo.init(POSTS);
-    await mockRepo.createNote(snapshotFromPost(POSTS.find((p) => p.id === 'capernaum')!), 'Friends carried him to Jesus', undefined, 1000);
-    await mockRepo.createNote(snapshotFromPost(POSTS.find((p) => p.id === 'cana')!), 'Do whatever he tells you', undefined, 2000);
+    await mockRepo.createNote(snapshotFromPost(POSTS.find((p) => p.id === 'gethsemane')!), 'Friends carried him to Jesus', undefined, 1000);
+    await mockRepo.createNote(snapshotFromPost(POSTS.find((p) => p.id === 'tt-bethlehem')!), 'Do whatever he tells you', undefined, 2000);
     await mockRepo.createNote({ ...snapshotFromPost(POSTS[0]), postId: 'retired-post', postTitle: 'A retired post' }, 'Kept after removal', undefined, 3000);
   });
 
@@ -140,7 +140,7 @@ describe('NotesScreen (real SQLite repository, mocked WebView/Share)', () => {
   it('filters by location chip and clears it', async () => {
     await render(<NotesScreen onOpenPost={jest.fn()} refreshKey={0} />);
     await waitFor(() => screen.getByText('Friends carried him to Jesus'));
-    await fireEvent.press(screen.getByRole('button', { name: /^Cana of Galilee · 1$/ }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Bethlehem · 1$/ }));
     await waitFor(() => expect(screen.queryByText('Friends carried him to Jesus')).toBeNull());
     expect(screen.getByText('Do whatever he tells you')).toBeTruthy();
     await fireEvent.press(screen.getByText(/Clear/));
@@ -153,8 +153,8 @@ describe('NotesScreen (real SQLite repository, mocked WebView/Share)', () => {
     await waitFor(() => screen.getByText('Kept after removal'));
     expect(screen.getByText('This post is no longer in the app. Your note and its references are kept.')).toBeTruthy();
     expect(screen.getAllByText('Go to post')).toHaveLength(2); // only the two catalog posts
-    await fireEvent.press(screen.getAllByText('Go to post')[0]); // newest catalog note first -> cana
-    expect(onOpenPost).toHaveBeenCalledWith('cana');
+    await fireEvent.press(screen.getAllByText('Go to post')[0]); // newest catalog note first -> tt-bethlehem
+    expect(onOpenPost).toHaveBeenCalledWith('tt-bethlehem');
   });
 
   it('edits and deletes a note', async () => {
@@ -178,7 +178,7 @@ describe('NotesScreen (real SQLite repository, mocked WebView/Share)', () => {
     const { buildBackup } = require('../src/notes/backup');
     const other = new Repository(memoryDb());
     await other.init(POSTS);
-    await other.createNote(snapshotFromPost(POSTS.find((p) => p.id === 'jericho')!), 'From my other phone', undefined, 9000);
+    await other.createNote(snapshotFromPost(POSTS.find((p) => p.id === 'tt-galilee-2')!), 'From my other phone', undefined, 9000);
     const json = buildBackup(await other.exportNotes());
 
     await render(<NotesScreen onOpenPost={jest.fn()} refreshKey={0} />);

@@ -4,6 +4,7 @@ import { parseRef } from '../scripture/ref';
 import { validatePassage } from '../scripture/license';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
+import { isVerticalEligible } from '../media/classification';
 import { slideshowGaps, slideshowMedia, videoGaps, videoMedia } from './coverImage';
 import { mediaReviewGaps, packReviewGaps } from './review';
 import { coverImageGaps } from './coverImage';
@@ -150,6 +151,10 @@ export function validateOwnerFile(file: OwnerFile, catalogPackIds: string[], cat
     if ((isShow ? 1 : 0) + (isVideo ? 1 : 0) + (e.url ? 1 : 0) > 1) err('give exactly one of a video link, slideshow photos, or a native video file, not more than one');
     if (isShow && e.status === 'ready') slideshowGaps(e.slides).forEach((g) => err(`slideshow: ${g}`));
     if (isVideo && e.status === 'ready') videoGaps(e.video).forEach((g) => err(`video: ${g}`));
+    // Vertical-only video standard: a regular (non-Reel/non-Short) provider embed is never accepted, however good
+    // the content, because that provider's own embed cannot deliver compliant full-screen Reel playback here.
+    if (m && !isShow && !isVideo && (e.status === 'review' || e.status === 'approved' || e.status === 'ready') && !isVerticalEligible(m))
+      err(`url: only vertical video is accepted — a YouTube Short, a TikTok, an Instagram Reel, a Facebook Reel, or an authorized native video file (see docs/10); this is a regular ${PLATFORM[m.provider]} ${m.format}, which cannot be published`);
     if (e.status === 'draft') { warn('draft: not shown in the app'); continue; }
     if (e.status === 'unpublished') { warn('unpublished: withdrawn from the app'); continue; }
     if (e.status === 'rejected') { warn('rejected: not shown in the app'); continue; }

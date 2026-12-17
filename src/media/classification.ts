@@ -1,4 +1,22 @@
-import type { Post, VideoClassification, VideoClassificationMeta, VideoOrientation } from '../types';
+import type { MediaRef, Post, VideoClassification, VideoClassificationMeta, VideoOrientation } from '../types';
+
+/**
+ * Vertical-only video standard. A regular landscape YouTube video, a regular (non-Reel) Facebook video, and a
+ * non-Reel Instagram post are no longer accepted anywhere in the app: only genuinely vertical formats are —
+ * YouTube Shorts, TikTok (the platform itself is vertical-only), Instagram Reels, Facebook Reels, and FaithScroll's
+ * own authorized native video or photo slideshow. This is a content-eligibility rule (can this exist in the app at
+ * all), separate from `isFullViewportEligible` (how an eligible post is laid out once it does).
+ */
+export function isVerticalEligible(media: Pick<MediaRef, 'provider' | 'format'>): boolean {
+  switch (media.provider) {
+    case 'youtube': return media.format === 'short';
+    case 'tiktok': return true;
+    case 'instagram': return media.format === 'reel';
+    case 'facebook': return media.format === 'reel';
+    case 'authorized': return true;
+    default: return false;
+  }
+}
 
 /**
  * Immersive Reel Video Standard. A post's `videoClassification` is optional (older/undated posts never set it),

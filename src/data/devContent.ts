@@ -1,6 +1,7 @@
 import type { MediaRef, Post, ProviderId } from '../types';
 import { TRIVIA, type TriviaQuestion } from './trivia';
 import { parseMediaUrl } from '../media/registry';
+import { isVerticalEligible } from '../media/classification';
 import { LOCATIONS } from './locations';
 import { buildOwnerPosts, validateOwnerFile, type OwnerFile } from '../content/validate';
 import { DEV_LOCATION_POSTS, NATIVE_VIDEO_PROBE } from './devLocations';
@@ -62,7 +63,14 @@ const ROWS: Row[] = [
 const PLATFORM: Record<ProviderId, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', authorized: 'Photo slideshow' };
 const METHOD: Record<ProviderId, string> = { youtube: YT, tiktok: TT, facebook: FB, instagram: 'Meta Instagram oEmbed returned HTTP 200', authorized: 'Owner-authorized images' };
 
-export const CATALOG_POSTS: Post[] = ROWS.map((r) => {
+/**
+ * Vertical-only video standard: every ROW stays as the historical record of what was reviewed (creator, title,
+ * oEmbed check), but a regular (non-Short/non-Reel) provider video never becomes a Post — not in Home, Discover,
+ * Heritage, Daily Faith, a chronological journey, a Scripture preview, or this development feed. The place itself
+ * (Scripture, geography, history) is unaffected: it lives in LOCATIONS, not in these rows (src/pilgrimage/WalkThrough.tsx
+ * and other screens look it up directly so a withheld video never hides it).
+ */
+export const CATALOG_POSTS: Post[] = ROWS.filter((r) => isVerticalEligible(ref(r.url, r.provider))).map((r) => {
   const pack = LOCATIONS[r.pack];
   const media = ref(r.url, r.provider);
   return {
@@ -101,7 +109,10 @@ export const OWNER_POSTS: Post[] = buildOwnerPosts(OWNER.ready, (id) => LOCATION
 
 /** The real-location videos come first in the development feed. They are devOnly and unreviewed. */
 export { DEV_LOCATION_POSTS };
-export const POSTS: Post[] = [...DEV_LOCATION_POSTS.filter((p) => !p.unsuitable), ...CATALOG_POSTS, ...OWNER_POSTS];
+// Vertical-only video standard applies here too: a regular (non-Reel/non-Short) provider video, e.g. one of the
+// three landscape Facebook videos this dev set documents, never reaches POSTS even though it stays recorded in
+// DEV_LOCATION_POSTS itself (devLocations.test.ts asserts that full, unfiltered record stays at 10 items).
+export const POSTS: Post[] = [...DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media)), ...CATALOG_POSTS, ...OWNER_POSTS];
 
 /** Native-player technical probe only (src/screens/ProbeScreen.tsx); not a Post, never in POSTS or any feed. */
 export { NATIVE_VIDEO_PROBE };

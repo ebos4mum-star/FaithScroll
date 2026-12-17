@@ -52,6 +52,8 @@ export function videoGaps(v: Partial<AuthorizedVideo> | undefined): string[] {
   if (v.rightsConfirmed !== true) gaps.push('rights confirmed by a person');
   if (!v.confirmedBy?.trim()) gaps.push('name of the person who confirmed the rights');
   if (!v.confirmedOn || !DATE.test(v.confirmedOn)) gaps.push('date rights were confirmed (YYYY-MM-DD)');
+  if (!v.permittedModifications?.trim()) gaps.push('what modifications the creator permits (say "none" if none)');
+  if (v.commercialUseConfirmed !== true) gaps.push('commercial-use permission confirmed by the creator');
   return gaps;
 }
 

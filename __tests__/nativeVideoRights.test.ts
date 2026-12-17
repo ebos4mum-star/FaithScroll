@@ -28,7 +28,8 @@ const lookup = (id: string) => ({ ...LOCATIONS[id as keyof typeof LOCATIONS], re
 // TEST FIXTURE ONLY: fictional creator, example.org URL and a fictional reviewer.
 const video = (over: Partial<AuthorizedVideo> = {}): AuthorizedVideo => ({
   url: 'https://files.example.org/capernaum-reel.mp4', alt: 'Sunrise over the ruins at Capernaum', credit: 'Filmed by A. Creator',
-  licence: 'CC BY 4.0', sourceUrl: 'https://example.org/licence', rightsConfirmed: true, confirmedBy: 'Test Reviewer', confirmedOn: '2027-01-01', ...over,
+  licence: 'CC BY 4.0', sourceUrl: 'https://example.org/licence', rightsConfirmed: true, confirmedBy: 'Test Reviewer', confirmedOn: '2027-01-01',
+  permittedModifications: 'cropping and colour grading only', commercialUseConfirmed: true, ...over,
 });
 const entry = (o: Partial<OwnerEntry> = {}): OwnerEntry => ({
   id: 'capernaum-native-reel', status: 'ready', url: '', video: video(), title: 'Capernaum at sunrise', creator: { name: 'A. Creator' },
@@ -42,6 +43,10 @@ describe('native video rights validation', () => {
   it('refuses a video missing credit, licence or a confirming person, naming the gap', () => {
     const m = errs(entry({ video: video({ credit: '', rightsConfirmed: false, confirmedBy: '' }) })).join();
     expect(m).toMatch(/credit line/); expect(m).toMatch(/rights confirmed/); expect(m).toMatch(/name of the person/);
+  });
+  it('refuses a creator video missing permitted modifications or commercial-use permission (item 4: creator-authorized footage workflow)', () => {
+    const m = errs(entry({ video: video({ permittedModifications: '', commercialUseConfirmed: false }) })).join();
+    expect(m).toMatch(/modifications the creator permits/); expect(m).toMatch(/commercial-use permission/);
   });
   it('is never both a video link and a native video, and still needs human media review', () => {
     expect(errs(entry({ url: 'https://www.youtube.com/watch?v=5t6EEYsx81E' })).join()).toMatch(/exactly one/);

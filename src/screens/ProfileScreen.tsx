@@ -18,6 +18,7 @@ import { Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from '
 import { Alert } from '../ui/alert';
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
+import { LOCATIONS } from '../data/locations';
 import { POSTS } from '../data/posts';
 import { Icon, type IconName } from '../ui/Icon';
 import { ProbeScreen } from './ProbeScreen';
@@ -175,7 +176,7 @@ function SavedPrayers({ stores, posts, onOpenPost, back }: { stores: Stores; pos
       {loadErr}
       {!list.length && <Empty text="Open Prayer under any post and tap “Save this prayer”." />}
       {list.map((sp) => {
-        const pack = posts.find((p) => p.pack.id === sp.packId)?.pack;
+        const pack = posts.find((p) => p.pack.id === sp.packId)?.pack ?? LOCATIONS[sp.packId];
         if (!pack) return null;
         return (
           <Card key={sp.packId}>
@@ -443,7 +444,7 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
     if (isReadingId(id)) return id.slice(REF_PREFIX.length);
     const heartCard = heartReflectionCard(id);
     if (heartCard) return `For Your Heart · ${heartCard.title}`;
-    return posts.find((p) => p.pack.id === id)?.pack.name ?? id;
+    return posts.find((p) => p.pack.id === id)?.pack.name ?? LOCATIONS[id]?.name ?? id;
   };
   const back = () => setView('home');
   const openJourney = (id: string) => { setJourneyId(id); setView('journey'); };

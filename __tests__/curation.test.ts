@@ -59,7 +59,7 @@ describe('staff curation', () => {
 
 import { approveEntry, tryMove } from '../src/admin/logic';
 describe('approval is separate from publishing', () => {
-  const rev = (extra: Partial<OwnerEntry> = {}): OwnerEntry => ({ id: 'aa-entry', status: 'review', url: 'https://www.youtube.com/watch?v=aaaaaaaaaaa', title: 'T', creator: { name: 'c' }, ownerConfirmedEmbedRights: true, durationSec: 45, pack: 'capernaum', ...extra });
+  const rev = (extra: Partial<OwnerEntry> = {}): OwnerEntry => ({ id: 'aa-entry', status: 'review', url: 'https://www.youtube.com/shorts/aaaaaaaaaaa', title: 'T', creator: { name: 'c' }, ownerConfirmedEmbedRights: true, durationSec: 45, pack: 'capernaum', ...extra });
   const ids = Object.keys(LOCATIONS);
   const lookup = (id: string) => LOCATIONS[id as keyof typeof LOCATIONS];
   it('approving records who and when, and makes nothing public', () => {

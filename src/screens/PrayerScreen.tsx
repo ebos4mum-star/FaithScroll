@@ -11,6 +11,7 @@ import { Column } from '../feed/Publication';
 import { useCommunity } from '../community/context';
 import { CommunityWall } from './CommunityWall';
 import { HAS_DEV_CONTENT, POSTS } from '../data/posts';
+import { LOCATIONS } from '../data/locations';
 import type { Post } from '../types';
 import { colors, lazyStyles, space, type, radius } from '../theme';
 import { offerPrivacyInvite } from '../security/privacyInvite';
@@ -56,16 +57,22 @@ function SavedHeritagePrayers({ onOpenPost, onDiscover }: { onOpenPost?: (id: st
   useEffect(() => { getStores().then((s) => { setLib(s.library); return load(s.library); }).catch(() => setErr(true)); }, [load]);
   if (err) return <StateCard icon="prayer" title="Saved prayers could not be loaded" text="Your library did not open. Your own prayer requests below still work." />;
   if (!list) return <Skeleton height={90} radiusSize={radius.lg} />;
-  const items = list.flatMap((sp) => { const post: Post | undefined = POSTS.find((p) => p.pack.id === sp.packId); return post ? [{ sp, post }] : []; });
+  // A saved prayer is keyed by its location, not its video post — a post can later become ineligible (e.g. its
+  // only video is withheld for not being vertical) without the person's own saved prayer disappearing from view.
+  const items = list.flatMap((sp) => {
+    const post: Post | undefined = POSTS.find((p) => p.pack.id === sp.packId);
+    const pack = post?.pack ?? LOCATIONS[sp.packId];
+    return pack ? [{ sp, post, pack }] : [];
+  });
   return (
     <View>
       <Text style={st.section}>Prayers from the places you have visited</Text>
       {items.length === 0 ? (
         <StateCard icon="prayer" title="No saved place prayers yet" text="Open a story from Home or Discover, choose Prayer, and keep the prayer. It will wait for you here." action={onDiscover ? { label: 'Explore places', onPress: onDiscover } : undefined} />
-      ) : items.map(({ sp, post }) => (
-        <PrayerCard key={sp.packId} who={post.pack.name} anonymous={false} category="Heritage prayer" answered={false} contemplative body={post.pack.prayer}>
+      ) : items.map(({ sp, post, pack }) => (
+        <PrayerCard key={sp.packId} who={pack.name} anonymous={false} category="Heritage prayer" answered={false} contemplative body={pack.prayer}>
           <ActionRow>
-            {onOpenPost && <QuietAction icon="heritage" label="Open the place" onPress={() => onOpenPost(post.id)} />}
+            {onOpenPost && post && <QuietAction icon="heritage" label="Open the place" onPress={() => onOpenPost(post.id)} />}
             <QuietAction label="Remove" onPress={() => { void lib?.unsavePrayer(sp.packId).then(() => lib && load(lib)); }} />
           </ActionRow>
         </PrayerCard>

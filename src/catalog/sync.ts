@@ -4,6 +4,7 @@ import type { AuthorizedVideo, CoverImage, LocationPack, Post, ScriptureLink, Ve
 import { parseRef } from '../scripture/ref';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
+import { isVerticalEligible } from '../media/classification';
 import { PLATFORM, validatePack, type Issue } from '../content/validate';
 import { safeExternalUrl } from '../community/guard';
 import { sha256 } from './hash';
@@ -45,10 +46,13 @@ export function validateRemotePost(x: any): Post | null { // eslint-disable-line
       // exactly like a slideshow photo \u2014 never shown with a missing credit or an unconfirmed licence.
       if (videoGaps(x.video).length) return null;
       const v = x.video;
-      video = { url: v.url, alt: String(v.alt).trim().slice(0, 300), credit: String(v.credit).trim().slice(0, 200), licence: String(v.licence).trim().slice(0, 200), ...(v.sourceUrl ? { sourceUrl: v.sourceUrl } : {}), rightsConfirmed: true, confirmedBy: String(v.confirmedBy).trim().slice(0, 120), confirmedOn: v.confirmedOn };
+      video = { url: v.url, alt: String(v.alt).trim().slice(0, 300), credit: String(v.credit).trim().slice(0, 200), licence: String(v.licence).trim().slice(0, 200), ...(v.sourceUrl ? { sourceUrl: v.sourceUrl } : {}), rightsConfirmed: true, confirmedBy: String(v.confirmedBy).trim().slice(0, 120), confirmedOn: v.confirmedOn, permittedModifications: String(v.permittedModifications).trim().slice(0, 300), commercialUseConfirmed: true };
       media = videoMedia(x.id, video);
     } else media = parseMediaUrl(String(x.media?.url ?? ''));
     if (!media) return null;
+    // Vertical-only video standard: a regular (non-Reel/non-Short) provider embed is dropped at sync, never stored
+    // or shown, even if a signed catalog somehow listed one (e.g. an older signed version, before this standard).
+    if (!slides && !video && !isVerticalEligible(media)) return null;
     const issues: Issue[] = [];
     // An incomplete cover image never blocks a story; it is simply not shown (usableCoverImage re-checks at display time).
     if (x.pack && typeof x.pack === 'object' && x.pack.coverImage && coverImageGaps(x.pack.coverImage).length) x = { ...x, pack: { ...x.pack, coverImage: undefined } };
