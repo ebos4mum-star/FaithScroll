@@ -3,9 +3,17 @@
  * catalog reels and Scripture. No new editorial content, no new videos: a journey is an ordered view onto the one
  * canonical location/Scripture library, so Home, Bible, Discover and a journey stop always agree.
  *
+ * IMPORTANT — `published: true` here means only "visible in this development build using the location/Scripture
+ * content in src/data/locations.ts", which that file's own header states plainly has NOT had human theological,
+ * biblical or scholarly review: it is development content until named reviewers are recorded (docs/15). It does
+ * NOT mean "editorially approved production content" and it does NOT publish anything to the live signed catalog
+ * (src/catalog) or to real app users, which is gated entirely separately by the private editorial review workflow
+ * (docs/28). Treat `published` here as "structurally complete enough to demo in dev", nothing more.
+ *
  * `published: false` journeys are prepared (title, intro, stop order) but hold no stops yet or reuse locations that
- * have no approved catalog post — they are never shown to users until the editorial workflow approves real stops,
- * per "do not publish incomplete or unapproved journeys".
+ * have no approved catalog post — they are never shown even in this dev build until an editorial workflow approves
+ * real stops, per "do not publish incomplete or unapproved journeys". See src/pilgrimage/curriculum.ts for the
+ * editorial planning outline (targets vs. what already has reusable content) behind these placeholders.
  */
 /** `eventId` is optional and additive: omitted, a stop is "the whole location" (its general canonical event, same
  * as before this field existed — every existing stop and all stored progress keyed by locationId are unaffected).
@@ -74,6 +82,9 @@ export const JOURNEYS: JourneyDef[] = [
     ],
   },
   { id: 'genesis-to-revelation', title: 'From Genesis to Revelation', intro: 'A long-form journey across the whole biblical story, place by place.', estMinutes: 90, geographicalOverview: 'The whole biblical world, Mesopotamia to Rome.', published: false, stops: [] },
+  { id: 'bibles-big-story', title: "The Bible's Big Story", intro: 'A shorter walk through the whole biblical narrative, one major place at a time.', estMinutes: 45, geographicalOverview: 'The whole biblical world, at a higher level than Genesis to Revelation.', published: false, stops: [] },
+  { id: 'journey-of-joseph', title: 'The Journey of Joseph', intro: 'From a Canaanite pit to the courts of Egypt.', estMinutes: 15, geographicalOverview: 'Canaan to Egypt.', published: false, stops: [] },
+  { id: 'parables-of-jesus', title: 'The Parables of Jesus', intro: "The settings behind Jesus's best-known stories.", estMinutes: 20, geographicalOverview: 'Mostly Galilee and Judea.', published: false, stops: [] },
 ];
 
 export const PUBLISHED_JOURNEYS = JOURNEYS.filter((j) => j.published);
