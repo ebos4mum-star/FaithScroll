@@ -23,6 +23,8 @@ import { PRAYER_CATEGORIES } from '../prayer/contracts';
 import { Button, Card, Empty, Pill, ScreenTitle, Section } from '../ui/kit';
 import { Icon, type IconName } from '../ui/Icon';
 import { TopicArt, TOPIC_ART_IDS } from './TopicArt';
+import { ScriptureCard, exportAndShareCard, cardSize, type CardFormat, type CardShape } from './shareCard';
+import type Svg from 'react-native-svg';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 
 /** Topic illustration in its circular field. Falls back to the plain Lucide glyph only for an id without original art (should not happen for the 42 shipped topics). */
@@ -261,6 +263,11 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
   const [prayerOpen, setPrayerOpen] = useState(false);
   const [prayerText, setPrayerText] = useState('');
   const [quoteText, setQuoteText] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareFormat, setShareFormat] = useState<CardFormat>('scripture');
+  const [shareShape, setShareShape] = useState<CardShape>('portrait');
+  const [shareBusy, setShareBusy] = useState(false);
+  const shareSvgRef = useRef<Svg>(null);
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 1800); };
 
   useEffect(() => { let alive = true; loadHeart(stores.repo).then((h) => alive && setState(h)).catch(() => {}); return () => { alive = false; }; }, [stores]);
@@ -304,6 +311,11 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
     setPrayerText(''); setPrayerOpen(false);
     flash('Saved to My prayer list.');
   };
+  const doShareImage = async () => {
+    setShareBusy(true);
+    try { await exportAndShareCard(shareSvgRef); } catch { flash('Could not create the image.'); }
+    setShareBusy(false);
+  };
   // Remembers the exact card before leaving for Scripture, a story reel or a journey, so returning to Daily Faith
   // resumes here instead of the Today screen (session is in-memory and survives the remount DailyHub otherwise causes).
   const remember = () => { session.heartResume = { topicId, cardId: card.id }; };
@@ -338,14 +350,58 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
           <Pressable onPress={() => void shareVerses(`${card.title}\n\n${sharePassage()}\n\n${card.encouragement}`).then((r) => r === 'copied' && flash('Copied'))} accessibilityRole="button" style={s.deckAct}><Icon name="share" size={18} color={colors.textDim} /><Text style={s.deckActT}>Share</Text></Pressable>
           <Pressable onPress={() => setNoteOpen(card.scriptureRef)} accessibilityRole="button" style={s.deckAct}><Icon name="note" size={18} color={colors.textDim} /><Text style={s.deckActT}>Note</Text></Pressable>
           <Pressable onPress={() => { setPrayerText((t_) => t_ || card.prayer || ''); setPrayerOpen((o) => !o); }} accessibilityRole="button" style={s.deckAct}><Icon name="prayer" size={18} color={colors.textDim} /><Text style={s.deckActT}>Pray</Text></Pressable>
+          {Platform.OS !== 'web' && <Pressable onPress={() => { setShareFormat('scripture'); setShareOpen((o) => !o); }} accessibilityRole="button" style={s.deckAct}><Icon name="export" size={18} color={colors.textDim} /><Text style={s.deckActT}>Share image</Text></Pressable>}
         </View>
         {prayerOpen && (
           <View style={s.prayerComposer}>
             <Text style={s.featuredPickerHint}>Write your own prayer. Saved privately to My prayer list, on this device.</Text>
             <TextInput value={prayerText} onChangeText={setPrayerText} multiline maxLength={1000} placeholder="Lord, help me…" placeholderTextColor={colors.textFaint} style={s.prayerInput} accessibilityLabel="Your prayer" />
-            <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
               <Button label="Save prayer" onPress={() => void savePrayer()} />
               <Button label="Cancel" kind="ghost" onPress={() => setPrayerOpen(false)} />
+              {Platform.OS !== 'web' && prayerText.trim().length > 0 && (
+                <Button label="Share image with this prayer" kind="ghost" onPress={() => { setShareFormat('scripture-prayer'); setShareOpen(true); }} />
+              )}
+            </View>
+          </View>
+        )}
+        {shareOpen && Platform.OS !== 'web' && (
+          <View style={s.prayerComposer}>
+            <Text style={s.featuredPickerHint}>A shareable Scripture image, rendered on this device. Your private prayer or reflection is only included when you choose it here.</Text>
+            <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.sm }}>
+              <Pill label="Scripture only" on={shareFormat === 'scripture'} onPress={() => setShareFormat('scripture')} />
+              <Pill label="With encouragement" on={shareFormat === 'scripture-encouragement'} onPress={() => setShareFormat('scripture-encouragement')} />
+              {prayerText.trim().length > 0 && <Pill label="With my prayer" on={shareFormat === 'scripture-prayer'} onPress={() => setShareFormat('scripture-prayer')} />}
+            </View>
+            <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.md }}>
+              <Pill label="Portrait" on={shareShape === 'portrait'} onPress={() => setShareShape('portrait')} />
+              <Pill label="Square" on={shareShape === 'square'} onPress={() => setShareShape('square')} />
+            </View>
+            <View style={s.cardPreview}>
+              {(() => {
+                const { w: W, h: H } = cardSize(shareShape);
+                const previewW = 160;
+                const scale = previewW / W;
+                return (
+                  <View style={{ width: previewW, height: H * scale, overflow: 'hidden' }}>
+                    <View style={{ width: W, height: H, transform: [{ scale }], transformOrigin: '0 0' } as object}>
+                      <ScriptureCard
+                        ref={shareSvgRef}
+                        shape={shareShape}
+                        format={shareFormat}
+                        reference={card.scriptureRef}
+                        scripture={quoteText ?? card.scriptureRef}
+                        encouragement={card.encouragement}
+                        prayer={prayerText}
+                      />
+                    </View>
+                  </View>
+                );
+              })()}
+            </View>
+            <View style={{ flexDirection: 'row', gap: space.sm }}>
+              <Button label={shareBusy ? 'Preparing…' : 'Share'} onPress={() => void doShareImage()} disabled={shareBusy} />
+              <Button label="Close" kind="ghost" onPress={() => setShareOpen(false)} />
             </View>
           </View>
         )}
@@ -454,6 +510,7 @@ const s = lazyStyles(() => StyleSheet.create({
   featuredPickerHint: { color: colors.textFaint, fontSize: type.caption, marginBottom: space.xs },
   prayerComposer: { width: '100%', marginTop: space.md },
   prayerInput: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 80, marginVertical: space.sm, fontSize: type.bodyLg },
+  cardPreview: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceHi, borderRadius: radius.md, paddingVertical: space.lg, marginBottom: space.md, overflow: 'hidden' },
   searchBar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 44, marginBottom: space.md },
   searchInput: { flex: 1, color: colors.text, fontSize: type.body, paddingVertical: space.sm },
   topicRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },

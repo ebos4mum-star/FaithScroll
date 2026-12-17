@@ -14,6 +14,7 @@ import { localDate } from '../src/daily/journey';
 import { applyReminder, migrateLegacyReminders, cancelAllReminders, FIVE_MINUTES_REMINDER_ID, HEART_REMINDER_ID, type ReminderAdapter } from '../src/daily/reminders';
 import { parseRef } from '../src/scripture/ref';
 import { getPassage } from '../src/scripture/bible';
+import { wrapLines, capText, exportAndShareCard, type CardExporter } from '../src/heart/shareCard';
 
 function memoryDb(raw = new DatabaseSync(':memory:')): SqlDb {
   return {
@@ -241,5 +242,42 @@ describe('For Your Heart — "Finish My Moment" and the unified streak', () => {
     const day = await stores.library.getDay(today);
     expect(day?.packId).toBe('pilgrimage:footsteps-of-jesus');
     expect(day?.completedAt).toBeTruthy();
+  });
+});
+
+describe('For Your Heart — shareable Scripture image cards', () => {
+  it('wraps long text into lines no wider than the budget, without dropping or reordering words', () => {
+    const text = 'For I know the plans I have for you, says Yahweh, plans for peace, and not for evil, to give you hope and a future.';
+    const lines = wrapLines(text, 20);
+    for (const l of lines) expect(l.length).toBeLessThanOrEqual(20);
+    expect(lines.join(' ')).toBe(text);
+  });
+  it('never splits a single long word mid-way (it simply exceeds the budget on its own line)', () => {
+    expect(wrapLines('Nebuchadnezzar', 5)).toEqual(['Nebuchadnezzar']);
+  });
+  it('caps long text with a plain ellipsis and never exceeds the cap plus the marker', () => {
+    const long = 'a'.repeat(500);
+    const capped = capText(long, 50);
+    expect(capped.length).toBeLessThanOrEqual(51);
+    expect(capped.endsWith('\u2026')).toBe(true);
+  });
+  it('leaves short text untouched', () => {
+    expect(capText('Lord, be with me today.', 260)).toBe('Lord, be with me today.');
+  });
+  it('exportAndShareCard writes the rendered PNG then hands it to the share sheet, and never touches any card the ref has not rendered', async () => {
+    const calls: string[] = [];
+    const exporter: CardExporter = {
+      async writeTempPng(base64) { calls.push(`write:${base64}`); return 'file:///tmp/card.png'; },
+      async shareFile(uri) { calls.push(`share:${uri}`); },
+    };
+    const ref = { current: { toDataURL: (cb: (b64: string) => void) => cb('ZmFrZQ==') } } as unknown as { current: import('react-native-svg').default | null };
+    await exportAndShareCard(ref, exporter);
+    expect(calls).toEqual(['write:ZmFrZQ==', 'share:file:///tmp/card.png']);
+  });
+  it('exportAndShareCard rejects if the card has not rendered yet, instead of silently exporting nothing', async () => {
+    const exporter: CardExporter = { writeTempPng: jest.fn(), shareFile: jest.fn() };
+    const ref = { current: null } as unknown as { current: import('react-native-svg').default | null };
+    await expect(exportAndShareCard(ref, exporter)).rejects.toThrow();
+    expect(exporter.writeTempPng).not.toHaveBeenCalled();
   });
 });
