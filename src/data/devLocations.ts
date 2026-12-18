@@ -460,6 +460,123 @@ const patmos: Pack = {
   interestingFacts: ['The cave now venerated as the site of the vision is enclosed within the Chapel of Saint Anne, reachable by a path between the port of Skala and the hilltop monastery.', 'The Monastery of St. John the Theologian above the cave was founded in 1088 and, together with the cave and the surrounding settlement, is a UNESCO World Heritage Site.', 'Patmos is a small island of only a few thousand residents, making genuine, non-tourist-board footage of it comparatively rare online.'],
 };
 
+const temptation: Pack = {
+  ...base, id: 'dev-mount-of-temptation', name: 'Mount of Temptation', country: 'West Bank (near Jericho)', region: 'Judean Desert', modernSetting: 'Jebel Quruntul, a steep cliff-face mountain overlooking Jericho; the Greek Orthodox Monastery of the Temptation is built into its rock face, reachable by cable car or a footpath',
+  story: [
+    'Immediately after his baptism in the Jordan, Jesus was led by the Spirit into the wilderness, where he fasted forty days and nights. At the end of that fast, when he was genuinely hungry, the devil came to test him three times: to turn stones into bread, to throw himself from the temple and be rescued by angels, and to receive all the kingdoms of the world in exchange for worship.',
+    'Each time, Jesus answered not from improvisation but from Scripture already deeply known to him, quoting Deuteronomy each time -- the same book given to Israel before its own wilderness testing. After the third refusal, the devil left him, and angels came and attended him.',
+    'Tradition places this wilderness on the steep cliff face known today as Jebel Quruntul ("the Mount of the Forty"), overlooking Jericho and the Jordan Valley below. A Greek Orthodox monastery, the Monastery of the Temptation, is built directly into the rock partway up the cliff, and pilgrims reach it today by cable car or a steep footpath.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Matthew 4:1-11 and Luke 4:1-13 both narrate the wilderness temptation in full: the forty-day fast, the three specific temptations, and Jesus answering each one with Scripture.' },
+    { basis: 'tradition', text: 'Christian tradition since at least the Byzantine period has identified this general wilderness with the cliffs above Jericho, and the monastery built into the rock face has been a site of pilgrimage for centuries.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The Judean wilderness around Jericho is a genuinely harsh, arid, largely uninhabited desert landscape, consistent with the Gospels\u2019 description of a forty-day fast in isolation.' },
+    { basis: 'disputed', text: 'The Bible names no specific mountain for this event, so it is debated whether any single peak, including Jebel Quruntul, can be identified as the exact location -- the tradition marks a plausible wilderness region, not a verified spot.' },
+  ],
+  spiritual: 'Jesus responds to real hunger and real pressure with Scripture he had clearly internalized long before this moment, not something he looked up under pressure. Each time, he answers simply "it is written," quoting Deuteronomy, the same book given to Israel before its own wilderness testing -- a deliberate echo of Israel\u2019s history, where Israel often failed the same kinds of tests Jesus now passes.',
+  application: ['Memorize one verse this week specifically for a temptation you already know is coming, the way Jesus had these three answers ready beforehand.', 'Notice if your own hardest temptations tend to come after a season of real fatigue or need, as Jesus\u2019s did after the fast, and plan for that pattern rather than being surprised by it.', 'Pray today for the discipline to answer a real temptation with something specific and true, not just a vague resolve to "try harder."'],
+  topics: ['Temptation', 'Scripture', 'Spiritual discipline'], characters: ['Jesus', 'The devil'], miracles: [], events: ['The Temptation in the Wilderness'],
+  prayerAnchors: ['forty days', 'it is written'],
+  scripture: [
+    { reference: 'Matthew 4:1-4', summary: 'After forty days of fasting, Jesus refuses to turn stones to bread: "Man shall not live by bread alone."' },
+    { reference: 'Matthew 4:5-7', summary: 'Jesus refuses to test God by throwing himself from the temple: "You shall not put the Lord your God to the test."' },
+    { reference: 'Matthew 4:8-11', summary: 'Jesus refuses worldly kingdoms in exchange for worship: "Worship the Lord your God, and him only shall you serve," and angels attend him.' },
+  ],
+  prayer: 'Lord Jesus, in genuine hunger after forty days you still answered temptation with "it is written," not with willpower alone. I don\u2019t always have Scripture as ready in my own hard moments. Teach me what you already knew by then, so that when pressure comes I have something true to answer with, not just good intentions. Amen.',
+  reflection: 'What specific Scripture could you have ready, the way Jesus did, for a temptation you already know tends to come back?', reflectionQuestions: ['Do your own hardest temptations tend to follow a pattern of fatigue or need, the way Jesus\u2019s did after the fast?', 'What would it look like to answer a real temptation with something specific and true, rather than a vague resolve?'],
+  interestingFacts: ['The Monastery of the Temptation is built directly into the cliff face of Jebel Quruntul and is reachable today by cable car from Jericho.', 'Jebel Quruntul\u2019s name comes from "Quarantania," a medieval Latin word related to the forty days of the fast.', 'All three of Jesus\u2019s recorded answers to the devil are drawn from the book of Deuteronomy (8:3; 6:16; 6:13).'],
+};
+
+const sinai: Pack = {
+  ...base, id: 'dev-mount-sinai', name: 'Mount Sinai', country: 'Egypt (South Sinai)', region: 'Sinai Peninsula', modernSetting: 'Jebel Musa ("Mountain of Moses"), with Saint Catherine\u2019s Monastery at its base, one of the oldest continuously inhabited Christian monasteries in the world',
+  story: [
+    'After leaving Egypt, Israel arrived at Mount Sinai, where God spoke the Ten Commandments directly to the assembled people amid thunder, lightning, thick smoke and the sound of a trumpet so overwhelming that the people themselves asked Moses to be their go-between from then on, rather than hearing God\u2019s voice directly again.',
+    'Moses alone went up the mountain repeatedly to receive the fuller law and the covenant, including, in a later episode, two stone tablets inscribed by God\u2019s own hand, which Moses later broke in anger upon finding the people worshipping a golden calf, and which were then rewritten.',
+    'Saint Catherine\u2019s Monastery, built at the traditional base of the mountain in the 6th century, is one of the oldest continuously inhabited Christian monasteries in the world, home to an extraordinary collection of ancient manuscripts and icons, and built around a bush traditionally venerated as the burning bush of Exodus 3.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Exodus 19:1-20:21 narrates the covenant at Sinai directly: the thunder, lightning, trumpet and smoke, God speaking the Ten Commandments to the whole people, and the people asking Moses to mediate from then on.' },
+    { basis: 'tradition', text: 'Jebel Musa has been venerated as the biblical Mount Sinai since at least the early Byzantine period, and Saint Catherine\u2019s Monastery was built at its traditional base in the 6th century under Emperor Justinian.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Saint Catherine\u2019s Monastery holds one of the world\u2019s most significant collections of early Christian manuscripts and icons, including portions of the Codex Sinaiticus, one of the oldest surviving manuscripts of the Christian Bible.' },
+    { basis: 'disputed', text: 'Scholars genuinely disagree over which mountain in the Sinai Peninsula -- or even whether a mountain elsewhere, such as in northwest Arabia -- matches the biblical Mount Sinai; Jebel Musa\u2019s identification rests on long tradition rather than a verified textual or archaeological marker.' },
+  ],
+  spiritual: 'The people are so overwhelmed by directly encountering God that they ask for a mediator rather than face him themselves. This moment of covenant-making at Sinai, formal and binding on the whole nation, sets the pattern for a relationship with God that the rest of Scripture keeps returning to.',
+  application: ['Notice whether you find it easier to relate to God through structure and mediation, as Israel asked for here, or to meet him more directly -- and bring that honestly to him in prayer.', 'Read the Ten Commandments slowly this week as a whole, rather than only recalling a few of them individually.', 'Consider what it means that this covenant was made with an entire people, not a private arrangement -- pray for your own community, not only yourself.'],
+  topics: ['Covenant', 'The Ten Commandments', 'The law'], characters: ['Moses', 'The people of Israel'], miracles: [], events: ['Sinai: The Ten Commandments'],
+  prayerAnchors: ['Mount Sinai', 'the Ten Commandments'],
+  scripture: [
+    { reference: 'Exodus 19:16-19', summary: 'Thunder, lightning, a thick cloud and a loud trumpet blast mark God\u2019s descent onto Mount Sinai.' },
+    { reference: 'Exodus 20:1-17', summary: 'God speaks the Ten Commandments directly to the assembled people.' },
+    { reference: 'Exodus 20:18-21', summary: 'Overwhelmed, the people ask Moses to be their go-between rather than hearing God\u2019s voice again themselves.' },
+  ],
+  prayer: 'Lord, at Mount Sinai you spoke directly to an entire people, and the encounter was so overwhelming they asked for a mediator. I don\u2019t always know whether I want you close or at a safer distance. Give me the courage to want nearness to you rather than only structure about you, while I still hold the Ten Commandments you gave there as good and binding on my whole life, not just my private moments. Amen.',
+  reflection: 'Do you tend to relate to God more through structure and mediation, the way Israel asked for at Sinai, or through a more direct encounter? What might it look like to want more of the latter?', reflectionQuestions: ['Which of the Ten Commandments do you personally find hardest to keep, and why might that be?', 'What would it mean to treat God\u2019s covenant here as binding on a whole community, not only on individual private devotion?'],
+  interestingFacts: ['Saint Catherine\u2019s Monastery, built around 548 AD, is one of the oldest continuously inhabited Christian monasteries in the world.', 'The monastery\u2019s library holds the second-largest collection of early Christian manuscripts anywhere after the Vatican, including portions of the Codex Sinaiticus.', 'The monastery sits beside a bush traditionally venerated as the very bush where God first spoke to Moses (Exodus 3).'],
+};
+
+const nebo: Pack = {
+  ...base, id: 'dev-mount-nebo', name: 'Mount Nebo', country: 'Jordan', region: 'Moab, east of the Jordan River', modernSetting: 'A ridge overlooking the Jordan Valley and the Dead Sea, with a Byzantine-era memorial church of Moses (the Moses Memorial Church) at its summit',
+  story: [
+    'At the very end of his life, after forty years leading Israel through the wilderness, Moses climbed Mount Nebo in Moab, and from its summit God showed him the promised land, the whole of it, that he himself would never enter -- Gilead as far as Dan, all of Naphtali, Ephraim and Manasseh, all of Judah as far as the western sea, the Negev, and the plain of the Jordan Valley to Jericho, "the city of palms," as far as Zoar.',
+    'Moses died there, at a hundred and twenty years old, his eyesight and strength unabated, and the text says plainly that "no one knows his burial place to this day." Deuteronomy\u2019s own closing words mark him as uniquely significant: "there has not arisen a prophet since in Israel like Moses, whom the Lord knew face to face."',
+    'A Byzantine-era memorial church was built at the traditional summit by the 4th century, and the site today, with sweeping views across the Jordan Valley toward Jericho and, on a clear day, Jerusalem itself, remains a place of pilgrimage administered by the Franciscan Custody of the Holy Land.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Deuteronomy 34:1-12 narrates the whole episode: God showing Moses the land from the summit of Nebo, his death there at a hundred and twenty, and the statement that no one knows his burial place.' },
+    { basis: 'tradition', text: 'A memorial church to Moses was built at the traditional summit of Mount Nebo by the 4th century, one of the earliest Christian pilgrimage sites in the region, and the site has been continuously venerated since.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Archaeological excavation of the Byzantine-era church complex at the summit has uncovered an extensive series of mosaic floors, among the finest preserved in Jordan.' },
+    { basis: 'disputed', text: 'Scholars debate the precise ancient boundary of what Moses could literally have seen from Nebo\u2019s summit on a clear day, though the view today genuinely extends across the Jordan Valley; the text\u2019s description functions partly as a symbolic summary of the whole promised land, not only a literal visual report.' },
+  ],
+  spiritual: 'Moses leads faithfully for decades toward a destination he himself never personally reaches, dying within sight of it rather than inside it. His legacy is measured by what he was shown and what he made possible for others, not only by what he personally obtained.',
+  application: ['Name one goal you may be working toward mainly for the benefit of people who come after you, rather than for your own enjoyment of it, and thank God for that kind of faithfulness.', 'Read Deuteronomy 34 slowly as a whole, letting both its honesty about loss and its honor for Moses sit together.', 'Pray today for the grace to finish a hard, long task well even if you will not personally see its full outcome.'],
+  topics: ['Legacy', 'Faithfulness', 'The Promised Land'], characters: ['Moses'], miracles: [], events: ['The Death of Moses on Mount Nebo'],
+  prayerAnchors: ['the promised land', 'Mount Nebo'],
+  scripture: [
+    { reference: 'Deuteronomy 34:1-4', summary: 'From the summit of Nebo, God shows Moses the whole promised land he will not personally enter.' },
+    { reference: 'Deuteronomy 34:5-8', summary: 'Moses dies there at a hundred and twenty, his strength unabated, and Israel mourns him for thirty days.' },
+    { reference: 'Deuteronomy 34:9-12', summary: 'The text marks Moses as uniquely significant: no prophet since has known the Lord face to face as he did.' },
+  ],
+  prayer: 'Lord, like Moses on Mount Nebo, I may not get to see the full outcome of every faithful thing I do. Help me finish well what you\u2019ve given me, trusting that the promised land I never personally enter can still be real and good for those who come after me. Thank you for every leader who has labored for a future they themselves would not live to see. Amen.',
+  reflection: 'What is one long, faithful task in your life whose full outcome you may never personally see -- and how does Moses\u2019s own example at Nebo change how you think about that?', reflectionQuestions: ['What would it mean to measure your own life\u2019s worth by what you made possible for others, not only by what you personally obtained?', 'How do you want to be remembered the way Deuteronomy remembers Moses -- not primarily for reaching a destination, but for how faithfully you led?'],
+  interestingFacts: ['The Byzantine-era Moses Memorial Church at the summit, first built by the 4th century, contains some of the finest preserved mosaic floors in Jordan.', 'On a clear day, the summit offers views across the Jordan Valley toward Jericho and, from some vantage points, as far as Jerusalem.', 'Pope John Paul II and Pope Benedict XVI both visited the site during papal trips to Jordan, each planting an olive tree there as a sign of peace.'],
+};
+
+const bethanyLazarus: Pack = {
+  ...base, id: 'dev-bethany-lazarus-tomb', name: 'Bethany, Tomb of Lazarus', country: 'West Bank (al-Eizariya, near Jerusalem)', region: 'Judea', modernSetting: 'The village of al-Eizariya ("place of Lazarus"), just east of the Mount of Olives on the road from Jerusalem to Jericho; a traditional tomb and the Church of Saint Lazarus mark the site today',
+  story: [
+    'In the village of Bethany, a short walk from Jerusalem over the Mount of Olives, Jesus had close friends: the siblings Mary, Martha and Lazarus. When Lazarus fell seriously ill, the sisters sent word to Jesus, but he deliberately delayed his arrival, and by the time he reached Bethany, Lazarus had already been in the tomb four days.',
+    'Jesus wept at the tomb, even knowing what he was about to do, and then, before a crowd of mourners, called out, "Lazarus, come out," and Lazarus walked out of the tomb, still bound in grave cloths. It is one of the most public and dramatic of all his recorded miracles, and one of the direct triggers, John says, for the authorities\u2019 decision to move against Jesus.',
+    'The traditional tomb lies in the village now called al-Eizariya, meaning "place of Lazarus" in Arabic, directly preserving the memory of the site. Visitors today descend a narrow stone staircase into the tomb itself, beside the Greek Orthodox and Franciscan churches both built to honor the same event.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'John 11:1-44 narrates the whole episode: Lazarus\u2019s illness and death, Jesus\u2019s deliberate delay, his weeping at the tomb, and the public raising of Lazarus after four days.' },
+    { basis: 'account', text: 'Luke 10:38-42 separately records Jesus visiting this same household, commending Mary for sitting at his feet to learn over Martha\u2019s anxious busyness.' },
+    { basis: 'tradition', text: 'The tomb at al-Eizariya has been venerated as the site of this miracle since at least the 4th century, and the modern Arabic name of the village (al-Eizariya, "place of Lazarus") directly preserves that memory.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Early Christian pilgrims, including the 4th-century pilgrim Egeria, described visiting a church at this site already identified with Lazarus\u2019s tomb, indicating a long-standing and early tradition.' },
+    { basis: 'disputed', text: 'As with most specific-tomb traditions from this period, it is debated how precisely the present stone staircase and chamber match the original first-century tomb, though the general location of ancient Bethany itself is not seriously contested.' },
+  ],
+  spiritual: 'Jesus tells Martha plainly, "I am the resurrection and the life," before he ever reaches the tomb. He deliberately delays his arrival even after hearing that his friend is gravely ill, only to arrive after Lazarus has already died -- the text frames this as intentional, not accidental, setting up a demonstration of resurrection power. And yet Jesus still weeps at the tomb, even while knowing he is about to raise Lazarus: his willingness to grieve is not canceled out by his power to fix it.',
+  application: ['Bring an unresolved grief honestly to God today, even if you also believe, as Jesus did here, that resurrection and restoration are still possible.', 'Notice where you might be waiting on God\u2019s timing the way Mary and Martha had to, and pray for patience in a delay you don\u2019t understand.', 'Say out loud, as Martha did, what you believe about Jesus even in the middle of grief: "I believe that you are the Christ."'],
+  topics: ['Resurrection', 'Grief', 'Friendship with Jesus'], characters: ['Jesus', 'Lazarus', 'Martha', 'Mary of Bethany'], miracles: ['The raising of Lazarus'], events: ['The Raising of Lazarus', 'Martha and Mary of Bethany'],
+  prayerAnchors: ['Lazarus, come out', 'the resurrection and the life'],
+  scripture: [
+    { reference: 'John 11:1-16', summary: 'Jesus deliberately delays his arrival after hearing Lazarus is ill, and Lazarus dies.' },
+    { reference: 'John 11:17-27', summary: 'Jesus tells Martha, "I am the resurrection and the life," and she confesses her belief in him as the Christ.' },
+    { reference: 'John 11:28-44', summary: 'Jesus weeps at the tomb, then calls Lazarus out alive before the gathered mourners.' },
+  ],
+  prayer: 'Lord Jesus, you wept at a tomb even while knowing you were about to say "Lazarus, come out." Teach me that your power to restore does not cancel your willingness to grieve with me first. In whatever feels four days dead in my own life, help me trust that you are still the resurrection and the life, even in a delay I do not understand. Amen.',
+  reflection: 'Jesus wept at Lazarus\u2019s tomb even while knowing he was about to raise him. What does his willingness to grieve, even with the resolution already in view, show you about how God responds to your own grief?', reflectionQuestions: ['What would it look like to say, like Martha, "I believe," honestly in the middle of grief rather than only once the grief has resolved?', 'Where in your life are you waiting on a delay from God that you don\u2019t yet understand?'],
+  interestingFacts: ['The modern Arabic name of the village, al-Eizariya, means "place of Lazarus" and directly preserves the memory of this event.', 'The 4th-century pilgrim Egeria recorded visiting a church already honoring Lazarus\u2019s tomb at this site, showing the tradition is very old.', 'Separate Greek Orthodox and Franciscan churches stand near the tomb today, both built to honor the same biblical event.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -487,6 +604,11 @@ const rows: Row[] = [
   { id: 'dev-tabgha-multiplication', title: 'Church of the Multiplication, Tabgha', url: 'https://www.youtube.com/shorts/p2rvx4YC1sY', creator: 'Walk the Bible', profile: 'https://www.youtube.com/results?search_query=Walk+the+Bible', method: OEMBED.youtube, pack: feeding5000Pack },
   { id: 'dev-elah-david-goliath', title: 'The Valley of Elah, where David fought Goliath', url: 'https://www.youtube.com/shorts/xIAt8s8nVBg', creator: 'Journey to Holyland', profile: 'https://www.youtube.com/results?search_query=Journey+to+Holyland', method: OEMBED.youtube, pack: elah },
   { id: 'dev-patmos-cave-apocalypse', title: 'The Cave of the Apocalypse, Patmos', url: 'https://www.youtube.com/shorts/KWxdVBM2xZI', creator: 'Yacht Life \u2022 Travel \u2022 Life at Sea', profile: 'https://www.youtube.com/results?search_query=Yacht+Life+Travel+Life+at+Sea', method: OEMBED.youtube, pack: patmos },
+  { id: 'dev-mount-of-temptation-short', title: 'Mount of Temptation, where Jesus fasted 40 days', url: 'https://www.youtube.com/shorts/2jn36K16fZE', creator: 'christvisua', profile: 'https://www.youtube.com/@christvisua', method: OEMBED.youtube, pack: temptation },
+  { id: 'dev-mount-sinai-short', title: 'Saint Catherine\u2019s Monastery at Mount Sinai', url: 'https://www.youtube.com/shorts/yH0wdLGP0iQ', creator: 'Holy Land with Paul & Laura', profile: 'https://www.youtube.com/results?search_query=Holy+Land+with+Paul+and+Laura', method: OEMBED.youtube, pack: sinai },
+  { id: 'dev-mount-nebo-short', title: 'Mount Nebo, where Moses saw the Promised Land', url: 'https://www.youtube.com/shorts/Wak22Idb7O4', creator: 'TolsCreates', profile: 'https://www.youtube.com/results?search_query=TolsCreates', method: OEMBED.youtube, pack: nebo },
+  { id: 'dev-bethany-lazarus-short', title: 'Bethany, Tomb of Lazarus', url: 'https://www.youtube.com/shorts/OAb-i5dzVzs', creator: 'HolyLandSite', profile: 'https://www.youtube.com/results?search_query=HolyLandSite', method: OEMBED.youtube, pack: bethanyLazarus },
+  { id: 'dev-garden-tomb-short', title: 'The Garden Tomb, Jerusalem', url: 'https://www.youtube.com/shorts/6wuMgYaMZjc', creator: 'Walk the Bible', profile: 'https://www.youtube.com/results?search_query=Walk+the+Bible', method: OEMBED.youtube, pack: golgotha },
 ];
 
 function ref(url: string): MediaRef {
@@ -496,18 +618,19 @@ function ref(url: string): MediaRef {
 }
 
 /**
- * Twenty-one development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
+ * Twenty-six development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
  * videos 3 -- landscape videos, not confirmed Reels, Instagram 0, no Instagram Reel could be found or verified
  * without a Meta login; see docs/24) plus 5 owner-supplied Facebook Reels (content/sourcing/owner-7-reels.md in
  * the private content repo), added once Priority-1 playback testing confirmed each one genuinely plays as a
  * real video Reel (format 'reel', not the landscape-video or photo-post formats the vertical-only standard
- * withholds), plus 6 YouTube Shorts found by directly discovering real video URLs (searching exact event,
+ * withholds), plus 11 YouTube Shorts found by directly discovering real video URLs (searching exact event,
  * location and Scripture names, not travel-aggregator pages) once that aggregator method was retired for new
- * discovery. Each of the 6 was confirmed relevant by fetching its own watch page directly -- real title, real
+ * discovery. Each of the 11 was confirmed relevant by fetching its own watch page directly -- real title, real
  * channel, and the page's own /shorts/ URL as the guarantee of vertical presentation -- not from oEmbed alone.
- * Four reuse the app's own existing, already-written LocationPack for Cana, the Jordan River, the Mount of
- * Beatitudes and the feeding of the five thousand; two (Valley of Elah, Patmos) are newly written because no
- * LocationPack existed yet for those canonical events.
+ * Five reuse the app's own existing, already-written packs (Cana, the Jordan River, the Mount of Beatitudes,
+ * the feeding of the five thousand, and Golgotha for a second, Garden Tomb-focused video); six (Valley of Elah,
+ * Patmos, the Mount of Temptation, Mount Sinai, Mount Nebo, Bethany/Lazarus's tomb) are newly written because no
+ * pack existed yet for those canonical events.
  */
 /**
  * Lengths in seconds as reported by each provider's own player (the media element inside the official embed) on 2026-12-15.
