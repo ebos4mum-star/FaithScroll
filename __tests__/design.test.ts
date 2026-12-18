@@ -37,6 +37,15 @@ describe('design system', () => {
     const keys: (keyof Palette)[] = ['bg', 'gold'];
     keys.forEach((k) => expect(colors[k]).toBe(PALETTES.dark[k]));
   });
+  it('Home keeps the original warm ivory safe areas: only the reel viewport itself is pure black', () => {
+    const app = readFileSync('App.tsx', 'utf8');
+    // The outer root, the bottom tab bar and the status bar must not special-case Home to a hardcoded black —
+    // they keep `colors.bg`/`colors.surface` (warm ivory in light mode) like every other tab. Only the player
+    // components (mediaBg/stage.bg) may paint pure black, for the immersive reel viewport.
+    expect(app).not.toMatch(/rootOnHome|barOnHome|labelOnHome/);
+    expect(app).not.toMatch(/tab === 'home'[^\n]*#000000|#000000[^\n]*tab === 'home'/);
+    expect(app).not.toMatch(/barStyle=\{tab === 'home'/);
+  });
   it('UI source contains no emoji (icons come from one family)', () => {
     const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2764}]/u;
     const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));

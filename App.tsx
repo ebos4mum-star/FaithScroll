@@ -175,19 +175,15 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
 
   return (
     <BibleNavContext.Provider value={bibleNav}>
-    <SafeAreaView style={[styles.root, tab === 'home' && styles.rootOnHome, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
-      {/* On Home the status bar sits over the immersive video, so its icons are always white, regardless of
-          system light/dark appearance; every other tab keeps its normal adaptive bar. This RN version draws the
-          status bar edge-to-edge with no background prop of its own (Android handles it the same way), so the
-          real fix for "correct status bar contrast" is `styles.rootOnHome` just below: without it the safe-area
-          inset behind the bar paints `colors.bg`, which in light appearance is warm ivory, leaving a visible
-          cream-colored gap — and a light-on-light-background contrast problem — above and below an otherwise
-          full-bleed dark video on Home. */}
-      <StatusBar barStyle={tab === 'home' || scheme === 'dark' ? 'light-content' : 'dark-content'} />
+    <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
+      {/* The safe-area insets (status bar, home indicator) keep FaithScroll's original warm ivory on every tab,
+          Home included: only the reel viewport itself (its own `mediaBg`/`stage.bg`, painted by the player
+          components) is pure black, for immersive vertical playback. */}
+      <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
       {wide && <Rail tab={tab} setTab={setTab} dailyDone={dailyDone} />}
       {IS_PREVIEW && <View style={styles.preview} pointerEvents="none" accessibilityRole="summary"><Text style={styles.previewText}>Preview · demo community, resets on reload</Text></View>}
       {!online && <View style={styles.offline} accessibilityRole="alert"><Text style={styles.offlineText}>You’re offline. Stories, notes and saved items still work; videos, the community and updates need a connection.</Text></View>}
-      <View style={[{ flex: 1 }, wide && { alignItems: 'center', backgroundColor: tab === 'home' ? '#000000' : colors.bg }]}>
+      <View style={[{ flex: 1 }, wide && { alignItems: 'center', backgroundColor: colors.bg }]}>
       <View style={[{ flex: 1 }, wide && { width: '100%', maxWidth: tab === 'home' ? 560 : 900 }]}>
         {/* Home stays mounted (scroll position kept); its players pause while another tab is open */}
         <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}>
@@ -200,17 +196,16 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
         {tab === 'daily' && <DailyHub muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => setDailyVersion((v) => v + 1)} onOpenScripture={openScripture} onDiscover={() => setTab('discover')} onReturnToSaved={() => setTab('saved')} version={dailyVersion} />}
       </View>
       </View>
-      {!wide && <View style={[styles.bar, tab === 'home' && styles.barOnHome]} accessibilityRole="tablist">
+      {!wide && <View style={styles.bar} accessibilityRole="tablist">
         {TABS.map((t) => {
           const on = primaryOf(tab) === t.id;
-          const dark = tab === 'home';
           return (
             <Pressable key={t.id} onPress={() => setTab(t.id)} style={styles.tab} accessibilityRole="tab" accessibilityLabel={t.id === 'daily' && !dailyDone ? 'Daily Faith, today’s session not done' : t.label} accessibilityState={{ selected: on }} aria-selected={on} hitSlop={4}>
               <View>
-                <Icon name={t.icon} size={22} color={on ? colors.gold : dark ? '#9C9484' : colors.textDim} strokeWidth={on ? 2.2 : 1.75} />
+                <Icon name={t.icon} size={22} color={on ? colors.gold : colors.textDim} strokeWidth={on ? 2.2 : 1.75} />
                 {t.id === 'daily' && !dailyDone && <View style={styles.dot} testID="daily-dot" />}
               </View>
-              <Text style={[styles.label, dark && styles.labelOnHome, on && styles.labelOn]} numberOfLines={1}>{t.label}</Text>
+              <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>{t.label}</Text>
             </Pressable>
           );
         })}
@@ -242,19 +237,12 @@ function Rail({ tab, setTab, dailyDone }: { tab: Tab; setTab: (t: Tab) => void; 
 
 const styles = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  /** Home is always the dark immersive video stage, in either system appearance (matches `barOnHome` below).
-      Pure black, not a warm near-black, so the safe-area insets never show a seam against the video's own
-      letterboxed backing (`stage.bg`/`mediaBg`), which is pure black too. */
-  rootOnHome: { backgroundColor: '#000000' },
   lockError: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, paddingHorizontal: space.xl },
   lockErrorT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '700', textAlign: 'center' },
   lockErrorD: { color: colors.textDim, fontSize: type.body, textAlign: 'center' },
   lockErrorBtn: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingVertical: space.md, paddingHorizontal: space.xl, marginTop: space.sm },
   lockErrorBtnT: { color: colors.onGold, fontWeight: '700' },
   bar: { flexDirection: 'row', backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, paddingBottom: 2 },
-  /** Home's tab bar reads as part of the immersive video experience, in either light or dark system appearance; every other screen keeps its normal adaptive bar. */
-  barOnHome: { backgroundColor: '#000000', borderTopColor: '#2A251D' },
-  labelOnHome: { color: '#9C9484' },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingTop: space.xs },
   label: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
   dot: { position: 'absolute', top: -1, right: -4, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold, borderWidth: 1, borderColor: colors.surface },
