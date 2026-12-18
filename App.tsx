@@ -26,6 +26,7 @@ import type { Route } from './src/web/routes';
 import type { Repository } from './src/db/repository';
 import { useAppLock } from './src/security/useAppLock';
 import { PinUnlockScreen } from './src/security/PinUnlock';
+import { PrivacyCover } from './src/security/PrivacyCover';
 import { PrivacyInviteSheet } from './src/security/PrivacyInviteSheet';
 import { onPrivacyInviteOffered } from './src/security/privacyInvite';
 import { PinSetupFlow } from './src/security/PinSetup';
@@ -180,6 +181,9 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
           Home included: only the reel viewport itself (its own `mediaBg`/`stage.bg`, painted by the player
           components) is pure black, for immersive vertical playback. */}
       <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
+      {/* PIN protection is on (we are past the lockState!=='disabled'/'unlocked' gate above): hide real content
+          from the OS app-switcher snapshot the instant the app backgrounds, not just on the next re-lock check. */}
+      {lockState === 'unlocked' && <PrivacyCover />}
       {wide && <Rail tab={tab} setTab={setTab} dailyDone={dailyDone} />}
       {IS_PREVIEW && <View style={styles.preview} pointerEvents="none" accessibilityRole="summary"><Text style={styles.previewText}>Preview · demo community, resets on reload</Text></View>}
       {!online && <View style={styles.offline} accessibilityRole="alert"><Text style={styles.offlineText}>You’re offline. Stories, notes and saved items still work; videos, the community and updates need a connection.</Text></View>}
