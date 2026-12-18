@@ -5,19 +5,22 @@ import type { Post } from '../types';
 import type { CommentNode, CommunityService, ReportReason } from '../community/types';
 import { REPORT_REASONS } from '../community/types';
 import { checkText } from '../community/guard';
+import { confirmGuidelines } from '../community/guidelines';
+import { useCommunity } from '../community/context';
 import { relatedPosts } from '../reco/engine';
 import { colors, lazyStyles, serif, radius, space, type } from '../theme';
-import { GuidelinesGate } from '../screens/GuidelinesScreen';
 
 const msg = (e: unknown) => String((e as Error)?.message ?? e);
 
 const Shell = ({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) => <BottomSheet visible={visible} onClose={onClose} title={title}>{children}</BottomSheet>;
 
-/** "More" menu: follow creator, not interested, related posts, report. */
+/** "More" menu: follow creator, not interested, related posts, report. Following, liking, commenting and
+    reporting all quietly establish a private anonymous identity on first use — there is no separate sign-in. */
 export function MoreSheet(p: {
-  post: Post | null; all: Post[]; following: boolean; community: CommunityService; signedIn: boolean;
+  post: Post | null; all: Post[]; following: boolean; community: CommunityService;
   onClose: () => void; onFollow: () => void; onNotInterested: () => void; onOpenPost: (id: string) => void;
 }) {
+  const { guidelinesOk, acceptGuidelines } = useCommunity();
   const [view, setView] = useState<'menu' | 'related' | 'report'>('menu');
   const [msgOk, setMsgOk] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -33,11 +36,11 @@ export function MoreSheet(p: {
       <ScrollView contentContainerStyle={s.content}>
         {post && view === 'menu' && (
           <View>
-            <Row label={p.following ? `Unfollow ${post.creator.name}` : `Follow ${post.creator.name}`} hint="Follow creator" onPress={() => { p.onFollow(); setMsgOk(p.following ? 'Unfollowed.' : 'Following. You will see more from this creator.'); }} />
+            <Row label={p.following ? `Unfollow ${post.creator.name}` : `Follow ${post.creator.name}`} hint="Follow creator" onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => { p.onFollow(); setMsgOk(p.following ? 'Unfollowed.' : 'Following. You will see more from this creator.'); })} />
             <Row label="Not interested" hint="Show less like this" onPress={() => { p.onNotInterested(); close(); }} />
             <Row label="See related" hint="Related posts" onPress={() => setView('related')} />
             <Row label="Report" hint="Report this post" onPress={() => setView('report')} />
-            <Text style={s.fine}>Following and “Not interested” are stored on this device and only tune your own feed.{p.signedIn ? ' Following a creator is also saved to your account.' : ''}</Text>
+            <Text style={s.fine}>Following and “Not interested” tune your feed. Following a creator is also saved to a private identity FaithScroll creates for you automatically.</Text>
             {msgOk && <Text style={s.ok}>{msgOk}</Text>}
           </View>
         )}
@@ -47,8 +50,7 @@ export function MoreSheet(p: {
         {post && view === 'report' && (
           <View>
             {p.community.status !== 'ready' && <Text style={s.fine}>Reports go to FaithScroll moderators through the community service, which is not live in this build, so a report cannot be sent from here yet.</Text>}
-            {p.community.status === 'ready' && !p.signedIn && <Text style={s.fine}>Sign in from Settings → Community account to send a report.</Text>}
-            {REPORT_REASONS.map((r) => <Row key={r.id} label={r.label} hint={`Report: ${r.label}`} onPress={() => void report(r.id)} />)}
+            {REPORT_REASONS.map((r) => <Row key={r.id} label={r.label} hint={`Report: ${r.label}`} onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => void report(r.id))} />)}
           </View>
         )}
         {err && <Text style={s.err} accessibilityRole="alert">{err}</Text>}
@@ -60,8 +62,10 @@ function Row({ label, hint, onPress }: { label: string; hint: string; onPress: (
   return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} style={s.row}><Text style={s.rowText}>{label}</Text></Pressable>;
 }
 
-/** Real comments with one level of replies. Only mounted when the community service is configured. */
-export function RemoteCommentSheet({ post, community, signedIn, onClose, onChanged }: { post: Post | null; community: CommunityService; signedIn: boolean; onClose: () => void; onChanged: () => void }) {
+/** Real comments with one level of replies. Only mounted when the community service is configured. Posting,
+    replying and reporting quietly establish a private anonymous identity on first use. */
+export function RemoteCommentSheet({ post, community, onClose, onChanged }: { post: Post | null; community: CommunityService; onClose: () => void; onChanged: () => void }) {
+  const { guidelinesOk, acceptGuidelines } = useCommunity();
   const [list, setList] = useState<CommentNode[] | null>(null);
   const [draft, setDraft] = useState('');
   const [replyTo, setReplyTo] = useState<CommentNode | null>(null);
@@ -79,11 +83,13 @@ export function RemoteCommentSheet({ post, community, signedIn, onClose, onChang
   };
   const loadMore = async () => { if (!post || more) return; setMore(true); await load(post.id, true); setMore(false); };
   useEffect(() => { if (post) { setList(null); setErr(null); setInfo(null); void load(post.id); } }, [post?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const submit = async () => {
+  const submit = () => {
     if (!post) return;
     const c = checkText('comment', draft);
     if (!c.ok) { setErr(c.message ?? 'Please check your comment.'); return; }
-    try { setErr(null); await community.addComment(post.id, c.text, replyTo?.id); setDraft(''); setReplyTo(null); setInfo(c.willBeReviewed ? 'Thanks. Your comment will appear after a quick review.' : null); await load(post.id); onChanged(); } catch (e) { setErr(msg(e)); }
+    confirmGuidelines(guidelinesOk, acceptGuidelines, () => void (async () => {
+      try { setErr(null); await community.addComment(post.id, c.text, replyTo?.id); setDraft(''); setReplyTo(null); setInfo(c.willBeReviewed ? 'Thanks. Your comment will appear after a quick review.' : null); await load(post.id); onChanged(); } catch (e) { setErr(msg(e)); }
+    })());
   };
   const del = async (id: string) => { try { await community.deleteComment(id); if (post) await load(post.id); onChanged(); } catch (e) { setErr(msg(e)); } };
   const one = (c: CommentNode, reply = false) => (
@@ -91,10 +97,10 @@ export function RemoteCommentSheet({ post, community, signedIn, onClose, onChang
       <Text style={s.who}>{c.isMine ? 'You' : c.authorDisplay}</Text>
       <Text style={s.body}>{c.body}</Text>
       <View style={s.inline}>
-        {signedIn && !reply && <Pressable onPress={() => setReplyTo(c)} accessibilityRole="button" accessibilityLabel="Reply"><Text style={s.link}>Reply</Text></Pressable>}
+        {!reply && <Pressable onPress={() => setReplyTo(c)} accessibilityRole="button" accessibilityLabel="Reply"><Text style={s.link}>Reply</Text></Pressable>}
         {c.isMine && <Pressable onPress={() => void del(c.id)} accessibilityRole="button" accessibilityLabel="Delete comment"><Text style={s.link}>Delete</Text></Pressable>}
-        {!c.isMine && signedIn && <Pressable onPress={() => void community.report({ type: 'comment', id: c.id }, 'other').then(() => setInfo('Reported. Thank you.')).catch((e) => setErr(msg(e)))} accessibilityRole="button" accessibilityLabel="Report comment"><Text style={s.link}>Report</Text></Pressable>}
-        {!c.isMine && signedIn && <Pressable onPress={() => void community.report({ type: 'user', id: c.authorId }, 'other', 'Profile name, bio or behaviour').then(() => setInfo('Person reported. Thank you.')).catch((e) => setErr(msg(e)))} accessibilityRole="button" accessibilityLabel={`Report ${c.authorHandle}`} hitSlop={8}><Text style={s.link}>Report person</Text></Pressable>}
+        {!c.isMine && <Pressable onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => void community.report({ type: 'comment', id: c.id }, 'other').then(() => setInfo('Reported. Thank you.')).catch((e) => setErr(msg(e))))} accessibilityRole="button" accessibilityLabel="Report comment"><Text style={s.link}>Report</Text></Pressable>}
+        {!c.isMine && <Pressable onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => void community.report({ type: 'user', id: c.authorId }, 'other', 'Profile name, bio or behaviour').then(() => setInfo('Person reported. Thank you.')).catch((e) => setErr(msg(e))))} accessibilityRole="button" accessibilityLabel={`Report ${c.authorHandle}`} hitSlop={8}><Text style={s.link}>Report person</Text></Pressable>}
       </View>
       {c.replies.map((r) => one(r, true))}
     </View>
@@ -110,12 +116,10 @@ export function RemoteCommentSheet({ post, community, signedIn, onClose, onChang
         {info && <Text style={s.ok}>{info}</Text>}
         {err && <Text style={s.err} accessibilityRole="alert">{err}</Text>}
       </ScrollView>
-      {signedIn ? (
-        <GuidelinesGate><View style={s.compose}>
-          <TextInput value={draft} onChangeText={setDraft} maxLength={500} placeholder={replyTo ? `Reply to ${replyTo.authorDisplay}…` : 'Add a comment…'} placeholderTextColor={colors.textFaint} style={s.input} multiline accessibilityLabel="Comment text" />
-          <Pressable onPress={submit} style={s.send} accessibilityRole="button" accessibilityLabel="Post comment"><Text style={s.sendText}>Post</Text></Pressable>
-        </View></GuidelinesGate>
-      ) : <Text style={[s.fine, { paddingHorizontal: space.xl }]}>You are browsing as a guest. Sign in from Settings → Community account to comment. For private study notes, use Note.</Text>}
+      <View style={s.compose}>
+        <TextInput value={draft} onChangeText={setDraft} maxLength={500} placeholder={replyTo ? `Reply to ${replyTo.authorDisplay}…` : 'Add a comment…'} placeholderTextColor={colors.textFaint} style={s.input} multiline accessibilityLabel="Comment text" />
+        <Pressable onPress={submit} style={s.send} accessibilityRole="button" accessibilityLabel="Post comment"><Text style={s.sendText}>Post</Text></Pressable>
+      </View>
     </Shell>
   );
 }

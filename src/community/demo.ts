@@ -15,7 +15,9 @@ export function createDemoCommunity(): CommunityService {
   let profile: Profile | null = null;
   const listeners = new Set<(s: Session | null) => void>();
   const emit = () => listeners.forEach((l) => l(session));
-  const me = () => { if (!session) throw new CommunityError('not_authenticated', 'Sign in from Settings → Community account first.'); return session; };
+  const anon = (): Session => { session = { userId: 'demo-me', email: null, isAnonymous: true }; profile = profile ?? { id: 'demo-me', handle: `guest_${nid('g')}`, displayName: 'Guest', bio: '' }; emit(); return session; };
+  /** Mirrors the real backend: any participating call establishes an anonymous identity on its own. */
+  const me = () => session ?? anon();
   const handle = () => profile?.handle ?? 'you';
 
   type Req = Omit<WallRequest, 'isMine' | 'prayedByMe' | 'prayedCount' | 'responseCount'> & { owner: string | null };
@@ -42,8 +44,8 @@ export function createDemoCommunity(): CommunityService {
     status: 'ready',
     async getSession() { return session; },
     onAuthChange(cb) { listeners.add(cb); return () => listeners.delete(cb); },
-    async sendEmailCode(email) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new CommunityError('invalid', 'Enter a valid email address.'); },
-    async verifyEmailCode(email, code) { if (code.trim() !== '123456') throw new CommunityError('invalid', 'In this preview the code is always 123456.'); session = { userId: 'demo-me', email }; emit(); return session; },
+    async signInAnonymously() { return anon(); },
+    async signInWithPassword(email) { throw new CommunityError('invalid', 'This preview has no administrator account.'); void email; },
     async signOut() { session = null; profile = null; emit(); },
     async getMyProfile() { return profile; },
     async saveProfile(p) { me(); profile = { id: 'demo-me', handle: p.handle, displayName: p.displayName, bio: p.bio }; return profile; },
@@ -55,9 +57,9 @@ export function createDemoCommunity(): CommunityService {
       return list.slice(0, opts?.limit ?? 20).map(view);
     },
     async createRequest(i) {
-      const s = me(); if (!profile) throw new CommunityError('profile_required', 'Choose a handle in Settings → Community account first.');
+      const s = me();
       guard('request', i.body);
-      const r: Req = { id: nid('demo-req'), category: i.category, body: i.body.trim(), status: 'open', testimony: null, anonymous: i.anonymous, createdAt: new Date().toISOString(), answeredAt: null, authorId: s.userId, authorHandle: profile.handle, authorDisplay: i.anonymous ? 'Anonymous' : profile.displayName, owner: s.userId };
+      const r: Req = { id: nid('demo-req'), category: i.category, body: i.body.trim(), status: 'open', testimony: null, anonymous: i.anonymous, createdAt: new Date().toISOString(), answeredAt: null, authorId: s.userId, authorHandle: profile!.handle, authorDisplay: i.anonymous ? 'Anonymous' : profile!.displayName, owner: s.userId };
       reqs.unshift(r); return view(r);
     },
     async updateRequest(id, patch) { const r = reqs.find((x) => x.id === id); if (!r) throw new CommunityError('not_found', 'Not found.'); if (patch.body) { guard('request', patch.body); r.body = patch.body.trim(); } if (patch.category) r.category = patch.category; },
@@ -76,8 +78,8 @@ export function createDemoCommunity(): CommunityService {
     async listComments(postId) { return comments.get(postId) ?? []; },
     async listCommentsPage(postId, opts) { const all = comments.get(postId) ?? []; const start = opts?.after ? all.findIndex((c) => c.id === opts.after) + 1 : 0; const items = all.slice(start, start + (opts?.limit ?? 20)); return { items, next: start + items.length < all.length ? items[items.length - 1]?.id ?? null : null }; },
     async addComment(postId, body, parentId) {
-      const s = me(); if (!profile) throw new CommunityError('profile_required', 'Choose a handle in Settings → Community account first.'); guard('comment', body);
-      const node: CommentNode = { id: nid('demo-c'), parentId: parentId ?? null, authorId: s.userId, authorHandle: profile.handle, authorDisplay: profile.displayName, body: body.trim(), createdAt: new Date().toISOString(), isMine: true, replies: [] };
+      const s = me(); guard('comment', body);
+      const node: CommentNode = { id: nid('demo-c'), parentId: parentId ?? null, authorId: s.userId, authorHandle: profile!.handle, authorDisplay: profile!.displayName, body: body.trim(), createdAt: new Date().toISOString(), isMine: true, replies: [] };
       const list = comments.get(postId) ?? [];
       if (parentId) { const parent = list.find((c) => c.id === parentId); if (parent) parent.replies.push(node); } else list.push(node);
       comments.set(postId, list);

@@ -51,7 +51,7 @@ const MENU: [View_, string, string, IconName][] = [
   ['privacy', 'Privacy', 'What stays on your device and what does not', 'help'],
   ['terms', 'Terms of use', 'Draft, pending owner approval', 'help'],
   ['contact', 'Contact & appeals', 'Reach us, request removal, appeal a decision', 'help'],
-  ['account', 'Community account', 'Optional — only for the Prayer Wall, comments and following', 'profile'],
+  ['account', 'Community settings', 'Optional — your anonymous identity for the Prayer Wall, comments and following', 'profile'],
   ['about', 'About this version', 'What works differently on this device', 'help'],
   ['support', 'Support FaithScroll', 'Optional and voluntary — not active yet', 'like'],
   ['settings', 'Appearance & preferences', 'Appearance, interests, language, trivia, video providers', 'settings'],
@@ -83,7 +83,7 @@ export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPraye
   if (view === 'safety' || view === 'privacy' || view === 'terms' || view === 'contact') return <Sub title={LEGAL_DOCS[view].title} back={() => setView('menu')}><LegalScreen doc={view} /></Sub>;
   if (view === 'about') return <Sub title="About this version" back={() => setView('menu')}><AboutScreen onReplayOnboarding={onReplayOnboarding ? () => { onReplayOnboarding(); onClose(); } : undefined} /></Sub>;
   if (view === 'support') return <Sub title="Support FaithScroll" back={() => setView('menu')}><SupportScreen /></Sub>;
-  if (view === 'account') return <Sub title="Community account" back={() => setView('menu')}><AccountScreen /></Sub>;
+  if (view === 'account') return <Sub title="Community settings" back={() => setView('menu')}><AccountScreen onOpenPrayerWall={onOpenPrayerWall} /></Sub>;
   if (view === 'security') {
     return (
       <View style={{ flex: 1 }}>

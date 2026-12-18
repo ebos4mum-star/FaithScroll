@@ -133,7 +133,6 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [engagement, setEngagement] = useState<Record<string, Engagement>>({});
   const { community, session: account } = useCommunity();
-  const signedIn = !!account;
   const [noteCounts, setNoteCounts] = useState<Record<string, number>>({});
   const engagementAt = useRef(new Map<string, number>());
   const [dbError, setDbError] = useState<string | null>(null);
@@ -332,8 +331,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
     const next = on ? following.filter((k) => k !== key) : [...following, key];
     setFollowing(next);
     if (repo.current) await savePrefs(repo.current, { following: next }).catch(() => {});
-    if (signedIn) await (on ? community.unfollow({ type: 'creator', key }) : community.follow({ type: 'creator', key })).catch(() => {});
-  }, [following, signedIn, community]);
+    if (community.status === 'ready') await (on ? community.unfollow({ type: 'creator', key }) : community.follow({ type: 'creator', key })).catch(() => {});
+  }, [following, community]);
 
   const notInterested = useCallback(async (post: Post) => {
     const next = [...new Set([...dismissed, post.id])];
@@ -345,13 +344,14 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
 
   const patchState = useCallback(async (post: Post, patch: Partial<UserState>) => {
     setStates((s) => ({ ...s, [post.id]: { ...{ liked: false, saved: false }, ...s[post.id], ...patch } }));
-    // A like becomes public only for a signed-in account; guests keep it private on this device.
-    if (patch.liked !== undefined && signedIn && community.status === 'ready') {
+    // A like syncs to the community backend whenever it is configured; praying for someone, posting, liking,
+    // commenting or following quietly establishes a private anonymous identity on its own (no sign-in needed).
+    if (patch.liked !== undefined && community.status === 'ready') {
       setEngagement((e) => { const cur = e[post.id]; return cur ? { ...e, [post.id]: { ...cur, likedByMe: !!patch.liked, likes: Math.max(0, cur.likes + (patch.liked ? 1 : -1)) } } : e; });
       community.setLike(post.id, !!patch.liked).catch(() => {});
     }
     await repo.current?.setUserState(post.id, patch).catch(() => {});
-  }, [signedIn, community]);
+  }, [community]);
 
   const [shareNote, setShareNote] = useState<string | null>(null);
   const share = (post: Post) => {
@@ -461,9 +461,9 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
       <NoteSheet post={null} passage={passageNote} repo={repo.current} onClose={() => setPassageNote(null)} onChanged={() => { void refreshCounts(); onNotesChanged(); }} />
       <NoteSheet post={notePost} repo={repo.current} onClose={() => setNotePost(null)} onChanged={() => { void refreshCounts(); onNotesChanged(); }} />
       {community.status === 'ready'
-        ? <RemoteCommentSheet post={commentPost} community={community} signedIn={signedIn} onClose={() => setCommentPost(null)} onChanged={() => { if (commentPost) community.engagement([commentPost.id]).then((e) => setEngagement((o) => ({ ...o, ...e }))).catch(() => {}); }} />
+        ? <RemoteCommentSheet post={commentPost} community={community} onClose={() => setCommentPost(null)} onChanged={() => { if (commentPost) community.engagement([commentPost.id]).then((e) => setEngagement((o) => ({ ...o, ...e }))).catch(() => {}); }} />
         : <CommentSheet post={commentPost} repo={repo.current} onClose={() => setCommentPost(null)} />}
-      <MoreSheet post={morePost} all={allPosts} following={!!morePost && following.includes(creatorKey(morePost))} community={community} signedIn={signedIn}
+      <MoreSheet post={morePost} all={allPosts} following={!!morePost && following.includes(creatorKey(morePost))} community={community}
         onClose={() => setMorePost(null)} onFollow={() => morePost && void toggleFollow(morePost)} onNotInterested={() => morePost && void notInterested(morePost)} onOpenPost={goTo} />
     </View>
   );

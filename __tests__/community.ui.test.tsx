@@ -23,21 +23,20 @@ function fake(over: Partial<CommunityService> = {}): CommunityService {
   return base as unknown as CommunityService;
 }
 const wrap = (community: CommunityService, signedIn: boolean, ui: React.ReactElement) => render(
-  <CommunityContext.Provider value={{ community, session: signedIn ? { userId: 'u1', email: null } : null, profile: signedIn ? { id: 'u1', handle: 'me', displayName: 'Me', bio: '' } : null, ready: true, refresh: async () => {}, guidelinesOk: true, acceptGuidelines: async () => {} }}>{ui}</CommunityContext.Provider>,
+  <CommunityContext.Provider value={{ community, session: signedIn ? { userId: 'u1', email: null, isAnonymous: true } : null, profile: signedIn ? { id: 'u1', handle: 'me', displayName: 'Me', bio: '' } : null, ready: true, refresh: async () => {}, guidelinesOk: true, acceptGuidelines: async () => {} }}>{ui}</CommunityContext.Provider>,
 );
 const noop = async () => {};
 const notSaved = async () => false;
 
 describe('community UI', () => {
-  it('guests can read the wall but are asked to sign in before praying', async () => {
+  it('guests can read the wall, and praying quietly establishes an anonymous identity (no sign-in screen)', async () => {
     const c = fake();
     await wrap(c, false, <CommunityWall onSave={noop} isSaved={notSaved} />);
     await screen.findByText('Please pray for my mother.');
     expect(screen.getByText(/browsing as a guest/i)).toBeTruthy();
-    expect(screen.queryByLabelText('＋ Request a Prayer')).toBeNull();
+    expect(screen.getByLabelText('＋ Request a Prayer')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('I prayed for you'));
-    await screen.findByText(/Sign in from Settings/);
-    expect(c.setPrayed).not.toHaveBeenCalled();
+    await waitFor(() => expect(c.setPrayed).toHaveBeenCalledWith('r1', true));
   });
 
   it('shows real counts from the backend and never reveals an anonymous author', async () => {
@@ -59,19 +58,19 @@ describe('community UI', () => {
     await screen.findByText(/Waiting for review/);
   });
 
-  it('reporting a post from More needs a live service and sign-in', async () => {
+  it('reporting a post from More needs a live (configured) community service', async () => {
     const post = POSTS[0];
-    const props = { post, all: POSTS, following: false, signedIn: false, onClose: jest.fn(), onFollow: jest.fn(), onNotInterested: jest.fn(), onOpenPost: jest.fn() };
+    const props = { post, all: POSTS, following: false, onClose: jest.fn(), onFollow: jest.fn(), onNotInterested: jest.fn(), onOpenPost: jest.fn() };
     await render(<MoreSheet {...props} community={nullCommunity} />);
     await fireEvent.press(screen.getByLabelText('Report'));
     await screen.findByText(/not live in this build/);
   });
 
-  it('a signed-in member can report a post with a reason', async () => {
+  it('any guest can report a post with a reason, which quietly establishes an anonymous identity', async () => {
     const post = POSTS[0];
-    const props = { post, all: POSTS, following: false, signedIn: false, onClose: jest.fn(), onFollow: jest.fn(), onNotInterested: jest.fn(), onOpenPost: jest.fn() };
+    const props = { post, all: POSTS, following: false, onClose: jest.fn(), onFollow: jest.fn(), onNotInterested: jest.fn(), onOpenPost: jest.fn() };
     const c = fake();
-    await render(<MoreSheet {...props} signedIn community={c} />);
+    await render(<MoreSheet {...props} community={c} />);
     await fireEvent.press(screen.getByLabelText('Report'));
     await fireEvent.press(await screen.findByText('Spam'));
     await waitFor(() => expect(c.report).toHaveBeenCalledWith({ type: 'post', id: post.id }, 'spam'));
@@ -80,23 +79,27 @@ describe('community UI', () => {
   it('More offers follow / not interested / related', async () => {
     const post = POSTS[0];
     const onFollow = jest.fn(); const onNot = jest.fn();
-    await render(<MoreSheet post={post} all={POSTS} following={false} community={nullCommunity} signedIn={false} onClose={jest.fn()} onFollow={onFollow} onNotInterested={onNot} onOpenPost={jest.fn()} />);
+    await render(<MoreSheet post={post} all={POSTS} following={false} community={nullCommunity} onClose={jest.fn()} onFollow={onFollow} onNotInterested={onNot} onOpenPost={jest.fn()} />);
     await fireEvent.press(await screen.findByText(`Follow ${post.creator.name}`));
     expect(onFollow).toHaveBeenCalled();
     await fireEvent.press(screen.getByLabelText('Not interested'));
     expect(onNot).toHaveBeenCalled();
   });
 
-  it('guests see comments but cannot post them', async () => {
-    await render(<RemoteCommentSheet post={POSTS[0]} community={fake()} signedIn={false} onClose={jest.fn()} onChanged={jest.fn()} />);
+  it('guests see comments and can post one, which quietly establishes an anonymous identity', async () => {
+    const c = fake();
+    await wrap(c, false, <RemoteCommentSheet post={POSTS[0]} community={c} onClose={jest.fn()} onChanged={jest.fn()} />);
     await screen.findByText('No comments yet.');
-    expect(screen.queryByLabelText('Post comment')).toBeNull();
+    expect(screen.getByLabelText('Post comment')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Comment text'), 'Thank you for this.');
+    await fireEvent.press(screen.getByLabelText('Post comment'));
+    await waitFor(() => expect(c.addComment).toHaveBeenCalledWith(POSTS[0].id, 'Thank you for this.', undefined));
   });
 
   it('loads more comments and wall requests, and offers retry on failure', async () => {
     const node = (id: string) => ({ id, parentId: null, authorId: 'x', authorHandle: 'x', authorDisplay: 'X', body: `body ${id}`, createdAt: id, isMine: false, replies: [] });
     const page = jest.fn().mockResolvedValueOnce({ items: [node('c1')], next: 'c1' }).mockResolvedValueOnce({ items: [node('c2')], next: null });
-    await render(<RemoteCommentSheet post={POSTS[0]} community={fake({ listCommentsPage: page })} signedIn={false} onClose={jest.fn()} onChanged={jest.fn()} />);
+    await wrap(fake({ listCommentsPage: page }), false, <RemoteCommentSheet post={POSTS[0]} community={fake({ listCommentsPage: page })} onClose={jest.fn()} onChanged={jest.fn()} />);
     await screen.findByText('body c1');
     await fireEvent.press(screen.getByLabelText('Load more comments'));
     await screen.findByText('body c2');

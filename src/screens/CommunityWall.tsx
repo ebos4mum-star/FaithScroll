@@ -4,6 +4,7 @@ import { Alert } from '../ui/alert';
 import { useCommunity } from '../community/context';
 import { PRAYER_CATEGORIES, REPORT_REASONS, type PrayerCategory, type PrayerResponse, type ReportReason, type WallFilter, type WallRequest } from '../community/types';
 import { checkText as check, isScriptureRef } from '../community/guard';
+import { confirmGuidelines } from '../community/guidelines';
 import { Banner, Button, Card, Pill, StateCard, Skeleton } from '../ui/kit';
 import { ActionRow, PrayAction, PrayerCard, QuietAction, Quote } from '../prayer/PrayerCard';
 import { GuidelinesGate } from './GuidelinesScreen';
@@ -19,7 +20,7 @@ const msg = (e: unknown) => String((e as Error)?.message ?? e);
 /** The live community wall. Only mounted when a backend is configured; every authorization decision is made server-side. */
 const PAGE = 20;
 export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) => Promise<void>; isSaved: (id: string) => Promise<boolean> }) {
-  const { community, session, profile } = useCommunity();
+  const { community, session, guidelinesOk, acceptGuidelines } = useCommunity();
   const [filter, setFilter] = useState<WallFilter>('all');
   const [list, setList] = useState<WallRequest[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -48,7 +49,6 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
     } catch (e) { setErr(msg(e)); }
     setMore(false);
   };
-  const canPost = !!session && !!profile;
   const submit = async () => {
     const problem = checkText(body, 'request');
     if (problem) { setErr(problem); return; }
@@ -63,10 +63,9 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
 
   return (
     <View>
-      {!session && <Banner title="You are browsing as a guest" text="You can read the wall. To post, pray for someone or respond, create a free account in Settings → Community account. Your private notes and prayer list never need one." />}
-      {session && !profile && <Banner title="Choose a name first" text="Open Settings → Community account and pick a handle. It is the only thing other people see unless you post anonymously." />}
+      {!session && <Banner title="You are browsing as a guest" text="You can read the wall freely. The moment you pray for someone, post or respond, FaithScroll quietly creates a private identity for you — no email, password or form to fill in." />}
       <View style={st.row}>{FILTERS.map(([f, l]) => <Pill key={f} label={l} on={filter === f} onPress={() => setFilter(f)} />)}</View>
-      {canPost && !composing && <Button label="＋ Request a Prayer" onPress={() => setComposing(true)} />}
+      {!composing && <Button label="＋ Request a Prayer" onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => setComposing(true))} />}
       {composing && (
         <Card><GuidelinesGate>
           <Text style={st.lead}>This will be visible to the community. Please do not include phone numbers, addresses or other private details. If you are in crisis or in danger, please contact your local emergency number or a crisis line (Settings → Help & safety) rather than waiting for replies.</Text>
@@ -82,15 +81,15 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
       {err && <Button label="Try again" kind="ghost" onPress={() => void reload(filter)} />}
       {list === null && <View accessibilityLabel="Loading the wall">{[0, 1, 2].map((i) => <Skeleton key={i} height={120} radiusSize={radius.lg} style={{ marginBottom: space.lg }} />)}</View>}
       {list?.length === 0 && !err && <StateCard icon="prayer" title={filter === 'mine' ? 'Nothing shared yet' : 'The wall is quiet'} text={filter === 'mine' ? 'You have not shared any requests.' : 'No requests here yet. Be the first to share one.'} />}
-      {list?.map((r) => <RequestCard key={r.id} r={r} signedIn={canPost} onChanged={() => reload(filter)} onSave={onSave} isSaved={isSaved} />)}
+      {list?.map((r) => <RequestCard key={r.id} r={r} onChanged={() => reload(filter)} onSave={onSave} isSaved={isSaved} />)}
       {list && list.length > 0 && !exhausted && <Button label={more ? 'Loading…' : 'Load more requests'} kind="ghost" onPress={() => void loadMore()} />}
       {list !== null && <Button label="Refresh" kind="ghost" onPress={() => void reload(filter)} />}
     </View>
   );
 }
 
-function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallRequest; signedIn: boolean; onChanged: () => Promise<void>; onSave: (r: WallRequest) => Promise<void>; isSaved: (id: string) => Promise<boolean> }) {
-  const { community } = useCommunity();
+export function RequestCard({ r, onChanged, onSave, isSaved }: { r: WallRequest; onChanged: () => Promise<void>; onSave: (r: WallRequest) => Promise<void>; isSaved: (id: string) => Promise<boolean> }) {
+  const { community, guidelinesOk, acceptGuidelines } = useCommunity();
   const [mode, setMode] = useState<null | 'respond' | 'edit' | 'answer' | 'report'>(null);
   const [text, setText] = useState('');
   const [kind, setKind] = useState<'encouragement' | 'scripture'>('encouragement');
@@ -111,7 +110,7 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
   const sendResponse = () => {
     const problem = checkText(text, 'response') ?? (kind === 'scripture' && !isScriptureRef(ref) ? 'Add a Scripture reference such as “Psalm 23:1”.' : null);
     if (problem) { setErr(problem); return; }
-    void run(async () => { await community.addResponse(r.id, { kind, body: text, scriptureRef: kind === 'scripture' ? ref : undefined }); setText(''); setRef(''); setResponses(await community.listResponses(r.id)); }, 'Sent. Thank you for encouraging them.');
+    confirmGuidelines(guidelinesOk, acceptGuidelines, () => void run(async () => { await community.addResponse(r.id, { kind, body: text, scriptureRef: kind === 'scripture' ? ref : undefined }); setText(''); setRef(''); setResponses(await community.listResponses(r.id)); }, 'Sent. Thank you for encouraging them.'));
   };
   const block = () => Alert.alert('Block this person?', 'You will no longer see their requests or responses. They are not told.', [
     { text: 'Cancel', style: 'cancel' },
@@ -133,14 +132,14 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
         </View>
       )}
       <ActionRow>
-        <PrayAction done={r.prayedByMe} onPress={() => signedIn ? void run(() => community.setPrayed(r.id, !r.prayedByMe)) : setErr('Sign in from Settings → Community account to let them know you prayed.')} />
+        <PrayAction done={r.prayedByMe} onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => void run(() => community.setPrayed(r.id, !r.prayedByMe)))} />
         <QuietAction icon="comment" label="Respond" onPress={openResponses} />
         <QuietAction icon="save" label={saved ? 'Saved to my list' : 'Save to my list'} on={saved} onPress={() => void run(async () => { await onSave(r); setSaved(true); }, 'Saved privately on this device.')} />
         {r.isMine && <QuietAction icon="edit" label="Edit" onPress={() => { setText(r.body); setMode('edit'); }} />}
         {r.isMine && r.status === 'open' && <QuietAction icon="check" label="Mark answered" onPress={() => { setText(''); setMode('answer'); }} />}
         {r.isMine && <QuietAction label="Delete" onPress={remove} />}
         {!r.isMine && <QuietAction icon="more" label="Report" onPress={() => setMode(mode === 'report' ? null : 'report')} />}
-        {!r.isMine && signedIn && <QuietAction label="Block" onPress={block} />}
+        {!r.isMine && <QuietAction label="Block" onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, block)} />}
       </ActionRow>
       {mode === 'answer' && (
         <View>
@@ -151,7 +150,7 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
       {mode === 'report' && (
         <View>
           <Text style={st.lead}>Why are you reporting this?</Text>
-          <View style={st.row}>{REPORT_REASONS.map((x) => <Pill key={x.id} label={x.label} onPress={() => signedIn ? void run(async () => { await community.report({ type: 'prayer_request', id: r.id }, x.id as ReportReason); setMode(null); }, 'Thank you. Moderators will review this.') : setErr('Sign in from Settings → Community account to send a report.')} />)}</View>
+          <View style={st.row}>{REPORT_REASONS.map((x) => <Pill key={x.id} label={x.label} onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => void run(async () => { await community.report({ type: 'prayer_request', id: r.id }, x.id as ReportReason); setMode(null); }, 'Thank you. Moderators will review this.'))} />)}</View>
         </View>
       )}
       {mode === 'respond' && (
@@ -160,14 +159,12 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
           {responses?.map((x) => (
             <Quote key={x.id} by={`${x.isMine ? 'You' : x.authorDisplay}${x.kind === 'scripture' ? ` · ${x.scriptureRef}` : ''}`}>{x.body}</Quote>
           ))}
-          {signedIn ? (
-            <View>
-              <View style={st.row}><Pill label="Encouragement" on={kind === 'encouragement'} onPress={() => setKind('encouragement')} /><Pill label="Scripture" on={kind === 'scripture'} onPress={() => setKind('scripture')} /></View>
-              {kind === 'scripture' && <TextInput value={ref} onChangeText={setRef} placeholder="Reference, e.g. Psalm 46:1" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Scripture reference" />}
-              <TextInput value={text} onChangeText={setText} multiline maxLength={500} placeholder={kind === 'scripture' ? 'The verse or a few words about it' : 'A few words of encouragement'} placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Response text" />
-              <Button label="Send response" onPress={sendResponse} />
-            </View>
-          ) : <Text style={st.lead}>Sign in from Settings → Community account to respond.</Text>}
+          <View>
+            <View style={st.row}><Pill label="Encouragement" on={kind === 'encouragement'} onPress={() => setKind('encouragement')} /><Pill label="Scripture" on={kind === 'scripture'} onPress={() => setKind('scripture')} /></View>
+            {kind === 'scripture' && <TextInput value={ref} onChangeText={setRef} placeholder="Reference, e.g. Psalm 46:1" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Scripture reference" />}
+            <TextInput value={text} onChangeText={setText} multiline maxLength={500} placeholder={kind === 'scripture' ? 'The verse or a few words about it' : 'A few words of encouragement'} placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Response text" />
+            <Button label="Send response" onPress={sendResponse} />
+          </View>
         </View>
       )}
       {info && <Text style={st.ok}>{info}</Text>}
@@ -181,12 +178,11 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
     "I prayed for you", encouragement/Scripture responses, saving, reporting and blocking all work the same way
     they do on the Wall. Only mounted when a backend is configured. */
 export function AnsweredPrayersWall({ onSave, isSaved }: { onSave: (r: WallRequest) => Promise<void>; isSaved: (id: string) => Promise<boolean> }) {
-  const { community, session, profile } = useCommunity();
+  const { community, session } = useCommunity();
   const [list, setList] = useState<WallRequest[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const [exhausted, setExhausted] = useState(false);
-  const canAct = !!session && !!profile;
 
   const reload = useCallback(async () => {
     try { setErr(null); const page = await community.listWall('answered', { limit: PAGE }); setList(page); setExhausted(page.length < PAGE); } catch (e) { setErr(msg(e)); setList((cur) => cur ?? []); }
@@ -208,11 +204,11 @@ export function AnsweredPrayersWall({ onSave, isSaved }: { onSave: (r: WallReque
 
   return (
     <View>
-      {!session && <Banner title="You are browsing as a guest" text="You can read these testimonies and see how God has answered prayer. To respond, pray for someone or share your own testimony, create a free account in Settings → Community account." />}
+      {!session && <Banner title="You are browsing as a guest" text="You can read these testimonies and see how God has answered prayer. Praying for someone or sharing your own testimony quietly creates a private identity for you — no email, password or form to fill in." />}
       {err && <View><Text style={st.err} accessibilityRole="alert">{err}</Text><Button label="Try again" kind="ghost" onPress={() => void reload()} /></View>}
       {list === null && <View accessibilityLabel="Loading answered prayers">{[0, 1].map((i) => <Skeleton key={i} height={120} radiusSize={radius.lg} style={{ marginBottom: space.lg }} />)}</View>}
       {list?.length === 0 && !err && <StateCard icon="prayer" title="No answered prayers shared yet" text="When someone marks a Prayer Wall request answered, their testimony — if they choose to share one — appears here to encourage others." />}
-      {list?.map((r) => <RequestCard key={r.id} r={r} signedIn={canAct} onChanged={reload} onSave={onSave} isSaved={isSaved} />)}
+      {list?.map((r) => <RequestCard key={r.id} r={r} onChanged={reload} onSave={onSave} isSaved={isSaved} />)}
       {list && list.length > 0 && !exhausted && <Button label={more ? 'Loading…' : 'Load more'} kind="ghost" onPress={() => void loadMore()} />}
     </View>
   );

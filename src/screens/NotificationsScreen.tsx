@@ -38,7 +38,7 @@ export function NotificationsScreen({ onOpenPrayerWall, onOpenPost, onChanged }:
   useEffect(() => { if (session) void load(true); }, [session, load]);
 
   if (community.status !== 'ready') return <StateCard icon="bell" title="Notifications are not switched on" text="They appear here once the community service is on. Nothing is sent to your phone as push or email." />;
-  if (!session) return <StateCard icon="bell" title="Sign in to see notifications" text="Go to Settings → Community account. Notifications are about your own requests and comments." />;
+  if (!session) return <StateCard icon="bell" title="Nothing yet" text="Notifications are about your own prayer requests, responses and comments. Once you pray for someone, post or respond, FaithScroll quietly creates a private identity for you and activity will appear here." />;
 
   const markRead = async (ids: string[]) => {
     try { await community.markNotificationsRead(ids); setItems((cur) => cur?.map((n) => (ids.includes(n.id) ? { ...n, read: true } : n)) ?? cur); onChanged?.(); } catch (e) { setErr(String((e as Error).message)); }

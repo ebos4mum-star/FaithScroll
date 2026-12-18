@@ -139,7 +139,7 @@ describe('App shell', () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText('Settings'));
     await screen.findByText(/Everything stays on this device/i);
-    for (const l of ['Viewing history', 'Export & restore', 'Appearance & preferences', 'Privacy', 'Community account']) expect(screen.getByLabelText(l)).toBeTruthy();
+    for (const l of ['Viewing history', 'Export & restore', 'Appearance & preferences', 'Privacy', 'Community settings']) expect(screen.getByLabelText(l)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Back to Home'));
     await fireEvent.press(screen.getByLabelText('Saved'));
     await screen.findByLabelText(/^Stories · /);

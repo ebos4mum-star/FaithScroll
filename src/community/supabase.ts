@@ -28,31 +28,37 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
   readonly status = 'ready' as const;
   constructor(private readonly c: SupabaseClient) {}
 
+  /** Returns the current session's user id, establishing a brand-new anonymous identity first if there is
+      none yet. Called by every write method below, never by a read of someone else's data, so an anonymous
+      account is created only the instant a person actually prays, posts, responds, likes, comments, follows,
+      reports or blocks — never from merely opening the app or browsing the wall. */
   private async uid(): Promise<string> {
     const { data } = await this.c.auth.getSession();
-    const id = data.session?.user.id;
-    if (!id) throw new CommunityError('not_authenticated', 'Please sign in to do that.');
-    return id;
+    const existing = data.session?.user.id;
+    if (existing) return existing;
+    const { data: a, error } = await this.c.auth.signInAnonymously();
+    if (error || !a.user) throw toCommunityError(error ?? new Error('not_authenticated'));
+    return a.user.id;
   }
 
   // ---- accounts ----
   async getSession(): Promise<Session | null> {
     const { data } = await this.c.auth.getSession();
-    return data.session ? { userId: data.session.user.id, email: data.session.user.email ?? null } : null;
+    return data.session ? { userId: data.session.user.id, email: data.session.user.email ?? null, isAnonymous: !!data.session.user.is_anonymous } : null;
   }
   onAuthChange(cb: (s: Session | null) => void): () => void {
-    const { data } = this.c.auth.onAuthStateChange((_e, s) => cb(s ? { userId: s.user.id, email: s.user.email ?? null } : null));
+    const { data } = this.c.auth.onAuthStateChange((_e, s) => cb(s ? { userId: s.user.id, email: s.user.email ?? null, isAnonymous: !!s.user.is_anonymous } : null));
     return () => data.subscription.unsubscribe();
   }
-  async sendEmailCode(email: string): Promise<void> {
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) throw new CommunityError('invalid', 'Enter a valid email address.');
-    const { error } = await this.c.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
-    if (error) throw toCommunityError(error);
+  async signInAnonymously(): Promise<Session> {
+    const { data, error } = await this.c.auth.signInAnonymously();
+    if (error || !data.user) throw toCommunityError(error ?? new Error('could not start a session'));
+    return { userId: data.user.id, email: data.user.email ?? null, isAnonymous: !!data.user.is_anonymous };
   }
-  async verifyEmailCode(email: string, code: string): Promise<Session> {
-    const { data, error } = await this.c.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
-    if (error || !data.user) throw toCommunityError(error ?? new Error('invalid code'));
-    return { userId: data.user.id, email: data.user.email ?? null };
+  async signInWithPassword(email: string, password: string): Promise<Session> {
+    const { data, error } = await this.c.auth.signInWithPassword({ email: email.trim(), password });
+    if (error || !data.user) throw toCommunityError(error ?? new Error('invalid credentials'));
+    return { userId: data.user.id, email: data.user.email ?? null, isAnonymous: !!data.user.is_anonymous };
   }
   async signOut(): Promise<void> { await this.c.auth.signOut(); }
   async getMyProfile(): Promise<Profile | null> {
@@ -80,7 +86,11 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
   async listWall(filter: WallFilter, opts: { limit?: number; before?: string } = {}): Promise<WallRequest[]> {
     let rows: WallRequest[];
     if (filter === 'mine') {
-      const id = await this.uid();
+      // Viewing "Mine" is browsing, not participating: a guest who has never posted has nothing to show, so
+      // this never creates an anonymous identity just because someone tapped the filter.
+      const { data } = await this.c.auth.getSession();
+      if (!data.session) return [];
+      const id = data.session.user.id;
       let oq: any = this.c.from('prayer_requests').select('*').eq('author_id', id).is('deleted_at', null).order('created_at', { ascending: false }).limit(opts.limit ?? 30);
       if (opts.before) oq = oq.lt('created_at', opts.before);
       const own = await ok<Row[]>(oq);

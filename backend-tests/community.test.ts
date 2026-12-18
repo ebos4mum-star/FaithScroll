@@ -75,7 +75,11 @@ describe('SupabaseCommunity against real Postgres', () => {
     expect((await svc(a).engagement(['capernaum'])).capernaum).toMatchObject({ likes: 1, likedByMe: false });
     await svc(a).deleteComment(root.id);
     expect((await svc(null).listComments('capernaum')).map((c: any) => c.body)).toEqual(['Thanks for the reminder.']); // orphaned reply is promoted
-    await expect(svc(null).setLike('capernaum', true)).rejects.toMatchObject({ code: 'not_authenticated' });
+    // A guest liking something establishes a brand-new anonymous identity on its own, exactly like praying,
+    // posting or responding — never a registration form, and never just from browsing.
+    const guest = svc(null);
+    await guest.setLike('capernaum', true);
+    expect((await guest.engagement(['capernaum'])).capernaum).toMatchObject({ likedByMe: true });
   });
 
   it('follows, blocking, reporting and the moderator workflow', async () => {

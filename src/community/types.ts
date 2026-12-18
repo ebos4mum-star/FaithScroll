@@ -9,7 +9,9 @@ export class CommunityError extends Error {
 }
 
 export interface Profile { id: string; handle: string; displayName: string; bio: string }
-export interface Session { userId: string; email: string | null }
+/** email is null for an anonymous identity (the normal case) and for every ordinary community member now that
+    email/OTP sign-in is retired. isAnonymous is false only for the separate, dashboard-created administrator account. */
+export interface Session { userId: string; email: string | null; isAnonymous: boolean }
 
 export type PrayerCategory = 'Healing' | 'Family' | 'Guidance' | 'Grief' | 'Peace' | 'Gratitude' | 'Other';
 export const PRAYER_CATEGORIES: PrayerCategory[] = ['Healing', 'Family', 'Guidance', 'Grief', 'Peace', 'Gratitude', 'Other'];
@@ -48,8 +50,13 @@ export interface CommunityService {
   // accounts (optional; guests never need them)
   getSession(): Promise<Session | null>;
   onAuthChange(cb: (s: Session | null) => void): () => void;
-  sendEmailCode(email: string): Promise<void>;
-  verifyEmailCode(email: string, code: string): Promise<Session>;
+  /** Establishes a persistent anonymous identity. Every write call below does this on its own if needed
+      (so posting, praying, responding, etc. never show a registration form); call this directly only to
+      let someone set a display name before their first post. */
+  signInAnonymously(): Promise<Session>;
+  /** Administrator sign-in only: a real, dashboard-created identity, never anonymous. Not used anywhere in
+      the ordinary community UI; the separate moderator console is the only caller. */
+  signInWithPassword(email: string, password: string): Promise<Session>;
   signOut(): Promise<void>;
   getMyProfile(): Promise<Profile | null>;
   saveProfile(p: { handle: string; displayName: string; bio: string }): Promise<Profile>;

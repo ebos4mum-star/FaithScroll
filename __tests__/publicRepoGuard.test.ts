@@ -19,12 +19,17 @@ describe('public repository holds no editorial records', () => {
     const matches = files.filter((f) => /(^|\/)(\.env[^/]*|[^/]*\.pem|[^/]*\.key|keys\.env)$/.test(f));
     expect(matches).toEqual(['.env']); // the ONLY allowed exception; any other match still fails this test
   });
-  it('the one allowed .env holds only the two documented public catalog values, nothing resembling a secret', () => {
+  it('the one allowed .env holds only the four documented public values, nothing resembling a secret', () => {
     const text = readFileSync(join(root, '.env'), 'utf8');
     const lines = text.split('\n').filter((l) => l.trim() && !l.trim().startsWith('#'));
+    // The Supabase URL and anon/publishable key are public by design too (docs/21): every request carries
+    // the anon key anyway, and Postgres RLS, not secrecy of this key, is what protects the data. The
+    // service-role key must never appear here or in any client build.
     expect(lines.sort()).toEqual(
-      ['EXPO_PUBLIC_CATALOG_URL=https://faithscroll-catalog.pages.dev/', 'EXPO_PUBLIC_CATALOG_PUBLIC_KEYS=k1:k+jTLLurWvs9Qpj1RBB2giDf6NVpsS3omnKLsgTXOSc='].sort(),
+      ['EXPO_PUBLIC_CATALOG_URL=https://faithscroll-catalog.pages.dev/', 'EXPO_PUBLIC_CATALOG_PUBLIC_KEYS=k1:k+jTLLurWvs9Qpj1RBB2giDf6NVpsS3omnKLsgTXOSc=',
+        'EXPO_PUBLIC_SUPABASE_URL=https://omytcclzlksuoyilmhhg.supabase.co',
+        'EXPO_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9teXRjY2x6bGtzdW95aWxtaGhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNjM3MzgsImV4cCI6MjExMjkzOTczOH0.lOkgqFTdLvTS0_Fgz2E3w8bqejaPB24zR8SGwMX10So'].sort(),
     );
-    expect(lines.join('\n')).not.toMatch(/PRIVATE KEY|SECRET|TOKEN|PASSWORD/i); // checks the actual values only; the surrounding comments may discuss secrets without being one
+    expect(lines.join('\n')).not.toMatch(/PRIVATE KEY|SECRET|TOKEN|PASSWORD|service_role/i); // checks the actual values only; the surrounding comments may discuss secrets without being one
   });
 });

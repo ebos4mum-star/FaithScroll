@@ -2,6 +2,17 @@
 
 Written for reading on a phone. Anything marked **ASK** needs your approval before I do it; **YOU** means only you can do it (accounts, payments, identity).
 
+## 0. Round B update (2026-12-17): community sign-in is now anonymous, not email
+
+Everything below section 0 describes the **old** email/OTP design (Resend, 6-digit codes, "Confirm email"). That design has been **replaced**, by your own decision, with Supabase Anonymous Authentication. Read this section first; treat the Resend/OTP steps further down as historical.
+
+- **What changed:** the moment someone prays for a request, posts, responds, likes or comments, FaithScroll silently calls Supabase's `signInAnonymously()` and gets a real, persistent identity — no email, password, OTP, or registration screen, ever. Just browsing the Prayer Wall or Reels never creates one. Migration `supabase/migrations/0010_anonymous_auth.sql` adds this (auto-creates a `guest_xxxxxxxx` profile on sign-in, and hardens `is_moderator`/`is_admin` to never treat an anonymous session as staff).
+- **Resend/SMTP is no longer needed** for the ordinary community experience at all — step A.3/A.4 below (OTP + Resend) only matters again if you ever bring back email accounts.
+- **The administrator/moderator console (`admin/moderation.ts`) still uses real email + password sign-in** (never anonymous) — exactly as before, except the old send-code/verify-code flow is now a single password field. You still create that one account yourself in Supabase Dashboard → Authentication → Users → Add user, then grant it the `admin` role with the SQL statement in A.8.
+- **Settings screen renamed:** "Community account" is now "Community settings" (display name, my shared requests, my testimonies, notifications, blocked people, guidelines, privacy info, sign out / delete my community data). No Profile tab was added — none of this lives in a new tab.
+- **One real external blocker, confirmed by probing the live Auth endpoint directly:** anonymous sign-ins are currently **OFF** on project `omytcclzlksuoyilmhhg` (`anonymous_provider_disabled`). **YOU**: Supabase Dashboard → Authentication → Sign In / Providers → turn on **"Allow anonymous sign-ins."** Nothing in the new community flow will work until this one toggle is on — no MCP tool can flip it. Everything else (migration, client code, tests, admin console) is already implemented, tested (753 Jest tests + 43 PGlite backend tests passing, `tsc --noEmit` clean) and ready; this toggle is the only remaining step before live two-session verification against the real project.
+- **Orphaned residue from an earlier session's verification run** is still sitting in the database with zero real users attached: `reports` (7 rows), `mod_actions` (8), `rate_events` (129). Nothing current depends on it. **ASK:** confirm before I delete it, since it's more rows than this round touched and I want your explicit go-ahead on a delete, even of test data.
+
 ## 1. Honest status (what is real, what is not)
 
 | Area | State | Evidence |

@@ -39,18 +39,27 @@ class Query implements PromiseLike<any> {
 }
 
 export function shimClient(t: TestDb, uid: string | null): any {
+  // `cur` is mutable so a guest client (uid === null) can become a real anonymous user mid-test, exactly
+  // like SupabaseCommunity's uid() establishing a session on first write against the real backend.
+  let cur = uid;
   return {
     auth: {
-      getSession: async () => ({ data: { session: uid ? { user: { id: uid, email: `${uid}@x.test` } } : null } }),
+      getSession: async () => ({ data: { session: cur ? { user: { id: cur, email: `${cur}@x.test`, is_anonymous: false } } : null } }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
       signOut: async () => ({ error: null }),
+      signInAnonymously: async () => {
+        const id = t.uuid();
+        await t.q('insert into auth.users(id, is_anonymous) values ($1, true)', [id]);
+        cur = id;
+        return { data: { user: { id, email: null, is_anonymous: true } }, error: null };
+      },
     },
-    from: (table: string) => new Query(t, uid, table),
+    from: (table: string) => new Query(t, cur, table),
     rpc: (fn: string, args: Record<string, unknown> = {}) => ({
       then: (ok: any, err: any) => (async () => {
         const keys = Object.keys(args);
         try {
-          const rows = await t.as(uid, (q) => q(`select * from ${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')})`, keys.map((k) => args[k])));
+          const rows = await t.as(cur, (q) => q(`select * from ${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')})`, keys.map((k) => args[k])));
           return { data: rows.length === 1 && Object.keys(rows[0]).length === 1 && Object.keys(rows[0])[0] === fn ? rows[0][fn] : rows, error: null };
         } catch (e: any) { return { data: null, error: { message: String(e.message) } }; }
       })().then(ok, err),

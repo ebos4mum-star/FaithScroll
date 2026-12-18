@@ -25,25 +25,26 @@ const when = (s: string) => new Date(s).toLocaleString();
 
 function signIn() {
   app.replaceChildren();
+  // Deliberately real email + password, never anonymous sign-in: a moderator/admin identity must be a
+  // stable, dashboard-created account (created once by the owner in Supabase Authentication → Users), not
+  // the disposable anonymous identity ordinary community members get.
   const url = h('input', { placeholder: 'https://your-project.supabase.co', ariaLabel: 'Project URL' });
   const key = h('input', { placeholder: 'anon (public) key — never a service-role key', ariaLabel: 'Anon key', type: 'password' });
-  const email = h('input', { placeholder: 'moderator email', ariaLabel: 'Email', type: 'email' });
-  const code = h('input', { placeholder: 'code from the email', ariaLabel: 'Code' });
+  const email = h('input', { placeholder: 'administrator email', ariaLabel: 'Email', type: 'email' });
+  const password = h('input', { placeholder: 'password', ariaLabel: 'Password', type: 'password' });
   const msg = h('div', { class: 'small' });
-  let tmp: SupabaseCommunity | null = null;
   const make = () => {
     const u = validateProjectUrl(url.value);
     if (!u) { msg.textContent = 'That is not a Supabase project URL (https://<project>.supabase.co).'; msg.className = 'err'; return null; }
     if (/service_role/.test(atob((key.value.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/') || 'e30=') )) { msg.textContent = 'That looks like a service-role key. Never use it here: use the anon key.'; msg.className = 'err'; return null; }
     const client = createClient(u, key.value.trim(), { auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
-    return (tmp = new SupabaseCommunity(client));
+    return new SupabaseCommunity(client);
   };
-  app.append(h('h1', {}, 'FaithScroll moderation'), h('p', { class: 'small' }, 'Sign in with a moderator or admin account. Roles are checked by the database on every action.'),
-    h('div', { class: 'card' }, url, key, email,
-      h('div', { class: 'row' }, h('button', { class: 'p', onclick: async () => { const s = make(); if (!s) return; try { await s.sendEmailCode(email.value.trim()); msg.textContent = 'Code sent.'; msg.className = 'ok'; } catch (e) { msg.textContent = String((e as Error).message); msg.className = 'err'; } } }, 'Email me a code')),
-      code, h('button', { class: 'p', onclick: async () => {
-        const s = tmp ?? make(); if (!s) return;
-        try { await s.verifyEmailCode(email.value.trim(), code.value.trim()); role = await s.myRole(); svc = s; render(); } catch (e) { msg.textContent = String((e as Error).message); msg.className = 'err'; }
+  app.append(h('h1', {}, 'FaithScroll moderation'), h('p', { class: 'small' }, 'Sign in with a moderator or admin account (created in the Supabase dashboard, not in the app). Roles are checked by the database on every action.'),
+    h('div', { class: 'card' }, url, key, email, password,
+      h('button', { class: 'p', onclick: async () => {
+        const s = make(); if (!s) return;
+        try { await s.signInWithPassword(email.value.trim(), password.value); role = await s.myRole(); svc = s; render(); } catch (e) { msg.textContent = String((e as Error).message); msg.className = 'err'; }
       } }, 'Sign in'), msg));
 }
 
