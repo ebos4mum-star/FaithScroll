@@ -6,7 +6,7 @@ import { PGlite } from '@electric-sql/pglite';
 export async function makeDb() {
   const db = new PGlite();
   await db.exec(`
-    create role anon nologin; create role authenticated nologin;
+    create role anon nologin; create role authenticated nologin; create role supabase_auth_admin nologin;
     create schema auth;
     create table auth.users (id uuid primary key, email text, is_anonymous boolean not null default false);
     create function auth.uid() returns uuid language sql stable as $$

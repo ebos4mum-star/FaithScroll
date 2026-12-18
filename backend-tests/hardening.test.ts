@@ -129,6 +129,22 @@ describe('PR-10 reports about catalog posts reach a real moderation workflow', (
   });
 });
 
+describe('anonymous-only signup hook (0012)', () => {
+  it('allows an anonymous user and rejects everyone else', async () => {
+    const allow = await t.q(`select public.before_user_created_anonymous_only('{"user": {"is_anonymous": true}}'::jsonb) as r`);
+    expect(allow[0].r).toEqual({});
+    const email = await t.q(`select public.before_user_created_anonymous_only('{"user": {"is_anonymous": false, "email": "nobody@example.test"}}'::jsonb) as r`);
+    expect(email[0].r).toMatchObject({ error: { http_code: 403 } });
+    const missing = await t.q(`select public.before_user_created_anonymous_only('{"user": {}}'::jsonb) as r`);
+    expect(missing[0].r).toMatchObject({ error: { http_code: 403 } });
+  });
+  it('is not callable by anon or authenticated clients, only supabase_auth_admin', async () => {
+    await expect(t.as(null, (q) => q(`select public.before_user_created_anonymous_only('{"user":{"is_anonymous":true}}'::jsonb)`))).rejects.toThrow(/permission denied/);
+    const u = await t.user('hook_probe');
+    await expect(t.as(u, (q) => q(`select public.before_user_created_anonymous_only('{"user":{"is_anonymous":true}}'::jsonb)`))).rejects.toThrow(/permission denied/);
+  });
+});
+
 describe('SEC-08 restrictions survive account deletion and re-registration', () => {
   it('re-creating an account with the same email inherits an active ban', async () => {
     const admin = await t.user('hw_a2', { role: 'admin' }); const u = await t.user('hw_evader');
@@ -148,17 +164,22 @@ describe('SEC-08 restrictions survive account deletion and re-registration', () 
 });
 
 describe('SEC-10 rate-event table growth', () => {
-  it('clients cannot call check_rate and old rows are pruned opportunistically', async () => {
+  it('clients cannot call check_rate', async () => {
+    await t.q(`select check_rate('prune_probe', 100000, interval '1 minute')`).then(() => { throw new Error('should have raised'); }, (e) => { expect(String(e.message)).toMatch(/not_authenticated/); });
+  });
+
+  it('old rows are pruned opportunistically (deterministic: a fixed seed makes check_rate\'s 2% chance land on a known call)', async () => {
     await t.q(`insert into rate_events(user_id, action, at) select gen_random_uuid(), 'old', now() - interval '5 days' from generate_series(1,50)`);
     const u = await t.user('hw_rate');
-    for (let i = 0; i < 60; i++) await t.q(`select check_rate('prune_probe', 100000, interval '1 minute')`).catch(() => {}); // owner has no uid -> raises; use a signed-in session instead
-    await t.as(u, async (q) => { for (let i = 0; i < 400; i++) { try { await q(`select 1`); } catch { /* noop */ } } });
-    // Exercise the guarded insert path many times as a real user so the 2% prune fires.
-    for (let i = 0; i < 150; i++) {
+    // setseed() fixes the session's random() sequence from this point on, regardless of any random() calls
+    // earlier in the suite: with seed 0.5, call #120 (index 119) is the first to land under 0.02 (verified
+    // directly against this PGlite build), so 130 calls guarantees the prune fires every run, not ~95% of them.
+    await t.q(`select setseed(0.5)`);
+    for (let i = 0; i < 130; i++) {
       await t.as(u, (q) => q(`insert into post_likes(user_id, post_id) values (auth.uid(), $1) on conflict do nothing`, ['p' + i]));
     }
     const left = (await t.q(`select count(*)::int c from rate_events where action='old'`))[0].c;
-    expect(left).toBeLessThan(50);
+    expect(left).toBe(0);
   });
 });
 
