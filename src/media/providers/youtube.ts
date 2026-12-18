@@ -73,7 +73,14 @@ ${BRIDGE_POST}
 var C=${cfg},player=null,BASE_W=640,BASE_H=360;
 if(C.short){
   var stage=document.getElementById('stage');
-  var scale=Math.max(window.innerWidth/BASE_W,window.innerHeight/BASE_H);
+  // The player pillarboxes a 9:16 Short inside this 16:9 box: the real video only occupies a
+  // BASE_H-tall, (BASE_H*9/16)-wide strip at its centre. Covering the viewport with the OUTER
+  // 640x360 box (rather than that inner strip) under-scales real portrait content and crops
+  // it on both sides once the true video is accounted for \u2014 scale against the real strip instead.
+  // A small safety margin: measured letterboxing isn't pixel-exact across devices, and a thin
+  // margin on the long edge is far less harmful than cropping real portrait video content.
+  var realW=BASE_H*9/16*1.08;
+  var scale=Math.max(window.innerWidth/realW,window.innerHeight/BASE_H);
   stage.style.width=BASE_W+'px';stage.style.height=BASE_H+'px';
   stage.style.marginLeft=(-BASE_W/2)+'px';stage.style.marginTop=(-BASE_H/2)+'px';
   stage.style.transform='scale('+scale+')';
