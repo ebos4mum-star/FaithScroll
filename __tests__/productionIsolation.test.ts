@@ -48,10 +48,12 @@ describe('production isolation', () => {
     finally { g.__DEV__ = prevDev; if (prevFlag === undefined) delete process.env.EXPO_PUBLIC_DEV_CONTENT; else process.env.EXPO_PUBLIC_DEV_CONTENT = prevFlag; }
   }
 
-  // Item 7 (FaithScroll — Complete the Biblical Curriculum): "review the recently added Parables of Jesus journey
-  // and ensure unapproved material cannot appear in production." None of src/data/locations.ts's or
+  // Item 7 / item 1 (progressive publication): a journey is gated per stop, not all-or-nothing, on each stop's own
+  // CanonicalEvent.reviewStatus (never the blanket `published` flag alone). None of src/data/locations.ts's or
   // src/pilgrimage/events.ts's content has a named theological/biblical reviewer yet (reviewStatus is 'draft' for
-  // every event), so a genuine production build must see NO journeys at all — not just no Parables of Jesus.
+  // every event), so today a genuine production build still sees NO journeys at all — not because the gate is
+  // all-or-nothing, but because nothing anywhere has a real sign-off yet. See the progressive-publication tests
+  // below for what happens once a stop IS reviewed.
   it('a production build (no __DEV__, no flag) publishes no journeys at all, Parables of Jesus included', () => {
     const dev = loadJourneys(true);
     expect(dev.PUBLISHED_JOURNEYS.find((j) => j.id === 'parables-of-jesus')).toBeDefined(); // visible in dev, as intended
@@ -64,6 +66,43 @@ describe('production isolation', () => {
   it('only the exact opt-in flag restores journeys in a non-dev build', () => {
     expect(loadJourneys(false, '1').PUBLISHED_JOURNEYS.length).toBeGreaterThan(0);
     for (const v of ['0', 'true', 'yes', '']) expect(loadJourneys(false, v).PUBLISHED_JOURNEYS).toEqual([]);
+  });
+
+  it('a stop with no real sign-off stays in its real chronological place as "planned", never removed or reordered, even though it is unavailable in production', () => {
+    const prod = loadJourneys(false);
+    const footsteps = prod.journeyById('footsteps-of-jesus')!;
+    const views = prod.journeyStopViews(footsteps);
+    expect(views.map((v: { stop: unknown }) => v.stop)).toEqual(footsteps.stops); // same stops, same order, nothing dropped
+    expect(views.every((v: { available: boolean }) => !v.available)).toBe(true); // nothing reviewed yet
+    expect(footsteps.stops.every((st: { locationId?: string; eventId?: string }) => !prod.stopAvailable(st))).toBe(true);
+  });
+
+  // Item 1 — progressive publication itself: once a stop has a real sign-off, it becomes available, and its
+  // journey appears in production, without waiting for every other planned stop in that journey to be reviewed too.
+  function loadJourneysWithEveryStopApproved(dev: boolean) {
+    const prevDev = g.__DEV__; const prevFlag = process.env.EXPO_PUBLIC_DEV_CONTENT;
+    g.__DEV__ = dev; delete process.env.EXPO_PUBLIC_DEV_CONTENT;
+    try {
+      let m!: typeof import('../src/pilgrimage/journeys');
+      jest.isolateModules(() => {
+        jest.doMock('../src/content/review', () => ({ ...jest.requireActual('../src/content/review'), isEventApproved: () => true, isPackReviewed: () => true }));
+        m = require('../src/pilgrimage/journeys');
+      });
+      return m;
+    } finally {
+      g.__DEV__ = prevDev; if (prevFlag === undefined) delete process.env.EXPO_PUBLIC_DEV_CONTENT; else process.env.EXPO_PUBLIC_DEV_CONTENT = prevFlag;
+      jest.dontMock('../src/content/review');
+    }
+  }
+  it('progressive publication: a journey goes live in production the moment its stops are signed off, in their original order, without a new release', () => {
+    const approved = loadJourneysWithEveryStopApproved(false);
+    const footsteps = approved.journeyById('footsteps-of-jesus')!;
+    expect(approved.PUBLISHED_JOURNEYS.find((j: { id: string }) => j.id === 'footsteps-of-jesus')).toBeDefined();
+    const views = approved.journeyStopViews(footsteps);
+    expect(views.map((v: { stop: unknown }) => v.stop)).toEqual(footsteps.stops); // order preserved exactly
+    expect(views.every((v: { available: boolean }) => v.available)).toBe(true);
+    // A journey with no stops at all (still being drafted) is still never shown just because review would pass.
+    expect(approved.PUBLISHED_JOURNEYS.find((j: { id: string }) => j.id === 'genesis-to-revelation')).toBeUndefined();
   });
 
   it.each([

@@ -6,9 +6,9 @@ import { LOCATIONS } from '../data/locations';
 import { localDate } from '../daily/journey';
 import { dayStreak } from '../daily/streak';
 import { TRIVIA } from '../data/trivia';
-import { JOURNEYS, PUBLISHED_JOURNEYS, journeyById, stopId, type JourneyDef, type JourneyStop } from './journeys';
+import { JOURNEYS, PUBLISHED_JOURNEYS, journeyById, journeysForEvent, journeyStopViews, stopAvailable, stopId, type JourneyDef, type JourneyStop } from './journeys';
 import { completeStop, computeAchievements, journeyCompletion, loadPilgrimage, startJourney, type PilgrimageState } from './progress';
-import { eventById, journeysForEvent } from './events';
+import { eventById } from './events';
 import { ClaimBlock, Para, PrayerBlock, PubSection, ScriptureEntry } from '../feed/Publication';
 import { Button, Card, Cover, Empty, Pill } from '../ui/kit';
 import { usableCoverImage } from '../content/coverImage';
@@ -68,11 +68,15 @@ export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; 
       {PUBLISHED_JOURNEYS.map((j) => {
         const { done, total, finished } = journeyCompletion(state, j);
         const started = !!state.progress[j.id];
+        const available = j.stops.filter(stopAvailable).length;
+        // "Completed" only ever reflects every planned stop, available ones included (item 1 "do not award
+        // full-journey completion prematurely") — a journey with stops still "Coming soon" can never show it.
+        const stopsLabel = available < total ? `${available} of ${total} stops available` : `${total} stops`;
         return (
           <Card key={j.id}>
             <Text style={s.jTitle}>{j.title}</Text>
             <Text style={s.jIntro}>{j.intro}</Text>
-            <Text style={s.jMeta}>{total} stops · about {j.estMinutes} min{finished ? ' · Completed' : started ? ` · ${done}/${total} stops` : ''}</Text>
+            <Text style={s.jMeta}>{stopsLabel} · about {j.estMinutes} min{finished ? ' · Completed' : started ? ` · ${done}/${total} done` : ''}</Text>
             <Button label={finished ? 'Revisit journey' : started ? 'Continue journey' : 'Start journey'} onPress={() => onOpenJourney(j.id)} />
           </Card>
         );
@@ -91,7 +95,10 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
   useEffect(() => { if (journey) void startJourney(stores.repo, journey.id).then(setState); }, [stores, journey?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!journey) return <Empty text="This journey could not be opened." />;
   const completed = new Set(state?.progress[journey.id]?.completedStopIds ?? []);
-  const firstUpcoming = journey.stops.findIndex((st) => !completed.has(stopId(st)));
+  // Item 1 — "current stop" only ever looks among available stops: an unreviewed "Coming soon" stop is never the
+  // one a user is steered toward next, even though it keeps its real place in the list below.
+  const views = journeyStopViews(journey);
+  const firstUpcoming = views.findIndex((v) => v.available && !completed.has(stopId(v.stop)));
   return (
     <View>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to Walk Through the Bible" style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>Walk Through the Bible</Text></Pressable>
@@ -101,7 +108,7 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
 
       <Text style={s.mapNote}>Stops shown in a meaningful reading order, not a verified historical route.</Text>
       <View style={s.map}>
-        {journey.stops.map((st_, i) => {
+        {views.map(({ stop: st_, index: i, available }) => {
           const done = completed.has(stopId(st_));
           const current = i === firstUpcoming;
           // When a stop is one specific sub-event (not just "the whole location"), show ITS title/reference —
@@ -110,15 +117,19 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
           const locName = stopName(posts, st_.locationId);
           const name = !locName ? ev?.title ?? stopId(st_) : (ev && ev.id !== st_.locationId ? `${locName}: ${ev.title}` : locName);
           const ref = ev?.scriptureRefs[0] ?? stopPack(posts, st_.locationId)?.scripture[0]?.reference ?? '';
+          // Item 1 — a planned-but-unreviewed stop is shown, in its real chronological place, as "Coming soon" and
+          // is not opened: "do not expose unreviewed content in production" (production only; a dev build has no
+          // unavailable stops at all, so this never fires there).
+          const status = !available ? 'Coming soon' : done ? 'Completed' : current ? 'Current' : '';
           return (
-            <Pressable key={`${stopId(st_)}-${i}`} onPress={() => onOpenStop(i)} accessibilityRole="button" accessibilityLabel={`${name}, stop ${i + 1}${done ? ', completed' : current ? ', current stop' : ''}`} style={s.mapRow}>
+            <Pressable key={`${stopId(st_)}-${i}`} disabled={!available} onPress={() => onOpenStop(i)} accessibilityRole="button" accessibilityLabel={`${name}, stop ${i + 1}${status ? `, ${status.toLowerCase()}` : ''}`} style={[s.mapRow, !available && s.mapRowComingSoon]}>
               <View style={s.mapLine}>
-                <View style={[s.mapDot, done ? s.mapDotDone : current ? s.mapDotCurrent : s.mapDotUpcoming]} />
+                <View style={[s.mapDot, !available ? s.mapDotUpcoming : done ? s.mapDotDone : current ? s.mapDotCurrent : s.mapDotUpcoming]} />
                 {i < journey.stops.length - 1 && <View style={s.mapConnector} />}
               </View>
               <View style={{ flex: 1, paddingBottom: space.lg }}>
                 <Text style={s.mapStopName}>{name}</Text>
-                <Text style={s.mapStopMeta}>{ref}{done ? ' · Completed' : current ? ' · Current' : ''}</Text>
+                <Text style={s.mapStopMeta}>{available ? ref : ''}{status ? ` · ${status}` : ''}</Text>
               </View>
             </Pressable>
           );
@@ -139,6 +150,9 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
   if (!journey) return <Empty text="This journey could not be opened." />;
   const stop = journey.stops[stopIndex];
   if (!stop) return <Empty text="This stop could not be opened." />;
+  // Item 1 — defense in depth: the stop map never links here for an unavailable stop, but a direct navigation
+  // (e.g. a restored deep link) must not expose unreviewed content in production either.
+  if (!stopAvailable(stop)) return <Empty text="This lesson is still being prepared and will appear here once it's reviewed." />;
   const post = stop.locationId ? posts.find((p) => p.pack.id === stop.locationId) ?? null : null;
   const pack = post?.pack ?? (stop.locationId ? LOCATIONS[stop.locationId] ?? null : null);
   const done = !!state?.progress[journey.id]?.completedStopIds.includes(stopId(stop));
@@ -285,6 +299,7 @@ const s = lazyStyles(() => StyleSheet.create({
   mapNote: { color: colors.textFaint, fontSize: type.caption, marginTop: space.sm, marginBottom: space.sm, fontStyle: 'italic' },
   map: { marginTop: space.sm },
   mapRow: { flexDirection: 'row' },
+  mapRowComingSoon: { opacity: 0.5 },
   mapLine: { alignItems: 'center', width: 24 },
   mapDot: { width: 14, height: 14, borderRadius: 7 },
   mapDotDone: { backgroundColor: colors.olive },

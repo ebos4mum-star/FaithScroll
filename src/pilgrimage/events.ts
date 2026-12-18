@@ -1,6 +1,5 @@
 import { LOCATIONS } from '../data/locations';
 import { eraById, type Era } from './eras';
-import { JOURNEYS, PUBLISHED_JOURNEYS, stopId as stopIdOf, type JourneyDef } from './journeys';
 import { CURRICULUM_EVENTS, CURRICULUM_EVENT_SEQUENCE, CURRICULUM_PRIMARY_SCRIPTURE_COUNT } from './curriculumEvents';
 import { isEventApproved, isPackReviewed } from '../content/review';
 import type { EventReview } from '../types';
@@ -600,23 +599,9 @@ export function eventsForEra(eraId: string): CanonicalEvent[] {
   return timeline().filter((e) => e.era?.id === eraId);
 }
 
-/** The chronological sequence of events within one journey, in stop order — the basis for "previous/next event". */
-export function eventsForJourney(journey: JourneyDef): CanonicalEvent[] {
-  return journey.stops.map((s) => eventById(stopIdOf(s))).filter((e): e is CanonicalEvent => !!e);
-}
-
-export function adjacentEvents(journey: JourneyDef, eventId: string): { previous: CanonicalEvent | null; next: CanonicalEvent | null } {
-  const seq = eventsForJourney(journey);
-  const i = seq.findIndex((e) => e.id === eventId);
-  if (i < 0) return { previous: null, next: null };
-  return { previous: seq[i - 1] ?? null, next: seq[i + 1] ?? null };
-}
-
-/** Every published journey that includes this event (by event id) or, for a bare location id, its general event — so a
- * shared event (§5, §12) can list its other journeys. */
-export function journeysForEvent(eventId: string): JourneyDef[] {
-  return PUBLISHED_JOURNEYS.filter((j) => j.stops.some((s) => stopIdOf(s) === eventId));
-}
+// eventsForJourney, adjacentEvents and journeysForEvent moved to ./journeys (item 1): they need PUBLISHED_JOURNEYS,
+// and journeys.ts now needs eventById for progressive publication, so keeping them here would make the two files
+// import each other. See journeys.ts for all three.
 
 /**
  * The complete chronological timeline: every canonical event, in global `order`. This is the final approved

@@ -1,5 +1,4 @@
-import { journeyById } from './journeys';
-import { eventsForJourney } from './events';
+import { journeyById, eventsForJourney } from './journeys';
 
 /**
  * Editorial planning outline for the 12 journeys the spec names (its own words: "editorial planning targets, not

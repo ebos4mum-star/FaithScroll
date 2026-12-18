@@ -430,3 +430,56 @@ Item 7 (preserve the simplified, no-PIN/no-recovery-key/no-registration/no-ads e
 unaffected by this session's Phases 10–12 — none of this work touched `src/security/` (deleted, Phase 6),
 added any account/registration flow, or introduced ads/paywalls. Membership, Offering, billing and
 TestFlight remain untouched, as instructed, for last.
+
+---
+
+## Phase 13 — item 1: progressive journey publication (resolving the circular dependency flagged in Phase 11)
+
+Phase 11 flagged the exact blocker: `events.ts` imported `JOURNEYS`/`PUBLISHED_JOURNEYS`/`stopId`/`JourneyDef`
+from `journeys.ts` (only to implement `eventsForJourney`, `adjacentEvents` and `journeysForEvent`), so
+`journeys.ts` could not import `eventById` back from `events.ts` without the two files importing each
+other. Resolved by moving those three functions from `events.ts` into `journeys.ts` itself — they need
+journey data, and `journeys.ts` is where journey data already lives; `events.ts` no longer imports
+anything from `journeys.ts` at all. Four consumers were repointed at the new location
+(`src/feed/FeedScreen.tsx`, `src/feed/Sheets.tsx`, `src/scripture/BibleScreen.tsx`,
+`src/pilgrimage/curriculum.ts`), plus the test file that imported them from `events.ts`.
+
+With the cycle gone, `journeys.ts` now imports `eventById` from `events.ts` and uses each stop's own
+`CanonicalEvent.reviewStatus` (never the blanket `published` flag) as the real per-lesson gate:
+
+- `stopAvailable(stop)` — true in a development build (unchanged dev/demo behaviour, so the existing test
+  suite and simulator testing are unaffected); in production, true only when
+  `eventById(stopId(stop))?.reviewStatus === 'reviewed'` — itself only ever set by a named human sign-off
+  (CT-01, `content/review.ts`), never by any code path.
+- `journeyStopViews(journey)` — every stop, in its original order, annotated `{ available }`. Nothing is
+  ever reordered or dropped: an unreviewed stop keeps its real place in the biblical narrative and is
+  rendered (`WalkThrough.tsx`) as "Coming soon," never silently hidden and never filling its gap with a
+  later stop pulled forward.
+- `PUBLISHED_JOURNEYS` — a `published: true` journey appears in production once it has **at least one**
+  available stop, not all of them: the all-or-nothing gate Phase 11 flagged is gone. A journey with zero
+  available stops (true of every journey today, since nothing anywhere has a real sign-off yet) stays
+  hidden — the honest state, unchanged from before this phase.
+
+`WalkThrough.tsx` changes: `JourneyList` shows "N of M stops available" once the two diverge; `JourneyDetail`
+renders each stop via `journeyStopViews`, marks an unavailable one "Coming soon" (dimmed, not pressable,
+excluded from "current stop" targeting); `StopView` refuses to open an unavailable stop directly (defense
+in depth against a stale deep link), even though the stop map no longer links to one.
+
+**Not a migration and not a risk to existing progress:** `journeyCompletion` (`progress.ts`) already counted
+`journey.stops.length` as the total (every planned stop, available or not), so a journey could never report
+"finished" while any stop was still unreviewed — "do not award full-journey completion prematurely" was
+already true by construction and needed no change. `completedStopIds` is untouched; no stored progress
+changes shape or shrinks.
+
+**New tests** (`__tests__/productionIsolation.test.ts`): a stop with no sign-off stays in its real place as
+"planned" (never removed/reordered) while reporting unavailable; and — using a scoped mock of
+`isEventApproved`/`isPackReviewed` to simulate a real sign-off without fabricating one in content —
+confirms a journey actually goes live in production the moment its stops are approved, in original stop
+order, while a still-empty journey (`genesis-to-revelation`) stays hidden regardless. The existing
+"production build publishes no journeys at all" test is unchanged and still passes today, because nothing
+anywhere has a real sign-off yet — exactly the honest behaviour this phase was built to eventually change
+without needing another native release (item 3's "allow reviewed content to become available without a
+new app release" is now mechanically true for Walk Through the Bible: flipping one event's `review` field
+in source, then re-deploying the same build, is enough).
+
+`tsc --noEmit` clean. Full suite: **60/60 test suites, 740/740 tests** (2 new).

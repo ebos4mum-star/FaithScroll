@@ -1,6 +1,6 @@
 import { ERAS, eraById } from '../src/pilgrimage/eras';
-import { CANONICAL_EVENTS, eventById, eventsForLocation, eventsForJourney, adjacentEvents, journeysForEvent, chronologicalOrder, timeline, reelsForEvent } from '../src/pilgrimage/events';
-import { journeyById, stopId } from '../src/pilgrimage/journeys';
+import { CANONICAL_EVENTS, eventById, eventsForLocation, chronologicalOrder, timeline, reelsForEvent } from '../src/pilgrimage/events';
+import { journeyById, stopId, eventsForJourney, adjacentEvents, journeysForEvent } from '../src/pilgrimage/journeys';
 import { LOCATIONS } from '../src/data/locations';
 import { parseRef } from '../src/scripture/ref';
 import { getPassage } from '../src/scripture/bible';

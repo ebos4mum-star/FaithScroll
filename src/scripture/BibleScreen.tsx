@@ -17,7 +17,7 @@ import { Button, Card, Pill, Section, Skeleton } from '../ui/kit';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { placesForChapter } from './placesIndex';
 import { LocationPreview } from './LocationPreview';
-import { journeysForEvent } from '../pilgrimage/events';
+import { journeysForEvent } from '../pilgrimage/journeys';
 import { ScriptureScroll } from './ScriptureScroll';
 
 const HUE_BG: Record<Hue, string> = { gold: 'rgba(199,166,94,0.38)', olive: 'rgba(120,140,80,0.38)', rose: 'rgba(201,120,120,0.34)', sky: 'rgba(100,150,200,0.34)' };

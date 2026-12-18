@@ -13,7 +13,7 @@ const openStores = () => import('../db/open').then((m) => m.getStores());
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
 import { LOCATIONS } from '../data/locations';
-import { journeysForEvent } from '../pilgrimage/events';
+import { journeysForEvent } from '../pilgrimage/journeys';
 
 const STATUS_LABEL: Record<NonNullable<LocationPack['identificationStatus']>, string> = {
   documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain',

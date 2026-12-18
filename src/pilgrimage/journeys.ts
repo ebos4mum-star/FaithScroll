@@ -23,6 +23,10 @@
  * geographical site, no video, Scripture and teaching only (e.g. a parable with no real-world setting) — and MUST
  * then set `eventId` to one of src/pilgrimage/events.ts's location-less canonical events, which is how it is
  * identified and how its completion is tracked; such a stop never earns a Passport stamp (src/pilgrimage/progress.ts). */
+// eventById only — never anything journeys.ts would need to re-export back to events.ts (which must not import
+// from here, or the two files would import each other).
+import { eventById, type CanonicalEvent } from './events';
+
 export interface JourneyStop { locationId?: string; eventId?: string }
 /** A stop's identity for progress/completion: its specific event when set, else its whole location — so two stops
  * at the same location but different events (e.g. two Capernaum events) are tracked, and completed, independently.
@@ -256,15 +260,60 @@ export const JOURNEYS: JourneyDef[] = [
 ];
 
 /**
- * Item 7 — "ensure unapproved material cannot appear in production": every journey's stops reuse src/data/
- * locations.ts content and/or TEXT_ONLY_EVENTS, and BOTH files state plainly they have not had named theological/
- * biblical review (docs/15; src/pilgrimage/events.ts CanonicalEvent.reviewStatus is 'draft' for every event today).
- * `published: true` on a JourneyDef therefore only ever means "demo-ready in a development build" — never
- * "approved for real app users" — exactly like src/data/posts.ts's own dev/production split. A build with neither
- * `__DEV__` nor EXPO_PUBLIC_DEV_CONTENT=1 (a genuine production/TestFlight build) sees NO journeys at all, which is
- * the honest state: nothing has been reviewed yet. The moment any event/journey earns a real review, this is where
- * that becomes a visible production journey — by filtering on `reviewStatus`, not by removing this gate.
+ * Item 1 — progressive publication. `published: true` on a JourneyDef is only ever a development-build switch (see
+ * the file header above) — it was never itself an approval of any lesson's content. The real per-lesson gate is
+ * each stop's own CanonicalEvent.reviewStatus (src/pilgrimage/events.ts), derived only from a named human sign-off
+ * that no code path can set (CT-01, content/review.ts). A stop whose event/location has not been signed off is
+ * "planned", not hidden: it keeps its real place in the biblical narrative and renders as "Coming soon" (UI,
+ * WalkThrough.tsx), so the sequence is never reordered or gapped just because some stops aren't reviewed yet. A
+ * journey can therefore go live the moment it has its first reviewed lesson, without waiting for every planned
+ * lesson, and without a new native app release when the next one is approved (item 3) — the opposite of the old
+ * all-or-nothing gate, which hid an entire journey until `__DEV__`/EXPO_PUBLIC_DEV_CONTENT made every stop visible
+ * at once regardless of review.
+ *
+ * In a development build every stop of a `published: true` journey stays available regardless of reviewStatus,
+ * exactly as before this change, so existing dev/demo behaviour and the test suite are unaffected, and the
+ * simulator can exercise every stop end to end (item 5). Only a genuine production build enforces the real
+ * per-stop gate — "do not expose unreviewed content in production" (item 1).
  */
 const DEV_CONTENT_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_DEV_CONTENT === '1';
-export const PUBLISHED_JOURNEYS = DEV_CONTENT_ENABLED ? JOURNEYS.filter((j) => j.published) : [];
+
+/** Whether one stop may be shown as interactive/completable right now. */
+export function stopAvailable(stop: JourneyStop): boolean {
+  if (DEV_CONTENT_ENABLED) return true;
+  return eventById(stopId(stop))?.reviewStatus === 'reviewed';
+}
+
+/** One journey's stops in their original order, each annotated with whether it's available now or still "Coming
+ * soon" — nothing reordered or dropped, so the UI can show available and planned lessons separately while keeping
+ * the biblical sequence intact. */
+export interface JourneyStopView { stop: JourneyStop; index: number; available: boolean }
+export function journeyStopViews(journey: JourneyDef): JourneyStopView[] {
+  return journey.stops.map((stop, index) => ({ stop, index, available: stopAvailable(stop) }));
+}
+
+/** A `published: true` journey is shown once it has at least one available stop — it need not wait for every
+ * planned lesson to be reviewed. A journey with no available stops yet (nothing reviewed) stays hidden, which is
+ * the honest state when nothing has been reviewed. */
+export const PUBLISHED_JOURNEYS = JOURNEYS.filter((j) => j.published && j.stops.some(stopAvailable));
 export const journeyById = (id: string): JourneyDef | undefined => JOURNEYS.find((j) => j.id === id);
+
+/** The chronological sequence of events within one journey, in stop order — the basis for "previous/next event".
+ * Moved from events.ts (item 1): this needs PUBLISHED_JOURNEYS/JourneyDef, and events.ts must not import from here
+ * (it would make the two files import each other), so these three live here instead and import eventById. */
+export function eventsForJourney(journey: JourneyDef): CanonicalEvent[] {
+  return journey.stops.map((s) => eventById(stopId(s))).filter((e): e is CanonicalEvent => !!e);
+}
+
+export function adjacentEvents(journey: JourneyDef, eventId: string): { previous: CanonicalEvent | null; next: CanonicalEvent | null } {
+  const seq = eventsForJourney(journey);
+  const i = seq.findIndex((e) => e.id === eventId);
+  if (i < 0) return { previous: null, next: null };
+  return { previous: seq[i - 1] ?? null, next: seq[i + 1] ?? null };
+}
+
+/** Every published journey that includes this event (by event id) or, for a bare location id, its general event —
+ * so a shared event (§5, §12) can list its other journeys. */
+export function journeysForEvent(eventId: string): JourneyDef[] {
+  return PUBLISHED_JOURNEYS.filter((j) => j.stops.some((s) => stopId(s) === eventId));
+}

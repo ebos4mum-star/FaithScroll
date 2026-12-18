@@ -16,8 +16,8 @@ import { NoteSheet } from '../notes/NoteSheet';
 
 import { rankPosts, emptySignals } from '../reco/engine';
 import { interleaveTrivia, type FeedItem } from '../daily/trivia';
-import { chronologicalOrder, eventById, adjacentEvents, journeysForEvent, type CanonicalEvent } from '../pilgrimage/events';
-import type { JourneyDef } from '../pilgrimage/journeys';
+import { chronologicalOrder, eventById, type CanonicalEvent } from '../pilgrimage/events';
+import { adjacentEvents, journeysForEvent, type JourneyDef } from '../pilgrimage/journeys';
 import { Icon } from '../ui/Icon';
 import { loadPrefs } from '../state/prefs';
 import { haptic } from '../ui/motion';
