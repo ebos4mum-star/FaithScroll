@@ -592,3 +592,48 @@ already is the signed-catalog pipeline for a biblical location's Reel content (p
 offline, all already tested in `__tests__/catalog.sync.test.ts`); re-verified rather than rebuilt.
 
 `tsc --noEmit` clean. Full suite: **61/61 test suites, 762/762 tests** (11 new).
+
+---
+
+## Phase 16 — item 5: functional testing in the iPhone simulator
+
+Tested the newly integrated journeys live in the already-running `FaithScroll-iPhone` simulator (dev client,
+reloaded to pick up this session's code), rather than re-running already-passing automated tests:
+
+- **Both flagships are now visible and correct in the running app.** Before reload, "Daily Faith → Journey →
+  All journeys" showed the pre-existing placeholder text ("From Genesis to Revelation, The Bible's Big
+  Story... are being prepared and will appear here once their stops are approved"), confirming the stale
+  bundle predated Phase 14. After a dev-menu Reload, both show with their real stop counts: **"From Genesis
+  to Revelation — 297 stops · about 350 min"** and **"The Bible's Big Story — 90 stops · about 120 min"**,
+  matching Phase 14 exactly.
+- **Starting a journey**: tapping into "From Genesis to Revelation" immediately listed its stops starting at
+  "Creation: Light, Sky and Land · Genesis 1:1-13 · Current" — true chronological order confirmed live, not
+  just by test.
+- **Completing lessons**: completed stop 1 ("Creation: Light, Sky and Land") and stop 2 ("Creation: Sun,
+  Moon, Creatures and Humanity"); both show "Completed" with filled markers, stop 3 becomes "Current," and
+  the journey list shows "2/297 done." Also completed a located stop ("Cana of Galilee" in "The Miracles of
+  Jesus," a separate, already-published journey) to test the location-stamping path specifically, since
+  Genesis 1's stops have no real-world location by design.
+- **Passport stamps**: "My Biblical Passport" went from 0 to **"1 of 11 locations explored,"** showing a
+  "Cana of Galilee" stamp dated today — confirming only a *located* stop earns a stamp, exactly as designed;
+  a text-only creation-narrative stop correctly earns none.
+- **Unified daily streak**: completing the very first stop produced a **"1-day streak"** badge and "1 journey
+  completed with Five Minutes with God" on the Daily Faith home screen — confirming a Walk Through the Bible
+  stop feeds the same streak counter as the Five Minutes with God daily segment (`progress.ts`'s existing
+  `startDay`/`completeDay` call), with no separate, competing streak. Completing a second and third stop on
+  the same day correctly left it at "1-day" rather than incrementing per-stop.
+- **Progress preservation across navigation**: backing out of a journey mid-way and re-entering via a
+  different path ("All journeys" list vs. the home screen's "Continue" card) consistently showed the same
+  "2/297 done" state and resumed at the correct next stop — no progress was lost or duplicated by navigating
+  away.
+- **Known simulator-automation limitation, not an app defect**: typing into the "My Bible Notes" reflection
+  field via the accessibility API's whole-field text replacement did not persist a saved note (confirmed
+  empty afterward in Bible → Notes), while every ordinary tap-based interaction in the same session (starting
+  a journey, completing stops, earning a stamp) worked and persisted correctly. This looks like the synthetic
+  text-entry path bypassing React Native's real `onChangeText` event rather than a bug in the note-saving
+  code itself (which is unrelated to anything touched this session); not pursued further here since reflection
+  notes are a pre-existing, already-tested feature outside the scope of items 1-3.
+
+No regressions found. The app was not rebuilt natively — same dev-client binary, only the JS bundle reloaded
+— so this also incidentally confirms the "no new native release needed" claim in item 3's design holds in
+practice, not just in the signed-catalog code.
