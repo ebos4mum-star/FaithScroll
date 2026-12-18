@@ -405,3 +405,28 @@ already does, for encouragement cards, exactly what this phase just built for ca
 already complete going into this session.
 
 `tsc --noEmit` clean. Full suite: **60/60 test suites, 738/738 tests**.
+
+---
+
+## Phase 12 — items 4 & 6: confirmation, not another audit (per the explicit instruction)
+
+**Item 4 (For Your Heart, 42 topics / 210 cards for editorial review):** unchanged since Phase 3's review
+package earlier this session — still 42 topics, 210 draft cards, `heart.test.ts` (47/47) still confirms
+every card resolves a real topic and a Scripture reference that actually parses *and* resolves against
+the bundled WEB dataset, ids are unique, and every topic has at least 5 drafts. `APPROVED_CARDS`
+(`src/heart/cards.ts:43`) is an empty array today — correct, since no card has a real sign-off yet — and
+is deduplicated against drafts so a promoted card is never shown twice. Nothing here needed redoing.
+
+**Item 6 (functional vs. code-reviewed only):** one genuine new gap was found and closed this session —
+pilgrimage/curriculum Scripture references (unlike heart cards and posts) had no test actually parsing
+them against the real WEB dataset; Phase 10 above added that and confirmed all 214 new references resolve.
+Two items remain confirmed functional-only within the simulator/CI, not on a real device, same caveat the
+project's own status matrix already carries: (1) real on-device push-notification delivery (Phase 8,
+unchanged this session), and (2) the "Forgot PIN" recovery-reset flow's final text-field step, which is now
+moot — the whole PIN system was removed in Phase 6 above. Nothing else new to report; the Phase 1/2/4/5/7/8
+audits already on record stand.
+
+Item 7 (preserve the simplified, no-PIN/no-recovery-key/no-registration/no-ads experience): confirmed
+unaffected by this session's Phases 10–12 — none of this work touched `src/security/` (deleted, Phase 6),
+added any account/registration flow, or introduced ads/paywalls. Membership, Offering, billing and
+TestFlight remain untouched, as instructed, for last.
