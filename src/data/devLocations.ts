@@ -399,6 +399,7 @@ const canaPack: Pack = { ...LOCATIONS.cana, country: 'Israel (Galilee)', interes
 const jordanPack: Pack = { ...LOCATIONS.jordan, country: 'Israel / Jordan (West and East Bank of the Jordan River, near Jericho)', interestingFacts: ['Qasr al-Yahud (west bank) and Al-Maghtas (east bank, UNESCO-listed since 2015) are two neighboring, competing baptism-site candidates on opposite banks of the same river.', 'The western-bank site was mined during a past conflict and was only fully demined and reopened to pilgrims in recent years.', 'The river at this traditional site is far narrower today than in antiquity, after decades of upstream water diversion.'], reflectionQuestions: [...LOCATIONS.jordan.reflectionQuestions ?? [], 'How does it change things to know the Father spoke his love over Jesus before Jesus had done any public ministry at all?'] };
 const beatitudesPack: Pack = { ...LOCATIONS.beatitudes, country: 'Israel (Galilee)', interestingFacts: ['The present octagonal church, built in 1938, has eight sides -- one for each of the eight Beatitudes in Matthew 5.', 'The hillside location, not a single marked spot, is itself the traditional setting: ancient preachers likely used the natural, amphitheater-like slope to be heard by a crowd.', 'The church and its surrounding gardens overlook the Sea of Galilee toward Capernaum and Tabgha.'], reflectionQuestions: [...LOCATIONS.beatitudes.reflectionQuestions ?? [], 'Which single Beatitude feels hardest for you to actually live out this week, and why?'] };
 const feeding5000Pack: Pack = { ...LOCATIONS.feeding5000, country: 'Israel (Galilee, Tabgha)', interestingFacts: ['The Byzantine-era mosaic floor of loaves and fish inside the Church of the Multiplication is one of the most photographed mosaics in the Holy Land.', 'The church was severely damaged by arson in 2015 and has since been restored and reopened.', 'Tabgha sits a short walk from both Capernaum and the Mount of Beatitudes, clustering three Gospel settings closely together.'], reflectionQuestions: [...LOCATIONS.feeding5000.reflectionQuestions ?? [], 'What small, seemingly insufficient thing could you offer God today, trusting him to multiply it?'] };
+const jerichoPack: Pack = { ...LOCATIONS.jericho, country: 'West Bank (Jericho)', interestingFacts: ['Tell es-Sultan, the ancient mound beside modern Jericho, is among the oldest continuously settled places known, with occupation going back about 10,000 years.', 'UNESCO inscribed Tell es-Sultan as a World Heritage Site in 2023.', 'A large old sycamore tree in modern Jericho is shown to visitors as "Zacchaeus\u2019s tree" -- a pilgrim tradition, not a documented historical claim.'], reflectionQuestions: [...LOCATIONS.jericho.reflectionQuestions ?? [], 'Where in your own life might God be calling you out of a tree, like Zacchaeus, into an encounter you did not expect?'] };
 
 const elah: Pack = {
   ...base, id: 'dev-valley-of-elah', name: 'Valley of Elah', country: 'Israel (Shephelah, between Jerusalem and the coastal plain)', region: 'Judea', modernSetting: 'A long, shallow valley in the Shephelah lowlands, overlooked by the hilltop of Azekah; largely undeveloped, with a dry streambed running through it',
@@ -606,6 +607,181 @@ const mountCarmel: Pack = {
   interestingFacts: ['Muhraka means "the place of burning" in Arabic, directly preserving the memory of the fire that fell there.', 'A Carmelite monastery built on the site in the 19th century includes a rooftop viewpoint over the Jezreel Valley and a statue of Elijah raising a sword.', 'The Kishon River, where tradition says Baal\u2019s prophets were afterward taken, runs through the Jezreel Valley visible from the site today.'],
 };
 
+const siloam: Pack = {
+  ...base, id: 'dev-pool-of-siloam', name: 'Pool of Siloam', country: 'Israel (City of David, Jerusalem)', region: 'Jerusalem', modernSetting: 'An excavated stepped pool in the City of David archaeological park, south of the Old City walls, fed historically by the Gihon Spring via Hezekiah\u2019s Tunnel',
+  story: [
+    'Jesus encountered a man who had been blind from birth. Rather than simply speaking healing, he made mud from spit and dirt, put it on the man\u2019s eyes, and sent him to wash in the Pool of Siloam -- and the man came back seeing.',
+    'The rest of John 9 follows the healed man\u2019s own testimony under repeated, hostile questioning from religious leaders who refuse to accept what has plainly happened. His own understanding of who Jesus is visibly grows through the chapter, even as his questioners\u2019 does not, and he is eventually expelled from the synagogue for insisting on what he knows to be true.',
+    'The pool itself, fed historically by the Gihon Spring through the ancient engineering feat of Hezekiah\u2019s Tunnel (2 Kings 20:20), has been excavated in the City of David and can be visited today as a genuine first-century stepped pool, not merely a traditional or reconstructed site.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'John 9:1-12 narrates the healing directly: Jesus makes mud, sends the blind man to wash in the Pool of Siloam, and he returns seeing.' },
+    { basis: 'account', text: 'The rest of John 9 follows the healed man\u2019s testimony under increasingly hostile questioning, ending in his expulsion from the synagogue and a final encounter where he worships Jesus.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'A monumental stepped pool dated to the first century was excavated in the City of David in 2004, with coins found in its plaster consistent with that era.' },
+    { basis: 'disputed', text: 'Some scholars propose the pool John describes was actually the earlier, Second Temple-period pool further north, rather than the exact stepped pool excavated in 2004; it remains debated which excavated feature matches the Gospel\u2019s account most precisely.' },
+  ],
+  spiritual: 'The healed man\u2019s own understanding of who Jesus is visibly grows throughout this chapter\u2019s repeated interrogations, even as his questioners\u2019 understanding does not. Defending what he plainly knows to be true to a skeptical audience seems to clarify his own faith further, not weaken it.',
+  application: ['Has defending what you know to be true to a skeptical audience ever clarified your own understanding further, the way it does for this man?', 'Notice the disciples\u2019 assumption that someone must be to blame for suffering (9:2) -- watch for that same assumption in your own thinking this week, and let Jesus\u2019s correction challenge it.', 'Tell someone plainly what you do know about what Jesus has done in your life, even if you can\u2019t answer every question they raise, the way the healed man did.'],
+  topics: ['Healing', 'Testimony', 'Spiritual blindness'], characters: ['Jesus', 'The man born blind'], miracles: ['Healing the man born blind'], events: ['Healing the Man Born Blind'],
+  prayerAnchors: ['Pool of Siloam', 'came back seeing'],
+  scripture: [
+    { reference: 'John 9:1-7', summary: 'Jesus makes mud, anoints the blind man\u2019s eyes, and sends him to wash in the Pool of Siloam.' },
+    { reference: 'John 9:8-23', summary: 'Neighbors and religious leaders question the healed man and his parents, unconvinced despite the plain evidence.' },
+    { reference: 'John 9:35-41', summary: 'Jesus finds the man after his expulsion from the synagogue, and the man worships him.' },
+  ],
+  prayer: 'Lord Jesus, you sent a blind man to wash in the Pool of Siloam, and he came back seeing what he had never seen before. Open my own eyes to whatever I am still not seeing clearly about you. Give me the same courage this man had to keep saying plainly what I know to be true, even under real questioning. Amen.',
+  reflection: 'Has defending what you know to be true to a skeptical audience ever clarified your own understanding further, the way it does for the healed man in John 9?', reflectionQuestions: ['Where do you still assume, like the disciples did, that suffering must be someone\u2019s particular fault?', 'What is one thing you know plainly to be true about what Jesus has done in your life, regardless of questions you can\u2019t yet answer?'],
+  interestingFacts: ['The excavated pool in the City of David was dated to the first century by coins found embedded in its plaster steps, directly confirming its antiquity.', 'Hezekiah\u2019s Tunnel, which historically fed the pool from the Gihon Spring, remains a walkable underground tunnel for visitors today.', 'John 9 is one of the longest single healing narratives in the Gospels, largely because of the extended interrogation that follows it.'],
+};
+
+const bethesda: Pack = {
+  ...base, id: 'dev-pool-of-bethesda', name: 'Pool of Bethesda', country: 'Israel (Old City of Jerusalem)', region: 'Jerusalem', modernSetting: 'Excavated twin pools near the Church of Saint Anne, in the Muslim Quarter of the Old City, close to the traditional Sheep Gate',
+  story: [
+    'Beside the Pool of Bethesda, a pool with five covered porches near Jerusalem\u2019s Sheep Gate, a crowd of sick, blind, lame and paralyzed people regularly gathered, by tradition waiting for a moment when the water would stir. Jesus singled out one man who had been an invalid for thirty-eight years, asked him directly, "Do you want to get well?" and simply told him to get up, take his mat, and walk -- and he was instantly healed.',
+    'The healing happened on a Sabbath, and the religious leaders objected not to the healing itself but to the man carrying his mat on the Sabbath, missing the larger event in their focus on a technical violation. Jesus later finds the healed man in the temple and tells him, "stop sinning, so that something worse does not happen to you."',
+    'For centuries, the "five porticoes" detail in John 5:2 was treated by some scholars as symbolic rather than a real architectural feature, since no such structure was known from any other source. Archaeological excavation near the Church of Saint Anne uncovered twin pools with exactly five covered colonnades, matching the Gospel\u2019s description precisely and confirming a detail long treated with suspicion.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'John 5:1-15 narrates the whole episode: the pool with five porticoes, the thirty-eight-year invalid, Jesus\u2019s direct question and command, and the Sabbath controversy that follows.' },
+    { basis: 'tradition', text: 'The site has been associated with this healing since at least the Byzantine period, when a church was first built to commemorate it near the same location.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Archaeological excavation uncovered twin pools near the Church of Saint Anne with five covered colonnades, matching John 5:2\u2019s specific description of "five roofed colonnades" -- a detail some earlier scholars had doubted as historically accurate, since it was not independently attested elsewhere.' },
+    { basis: 'evidence', text: 'The pools date to the Second Temple period, consistent with the Gospel\u2019s first-century setting.' },
+  ],
+  spiritual: 'Jesus asks a strange, almost unnecessary-sounding question of a man who has been sick for thirty-eight years: "Do you want to get well?" The question exposes how easily a long-standing condition, even an unwanted one, can become a kind of identity a person stops actively seeking to change.',
+  application: ['Sit with Jesus\u2019s question, "Do you want to get well?", about something in your own life you have carried so long it has become part of your identity.', 'Notice where the religious leaders here focus on a technical rule (carrying a mat) while missing the larger miracle in front of them -- watch for that same pattern in your own reactions this week.', 'Pray today specifically for the willingness to actually be changed, not just to be noticed or pitied in a difficult situation.'],
+  topics: ['Healing', 'The Sabbath', 'Desire for change'], characters: ['Jesus', 'The invalid at Bethesda'], miracles: ['Healing the invalid at the Pool of Bethesda'], events: ['Healing the Paralytic at the Pool of Bethesda'],
+  prayerAnchors: ['Do you want to get well', 'Pool of Bethesda'],
+  scripture: [
+    { reference: 'John 5:1-9', summary: 'Jesus asks a man ill for thirty-eight years, "Do you want to get well?", then heals him instantly.' },
+    { reference: 'John 5:10-15', summary: 'Religious leaders object to the man carrying his mat on the Sabbath; Jesus later tells him, "stop sinning, so that something worse does not happen to you."' },
+    { reference: '2 Kings 20:20', summary: 'Hezekiah\u2019s Tunnel, which historically fed the pool from the Gihon Spring, is built as part of Jerusalem\u2019s water defenses.' },
+  ],
+  prayer: 'Lord Jesus, at the Pool of Bethesda you asked a simple, searching question: "Do you want to get well?" I don\u2019t always know if I actually want the change I say I want. Give me real, active desire for the healing and change you offer, not just the comfort of a familiar condition. Thank you for noticing the one person in the crowd no one else was watching. Amen.',
+  reflection: 'What is something in your own life you have carried so long it has quietly become part of your identity, and do you actually want it to change?', reflectionQuestions: ['Where might you be focused on a technical rule, like the religious leaders here, while missing a larger act of grace right in front of you?', 'What would it look like to answer Jesus\u2019s question, "Do you want to get well?", honestly rather than automatically?'],
+  interestingFacts: ['John 5:2\u2019s detail of "five roofed colonnades" was doubted by some scholars for centuries as unattested elsewhere, until archaeology uncovered twin pools with exactly five covered colonnades at this site.', 'The excavated pools lie near the Church of Saint Anne, built to commemorate the tradition that Mary\u2019s parents lived nearby.', 'The pools date to the Second Temple period, placing them firmly within Jesus\u2019s own lifetime.'],
+};
+
+const emmaus: Pack = {
+  ...base, id: 'dev-emmaus-road', name: 'Emmaus', country: 'Israel (Emmaus Nicopolis, near Latrun)', region: 'Judea', modernSetting: 'Emmaus Nicopolis, an archaeological site with Byzantine-era church ruins near modern Latrun, one of several candidate locations for biblical Emmaus',
+  story: [
+    'On the very day of the resurrection, two disciples were walking the seven-mile road from Jerusalem to a village called Emmaus, discussing in confusion and grief everything that had just happened. A stranger joined them on the road and asked what they were discussing -- and, not recognizing him, they explained the crucifixion and the confusing reports of an empty tomb.',
+    'The stranger, who was Jesus himself, patiently explained from the Scriptures how the Messiah had to suffer before entering his glory. Only later, when he sat down to eat with them and broke the bread, were their eyes opened and they recognized him -- and he immediately vanished from their sight.',
+    '"Did not our hearts burn within us while he talked with us on the road?" they asked each other, before rushing back the same distance to Jerusalem that same night to tell the other disciples. The exact location of biblical Emmaus is genuinely disputed among several candidate sites; Emmaus Nicopolis, with its Byzantine-era church ruins near modern Latrun, is one of the leading candidates, though not the only one.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Luke 24:13-35 narrates the whole episode: the two disciples\u2019 confused conversation on the road, the stranger who joins them, his explanation from the Scriptures, and their recognition of him at the breaking of the bread.' },
+    { basis: 'disputed', text: 'The precise location of biblical Emmaus is genuinely debated among several candidates, including Emmaus Nicopolis, Abu Ghosh, and el-Qubeibeh, each with its own supporting tradition or distance argument; no single site is universally agreed upon.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Emmaus Nicopolis has substantial excavated remains, including a well-preserved Byzantine-era basilica, showing it was venerated as a significant Christian site from an early period.' },
+    { basis: 'disputed', text: 'A key point of the debate is distance: Luke 24:13 gives a specific distance to Emmaus (about seven miles, or sixty stadia, in most manuscripts), and the different candidate sites fit that figure with varying degrees of precision, which is part of why the question remains unresolved.' },
+  ],
+  spiritual: 'Jesus walks and talks with these two disciples at length without them recognizing him -- he is patiently present in their confusion and grief before he is ever perceived. Their own account afterward, "did not our hearts burn within us," suggests they sensed something was different even before they could name what it was.',
+  application: ['Notice where God may already be present in a confusing or grieving season of your own life, even before you can clearly recognize him there.', 'Read Luke 24:13-35 slowly, paying attention to how patiently Jesus walks with genuine confusion rather than correcting it instantly.', 'Share with someone today something true you have come to recognize about Jesus only after the fact, the way these two disciples did.'],
+  topics: ['Resurrection appearances', 'Recognition', 'Scripture'], characters: ['Jesus', 'Cleopas', 'The unnamed second disciple'], miracles: [], events: ['The Road to Emmaus'],
+  prayerAnchors: ['did not our hearts burn', 'the breaking of the bread'],
+  scripture: [
+    { reference: 'Luke 24:13-27', summary: 'Two disciples, not recognizing the risen Jesus, explain the crucifixion to him as he walks with them and explains the Scriptures.' },
+    { reference: 'Luke 24:28-32', summary: 'Their eyes are opened to recognize him only at the breaking of the bread, and he immediately vanishes.' },
+    { reference: 'Luke 24:33-35', summary: 'They rush back to Jerusalem the same night to tell the other disciples what happened.' },
+  ],
+  prayer: 'Lord Jesus, on the road to Emmaus you walked patiently with two confused, grieving disciples before they ever recognized you, and only at the breaking of the bread did their eyes open. I don\u2019t always recognize your presence in my own confusion either. Open my eyes the way you opened theirs, even if it takes the whole walk before I see clearly. Let me ask with them afterward, "did not our hearts burn within us" while you spoke. Amen.',
+  reflection: 'Where might God already be present in a confusing or grieving part of your life right now, even before you can clearly recognize him there?', reflectionQuestions: ['What is something true about Jesus you only recognized after the fact, the way these two disciples did at the breaking of the bread?', 'Does the genuine uncertainty over Emmaus\u2019s exact location change how you read this story, or does the story\u2019s meaning stand apart from pinpointing the place?'],
+  interestingFacts: ['Luke 24:13 gives a specific distance to Emmaus in the original Greek -- about sixty stadia, roughly seven miles -- a detail scholars use to weigh the different candidate locations.', 'Emmaus Nicopolis has a well-preserved Byzantine-era basilica among its excavated remains, showing early Christian veneration of the site.', 'Unlike many other sites in this app, Emmaus\u2019s location is disputed among several real candidates, not simply between a traditional and a historically confirmed option.'],
+};
+
+const areopagus: Pack = {
+  ...base, id: 'dev-areopagus-athens', name: 'The Areopagus (Mars Hill)', country: 'Greece (Athens)', region: 'Attica', modernSetting: 'A rocky outcrop below the Acropolis in Athens, historically the meeting place of the city\u2019s council and a center of philosophical debate',
+  story: [
+    'Visiting Athens, Paul was deeply troubled to see a city full of idols, and he reasoned daily in the marketplace with anyone willing to engage, including Epicurean and Stoic philosophers. Curious about his unfamiliar teaching, they brought him to the Areopagus, the city\u2019s traditional council and philosophical meeting place, to explain himself more formally.',
+    'Paul began not by condemning their idolatry outright but by noting an altar he had seen inscribed "To an Unknown God" -- and used it as a bridge to proclaim the God they were unknowingly worshipping: the creator who "does not live in temples built by human hands" and who commands all people everywhere to repent, because he has set a day to judge the world through the man he raised from the dead.',
+    'The mention of a bodily resurrection split his audience: some sneered, some wanted to hear more later, and a few, including a council member named Dionysius and a woman named Damaris, believed. The rocky outcrop known as the Areopagus, below the Acropolis, remains a visitable site in Athens today, with a plaque bearing the text of Paul\u2019s speech.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 17:16-34 narrates the whole episode: Paul\u2019s distress at Athens\u2019s idolatry, his daily reasoning in the marketplace, his being brought to the Areopagus, and his speech there built around the "Unknown God" altar.' },
+    { basis: 'tradition', text: 'The rocky outcrop below the Acropolis has been identified as the biblical Areopagus (literally "Hill of Ares," the Greek god of war, hence the Latin name "Mars Hill") since antiquity, consistent with its known historical role as Athens\u2019s council and philosophical meeting place.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Altars dedicated to unnamed or unknown gods are attested in ancient Greek sources from this general period, lending credibility to the detail Paul references, even though the specific altar he saw is not independently identified.' },
+    { basis: 'evidence', text: 'The Areopagus was Athens\u2019s governing and judicial council, and public philosophical speech was a regular activity there, matching Luke\u2019s description in Acts.' },
+  ],
+  spiritual: 'Paul does not begin by condemning his audience\u2019s idolatry; he begins with something true he observed in their own culture, "To an Unknown God," and builds a bridge from it to the gospel. His approach models engaging an audience\u2019s own genuine searching rather than dismissing it outright.',
+  application: ['Notice something genuinely true or searching in a friend or colleague\u2019s own worldview this week, and use it as a bridge in conversation rather than starting from confrontation.', 'Read Paul\u2019s actual speech (Acts 17:22-31) slowly, noticing how much common ground he establishes before he ever mentions Jesus by name.', 'Pray for someone you know who, like this Athenian audience, is genuinely searching even if they would not describe it that way.'],
+  topics: ['Evangelism', 'Paul\u2019s missionary journeys', 'Engaging culture'], characters: ['Paul', 'Dionysius', 'Damaris'], miracles: [], events: ['Paul\u2019s Sermon at the Areopagus'],
+  prayerAnchors: ['an unknown God', 'the Areopagus'],
+  scripture: [
+    { reference: 'Acts 17:16-21', summary: 'Paul, distressed by Athens\u2019s idolatry, reasons daily in the marketplace, and is brought to the Areopagus to explain his teaching.' },
+    { reference: 'Acts 17:22-31', summary: 'Paul builds his speech from an altar inscribed "To an Unknown God," proclaiming the true God and the coming judgment through the risen Jesus.' },
+    { reference: 'Acts 17:32-34', summary: 'The mention of resurrection divides his audience; some sneer, some want to hear more, and a few, including Dionysius and Damaris, believe.' },
+  ],
+  prayer: 'Lord, at the Areopagus Paul found something true in a culture that did not yet know you, "an unknown God," and used it to point toward you. Give me that same eye for genuine common ground with people who do not yet know you, rather than starting from confrontation. Let me trust that you are already at work in someone\u2019s searching before I ever say a word to them. Amen.',
+  reflection: 'Where might you find genuine common ground with someone who does not yet share your faith, the way Paul found "an unknown God" in Athens\u2019s own culture?', reflectionQuestions: ['How does it change your approach to a hard conversation to look first for what is genuinely true in the other person\u2019s own perspective?', 'The resurrection specifically divided Paul\u2019s audience. What part of the gospel do you find hardest to say plainly, even when you believe it?'],
+  interestingFacts: ['"Mars Hill" is simply the Latin translation of "Areopagus" ("Hill of Ares"), the Greek god of war -- both names refer to the same rocky outcrop below the Acropolis.', 'A bronze plaque at the site today bears the full Greek text of Paul\u2019s speech from Acts 17.', 'The Areopagus functioned as a real governing and judicial council in ancient Athens, not merely an informal meeting spot.'],
+};
+
+const ephesus: Pack = {
+  ...base, id: 'dev-ephesus-ancient-city', name: 'Ephesus', country: 'Turkey (near modern Selcuk)', region: 'Asia Minor', modernSetting: 'An extensively excavated ancient city near Selcuk, including the Library of Celsus, a large theater, and the remains of the Temple of Artemis',
+  story: [
+    'Paul spent roughly three years in Ephesus, longer than in almost any other city on his missionary journeys, teaching daily and seeing extraordinary growth in the young church there -- so much so that local silversmiths who made shrines of the goddess Artemis, whose great temple stood in the city, saw their trade genuinely threatened by the spread of the gospel.',
+    'A silversmith named Demetrius stirred up a riot, and a mob filled the city\u2019s large theater shouting "Great is Artemis of the Ephesians!" for about two hours before a city official calmed the crowd and dispersed it. Paul had intended to address the crowd himself but was restrained by his own friends and the city\u2019s officials for his safety.',
+    'Ephesus later became one of the seven churches addressed directly in the book of Revelation (2:1-7), commended for its perseverance but warned for having "forsaken the love you had at first." The city today is one of the best-preserved ancient sites in the Mediterranean, with the Library of Celsus and the great theater, large enough to hold the riot described in Acts, still standing.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 19:1-41 narrates Paul\u2019s extended ministry in Ephesus and the riot stirred up by Demetrius the silversmith, centered on the city\u2019s great theater.' },
+    { basis: 'account', text: 'Revelation 2:1-7 addresses the church in Ephesus directly, commending its perseverance and doctrinal discernment but warning it for having "forsaken the love you had at first."' },
+    { basis: 'tradition', text: 'Ephesus is also traditionally associated with the later years of the apostle John and with Mary\u2019s own final years, though neither tradition rests on the same direct textual evidence as Paul\u2019s documented ministry there.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Ephesus\u2019s Temple of Artemis was one of the Seven Wonders of the Ancient World, and the city\u2019s identity and economy were genuinely tied to Artemis worship, consistent with the silversmiths\u2019 described economic motive for opposing Paul.' },
+    { basis: 'evidence', text: 'The city\u2019s large theater, excavated and still standing, held an estimated 25,000 people -- large enough to accommodate the riot Acts 19 describes.' },
+  ],
+  spiritual: 'The Ephesian riot is driven by a real, acknowledged economic motive, not purely religious conviction -- the gospel\u2019s spread was genuinely disrupting the silversmiths\u2019 trade. Revelation\u2019s later warning to this same church, that it had "forsaken the love you had at first," shows that even a doctrinally sound, hard-working church can lose something essential over time.',
+  application: ['Consider what in your own life might be genuinely threatened, materially or otherwise, by taking your faith more seriously -- and bring that honestly to God rather than avoiding the question.', 'Read Revelation 2:1-7 slowly as a self-check: can a church (or your own faith) be doctrinally sound and still have "forsaken the love you had at first"?', 'Pray today specifically for a renewed first love for Christ, not just continued faithful routine.'],
+  topics: ['Paul\u2019s missionary journeys', 'The Seven Churches of Revelation', 'First love'], characters: ['Paul', 'Demetrius'], miracles: [], events: ['Paul\u2019s Ministry in Ephesus', 'The Riot of the Silversmiths'],
+  prayerAnchors: ['Great is Artemis', 'the love you had at first'],
+  scripture: [
+    { reference: 'Acts 19:23-34', summary: 'Demetrius the silversmith stirs up a riot over the economic threat Paul\u2019s preaching poses to the Artemis trade.' },
+    { reference: 'Acts 19:35-41', summary: 'A city official calms the crowd of some 25,000 people filling the theater and disperses them.' },
+    { reference: 'Revelation 2:1-7', summary: 'The risen Christ commends the Ephesian church\u2019s perseverance but warns that it has "forsaken the love you had at first."' },
+  ],
+  prayer: 'Lord, in Ephesus a crowd once shouted "Great is Artemis" for two hours rather than hear the truth Paul brought -- and the church that grew up in that same city still had to be told it had forsaken the love you had at first. I don\u2019t want faithful routine to quietly replace real love for you in my own life. Renew in me today the love I had when I first knew you, not just the habits that came after it. Amen.',
+  reflection: 'Can your own faith be outwardly faithful and doctrinally sound, the way Ephesus\u2019s was, while still having quietly "forsaken the love you had at first"? What would it take to notice if that were happening?', reflectionQuestions: ['What in your own life might be genuinely threatened, practically or materially, by taking your faith more seriously, the way the silversmiths\u2019 trade was threatened by Paul\u2019s preaching?', 'What would renewing your "first love" for Christ actually look like this week, concretely?'],
+  interestingFacts: ['Ephesus\u2019s Temple of Artemis was one of the Seven Wonders of the Ancient World, though almost nothing of it survives above ground today.', 'The excavated theater at Ephesus held an estimated 25,000 people, large enough for the riot described in Acts 19.', 'Ephesus is the first of the seven churches addressed in the book of Revelation (chapters 2-3), making it a site tied to both Paul\u2019s ministry and John\u2019s later writing.'],
+};
+
+const philippi: Pack = {
+  ...base, id: 'dev-philippi-ancient-site', name: 'Philippi', country: 'Greece (near modern Kavala)', region: 'Macedonia', modernSetting: 'An extensively excavated archaeological site in northern Greece, including a forum, theater, and the remains of a prison traditionally associated with Paul and Silas',
+  story: [
+    'Philippi was the first city in Europe where Paul preached, following a vision of a man from Macedonia pleading, "Come over and help us." There, beside a river where women gathered for prayer, a merchant named Lydia became one of his first converts, opening her home to Paul\u2019s team.',
+    'After Paul freed a slave girl from a spirit that had made her owners money through fortune-telling, her furious owners had Paul and Silas stripped, beaten, and thrown into prison. At midnight, while the two men were singing hymns with their feet in stocks, a sudden earthquake shook the prison open and loosened every prisoner\u2019s chains -- and rather than escape, Paul stopped the terrified jailer from taking his own life, leading to the jailer\u2019s own conversion and baptism that same night.',
+    'Philippi is no longer an inhabited city today but an extensively excavated archaeological site in northern Greece, including a forum, a large theater, and the remains of a building traditionally associated with Paul and Silas\u2019s imprisonment. Paul\u2019s later letter to the Philippians, written warmly from a later imprisonment, reflects his deep affection for this specific congregation.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 16:11-15 narrates Paul\u2019s arrival in Philippi and Lydia\u2019s conversion; Acts 16:16-34 narrates the exorcism of the slave girl, the beating and imprisonment of Paul and Silas, the midnight earthquake, and the jailer\u2019s conversion.' },
+    { basis: 'tradition', text: 'A vaulted structure at the archaeological site has been traditionally associated with Paul and Silas\u2019s imprisonment since at least the Byzantine period, though this identification rests on tradition rather than a textual or inscriptional confirmation naming the event.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Philippi\u2019s extensively excavated forum, theater and city walls confirm it as a major Roman colony of the period, consistent with Acts\u2019s description and with Paul\u2019s own appeal to his Roman citizenship there (Acts 16:37).' },
+    { basis: 'evidence', text: 'Paul\u2019s later letter to the Philippians, likely written from a Roman imprisonment, is notably warmer in tone than several of his other letters, reflecting an especially close relationship with this particular church.' },
+  ],
+  spiritual: 'Paul and Silas sing hymns at midnight while still in chains, before the earthquake ever comes -- their praise is not a response to the rescue but precedes it. Paul\u2019s instinct afterward is to stop the jailer\u2019s suicide rather than escape, turning what could have been simply his own deliverance into someone else\u2019s salvation.',
+  application: ['Notice whether your own praise tends to wait for circumstances to improve first, or whether you can genuinely praise God while still "in chains," the way Paul and Silas did.', 'Consider Paul\u2019s instinct in the moment of his own freedom to stop and save someone else first -- where might God be asking you to do the same this week?', 'Read Philippians, written later from another imprisonment, as a letter from someone who already knew real hardship in this very city -- let that context shape how you read its repeated call to joy.'],
+  topics: ['Paul\u2019s missionary journeys', 'Praise in hardship', 'Conversion'], characters: ['Paul', 'Silas', 'Lydia', 'The Philippian jailer'], miracles: ['The earthquake that opens the prison'], events: ['Paul\u2019s Imprisonment in Philippi', 'The Conversion of Lydia', 'The Conversion of the Philippian Jailer'],
+  prayerAnchors: ['Paul and Silas', 'singing hymns'],
+  scripture: [
+    { reference: 'Acts 16:11-15', summary: 'Paul arrives in Philippi; Lydia, a merchant of purple cloth, becomes one of his first European converts.' },
+    { reference: 'Acts 16:16-24', summary: 'Paul frees a slave girl from a spirit of fortune-telling; her furious owners have Paul and Silas beaten and imprisoned.' },
+    { reference: 'Acts 16:25-34', summary: 'At midnight, Paul and Silas sing hymns in chains; an earthquake opens the prison, and the terrified jailer and his household are converted and baptized that same night.' },
+  ],
+  prayer: 'Lord, Paul and Silas were singing hymns to you at midnight while still in chains, before any earthquake came to free them. Teach me that kind of praise, not only the kind that waits for rescue to arrive first. And when my own freedom does come, give me Paul\u2019s instinct to look for who else needs saving in that same moment, not just my own relief. Amen.',
+  reflection: 'Can you genuinely praise God in a hard circumstance that has not yet changed, the way Paul and Silas did at midnight in a Philippian prison?', reflectionQuestions: ['Where might God be asking you to look out for someone else\u2019s need in the very moment of your own relief or freedom, as Paul did for the jailer?', 'What does Lydia\u2019s quiet, immediate hospitality after her own conversion suggest about what a genuine first response to faith can look like?'],
+  interestingFacts: ['Philippi is no longer inhabited; it survives today only as an extensively excavated archaeological park in northern Greece.', 'A vaulted structure at the site has long been traditionally shown to visitors as the prison of Paul and Silas, though this identification rests on tradition rather than inscriptional proof.', 'Paul\u2019s letter to the Philippians is notably warmer and more affectionate in tone than several of his other letters, reflecting his close bond with this specific church.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -639,6 +815,15 @@ const rows: Row[] = [
   { id: 'dev-bethany-lazarus-short', title: 'Bethany, Tomb of Lazarus', url: 'https://www.youtube.com/shorts/OAb-i5dzVzs', creator: 'HolyLandSite', profile: 'https://www.youtube.com/results?search_query=HolyLandSite', method: OEMBED.youtube, pack: bethanyLazarus },
   { id: 'dev-garden-tomb-short', title: 'The Garden Tomb, Jerusalem', url: 'https://www.youtube.com/shorts/6wuMgYaMZjc', creator: 'Walk the Bible', profile: 'https://www.youtube.com/results?search_query=Walk+the+Bible', method: OEMBED.youtube, pack: golgotha },
   { id: 'dev-mount-carmel-muhraka-short', title: 'Up Mount Carmel to the Muhraka monastery', url: 'https://www.youtube.com/shorts/KeIqosUCuOE', creator: 'Come To Israel', profile: 'https://www.youtube.com/results?search_query=Come+To+Israel', method: OEMBED.youtube, pack: mountCarmel },
+  { id: 'dev-nativity-church-short', title: 'Bethlehem: the Church of the Nativity', url: 'https://www.youtube.com/shorts/Ut91_fcCsaQ', creator: 'Ed Fischer', profile: 'https://www.youtube.com/results?search_query=Ed+Fischer', method: OEMBED.youtube, pack: nativity },
+  { id: 'dev-galilee-walked-water-short', title: 'The Sea of Galilee, where Jesus walked on water', url: 'https://www.youtube.com/shorts/9I0CbjFs7xo', creator: 'Discovering Israel', profile: 'https://www.youtube.com/results?search_query=Discovering+Israel', method: OEMBED.youtube, pack: sea },
+  { id: 'dev-jericho-walls-short', title: 'The archaeology of Tel Jericho (Tell es-Sultan)', url: 'https://www.youtube.com/shorts/dKA1-hJ68ls', creator: 'Walk the Bible', profile: 'https://www.youtube.com/results?search_query=Walk+the+Bible', method: OEMBED.youtube, pack: jerichoPack },
+  { id: 'dev-siloam-pool-short', title: 'The Pool of Siloam, Jerusalem', url: 'https://www.youtube.com/shorts/7QqCg2PaCNw', creator: 'Walk the Bible', profile: 'https://www.youtube.com/results?search_query=Walk+the+Bible', method: OEMBED.youtube, pack: siloam },
+  { id: 'dev-bethesda-pool-short', title: 'What they found at the Pool of Bethesda', url: 'https://www.youtube.com/shorts/l-MAcDxNXnU', creator: 'Earth Wanderer 4K', profile: 'https://www.youtube.com/results?search_query=Earth+Wanderer+4K', method: OEMBED.youtube, pack: bethesda },
+  { id: 'dev-emmaus-road-short', title: 'Emmaus-Nicopolis, where Jesus appeared to two disciples', url: 'https://www.youtube.com/shorts/UCReTnB6aKs', creator: 'kingsmedia tv', profile: 'https://www.youtube.com/results?search_query=kingsmedia+tv', method: OEMBED.youtube, pack: emmaus },
+  { id: 'dev-areopagus-short', title: 'Mars Hill (the Areopagus), Athens', url: 'https://www.youtube.com/shorts/20w7oWz3tm4', creator: 'Thomas Institute', profile: 'https://www.youtube.com/results?search_query=Thomas+Institute+Walk+the+Bible', method: OEMBED.youtube, pack: areopagus },
+  { id: 'dev-ephesus-short', title: 'Ephesus, ancient city of Asia Minor', url: 'https://www.youtube.com/shorts/jMTMIvsy5PY', creator: 'Artemis Vault', profile: 'https://www.youtube.com/results?search_query=Artemis+Vault', method: OEMBED.youtube, pack: ephesus },
+  { id: 'dev-philippi-short', title: 'The archaeological site of Philippi', url: 'https://www.youtube.com/shorts/kx03D58yy4U', creator: 'NEMOEARTH', profile: 'https://www.youtube.com/results?search_query=NEMOEARTH', method: OEMBED.youtube, pack: philippi },
 ];
 
 function ref(url: string): MediaRef {
@@ -648,19 +833,29 @@ function ref(url: string): MediaRef {
 }
 
 /**
- * Twenty-seven development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
+ * Thirty-six development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
  * videos 3 -- landscape videos, not confirmed Reels, Instagram 0, no Instagram Reel could be found or verified
  * without a Meta login; see docs/24) plus 5 owner-supplied Facebook Reels (content/sourcing/owner-7-reels.md in
  * the private content repo), added once Priority-1 playback testing confirmed each one genuinely plays as a
  * real video Reel (format 'reel', not the landscape-video or photo-post formats the vertical-only standard
- * withholds), plus 12 YouTube Shorts found by directly discovering real video URLs (searching exact event,
+ * withholds), plus 21 YouTube Shorts found by directly discovering real video URLs (searching exact event,
  * location and Scripture names, not travel-aggregator pages) once that aggregator method was retired for new
- * discovery. Each of the 12 was confirmed relevant by fetching its own watch page directly -- real title, real
- * channel, and the page's own /shorts/ URL as the guarantee of vertical presentation -- not from oEmbed alone.
- * Five reuse the app's own existing, already-written packs (Cana, the Jordan River, the Mount of Beatitudes,
- * the feeding of the five thousand, and Golgotha for a second, Garden Tomb-focused video); seven (Valley of
- * Elah, Patmos, the Mount of Temptation, Mount Sinai, Mount Nebo, Bethany/Lazarus's tomb, Mount Carmel/Muhraka)
- * are newly written because no pack existed yet for those canonical events.
+ * discovery. Each was confirmed relevant by fetching its own watch page directly -- real title, real channel,
+ * and the page's own /shorts/ URL as the guarantee of vertical presentation -- not from oEmbed alone.
+ * Eight reuse the app's own existing, already-written packs (Cana, the Jordan River, the Mount of Beatitudes,
+ * the feeding of the five thousand, Golgotha for a second Garden Tomb-focused video, the Bethlehem nativity pack,
+ * the Sea of Galilee pack, and the Jericho pack); thirteen (Valley of Elah, Patmos, the Mount of Temptation,
+ * Mount Sinai, Mount Nebo, Bethany/Lazarus's tomb, Mount Carmel/Muhraka, the Pool of Siloam, the Pool of Bethesda,
+ * Emmaus, the Areopagus, Ephesus, Philippi) are newly written because no pack existed yet for those canonical
+ * events.
+ *
+ * Individual live-playback verification in the iOS Simulator (Priority 2, 2026-12-18) found that all three of the
+ * app's TikTok dev entries ('dev-golgotha-tiktok', 'dev-nativity-grotto-tiktok', 'dev-bethlehem-tiktok-2')
+ * reproducibly fail to load ("TikTok's player loaded but never confirmed playback"), and that
+ * 'dev-galilee-ancient-short' reproducibly opens its YouTube channel page instead of playing. All four are now
+ * listed in UNSUITABLE below (kept in `rows` for provenance, hidden from the feed) and replaced with working
+ * YouTube Shorts for the same locations. A Discover-tab "WATCHED" badge marks only that a post was opened, not
+ * that it played successfully -- it must never be read as playback-pass evidence.
  */
 /**
  * Lengths in seconds as reported by each provider's own player (the media element inside the official embed) on 2026-12-15.
@@ -673,6 +868,10 @@ const DURATION_SEC: Record<string, number> = {
 /** Marked unsuitable by staff policy: not worth debugging. Hidden from the feed until a replacement video is chosen in the dashboard. */
 const UNSUITABLE: Record<string, string> = {
   'dev-galilee-shore-fb': 'The embedded Facebook player never rendered a playable video in testing (probably restricted for embedding). Replace it with another video.',
+  'dev-golgotha-tiktok': 'Confirmed, reproducible playback failure in the Simulator this session: "Couldn\u2019t load this post -- TikTok\u2019s player loaded but never confirmed playback", on both the first attempt and a retry. Golgotha remains covered by the working dev-garden-tomb-short (same pack). Needs physical-device re-testing before being trusted again; not counted toward the playable milestone.',
+  'dev-nativity-grotto-tiktok': 'Same reproducible TikTok playback failure as dev-golgotha-tiktok, confirmed this session. Replaced for Bethlehem/Nativity coverage by dev-nativity-church-short (a working YouTube Short).',
+  'dev-bethlehem-tiktok-2': 'Same reproducible TikTok playback failure as dev-golgotha-tiktok, confirmed this session. Replaced for Bethlehem coverage by dev-nativity-church-short (a working YouTube Short).',
+  'dev-galilee-ancient-short': 'Confirmed, reproducible failure this session: tapping play navigates the embed into this video\u2019s YouTube channel page instead of playing the Short, on two separate attempts with different tap coordinates. Replaced for Sea of Galilee coverage by dev-galilee-walked-water-short.',
 };
 
 export const DEV_LOCATION_POSTS: Post[] = rows.map((r, i) => {
