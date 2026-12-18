@@ -64,12 +64,38 @@ provider limitations").
 
 ---
 
-## Phases 2–9
+## Phase 2 — Walk Through the Bible
 
-Not yet started this session. Plan (update as work proceeds):
+Counted first, per instruction. Before any new work: 3 of 12 journeys had real stops (35 total events:
+11 footsteps-of-jesus, 10 miracles-of-jesus, 14 parables-of-jesus); the other 9 were empty placeholders
+(`stops: []`, `published: false`). `src/pilgrimage/curriculum.ts` already had an honest, pre-existing
+per-journey gap analysis explaining exactly why (mostly: "no approved location/footage exists yet to
+reuse" — e.g. Egypt/Sinai, Ur/Haran, Asia Minor/Greece/Rome, most named women, most of David's narrative
+have no catalog location at all).
 
-2. Walk Through the Bible — count existing lesson drafts against the 699-assignment/12-journey target
-   before writing anything; reuse canonical lessons.
+**Completed this session: `parables-of-jesus` is now 30/30 (was 14/30).** Added the remaining 16
+canonical parables as `TEXT_ONLY_EVENTS` in `src/pilgrimage/events.ts` (original one-line summary +
+reflection question each, `reviewStatus: 'draft'` like every existing event, explicit `EVENT_SEQUENCE`
+numbers 39-54 so the "no two jesus-era events collide at UNSEQUENCED" test still holds), added the
+matching 16 stops to the `parables-of-jesus` journey in `src/pilgrimage/journeys.ts`, and updated its
+`curriculum.ts` gap note. This is the one journey whose remaining lessons were genuinely location-less
+text content (no new footage/sources needed) — the same pattern the first 14 already used. Verified:
+`tsc`, full Jest suite (755/755), and the curriculum summary confirms `parables-of-jesus: 30/30`.
+
+**Totals across all 12 journeys: 51/699 reusable lessons** (up from 35/699). The remaining 648 need real
+new approved locations, footage or distinct canonical sub-events that do not exist in the catalog yet
+(Old Testament geography, Asia Minor/Greece/Rome, most Old-Testament women, most of David's narrative,
+29 more Gospel-era locations for footsteps-of-jesus, 20 more miracle locations) — per `curriculum.ts`'s
+own gap column. **Do not fabricate these**: per the project's existing rule ("editorial planning
+targets, not authorization to fabricate hundreds of finished lessons"), filling them requires either (a)
+real public location/Reel footage sourced the same way every existing `devLocations.ts` entry was, or
+(b) for narrative events with no real-world setting (some of David's story, some women's stories), the
+same location-less `TEXT_ONLY_EVENTS` treatment just used for parables — a plausible next increment if a
+future session wants to continue this exact pattern for `kingdom-of-david` (21 target) or
+`women-of-the-bible` (30 target), both of which `curriculum.ts` already flags as partly location-less.
+
+Not yet started this session (update as work proceeds):
+
 3. For Your Heart — 210/210 cards already written (confirmed: `src/heart/draftCards.ts` has exactly 210,
    `src/heart/topics.ts` has exactly 42 topics); **0 of 210 carry a reviewer sign-off**
    (`review:` field), so production ships 0 cards today (`src/heart/cards.ts` gate). Verify functionality

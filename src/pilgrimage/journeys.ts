@@ -100,8 +100,9 @@ export const JOURNEYS: JourneyDef[] = [
     estMinutes: 25,
     geographicalOverview: "Jesus taught these somewhere in Galilee or on the road to Jerusalem, but the parables themselves describe no real place — every stop here is text-only, with nothing to identify or film.",
     published: true,
-    // A first batch (item 2): 13 of the 30 targeted parables, each a genuine text-only canonical event
-    // (src/pilgrimage/events.ts TEXT_ONLY_EVENTS) — no location, no video, Scripture and reflection only.
+    // All 30 of the targeted parables (item 2), each a genuine text-only canonical event (src/pilgrimage/events.ts
+    // TEXT_ONLY_EVENTS) — no location, no video, Scripture and reflection only. First batch (14), then the
+    // second batch (16) that completes the target.
     stops: [
       { eventId: 'parable-sower' },
       { eventId: 'parable-mustard-seed' },
@@ -117,6 +118,22 @@ export const JOURNEYS: JourneyDef[] = [
       { eventId: 'parable-talents' },
       { eventId: 'parable-pharisee-tax-collector' },
       { eventId: 'parable-persistent-widow' },
+      { eventId: 'parable-two-sons' },
+      { eventId: 'parable-wicked-tenants' },
+      { eventId: 'parable-barren-fig-tree' },
+      { eventId: 'parable-growing-seed' },
+      { eventId: 'parable-weeds' },
+      { eventId: 'parable-hidden-treasure' },
+      { eventId: 'parable-pearl' },
+      { eventId: 'parable-net' },
+      { eventId: 'parable-new-wine-old-wineskins' },
+      { eventId: 'parable-lamp-on-a-stand' },
+      { eventId: 'parable-friend-at-midnight' },
+      { eventId: 'parable-two-debtors' },
+      { eventId: 'parable-shrewd-manager' },
+      { eventId: 'parable-rich-man-and-lazarus' },
+      { eventId: 'parable-faithful-servant' },
+      { eventId: 'parable-sheep-and-goats' },
     ],
   },
 ];

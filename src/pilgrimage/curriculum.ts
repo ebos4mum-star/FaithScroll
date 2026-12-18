@@ -32,7 +32,7 @@ export const CURRICULUM_TARGETS: CurriculumTarget[] = [
   { journeyId: 'pauls-missionary-journeys', targetLessons: 21, gap: 'No approved Asia Minor/Greece/Rome locations or Reels exist in the catalog yet; nothing to reuse.' },
   { journeyId: 'women-of-the-bible', targetLessons: 30, gap: 'Several of its places (Bethlehem, Cana, Jerusalem, Galilee) already have approved content; a themed "women" angle on those events has not been drafted, and most named women (Ruth, Esther, Deborah) have no location in the catalog at all.' },
   { journeyId: 'miracles-of-jesus', targetLessons: 30, gap: 'Published today with 10 real, distinct miracle stops across 5 locations (reusing every miracle currently in the catalog); the rest need new approved locations/footage (e.g. Nain, Bethesda, the Gerasene region).' },
-  { journeyId: 'parables-of-jesus', targetLessons: 30, gap: 'Published today with 14 of the 30 targeted parables as real text-only canonical events (no location needed); the remaining 16 need new editorial drafting the same way.' },
+  { journeyId: 'parables-of-jesus', targetLessons: 30, gap: 'Complete: all 30 targeted parables are drafted as real text-only canonical events (no location needed). Still draft review status (docs/15) like every event in this file, pending a named reviewer.' },
   { journeyId: 'seven-churches-of-revelation', targetLessons: 7, gap: 'No approved Ephesus/Smyrna/Pergamum/Thyatira/Sardis/Philadelphia/Laodicea locations or Reels exist in the catalog yet; nothing to reuse.' },
 ];
 
