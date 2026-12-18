@@ -1,6 +1,7 @@
 import type { SqlDb } from '../db/types';
-import type { Post } from '../types';
+import type { EventReview, Post } from '../types';
 import type { TriviaQuestion } from '../data/trivia';
+import type { EncouragementCard } from '../heart/cards';
 import type { ItemKind } from './types';
 
 export interface CatalogState { version: number; setHash: string | null; checkedAt: number | null }
@@ -49,6 +50,18 @@ export class CatalogStore {
   async trivia(): Promise<TriviaQuestion[]> {
     const rows = await this.db.getAllAsync<{ body: string }>("SELECT body FROM catalog_items WHERE kind = 'trivia' AND removed = 0 ORDER BY id");
     return rows.map((r) => (JSON.parse(r.body) as { question: TriviaQuestion }).question);
+  }
+  /** Item 3 — Walk Through the Bible's catalog-delivered reviewer sign-offs, by canonical event id. */
+  async eventReviews(): Promise<Record<string, EventReview>> {
+    const rows = await this.db.getAllAsync<{ body: string }>("SELECT body FROM catalog_items WHERE kind = 'event-review' AND removed = 0 ORDER BY id");
+    const out: Record<string, EventReview> = {};
+    for (const r of rows) { const { id, review } = JSON.parse(r.body) as { id: string; review: EventReview }; out[id] = review; }
+    return out;
+  }
+  /** Item 3 — For Your Heart's catalog-delivered cards (full content, since draft cards are dev-only in the bundle). */
+  async cards(): Promise<EncouragementCard[]> {
+    const rows = await this.db.getAllAsync<{ body: string }>("SELECT body FROM catalog_items WHERE kind = 'card' AND removed = 0 ORDER BY id");
+    return rows.map((r) => (JSON.parse(r.body) as { card: EncouragementCard }).card);
   }
   async removedIds(kind: ItemKind): Promise<Set<string>> {
     const rows = await this.db.getAllAsync<{ id: string }>('SELECT id FROM catalog_items WHERE kind = ? AND removed = 1', [kind]);

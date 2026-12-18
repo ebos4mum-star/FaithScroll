@@ -1,12 +1,14 @@
 import { coverImageGaps, slideshowGaps, slideshowMedia, videoGaps, videoMedia, MAX_SLIDES } from '../content/coverImage';
 import { parseSignatureFile, verifyManifestSignature, type TrustedKey } from './signature';
-import type { AuthorizedVideo, CoverImage, LocationPack, Post, ScriptureLink, VerificationStatus } from '../types';
+import type { AuthorizedVideo, CoverImage, EventReview, LocationPack, Post, ScriptureLink, VerificationStatus } from '../types';
 import { parseRef } from '../scripture/ref';
 import type { TriviaQuestion } from '../data/trivia';
 import { parseMediaUrl } from '../media/registry';
 import { isVerticalEligible } from '../media/classification';
 import { PLATFORM, validatePack, type Issue } from '../content/validate';
 import { safeExternalUrl } from '../community/guard';
+import { isCardApproved, isEventApproved } from '../content/review';
+import type { EncouragementCard } from '../heart/cards';
 import { sha256 } from './hash';
 import { setHashOf } from './build';
 import { CATALOG_FORMAT, CATALOG_SCHEMA, type ItemKind, type Manifest } from './types';
@@ -80,6 +82,44 @@ export function validateRemoteTrivia(x: any): TriviaQuestion | null { // eslint-
   return { id: x.id, packId: x.packId, question: x.question.trim(), options: x.options, correctIndex: x.correctIndex, explanation: x.explanation, reference: x.reference };
 }
 
+const SIGNOFF_DATE = /^\d{4}-\d{2}-\d{2}$/;
+function sanitizeSignoff(s: any): { by: string; on: string } | undefined { // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (!s || typeof s.by !== 'string' || typeof s.on !== 'string' || !SIGNOFF_DATE.test(s.on) || s.by.trim().length < 3) return undefined;
+  return { by: s.by.trim().slice(0, 120), on: s.on };
+}
+/** Untrusted-input validation for item 3's 'event-review' kind. Never trusts the network for anything beyond the
+ * attestation shape itself, and defensively re-checks isEventApproved (CT-01) — a network response can never
+ * deliver a partial sign-off that would show as reviewed, even if it somehow passed signature verification. */
+export function validateRemoteEventReview(x: any): { id: string; review: EventReview } | null { // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (!x || typeof x.id !== 'string' || !SLUG.test(x.id) || !x.review || typeof x.review !== 'object') return null;
+  const review: EventReview = {};
+  for (const k of ['biblical', 'historical', 'theological'] as const) { const s = sanitizeSignoff(x.review[k]); if (s) review[k] = s; }
+  if (!isEventApproved(review)) return null;
+  return { id: x.id, review };
+}
+/** Untrusted-input validation for item 3's 'card' kind: the catalog carries the whole card (unlike event-review)
+ * since a card's draft text is dev-only in the bundle — defensively re-checks isCardApproved the same way. */
+export function validateRemoteCard(x: any): EncouragementCard | null { // eslint-disable-line @typescript-eslint/no-explicit-any
+  try {
+    if (!x || typeof x.id !== 'string' || !SLUG.test(x.id) || !Array.isArray(x.topicIds) || !x.topicIds.length || x.topicIds.some((t: unknown) => typeof t !== 'string')) return null;
+    if (typeof x.title !== 'string' || !x.title.trim() || typeof x.scriptureRef !== 'string' || !parseRef(x.scriptureRef)) return null;
+    if (typeof x.encouragement !== 'string' || !x.encouragement.trim()) return null;
+    const review: import('../types').CardReview = {};
+    for (const k of ['biblical', 'theological'] as const) { const s = sanitizeSignoff(x.review?.[k]); if (s) (review as any)[k] = s; } // eslint-disable-line @typescript-eslint/no-explicit-any
+    if (!isCardApproved(review)) return null;
+    return {
+      id: x.id, topicIds: x.topicIds.slice(0, 20), title: x.title.trim().slice(0, 160), scriptureRef: x.scriptureRef,
+      encouragement: x.encouragement.trim().slice(0, 2000),
+      ...(typeof x.context === 'string' && x.context.trim() ? { context: x.context.trim().slice(0, 2000) } : {}),
+      ...(typeof x.prayer === 'string' && x.prayer.trim() ? { prayer: x.prayer.trim().slice(0, 2000) } : {}),
+      ...(typeof x.reflection === 'string' && x.reflection.trim() ? { reflection: x.reflection.trim().slice(0, 2000) } : {}),
+      ...(typeof x.relatedLocationId === 'string' ? { relatedLocationId: x.relatedLocationId } : {}),
+      ...(typeof x.relatedJourneyId === 'string' ? { relatedJourneyId: x.relatedJourneyId } : {}),
+      review,
+    };
+  } catch { return null; }
+}
+
 export function parseManifest(text: string): Manifest {
   if (text.length > MAX_MANIFEST) throw new Error('manifest too large');
   const m = JSON.parse(text);
@@ -88,10 +128,11 @@ export function parseManifest(text: string): Manifest {
   if (!Number.isInteger(m.version) || m.version < 1) throw new Error('bad version');
   if (typeof m.minAppVersion !== 'string' || !/^\d+\.\d+\.\d+$/.test(m.minAppVersion)) throw new Error('bad minAppVersion');
   if (!Array.isArray(m.items) || m.items.length > MAX_ITEMS || !Array.isArray(m.removed)) throw new Error('bad item lists');
+  const KINDS = new Set(['post', 'trivia', 'event-review', 'card']);
   for (const i of m.items) {
-    if ((i.kind !== 'post' && i.kind !== 'trivia') || typeof i.id !== 'string' || !SLUG.test(i.id) || !/^[0-9a-f]{64}$/.test(i.hash) || typeof i.path !== 'string' || !/^items\/(post|trivia)\/[A-Za-z0-9._-]+\.json$/.test(i.path) || i.path.includes('..')) throw new Error(`bad item ${i?.id}`);
+    if (!KINDS.has(i.kind) || typeof i.id !== 'string' || !SLUG.test(i.id) || !/^[0-9a-f]{64}$/.test(i.hash) || typeof i.path !== 'string' || !/^items\/(post|trivia|event-review|card)\/[A-Za-z0-9._-]+\.json$/.test(i.path) || i.path.includes('..')) throw new Error(`bad item ${i?.id}`);
   }
-  for (const r of m.removed) if ((r.kind !== 'post' && r.kind !== 'trivia') || typeof r.id !== 'string') throw new Error('bad removed entry');
+  for (const r of m.removed) if (!KINDS.has(r.kind) || typeof r.id !== 'string') throw new Error('bad removed entry');
   if (setHashOf(m.items) !== m.setHash) throw new Error('manifest integrity check failed');
   return m as Manifest;
 }
@@ -143,9 +184,13 @@ export async function syncCatalog(d: SyncDeps): Promise<SyncResult> {
         if (sha256(text) !== it.hash) throw new Error(`integrity check failed for ${it.id}`);
         const body = JSON.parse(text);
         if (body.kind !== it.kind) throw new Error(`kind mismatch for ${it.id}`);
-        const ok = it.kind === 'post' ? validateRemotePost(body.post) : validateRemoteTrivia(body.question);
+        const ok = it.kind === 'post' ? validateRemotePost(body.post)
+          : it.kind === 'trivia' ? validateRemoteTrivia(body.question)
+          : it.kind === 'event-review' ? validateRemoteEventReview(body)
+          : validateRemoteCard(body.card);
         if (!ok || (ok as { id: string }).id !== it.id) throw new Error(`invalid item ${it.id}`);
-        upserts.push({ kind: it.kind, id: it.id, hash: it.hash, body: JSON.stringify(it.kind === 'post' ? { post: ok } : { question: ok }) });
+        const stored = it.kind === 'post' ? { post: ok } : it.kind === 'trivia' ? { question: ok } : it.kind === 'event-review' ? ok : { card: ok };
+        upserts.push({ kind: it.kind, id: it.id, hash: it.hash, body: JSON.stringify(stored) });
       });
     }
   } catch (e) {

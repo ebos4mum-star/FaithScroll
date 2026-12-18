@@ -11,7 +11,7 @@ import { BibleHub } from './src/scripture/BibleHub';
 import { useDailyStatus } from './src/feed/DailyEntry';
 import { BackBar } from './src/ui/kit';
 import { getStores } from './src/db/open';
-import { maybeSyncCatalog } from './src/catalog/auto';
+import { hydrateCatalogOverlays, maybeSyncCatalog } from './src/catalog/auto';
 import { POSTS } from './src/data/posts';
 import { interestOptions, loadPrefs, savePrefs, type Appearance } from './src/state/prefs';
 import { expoReminderAdapter, migrateLegacyReminders } from './src/daily/reminders';
@@ -110,6 +110,15 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
       }
     }).catch(() => {});
   }, [onAppearance]);
+
+  // Item 3 — whatever already synced on a previous launch applies immediately, offline, before any network call
+  // (so a reviewed lesson/card a user already downloaded stays visible with no connectivity at all).
+  useEffect(() => {
+    if (onboarding !== 'done') return;
+    let alive = true;
+    getStores().then((st) => hydrateCatalogOverlays(st.repo)).then(() => { if (alive) setPrefsVersion((v) => v + 1); }).catch(() => {});
+    return () => { alive = false; };
+  }, [onboarding]);
 
   // Background catalog refresh (static files only; no-op unless a catalog URL is configured at build time).
   useEffect(() => {

@@ -578,6 +578,27 @@ export const CANONICAL_EVENTS: CanonicalEvent[] = [
 /** Resolves a current OR legacy event id (e.g. an old positional id like "capernaum#1") to its canonical event. */
 export const eventById = (id: string): CanonicalEvent | undefined => CANONICAL_EVENTS.find((e) => e.id === id || e.legacyIds.includes(id));
 
+/**
+ * Item 3 — applies catalog-delivered reviewer sign-offs (src/catalog/store.ts eventReviews(), synced via
+ * src/catalog/sync.ts) so a lesson's review status can go live without a new native app release: the lesson
+ * text itself already ships in every build (this file has no dev gate), so only its review status needs to
+ * travel. Mutates the shared CANONICAL_EVENTS objects in place — every existing `eventById`/`timeline()`/
+ * journey-stop consumer sees the change on its next read, with no new plumbing. Only ever applies a COMPLETE
+ * sign-off (sync.ts's validateRemoteEventReview already re-checks isEventApproved before this is ever called,
+ * so this function trusts its input the same way the rest of the app trusts a reviewer's own `review` field —
+ * CT-01 still holds: nothing here fabricates a sign-off, it only relays one a human already made).
+ * Never touches a located event (its review comes from its LocationPack instead, not from this overlay) or an
+ * id this build does not recognize (an unknown id is silently ignored, never an error that could crash a sync).
+ */
+export function applyCatalogEventReviews(overlay: Record<string, EventReview>): void {
+  for (const [id, review] of Object.entries(overlay)) {
+    const e = CANONICAL_EVENTS.find((ev) => ev.id === id);
+    if (!e || e.locationIds.length > 0) continue;
+    e.review = review;
+    e.reviewStatus = isEventApproved(review) ? 'reviewed' : 'draft';
+  }
+}
+
 /** Every canonical event at a given location, in the location's own scripture order (its first is the "general" event). */
 export function eventsForLocation(locationId: string): CanonicalEvent[] {
   return CANONICAL_EVENTS.filter((e) => e.locationIds.includes(locationId));

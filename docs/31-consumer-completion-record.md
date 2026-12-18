@@ -539,3 +539,56 @@ progressive-publication mock test no longer needs a separate "stays hidden" jour
 has real stops.
 
 `tsc --noEmit` clean. Full suite: **60/60 test suites, 751/751 tests** (9 new, 2 retargeted).
+
+---
+
+## Phase 15 — item 3: finishing the signed-catalog pipeline for Walk Through the Bible and For Your Heart
+
+Phase 11 built `EventReview`/`isEventApproved` but explicitly stopped short of the signed catalog itself,
+reasoning that `src/catalog/*` only supported `post`/`trivia`. This phase extends it for real, using the
+exact same Ed25519-signed, withdrawable, integrity-checked, offline-safe mechanism those two kinds already
+have — not a parallel system.
+
+**Two new `ItemKind`s** (`src/catalog/types.ts`):
+- **`event-review`** — delivers only a reviewer's sign-off (`EventReview`) for one canonical event id. The
+  lesson text itself already ships in every build (`curriculumEvents.ts` has no dev gate), so only its review
+  status needs to travel without a new native release.
+- **`card`** — delivers a full `EncouragementCard`. Unlike an event, a card's draft text is dev-only in the
+  bundle (`HAS_DEV_HEART_CONTENT`), so the catalog has to carry the whole card, not just a flag.
+
+**Defense in depth, twice over (CT-01):** `buildCatalog` (`src/catalog/build.ts`) silently drops an
+incomplete sign-off or an unapproved card before it is ever written to a file — nothing partial is even
+published. `validateRemoteEventReview`/`validateRemoteCard` (`src/catalog/sync.ts`) independently re-check
+`isEventApproved`/`isCardApproved` on whatever arrives over the wire, so even a hand-crafted or tampered
+manifest (tested directly, bypassing `buildCatalog`) is rejected at sync time. Neither check trusts the
+other; both must pass.
+
+**Applying the overlay** (`src/pilgrimage/events.ts` `applyCatalogEventReviews`, `src/heart/cards.ts`
+`applyCatalogCards`): both mutate the shared, already-exported arrays (`CANONICAL_EVENTS` objects in place;
+a new `CATALOG_CARDS` array merged into `cardsForTopic`/`cardById`) rather than requiring every existing
+consumer (`eventById`, `timeline()`, every journey-stop reader, `cardsForTopic`, `cardById`,
+`customizableTopics`) to become async-aware — a deliberately bounded design that avoids the sweeping,
+higher-risk refactor Phase 11 flagged. A located event's review is explicitly left untouched by the overlay
+(it comes from its `LocationPack` instead, by the existing design); an unknown id is silently ignored.
+
+**Wired into the app** (`src/catalog/auto.ts` `hydrateCatalogOverlays`, called from `App.tsx`): applied
+**unconditionally at every app start**, before any network call, so offline access works exactly like the
+rest of the catalog — once something has synced once, it stays available with no connectivity at all, across
+restarts. Also re-applied immediately after a successful background sync, so a freshly reviewed lesson or
+card appears without waiting for the next app restart.
+
+**New tests** (`__tests__/catalogEventCardSync.test.ts`, 11 tests, all using the project's own authorized
+test fixtures — a named "Test Reviewer," never a real or fabricated editorial approval): publication (a
+real sign-off flips `reviewStatus` to `reviewed` by sync alone), an incomplete sign-off rejected at both the
+build step and, separately, at sync time against a hand-tampered manifest, withdrawal (removing the item
+reverts the lesson to draft / removes the card), update (a corrected reviewer name replaces the old one),
+offline access (an already-downloaded sign-off stays applied with a simulated dead network), progress
+preservation (completed Walk Through stops are byte-for-byte unaffected by a reviewStatus flip), and the
+card-specific cases (invisible until synced in a simulated production build; dev builds are unaffected,
+since they already show every draft).
+
+**Locations and Reels — confirmed already complete, not new work.** `docs/28`'s existing `post` kind
+already is the signed-catalog pipeline for a biblical location's Reel content (publish, withdraw, update,
+offline, all already tested in `__tests__/catalog.sync.test.ts`); re-verified rather than rebuilt.
+
+`tsc --noEmit` clean. Full suite: **61/61 test suites, 762/762 tests** (11 new).

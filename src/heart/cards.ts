@@ -60,8 +60,31 @@ export const CARDS: EncouragementCard[] = HAS_DEV_HEART_CONTENT
   ? [...APPROVED_CARDS, ...ALL_DRAFT_CARDS.filter((c) => !APPROVED_CARDS.some((a) => a.id === c.id))]
   : APPROVED_CARDS.filter((c) => isCardApproved(c.review));
 
-export const cardsForTopic = (topicId: string): EncouragementCard[] => CARDS.filter((c) => c.topicIds.includes(topicId));
-export const cardById = (id: string): EncouragementCard | null => CARDS.find((c) => c.id === id) ?? null;
+/**
+ * Item 3 — catalog-delivered cards (src/catalog/store.ts cards(), synced via src/catalog/sync.ts), applied here
+ * so a reviewed card can appear in production without a new native app release. Unlike an event (whose draft
+ * text already ships in every build), a card's draft content is dev-only in the bundle (see HAS_DEV_HEART_CONTENT
+ * above), so the catalog must carry the whole card, not just a review flag — sync.ts's validateRemoteCard
+ * already re-checks isCardApproved before this is ever called, so every card here is a real, complete sign-off,
+ * never a fabricated one (CT-01). Mutates a module-level array that CARDS/cardsForTopic/cardById/
+ * customizableTopics all already read, so every consumer sees it on its next read with no new plumbing.
+ */
+const CATALOG_CARDS: EncouragementCard[] = [];
+export function applyCatalogCards(cards: EncouragementCard[]): void {
+  CATALOG_CARDS.length = 0;
+  CATALOG_CARDS.push(...cards.filter((c) => isCardApproved(c.review)));
+}
+/** Approved (static) + catalog-delivered cards, deduplicated by id (a catalog update always wins over a static one). */
+const liveCards = (): EncouragementCard[] => {
+  const byId = new Map(APPROVED_CARDS.map((c) => [c.id, c]));
+  for (const c of CATALOG_CARDS) byId.set(c.id, c);
+  return [...byId.values()];
+};
+
+export const cardsForTopic = (topicId: string): EncouragementCard[] => CARDS.filter((c) => c.topicIds.includes(topicId)).concat(
+  HAS_DEV_HEART_CONTENT ? [] : liveCards().filter((c) => !CARDS.some((x) => x.id === c.id) && c.topicIds.includes(topicId)),
+);
+export const cardById = (id: string): EncouragementCard | null => CARDS.find((c) => c.id === id) ?? liveCards().find((c) => c.id === id) ?? null;
 
 /**
  * Topics a person can choose to feature on Today. In dev/test builds every topic qualifies (so the full set can be

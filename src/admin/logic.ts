@@ -8,7 +8,7 @@ import { parseMediaUrl } from '../media/registry';
 import { buildOwnerPosts, PLATFORM, validateOwnerFile, type Issue, type OwnerEntry, type OwnerFile, type OwnerStatus } from '../content/validate';
 import { assessDuration, type DurationException, type DurationSource } from '../content/duration';
 import { buildCatalog, setHashOf } from '../catalog/build';
-import type { CatalogFiles, Manifest } from '../catalog/types';
+import type { CatalogFiles, ItemKind, Manifest } from '../catalog/types';
 
 const FORMAT_LABEL = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
@@ -308,7 +308,7 @@ export function planCatalog(a: { file: OwnerFile; packIds: string[]; postIds: st
   const posts: Post[] = buildOwnerPosts(ready, a.lookup, a.checkedOn).map(publicPost);
   const trivia: TriviaQuestion[] = ready.flatMap((e) => (e.trivia ?? []).map((q) => ({ ...q, packId: e.pack ?? e.newPack!.id! })));
   const currentIds = new Set([...posts.map((p) => `post:${p.id}`), ...trivia.map((q) => `trivia:${q.id}`)]);
-  const removed = new Map<string, { kind: 'post' | 'trivia'; id: string }>();
+  const removed = new Map<string, { kind: ItemKind; id: string }>();
   for (const w of a.file.withdraw ?? []) removed.set(`post:${w}`, { kind: 'post', id: w });
   for (const e of a.file.entries) if (e.status === 'unpublished') { removed.set(`post:${e.id}`, { kind: 'post', id: e.id }); (e.trivia ?? []).forEach((q) => removed.set(`trivia:${q.id}`, { kind: 'trivia', id: q.id })); }
   for (const r of a.previous?.removed ?? []) removed.set(`${r.kind}:${r.id}`, r); // tombstones are permanent so old apps keep hiding them
