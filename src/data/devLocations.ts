@@ -577,6 +577,35 @@ const bethanyLazarus: Pack = {
   interestingFacts: ['The modern Arabic name of the village, al-Eizariya, means "place of Lazarus" and directly preserves the memory of this event.', 'The 4th-century pilgrim Egeria recorded visiting a church already honoring Lazarus\u2019s tomb at this site, showing the tradition is very old.', 'Separate Greek Orthodox and Franciscan churches stand near the tomb today, both built to honor the same biblical event.'],
 };
 
+const mountCarmel: Pack = {
+  ...base, id: 'dev-mount-carmel-muhraka', name: 'Mount Carmel (Muhraka)', country: 'Israel (Haifa district)', region: 'Northern Israel', modernSetting: 'Muhraka, a ridge of the Mount Carmel range near Daliyat al-Karmel, with a Carmelite monastery and a rooftop viewpoint over the Jezreel Valley',
+  story: [
+    'In the days of King Ahab and Queen Jezebel, when Baal worship had spread widely through Israel, the prophet Elijah challenged 450 prophets of Baal to a public contest on Mount Carmel: whichever god answered by fire to consume a water-soaked sacrifice would be shown as the true God. Baal\u2019s prophets cried out and cut themselves all day with no response at all.',
+    'When Elijah finally prayed, after deliberately soaking his own altar with water three times to remove any doubt, fire fell instantly from heaven and consumed the sacrifice, the wood, the stones and even the water in the trench around it. The people, watching, fell on their faces and declared, "The Lord, he is God."',
+    'The traditional site of this contest, called Muhraka ("the place of burning" in Arabic), sits on a ridge of the Carmel range overlooking the Jezreel Valley below -- the same valley where, by tradition, Baal\u2019s prophets were afterward taken down and executed at the Kishon, which runs through it. A Carmelite monastery and a rooftop viewpoint mark the site today, with a statue of Elijah raising his sword over the valley.',
+  ],
+  heritage: [
+    { basis: 'account', text: '1 Kings 18:16-46 narrates the whole contest: the 450 prophets of Baal crying out all day with no response, Elijah soaking his own altar three times with water, and fire falling instantly to consume the sacrifice when Elijah prays.' },
+    { basis: 'tradition', text: 'The site known as Muhraka ("the place of burning") has been identified by tradition as the location of this contest since at least the medieval period, and a Carmelite monastery was built there in the 19th century.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Elijah deliberately has his own altar soaked with water three times before praying (18:33-35), removing any possible doubt about how the fire could have started naturally -- the narrative builds this detail in specifically to rule out an ordinary explanation.' },
+    { basis: 'disputed', text: 'The Bible does not name a precise spot on the Carmel range for the contest, so it is debated whether Muhraka specifically, rather than another point along the same ridge, matches the biblical account; the identification rests on long tradition rather than a textual or archaeological marker.' },
+  ],
+  spiritual: '"How long will you go limping between two different opinions?" Elijah asks the watching crowd before the contest even begins (18:21). The fire that falls is dramatic, but the real turning point is the people\u2019s own response afterward: not dazzled amazement alone, but the decision to commit fully, "The Lord, he is God."',
+  application: ['Name one area of your own life where you may be "limping between two opinions" rather than committing fully to one.', 'Notice how Elijah removes every possible doubt (the water) before praying -- pray today for honesty about whether you are hedging your own commitment to God somewhere.', 'Read 1 Kings 18 as a whole, not only the dramatic fire, paying attention to the crowd\u2019s own response afterward.'],
+  topics: ['Idolatry', 'Commitment', 'God\u2019s power'], characters: ['Elijah', 'King Ahab', 'The prophets of Baal'], miracles: ['Fire falls from heaven on Mount Carmel'], events: ['Elijah on Mount Carmel'],
+  prayerAnchors: ['The Lord, he is God', 'Mount Carmel'],
+  scripture: [
+    { reference: '1 Kings 18:20-29', summary: 'Baal\u2019s 450 prophets cry out and cut themselves all day on Mount Carmel, with no response.' },
+    { reference: '1 Kings 18:30-38', summary: 'Elijah soaks his own altar with water three times, then prays, and fire falls instantly to consume the sacrifice.' },
+    { reference: '1 Kings 18:39-46', summary: 'The people fall on their faces and declare, "The Lord, he is God," and the drought-ending rain Elijah had promised finally comes.' },
+  ],
+  prayer: 'Lord, on Mount Carmel you answered Elijah\u2019s prayer instantly and unmistakably, and the watching crowd finally stopped limping between two opinions to declare, "The Lord, he is God." I don\u2019t always commit that fully or that fast. Remove whatever doubt I am still hedging against, the way Elijah\u2019s water removed every natural explanation, and let my own life say plainly that you are God. Amen.',
+  reflection: 'Where in your own life are you "limping between two different opinions" rather than committing fully to God, the way Elijah challenged the watching crowd to stop doing?', reflectionQuestions: ['What would it take for your own life to say as plainly as the crowd did at Carmel, "The Lord, he is God"?', 'Elijah removes every possible natural explanation before praying. Where might you be quietly hedging your own trust in God with a backup plan?'],
+  interestingFacts: ['Muhraka means "the place of burning" in Arabic, directly preserving the memory of the fire that fell there.', 'A Carmelite monastery built on the site in the 19th century includes a rooftop viewpoint over the Jezreel Valley and a statue of Elijah raising a sword.', 'The Kishon River, where tradition says Baal\u2019s prophets were afterward taken, runs through the Jezreel Valley visible from the site today.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -609,6 +638,7 @@ const rows: Row[] = [
   { id: 'dev-mount-nebo-short', title: 'Mount Nebo, where Moses saw the Promised Land', url: 'https://www.youtube.com/shorts/Wak22Idb7O4', creator: 'TolsCreates', profile: 'https://www.youtube.com/results?search_query=TolsCreates', method: OEMBED.youtube, pack: nebo },
   { id: 'dev-bethany-lazarus-short', title: 'Bethany, Tomb of Lazarus', url: 'https://www.youtube.com/shorts/OAb-i5dzVzs', creator: 'HolyLandSite', profile: 'https://www.youtube.com/results?search_query=HolyLandSite', method: OEMBED.youtube, pack: bethanyLazarus },
   { id: 'dev-garden-tomb-short', title: 'The Garden Tomb, Jerusalem', url: 'https://www.youtube.com/shorts/6wuMgYaMZjc', creator: 'Walk the Bible', profile: 'https://www.youtube.com/results?search_query=Walk+the+Bible', method: OEMBED.youtube, pack: golgotha },
+  { id: 'dev-mount-carmel-muhraka-short', title: 'Up Mount Carmel to the Muhraka monastery', url: 'https://www.youtube.com/shorts/KeIqosUCuOE', creator: 'Come To Israel', profile: 'https://www.youtube.com/results?search_query=Come+To+Israel', method: OEMBED.youtube, pack: mountCarmel },
 ];
 
 function ref(url: string): MediaRef {
@@ -618,19 +648,19 @@ function ref(url: string): MediaRef {
 }
 
 /**
- * Twenty-six development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
+ * Twenty-seven development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
  * videos 3 -- landscape videos, not confirmed Reels, Instagram 0, no Instagram Reel could be found or verified
  * without a Meta login; see docs/24) plus 5 owner-supplied Facebook Reels (content/sourcing/owner-7-reels.md in
  * the private content repo), added once Priority-1 playback testing confirmed each one genuinely plays as a
  * real video Reel (format 'reel', not the landscape-video or photo-post formats the vertical-only standard
- * withholds), plus 11 YouTube Shorts found by directly discovering real video URLs (searching exact event,
+ * withholds), plus 12 YouTube Shorts found by directly discovering real video URLs (searching exact event,
  * location and Scripture names, not travel-aggregator pages) once that aggregator method was retired for new
- * discovery. Each of the 11 was confirmed relevant by fetching its own watch page directly -- real title, real
+ * discovery. Each of the 12 was confirmed relevant by fetching its own watch page directly -- real title, real
  * channel, and the page's own /shorts/ URL as the guarantee of vertical presentation -- not from oEmbed alone.
  * Five reuse the app's own existing, already-written packs (Cana, the Jordan River, the Mount of Beatitudes,
- * the feeding of the five thousand, and Golgotha for a second, Garden Tomb-focused video); six (Valley of Elah,
- * Patmos, the Mount of Temptation, Mount Sinai, Mount Nebo, Bethany/Lazarus's tomb) are newly written because no
- * pack existed yet for those canonical events.
+ * the feeding of the five thousand, and Golgotha for a second, Garden Tomb-focused video); seven (Valley of
+ * Elah, Patmos, the Mount of Temptation, Mount Sinai, Mount Nebo, Bethany/Lazarus's tomb, Mount Carmel/Muhraka)
+ * are newly written because no pack existed yet for those canonical events.
  */
 /**
  * Lengths in seconds as reported by each provider's own player (the media element inside the official embed) on 2026-12-15.
