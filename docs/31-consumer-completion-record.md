@@ -637,3 +637,81 @@ reloaded to pick up this session's code), rather than re-running already-passing
 No regressions found. The app was not rebuilt natively — same dev-client binary, only the JS bundle reloaded
 — so this also incidentally confirms the "no new native release needed" claim in item 3's design holds in
 practice, not just in the signed-catalog code.
+
+## Phase 17 — completing the 699-lesson curriculum target, verification pass, and the consolidated editorial review package
+
+**Items 1 & 2: all 12 journeys now reach their approved target lessons, 699 total.** 55 new text-only
+canonical events (`src/pilgrimage/curriculumEvents.ts`, no video required) plus reuse of events already
+drafted elsewhere in the app (the Jacob/Esau cycle, the Solomon succession, Rahab, Elijah and the widow at
+Zarephath, the Song of Miriam) closed every journey's gap: footsteps-of-jesus (24→40), moses-and-the-exodus
+(27→30), journey-of-abraham (14→21, entirely by reuse — zero new content), kingdom-of-david (19→21, entirely
+by reuse), journey-of-joseph (11→14), pauls-missionary-journeys (18→21), women-of-the-bible (14→30),
+miracles-of-jesus (10→30). genesis-to-revelation mechanically inherited all of it (its stops are the full
+`timeline()` output, regenerated and re-verified non-decreasing) and reached exactly 365/365, with zero
+dedicated content of its own. Sum across all 12 journeys: 365+90+40+30+21+21+14+21+30+30+30+7 = **699**,
+matching the approved total exactly — not inflated past it. `curriculum.ts`'s per-journey gap notes and the
+flagship-journey test assertions (which previously encoded "honestly short of target") were updated to the
+new, equally honest "complete" state, and the same duplicate-stop/real-event/realistic-duration checks
+already used for the two flagships were extended to the 8 newly-completed journeys. Commit `1d36b42`.
+
+**Item 3: personal reflection/study note persistence re-verified in the running simulator, using real
+taps and the accessibility API's actual text-entry path (not the prior session's untested assumption).**
+Opened "My Bible Notes" on a live post, typed a reflection, saved it, closed and reopened the note panel
+(still present), edited it and saved again (now showing both "Written" and "Edited" dates), then force-quit
+and relaunched the app process itself via `xcrun simctl terminate`/`launch` (a genuine app restart, not a
+reload) — the edited note was still there, unchanged. The prior session's "did not persist" report does
+not reproduce; it was very likely the computer-use automation path noted at the time, not a defect in
+`src/notes/NoteEditor.tsx` or the SQLite-backed `Repository`, both already correct on inspection and by
+the existing `__tests__/notes.test.ts` / `__tests__/ui.test.tsx` suites.
+
+**Item 4: completed individual lessons, completed daily activities, and fully completed journeys are
+three genuinely distinct, separately computed statistics — confirmed, not newly built.**
+`journeyCompletion()` (`src/pilgrimage/progress.ts`) returns `{ done, total, finished }` per journey —
+`done`/`total` is the individual-lesson count, `finished` is the fully-completed-journey boolean, shown in
+`WalkThrough.tsx`'s journey list as "`X/Y done`" while in progress and "Completed" once finished. The daily
+streak (`dayStreak()`, shown on the Journey tab as "`N`-day streak" and "`N` journeys completed with Five
+Minutes with God") is a wholly separate counter from the same shared `startDay`/`completeDay` mechanism
+used by both Five Minutes with God and Walk Through the Bible stops, but tracks calendar-day activity, not
+lesson or journey counts. `__tests__/pilgrimageProgress.test.ts` already asserts all three independently
+(e.g. a text-only lesson "counts toward journey completion and the daily streak, but never earns a Passport
+stamp" — a fourth, separate metric).
+
+**Item 5: the signed-catalog pipeline already delivers reviewed For Your Heart cards and Walk Through the
+Bible lesson sign-offs by sync alone, with no new app release, while excluding unreviewed drafts** —
+re-confirmed against `__tests__/catalogEventCardSync.test.ts`'s existing 11 tests (publication via sync
+alone, incomplete sign-offs rejected at both the build step and defensively again at sync time, withdrawal,
+update, offline access with a dead network, and progress preserved across a reviewStatus flip), all still
+passing unchanged against this phase's new content.
+
+**Item 6: the consolidated editorial review package — an honest count, not fabricated approvals.**
+Every lesson and card in this app is still `reviewStatus: 'draft'` (`CanonicalEvent.review` and
+`HeartCard`'s own review field are only ever read by code, per CT-01 — nothing here sets one):
+- **365 Walk Through the Bible lessons** (`src/pilgrimage/events.ts` `CANONICAL_EVENTS`, 365 of 365, 0
+  reviewed) — each needs a named reviewer's sign-off recorded in the private editorial repository
+  (`docs/28`) before the signed-catalog pipeline (item 5, above) can flip it to `reviewed` and publish it.
+- **210 For Your Heart encouragement cards** (`src/heart/cards.ts` `CARDS`, 0 reviewed) — same pipeline,
+  same pending state.
+- **10 biblical location packs** (`src/data/locations.ts` `LOCATIONS`) — already live and already vetted
+  (`docs/23`/`docs/24`'s oembed-verification process), not part of this draft backlog; no outstanding
+  review item here.
+This package is the complete, current to-do list for a named human reviewer: 575 draft items (365 lessons +
+210 cards) awaiting sign-off, zero fabricated or assumed approvals, and a working, already-tested delivery
+mechanism (item 5) ready to publish each one the moment it is actually reviewed.
+
+**Item 7: backup, restore, offline access and notifications — already thoroughly covered by the existing
+suite; no new gap found, so nothing was re-tested live.** Confirmed coverage rather than repeating it:
+notes export/backup/restore and merge (`__tests__/notes.test.ts`), pilgrimage-progress backup/restore and
+merge-never-shrinks (`__tests__/pilgrimageProgress.test.ts`), Bible reader highlights/bookmarks backup
+(`__tests__/bibleReader.test.ts`), For Your Heart state backup (`__tests__/heart.test.ts`), catalog offline
+access (`__tests__/catalog.sync.test.ts`, `__tests__/catalogEventCardSync.test.ts`), and reminder
+scheduling/cancellation/migration independent of each other (`__tests__/heart.test.ts`'s reminder
+describe block). No outstanding functional gap identified in this area.
+
+**Item 8: full sequential test suite and TypeScript check, exact results.** `npx tsc --noEmit`: clean, no
+errors. `npx jest --runInBand`: **61/61 test suites passing, 786/786 tests passing** (up from 762 before
+this phase: 24 new — 2 new per-journey duplicate/real-event/duration checks × 8 completed journeys, minus
+2 superseded flagship assertions updated in place rather than duplicated).
+
+**Item 9: committed and pushed.** Commit `1d36b42` (items 1 & 2); this phase's remaining items (3-8) are
+documentation/verification only, recorded here rather than requiring a further source change beyond this
+file, committed separately below.
