@@ -152,7 +152,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
         allowsInlineMediaPlayback
         allowsFullscreenVideo
         setSupportMultipleWindows={false}
-        scrollEnabled={media.provider === 'instagram' || media.provider === 'facebook'}
+        scrollEnabled={false}
         nestedScrollEnabled
         bounces={false}
         overScrollMode="never"
