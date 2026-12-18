@@ -15,9 +15,11 @@ describe('sample catalog', () => {
   it('the vertical-only video standard withholds the regular (non-Short) YouTube video most of these locations used to have; each still with a post keeps one only via an eligible TikTok or Short', () => {
     const used = new Set(POSTS.map((p) => p.pack.id));
     // 'galilee' and 'bethlehem' still have a post because a TikTok (always vertical) also targets that pack;
-    // 'gethsemane' keeps its YouTube Short. The other seven required locations currently have no eligible post at
-    // all (their Scripture, history and geography remain available directly through LOCATIONS regardless).
-    expect(REQUIRED_PACKS.filter((id) => used.has(id)).sort()).toEqual(['bethlehem', 'galilee', 'gethsemane']);
+    // 'gethsemane' keeps its YouTube Short. 'cana', 'jordan', 'beatitudes' and 'feeding5000' gained a genuine
+    // YouTube Short each once direct (non-aggregator) discovery found real, relevant footage for them. The
+    // other three required locations currently have no eligible post at all (their Scripture, history and
+    // geography remain available directly through LOCATIONS regardless).
+    expect(REQUIRED_PACKS.filter((id) => used.has(id)).sort()).toEqual(['beatitudes', 'bethlehem', 'cana', 'feeding5000', 'galilee', 'gethsemane', 'jordan']);
   });
   it('has unique ids', () => expect(new Set(POSTS.map((p) => p.id)).size).toBe(POSTS.length));
 

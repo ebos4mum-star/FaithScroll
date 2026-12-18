@@ -1,5 +1,6 @@
 import type { AuthorizedVideo, LocationPack, MediaRef, Post } from '../types';
 import { parseMediaUrl } from '../media/registry';
+import { LOCATIONS } from './locations';
 
 /**
  * Development-only location videos (content strategy: real biblical places, official embeds only).
@@ -390,6 +391,75 @@ const samaritanWell: Pack = {
   interestingFacts: ['The traditional well (Bir Ya\u2019qub) still holds water today and is enclosed within a Greek Orthodox monastery in Nablus.', 'It is one of the few biblical sites with an unusually long, continuous tradition of identification at the same location since at least the Byzantine era.', 'This conversation in John 4 is the longest single recorded dialogue Jesus has with anyone in the Gospels.'],
 };
 
+// Four of the real, existing base LOCATIONS packs (not dev-only -- cana, jordan, beatitudes and
+// feeding5000 are already fully written, reviewed-quality packs used elsewhere in the app) extended
+// with the two extra fields this dev-only Pack type needs. Reused directly rather than rewritten, since
+// they already distinguish traditional/disputed identification exactly as this file's own packs do.
+const canaPack: Pack = { ...LOCATIONS.cana, country: 'Israel (Galilee)', interestingFacts: ['The Franciscan Wedding Church in Kafr Kanna is the traditional site, but Khirbet Qana, about 14 km north of Nazareth, is a serious competing candidate with its own first-century remains.', 'Many couples still travel to Kafr Kanna specifically to renew their wedding vows at the church.', 'The church displays a large stone jar said to resemble the six stone water jars described in John 2:6.'], reflectionQuestions: [...LOCATIONS.cana.reflectionQuestions ?? [], 'What would it look like to trust Jesus\u2019s word the way the wedding servants did, before seeing the outcome?'] };
+const jordanPack: Pack = { ...LOCATIONS.jordan, country: 'Israel / Jordan (West and East Bank of the Jordan River, near Jericho)', interestingFacts: ['Qasr al-Yahud (west bank) and Al-Maghtas (east bank, UNESCO-listed since 2015) are two neighboring, competing baptism-site candidates on opposite banks of the same river.', 'The western-bank site was mined during a past conflict and was only fully demined and reopened to pilgrims in recent years.', 'The river at this traditional site is far narrower today than in antiquity, after decades of upstream water diversion.'], reflectionQuestions: [...LOCATIONS.jordan.reflectionQuestions ?? [], 'How does it change things to know the Father spoke his love over Jesus before Jesus had done any public ministry at all?'] };
+const beatitudesPack: Pack = { ...LOCATIONS.beatitudes, country: 'Israel (Galilee)', interestingFacts: ['The present octagonal church, built in 1938, has eight sides -- one for each of the eight Beatitudes in Matthew 5.', 'The hillside location, not a single marked spot, is itself the traditional setting: ancient preachers likely used the natural, amphitheater-like slope to be heard by a crowd.', 'The church and its surrounding gardens overlook the Sea of Galilee toward Capernaum and Tabgha.'], reflectionQuestions: [...LOCATIONS.beatitudes.reflectionQuestions ?? [], 'Which single Beatitude feels hardest for you to actually live out this week, and why?'] };
+const feeding5000Pack: Pack = { ...LOCATIONS.feeding5000, country: 'Israel (Galilee, Tabgha)', interestingFacts: ['The Byzantine-era mosaic floor of loaves and fish inside the Church of the Multiplication is one of the most photographed mosaics in the Holy Land.', 'The church was severely damaged by arson in 2015 and has since been restored and reopened.', 'Tabgha sits a short walk from both Capernaum and the Mount of Beatitudes, clustering three Gospel settings closely together.'], reflectionQuestions: [...LOCATIONS.feeding5000.reflectionQuestions ?? [], 'What small, seemingly insufficient thing could you offer God today, trusting him to multiply it?'] };
+
+const elah: Pack = {
+  ...base, id: 'dev-valley-of-elah', name: 'Valley of Elah', country: 'Israel (Shephelah, between Jerusalem and the coastal plain)', region: 'Judea', modernSetting: 'A long, shallow valley in the Shephelah lowlands, overlooked by the hilltop of Azekah; largely undeveloped, with a dry streambed running through it',
+  story: [
+    'The Philistines and Israel\u2019s army faced each other across the Valley of Elah, each side holding a ridge with the valley floor between them. For forty days the Philistine champion Goliath, a giant of a man in full armor, came out morning and evening to taunt Israel and challenge anyone to single combat. No Israelite soldier, including King Saul, was willing to face him.',
+    'David, still a boy by the standards of that army, had come to the camp only to bring food to his older brothers. Hearing Goliath\u2019s taunts against the armies of the living God, he volunteered, refused Saul\u2019s armor as unfamiliar, and went down to the streambed instead to choose five smooth stones. He killed Goliath with a single sling stone to the forehead, then used the giant\u2019s own sword to finish him.',
+    'The valley today looks much as it likely did then: an open, undeveloped landscape with a dry streambed where the stones were traditionally gathered, overlooked by the ruins of Azekah on one ridge. There is no marked monument or built shrine here, unlike most sites on this list \u2014 part of what makes it a genuinely rare kind of biblical location to find real footage of at all.',
+  ],
+  heritage: [
+    { basis: 'account', text: '1 Samuel 17 narrates the whole episode: Goliath\u2019s forty-day challenge, David\u2019s volunteering, his refusal of Saul\u2019s armor, the choice of five stones from the streambed, and the killing of Goliath with the sling.' },
+    { basis: 'account', text: 'Hebrews 11:32-34 later cites this kind of victory by faith among its list of examples, without naming David and Goliath specifically but drawing on the same tradition of deliverance against overwhelming odds.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The Elah Valley and the nearby fortified site of Khirbet Qeiyafa have been excavated and dated to the early Iron Age (roughly the traditional period of David), making the region a genuine, archaeologically active area for this period of Israelite history.' },
+    { basis: 'evidence', text: 'Unlike most sites on this list, the Valley of Elah\u2019s general location in the Shephelah lowlands between Philistine and Israelite territory is well established by its geography, even though no single stone or spot is itself marked as "the" place.' },
+    { basis: 'disputed', text: 'Some archaeologists connect Khirbet Qeiyafa specifically to the biblical narrative or even to the city of Sha\u2019arayim mentioned in 1 Samuel 17:52, while others view that identification as more speculative than the valley\u2019s general location.' },
+  ],
+  spiritual: 'David\u2019s confidence does not come from his own strength -- he is explicit that this fight is about God\u2019s reputation, not his own. He draws on specific past evidence of God\u2019s faithfulness (being delivered from a lion and a bear) and applies it forward to a new, much bigger threat.',
+  application: ['Name one specific, past instance of God\u2019s faithfulness in your own life, the way David named the lion and the bear, and apply it to something that intimidates you now.', 'Notice where you might be tempted to borrow someone else\u2019s "armor" -- an approach that fits them, not you -- instead of using what you actually have.', 'Pray today specifically that a situation you face would make God\u2019s reputation visible, not just your own success.'],
+  topics: ['Courage', 'Faith', 'God\u2019s reputation'], characters: ['David', 'Goliath', 'King Saul'], miracles: [], events: ['David and Goliath'],
+  prayerAnchors: ['five smooth stones', 'the living God'],
+  scripture: [
+    { reference: '1 Samuel 17:1-11', summary: 'Goliath issues his forty-day challenge, and no Israelite, including Saul, will face him.' },
+    { reference: '1 Samuel 17:32-40', summary: 'David volunteers, recounts God\u2019s past deliverance from a lion and a bear, and refuses Saul\u2019s armor.' },
+    { reference: '1 Samuel 17:41-51', summary: 'David kills Goliath with a sling and five smooth stones, then finishes him with the giant\u2019s own sword.' },
+  ],
+  prayer: 'Lord, like David at the streambed, I don\u2019t always have the strength others seem to have, or the armor that fits someone else\u2019s battle. Thank you for every time you have already shown yourself faithful to me, even in small ways I\u2019m tempted to forget. Let the five smooth stones I do have in hand be enough in your hands. Let this be about your reputation as the living God, not mine. Amen.',
+  reflection: 'What specific, remembered evidence of God\u2019s past faithfulness could you apply forward to whatever "giant" you are facing today?', reflectionQuestions: ['What would it look like to go into a hard situation with only what is genuinely yours, rather than someone else\u2019s "armor"?', 'Whose reputation is really at stake in the challenge you\u2019re facing right now -- yours, or God\u2019s?'],
+  interestingFacts: ['Unlike almost every other site in this app, the Valley of Elah has no built church, shrine, or marked monument -- it remains an open, largely undeveloped landscape.', 'The nearby fortified site of Khirbet Qeiyafa has produced one of the oldest known Hebrew inscriptions, dated to around the traditional time of David.', 'The valley still has a dry streambed where tradition places David\u2019s choice of five smooth stones.'],
+};
+
+const patmos: Pack = {
+  ...base, id: 'dev-patmos-cave', name: 'Cave of the Apocalypse, Patmos', country: 'Greece (Dodecanese island of Patmos)', region: 'Aegean Sea', modernSetting: 'A small cave shrine partway up the hillside between the port of Skala and the hilltop Monastery of St. John, on the Greek island of Patmos',
+  story: [
+    'John, already an old man, was exiled to the small Aegean island of Patmos "because of the word of God and the testimony of Jesus" -- banished there, by his own account, for his faith rather than for any crime. It was on this island, on "the Lord\u2019s day," that he received an overwhelming vision: a voice like a trumpet behind him, and when he turned, the risen Christ standing among seven golden lampstands, described in dazzling, almost unbearable detail.',
+    'Christ commanded John to write down everything he saw and send it to seven named churches in Asia Minor (modern Turkey) -- a command that produced the book of Revelation, written from genuine exile and hardship, not from a position of comfort or safety.',
+    'Tradition places the vision in a specific cave partway up the hillside of Patmos, now enclosed within a chapel and reachable by a path from the port. The Monastery of St. John, founded in 1088, sits at the top of the same hill, and the island\u2019s historic center around it is a UNESCO World Heritage Site specifically because of this association.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Revelation 1:9-20 narrates the vision directly: John\u2019s self-description as a "partner in the tribulation" in exile on Patmos, the voice like a trumpet, and Christ\u2019s appearance among seven lampstands.' },
+    { basis: 'tradition', text: 'A specific cave on Patmos has been venerated as the site of the vision since at least the Byzantine period; it is enclosed today within the Chapel of Saint Anne, built into the cave itself.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Patmos was used by Rome as a place of exile for people considered politically or socially troublesome, a detail consistent with John\u2019s own description of being there "because of the word of God."' },
+    { basis: 'evidence', text: 'The Monastery of St. John the Theologian, founded in 1088 on the hill above the cave, and the surrounding settlement were inscribed by UNESCO as a World Heritage Site in 1999, specifically for their association with Revelation.' },
+    { basis: 'disputed', text: 'As with most specific-cave traditions, it is debated whether the exact cave now venerated can be independently verified against the biblical text itself, which gives no physical description of the location beyond "the island called Patmos."' },
+  ],
+  spiritual: 'John receives this overwhelming vision of the risen Christ while suffering real exile for his faith, not in an easy season of ministry. The book that follows is addressed to real, often-suffering churches, not written as abstract speculation about the future from a position of safety.',
+  application: ['Where might God still be able to speak clearly to you in a genuinely hard season, the way he spoke to John in exile?', 'Read Revelation 1:12-18\u2019s description of Christ slowly, letting its scale be unsettling rather than rushing past it.', 'Pray for someone you know who is in a hard season, that they would sense God\u2019s presence there the way John did.'],
+  topics: ['Revelation', 'Exile', 'The risen Christ'], characters: ['John the Apostle', 'Jesus (the risen Christ)'], miracles: [], events: ['John\u2019s vision of Christ on Patmos'],
+  prayerAnchors: ['the island called Patmos', 'a voice like a trumpet'],
+  scripture: [
+    { reference: 'Revelation 1:9-11', summary: 'John, exiled on the island called Patmos, hears a voice like a trumpet commanding him to write to seven churches.' },
+    { reference: 'Revelation 1:12-18', summary: 'John turns and sees the risen Christ among seven golden lampstands, described in overwhelming, glorious detail.' },
+    { reference: 'Revelation 1:19-20', summary: 'Christ explains the vision and commands John to write what he has seen, what is, and what is to come.' },
+  ],
+  prayer: 'Lord Jesus, you spoke clearly to John on the island called Patmos, in the middle of real exile and real hardship, not in an easy season. When a voice like a trumpet turned his attention to you, he saw you in glory he could barely describe. Meet me in whatever hard place I am in today the way you met him there. Amen.',
+  reflection: 'John received this vision while suffering real exile for his faith. Where might God still be speaking clearly to you in a genuinely difficult circumstance of your own?', reflectionQuestions: ['What would it mean to expect God to speak clearly to you precisely in a hard season, rather than only once it has passed?', 'How does picturing Christ in this much overwhelming detail change how ordinary your daily picture of him has become?'],
+  interestingFacts: ['The cave now venerated as the site of the vision is enclosed within the Chapel of Saint Anne, reachable by a path between the port of Skala and the hilltop monastery.', 'The Monastery of St. John the Theologian above the cave was founded in 1088 and, together with the cave and the surrounding settlement, is a UNESCO World Heritage Site.', 'Patmos is a small island of only a few thousand residents, making genuine, non-tourist-board footage of it comparatively rare online.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -411,6 +481,12 @@ const rows: Row[] = [
   { id: 'dev-fb-owner-jacobswell', title: 'Jacob\u2019s Well, Sychar', url: 'https://www.facebook.com/reel/1434884874952368/', creator: 'Dimitris.Tours Holy Land', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: samaritanWell },
   { id: 'dev-fb-owner-gethsemane', title: 'The Garden of Gethsemane', url: 'https://www.facebook.com/reel/1670572740769505/', creator: 'Dimitris.Tours Holy Land', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: gethsemane },
   { id: 'dev-fb-owner-ascension', title: 'Chapel of the Ascension', url: 'https://www.facebook.com/reel/1841841017217239/', creator: 'Visit Israel From Your Home', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: mountOfOlives },
+  { id: 'dev-cana-wedding-church', title: 'Wedding Church at Cana, Jesus\u2019s first miracle', url: 'https://www.youtube.com/shorts/D4KSR0MQzOg', creator: 'Vlad Vlogs', profile: 'https://www.youtube.com/results?search_query=Vlad+Vlogs', method: OEMBED.youtube, pack: canaPack },
+  { id: 'dev-jordan-baptism-short', title: 'The Jordan River, the baptismal site of Jesus', url: 'https://www.youtube.com/shorts/pvWjquvWqlQ', creator: 'kingsmedia tv', profile: 'https://www.youtube.com/results?search_query=kingsmedia+tv', method: OEMBED.youtube, pack: jordanPack },
+  { id: 'dev-beatitudes-short', title: 'The Mount of Beatitudes', url: 'https://www.youtube.com/shorts/l9Y7hH_LN2M', creator: 'Liberty Baptist Church of Rock Falls, IL', profile: 'https://www.youtube.com/results?search_query=Liberty+Baptist+Church+Rock+Falls', method: OEMBED.youtube, pack: beatitudesPack },
+  { id: 'dev-tabgha-multiplication', title: 'Church of the Multiplication, Tabgha', url: 'https://www.youtube.com/shorts/p2rvx4YC1sY', creator: 'Walk the Bible', profile: 'https://www.youtube.com/results?search_query=Walk+the+Bible', method: OEMBED.youtube, pack: feeding5000Pack },
+  { id: 'dev-elah-david-goliath', title: 'The Valley of Elah, where David fought Goliath', url: 'https://www.youtube.com/shorts/xIAt8s8nVBg', creator: 'Journey to Holyland', profile: 'https://www.youtube.com/results?search_query=Journey+to+Holyland', method: OEMBED.youtube, pack: elah },
+  { id: 'dev-patmos-cave-apocalypse', title: 'The Cave of the Apocalypse, Patmos', url: 'https://www.youtube.com/shorts/KWxdVBM2xZI', creator: 'Yacht Life \u2022 Travel \u2022 Life at Sea', profile: 'https://www.youtube.com/results?search_query=Yacht+Life+Travel+Life+at+Sea', method: OEMBED.youtube, pack: patmos },
 ];
 
 function ref(url: string): MediaRef {
@@ -420,12 +496,18 @@ function ref(url: string): MediaRef {
 }
 
 /**
- * Fifteen development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
+ * Twenty-one development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
  * videos 3 -- landscape videos, not confirmed Reels, Instagram 0, no Instagram Reel could be found or verified
  * without a Meta login; see docs/24) plus 5 owner-supplied Facebook Reels (content/sourcing/owner-7-reels.md in
  * the private content repo), added once Priority-1 playback testing confirmed each one genuinely plays as a
  * real video Reel (format 'reel', not the landscape-video or photo-post formats the vertical-only standard
- * withholds).
+ * withholds), plus 6 YouTube Shorts found by directly discovering real video URLs (searching exact event,
+ * location and Scripture names, not travel-aggregator pages) once that aggregator method was retired for new
+ * discovery. Each of the 6 was confirmed relevant by fetching its own watch page directly -- real title, real
+ * channel, and the page's own /shorts/ URL as the guarantee of vertical presentation -- not from oEmbed alone.
+ * Four reuse the app's own existing, already-written LocationPack for Cana, the Jordan River, the Mount of
+ * Beatitudes and the feeding of the five thousand; two (Valley of Elah, Patmos) are newly written because no
+ * LocationPack existed yet for those canonical events.
  */
 /**
  * Lengths in seconds as reported by each provider's own player (the media element inside the official embed) on 2026-12-15.
