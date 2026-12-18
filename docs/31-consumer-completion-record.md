@@ -807,3 +807,75 @@ fabricated test content, and removing it was never asked for.
 **Item 9: `npx tsc --noEmit` clean. `npx jest --runInBand`: 61/61 test suites, 789/789 tests passing** (up
 from 786: 3 new — the two new passage-snapshot tests plus the new full round-trip test in
 `__tests__/notes.test.ts`). Committed and pushed below.
+
+---
+
+## Phase 19 — closing consumer development: editorial package preserved privately, launch footage list, physical-device requirements
+
+Follow-up request accepting the corrected 692-stop curriculum (Abraham's 14 genuinely Abraham-specific
+lessons are sufficient; no padding to a numerical target) and formally closing the consumer development
+phase. Six items:
+
+**Item 1: the consolidated editorial review package now lives in the private repository, not only a
+session scratchpad.** It was found that the package Phase 18 generated and delivered via `SendUserFile`
+had never been committed anywhere — a genuine gap this item closes. Split into the private
+`FaithScroll-content` repo (local clone found at a volatile `/tmp` path, not a durable one — worth the
+owner re-cloning it somewhere durable when convenient) as:
+- `review/CURRICULUM_REVIEW.md` — all 365 Walk Through the Bible lessons, regenerated (not pasted from the
+  earlier scratchpad copy) directly from the live `CANONICAL_EVENTS`/`timeline()`, grouped by era.
+- `content/sources/FOOTAGE_NEEDED_FOR_LAUNCH.md` — item 5's concise launch footage list (below).
+- `review/HEART_CARDS_REVIEW.md` (210 For Your Heart cards) **already existed** in this repository from
+  earlier work — confirmed present and current rather than duplicated.
+
+**Item 2: confirmed, not assumed, the package has real content.** Every one of the 365 lessons has a
+Scripture reference and a reflection prompt (counted programmatically, not eyeballed). Checking historical
+context specifically surfaced a real, previously-unnoticed gap: the first version of this package (Phase
+18) pulled a text-only lesson field (`CanonicalEvent.historicalContext`) that a *located* lesson doesn't
+use — its historical context actually lives on its `LocationPack.historicalContext` (an array of sourced
+claims with an evidence/account/disputed basis label). Fixing the generator to read the right field for
+located lessons raised historical-context coverage from 307/365 to 335/365. The remaining 30 — all 30
+canonical Parables of Jesus lessons — genuinely have no historical-context text drafted yet; this is left
+as an honest, flagged gap in the package itself (not backfilled with new content, since this request's own
+closing line rules out curriculum expansion) rather than silently claimed complete.
+
+**Item 3: publication gates re-confirmed, not re-audited.** A grep of the full public repository for
+`reviewStatus: 'reviewed'` or `status: 'reviewed'` outside test files returns zero matches — nothing in
+code ever sets a review field to approved; it can only be written by a human, in the private repo. The
+existing 14-test `productionIsolation.test.ts` suite (production-build stripping, dev-content refusal on
+hosting builds, progressive per-stop publication gating, pre-launch robots/noindex) still passes in full.
+No fabricated approval exists anywhere.
+
+**Item 4: physical-device verification requirements for final release testing, recorded explicitly (not
+done here — a simulator cannot do these honestly).**
+- **Push notifications** — simulator notification delivery was already verified in Phase 8/16; real APNs
+  delivery to a physical iPhone (token registration, background/killed-app delivery, tap-to-open routing)
+  has not been tested on any build and needs a real device with a developer or TestFlight-equivalent
+  build (TestFlight itself stays on hold per standing instruction — use a direct development/ad-hoc build
+  on a physical device instead).
+- **Genuine offline access** — Phase 18 reasoned through offline-readiness (every feature exercised is
+  local-SQLite/bundled-data-backed) rather than live-testing it, because the simulator has no reliable way
+  to cut real network access (`simctl status_bar override --dataNetwork` only changes a status-bar icon).
+  A physical device in Airplane Mode, exercising Bible reading, journey notes, saved content and the
+  library export, would give a genuine (not reasoned-through) confirmation.
+- **Restoring an actual exported backup** — Phase 18's restore test typed a hand-built JSON backup
+  directly into the Restore field (a valid test of the parser, but not of the real export file). A real
+  physical-device round trip — export via the actual Share Sheet to Files/AirDrop/Mail, then import that
+  exact file back through Restore — has not yet been done and should be, since the real export path (file
+  creation, the native share sheet, re-opening a real file) is untested end-to-end.
+
+**Item 5: concise launch footage list, prioritizing Facebook creators, committed to the private
+repo.** `content/sources/FOOTAGE_NEEDED_FOR_LAUNCH.md` orders the real, current gap into three priorities
+rather than repeating the long candidate-research document (`facebook-creators.md`, already private and
+already preserved per Phase 18 item 6): Priority 1, 5 core Gospel locations (Jordan, Mount of Beatitudes,
+Jericho, Cana, the feeding-of-the-5,000 site) with zero footage of any kind yet; Priority 2, the 5 locations
+that already have an unreviewed `devOnly` sample (Gethsemane, Jerusalem, Bethlehem, Galilee, Capernaum) and
+need rights confirmed or a replacement found, not new searching; Priority 3, journeys with thin or no
+leads at all (Egypt/Sinai, Turkey/Greece/Rome, Ur/Haran, Petra), flagged honestly rather than assumed
+solvable. Confirmed zero footage anywhere in the app currently has confirmed embedding rights — every
+existing sample is `devOnly: true`, oEmbed-verified only.
+
+**Item 6: this record updated; both repositories committed and pushed** — this phase's commit here, and a
+separate commit in the private `FaithScroll-content` repository for the three files listed under Item 1/5.
+
+No new features, no PIN/registration, no advertisements, no paid infrastructure, no curriculum expansion,
+no redesign. Membership/Offering/billing/paywalls/TestFlight remain untouched, as instructed, for last.
