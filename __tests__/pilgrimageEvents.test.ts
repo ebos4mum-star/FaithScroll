@@ -260,10 +260,10 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
       });
     }
 
-    test('genesis-to-revelation reuses every canonical event in the app exactly once, reaching its 365 target exactly (2026 consumer-development pass)', () => {
+    test('genesis-to-revelation reuses every canonical event in the app exactly once, reaching its 366 target exactly (2026 consumer-development pass, plus the Jacob\'s Well addition)', () => {
       const journey = journeyById('genesis-to-revelation')!;
       expect(journey.stops.length).toBe(CANONICAL_EVENTS.length);
-      expect(journey.stops.length).toBe(365);
+      expect(journey.stops.length).toBe(366);
       expect(journey.published).toBe(true);
     });
 

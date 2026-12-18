@@ -26,12 +26,13 @@ describe('curriculum planning outline (item 7: editorial drafting, not fabricati
   });
 
   // Item 2 (2026 consumer-development pass): all 12 journeys are now published and every one reaches its
-  // approved target — the flagship Genesis to Revelation reuses every canonical event that exists (365 of
-  // 365), and the curated Bible's Big Story still hits its own 90-lesson target exactly.
-  it('the Genesis to Revelation flagship is published and reaches its 365-lesson target exactly (no inflation)', () => {
+  // approved target — the flagship Genesis to Revelation reuses every canonical event that exists (366 of
+  // 366, after the Samaritan-woman-at-Jacob's-Well addition), and the curated Bible's Big Story still hits
+  // its own 90-lesson target exactly.
+  it('the Genesis to Revelation flagship is published and reaches its 366-lesson target exactly (no inflation)', () => {
     const gtr = curriculumSummary().find((r) => r.journeyId === 'genesis-to-revelation')!;
     expect(gtr.published).toBe(true);
-    expect(gtr.reusable).toBe(365);
+    expect(gtr.reusable).toBe(366);
     expect(gtr.reusable).toBe(JOURNEYS.find((j) => j.id === 'genesis-to-revelation')!.stops.length);
   });
 
