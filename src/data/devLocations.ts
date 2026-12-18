@@ -328,6 +328,68 @@ const galileeAncient: Pack = {
   interestingFacts: ['The boat was found in 1986 when drought lowered the lake by several metres.', 'It was built from twelve types of wood, which suggests repeated repairs over many years.', 'The preserved hull is about 8.2 metres long and 2.3 metres wide.'],
 };
 
+const sodom: Pack = {
+  ...base, id: 'dev-sodom-gomorrah', name: 'Sodom and Gomorrah', country: 'Jordan or Israel (exact site debated, Dead Sea region)', region: 'Dead Sea', category: 'Places', modernSetting: 'Southern or eastern Dead Sea basin; no confirmed modern site',
+  story: [
+    'Two angels came to Lot in Sodom and warned him to flee before the city was destroyed. Lot, his wife and two daughters were led out of the city; the angels urged them not to look back as they escaped. Fire and burning sulfur fell on Sodom and Gomorrah, and Lot\u2019s wife, looking back, became a pillar of salt.',
+    'Genesis says Abraham had pleaded with God the day before, asking whether the city would be spared if even ten righteous people were found there \u2014 it was not. Lot was spared only "for Abraham\u2019s sake" (Genesis 19:29), not his own standing.',
+    'No modern town carries the name Sodom or Gomorrah today, and no single excavated site is agreed to be either city. Visitors to the Dead Sea region can see a salt formation on Mount Sodom in Israel nicknamed "Lot\u2019s wife", a landscape feature, not an archaeological identification.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Genesis 19:1-29 narrates the angels\u2019 visit, Lot\u2019s escape, his wife becoming a pillar of salt, and the destruction of the cities; 2 Peter 2:6-7 and Jude 1:7 later cite it as a warning example.' },
+    { basis: 'account', text: 'Genesis 18:16-33 records Abraham interceding for the city the day before its destruction.' },
+    { basis: 'tradition', text: 'A salt pillar formation on Mount Sodom, on the Israeli side of the Dead Sea, has long been popularly associated with Lot\u2019s wife, though this is a traditional nickname for a natural rock feature, not a claimed burial or historical marker.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Several Bronze Age sites near the Dead Sea, including Bab edh-Dhra and Numeira on the Jordanian side, show evidence of sudden destruction by fire in roughly the right era, which some archaeologists have proposed as candidates for Sodom and Gomorrah.' },
+    { basis: 'disputed', text: 'The exact location of Sodom and Gomorrah is genuinely debated among archaeologists and historians, with proposed sites both north and south of the Dead Sea; no identification is widely agreed, and this app does not assert one.' },
+    { basis: 'disputed', text: 'Proposals for the destruction\u2019s natural cause (an earthquake igniting underground bitumen and sulfur deposits, for instance) are discussed by some researchers, but remain proposals, not settled findings.' },
+  ],
+  spiritual: 'The account is sobering: it pictures real judgment on real injustice, but also Abraham\u2019s intercession and God\u2019s mercy in rescuing Lot despite his hesitation. It invites honest reflection on complacency, rescue, and what is worth looking back for.',
+  application: ['Pray for a place or situation you know needs real change, the way Abraham interceded for the city.', 'Name one thing from your old life you keep looking back toward instead of moving forward from.', 'Thank God for a rescue in your own life you did not fully deserve or understand at the time.'],
+  topics: ['Judgment', 'Mercy', 'Intercession', 'The Patriarchs'], characters: ['Lot', 'Abraham', 'Lot\u2019s wife'], miracles: [], events: ['The destruction of Sodom and Gomorrah'],
+  prayerAnchors: ['pillar of salt', 'for Abraham\u2019s sake'],
+  scripture: [
+    { reference: 'Genesis 19:1-29', summary: 'Angels rescue Lot before Sodom and Gomorrah are destroyed; his wife becomes a pillar of salt.' },
+    { reference: 'Genesis 18:16-33', summary: 'Abraham intercedes with God over the fate of the city.' },
+    { reference: '2 Peter 2:6-7', summary: 'Peter later cites the destruction as an example and calls Lot righteous despite his surroundings.' },
+  ],
+  prayer: 'Lord, you heard Abraham\u2019s intercession and you still led Lot out by the hand when he hesitated. I confess I keep looking back like a pillar of salt instead of moving forward into what you have for me. Thank you that my rescue, like Lot\u2019s, can happen for Abraham\u2019s sake and not my own readiness. Teach me to intercede for others the way Abraham did, and to trust you with what I cannot understand about justice and mercy together. Amen.',
+  reflection: 'What is harder for you to let go of than you expect it to be, the way Lot\u2019s wife could not stop looking back?', reflectionQuestions: ['Is there a situation in your own life you would want someone to intercede for, the way Abraham interceded for the city?', 'Where do you see both judgment and mercy held together in this account?'],
+  interestingFacts: ['No excavated site is universally agreed to be the biblical Sodom or Gomorrah; several candidate sites exist on both sides of the Dead Sea.', 'A salt rock formation on Mount Sodom, Israel, is popularly nicknamed "Lot\u2019s wife", though it is a natural feature, not a historical marker.', 'Genesis 19:29 explains Lot\u2019s rescue as happening "for Abraham\u2019s sake" rather than because of anything Lot himself had done.'],
+};
+
+const samaritanWell: Pack = {
+  ...base, id: 'dev-jacobs-well-sychar', name: 'Jacob\u2019s Well, Sychar', country: 'West Bank (Nablus)', region: 'Samaria', category: 'Places', modernSetting: 'Bir Ya\u2019qub, within a Greek Orthodox monastery in Nablus, beside ancient Shechem (Tell Balata)',
+  story: [
+    'Traveling through Samaria on the way to Galilee, Jesus stopped to rest at Jacob\u2019s well near the town of Sychar, while his disciples went to buy food. A Samaritan woman came to draw water, and Jesus, breaking two social boundaries at once \u2014 speaking to a woman alone, and to a Samaritan \u2014 asked her for a drink.',
+    'Their conversation moved from literal water to "living water", and Jesus told her plainly the truth about her own life before she had said much about it. She left her water jar behind and ran to tell the town, and many Samaritans came out to see Jesus for themselves, eventually saying, "we know that this man really is the Savior of the world."',
+    'The traditional well has been venerated at essentially the same spot for centuries. It sits today inside a Greek Orthodox monastery in Nablus, beside the ruins of ancient Shechem, and pilgrims can still draw water from a deep well on the site.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'John 4:1-42 narrates the whole encounter: the request for water, the conversation about living water, Jesus naming her past, and the Samaritans of the town coming to believe.' },
+    { basis: 'account', text: 'John 4:9 states plainly that "Jews do not associate with Samaritans", explaining why the disciples were startled to find Jesus speaking with her at all.' },
+    { basis: 'tradition', text: 'The site of Jacob\u2019s well has been venerated at essentially the same location since at least the Byzantine period, making it one of the longer continuously attested holy sites in the region.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Jews and Samaritans of this period shared common ancestry through Jacob but had been estranged for centuries over rival claims to true worship; the Samaritans maintained their own temple on Mount Gerizim, not Jerusalem.' },
+    { basis: 'evidence', text: 'The well lies adjacent to the ruins of ancient Shechem (Tell Balata), a site with a long history going back to the patriarchal narratives of Genesis.' },
+    { basis: 'disputed', text: 'Women in this culture typically drew water in the morning or evening, often in groups; this woman coming alone at noon is widely read as reflecting some degree of social isolation, though the text itself does not state the reason directly \u2014 an inference worth distinguishing from what John actually says.' },
+  ],
+  spiritual: 'Jesus crosses real social and religious lines to speak with this woman, and he is fully honest with her about her own life before he ever asks anything of her. She becomes the first person in John\u2019s Gospel to carry his message to an entire town.',
+  application: ['Let yourself be fully known by God before trying to present a cleaned-up version of yourself in prayer today.', 'Think of someone your own circles would consider an unlikely conversation partner, and pray for an honest, respectful conversation with them.', 'Tell one person something true about what God has shown you, the way this woman told her whole town.'],
+  topics: ['Samaritans', 'Evangelism', 'Living water', 'Jesus\u2019s ministry'], characters: ['Jesus', 'The Samaritan woman'], miracles: [], events: ['Jesus and the Samaritan woman at the well'],
+  prayerAnchors: ['living water', 'Sychar'],
+  scripture: [
+    { reference: 'John 4:1-26', summary: 'Jesus asks a Samaritan woman for water at Jacob\u2019s well, and their conversation turns from literal water to "living water".' },
+    { reference: 'John 4:27-38', summary: 'The disciples return, surprised to find Jesus speaking with her, as the woman leaves her jar behind to tell her town.' },
+    { reference: 'John 4:39-42', summary: 'Many Samaritans from the town come to believe because of her testimony, and then because they hear Jesus themselves.' },
+  ],
+  prayer: 'Lord Jesus, at Sychar you crossed real lines to speak honestly with someone your own culture told you to avoid. You offered living water before she even understood what she was thirsty for. Search me the way you searched her, not to shame me but to free me. Give me the courage she had to run and tell others what you have shown me, however ordinary my own well looks. Amen.',
+  reflection: 'What would it look like for you to let being fully known by Jesus come before trying to present a cleaned-up version of yourself to him?', reflectionQuestions: ['Who is someone you might need to cross a real social or relational line to speak honestly with, as Jesus did here?', 'What "living water" are you still looking for in the wrong places?'],
+  interestingFacts: ['The traditional well (Bir Ya\u2019qub) still holds water today and is enclosed within a Greek Orthodox monastery in Nablus.', 'It is one of the few biblical sites with an unusually long, continuous tradition of identification at the same location since at least the Byzantine era.', 'This conversation in John 4 is the longest single recorded dialogue Jesus has with anyone in the Gospels.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -339,6 +401,16 @@ const rows: Row[] = [
   { id: 'dev-bethlehem-tiktok-2', title: 'Bethlehem, the town of David', url: 'https://www.tiktok.com/@viajeporconta/video/7220068054150008070', creator: '@viajeporconta', profile: 'https://www.tiktok.com/@viajeporconta', method: OEMBED.tiktok, pack: bethlehemNotNazareth },
   { id: 'dev-capernaum-short', title: 'Capernaum and a boat ride on the lake', url: 'https://www.youtube.com/shorts/LKthZMewFQs', creator: 'christvisua', profile: 'https://www.youtube.com/@christvisua', method: OEMBED.youtube, pack: capernaum },
   { id: 'dev-galilee-ancient-short', title: 'Ancient wonders of the Sea of Galilee', url: 'https://www.youtube.com/shorts/gngOh2hFEEs', creator: 'Patheos', profile: 'https://www.youtube.com/@PatheosOfficial', method: OEMBED.youtube, pack: galileeAncient },
+  // Owner-supplied Facebook Reels (content/sourcing/owner-7-reels.md in the private content repo), added after
+  // Priority-1 playback testing confirmed each one genuinely plays. Reel #1 ("Video Unavailable", a genuine
+  // Facebook-side content-ownership restriction) and reel #2 (a /posts/ photo post, format 'photo' -- not
+  // actually a video Reel at all, despite earlier loosely calling it "played") are both deliberately excluded:
+  // the vertical-only video standard (isVerticalEligible) only accepts facebook format 'reel'.
+  { id: 'dev-fb-owner-sodom-1', title: 'Gomorrah, by the Dead Sea', url: 'https://www.facebook.com/reel/2050358702333009/', creator: 'Walk with Grace', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: sodom },
+  { id: 'dev-fb-owner-sodom-2', title: 'Sodom and Gomorrah', url: 'https://www.facebook.com/reel/4300926116831998/', creator: 'Dimitris.Tours Holy Land', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: sodom },
+  { id: 'dev-fb-owner-jacobswell', title: 'Jacob\u2019s Well, Sychar', url: 'https://www.facebook.com/reel/1434884874952368/', creator: 'Dimitris.Tours Holy Land', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: samaritanWell },
+  { id: 'dev-fb-owner-gethsemane', title: 'The Garden of Gethsemane', url: 'https://www.facebook.com/reel/1670572740769505/', creator: 'Dimitris.Tours Holy Land', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: gethsemane },
+  { id: 'dev-fb-owner-ascension', title: 'Chapel of the Ascension', url: 'https://www.facebook.com/reel/1841841017217239/', creator: 'Visit Israel From Your Home', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: mountOfOlives },
 ];
 
 function ref(url: string): MediaRef {
@@ -348,8 +420,12 @@ function ref(url: string): MediaRef {
 }
 
 /**
- * Ten development posts about real biblical places. Platform mix actually delivered: YouTube Shorts 4 (2 requested + 2 substitutes for Instagram), TikTok 3 (2 requested + 1 substitute), Facebook videos 3 (landscape videos, not confirmed Reels),
- * Instagram 0 (no Instagram Reel could be found or verified without a Meta login; see docs/24).
+ * Fifteen development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
+ * videos 3 -- landscape videos, not confirmed Reels, Instagram 0, no Instagram Reel could be found or verified
+ * without a Meta login; see docs/24) plus 5 owner-supplied Facebook Reels (content/sourcing/owner-7-reels.md in
+ * the private content repo), added once Priority-1 playback testing confirmed each one genuinely plays as a
+ * real video Reel (format 'reel', not the landscape-video or photo-post formats the vertical-only standard
+ * withholds).
  */
 /**
  * Lengths in seconds as reported by each provider's own player (the media element inside the official embed) on 2026-12-15.

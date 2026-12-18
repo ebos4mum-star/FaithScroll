@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View, Pressable, useWindowDimensions } from 'react-native';
 import { EmbedPlayer } from '../media/EmbedPlayer';
 import { NativeVideo } from '../media/NativeVideo';
-import { ReelProbeScreen, FacebookReelsHomeFeedProbe } from './ReelProbe';
+import { ReelProbeScreen } from './ReelProbe';
 import { parseMediaUrl, adapterFor } from '../media/registry';
 import type { PlayerStatus } from '../media/playerState';
 import { PROBES, NATIVE_VIDEO_PROBE } from '../data/posts';
@@ -21,7 +21,6 @@ export function ProbeScreen({ muted, onMutedChange }: { muted: boolean; onMutedC
   const [nativeOn, setNativeOn] = useState(false);
   const [nativeActive, setNativeActive] = useState(true);
   const [reelOpen, setReelOpen] = useState(false);
-  const [fbFeedOpen, setFbFeedOpen] = useState(false);
   const { width } = useWindowDimensions();
 
   const ref = url ? parseMediaUrl(url) : null;
@@ -84,8 +83,6 @@ export function ProbeScreen({ muted, onMutedChange }: { muted: boolean; onMutedC
           )}
           <Btn label="Open immersive Reel test (full Home layout)" onPress={() => setReelOpen(true)} />
           <ReelProbeScreen visible={reelOpen} onClose={() => setReelOpen(false)} muted={muted} onMutedChange={onMutedChange} />
-          <Btn label="Open Facebook Reels Home feed test (6 owner reels + 2 YouTube Shorts)" onPress={() => setFbFeedOpen(true)} />
-          <FacebookReelsHomeFeedProbe visible={fbFeedOpen} onClose={() => setFbFeedOpen(false)} muted={muted} onMutedChange={onMutedChange} />
         </>
       )}
     </ScrollView>

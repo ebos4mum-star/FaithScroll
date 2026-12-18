@@ -8,13 +8,14 @@ import { isVerticalEligible } from '../src/media/classification';
 import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
-  it('has ten posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(10);
+  it('has fifteen posts, real locations only, with official embeds from known providers', () => {
+    expect(DEV_LOCATION_POSTS).toHaveLength(15);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
-    // Honest platform mix actually delivered (docs/24): Instagram could not be sourced or verified.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 4, tiktok: 3, facebook: 3, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(10);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(10);
+    // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
+    // Priority-1 playback testing): Instagram could not be sourced or verified.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 4, tiktok: 3, facebook: 8, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(15);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(15);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -48,10 +49,12 @@ describe('development location videos', () => {
       expect(JSON.stringify(p)).not.toMatch(/views?Count|playCount|likes?Count/i);
     }
     expect(publicPosts(POSTS, {}).some((x) => x.post.devOnly)).toBe(false);
-    // Two of the ten are also excluded for a second, independent reason: they are regular (non-Reel) Facebook
-    // videos, which the vertical-only video standard withholds from POSTS regardless of the `unsuitable` flag.
+    // Two of the original ten are also excluded for a second, independent reason: they are regular (non-Reel)
+    // Facebook videos, which the vertical-only video standard withholds from POSTS regardless of the
+    // `unsuitable` flag. All 5 owner-supplied additions are true Facebook Reels (format 'reel'), so none of
+    // them are excluded by this rule.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(7);
+    expect(shown.length).toBe(12);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
