@@ -651,17 +651,17 @@ const bethesda: Pack = {
     { basis: 'evidence', text: 'Archaeological excavation uncovered twin pools near the Church of Saint Anne with five covered colonnades, matching John 5:2\u2019s specific description of "five roofed colonnades" -- a detail some earlier scholars had doubted as historically accurate, since it was not independently attested elsewhere.' },
     { basis: 'evidence', text: 'The pools date to the Second Temple period, consistent with the Gospel\u2019s first-century setting.' },
   ],
-  spiritual: 'Jesus asks a strange, almost unnecessary-sounding question of a man who has been sick for thirty-eight years: "Do you want to get well?" The question exposes how easily a long-standing condition, even an unwanted one, can become a kind of identity a person stops actively seeking to change.',
-  application: ['Sit with Jesus\u2019s question, "Do you want to get well?", about something in your own life you have carried so long it has become part of your identity.', 'Notice where the religious leaders here focus on a technical rule (carrying a mat) while missing the larger miracle in front of them -- watch for that same pattern in your own reactions this week.', 'Pray today specifically for the willingness to actually be changed, not just to be noticed or pitied in a difficult situation.'],
-  topics: ['Healing', 'The Sabbath', 'Desire for change'], characters: ['Jesus', 'The invalid at Bethesda'], miracles: ['Healing the invalid at the Pool of Bethesda'], events: ['Healing the Paralytic at the Pool of Bethesda'],
+  spiritual: 'The man at Bethesda had no one to help him into the water when it stirred -- thirty-eight years of being overlooked in a crowded place. Jesus does not wait to be asked properly or helped into position; he simply notices the one person no one else is watching, and heals him without condition. "Do you want to get well?" reads less as a test of the man\u2019s effort and more as an invitation: Jesus inviting him into a healing he could never have reached on his own.',
+  application: ['Notice someone today who, like the man at Bethesda, is easily overlooked in a crowded or busy place, and simply see them the way Jesus did.', 'Notice where the religious leaders here focus on a technical rule (carrying a mat) while missing the larger miracle in front of them -- watch for that same pattern in your own reactions this week.', 'Bring to God today whatever in your own life feels impossible to reach on your own, trusting his initiative rather than your own effort to fix it.'],
+  topics: ['Healing', 'The Sabbath', 'Being seen by God'], characters: ['Jesus', 'The man healed at Bethesda'], miracles: ['Healing the man at the Pool of Bethesda'], events: ['Healing the Paralytic at the Pool of Bethesda'],
   prayerAnchors: ['Do you want to get well', 'Pool of Bethesda'],
   scripture: [
     { reference: 'John 5:1-9', summary: 'Jesus asks a man ill for thirty-eight years, "Do you want to get well?", then heals him instantly.' },
     { reference: 'John 5:10-15', summary: 'Religious leaders object to the man carrying his mat on the Sabbath; Jesus later tells him, "stop sinning, so that something worse does not happen to you."' },
     { reference: '2 Kings 20:20', summary: 'Hezekiah\u2019s Tunnel, which historically fed the pool from the Gihon Spring, is built as part of Jerusalem\u2019s water defenses.' },
   ],
-  prayer: 'Lord Jesus, at the Pool of Bethesda you asked a simple, searching question: "Do you want to get well?" I don\u2019t always know if I actually want the change I say I want. Give me real, active desire for the healing and change you offer, not just the comfort of a familiar condition. Thank you for noticing the one person in the crowd no one else was watching. Amen.',
-  reflection: 'What is something in your own life you have carried so long it has quietly become part of your identity, and do you actually want it to change?', reflectionQuestions: ['Where might you be focused on a technical rule, like the religious leaders here, while missing a larger act of grace right in front of you?', 'What would it look like to answer Jesus\u2019s question, "Do you want to get well?", honestly rather than automatically?'],
+  prayer: 'Lord Jesus, at the Pool of Bethesda you asked a simple question, "Do you want to get well?", and then healed a man who had no way to reach the water\u2019s edge on his own. Thank you for noticing the one person in the crowd no one else was watching. Where I cannot reach healing or change by my own effort, meet me the way you met him -- by your own initiative, not mine. Amen.',
+  reflection: 'Where in your own life does healing or change feel out of reach by your own effort -- and what would it mean to trust God\u2019s initiative there, the way the man at Bethesda received his without ever reaching the water himself?', reflectionQuestions: ['Where might you be focused on a technical rule, like the religious leaders here, while missing a larger act of grace right in front of you?', 'Who in your own life is easily overlooked in a crowd, the way the man at Bethesda was for thirty-eight years?'],
   interestingFacts: ['John 5:2\u2019s detail of "five roofed colonnades" was doubted by some scholars for centuries as unattested elsewhere, until archaeology uncovered twin pools with exactly five covered colonnades at this site.', 'The excavated pools lie near the Church of Saint Anne, built to commemorate the tradition that Mary\u2019s parents lived nearby.', 'The pools date to the Second Temple period, placing them firmly within Jesus\u2019s own lifetime.'],
 };
 
@@ -841,7 +841,9 @@ function ref(url: string): MediaRef {
  * withholds), plus 21 YouTube Shorts found by directly discovering real video URLs (searching exact event,
  * location and Scripture names, not travel-aggregator pages) once that aggregator method was retired for new
  * discovery. Each was confirmed relevant by fetching its own watch page directly -- real title, real channel,
- * and the page's own /shorts/ URL as the guarantee of vertical presentation -- not from oEmbed alone.
+ * A Short's own /shorts/ URL establishes YouTube classifies it as a Short, but not that it actually renders
+ * in portrait with no black borders or bad cropping inside this app's own embed -- that is only established
+ * by individually opening and watching the post live (see the live-verification notes below).
  * Eight reuse the app's own existing, already-written packs (Cana, the Jordan River, the Mount of Beatitudes,
  * the feeding of the five thousand, Golgotha for a second Garden Tomb-focused video, the Bethlehem nativity pack,
  * the Sea of Galilee pack, and the Jericho pack); thirteen (Valley of Elah, Patmos, the Mount of Temptation,
@@ -854,8 +856,13 @@ function ref(url: string): MediaRef {
  * reproducibly fail to load ("TikTok's player loaded but never confirmed playback"), and that
  * 'dev-galilee-ancient-short' reproducibly opens its YouTube channel page instead of playing. All four are now
  * listed in UNSUITABLE below (kept in `rows` for provenance, hidden from the feed) and replaced with working
- * YouTube Shorts for the same locations. A Discover-tab "WATCHED" badge marks only that a post was opened, not
- * that it played successfully -- it must never be read as playback-pass evidence.
+ * YouTube Shorts for the same locations. All TikTok dev entries are excluded from the active feed on this basis
+ * until physical-iPhone testing resolves whether this is a Simulator-only limitation or affects real devices too
+ * -- do not re-test the same TikTok failures again in the Simulator; that determination needs a physical device.
+ * The dev feed's own "Watched" tracking (src/feed/viewTracker.ts, src/db/library.ts's confirmed_ms column) now
+ * requires the provider's own player to have reported a genuine playback status, not mere screen-dwell time, so
+ * a post stuck on a provider error card can no longer be marked Watched; Discover's PostRow shows "Viewed"
+ * instead when a post was opened and on screen a while but playback was never confirmed.
  */
 /**
  * Lengths in seconds as reported by each provider's own player (the media element inside the official embed) on 2026-12-15.

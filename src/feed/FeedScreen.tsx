@@ -11,6 +11,7 @@ import { colors, lazyStyles, radius, space, type } from '../theme';
 import { DEFAULT_WINDOW, shouldMount } from '../media/windowing';
 import { record } from '../diagnostics';
 import { PostPage } from './PostPage';
+import { isRevealed, type PlayerStatus } from '../media/playerState';
 import { CommentSheet, InfoSheet, type SheetKind } from './Sheets';
 import { NoteSheet } from '../notes/NoteSheet';
 
@@ -279,12 +280,26 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
     if (first?.index != null) setActiveIndex(first.index);
   }).current;
 
-  // View history: a post counts as viewed after ~1.5 s on screen while the Home tab is visible.
+  // View history: a post counts as viewed after ~1.5 s on screen while the Home tab is visible. This is
+  // screen-dwell time only -- it says nothing about whether the embedded player ever actually played, so it
+  // must never be shown to the person as "Watched" (see playStatusRef / confirmed dwell below, and the
+  // Viewed/Watched split in DiscoverScreen).
+  const playStatusRef = useRef<PlayerStatus>('idle');
   useEffect(() => {
     const it = items[activeIndex];
+    playStatusRef.current = 'idle';
     if (!it || it.kind !== 'post' || paused || !appActive) { tracker.leave(Date.now()); return; }
     tracker.enter(it.post.id, Date.now());
-    const t = setInterval(() => tracker.tick(Date.now()), 500);
+    let lastConfirmedTick = Date.now();
+    const t = setInterval(() => {
+      const now = Date.now();
+      tracker.tick(now);
+      // Only counts toward "Watched" while the provider's own player confirmed a genuine playback status
+      // (ready/playing/paused/buffering/ended) -- never while idle, loading, erroring or unavailable, so a
+      // post stuck on a provider error card the whole time can never be marked Watched.
+      if (isRevealed(playStatusRef.current)) void lib.current?.addConfirmedDwell(it.post.id, now - lastConfirmedTick).catch(() => {});
+      lastConfirmedTick = now;
+    }, 500);
     return () => { clearInterval(t); tracker.leave(Date.now()); };
   }, [items, activeIndex, paused, appActive, tracker]);
 
@@ -421,6 +436,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
                 onShare={() => share(item)}
                 onOpenSheet={(kind) => setSheet({ post: item, kind })}
                 onMetric={record}
+                onPlayStatus={index === activeIndex ? (st) => { playStatusRef.current = st; } : undefined}
                 onMore={() => setMorePost(item)}
                 likeCount={engagement[item.id]?.likes}
                 commentCount={engagement[item.id]?.comments}

@@ -48,6 +48,9 @@ interface Props {
   onOpenSheet: (k: SheetKind) => void;
   onMetric: (m: PlayerMetric) => void;
   onMore: () => void;
+  /** Reports the embed's own player status (ready/playing/paused/buffering/ended/error/unavailable/...), so a
+   *  caller can tell genuinely confirmed playback apart from a post that was merely open on screen. */
+  onPlayStatus?: (st: PlayerStatus) => void;
   /** Real community counts; undefined when the community service is not live (nothing is invented). */
   likeCount?: number;
   commentCount?: number;
@@ -82,7 +85,8 @@ function PostPageImpl(p: Props) {
   // `pageLayout`, since its embedding terms govern its own presentation and this app never crops it to fit.
   const fillViewport = isFullViewportEligible(p.post);
   const laid = fillViewport ? pageLayoutCover(p.width, p.height, aspect) : pageLayout(p.width, p.height, aspect);
-  const onStatus = useCallback((st: PlayerStatus) => setStatus(st), []);
+  const onPlayStatus = p.onPlayStatus;
+  const onStatus = useCallback((st: PlayerStatus) => { setStatus(st); onPlayStatus?.(st); }, [onPlayStatus]);
   const description = p.post.pack.story?.[0] ?? null;
   const narrow = p.width <= 340;
 

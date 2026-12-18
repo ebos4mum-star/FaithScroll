@@ -1,7 +1,7 @@
 import type { SqlDb } from './types';
 import { newUid } from '../notes/snapshot';
 
-export interface ViewRecord { postId: string; firstViewedAt: number; lastViewedAt: number; viewCount: number; totalMs: number }
+export interface ViewRecord { postId: string; firstViewedAt: number; lastViewedAt: number; viewCount: number; totalMs: number; confirmedMs: number }
 export interface ReflectionRecord { uid: string; kind: 'daily' | 'free'; refDate: string | null; packId: string | null; prompt: string; body: string; createdAt: number; updatedAt: number }
 export interface DayProgress { date: string; packId: string; steps: Record<string, boolean>; startedAt: number; completedAt: number | null }
 
@@ -20,9 +20,13 @@ export class LibraryStore {
   async addDwell(postId: string, ms: number): Promise<void> {
     if (ms > 0) await this.db.runAsync('UPDATE view_history SET total_ms = total_ms + ? WHERE post_id = ?', [Math.round(ms), postId]);
   }
+  /** Only call with dwell time earned while the provider's own player confirmed a genuine playback status (not idle/loading/error/unavailable) -- this is what "Watched" is based on, never mere screen-dwell time. */
+  async addConfirmedDwell(postId: string, ms: number): Promise<void> {
+    if (ms > 0) await this.db.runAsync('UPDATE view_history SET confirmed_ms = confirmed_ms + ? WHERE post_id = ?', [Math.round(ms), postId]);
+  }
   async viewStats(): Promise<Record<string, ViewRecord>> {
-    const rows = await this.db.getAllAsync<{ post_id: string; first_viewed_at: number; last_viewed_at: number; view_count: number; total_ms: number }>('SELECT * FROM view_history');
-    return Object.fromEntries(rows.map((r) => [r.post_id, { postId: r.post_id, firstViewedAt: r.first_viewed_at, lastViewedAt: r.last_viewed_at, viewCount: r.view_count, totalMs: r.total_ms }]));
+    const rows = await this.db.getAllAsync<{ post_id: string; first_viewed_at: number; last_viewed_at: number; view_count: number; total_ms: number; confirmed_ms: number }>('SELECT * FROM view_history');
+    return Object.fromEntries(rows.map((r) => [r.post_id, { postId: r.post_id, firstViewedAt: r.first_viewed_at, lastViewedAt: r.last_viewed_at, viewCount: r.view_count, totalMs: r.total_ms, confirmedMs: r.confirmed_ms }]));
   }
   async listHistory(limit = 100): Promise<ViewRecord[]> {
     return Object.values(await this.viewStats()).sort((a, b) => b.lastViewedAt - a.lastViewedAt).slice(0, limit);
