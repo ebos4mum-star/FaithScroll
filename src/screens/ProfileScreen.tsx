@@ -51,7 +51,7 @@ const MENU: [View_, string, string, IconName][] = [
   ['privacy', 'Privacy', 'What stays on your device and what does not', 'help'],
   ['terms', 'Terms of use', 'Draft, pending owner approval', 'help'],
   ['contact', 'Contact & appeals', 'Reach us, request removal, appeal a decision', 'help'],
-  ['account', 'Community settings', 'Optional — your anonymous identity for the Prayer Wall, comments and following', 'profile'],
+  ['account', 'Community settings', 'Your anonymous identity for the Prayer Wall, comments and following', 'profile'],
   ['about', 'About this version', 'What works differently on this device', 'help'],
   ['support', 'Support FaithScroll', 'Optional and voluntary — not active yet', 'like'],
   ['settings', 'Appearance & preferences', 'Appearance, interests, language, trivia, video providers', 'settings'],

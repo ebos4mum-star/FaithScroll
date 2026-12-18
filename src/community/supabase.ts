@@ -26,19 +26,30 @@ const mapWall = (r: Row, moderation?: string): WallRequest => ({
  */
 export class SupabaseCommunity implements CommunityService, ModerationService {
   readonly status = 'ready' as const;
+  private signingIn: Promise<string> | null = null;
   constructor(private readonly c: SupabaseClient) {}
 
   /** Returns the current session's user id, establishing a brand-new anonymous identity first if there is
       none yet. Called by every write method below, never by a read of someone else's data, so an anonymous
       account is created only the instant a person actually prays, posts, responds, likes, comments, follows,
-      reports or blocks — never from merely opening the app or browsing the wall. */
+      reports or blocks — never from merely opening the app or browsing the wall.
+
+      `signingIn` single-flights the sign-in: two write actions tapped in the same moment (e.g. praying and
+      liking a Reel together) both call uid() before either has a session, and without this they would each
+      start their own signInAnonymously() and end up as two different anonymous identities instead of one. */
   private async uid(): Promise<string> {
     const { data } = await this.c.auth.getSession();
     const existing = data.session?.user.id;
     if (existing) return existing;
-    const { data: a, error } = await this.c.auth.signInAnonymously();
-    if (error || !a.user) throw toCommunityError(error ?? new Error('not_authenticated'));
-    return a.user.id;
+    if (this.signingIn) return this.signingIn;
+    this.signingIn = (async () => {
+      try {
+        const { data: a, error } = await this.c.auth.signInAnonymously();
+        if (error || !a.user) throw toCommunityError(error ?? new Error('not_authenticated'));
+        return a.user.id;
+      } finally { this.signingIn = null; }
+    })();
+    return this.signingIn;
   }
 
   // ---- accounts ----
@@ -201,6 +212,7 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
     await ok(this.c.from('blocks').insert({ blocker_id: await this.uid(), blocked_id: userId }) as any).catch((e) => { if ((e as CommunityError).code !== 'duplicate') throw e; });
   }
   async blockRequestAuthor(requestId: string): Promise<void> { await ok(this.c.rpc('block_request_author', { p_request: requestId }) as any); }
+  async blockCommentAuthor(commentId: string): Promise<void> { await ok(this.c.rpc('block_comment_author', { p_comment: commentId }) as any); }
   async unblock(userId: string): Promise<void> {
     await ok(this.c.from('blocks').delete().eq('blocker_id', await this.uid()).eq('blocked_id', userId) as any);
   }

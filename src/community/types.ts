@@ -17,7 +17,9 @@ export type PrayerCategory = 'Healing' | 'Family' | 'Guidance' | 'Grief' | 'Peac
 export const PRAYER_CATEGORIES: PrayerCategory[] = ['Healing', 'Family', 'Guidance', 'Grief', 'Peace', 'Gratitude', 'Other'];
 export type Moderation = 'visible' | 'pending_review' | 'hidden' | 'removed';
 
-/** A request as other people see it. `authorId`/`authorHandle` are null when the author chose anonymous display. */
+/** A request as other people see it. Everyone is publicly Anonymous: `authorId`/`authorHandle` are always
+    null to anyone but the author (`isMine`); `anonymous` is kept only so existing rows still have a value
+    and is no longer offered as a choice anywhere in the app. */
 export interface WallRequest {
   id: string; category: string; body: string; status: 'open' | 'answered'; testimony: string | null;
   anonymous: boolean; createdAt: string; answeredAt: string | null;
@@ -86,8 +88,10 @@ export interface CommunityService {
   listFollowing(): Promise<FollowTarget[]>;
   report(target: { type: ReportTargetType; id: string }, reason: ReportReason, details?: string): Promise<void>;
   block(userId: string): Promise<void>;
-  /** Blocks the (possibly anonymous) author of a request; their identity is never revealed to the caller. */
+  /** Blocks the anonymous author of a request; their identity is never revealed to the caller. */
   blockRequestAuthor(requestId: string): Promise<void>;
+  /** Blocks the anonymous author of a comment; their identity is never revealed to the caller. */
+  blockCommentAuthor(commentId: string): Promise<void>;
   unblock(userId: string): Promise<void>;
   listBlocked(): Promise<string[]>;
   // notifications

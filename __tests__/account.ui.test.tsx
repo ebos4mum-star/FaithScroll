@@ -24,34 +24,25 @@ describe('AccountScreen (Community Settings)', () => {
     expect(screen.getByText(/not switched on yet/i)).toBeTruthy();
     expect(screen.queryByLabelText('Email address')).toBeNull();
   });
-  it('has no email, password or OTP field anywhere', async () => {
+  it('has no email, password, OTP, display name, handle or bio field anywhere', async () => {
     await show(svc(), false);
     expect(screen.queryByLabelText('Email address')).toBeNull();
     expect(screen.queryByLabelText('Sign-in code')).toBeNull();
+    expect(screen.queryByLabelText('Display name')).toBeNull();
+    expect(screen.queryByLabelText('Handle')).toBeNull();
+    expect(screen.queryByLabelText('Bio')).toBeNull();
+    expect(screen.queryByLabelText('Save')).toBeNull();
     expect(screen.getByText(/browsing as a guest/i)).toBeTruthy();
   });
-  it('saving a display name establishes a session if needed, then saves the profile', async () => {
-    const c = svc(); const refresh = jest.fn(async () => {});
-    await show(c, false, refresh);
-    await fireEvent.changeText(screen.getByLabelText('Display name'), 'Grace');
-    await fireEvent.changeText(screen.getByLabelText('Handle'), 'grace_one');
-    await fireEvent.press(screen.getByLabelText('Save'));
-    await waitFor(() => expect(c.signInAnonymously).toHaveBeenCalled());
-    await waitFor(() => expect(c.saveProfile).toHaveBeenCalledWith({ handle: 'grace_one', displayName: 'Grace', bio: '' }));
-    expect(refresh).toHaveBeenCalled();
+  it('tells a signed-in person they are publicly Anonymous, with no name to set', async () => {
+    await show(svc(), true);
+    expect(screen.getByText(/publicly Anonymous to everyone else/)).toBeTruthy();
   });
-  it('validates the handle before calling the service', async () => {
+  it('has no ordinary sign-out control', async () => {
     const c = svc();
     await show(c, true);
-    await fireEvent.changeText(screen.getByLabelText('Handle'), 'Bad Handle!');
-    await fireEvent.press(screen.getByLabelText('Save'));
-    expect(await screen.findByText(/3–24 lowercase letters/)).toBeTruthy();
-    expect(c.saveProfile).not.toHaveBeenCalled();
-  });
-  it('surfaces a reserved-handle rejection from the server', async () => {
-    await show(svc({ saveProfile: jest.fn(async () => { throw new Error('That name is reserved. Please choose another handle.'); }) } as never), true);
-    await fireEvent.press(screen.getByLabelText('Save'));
-    expect(await screen.findByText(/reserved/)).toBeTruthy();
+    expect(screen.queryByLabelText('Sign out')).toBeNull();
+    expect(screen.getByText(/no ordinary .sign out. here/)).toBeTruthy();
   });
   it('lists blocked people and unblocks them', async () => {
     const c = svc();
@@ -72,18 +63,6 @@ describe('AccountScreen (Community Settings)', () => {
   it('explains the anonymous identity cannot be recovered after losing it', async () => {
     await show(svc(), true);
     expect(screen.getByText(/no way to sign back in as the same identity/)).toBeTruthy();
-  });
-  it('signing out warns the identity cannot be recovered, then signs out', async () => {
-    const c = svc(); const refresh = jest.fn(async () => {});
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    await show(c, true, refresh);
-    await fireEvent.press(screen.getByLabelText('Sign out'));
-    const buttons = alert.mock.calls[0][2]!;
-    expect(c.signOut).not.toHaveBeenCalled();
-    buttons.find((b) => b.text === 'Sign out')!.onPress!();
-    await waitFor(() => expect(c.signOut).toHaveBeenCalled());
-    expect(refresh).toHaveBeenCalled();
-    alert.mockRestore();
   });
   it('deleting community data needs explicit confirmation, and cancelling does nothing', async () => {
     const c = svc();

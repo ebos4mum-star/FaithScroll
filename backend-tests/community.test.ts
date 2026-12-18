@@ -41,7 +41,7 @@ describe('SupabaseCommunity against real Postgres', () => {
     expect((await B.listWall('all')).find((r: any) => r.id === mine.id)).toMatchObject({ prayedCount: 1, prayedByMe: true });
     await B.addResponse(mine.id, { kind: 'scripture', body: 'A promise for hard seasons.', scriptureRef: 'Isaiah 40:31' });
     await expect(B.addResponse(mine.id, { kind: 'scripture', body: 'No ref', scriptureRef: 'nope' })).rejects.toMatchObject({ code: 'invalid' });
-    expect((await A.listResponses(mine.id))[0]).toMatchObject({ kind: 'scripture', scriptureRef: 'Isaiah 40:31', authorHandle: 'wall_b' });
+    expect((await A.listResponses(mine.id))[0]).toMatchObject({ kind: 'scripture', scriptureRef: 'Isaiah 40:31', authorHandle: null, authorDisplay: 'Anonymous' });
     expect((await A.listNotifications()).map((n: any) => n.kind).sort()).toEqual(['prayed', 'response']);
     await A.updateRequest(mine.id, { body: 'Update: still need prayer for strength during recovery' });
     await expect(B.updateRequest(mine.id, { body: 'Hijacked request text here' })).rejects.toMatchObject({ code: 'forbidden' });
@@ -115,6 +115,20 @@ describe('SupabaseCommunity against real Postgres', () => {
     await expect(A.addComment('jordan', 'WhatsApp me for a gift card https://spam.example')).rejects.toMatchObject({ code: 'invalid' });
     await A.deleteAccount();
     expect((await t.q('select count(*)::int c from auth.users where id = $1', [a]))[0].c).toBe(0);
+  });
+
+  it('two simultaneous first-time actions by one guest never create two anonymous identities', async () => {
+    const before = (await t.q('select count(*)::int c from auth.users'))[0].c;
+    const guest = svc(null);
+    // Nothing has established a session yet; firing two write calls together is exactly the "double tap"
+    // scenario (e.g. praying and liking at once) that must share one signInAnonymously(), not start two.
+    await Promise.all([guest.setLike('nazareth', true), guest.addComment('nazareth', 'One guest, one identity.')]);
+    const after = (await t.q('select count(*)::int c from auth.users'))[0].c;
+    expect(after - before).toBe(1);
+    const session = await guest.getSession();
+    expect(session?.isAnonymous).toBe(true);
+    const mine = (await guest.engagement(['nazareth'])).nazareth;
+    expect(mine).toMatchObject({ likedByMe: true, comments: 1 });
   });
 });
 

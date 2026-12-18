@@ -1,6 +1,7 @@
+import { createClient } from '@supabase/supabase-js';
 import { CommunityError, type CommunityService } from './types';
 import { buildEnv } from '../config/buildEnv';
-import type { SupabaseCommunity } from './supabase';
+import { SupabaseCommunity } from './supabase';
 import { createDemoCommunity } from './demo';
 
 export * from './types';
@@ -29,12 +30,9 @@ export async function getCommunity(store: KeyValueStore, env?: Record<string, st
   if (process.env.EXPO_PUBLIC_PREVIEW === '1') { return (instance = createDemoCommunity()); }
   const cfg = communityConfig(env);
   if (!cfg) return (instance = nullCommunity);
-  const { createClient } = await import('@supabase/supabase-js');
-  const { SupabaseCommunity: Impl } = await import('./supabase');
   const client = createClient(cfg.url, cfg.anonKey, {
     auth: { storage: { getItem: (k) => store.get(k), setItem: (k, v) => store.set(k, v), removeItem: (k) => store.remove(k) }, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
   });
-  const impl: SupabaseCommunity = new Impl(client);
-  return (instance = impl);
+  return (instance = new SupabaseCommunity(client));
 }
 export function resetCommunityForTests() { instance = null; }

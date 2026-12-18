@@ -6,8 +6,13 @@ class Query implements PromiseLike<any> {
   private op: 'select' | 'insert' | 'update' | 'delete' = 'select';
   private cols = '*'; private payload: any = null; private wheres: [string, string, unknown][] = [];
   private order_: string | null = null; private limit_: number | null = null; private mode: 'many' | 'single' | 'maybe' = 'many'; private returning = false;
-  private t: TestDb; private uid: string | null; private table: string;
-  constructor(t: TestDb, uid: string | null, table: string) { this.t = t; this.uid = uid; this.table = table; }
+  private t: TestDb; private getUid: () => string | null; private table: string;
+  // `getUid` is read lazily, in run(), not captured at construction: a chain like
+  // `.from(t).insert({ col: await uid() })` calls `.from()` before the inserted row's own `await uid()`
+  // resolves, so a snapshot taken at `.from()` time could still be the pre-sign-in null -- exactly like real
+  // supabase-js, which only reads the current session when the request is actually sent, not when the query
+  // builder is constructed.
+  constructor(t: TestDb, getUid: () => string | null, table: string) { this.t = t; this.getUid = getUid; this.table = table; }
   select(cols = '*') { if (this.op === 'select') this.cols = cols; else { this.returning = true; this.cols = cols; } return this; }
   insert(row: any) { this.op = 'insert'; this.payload = row; return this; }
   update(row: any) { this.op = 'update'; this.payload = row; return this; }
@@ -30,7 +35,7 @@ class Query implements PromiseLike<any> {
     else if (this.op === 'delete') sql = `delete from ${this.table}${where}`;
     else sql = `select ${this.cols} from ${this.table}${where}${this.order_ ? ` order by ${this.order_}` : ''}${this.limit_ ? ` limit ${this.limit_}` : ''}`;
     try {
-      const rows = await this.t.as(this.uid, (q) => q(sql, params));
+      const rows = await this.t.as(this.getUid(), (q) => q(sql, params));
       if (this.mode === 'single') return rows.length === 1 ? { data: rows[0], error: null } : { data: null, error: { message: 'PGRST116 not_found' } };
       if (this.mode === 'maybe') return { data: rows[0] ?? null, error: null };
       return { data: rows, error: null };
@@ -42,19 +47,20 @@ export function shimClient(t: TestDb, uid: string | null): any {
   // `cur` is mutable so a guest client (uid === null) can become a real anonymous user mid-test, exactly
   // like SupabaseCommunity's uid() establishing a session on first write against the real backend.
   let cur = uid;
+  let curAnon = false;
   return {
     auth: {
-      getSession: async () => ({ data: { session: cur ? { user: { id: cur, email: `${cur}@x.test`, is_anonymous: false } } : null } }),
+      getSession: async () => ({ data: { session: cur ? { user: { id: cur, email: `${cur}@x.test`, is_anonymous: curAnon } } : null } }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
       signOut: async () => ({ error: null }),
       signInAnonymously: async () => {
         const id = t.uuid();
         await t.q('insert into auth.users(id, is_anonymous) values ($1, true)', [id]);
-        cur = id;
+        cur = id; curAnon = true;
         return { data: { user: { id, email: null, is_anonymous: true } }, error: null };
       },
     },
-    from: (table: string) => new Query(t, cur, table),
+    from: (table: string) => new Query(t, () => cur, table),
     rpc: (fn: string, args: Record<string, unknown> = {}) => ({
       then: (ok: any, err: any) => (async () => {
         const keys = Object.keys(args);

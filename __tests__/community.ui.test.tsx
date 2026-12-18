@@ -18,7 +18,7 @@ function fake(over: Partial<CommunityService> = {}): CommunityService {
   const base = {
     status: 'ready', listWall: jest.fn(async () => [req()]), setPrayed: jest.fn(async () => {}), report: jest.fn(async () => {}), block: jest.fn(async () => {}),
     blockRequestAuthor: jest.fn(async () => {}), listResponses: jest.fn(async () => []), createRequest: jest.fn(async () => req({ moderation: 'visible' })),
-    listComments: jest.fn(async () => []), listCommentsPage: jest.fn(async () => ({ items: [], next: null })), addComment: jest.fn(async () => {}), ...over,
+    listComments: jest.fn(async () => []), listCommentsPage: jest.fn(async () => ({ items: [], next: null })), addComment: jest.fn(async () => {}), blockCommentAuthor: jest.fn(async () => {}), ...over,
   };
   return base as unknown as CommunityService;
 }
@@ -94,6 +94,18 @@ describe('community UI', () => {
     await fireEvent.changeText(screen.getByLabelText('Comment text'), 'Thank you for this.');
     await fireEvent.press(screen.getByLabelText('Post comment'));
     await waitFor(() => expect(c.addComment).toHaveBeenCalledWith(POSTS[0].id, 'Thank you for this.', undefined));
+  });
+
+  it('can block a comment author without ever learning who they are, and never offers a redundant "report person"', async () => {
+    const c = fake({ listCommentsPage: jest.fn(async () => ({ items: [{ id: 'c1', parentId: null, authorId: null, authorHandle: null, authorDisplay: 'Anonymous', body: 'hi', createdAt: '2026-01-01', isMine: false, replies: [] }], next: null })) } as never);
+    const { Alert } = require('../src/ui/alert');
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation((...args: unknown[]) => { (args[2] as { text: string; onPress?: () => void }[]).find((b) => b.text === 'Block')?.onPress?.(); });
+    await wrap(c, false, <RemoteCommentSheet post={POSTS[0]} community={c} onClose={jest.fn()} onChanged={jest.fn()} />);
+    await screen.findByText('hi');
+    expect(screen.queryByLabelText('Report person')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Block'));
+    await waitFor(() => expect(c.blockCommentAuthor).toHaveBeenCalledWith('c1'));
+    alert.mockRestore();
   });
 
   it('loads more comments and wall requests, and offers retry on failure', async () => {

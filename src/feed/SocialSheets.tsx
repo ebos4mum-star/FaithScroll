@@ -1,6 +1,7 @@
 import { BottomSheet } from '../ui/kit';
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert } from '../ui/alert';
 import type { Post } from '../types';
 import type { CommentNode, CommunityService, ReportReason } from '../community/types';
 import { REPORT_REASONS } from '../community/types';
@@ -92,6 +93,10 @@ export function RemoteCommentSheet({ post, community, onClose, onChanged }: { po
     })());
   };
   const del = async (id: string) => { try { await community.deleteComment(id); if (post) await load(post.id); onChanged(); } catch (e) { setErr(msg(e)); } };
+  const blockAuthor = (c: CommentNode) => Alert.alert('Block this person?', 'You will no longer see their comments or requests. They are not told.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Block', style: 'destructive', onPress: () => void community.blockCommentAuthor(c.id).then(() => post && load(post.id)).then(() => setInfo('Blocked.')).catch((e) => setErr(msg(e))) },
+  ]);
   const one = (c: CommentNode, reply = false) => (
     <View key={c.id} style={[s.comment, reply && { marginLeft: space.lg }]}>
       <Text style={s.who}>{c.isMine ? 'You' : c.authorDisplay}</Text>
@@ -100,7 +105,7 @@ export function RemoteCommentSheet({ post, community, onClose, onChanged }: { po
         {!reply && <Pressable onPress={() => setReplyTo(c)} accessibilityRole="button" accessibilityLabel="Reply"><Text style={s.link}>Reply</Text></Pressable>}
         {c.isMine && <Pressable onPress={() => void del(c.id)} accessibilityRole="button" accessibilityLabel="Delete comment"><Text style={s.link}>Delete</Text></Pressable>}
         {!c.isMine && <Pressable onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => void community.report({ type: 'comment', id: c.id }, 'other').then(() => setInfo('Reported. Thank you.')).catch((e) => setErr(msg(e))))} accessibilityRole="button" accessibilityLabel="Report comment"><Text style={s.link}>Report</Text></Pressable>}
-        {!c.isMine && <Pressable onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => void community.report({ type: 'user', id: c.authorId }, 'other', 'Profile name, bio or behaviour').then(() => setInfo('Person reported. Thank you.')).catch((e) => setErr(msg(e))))} accessibilityRole="button" accessibilityLabel={`Report ${c.authorHandle}`} hitSlop={8}><Text style={s.link}>Report person</Text></Pressable>}
+        {!c.isMine && <Pressable onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => blockAuthor(c))} accessibilityRole="button" accessibilityLabel="Block"><Text style={s.link}>Block</Text></Pressable>}
       </View>
       {c.replies.map((r) => one(r, true))}
     </View>

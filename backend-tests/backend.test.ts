@@ -56,11 +56,11 @@ describe('prayer wall: anonymity with accountability', () => {
     expect((await t.as(mod, (q) => q('select mod_reveal_author($1, $2) as a', [id, 'investigating a scam report'])))[0].a).toBe(author);
     expect((await t.q(`select count(*)::int c from mod_actions where action='reveal_author'`))[0].c).toBe(1);
   });
-  it('shows the handle when the author chose to be public', async () => {
+  it('is Anonymous to everyone else even for a row stored with anonymous = false (defense in depth)', async () => {
     const a = await t.user('public_author'); const o = await t.user('reader2');
     const [{ id }] = await t.as(a, (q) => q(...req('Praise and prayer for our church family this week', false)));
     const v = (await t.as(o, (q) => q('select * from prayer_wall where id = $1', [id])))[0];
-    expect(v).toMatchObject({ author_handle: 'public_author', author_display: 'PUBLIC_AUTHOR', anonymous: false });
+    expect(v).toMatchObject({ author_id: null, author_handle: null, author_display: 'Anonymous', anonymous: false });
   });
 });
 

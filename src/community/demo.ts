@@ -18,26 +18,27 @@ export function createDemoCommunity(): CommunityService {
   const anon = (): Session => { session = { userId: 'demo-me', email: null, isAnonymous: true }; profile = profile ?? { id: 'demo-me', handle: `guest_${nid('g')}`, displayName: 'Guest', bio: '' }; emit(); return session; };
   /** Mirrors the real backend: any participating call establishes an anonymous identity on its own. */
   const me = () => session ?? anon();
-  const handle = () => profile?.handle ?? 'you';
 
+  // Everyone is publicly Anonymous (docs/21): no seeded or created request, response or comment ever shows
+  // a real handle or display name to anyone but its own author.
   type Req = Omit<WallRequest, 'isMine' | 'prayedByMe' | 'prayedCount' | 'responseCount'> & { owner: string | null };
   const reqs: Req[] = [
     { id: 'demo-r1', category: 'Healing', body: 'Please pray for my mother as she recovers from surgery this week. We are hopeful and a little afraid.', status: 'open', testimony: null, anonymous: true, createdAt: iso(55), answeredAt: null, authorId: null, authorHandle: null, authorDisplay: 'Anonymous', owner: 'demo-a' },
-    { id: 'demo-r2', category: 'Guidance', body: 'I have a big decision about a new job. I would love prayer for wisdom and peace, whichever way it goes.', status: 'open', testimony: null, anonymous: false, createdAt: iso(180), answeredAt: null, authorId: 'demo-b', authorHandle: 'grace_in_progress', authorDisplay: 'Grace M.', owner: 'demo-b' },
-    { id: 'demo-r3', category: 'Gratitude', body: 'Three months ago I asked for prayer about my brother coming home. He walked in last night. Thank you all.', status: 'answered', testimony: 'He is home and we sat and talked until midnight. God is faithful.', anonymous: false, createdAt: iso(60 * 24 * 90), answeredAt: iso(600), authorId: 'demo-c', authorHandle: 'tomasz', authorDisplay: 'Tomasz', owner: 'demo-c' },
+    { id: 'demo-r2', category: 'Guidance', body: 'I have a big decision about a new job. I would love prayer for wisdom and peace, whichever way it goes.', status: 'open', testimony: null, anonymous: true, createdAt: iso(180), answeredAt: null, authorId: null, authorHandle: null, authorDisplay: 'Anonymous', owner: 'demo-b' },
+    { id: 'demo-r3', category: 'Gratitude', body: 'Three months ago I asked for prayer about my brother coming home. He walked in last night. Thank you all.', status: 'answered', testimony: 'He is home and we sat and talked until midnight. God is faithful.', anonymous: true, createdAt: iso(60 * 24 * 90), answeredAt: iso(600), authorId: null, authorHandle: null, authorDisplay: 'Anonymous', owner: 'demo-c' },
     { id: 'demo-r4', category: 'Peace', body: 'Anxiety has been loud lately. Praying for quiet in my mind tonight.', status: 'open', testimony: null, anonymous: true, createdAt: iso(300), answeredAt: null, authorId: null, authorHandle: null, authorDisplay: 'Anonymous', owner: 'demo-d' },
   ];
   const prayed = new Map<string, Set<string>>([['demo-r1', new Set(['x1', 'x2', 'x3'])], ['demo-r2', new Set(['x1'])], ['demo-r3', new Set(['x1', 'x2', 'x3', 'x4', 'x5'])]]);
   const responses = new Map<string, PrayerResponse[]>([
-    ['demo-r1', [{ id: 'demo-p1', kind: 'scripture', body: 'The Lord is near to all who call on him.', scriptureRef: 'Psalm 145:18', authorHandle: 'ruth_k', authorDisplay: 'Ruth K.', createdAt: iso(40), isMine: false }]],
-    ['demo-r3', [{ id: 'demo-p2', kind: 'encouragement', body: 'Rejoicing with you! What a gift.', scriptureRef: null, authorHandle: 'ruth_k', authorDisplay: 'Ruth K.', createdAt: iso(500), isMine: false }]],
+    ['demo-r1', [{ id: 'demo-p1', kind: 'scripture', body: 'The Lord is near to all who call on him.', scriptureRef: 'Psalm 145:18', authorHandle: '', authorDisplay: 'Anonymous', createdAt: iso(40), isMine: false }]],
+    ['demo-r3', [{ id: 'demo-p2', kind: 'encouragement', body: 'Rejoicing with you! What a gift.', scriptureRef: null, authorHandle: '', authorDisplay: 'Anonymous', createdAt: iso(500), isMine: false }]],
   ]);
   const likes = new Map<string, Set<string>>();
   const comments = new Map<string, CommentNode[]>();
   const follows: FollowTarget[] = [];
   const blocked = new Set<string>();
   const notes: AppNotification[] = [];
-  const view = (r: Req): WallRequest => ({ ...r, authorId: r.anonymous ? null : r.authorId, isMine: !!session && r.owner === session.userId, prayedCount: prayed.get(r.id)?.size ?? 0, prayedByMe: !!session && !!prayed.get(r.id)?.has(session.userId), responseCount: responses.get(r.id)?.length ?? 0 });
+  const view = (r: Req): WallRequest => ({ ...r, authorId: null, authorHandle: null, authorDisplay: 'Anonymous', isMine: !!session && r.owner === session.userId, prayedCount: prayed.get(r.id)?.size ?? 0, prayedByMe: !!session && !!prayed.get(r.id)?.has(session.userId), responseCount: responses.get(r.id)?.length ?? 0 });
   const guard = (kind: 'request' | 'comment' | 'response' | 'testimony', text: string) => { const c = checkText(kind, text); if (!c.ok) throw new CommunityError('invalid', c.message ?? 'Please check your text.'); };
 
   const svc: CommunityService = {
@@ -51,7 +52,7 @@ export function createDemoCommunity(): CommunityService {
     async saveProfile(p) { me(); profile = { id: 'demo-me', handle: p.handle, displayName: p.displayName, bio: p.bio }; return profile; },
     async deleteAccount() { me(); for (const r of reqs.filter((x) => x.owner === 'demo-me')) reqs.splice(reqs.indexOf(r), 1); session = null; profile = null; emit(); },
     async listWall(filter, opts) {
-      let list = [...reqs].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).filter((r) => !(r.authorId && blocked.has(r.authorId)));
+      let list = [...reqs].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).filter((r) => !(r.owner && blocked.has(r.owner)));
       if (filter === 'open') list = list.filter((r) => r.status === 'open'); else if (filter === 'answered') list = list.filter((r) => r.status === 'answered'); else if (filter === 'mine') list = list.filter((r) => session && r.owner === session.userId);
       if (opts?.before) list = list.filter((r) => r.createdAt < opts.before!);
       return list.slice(0, opts?.limit ?? 20).map(view);
@@ -59,7 +60,7 @@ export function createDemoCommunity(): CommunityService {
     async createRequest(i) {
       const s = me();
       guard('request', i.body);
-      const r: Req = { id: nid('demo-req'), category: i.category, body: i.body.trim(), status: 'open', testimony: null, anonymous: i.anonymous, createdAt: new Date().toISOString(), answeredAt: null, authorId: s.userId, authorHandle: profile!.handle, authorDisplay: i.anonymous ? 'Anonymous' : profile!.displayName, owner: s.userId };
+      const r: Req = { id: nid('demo-req'), category: i.category, body: i.body.trim(), status: 'open', testimony: null, anonymous: true, createdAt: new Date().toISOString(), answeredAt: null, authorId: null, authorHandle: null, authorDisplay: 'Anonymous', owner: s.userId };
       reqs.unshift(r); return view(r);
     },
     async updateRequest(id, patch) { const r = reqs.find((x) => x.id === id); if (!r) throw new CommunityError('not_found', 'Not found.'); if (patch.body) { guard('request', patch.body); r.body = patch.body.trim(); } if (patch.category) r.category = patch.category; },
@@ -67,7 +68,7 @@ export function createDemoCommunity(): CommunityService {
     async markAnswered(id, testimony) { const r = reqs.find((x) => x.id === id); if (!r) throw new CommunityError('not_found', 'Not found.'); if (testimony) guard('testimony', testimony); r.status = 'answered'; r.testimony = testimony ?? null; r.answeredAt = new Date().toISOString(); },
     async setPrayed(id, on) { const s = me(); const set = prayed.get(id) ?? new Set<string>(); on ? set.add(s.userId) : set.delete(s.userId); prayed.set(id, set); },
     async listResponses(id) { return [...(responses.get(id) ?? [])]; },
-    async addResponse(id, r) { me(); guard('response', r.body); const list = responses.get(id) ?? []; list.push({ id: nid('demo-resp'), kind: r.kind, body: r.body.trim(), scriptureRef: r.scriptureRef ?? null, authorHandle: handle(), authorDisplay: profile?.displayName ?? 'You', createdAt: new Date().toISOString(), isMine: true }); responses.set(id, list); },
+    async addResponse(id, r) { me(); guard('response', r.body); const list = responses.get(id) ?? []; list.push({ id: nid('demo-resp'), kind: r.kind, body: r.body.trim(), scriptureRef: r.scriptureRef ?? null, authorHandle: '', authorDisplay: 'Anonymous', createdAt: new Date().toISOString(), isMine: true }); responses.set(id, list); },
     async engagement(ids) {
       const out: Record<string, Engagement> = {};
       for (const id of ids) out[id] = { postId: id, likes: likes.get(id)?.size ?? 0, comments: countComments(comments.get(id) ?? []), likedByMe: !!session && !!likes.get(id)?.has(session.userId) };
@@ -79,7 +80,7 @@ export function createDemoCommunity(): CommunityService {
     async listCommentsPage(postId, opts) { const all = comments.get(postId) ?? []; const start = opts?.after ? all.findIndex((c) => c.id === opts.after) + 1 : 0; const items = all.slice(start, start + (opts?.limit ?? 20)); return { items, next: start + items.length < all.length ? items[items.length - 1]?.id ?? null : null }; },
     async addComment(postId, body, parentId) {
       const s = me(); guard('comment', body);
-      const node: CommentNode = { id: nid('demo-c'), parentId: parentId ?? null, authorId: s.userId, authorHandle: profile!.handle, authorDisplay: profile!.displayName, body: body.trim(), createdAt: new Date().toISOString(), isMine: true, replies: [] };
+      const node: CommentNode = { id: nid('demo-c'), parentId: parentId ?? null, authorId: s.userId, authorHandle: '', authorDisplay: 'Anonymous', body: body.trim(), createdAt: new Date().toISOString(), isMine: true, replies: [] };
       const list = comments.get(postId) ?? [];
       if (parentId) { const parent = list.find((c) => c.id === parentId); if (parent) parent.replies.push(node); } else list.push(node);
       comments.set(postId, list);
@@ -91,6 +92,9 @@ export function createDemoCommunity(): CommunityService {
     async report() { me(); },
     async block(userId) { me(); blocked.add(userId); },
     async blockRequestAuthor(requestId) { me(); const r = reqs.find((x) => x.id === requestId); if (r?.owner) blocked.add(r.owner); if (r) reqs.splice(reqs.indexOf(r), 1); },
+    // This preview never seeds another person's comment (every comment here is one the viewer just posted),
+    // so there is nothing to look up; it still requires a session, matching the real backend's contract.
+    async blockCommentAuthor() { me(); },
     async unblock(userId) { blocked.delete(userId); },
     async listBlocked() { return [...blocked]; },
     async listNotifications() { return [...notes]; },

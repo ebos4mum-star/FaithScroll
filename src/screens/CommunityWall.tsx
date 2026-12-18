@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Alert } from '../ui/alert';
 import { useCommunity } from '../community/context';
 import { PRAYER_CATEGORIES, REPORT_REASONS, type PrayerCategory, type PrayerResponse, type ReportReason, type WallFilter, type WallRequest } from '../community/types';
@@ -27,7 +27,6 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
   const [composing, setComposing] = useState(false);
   const [body, setBody] = useState('');
   const [cat, setCat] = useState<PrayerCategory>('Guidance');
-  const [anon, setAnon] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const [exhausted, setExhausted] = useState(false);
@@ -54,7 +53,7 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
     if (problem) { setErr(problem); return; }
     try {
       setErr(null);
-      const r = await community.createRequest({ body, category: cat, anonymous: anon });
+      const r = await community.createRequest({ body, category: cat, anonymous: true });
       setBody(''); setComposing(false);
       setNote(r.moderation === 'pending_review' ? 'Thank you. Your request is waiting for a quick review before others can see it.' : 'Your request is on the wall.');
       await reload(filter);
@@ -68,11 +67,10 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
       {!composing && <Button label="＋ Request a Prayer" onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => setComposing(true))} />}
       {composing && (
         <Card><GuidelinesGate>
-          <Text style={st.lead}>This will be visible to the community. Please do not include phone numbers, addresses or other private details. If you are in crisis or in danger, please contact your local emergency number or a crisis line (Settings → Help & safety) rather than waiting for replies.</Text>
+          <Text style={st.lead}>This will be visible to the community as “Anonymous.” Please do not include phone numbers, addresses or other private details. If you are in crisis or in danger, please contact your local emergency number or a crisis line (Settings → Help & safety) rather than waiting for replies.</Text>
           <TextInput value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Prayer request text" />
           <View style={st.row}>{PRAYER_CATEGORIES.map((c) => <Pill key={c} label={c} on={cat === c} onPress={() => setCat(c)} />)}</View>
-          <View style={st.switchRow}><Text style={st.lead}>Show as “Anonymous”</Text><Switch value={anon} onValueChange={setAnon} accessibilityLabel="Show as anonymous" /></View>
-          <Text style={st.fine}>Anonymous hides your name from other members. It does not remove accountability: your account is still tied to the post so abuse can be stopped, and moderators can identify it when a serious report requires it.</Text>
+          <Text style={st.fine}>Posting as Anonymous does not remove accountability: your identity is still tied to the post internally so abuse can be stopped, and moderators can act on it when a serious report requires it.</Text>
           <View style={st.row}><Button label="Post request" onPress={submit} /><Button label="Cancel" kind="ghost" onPress={() => setComposing(false)} /></View>
         </GuidelinesGate></Card>
       )}
@@ -114,7 +112,7 @@ export function RequestCard({ r, onChanged, onSave, isSaved }: { r: WallRequest;
   };
   const block = () => Alert.alert('Block this person?', 'You will no longer see their requests or responses. They are not told.', [
     { text: 'Cancel', style: 'cancel' },
-    { text: 'Block', style: 'destructive', onPress: () => void run(() => (r.authorId ? community.block(r.authorId) : community.blockRequestAuthor(r.id)), 'Blocked.') },
+    { text: 'Block', style: 'destructive', onPress: () => void run(() => community.blockRequestAuthor(r.id), 'Blocked.') },
   ]);
   const remove = () => Alert.alert('Delete this request?', 'It is removed for everyone, including its responses.', [
     { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void run(() => community.deleteRequest(r.id)) },
@@ -122,7 +120,7 @@ export function RequestCard({ r, onChanged, onSave, isSaved }: { r: WallRequest;
 
   const pend = r.moderation && r.moderation !== 'visible' ? (r.moderation === 'pending_review' ? 'Waiting for review · only you can see this for now' : r.moderation === 'hidden' ? 'Hidden by moderators · only you can see this' : 'Removed') : undefined;
   return (
-    <PrayerCard who={r.isMine ? 'You' : r.authorDisplay} anonymous={r.anonymous} category={`${r.category}${r.anonymous && r.isMine ? ' · shown as Anonymous' : ''}`} answered={r.status === 'answered'} tag={pend}
+    <PrayerCard who={r.isMine ? 'You' : r.authorDisplay} anonymous={r.anonymous} category={`${r.category}${r.isMine ? ' · shown as Anonymous' : ''}`} answered={r.status === 'answered'} tag={pend}
       body={mode === 'edit' ? '' : r.body} testimony={r.testimony ?? undefined}
       footnote={r.prayedCount || r.responseCount ? `Prayed for by ${r.prayedCount} · ${r.responseCount} ${r.responseCount === 1 ? 'response' : 'responses'}` : undefined}>
       {mode === 'edit' && (
