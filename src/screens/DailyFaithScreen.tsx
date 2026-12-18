@@ -240,7 +240,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
             <TextInput value={ownPrayer} onChangeText={(t) => { setOwnPrayer(t); setOwnPrayerSaved(false); }} multiline placeholder="Write your own prayer (optional). Saved only on this device." placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Your prayer" />
             <View style={st.steps}>
               <Button label={ownPrayerSaved ? 'Saved to your reflections' : 'Keep this prayer'} kind={ownPrayerSaved ? 'ghost' : 'primary'} onPress={() => void saveOwnPrayer()} disabled={!ownPrayer.trim()} />
-              {onOpenPrayer && <Button label="My prayer list" kind="ghost" onPress={onOpenPrayer} />}
+              {onOpenPrayer && <Button label="My Prayers" kind="ghost" onPress={onOpenPrayer} />}
             </View>
           </PubSection>
         )}
@@ -248,8 +248,8 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
           <>
             <PrayerBlock title="Pray" text={p.prayer} anchors={p.prayerAnchors} />
             <View style={st.steps}>
-              <Button label={prayerSaved ? 'Saved to your prayer list' : 'Keep this prayer'} kind={prayerSaved ? 'ghost' : 'primary'} onPress={() => void togglePrayer()} />
-              {onOpenPrayer && <Button label="My prayer list" kind="ghost" onPress={onOpenPrayer} />}
+              <Button label={prayerSaved ? 'Saved to My Prayers' : 'Keep this prayer'} kind={prayerSaved ? 'ghost' : 'primary'} onPress={() => void togglePrayer()} />
+              {onOpenPrayer && <Button label="My Prayers" kind="ghost" onPress={onOpenPrayer} />}
             </View>
           </>
         )}

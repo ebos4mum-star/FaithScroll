@@ -4,12 +4,11 @@ import { Alert } from '../ui/alert';
 import { getStores } from '../db/open';
 import type { LocalPrayerWall } from '../prayer/store';
 import { PRAYER_CATEGORIES, sourceLabel, type PrayerFilter, type PrayerRequest } from '../prayer/contracts';
-import { DEMO_EXPLANATION } from '../prayer/demo';
 import { Banner, Button, Card, Page, Pill, ScreenTitle, StateCard, Skeleton } from '../ui/kit';
 import { ActionRow, PrayAction, PrayerCard, QuietAction, Quote } from '../prayer/PrayerCard';
 import { Column } from '../feed/Publication';
 import { useCommunity } from '../community/context';
-import { CommunityWall } from './CommunityWall';
+import { CommunityWall, AnsweredPrayersWall } from './CommunityWall';
 import { HAS_DEV_CONTENT, POSTS } from '../data/posts';
 import { LOCATIONS } from '../data/locations';
 import type { Post } from '../types';
@@ -18,31 +17,46 @@ import { offerPrivacyInvite } from '../security/privacyInvite';
 
 const FILTERS: [PrayerFilter, string][] = [['all', 'All'], ['open', 'Open'], ['answered', 'Answered'], ['mine', 'Mine']];
 
+type Pane = 'mine' | 'wall' | 'answered';
+const SECTION_HEADING: Record<Pane, { title: string; subtitle: string }> = {
+  mine: { title: 'My Prayers', subtitle: 'Private, and always yours' },
+  wall: { title: 'Let us pray with you.', subtitle: "Whatever you are going through, you don't have to carry it alone." },
+  answered: { title: 'Answered Prayers', subtitle: 'Shared testimonies from the Prayer Wall' },
+};
+
 export function PrayerScreen({ onOpenPost, onDiscover, embedded = false }: { onOpenPost?: (postId: string) => void; onDiscover?: () => void; /** Shown inside Daily Faith, which supplies the title */ embedded?: boolean } = {}) {
   const { community, ready } = useCommunity();
   // Until the community service is live there is nothing real on the wall, so the first thing shown is the person's own prayer list.
-  const [pane, setPane] = useState<'community' | 'mine'>(ready && community.status === 'ready' ? 'community' : 'mine');
+  const [pane, setPane] = useState<Pane>(ready && community.status === 'ready' ? 'wall' : 'mine');
   const [chose, setChose] = useState(false);
-  useEffect(() => { if (!chose && ready) setPane(community.status === 'ready' ? 'community' : 'mine'); }, [ready, community.status, chose]);
+  useEffect(() => { if (!chose && ready) setPane(community.status === 'ready' ? 'wall' : 'mine'); }, [ready, community.status, chose]);
   const [wallStore, setWallStore] = useState<LocalPrayerWall | null>(null);
   useEffect(() => { getStores().then((s) => setWallStore(s.wall)).catch(() => {}); }, []);
   const isSaved = useCallback((id: string) => wallStore?.isSavedRemote(id) ?? Promise.resolve(false), [wallStore]);
+  const onSaveRemote = useCallback(async (r: Parameters<LocalPrayerWall['saveRemote']>[0]) => { await wallStore?.saveRemote(r); }, [wallStore]);
   return (
     <Page>
       <Column>
-      {!embedded && <ScreenTitle title="Prayer Wall" subtitle="Carry one another's burdens" />}
+      {/* Three sections of one Prayer experience: a private journal, the shared wall, and shared answered testimonies. */}
+      <ScreenTitle title={SECTION_HEADING[pane].title} subtitle={SECTION_HEADING[pane].subtitle} />
       <View style={st.row}>
-        <Pill label="My prayer list" on={pane === 'mine'} onPress={() => { setChose(true); setPane('mine'); }} />
-        <Pill label="Community" on={pane === 'community'} onPress={() => { setChose(true); setPane('community'); }} />
+        <Pill label="My Prayers" on={pane === 'mine'} onPress={() => { setChose(true); setPane('mine'); }} />
+        <Pill label="Prayer Wall" on={pane === 'wall'} onPress={() => { setChose(true); setPane('wall'); }} />
+        <Pill label="Answered Prayers" on={pane === 'answered'} onPress={() => { setChose(true); setPane('answered'); }} />
       </View>
-      {pane === 'mine' ? <><SavedHeritagePrayers onOpenPost={onOpenPost} onDiscover={onDiscover} /><LocalList mode="mine" /></> : !ready ? <Skeleton height={120} radiusSize={radius.lg} /> : community.status === 'ready' ? (
-        <CommunityWall isSaved={isSaved} onSave={async (r) => { await wallStore?.saveRemote(r); }} />
+      {pane === 'mine' && <><SavedHeritagePrayers onOpenPost={onOpenPost} onDiscover={onDiscover} /><LocalList /></>}
+      {pane === 'wall' && (!ready ? <Skeleton height={120} radiusSize={radius.lg} /> : community.status === 'ready' ? (
+        <CommunityWall isSaved={isSaved} onSave={onSaveRemote} />
       ) : (
         <View>
-          <Banner title={HAS_DEV_CONTENT ? "The community wall is not live in this build" : "The community wall opens soon"} text={HAS_DEV_CONTENT ? 'Real prayer requests from other people appear here only once the FaithScroll community service is switched on. Nothing below is from real people unless it says so. Your personal prayer list works fully offline.' : 'Prayer requests from other people will appear here once the FaithScroll community opens. Until then your personal prayer list, below “My prayer list”, works fully offline.'} />
-          {HAS_DEV_CONTENT && <LocalList mode="sample" />}
+          <Banner title={HAS_DEV_CONTENT ? "The Prayer Wall is not live in this build" : "The Prayer Wall opens soon"} text={HAS_DEV_CONTENT ? 'Real prayer requests from other people appear here only once the FaithScroll community service is switched on. Your personal prayer list, under My Prayers, works fully offline.' : 'Prayer requests from other people will appear here once the FaithScroll community opens. Until then your personal prayer list, under My Prayers, works fully offline.'} />
         </View>
-      )}
+      ))}
+      {pane === 'answered' && (!ready ? <Skeleton height={120} radiusSize={radius.lg} /> : community.status === 'ready' ? (
+        <AnsweredPrayersWall isSaved={isSaved} onSave={onSaveRemote} />
+      ) : (
+        <Banner title={HAS_DEV_CONTENT ? "Answered Prayers is not live in this build" : "Answered Prayers opens soon"} text="Shared answered-prayer testimonies appear here once the FaithScroll community service is switched on. Your own private answered prayers always stay under My Prayers, and are never published automatically." />
+      ))}
       </Column>
     </Page>
   );
@@ -82,16 +96,10 @@ function SavedHeritagePrayers({ onOpenPost, onDiscover }: { onOpenPost?: (id: st
   );
 }
 
-/** Local prayers (private list) or, behind an explicit toggle, clearly labelled fictional samples. */
-function LocalList({ mode }: { mode: 'mine' | 'sample' }) {
-  const [showSamples, setShowSamples] = useState(false);
-  if (mode === 'sample' && !showSamples) {
-    return <Button label="Show sample requests (fictional)" kind="ghost" onPress={() => setShowSamples(true)} />;
-  }
-  return <LocalWall mode={mode} onHideSamples={mode === 'sample' ? () => setShowSamples(false) : undefined} />;
-}
-
-function LocalWall({ mode, onHideSamples }: { mode: 'mine' | 'sample'; onHideSamples?: () => void }) {
+/** The person's own private prayer list: ongoing and answered requests, never shown or shared anywhere else.
+    Fictional sample requests are never mixed in here or anywhere in the live app (see AnsweredPrayersWall/CommunityWall
+    for the live, shared sections). */
+function LocalList() {
   const [wall, setWall] = useState<LocalPrayerWall | null>(null);
   const [filter, setFilter] = useState<PrayerFilter>('all');
   const [list, setList] = useState<PrayerRequest[]>([]);
@@ -104,23 +112,21 @@ function LocalWall({ mode, onHideSamples }: { mode: 'mine' | 'sample'; onHideSam
   const reload = useCallback(async (w: LocalPrayerWall | null, f: PrayerFilter) => {
     if (!w) return;
     const all = await w.list(f);
-    setList(all.filter((r) => (mode === 'sample' ? r.source === 'local-demo' : r.source !== 'local-demo')));
-  }, [mode]);
+    setList(all.filter((r) => r.source !== 'local-demo'));
+  }, []);
   useEffect(() => { getStores().then((s) => { setWall(s.wall); return reload(s.wall, 'all'); }).catch((e) => setErr(String(e?.message ?? e))); }, [reload]);
   const run = async (fn: () => Promise<unknown>) => { try { setErr(null); await fn(); await reload(wall, filter); } catch (e) { setErr(String((e as Error).message)); } };
 
   return (
     <View>
-      {mode === 'sample' && <Banner title="Demonstration data — not a live community" text={DEMO_EXPLANATION} />}
-      {onHideSamples && <Button label="Hide sample requests" kind="ghost" onPress={onHideSamples} />}
       <View style={st.row}>
         {FILTERS.map(([f, l]) => <Pill key={f} label={l} on={filter === f} onPress={() => { setFilter(f); void reload(wall, f); }} />)}
       </View>
-      {mode === 'mine' && (!composing ? (
+      {!composing ? (
         <Button label="＋ Write a private prayer" onPress={() => setComposing(true)} />
       ) : (
         <Card>
-          <Text style={st.lead}>Saved only on this device. This is your private prayer list; to ask the community, post on the Community wall.</Text>
+          <Text style={st.lead}>Saved only on this device. This is your private prayer list; to ask the community, post on the Prayer Wall.</Text>
           <TextInput value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Prayer request text" />
           <View style={st.row}>{PRAYER_CATEGORIES.map((c) => <Pill key={c} label={c} on={cat === c} onPress={() => setCat(c)} />)}</View>
           <View style={st.row}>
@@ -128,9 +134,9 @@ function LocalWall({ mode, onHideSamples }: { mode: 'mine' | 'sample'; onHideSam
             <Button label="Cancel" kind="ghost" onPress={() => setComposing(false)} />
           </View>
         </Card>
-      ))}
+      )}
       {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
-      {list.length === 0 && <StateCard icon="prayer" title={mode === 'mine' ? 'Your prayer list is empty' : 'Nothing to show'} text={mode === 'mine' ? 'Write a private prayer, or save a request from the Community wall.' : 'Nothing matches this filter.'} />}
+      {list.length === 0 && <StateCard icon="prayer" title="Your prayer list is empty" text="Write a private prayer, or save a request from the Prayer Wall." />}
       {list.map((r) => (
         <PrayerCard key={r.id} who={r.authorDisplay} anonymous={r.authorDisplay.toLowerCase().includes('anonymous')} category={r.category} answered={r.status === 'answered'} tag={sourceLabel(r.source) ?? undefined} body={r.body} testimony={r.answerNote ?? undefined}>
           {r.encouragements.map((e) => <Quote key={e.id} by={e.authorDisplay}>{e.body}</Quote>)}

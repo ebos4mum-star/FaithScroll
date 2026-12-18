@@ -304,13 +304,13 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
     flash('Take this Scripture with you today.');
   };
   // Reuses the existing private prayer list (src/prayer) rather than a second prayer system; the category is a best-fit guess
-  // the person can change later from "My prayer list" like any other request.
+  // the person can change later from "My Prayers" like any other request.
   const prayerCategory = ({ grief: 'Grief', healing: 'Healing', peace: 'Peace', gratitude: 'Gratitude', family: 'Family', marriage: 'Family', wisdom: 'Guidance', decisions: 'Guidance', uncertainty: 'Guidance' } as Record<string, string>)[topicId] ?? 'Other';
   const savePrayer = async () => {
     if (!prayerText.trim()) return;
     await stores.wall.create({ body: prayerText.trim(), category: (PRAYER_CATEGORIES as readonly string[]).includes(prayerCategory) ? prayerCategory : 'Other', anonymous: false });
     setPrayerText(''); setPrayerOpen(false);
-    flash('Saved to My prayer list.');
+    flash('Saved to My Prayers.');
   };
   const doShareImage = async () => {
     setShareBusy(true);
@@ -355,7 +355,7 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
         </View>
         {prayerOpen && (
           <View style={s.prayerComposer}>
-            <Text style={s.featuredPickerHint}>Write your own prayer. Saved privately to My prayer list, on this device.</Text>
+            <Text style={s.featuredPickerHint}>Write your own prayer. Saved privately to My Prayers, on this device.</Text>
             <TextInput value={prayerText} onChangeText={setPrayerText} multiline maxLength={1000} placeholder="Lord, help me…" placeholderTextColor={colors.textFaint} style={s.prayerInput} accessibilityLabel="Your prayer" />
             <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
               <Button label="Save prayer" onPress={() => void savePrayer()} />

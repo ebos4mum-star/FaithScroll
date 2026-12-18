@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 jest.mock('../src/db/open', () => ({ getStores: () => new Promise(() => {}) }));
 import { CommunityContext } from '../src/community/context';
-import { CommunityWall } from '../src/screens/CommunityWall';
+import { CommunityWall, AnsweredPrayersWall } from '../src/screens/CommunityWall';
 import { MoreSheet, RemoteCommentSheet } from '../src/feed/SocialSheets';
 import { nullCommunity } from '../src/community';
 import type { CommunityService, WallRequest } from '../src/community/types';
@@ -34,7 +34,7 @@ describe('community UI', () => {
     await wrap(c, false, <CommunityWall onSave={noop} isSaved={notSaved} />);
     await screen.findByText('Please pray for my mother.');
     expect(screen.getByText(/browsing as a guest/i)).toBeTruthy();
-    expect(screen.queryByLabelText('Share a prayer request')).toBeNull();
+    expect(screen.queryByLabelText('＋ Request a Prayer')).toBeNull();
     await fireEvent.press(screen.getByLabelText('I prayed for you'));
     await screen.findByText(/Sign in from Settings/);
     expect(c.setPrayed).not.toHaveBeenCalled();
@@ -103,6 +103,20 @@ describe('community UI', () => {
     expect(screen.queryByLabelText('Load more comments')).toBeNull();
   });
 
+  it('Answered Prayers shows only shared testimonies, with real counts, and lets members encourage and pray', async () => {
+    const c = fake({ listWall: jest.fn(async (filter) => (filter === 'answered' ? [req({ status: 'answered', testimony: 'God provided exactly in time.', prayedCount: 7 })] : [])) } as never);
+    await wrap(c, true, <AnsweredPrayersWall onSave={noop} isSaved={notSaved} />);
+    await screen.findByText('God provided exactly in time.');
+    expect(c.listWall).toHaveBeenCalledWith('answered', { limit: 20 });
+    await screen.findByText(/Prayed for by 7/);
+    expect(screen.getByLabelText('I prayed for you')).toBeTruthy();
+    expect(screen.getByLabelText('Respond')).toBeTruthy();
+  });
+  it('Answered Prayers never shows a fictional or local-only entry: it is empty until the backend returns a real testimony', async () => {
+    const c = fake({ listWall: jest.fn(async () => []) } as never);
+    await wrap(c, true, <AnsweredPrayersWall onSave={noop} isSaved={notSaved} />);
+    await screen.findByText(/No answered prayers shared yet/);
+  });
   it('shows the guidelines before first post and an inbox with unread items', async () => {
     const c = fake();
     const w = await wrap(c, true, <CommunityWall onSave={noop} isSaved={notSaved} />);

@@ -61,18 +61,22 @@ describe('App shell', () => {
     await screen.findByLabelText('Discover');
   }
 
-  it('Prayer Wall is clearly labelled demonstration data with no fabricated counts', async () => {
+  it('the Prayer screen has its three sections, and the Prayer Wall never shows fictional requests or fabricated counts', async () => {
     await openApp();
     await fireEvent.press(screen.getByLabelText(/^Daily Faith/));
     await fireEvent.press(await screen.findByLabelText('Daily Faith Prayer'));
-    await fireEvent.press(await screen.findByLabelText('Community')); // without a live service the wall opens on the person's own list
-    // Unconfigured backend: no fictional requests until the user explicitly asks to see samples.
+    expect(screen.getByLabelText('My Prayers')).toBeTruthy();
+    expect(screen.getByLabelText('Prayer Wall')).toBeTruthy();
+    expect(screen.getByLabelText('Answered Prayers')).toBeTruthy();
+    // Unconfigured backend: the Wall and Answered Prayers say plainly they are not live, with nothing fictional and no counts.
+    await fireEvent.press(screen.getByLabelText('Prayer Wall'));
     await screen.findByText(/not live in this build/i);
     expect(screen.queryByText(/Sample · demonstration only/)).toBeNull();
-    await fireEvent.press(screen.getByLabelText('Show sample requests (fictional)'));
-    await screen.findByText(/Demonstration data/i);
-    await waitFor(() => expect(screen.getAllByText(/Sample · demonstration only/).length).toBeGreaterThan(0));
+    expect(screen.queryByLabelText(/Show sample requests/)).toBeNull();
     expect(screen.queryByText(/\d+ (people )?prayed/i)).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Answered Prayers'));
+    await screen.findByText(/not live in this build/i);
+    expect(screen.queryByText(/Sample · demonstration only/)).toBeNull();
   });
 
   it('records tab and mute in the session store so an appearance remount restores them', async () => {
@@ -80,17 +84,6 @@ describe('App shell', () => {
     await fireEvent.press(screen.getByLabelText('Discover'));
     await screen.findByText('Stories to explore');
     expect(session.tab).toBe('discover');
-  });
-
-  it('Prayer Wall: "I prayed for you" toggles to "You prayed"', async () => {
-    await openApp();
-    await fireEvent.press(screen.getByLabelText(/^Daily Faith/));
-    await fireEvent.press(await screen.findByLabelText('Daily Faith Prayer'));
-    await fireEvent.press(await screen.findByLabelText('Community'));
-    await fireEvent.press(await screen.findByLabelText('Show sample requests (fictional)'));
-    const btns = await screen.findAllByLabelText('I prayed for you');
-    await fireEvent.press(btns[0]);
-    await waitFor(() => expect(screen.getAllByLabelText('You prayed').length).toBe(1));
   });
 
   it('Discover lists facets, filters posts and searches', async () => {

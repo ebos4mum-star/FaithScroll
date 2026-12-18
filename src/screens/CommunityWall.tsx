@@ -9,7 +9,9 @@ import { ActionRow, PrayAction, PrayerCard, QuietAction, Quote } from '../prayer
 import { GuidelinesGate } from './GuidelinesScreen';
 import { colors, lazyStyles, space, type, radius } from '../theme';
 
-const FILTERS: [WallFilter, string][] = [['all', 'All'], ['open', 'Open'], ['answered', 'Answered'], ['mine', 'Mine']];
+// 'answered' is deliberately not a Wall filter: shared answered testimonies have their own dedicated
+// section (AnsweredPrayersWall below), per the three-section Prayer experience (My Prayers / Prayer Wall / Answered Prayers).
+const FILTERS: [WallFilter, string][] = [['all', 'All'], ['open', 'Open'], ['mine', 'Mine']];
 /** Client-side pre-check (the database enforces the same rules). Returns a message or null. */
 const checkText = (raw: string, kind: 'request' | 'comment' | 'response' | 'testimony'): string | null => { const c = check(kind, raw); return c.ok ? null : c.message ?? null; };
 const msg = (e: unknown) => String((e as Error)?.message ?? e);
@@ -64,7 +66,7 @@ export function CommunityWall({ onSave, isSaved }: { onSave: (r: WallRequest) =>
       {!session && <Banner title="You are browsing as a guest" text="You can read the wall. To post, pray for someone or respond, create a free account in Settings → Community account. Your private notes and prayer list never need one." />}
       {session && !profile && <Banner title="Choose a name first" text="Open Settings → Community account and pick a handle. It is the only thing other people see unless you post anonymously." />}
       <View style={st.row}>{FILTERS.map(([f, l]) => <Pill key={f} label={l} on={filter === f} onPress={() => setFilter(f)} />)}</View>
-      {canPost && !composing && <Button label="＋ Share a prayer request" onPress={() => setComposing(true)} />}
+      {canPost && !composing && <Button label="＋ Request a Prayer" onPress={() => setComposing(true)} />}
       {composing && (
         <Card><GuidelinesGate>
           <Text style={st.lead}>This will be visible to the community. Please do not include phone numbers, addresses or other private details. If you are in crisis or in danger, please contact your local emergency number or a crisis line (Settings → Help & safety) rather than waiting for replies.</Text>
@@ -171,6 +173,48 @@ function RequestCard({ r, signedIn, onChanged, onSave, isSaved }: { r: WallReque
       {info && <Text style={st.ok}>{info}</Text>}
       {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
     </PrayerCard>
+  );
+}
+
+/** Dedicated Answered Prayers section: shared testimonies only (the person's own private answered prayers, in
+    "My Prayers", are never shown here — nothing local is ever automatically published). Reuses `RequestCard` so
+    "I prayed for you", encouragement/Scripture responses, saving, reporting and blocking all work the same way
+    they do on the Wall. Only mounted when a backend is configured. */
+export function AnsweredPrayersWall({ onSave, isSaved }: { onSave: (r: WallRequest) => Promise<void>; isSaved: (id: string) => Promise<boolean> }) {
+  const { community, session, profile } = useCommunity();
+  const [list, setList] = useState<WallRequest[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  const [exhausted, setExhausted] = useState(false);
+  const canAct = !!session && !!profile;
+
+  const reload = useCallback(async () => {
+    try { setErr(null); const page = await community.listWall('answered', { limit: PAGE }); setList(page); setExhausted(page.length < PAGE); } catch (e) { setErr(msg(e)); setList((cur) => cur ?? []); }
+  }, [community]);
+  useEffect(() => { void reload(); }, [reload]);
+
+  const loadMore = async () => {
+    const last = list?.[list.length - 1];
+    if (!last || more) return;
+    setMore(true);
+    try {
+      setErr(null);
+      const page = await community.listWall('answered', { limit: PAGE, before: last.createdAt });
+      setList((cur) => [...(cur ?? []), ...page.filter((p) => !(cur ?? []).some((c) => c.id === p.id))]);
+      setExhausted(page.length < PAGE);
+    } catch (e) { setErr(msg(e)); }
+    setMore(false);
+  };
+
+  return (
+    <View>
+      {!session && <Banner title="You are browsing as a guest" text="You can read these testimonies and see how God has answered prayer. To respond, pray for someone or share your own testimony, create a free account in Settings → Community account." />}
+      {err && <View><Text style={st.err} accessibilityRole="alert">{err}</Text><Button label="Try again" kind="ghost" onPress={() => void reload()} /></View>}
+      {list === null && <View accessibilityLabel="Loading answered prayers">{[0, 1].map((i) => <Skeleton key={i} height={120} radiusSize={radius.lg} style={{ marginBottom: space.lg }} />)}</View>}
+      {list?.length === 0 && !err && <StateCard icon="prayer" title="No answered prayers shared yet" text="When someone marks a Prayer Wall request answered, their testimony — if they choose to share one — appears here to encourage others." />}
+      {list?.map((r) => <RequestCard key={r.id} r={r} signedIn={canAct} onChanged={reload} onSave={onSave} isSaved={isSaved} />)}
+      {list && list.length > 0 && !exhausted && <Button label={more ? 'Loading…' : 'Load more'} kind="ghost" onPress={() => void loadMore()} />}
+    </View>
   );
 }
 
