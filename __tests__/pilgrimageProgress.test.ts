@@ -119,9 +119,9 @@ describe('pilgrimage progress — expanded chronological lesson architecture (it
   it('a genuine text-only lesson (item 6) completes through completeStop, counts toward journey completion and the daily streak, but never earns a Passport stamp', async () => {
     const stores = await freshStores();
     const journey = journeyById('footsteps-of-jesus')!;
-    const textOnlyStop = journey.stops.find((s) => !s.locationId)!;
+    const textOnlyStop = journey.stops.find((s) => s.eventId === 'prodigal-son')!;
     expect(textOnlyStop).toBeDefined(); // the journey really does contain a stop with no location at all
-    expect(textOnlyStop.eventId).toBe('prodigal-son');
+    expect(textOnlyStop.locationId).toBeUndefined();
 
     const before = await loadPilgrimage(stores.repo);
     const stampsBefore = { ...before.firstExploredAt };

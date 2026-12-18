@@ -1,6 +1,7 @@
 import { LOCATIONS } from '../data/locations';
 import { eraById, type Era } from './eras';
 import { JOURNEYS, PUBLISHED_JOURNEYS, stopId as stopIdOf, type JourneyDef } from './journeys';
+import { CURRICULUM_EVENTS, CURRICULUM_EVENT_SEQUENCE, CURRICULUM_PRIMARY_SCRIPTURE_COUNT } from './curriculumEvents';
 
 /**
  * A biblical event is not the same as a location (item 1/§1 of the Walk Through the Bible spec): one place can hold
@@ -65,6 +66,13 @@ export interface CanonicalEvent {
   summary?: string;
   /** An original reflection question for a text-only lesson (item 6), in place of a LocationPack's `reflection`. */
   reflection?: string;
+  /** Original historical/cultural background for a text-only lesson, in place of a LocationPack's own
+   * `historicalContext` claims — so missing video footage never blocks this part of a lesson either. */
+  historicalContext?: string;
+  /** Original geographical association for a text-only lesson (e.g. a real place the narrative names, even
+   * with no approved footage of it), in place of a LocationPack's `modernSetting`/`region`. Absent when the
+   * lesson genuinely has no real-world geography of its own (most parables). */
+  geography?: string;
   /**
    * How confidently this event's PLACE in the chronology is known — a distinct judgment from how confidently its
    * GEOGRAPHICAL site is identified (see `locationConfidence`). A well-attested site can still have an uncertain
@@ -109,6 +117,7 @@ const PRIMARY_SCRIPTURE_COUNT: Record<string, number> = {
   bethlehem: 1, // Luke's birth narrative is primary; Micah's prophecy and John 1:14 are supporting
   jordan: 1, // Matthew's baptism account is primary; John's testimony is a supporting witness to the same event
   cana: 1, // John's wine-miracle account is primary; Isaiah and Revelation are supporting thematic echoes
+  ...CURRICULUM_PRIMARY_SCRIPTURE_COUNT,
 };
 /**
  * Each event's explicit position within its own era (item 1 — "independently authored chronological ordering
@@ -144,6 +153,9 @@ const EVENT_SEQUENCE: Record<string, number> = {
   'parable-new-wine-old-wineskins': 47, 'parable-lamp-on-a-stand': 48, 'parable-friend-at-midnight': 49,
   'parable-two-debtors': 50, 'parable-shrewd-manager': 51, 'parable-rich-man-and-lazarus': 52,
   'parable-faithful-servant': 53, 'parable-sheep-and-goats': 54,
+  // The private curriculum repository's 219 newly-integrated lessons (src/pilgrimage/curriculumEvents.ts) —
+  // each already placed within its own era, continuing after every number above rather than colliding with it.
+  ...CURRICULUM_EVENT_SEQUENCE,
 };
 /** An event with no explicit EVENT_SEQUENCE entry (none today) would sort after every placed event in its era,
  * rather than colliding with #1 — honest "not yet sequenced" rather than a silent wrong placement. */
@@ -518,7 +530,7 @@ const LEGACY_IDS: Record<string, string[]> = {
 };
 
 export const CANONICAL_EVENTS: CanonicalEvent[] = [
-  ...TEXT_ONLY_EVENTS.map((e) => {
+  ...[...TEXT_ONLY_EVENTS, ...CURRICULUM_EVENTS].map((e) => {
     const sequence = EVENT_SEQUENCE[e.id] ?? UNSEQUENCED;
     return { ...e, legacyIds: LEGACY_IDS[e.id] ?? [], sequence, order: (e.era ? e.era.order : UNSEQUENCED) * 10_000 + sequence, primaryScriptureCount: PRIMARY_SCRIPTURE_COUNT[e.id] ?? e.scriptureRefs.length, reviewStatus: 'draft' as const };
   }),

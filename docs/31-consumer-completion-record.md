@@ -257,13 +257,96 @@ unchanged.
 
 ---
 
-**Status at end of this session:** Phases 1–9 have each had either live-device verification, a targeted
-code/test audit, or both. Phase 6 ended with a product decision to remove the PIN/recovery-key system
-entirely rather than ship it, cleanly reversing that session's own work with no risk to any private
-record (see Phase 6 above). The other concrete gaps found along the way (`longestStreak` test coverage,
-16 remaining parables) were fixed rather than just noted.
+**Status at end of this session (through Phase 6/PIN removal):** Phases 1–9 have each had either
+live-device verification, a targeted code/test audit, or both. Phase 6 ended with a product decision to
+remove the PIN/recovery-key system entirely rather than ship it, cleanly reversing that session's own
+work with no risk to any private record (see Phase 6 above). The other concrete gaps found along the way
+(`longestStreak` test coverage, 16 remaining parables) were fixed rather than just noted.
 Remaining external blockers are content/footage/review, not code: real Facebook/Instagram Reel URLs for
 biblical locations (Phase 1), real locations/footage or further location-less text lessons for 648 of 699
 Walk Through the Bible lessons (Phase 2), a named reviewer's sign-off on all draft content (Phases 2 & 3),
 and confirming real-device (non-simulator) notification delivery (Phase 8). Membership/billing/paywalls
 remain untouched, as instructed, for last.
+
+---
+
+## Phase 10 — Walk Through the Bible: private curriculum reconciliation (items 1 & 2 of the follow-up request)
+
+A full local clone of the private `FaithScroll-content` repository (`content/curriculum/`) was found to
+already hold a large body of prior curriculum drafting that this session's Phase 1/2 audit above did not
+know about. This phase reconciles that drafted material against the public app, distinguishing four
+distinct states the request asked to keep separate, and integrates what is genuinely ready without
+recreating any of it:
+
+- **Written drafts** — a lesson exists as JSON in the private repo's 12 era files
+  (`content/curriculum/genesis-to-revelation/*.json`): **265 lesson assignments, 261 unique
+  canonicalEventIds**, each with Scripture, a summary, historical/cultural context, a reflection
+  question, and an `editorialReviewStatus` of `"draft — not yet reviewed by a named theological, biblical
+  or historical reviewer"` — never anything stronger. Every one of the 223 lessons across those 12 files
+  has non-empty historical context; none has `geographicalAssociations` populated (a real, pre-existing
+  content gap in the drafts themselves, not introduced here).
+- **Complete lessons** — a draft with everything a text-only `CanonicalEvent` needs to stand on its own:
+  at least one real Scripture reference, a summary and a reflection. **214 of the 265** drafts qualify.
+  The other **5** (`septuagint-translation`, `jewish-groups-origins`, `roman-conquest-judea`,
+  `synagogue-system`, `jewish-diaspora` — all "World Before Jesus" historical-background material,
+  explicitly flagged `isSupplementaryHistoricalMaterial: true` in their own JSON) have zero Scripture
+  references at all. The architecture's own invariant (every canonical event anchors to real Scripture,
+  `pilgrimageEvents.test.ts`) was kept rather than weakened for these 5; they are excluded from this
+  integration pass as a known, deliberate gap — a future pass could add a distinct non-biblical
+  "historical note" content type if that's wanted, but none exists today.
+- **Integrated lessons** — a complete draft actually wired into the public app's `CANONICAL_EVENTS`. All
+  **214** complete drafts are now integrated: added as `src/pilgrimage/curriculumEvents.ts` (generated
+  from the private repo's own JSON, not hand-authored) and merged into `src/pilgrimage/events.ts`'s
+  `CANONICAL_EVENTS`, `EVENT_SEQUENCE` and `PRIMARY_SCRIPTURE_COUNT`. 4 drafts whose `canonicalEventId`
+  already existed as real located events (`jerusalem.pentecost`, `jordan.naaman`, `jordan.crossing`,
+  `jericho`) were skipped as already present — not recreated, per the request. `CanonicalEvent` gained two
+  new optional fields, `historicalContext` and `geography`, specifically so a text-only lesson can carry
+  the same historical/geographic teaching a located lesson gets from its `LocationPack` — missing footage
+  never blocks it (item 2). `geography` is left absent wherever a draft's own `geographicalAssociations`
+  was empty, rather than inventing placeholder text. `WalkThrough.tsx`'s `StopView` was updated to
+  actually render both new fields for a text-only stop (previously it rendered neither, even where a
+  draft already had historical context).
+  All 214 newly integrated Scripture references were verified to actually parse and resolve against the
+  bundled WEB dataset (new permanent test in `pilgrimageEvents.test.ts`, mirroring the equivalent check
+  `heart.test.ts` already does for For Your Heart cards) — none were fabricated or mistyped.
+- **Approved lessons** — none. Every event in this file, old and new, still carries `reviewStatus:
+  'draft'`; nothing here claims or fabricates editorial or reviewer approval, per the standing
+  instruction. `published: true` on a `JourneyDef` continues to mean only "demo-ready in a development
+  build", never "approved for real app users" (see the file's own header comment).
+
+**Journeys assembled from the newly integrated lessons** (`src/pilgrimage/journeys.ts`), using the
+private repo's own `relatedJourneys` tagging on each lesson (cross-checked by hand where that tagging was
+a blanket per-file tag rather than per-lesson — e.g. excluding `eutychus-raised`, a miracle performed by
+Paul, from "Miracles of Jesus" despite an earlier draft-assembly file grouping it there):
+
+| Journey | Before | After | Target | Notes |
+|---|---|---|---|---|
+| Moses and the Exodus | 0 (unpublished) | 27 | 30 | Now published |
+| The Journey of Abraham | 0 (unpublished) | 14 | 21 | Now published |
+| The Missionary Journeys of Paul | 0 (unpublished) | 18 | 21 | Now published |
+| The Kingdom of David | 0 (unpublished) | 19 | 21 | Now published |
+| The Seven Churches of Revelation | 0 (unpublished) | 7 | 7 | Now published, complete |
+| Women of the Bible | 0 (unpublished) | 14 | 30 | Now published; hand-picked across 4 eras, no single dedicated source file |
+| The Journey of Joseph | 0 (unpublished) | 11 | 14 | Now published |
+| In the Footsteps of Jesus | 11 | 24 | 40 | Expanded; see fix below |
+| Miracles of Jesus | 10 | 10 | 30 | Unchanged — every lesson actually tagged for this journey was already a public stop |
+| Parables of Jesus | 30 | 30 | 30 | Unchanged, already complete |
+| From Genesis to Revelation / The Bible's Big Story | 0 / 0 | 0 / 0 | 365 / 90 | Left unpublished — assembling these needs real curation of the whole library, not mechanical reuse |
+
+`src/pilgrimage/curriculum.ts`'s `CURRICULUM_TARGETS` gap strings were rewritten to describe this real
+state honestly (what's published and how many stops it has today, what specifically would still need new
+footage vs. new drafting) rather than the stale "nothing to reuse yet" text.
+
+**A genuine pre-existing defect was found and fixed while doing this:** "In the Footsteps of Jesus" had a
+stop `{ locationId: 'jericho' }` with no `eventId` — which resolves to Jericho's *general* event, and that
+general event is Joshua's conquest (a Promised-Land-era event; see `EVENT_ERA_OVERRIDES` in `events.ts`),
+not anything from the Gospels. A journey about Jesus was silently showing a Joshua story. Replaced with
+the two real Jesus-era sub-events at that same location, Zacchaeus and Bartimaeus, both now also present.
+
+**Verification:** `tsc --noEmit` clean. Full suite: **60/60 test suites, 737/737 tests** (`npx jest
+--runInBand`) — two pre-existing tests were updated because the state they asserted (an unpublished
+journey, a specific "first text-only stop") legitimately changed (`curriculum.test.ts` now checks
+`bibles-big-story`, which is still and deliberately unpublished; `pilgrimageProgress.test.ts` now locates
+its text-only-stop case by id rather than by position). Not yet committed to git as of this entry; see
+the top-level session summary for outstanding items (signed-catalog integration, Facebook-creator
+sourcing list, functional-test confirmation) still to follow.

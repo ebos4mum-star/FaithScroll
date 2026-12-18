@@ -26,8 +26,8 @@ describe('curriculum planning outline (item 7: editorial drafting, not fabricati
   });
 
   it('an unpublished journey reports zero reusable lessons and is never marked published', () => {
-    const moses = curriculumSummary().find((r) => r.journeyId === 'moses-and-the-exodus')!;
-    expect(moses.published).toBe(false);
-    expect(moses.reusable).toBe(0);
+    const bigStory = curriculumSummary().find((r) => r.journeyId === 'bibles-big-story')!;
+    expect(bigStory.published).toBe(false);
+    expect(bigStory.reusable).toBe(0);
   });
 });

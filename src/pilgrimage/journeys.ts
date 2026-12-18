@@ -43,30 +43,148 @@ export const JOURNEYS: JourneyDef[] = [
     estMinutes: 35,
     geographicalOverview: 'Judea and Galilee, roughly south to north and back: Bethlehem and Jerusalem in the Judean hill country, the Jordan Valley, then the towns and shoreline around the Sea of Galilee, returning to Jerusalem for the passion and resurrection.',
     published: true,
+    // Expanded from the original 11 located stops (item 1: reconciling the private curriculum repo's
+    // already-drafted, already-reviewed-as-draft lessons against the approved assignment for this journey,
+    // "in-the-footsteps-of-jesus.json" + the subset of already-public events tagged for it) into a full
+    // birth-to-ascension sequence. Several new stops are genuine text-only lessons (item 6: no location, no
+    // video — John the Baptist's ministry, the temptation, the choosing of the Twelve, the Transfiguration,
+    // Lazarus raised, the Last Supper, Peter's denial, the crucifixion, the road to Emmaus, the Great
+    // Commission/ascension) so missing footage never blocks them — Scripture, history and reflection only.
+    // The former bare `{ locationId: 'jericho' }` stop was a pre-existing mismatch (that bare event is Joshua's
+    // conquest, a Promised-Land-era event — see EVENT_ERA_OVERRIDES in events.ts — not a Jesus-era story) and
+    // is replaced here by its two real Jesus-era sub-events at the same place, Zacchaeus and Bartimaeus.
     stops: [
       { locationId: 'bethlehem' },
+      { locationId: 'bethlehem', eventId: 'bethlehem.magi' },
+      { eventId: 'john-the-baptist.ministry' },
       { locationId: 'jordan' },
-      { locationId: 'galilee' },
-      { locationId: 'capernaum' },
-      { locationId: 'feeding5000' },
-      { locationId: 'beatitudes' },
+      { eventId: 'temptation-in-wilderness' },
+      { eventId: 'calling-the-twelve' },
       { locationId: 'cana' },
-      { locationId: 'jericho' },
+      { locationId: 'capernaum' },
+      { locationId: 'beatitudes' },
+      { locationId: 'galilee' },
+      { locationId: 'feeding5000' },
+      { eventId: 'transfiguration' },
+      { eventId: 'lazarus-raised' },
       // A genuine text-only lesson (item 6): Luke's travel narrative places this parable during the journey toward
       // Jerusalem, and the parable itself names no real-world setting ("a certain man had two sons") — there is no
       // location to film or identify, so this stop has no locationId at all and is Scripture/teaching only.
       { eventId: 'prodigal-son' },
+      { locationId: 'jericho', eventId: 'jericho.zacchaeus' },
+      { locationId: 'jericho', eventId: 'jericho.bartimaeus' },
       { locationId: 'jerusalem' },
+      { eventId: 'last-supper' },
       { locationId: 'gethsemane' },
+      { eventId: 'peters-denial' },
+      { eventId: 'crucifixion' },
+      { locationId: 'jerusalem', eventId: 'jerusalem.empty-tomb' },
+      { eventId: 'emmaus-road' },
+      { eventId: 'great-commission-ascension' },
     ],
   },
-  // Prepared, not yet published: no approved stops with a catalog reel exist for these places yet.
-  { id: 'moses-and-the-exodus', title: 'Moses and the Exodus', intro: 'Egypt, the Red Sea crossing and the wilderness years toward Sinai.', estMinutes: 30, geographicalOverview: 'Egypt, the Sinai Peninsula and the wilderness between Egypt and Canaan.', published: false, stops: [] },
-  { id: 'journey-of-abraham', title: 'The Journey of Abraham', intro: 'From Ur and Haran to Canaan, a life of promises and journeys.', estMinutes: 25, geographicalOverview: 'Mesopotamia (Ur, Haran) south-west into Canaan.', published: false, stops: [] },
-  { id: 'pauls-missionary-journeys', title: "The Missionary Journeys of Paul", intro: 'Antioch, Ephesus, Corinth, Rome: the spread of the early church across the Roman world.', estMinutes: 40, geographicalOverview: 'The eastern and central Mediterranean: Asia Minor, Greece and Italy.', published: false, stops: [] },
-  { id: 'kingdom-of-david', title: 'The Kingdom of David', intro: "From the fields of Bethlehem to the throne in Jerusalem.", estMinutes: 20, geographicalOverview: 'Judea, centred on Bethlehem and Jerusalem.', published: false, stops: [] },
-  { id: 'seven-churches-of-revelation', title: 'The Seven Churches of Revelation', intro: 'Ephesus, Smyrna, Pergamum, Thyatira, Sardis, Philadelphia and Laodicea.', estMinutes: 30, geographicalOverview: 'Western Asia Minor (modern western Türkiye).', published: false, stops: [] },
-  { id: 'women-of-the-bible', title: 'Women of the Bible', intro: 'The places where Ruth, Mary, Mary Magdalene and others lived out their part of the story.', estMinutes: 25, geographicalOverview: 'Spans Judea and Galilee.', published: false, stops: [] },
+  // Item 1 — newly published from the private curriculum repo's already-drafted, approved-assignment lessons
+  // (content/curriculum/genesis-to-revelation/*.json): every stop below is a genuine text-only canonical event
+  // (src/pilgrimage/events.ts CURRICULUM_EVENTS), Scripture/history/reflection only, no location, no video, and
+  // missing footage never blocks any of them (item 2). Each is still a draft (reviewStatus), per item 7/docs/28 —
+  // `published: true` here means only "demo-ready in this dev build", exactly as the header above states.
+  {
+    id: 'moses-and-the-exodus', title: 'Moses and the Exodus',
+    intro: 'Egypt, the Red Sea crossing and the wilderness years toward Sinai.', estMinutes: 30,
+    geographicalOverview: 'Egypt, the Sinai Peninsula and the wilderness between Egypt and Canaan.',
+    published: true,
+    stops: [
+      { eventId: 'moses.birth-rescue' }, { eventId: 'moses.flees-midian' }, { eventId: 'moses.burning-bush' },
+      { eventId: 'moses.confronts-pharaoh' }, { eventId: 'plagues.part1' }, { eventId: 'plagues.part2' },
+      { eventId: 'plagues.part3' }, { eventId: 'passover.tenth-plague' }, { eventId: 'exodus.begins' },
+      { eventId: 'red-sea.crossing' }, { eventId: 'song-of-moses-miriam' }, { eventId: 'manna-and-quail' },
+      { eventId: 'water-from-rock-rephidim' }, { eventId: 'battle-with-amalek' }, { eventId: 'jethros-advice' },
+      { eventId: 'sinai.ten-commandments' }, { eventId: 'golden-calf' }, { eventId: 'moses-intercedes-tablets-renewed' },
+      { eventId: 'tabernacle-built' }, { eventId: 'day-of-atonement' }, { eventId: 'twelve-spies' },
+      { eventId: 'korahs-rebellion' }, { eventId: 'moses-strikes-rock' }, { eventId: 'bronze-serpent' },
+      { eventId: 'balaam-donkey' }, { eventId: 'moses-final-words' }, { eventId: 'moses-death-nebo' },
+    ],
+  },
+  {
+    id: 'journey-of-abraham', title: 'The Journey of Abraham',
+    intro: 'From Ur and Haran to Canaan, a life of promises and journeys.', estMinutes: 25,
+    geographicalOverview: 'Mesopotamia (Ur, Haran) south-west into Canaan.',
+    published: true,
+    stops: [
+      { eventId: 'abram.call' }, { eventId: 'abram.lot-separate' }, { eventId: 'abram.rescues-lot' },
+      { eventId: 'abram.covenant-stars' }, { eventId: 'abram.hagar-ishmael' }, { eventId: 'abram.covenant-circumcision' },
+      { eventId: 'abraham.three-visitors' }, { eventId: 'abraham.intercedes-sodom' }, { eventId: 'sodom.destruction' },
+      { eventId: 'isaac.birth' }, { eventId: 'hagar-ishmael.sent-away' }, { eventId: 'isaac.binding' },
+      { eventId: 'isaac.wife-rebekah' }, { eventId: 'abraham.death' },
+    ],
+  },
+  {
+    id: 'pauls-missionary-journeys', title: "The Missionary Journeys of Paul",
+    intro: 'Antioch, Ephesus, Corinth, Rome: the spread of the early church across the Roman world.', estMinutes: 40,
+    geographicalOverview: 'The eastern and central Mediterranean: Asia Minor, Greece and Italy.',
+    published: true,
+    stops: [
+      { eventId: 'paul.first-journey-begins' }, { eventId: 'paul.pisidian-antioch' }, { eventId: 'paul.stoned-lystra' },
+      { eventId: 'jerusalem-council' }, { eventId: 'paul.philippian-jailer' }, { eventId: 'paul.athens-areopagus' },
+      { eventId: 'paul.corinth' }, { eventId: 'paul.ephesus-riot' }, { eventId: 'eutychus-raised' },
+      { eventId: 'paul.arrested-jerusalem' }, { eventId: 'paul.before-agrippa' }, { eventId: 'paul.shipwreck-malta' },
+      { eventId: 'paul.in-rome' }, { eventId: 'romans.justification-by-faith' }, { eventId: 'romans.nothing-separates' },
+      { eventId: 'ephesians.armor-of-god' }, { eventId: 'philippians.joy-in-chains' }, { eventId: '1corinthians.love-chapter' },
+    ],
+  },
+  {
+    id: 'kingdom-of-david', title: 'The Kingdom of David',
+    intro: "From the fields of Bethlehem to the throne in Jerusalem.", estMinutes: 20,
+    geographicalOverview: 'Judea, centred on Bethlehem and Jerusalem.',
+    published: true,
+    stops: [
+      { eventId: 'hannahs-prayer' }, { eventId: 'samuel.called' }, { eventId: 'ark.captured-returned' },
+      { eventId: 'israel.demands-king' }, { eventId: 'saul.anointed' }, { eventId: 'saul.rejected' },
+      { eventId: 'david.anointed' }, { eventId: 'david.goliath' }, { eventId: 'david.jonathan-covenant' },
+      { eventId: 'david.spares-saul' }, { eventId: 'death-of-saul-jonathan' }, { eventId: 'david.king-over-israel' },
+      { eventId: 'david.captures-jerusalem' }, { eventId: 'ark.to-jerusalem' }, { eventId: 'davidic-covenant' },
+      { eventId: 'david.bathsheba' }, { eventId: 'nathan.confronts-david' }, { eventId: 'absaloms-rebellion' },
+      { eventId: 'davids.census' },
+    ],
+  },
+  {
+    id: 'seven-churches-of-revelation', title: 'The Seven Churches of Revelation',
+    intro: 'Ephesus, Smyrna, Pergamum, Thyatira, Sardis, Philadelphia and Laodicea.', estMinutes: 30,
+    geographicalOverview: 'Western Asia Minor (modern western Türkiye).',
+    published: true,
+    stops: [
+      { eventId: 'letter-to-ephesus' }, { eventId: 'letter-to-smyrna' }, { eventId: 'letter-to-pergamum' },
+      { eventId: 'letter-to-thyatira' }, { eventId: 'letter-to-sardis' }, { eventId: 'letter-to-philadelphia' },
+      { eventId: 'letter-to-laodicea' },
+    ],
+  },
+  {
+    id: 'women-of-the-bible', title: 'Women of the Bible',
+    intro: 'The places where Ruth, Mary, Mary Magdalene and others lived out their part of the story.', estMinutes: 25,
+    geographicalOverview: 'Spans Judea and Galilee.',
+    published: true,
+    // No single era file is dedicated to this theme (unlike the journeys above); these stops are hand-picked
+    // across four already-drafted era files by woman/story, not mechanically reused — see docs/31.
+    stops: [
+      { eventId: 'abram.hagar-ishmael' }, { eventId: 'hagar-ishmael.sent-away' }, { eventId: 'judah-tamar' },
+      { eventId: 'deborah-barak' }, { eventId: 'ruth.naomi' }, { eventId: 'ruth.gleaning-boaz' },
+      { eventId: 'ruth.redeemer' }, { eventId: 'hannahs-prayer' }, { eventId: 'david.bathsheba' },
+      { eventId: 'esther.becomes-queen' }, { eventId: 'hamans-plot' }, { eventId: 'esther.for-such-a-time' },
+      { eventId: 'esther.banquet-reversal' }, { eventId: 'purim-established' },
+    ],
+  },
+  {
+    id: 'journey-of-joseph', title: 'The Journey of Joseph',
+    intro: 'From a Canaanite pit to the courts of Egypt.', estMinutes: 15,
+    geographicalOverview: 'Canaan to Egypt.',
+    published: true,
+    stops: [
+      { eventId: 'joseph.dreams-sold' }, { eventId: 'judah-tamar' }, { eventId: 'joseph.potiphars-house' },
+      { eventId: 'joseph.prison-dreams' }, { eventId: 'joseph.pharaohs-dreams' }, { eventId: 'joseph.brothers-first-egypt' },
+      { eventId: 'joseph.benjamin-brought' }, { eventId: 'joseph.reveals-himself' }, { eventId: 'jacob.family-to-egypt' },
+      { eventId: 'jacob.blesses-sons-dies' }, { eventId: 'joseph.death' },
+    ],
+  },
   {
     id: 'miracles-of-jesus', title: 'The Miracles of Jesus',
     intro: 'The towns and shoreline where Jesus healed, fed and calmed storms — the same real places as "In the Footsteps of Jesus", gathered here around one theme.',
@@ -93,7 +211,6 @@ export const JOURNEYS: JourneyDef[] = [
   },
   { id: 'genesis-to-revelation', title: 'From Genesis to Revelation', intro: 'A long-form journey across the whole biblical story, place by place.', estMinutes: 90, geographicalOverview: 'The whole biblical world, Mesopotamia to Rome.', published: false, stops: [] },
   { id: 'bibles-big-story', title: "The Bible's Big Story", intro: 'A shorter walk through the whole biblical narrative, one major place at a time.', estMinutes: 45, geographicalOverview: 'The whole biblical world, at a higher level than Genesis to Revelation.', published: false, stops: [] },
-  { id: 'journey-of-joseph', title: 'The Journey of Joseph', intro: 'From a Canaanite pit to the courts of Egypt.', estMinutes: 15, geographicalOverview: 'Canaan to Egypt.', published: false, stops: [] },
   {
     id: 'parables-of-jesus', title: 'Parables of Jesus',
     intro: "Jesus's best-known stories, told in everyday scenes a crowd would recognise — a farmer, a shepherd, a king's feast — with Scripture and reflection for each, and no location to visit, since the parables themselves name none.",

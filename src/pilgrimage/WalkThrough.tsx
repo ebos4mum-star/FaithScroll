@@ -173,6 +173,10 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
       </PubSection>
       {pack && <PubSection title="The story">{pack.story.slice(0, 2).map((p, i) => <Para key={i} lede={i === 0}>{p}</Para>)}</PubSection>}
       {pack && <PubSection title="Historical context"><ClaimBlock claims={pack.historicalContext} /></PubSection>}
+      {/* A text-only lesson (item 6) has no LocationPack to supply this from, so missing video footage never
+          blocks it either — straight from the canonical event's own original writing, same as Scripture/Reflect. */}
+      {!pack && event?.historicalContext && <PubSection title="Historical context"><Para>{event.historicalContext}</Para></PubSection>}
+      {!pack && event?.geography && <PubSection title="Geography"><Para>{event.geography}</Para></PubSection>}
       {pack && (
         <PubSection title="Explore the place">
           <View style={s.exploreRow}>

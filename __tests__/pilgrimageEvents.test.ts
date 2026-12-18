@@ -2,6 +2,8 @@ import { ERAS, eraById } from '../src/pilgrimage/eras';
 import { CANONICAL_EVENTS, eventById, eventsForLocation, eventsForJourney, adjacentEvents, journeysForEvent, chronologicalOrder, timeline, reelsForEvent } from '../src/pilgrimage/events';
 import { journeyById, stopId } from '../src/pilgrimage/journeys';
 import { LOCATIONS } from '../src/data/locations';
+import { parseRef } from '../src/scripture/ref';
+import { getPassage } from '../src/scripture/bible';
 
 describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
   test('twelve eras, uniquely ordered and ided, per the approved chronological framework', () => {
@@ -25,6 +27,22 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
     }
     expect(eventById('capernaum')?.title).toBe('Capernaum');
     expect(eventById('not-a-real-place')).toBeUndefined();
+  });
+
+  test('every event id is unique across the whole app (located events and every batch of hand-authored text-only lessons)', () => {
+    const ids = CANONICAL_EVENTS.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  test('every text-only lesson\'s scriptureRefs actually parse and resolve against the bundled WEB dataset (no typos, no missing verses) — including the curriculum-repository batch', async () => {
+    for (const e of CANONICAL_EVENTS) {
+      if (e.locationIds.length > 0) continue; // located events already get this coverage via their LocationPack's own tests
+      for (const ref of e.scriptureRefs) {
+        const p = parseRef(ref);
+        expect(p).toBeTruthy();
+        expect(await getPassage(p!)).toBeTruthy();
+      }
+    }
   });
 
   test('an event\'s chronological order is its own explicitly authored sequence, never derived from any journey\'s stop order (item 1: journey ordering consumes canonical events, not the reverse)', () => {
