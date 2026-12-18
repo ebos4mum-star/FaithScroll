@@ -137,11 +137,10 @@ export const JOURNEYS: JourneyDef[] = [
       { eventId: 'abraham.three-visitors' }, { eventId: 'abraham.intercedes-sodom' }, { eventId: 'sodom.destruction' },
       { eventId: 'isaac.birth' }, { eventId: 'hagar-ishmael.sent-away' }, { eventId: 'isaac.binding' },
       { eventId: 'isaac.wife-rebekah' }, { eventId: 'abraham.death' },
-      // Items 1 & 2: reuses the already-drafted Jacob/Esau sequence (already used by genesis-to-revelation and
-      // bibles-big-story) to extend this journey into the next patriarchal generation — no new content needed.
-      { eventId: 'jacob-esau.birth-birthright' }, { eventId: 'jacob.stolen-blessing' }, { eventId: 'jacob.ladder-bethel' },
-      { eventId: 'jacob.laban-leah-rachel' }, { eventId: 'jacob.flees-laban' }, { eventId: 'jacob.wrestles-renamed-israel' },
-      { eventId: 'jacob-esau.reconciled' },
+      // Item 1 (2026 editorial-fit pass): a prior pass had extended this journey with Jacob/Esau stops to reach
+      // its 21-lesson target — on review, Jacob's own story happens after Abraham's death and does not genuinely
+      // belong in "The Journey of ABRAHAM" (see curriculum.ts's honest gap note: this journey's real, Abraham-
+      // specific content stops at 14; the remaining 7 would need genuinely new lessons, not a generational stretch).
     ],
   },
   {
@@ -172,9 +171,10 @@ export const JOURNEYS: JourneyDef[] = [
       { eventId: 'david.captures-jerusalem' }, { eventId: 'ark.to-jerusalem' }, { eventId: 'davidic-covenant' },
       { eventId: 'david.bathsheba' }, { eventId: 'nathan.confronts-david' }, { eventId: 'absaloms-rebellion' },
       { eventId: 'davids.census' },
-      // Item 2: reuses the already-drafted Solomon succession events (already used by genesis-to-revelation and
-      // bibles-big-story) to carry David's kingdom through to his son's enthronement — no new content needed.
-      { eventId: 'solomon.wisdom-request' }, { eventId: 'solomon.temple-built' },
+      // Item 1 (2026 editorial-fit pass): the earlier Solomon-succession reuse here did not genuinely belong to
+      // "The Kingdom of DAVID" (it is the next king's reign, not David's own). Replaced with two of David's own
+      // psalms, already drafted and already used elsewhere in the app — a genuine fit, no new content needed.
+      { eventId: 'psalm23.shepherd' }, { eventId: 'psalm51.davids-repentance' },
     ],
   },
   {

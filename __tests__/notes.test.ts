@@ -6,7 +6,7 @@ import type { SqlDb } from '../src/db/types';
 import { parseMediaUrl } from '../src/media/registry';
 import { LOCATIONS } from '../src/data/locations';
 import type { Post } from '../src/types';
-import { snapshotFromPost, parseTopics } from '../src/notes/snapshot';
+import { snapshotFromPost, snapshotFromPassage, snapshotFromPassageWithPost, isPassageNote, parseTopics } from '../src/notes/snapshot';
 import { BackupError, buildBackup, notesToMarkdown, parseBackup } from '../src/notes/backup';
 
 /**
@@ -65,6 +65,18 @@ describe('snapshot', () => {
     expect(parseTopics(' Faith, faith ;Healing\n  Joy  ,, ')).toEqual(['Faith', 'Healing', 'Joy']);
     expect(parseTopics(Array.from({ length: 30 }, (_, i) => `t${i}`).join(',')).length).toBe(12);
   });
+  it('snapshotFromPassage captures a journey-stop note about Scripture alone, with no post or location at all', () => {
+    const s = snapshotFromPassage('Numbers 17:1-11');
+    expect(s).toMatchObject({ postId: 'scripture:Numbers 17:1-11', mediaProvider: 'scripture', mediaFormat: 'passage', biblicalLocation: null });
+    expect(s.scripture).toEqual(['Numbers 17:1-11']);
+    expect(isPassageNote(s)).toBe(true);
+    expect(isPassageNote(snapshotFromPost(post('capernaum')))).toBe(false);
+  });
+  it('snapshotFromPassageWithPost keeps the passage first, ahead of the post\'s own references', () => {
+    const s = snapshotFromPassageWithPost('Mark 1:29-31', post('capernaum'));
+    expect(s.scripture[0]).toBe('Mark 1:29-31');
+    expect(s.scripture).toContain('Mark 1:21-28');
+  });
 });
 
 describe('My Bible Notes (SQLite)', () => {
@@ -81,6 +93,30 @@ describe('My Bible Notes (SQLite)', () => {
   it('rejects empty notes', async () => {
     const repo = await fresh();
     await expect(repo.createNote(snapshotFromPost(post('cana')), '   ')).rejects.toThrow();
+  });
+
+  it('a journey-stop study note (no post, Scripture reference only) saves, reopens by searchNotes, edits and survives a fresh repository instance (item 2: distinct from a Reel note\'s own code path)', async () => {
+    const repo = await fresh();
+    const n = await repo.createNote(snapshotFromPassage('Numbers 17:1-11'), 'Aaron did not choose this; God confirmed it.', ['Trust'], 1000);
+    expect(n.body).toBe('Aaron did not choose this; God confirmed it.');
+
+    // Reopening: the journey-stop UI looks notes up by scripture reference (NoteSheet's `passage` branch), never by postId.
+    const found = await repo.searchNotes({ scripture: 'Numbers 17:1-11' });
+    expect(found).toHaveLength(1);
+    expect(found[0].postId).toBe('scripture:Numbers 17:1-11');
+    expect(found[0].biblicalLocation).toBeNull(); // a text-only lesson has no location, and must never fabricate one
+
+    // Editing: same path a real edit-and-save would take.
+    const edited = (await repo.updateNote(n.uid, { body: 'Aaron did not choose this; God confirmed it. Still true today.' }, 2000))!;
+    expect(edited.body).toContain('Still true today');
+    expect(edited.updatedAt).toBe(2000);
+
+    // Persistence across restart: a fresh Repository instance over the SAME underlying db (not a new one),
+    // exactly what re-opening the app does — proves this is real storage, not in-memory component state.
+    const reopened = new Repository(repo.db);
+    const again = await reopened.searchNotes({ scripture: 'Numbers 17:1-11' });
+    expect(again).toHaveLength(1);
+    expect(again[0].body).toContain('Still true today');
   });
 
   it('editing changes body/topics/updatedAt but never the saved references', async () => {

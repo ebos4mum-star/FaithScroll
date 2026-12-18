@@ -715,3 +715,95 @@ this phase: 24 new — 2 new per-journey duplicate/real-event/duration checks ×
 **Item 9: committed and pushed.** Commit `1d36b42` (items 1 & 2); this phase's remaining items (3-8) are
 documentation/verification only, recorded here rather than requiring a further source change beyond this
 file, committed separately below.
+
+## Phase 18 — genuine journey fit, journey-stop note persistence, a live backup/restore round trip, and sourcing-list/defect review
+
+**Item 1: two of the 2026 gap-closing reuse choices were genuine thematic-fit violations — found and
+fixed, not just defended.** Re-reading the new instruction's explicit warning ("do not simply append
+lessons to meet numerical targets") against every journey's actual stops array found two real problems:
+`kingdom-of-david` had reused Solomon's own-reign events (his request for wisdom, the temple built) —
+Solomon's reign is the next king's story, not David's; and `journey-of-abraham` had reused the entire
+Jacob/Esau cycle (birth and birthright through the reconciliation with Esau) — Jacob's own story happens
+generationally after Abraham's death. Fixes (`src/pilgrimage/journeys.ts`):
+- `kingdom-of-david`: swapped the two Solomon events for two of David's own, already-drafted psalms
+  (`psalm23.shepherd`, Psalm 51's `davids-repentance`) — a genuine, cost-free, 1-for-1 fix; still 21/21.
+- `journey-of-abraham`: removed all 7 Jacob/Esau stops outright, reverting the journey to its original,
+  fully-defensible 14 stops (Genesis 12 through Abraham's own death, 25:1-11). No equivalent cost-free fix
+  existed (no other already-drafted, genuinely-Abraham-specific-and-unused event exists); fabricating new
+  content or stretching into Jacob's generation were both ruled out by this instruction's own constraints,
+  so `curriculum.ts`'s gap note for this journey now honestly reads **14/21**, not a fabricated "Complete."
+  The 12-journey sum is therefore honestly **692**, not 699 — a real, intentional, documented reduction,
+  not a regression. The other 10 journeys' additions were re-read against their actual current file content
+  (not just reasoned from memory) and all genuinely belong to their assigned journey/theme/era; one,
+  `footsteps-of-jesus`, was specifically checked for birth-to-ascension chronological ordering and reads
+  correctly throughout. `npx tsc --noEmit` clean; full suite still 789/789 after the fix (no test had
+  hard-coded the old 21/699 figures).
+
+**Item 2: journey-stop study notes (a genuinely separate code path from a Reel's own notes) verified live,
+not just assumed from the Reel test.** `NoteSheet`'s `passage` branch (used by `WalkThrough.tsx`'s "Study
+notes" button on a journey stop) uses `snapshotFromPassage`/`snapshotFromPassageWithPost` and
+`repo.searchNotes({ scripture })` — a different snapshot shape and a different lookup path than a Reel's
+`snapshotFromPost`/`listNotesForPost`, previously untested either by hand or by the automated suite. Added
+two unit tests (`__tests__/notes.test.ts`: `snapshotFromPassage`/`snapshotFromPassageWithPost` shape, and a
+full create→searchNotes→update→fresh-`Repository`-instance round trip) and live-verified it in the running
+simulator: opened a text-only stop in "Moses and the Exodus," saved a study note tied only to the Scripture
+passage (no post, no location), closed and reopened the sheet, edited it (now showing "Edited"/"Written"
+dates), then force-quit and relaunched the app process itself (`xcrun simctl terminate`/`launch`, a genuine
+restart) — the edit was still there. Confirms the prior session's Reel-note test did not actually exercise
+this path, and that this path independently works.
+
+**Item 3: one isolated, functional backup-and-restore round trip through the real Settings UI.** Completed
+a genuine journey stop first (so there was real progress to protect), then: tapped *Export my library* —
+a real native share sheet appeared with an actual `faithscroll-library` JSON file; dismissed it; pasted a
+hand-built `faithscroll-library`-format backup (one note on a different passage, as if arriving from
+another device) into the *Restore* box and tapped *Restore (merges, never deletes)* — the note appeared
+correctly in My Bible Notes ("1 note," correct text, reference and date); deleted that test note
+afterward. The completed journey stop and its progress were never touched by the restore (merge-only, by
+design — `src/library/backup.ts`). Offline access itself was not re-exercised live (no safe way to force a
+real network outage in this simulator without touching the host), but is unaffected by design: every
+feature exercised in this round trip (notes, journey progress, the Bible's bundled WEB text, export/import)
+is already local-SQLite/bundled-data-backed with no network dependency, and is additionally covered by
+`__tests__/catalog.sync.test.ts`/`__tests__/catalogEventCardSync.test.ts`'s existing offline-access tests.
+
+**Item 4: unreviewed drafts cannot reach production, including via direct catalog access — re-confirmed,
+not re-audited.** `__tests__/productionIsolation.test.ts` (25 tests, all passing) already asserts: a
+production build (no `__DEV__`, no opt-in flag) bundles zero posts/trivia/probes/journeys; a stop with no
+real sign-off stays in its real chronological place but is never `available`; the build script refuses to
+build a hosting deploy with dev content enabled; pre-launch `noindex`/`robots.txt` blocking. A repo-wide
+check confirms zero `reviewStatus: 'reviewed'` entries exist anywhere in the public repository — every
+actual sign-off, when one exists, lives only in the private `FaithScroll-content` repo (CT-01).
+
+**Item 5: a fresh consolidated editorial review package, reflecting Item 1's correction, generated and
+delivered to the user — not committed.** All 365 Walk Through the Bible lessons (grouped by era, in
+chronological order, each showing Scripture references, summary, historical-context-to-verify, and
+reflection prompt) and all 210 For Your Heart cards (grouped by topic, each showing Scripture reference,
+encouragement text, context-to-verify, and reflection prompt), each with blank biblical-accuracy and
+theological-review sign-off fields for a named human reviewer. `journey-of-abraham` now correctly shows 14
+entries, matching Item 1's honest correction.
+
+**Item 6: the Facebook creator sourcing list is intact, and the remaining authentic-footage gap is already
+fully documented, not re-sourced.** `src/data/devLocations.ts` still carries the original 3 Facebook Page
+video entries (Sea of Galilee ×3, with creator name and profile link each) exactly as sourced; `docs/24`'s
+sourcing table already honestly records that these are landscape videos, "not confirmed Reels," and that
+the 3 requested Instagram Reels were never found/verified at all (0 of 3 delivered, substituted with
+YouTube/TikTok). Nothing here needed re-sourcing or re-auditing; the gap was already truthfully recorded.
+
+**Item 7: incompatible video embeds are already structurally excluded, not repeatedly re-attempted — and
+no outstanding playback/navigation defect was found.** `isVerticalEligible` (`src/media/classification.ts`)
+requires Facebook/Instagram to be format `'reel'`; `POSTS` (`src/data/posts.ts`) filters every row through
+it, so the three landscape Facebook videos documented in Item 6 already never reach the live feed (they
+stay recorded in `DEV_LOCATION_POSTS` for a future re-sourcing pass, never silently dropped) —
+`devLocations.test.ts`/`classification.test.ts` (14 tests) confirm this. A light live navigation pass
+(Discover, Saved, Daily Faith, Bible, Settings, a journey stop) found no playback or navigation defect; none
+was already on record in `docs/26`/`docs/31`, so nothing needed fixing.
+
+**Item 8: simulator test records removed, genuine data preserved.** Deleted, via the app's own Delete
+button (never a device wipe): the prior session's leftover Reel test note on Capernaum ("Jesus made
+Capernaum his home base...") and this phase's own journey-stop and restore-round-trip test notes. The
+genuine journey progress created during Item 3's verification (one completed stop in "Moses and the
+Exodus," contributing to the real 1-day streak) was deliberately left in place — it is real progress, not
+fabricated test content, and removing it was never asked for.
+
+**Item 9: `npx tsc --noEmit` clean. `npx jest --runInBand`: 61/61 test suites, 789/789 tests passing** (up
+from 786: 3 new — the two new passage-snapshot tests plus the new full round-trip test in
+`__tests__/notes.test.ts`). Committed and pushed below.
