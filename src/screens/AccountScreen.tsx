@@ -92,7 +92,7 @@ export function AccountScreen({ onOpenPrayerWall }: { onOpenPrayerWall?: () => v
 
       <Section title="Privacy information">
         <Text style={st.fine}>Your community identity is anonymous by design: it is not tied to an email, phone number, display name or any other personal detail — everyone appears to everyone else as “Anonymous.” It is kept on this device and in FaithScroll's database only as long as you keep it.</Text>
-        <Text style={st.fine}>Because nothing identifies you, there is no way to sign back in as the same identity on another device, or after uninstalling the app or clearing its data — it is gone for good. Your device PIN and the Export & restore backup are both separate, on-device features and do not recover a community identity.</Text>
+        <Text style={st.fine}>Because nothing identifies you, there is no way to sign back in as the same identity on another device, or after uninstalling the app or clearing its data — it is gone for good. The Export & restore backup is a separate, on-device feature and does not recover a community identity.</Text>
         <Text style={st.fine}>There is no ordinary “sign out” here, since signing out of an identity that cannot be signed back into would mean losing it by accident. If you want it gone for good, use Delete my community data below.</Text>
         <Text style={st.fine}>Being publicly Anonymous does not remove accountability: your identity is still attached to everything you share internally, so abuse can be stopped and moderators can act on a serious report.</Text>
       </Section>

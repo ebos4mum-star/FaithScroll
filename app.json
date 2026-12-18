@@ -11,8 +11,7 @@
       "bundleIdentifier": "app.faithscroll.mobile",
       "buildNumber": "1",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
-        "NSFaceIDUsageDescription": "Unlock FaithScroll with Face ID instead of your PIN."
+        "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,

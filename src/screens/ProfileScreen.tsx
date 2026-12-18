@@ -35,15 +35,13 @@ import { GuidelinesScreen } from './GuidelinesScreen';
 import { LegalScreen } from './LegalScreen';
 import { LEGAL_DOCS } from '../legal/content';
 import { NotificationsScreen } from './NotificationsScreen';
-import { SecurityScreen } from './SecurityScreen';
 import { useCommunity } from '../community/context';
 import { BackBar, Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section, k } from '../ui/kit';
 import { Column } from '../feed/Publication';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
-type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support' | 'notifications' | 'guidelines' | 'safety' | 'privacy' | 'terms' | 'contact' | 'about' | 'security';
+type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support' | 'notifications' | 'guidelines' | 'safety' | 'privacy' | 'terms' | 'contact' | 'about';
 const MENU: [View_, string, string, IconName][] = [
-  ['security', 'Privacy & Security', 'Optional PIN protection for your private records', 'shield'],
   ['history', 'Viewing history', 'Used for on-device suggestions only', 'history'],
   ['notifications', 'Notifications', 'Replies, prayers and moderator notices (in-app only)', 'bell'],
   ['guidelines', 'Community guidelines', 'How we pray for and encourage one another', 'help'],
@@ -59,7 +57,7 @@ const MENU: [View_, string, string, IconName][] = [
 ];
 
 const GROUPS: [string, View_[]][] = [
-  ['Your device', ['security', 'settings', 'data', 'history']],
+  ['Your device', ['settings', 'data', 'history']],
   ['Community', ['account', 'notifications', 'guidelines']],
   ['Privacy, help and legal', ['privacy', 'safety', 'terms', 'contact', 'about']],
   ['Support', ['support']],
@@ -68,7 +66,7 @@ const GROUPS: [string, View_[]][] = [
 const SubCtx = createContext<{ label: string; bare: boolean }>({ label: 'Settings', bare: false });
 
 /** Settings: account, privacy and consent, backup, appearance, help and legal. Opens from the gear on Home. */
-export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPrayerWall, muted, onMutedChange, onPrefsChanged, onLockNow, onSecurityChanged, onReplayOnboarding }: { active?: boolean; onClose: () => void; onOpenPost: (id: string) => void; onOpenPrayerWall: () => void; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void; onLockNow?: () => void; onSecurityChanged?: () => void; onReplayOnboarding?: () => void }) {
+export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPrayerWall, muted, onMutedChange, onPrefsChanged, onReplayOnboarding }: { active?: boolean; onClose: () => void; onOpenPost: (id: string) => void; onOpenPrayerWall: () => void; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void; onReplayOnboarding?: () => void }) {
   const [view, setView] = useState<View_>('menu');
   useBackHandler(active && view !== 'menu', () => setView('menu'));
   const { community, session } = useCommunity();
@@ -84,14 +82,6 @@ export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPraye
   if (view === 'about') return <Sub title="About this version" back={() => setView('menu')}><AboutScreen onReplayOnboarding={onReplayOnboarding ? () => { onReplayOnboarding(); onClose(); } : undefined} /></Sub>;
   if (view === 'support') return <Sub title="Support FaithScroll" back={() => setView('menu')}><SupportScreen /></Sub>;
   if (view === 'account') return <Sub title="Community settings" back={() => setView('menu')}><AccountScreen onOpenPrayerWall={onOpenPrayerWall} /></Sub>;
-  if (view === 'security') {
-    return (
-      <View style={{ flex: 1 }}>
-        <BackBar label="Settings" onPress={() => setView('menu')} />
-        {stores ? <SecurityScreen repo={stores.repo} onLockNow={() => { onLockNow?.(); onClose(); }} onSecurityChanged={() => onSecurityChanged?.()} /> : <Page><Column><Empty text="Opening your library…" /></Column></Page>}
-      </View>
-    );
-  }
   if (view === 'menu') {
     return (
       <View style={{ flex: 1 }}>

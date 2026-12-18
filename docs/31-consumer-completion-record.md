@@ -122,7 +122,66 @@ was fabricated; the publication gate (`isCardApproved`, dual sign-off) is untouc
 
 ---
 
-## Phase 6 — Optional PIN protection (app-switcher privacy)
+## Phase 5 — Biblical Passport / streaks / achievements
+
+Audited `__tests__/pilgrimageProgress.test.ts` (9 tests, pre-existing): unique per-location Passport
+stamps with dedup, shared-canonical-lesson completion counting toward every journey that lists it,
+journey completion using stop identity (not just a location count), progress-only-grows + earliest-date-
+kept on restore/merge, `cleanPilgrimageState` rejecting corrupt backup data, achievements derived purely
+from durable progress, text-only lessons completing without a Passport stamp, and a full
+`savePilgrimage`/`loadPilgrimage` repository round-trip. All already covered and passing.
+
+**Found and fixed a real gap: `longestStreak` (`src/daily/streak.ts`) had zero test coverage**, unlike its
+sibling `dayStreak` (which the "unified local-day streak" requirement already had 7 cases for). This is
+the function behind the "longest streak" achievement requirement. Added 4 cases to
+`__tests__/bible.test.ts`: independence from an unfinished/shorter recent run, no inflation from
+duplicate or out-of-order day rows (exactly what a backup merge could produce), a missed day not bridging
+the gap around it, and a month boundary. Confirmed separately that `longestStreak` is derived live from
+the same durable day records `pilgrimageProgress.test.ts` already round-trips through backup/restore, so
+there is no separate persistence path to verify. `tsc` clean; full suite 62/62, 756/756.
+
+---
+
+## Phase 6 — Optional PIN protection: REMOVED (superseding product decision)
+
+**Product decision, later in this same effort: remove the custom PIN/recovery-key system entirely.**
+FaithScroll is a Bible and spiritual-discovery app; the PIN/recovery-key/biometric experience below was
+judged unnecessary complexity for that product. Everything under "Built and verified, now removed" below
+describes work that existed and was verified during this session, then was deliberately taken back out —
+kept here as history, not as current status. **Phase 6 is now closed as "removed by product decision," not
+"complete."**
+
+What was removed: PIN creation/confirmation, the PIN unlock screen, recovery keys and the recovery
+screen, Change PIN, Disable PIN, Automatic locking, Lock Now, the one-time "set up a PIN" invitation
+(`src/security/privacyInvite.ts` and its `PrivacyInviteSheet`), and the app-switcher privacy cover added
+below (no longer needed once there is nothing to gate). The entire `src/security/` module and
+`src/screens/SecurityScreen.tsx` were deleted; `__tests__/pin.test.ts` and `__tests__/securitySettings.test.ts`
+were deleted with them; the now-unused `@noble/hashes` and `expo-local-authentication` dependencies and
+the `NSFaceIDUsageDescription` Info.plist entry were removed.
+
+**No encryption keys or credentials for existing records were ever at risk, by design.** `pin.ts`'s own
+doc comment was explicit about this even while the feature existed: *"This gates the app's UI... it does
+not re-encrypt the on-disk SQLite database row-by-row."* The PIN was a UI gate only — a keychain-stored
+PBKDF2 hash of the PIN plus a separate recovery-key hash, both under keys like `faithscroll.pin.v1`. No
+private record (prayers, reflections, notes, bookmarks, highlights, journey progress, achievements) was
+ever encrypted by or dependent on that keychain entry; all of it lives in the same plain on-device SQLite
+`library`/`prefs` tables it always has, completely untouched by this removal. An existing user who had PIN
+protection on simply stops seeing an unlock screen — the stale keychain entries and the now-inert
+`security.pinEnabled` preference flag are harmless leftovers (nothing reads them anymore) and were left in
+place rather than actively wiped, exactly so nothing resembling a credential or key is deleted. No
+replacement authentication or locking system was introduced. Community anonymous session storage
+(`src/community/secureStore.ts`, which also uses the platform keychain for a different purpose — the
+Supabase auth session, not a PIN) and Export & restore backup/restore and the "data"
+(privacy/deletion) screen are entirely separate code paths and were not touched.
+
+Interface copy updated to match: the Settings menu's "Privacy & Security" row and its "Your device" group
+membership are gone; `AccountScreen`'s privacy note no longer references "Your device PIN" (now just
+mentions the Export & restore backup). `tsc` clean; full suite now 60/60 suites, 735/735 tests (down from
+62/756 before removal, matching the two deleted PIN-specific test files).
+
+---
+
+### History: what Phase 6 built and verified, before the removal decision above
 
 **Found and fixed a genuine gap: nothing hid app content from the OS app-switcher snapshot.**
 `src/security/useAppLock.ts` only decides whether the PIN-unlock screen reappears once the app returns to
@@ -160,12 +219,51 @@ be opened the Bible tab). Fixed by giving `Page` (`src/ui/kit.tsx`) an optional 
 
 ---
 
-Not yet started this session (update as work proceeds):
+## Phase 4, 7, 8 — Bible experience, backup/restore/offline, notifications
 
-4. Bible experience (Read/Scroll, offline, search, highlights, notes, etc.) — verify against existing
-   tests.
-5. Biblical Passport / streaks / achievements — verify, fix genuine defects only.
-7. Backup/restore/offline — real round-trip tests with isolated records.
-8. Notifications — verify scheduling/cancellation/permissions; distinguish simulator vs device delivery.
-9. Consumer polish — fix concretely broken things found along the way; no redesign. (One item already
-   found and fixed under Phase 6 above: the Disable-PIN form's missing auto-scroll.)
+Audited via `__tests__` coverage rather than fresh live verification (no new gaps found, so no new code
+changes were needed):
+
+- **Phase 4 (Bible):** `bible.test.ts`, `bibleReader.test.ts`, `scripture.test.ts`, `scripture.ui.test.tsx`
+  cover Read/Scroll reading-position sync, offline WEB-dataset access, search, highlights, bookmarks,
+  notes, and Scripture-to-location/Reel/journey connections.
+- **Phase 7 (backup/restore/offline):** spread across domains rather than one file —
+  `library.test.ts`, `consentWipe.test.ts`, `notes.test.ts`, `nativeFiles.test.ts`, plus the
+  domain-specific round-trips already covered under Phases 3/5 above (`heart.test.ts`'s
+  `cleanHeartState`/`mergeHeart`, `pilgrimageProgress.test.ts`'s `savePilgrimage`/`loadPilgrimage`).
+  `phase2.test.ts`'s "library backup" case explicitly rejects a foreign/invalid backup file.
+- **Phase 8 (notifications):** `src/daily/reminders.ts` is small and fully covered —
+  `applyReminder`/`migrateLegacyReminders` tested in `phase2.test.ts` and `heart.test.ts` (Five Minutes
+  and Encouragement reminders scheduled/cancelled independently, legacy-id migration, invalid-time and
+  permission-denied paths leaving any existing reminder untouched). `scheduleDaily` uses
+  `expo-notifications`' `SchedulableTriggerInputTypes.DAILY`, which is inherently local-timezone-based —
+  nothing to migrate for timezone handling. `cancelAllReminders` is wired into the clear-data path.
+  Community in-app notifications have their own `NotificationsScreen`. Real on-device delivery (as
+  opposed to scheduling logic) cannot be confirmed from a simulator or this audit — flagged as a genuine
+  external verification gap, not a code defect, same caveat the project's own `docs/00-status-matrix.md`
+  already carries for this.
+
+No `.skip`/`xit`/`xdescribe` found anywhere in `__tests__/` at any point this session.
+
+## Phase 9 — Consumer polish
+
+One concrete defect was found and fixed during live Phase 6 testing (the Disable-PIN form's missing
+auto-scroll, tapping it landed on the tab bar underneath) — moot now that the whole PIN/Disable-PIN
+screen has since been removed by the Phase 6 product decision above, but it's recorded here since it was
+real, verified work at the time. No other broken buttons/navigation/accessibility/loading/empty/
+offline-state defects were found in the screens exercised this session (Settings, Home, Bible, Discover,
+Daily Faith tabs). 3-tab navigation and visual identity (wordmark, milky scrim, black Reel viewport) are
+unchanged.
+
+---
+
+**Status at end of this session:** Phases 1–9 have each had either live-device verification, a targeted
+code/test audit, or both. Phase 6 ended with a product decision to remove the PIN/recovery-key system
+entirely rather than ship it, cleanly reversing that session's own work with no risk to any private
+record (see Phase 6 above). The other concrete gaps found along the way (`longestStreak` test coverage,
+16 remaining parables) were fixed rather than just noted.
+Remaining external blockers are content/footage/review, not code: real Facebook/Instagram Reel URLs for
+biblical locations (Phase 1), real locations/footage or further location-less text lessons for 648 of 699
+Walk Through the Bible lessons (Phase 2), a named reviewer's sign-off on all draft content (Phases 2 & 3),
+and confirming real-device (non-simulator) notification delivery (Phase 8). Membership/billing/paywalls
+remain untouched, as instructed, for last.

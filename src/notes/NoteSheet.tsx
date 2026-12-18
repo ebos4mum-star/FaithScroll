@@ -7,7 +7,6 @@ import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { NoteEditor } from './NoteEditor';
 import { snapshotFromPassage, snapshotFromPassageWithPost, snapshotFromPost } from './snapshot';
 import type { NoteRecord } from './types';
-import { offerPrivacyInvite } from '../security/privacyInvite';
 
 const when = (t: number) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 
@@ -44,7 +43,6 @@ export function NoteSheet({ post, passage, repo, onClose, onChanged }: { post: P
                 await repo.createNote(snap, body, topics);
                 await reload();
                 onChanged();
-                void offerPrivacyInvite(repo);
               }}
             />
           )}
