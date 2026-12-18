@@ -350,3 +350,58 @@ journey, a specific "first text-only stop") legitimately changed (`curriculum.te
 its text-only-stop case by id rather than by position). Not yet committed to git as of this entry; see
 the top-level session summary for outstanding items (signed-catalog integration, Facebook-creator
 sourcing list, functional-test confirmation) still to follow.
+
+---
+
+## Phase 11 — "Complete the signed catalog integration for reviewed curriculum... content" (item 3)
+
+docs/28's Ed25519/Cloudflare signed-catalog pipeline is specific to Reel/video content, built the way it
+is because of OTA licensing/rights attestations for third-party media — it is never mentioned for
+curriculum or heart-card text anywhere in that doc. For text content, this codebase already has an
+established, analogous "reviewed → wired into the app" gate: `LocationPack.review`/`isPackReviewed` and
+`EncouragementCard.review`/`isCardApproved` (`src/content/review.ts`) — a named human's biblical/
+historical/theological sign-off, read-only, settable by nobody in code (CT-01). `CanonicalEvent` (Walk
+Through the Bible) had no equivalent: its `reviewStatus` was a permanently hardcoded `'draft' as const`
+with a comment pointing at this exact gap as future work ("the moment any event/journey earns a real
+review, this is where that becomes a visible production journey — by filtering on reviewStatus").
+
+That gap is now closed, mirroring `PackReview`/`CardReview` exactly:
+- New `EventReview` type (`src/types.ts`): `{ biblical?, historical?, theological? }`, each a named
+  `ReviewSignoff { by, on }`.
+- New `isEventApproved`/`eventReviewGaps`/`EVENT_REVIEW_KINDS` (`src/content/review.ts`), same shape as
+  the pack/card versions.
+- `CanonicalEvent` gained an optional `review?: EventReview` field for text-only/curriculum events (which
+  carry their own teaching text, so their own review record). A located event has no separate text of its
+  own — its story/history/reflection come from its `LocationPack` — so its `reviewStatus` is derived from
+  that pack's own `review` via `isPackReviewed`, not a new separate record.
+- `reviewStatus` is no longer a hardcoded literal: it is `isEventApproved(e.review) ? 'reviewed' :
+  'draft'` for text-only/curriculum events, and `isPackReviewed(pack) ? 'reviewed' : 'draft'` for located
+  ones.
+
+**This changes no observable behavior today** — exactly like `APPROVED_CARDS` before any card was
+approved: no event or pack anywhere in this repo has a complete sign-off yet, so every `reviewStatus`
+is still `'draft'`, the moment a named reviewer records one, `isEventApproved`/`isPackReviewed` will
+genuinely return `true` for it with no further code change. New test in `pilgrimageEvents.test.ts`
+confirms the gate requires all three named, dated sign-offs (a partial one still reads as draft) and that
+a located event never carries its own separate `review` field.
+
+**What is deliberately NOT done here, and why:** `journeys.ts`'s `PUBLISHED_JOURNEYS` still gates on the
+blanket `published: true` + `__DEV__`/`EXPO_PUBLIC_DEV_CONTENT` flag only, the same all-or-nothing switch
+as before — it does not yet additionally require every stop's `reviewStatus === 'reviewed'` before a
+journey can appear in a real production build. Wiring that in would mean deciding a real product question
+this session was not asked to decide: whether a journey may ship to production with only SOME of its
+stops reviewed (showing a partial walkthrough) or must wait until every stop is reviewed (an all-or-
+nothing journey gate, like the cards-per-topic model but applied to an ordered sequence) — and
+`journeys.ts` cannot import from `events.ts` to check this today without a circular dependency, since
+`events.ts` already imports `JOURNEYS`/`PUBLISHED_JOURNEYS` from `journeys.ts` to build
+`CANONICAL_EVENTS` itself. Resolving that would need either restructuring that dependency or adding a new,
+separately-exported "production-visible journeys" function elsewhere (e.g. in `events.ts`, which already
+has both pieces of data) and repointing the three UI consumers (`DailyFaithScreen.tsx`,
+`ProfileScreen.tsx`, `WalkThrough.tsx`) at it. Flagged here as the concrete remaining step, not silently
+dropped — the per-event gate above is the real, working, tested prerequisite for it.
+
+Heart cards needed no new work here: `src/heart/cards.ts`'s `isCardApproved`/`APPROVED_CARDS` mechanism
+already does, for encouragement cards, exactly what this phase just built for canonical events — it was
+already complete going into this session.
+
+`tsc --noEmit` clean. Full suite: **60/60 test suites, 738/738 tests**.

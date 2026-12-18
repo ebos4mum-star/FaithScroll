@@ -2,6 +2,8 @@ import { LOCATIONS } from '../data/locations';
 import { eraById, type Era } from './eras';
 import { JOURNEYS, PUBLISHED_JOURNEYS, stopId as stopIdOf, type JourneyDef } from './journeys';
 import { CURRICULUM_EVENTS, CURRICULUM_EVENT_SEQUENCE, CURRICULUM_PRIMARY_SCRIPTURE_COUNT } from './curriculumEvents';
+import { isEventApproved, isPackReviewed } from '../content/review';
+import type { EventReview } from '../types';
 
 /**
  * A biblical event is not the same as a location (item 1/§1 of the Walk Through the Bible spec): one place can hold
@@ -56,10 +58,16 @@ export interface CanonicalEvent {
   /** How many of `scriptureRefs` are the primary account(s) (index 0..primaryCount-1); the rest are supporting/
    * thematic references (item 5's "primary Scripture" vs "supporting Scripture" split). */
   primaryScriptureCount: number;
-  /** Not yet reviewed by a named theological, biblical or historical reviewer (docs/15) — every event today, since
-   * none has been. Exists as its own field, independent of any location's or journey's status, so a future
-   * reviewer can approve one event without that implying anything about any other. */
+  /** Derived from `review` (text-only/curriculum events) or from the underlying LocationPack's own `review`
+   * (located events, which carry no separate teaching text of their own) via content/review.ts's isEventApproved/
+   * isPackReviewed — never set directly, and never anything a code path can flip on its own (CT-01). 'draft'
+   * for every event today, since none has a complete sign-off yet. Independent per event, so one reviewer
+   * approving one lesson never implies anything about any other. */
   reviewStatus: 'draft' | 'reviewed';
+  /** A named human's biblical/historical/theological sign-off for a text-only or curriculum lesson (item 3: the
+   * same reviewed-content gate LocationPack and EncouragementCard already have). Absent = draft. Never set by a
+   * located event, whose teaching text belongs to its LocationPack and is reviewed there instead. */
+  review?: EventReview;
   /** An original one-line summary of the event's teaching/content, in the same voice as a location's own scripture
    * summaries — used by a text-only lesson (item 6, `locationIds: []`) in place of a LocationPack's story/reflection,
    * since there is no pack to supply that text. Optional for a located event, which already has pack.story etc. */
@@ -532,7 +540,7 @@ const LEGACY_IDS: Record<string, string[]> = {
 export const CANONICAL_EVENTS: CanonicalEvent[] = [
   ...[...TEXT_ONLY_EVENTS, ...CURRICULUM_EVENTS].map((e) => {
     const sequence = EVENT_SEQUENCE[e.id] ?? UNSEQUENCED;
-    return { ...e, legacyIds: LEGACY_IDS[e.id] ?? [], sequence, order: (e.era ? e.era.order : UNSEQUENCED) * 10_000 + sequence, primaryScriptureCount: PRIMARY_SCRIPTURE_COUNT[e.id] ?? e.scriptureRefs.length, reviewStatus: 'draft' as const };
+    return { ...e, legacyIds: LEGACY_IDS[e.id] ?? [], sequence, order: (e.era ? e.era.order : UNSEQUENCED) * 10_000 + sequence, primaryScriptureCount: PRIMARY_SCRIPTURE_COUNT[e.id] ?? e.scriptureRefs.length, reviewStatus: isEventApproved(e.review) ? 'reviewed' as const : 'draft' as const };
   }),
   ...Object.values(LOCATIONS).flatMap((pack) => {
   // Group this location's scripture entries by their resolved event id, so parallel accounts of one event share a
@@ -560,7 +568,9 @@ export const CANONICAL_EVENTS: CanonicalEvent[] = [
       primaryScriptureCount: PRIMARY_SCRIPTURE_COUNT[id] ?? g.refs.length,
       chronologyConfidence: EVENT_CHRONOLOGY[id] ?? 'approximate',
       locationConfidence: [pack.identificationStatus ?? 'unknown'],
-      reviewStatus: 'draft' as const,
+      // A located event's teaching text belongs to its LocationPack (story/historicalContext/reflection), so its
+      // review status is the pack's own review, not a separate per-event record.
+      reviewStatus: isPackReviewed(pack) ? 'reviewed' as const : 'draft' as const,
     };
   });
   }),

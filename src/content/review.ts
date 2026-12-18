@@ -1,4 +1,4 @@
-import type { CardReview, LocationPack, MediaReview, PackReview, Post, ReviewSignoff } from '../types';
+import type { CardReview, EventReview, LocationPack, MediaReview, PackReview, Post, ReviewSignoff } from '../types';
 
 /**
  * Human-review gate (audit CT-01). These helpers only READ attestations that a named person recorded in the content files.
@@ -29,3 +29,12 @@ export function cardReviewGaps(review: CardReview | undefined): string[] {
   return CARD_REVIEW_KINDS.filter(([k]) => !okSignoff(review?.[k])).map(([, label]) => `${label} sign-off (reviewer name and YYYY-MM-DD date)`);
 }
 export const isCardApproved = (review: CardReview | undefined) => cardReviewGaps(review).length === 0;
+
+/** Same human-review gate (CT-01) applied to one Walk Through the Bible canonical event/lesson: biblical accuracy,
+ * historical/geographical accuracy, and theological review — the same three kinds a LocationPack needs, since a
+ * text-only lesson makes the same historical and theological claims a located one does. */
+export const EVENT_REVIEW_KINDS: [keyof EventReview, string][] = [['biblical', 'Biblical accuracy'], ['historical', 'Historical / archaeological accuracy'], ['theological', 'Theological review']];
+export function eventReviewGaps(review: EventReview | undefined): string[] {
+  return EVENT_REVIEW_KINDS.filter(([k]) => !okSignoff(review?.[k])).map(([, label]) => `${label} sign-off (reviewer name and YYYY-MM-DD date)`);
+}
+export const isEventApproved = (review: EventReview | undefined) => eventReviewGaps(review).length === 0;

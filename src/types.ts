@@ -99,6 +99,8 @@ export interface ReviewSignoff { by: string; /** YYYY-MM-DD */ on: string }
 export interface PackReview { biblical?: ReviewSignoff; historical?: ReviewSignoff; theological?: ReviewSignoff }
 /** Editorial review of one For Your Heart encouragement card. Absent = draft, not reviewed. */
 export interface CardReview { biblical?: ReviewSignoff; theological?: ReviewSignoff }
+/** Editorial review of one Walk Through the Bible canonical event/lesson. Absent = draft, not reviewed. */
+export interface EventReview { biblical?: ReviewSignoff; historical?: ReviewSignoff; theological?: ReviewSignoff }
 /** Attestation about the third-party media of one post. */
 export interface MediaReview { watchedBy: string; watchedOn: string; attributionConfirmed: boolean; embeddingRightsConfirmed: boolean; /** Where the creator's permission or the embed terms were checked (link, e-mail date, licence name). Free text for the owner's records (AD-05). */ evidence?: string }
 

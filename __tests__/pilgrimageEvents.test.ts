@@ -4,6 +4,7 @@ import { journeyById, stopId } from '../src/pilgrimage/journeys';
 import { LOCATIONS } from '../src/data/locations';
 import { parseRef } from '../src/scripture/ref';
 import { getPassage } from '../src/scripture/bible';
+import { isEventApproved } from '../src/content/review';
 
 describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
   test('twelve eras, uniquely ordered and ided, per the approved chronological framework', () => {
@@ -87,6 +88,25 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
 
   test('every event is explicitly a draft, never a fabricated approval (item 7)', () => {
     expect(CANONICAL_EVENTS.every((e) => e.reviewStatus === 'draft')).toBe(true);
+  });
+
+  test('reviewStatus is derived only from a real, complete, named sign-off (item 3: the same reviewed-content gate LocationPack and EncouragementCard already have) — never set directly, never fabricated by a partial or missing attestation', () => {
+    // A text-only/curriculum event with no `review` at all: draft, same as every real event today.
+    const unreviewed = eventById('parable-sower')!;
+    expect(unreviewed.review).toBeUndefined();
+    expect(unreviewed.reviewStatus).toBe('draft');
+    // isEventApproved is the only thing that can ever turn 'draft' into 'reviewed', and it requires every one of
+    // biblical/historical/theological, each with a real name and a YYYY-MM-DD date — a partial sign-off is still a draft.
+    expect(isEventApproved(undefined)).toBe(false);
+    expect(isEventApproved({ biblical: { by: 'A Reviewer', on: '2026-01-01' } })).toBe(false);
+    expect(isEventApproved({
+      biblical: { by: 'A Reviewer', on: '2026-01-01' },
+      historical: { by: 'A Reviewer', on: '2026-01-01' },
+      theological: { by: 'A Reviewer', on: '2026-01-01' },
+    })).toBe(true);
+    // A located event's review comes from its LocationPack, never its own separate field.
+    const located = eventById('capernaum')!;
+    expect(located.review).toBeUndefined();
   });
 
   test('a location-less text-only event (item 6) is a real event: no locations, never a geographical identification confidence', () => {
