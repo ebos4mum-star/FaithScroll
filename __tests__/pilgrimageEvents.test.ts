@@ -2,6 +2,7 @@ import { ERAS, eraById } from '../src/pilgrimage/eras';
 import { CANONICAL_EVENTS, eventById, eventsForLocation, chronologicalOrder, timeline, reelsForEvent } from '../src/pilgrimage/events';
 import { journeyById, stopId, eventsForJourney, adjacentEvents, journeysForEvent } from '../src/pilgrimage/journeys';
 import { LOCATIONS } from '../src/data/locations';
+import { BOOKS } from '../src/scripture/books';
 import { parseRef } from '../src/scripture/ref';
 import { getPassage } from '../src/scripture/bible';
 import { isEventApproved } from '../src/content/review';
@@ -198,5 +199,61 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
     const result = chronologicalOrder(withUnranked);
     expect(result).toHaveLength(withUnranked.length);
     expect(result[result.length - 1].pack.id).toBe('not-a-real-place'); // unranked posts sort last, never dropped
+  });
+
+  // Item 2 — the two flagship journeys: "verify chronological ordering, unique lesson identities, duplicate stops,
+  // accurate journey counts, realistic reading durations and coverage of all 66 Bible books in the flagship
+  // journey." Checked here as real, permanent assertions, not a one-off audit.
+  describe('flagship journeys (Genesis to Revelation, The Bible\'s Big Story)', () => {
+    for (const id of ['genesis-to-revelation', 'bibles-big-story']) {
+      test(`${id}: every stop id is unique — no duplicate stops`, () => {
+        const journey = journeyById(id)!;
+        const ids = journey.stops.map((s) => stopId(s));
+        expect(new Set(ids).size).toBe(ids.length);
+      });
+
+      test(`${id}: stops are in true chronological order (non-decreasing CanonicalEvent.order)`, () => {
+        const journey = journeyById(id)!;
+        const seq = eventsForJourney(journey);
+        expect(seq.length).toBe(journey.stops.length); // every stop resolves to a real event — none dropped
+        for (let i = 1; i < seq.length; i++) expect(seq[i].order).toBeGreaterThanOrEqual(seq[i - 1].order);
+      });
+
+      test(`${id}: reading duration is realistic for its stop count (not a placeholder)`, () => {
+        const journey = journeyById(id)!;
+        const perStop = journey.estMinutes / journey.stops.length;
+        expect(perStop).toBeGreaterThan(0.5); // not so fast it reads as unconsidered
+        expect(perStop).toBeLessThan(3); // not so slow it reads as inflated, vs. every other journey's own pace
+      });
+    }
+
+    test('genesis-to-revelation reuses every canonical event in the app exactly once, honestly short of its 365 target today', () => {
+      const journey = journeyById('genesis-to-revelation')!;
+      expect(journey.stops.length).toBe(CANONICAL_EVENTS.length);
+      expect(journey.stops.length).toBeLessThan(365);
+      expect(journey.published).toBe(true);
+    });
+
+    test("bible's big story hits its 90-lesson target exactly, with every stop also real content elsewhere in the app", () => {
+      const journey = journeyById('bibles-big-story')!;
+      expect(journey.stops.length).toBe(90);
+      const gtr = new Set(journeyById('genesis-to-revelation')!.stops.map((s) => stopId(s)));
+      expect(journey.stops.every((s) => gtr.has(stopId(s)))).toBe(true);
+    });
+
+    test('genesis-to-revelation covers all 66 Bible books across its scripture references', () => {
+      const journey = journeyById('genesis-to-revelation')!;
+      const books = new Set<string>();
+      for (const stop of journey.stops) {
+        const event = eventById(stopId(stop));
+        for (const ref of event?.scriptureRefs ?? []) {
+          const b = parseRef(ref)?.book;
+          if (b) books.add(b);
+        }
+      }
+      const missing = BOOKS.map((b) => b.name).filter((name) => !books.has(name));
+      expect(missing).toEqual([]);
+      expect(books.size).toBe(66);
+    });
   });
 });

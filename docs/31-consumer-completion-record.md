@@ -483,3 +483,59 @@ new app release" is now mechanically true for Walk Through the Bible: flipping o
 in source, then re-deploying the same build, is enough).
 
 `tsc --noEmit` clean. Full suite: **60/60 test suites, 740/740 tests** (2 new).
+
+---
+
+## Phase 14 — item 2: the two flagship journeys, and reconciling the 699-lesson target programmatically
+
+**Genesis to Revelation (target 365) and The Bible's Big Story (target 90)** were both still `published: false,
+stops: []` placeholders going into this phase. Both are now published with real stops, built entirely by
+reusing content already in the app — no fabricated lessons, consistent with "reuse existing canonical
+lessons wherever appropriate":
+
+- **Genesis to Revelation**: every one of `timeline()`'s canonical events, mechanically assembled in true
+  chronological order (`order` field), exactly once each. This reached 272 of the 365 target through reuse
+  alone.
+- **The Bible's Big Story**: a deliberate curation (the private repo's own `journey-assembly.json` explicitly
+  called this "a deliberate curation pass... not a mechanical rule") of 90 highlight events across all 12
+  eras, hitting its target exactly. Every one of its 90 stops also appears in Genesis to Revelation, so
+  nothing here needed a separate review track.
+
+**Closing the 66-book gap.** Verifying "coverage of all 66 Bible books in the flagship journey" (a new
+permanent test, not a one-off check) found a real gap: the app's 272 existing narrative/thematic events
+don't naturally cite 25 books at all — mainly OT wisdom/poetic books (Job, Proverbs, Ecclesiastes, Song of
+Solomon, Lamentations), minor prophets (Joel, Amos, Obadiah, Jonah, Nahum, Habakkuk, Zephaniah, Haggai,
+Zechariah), Ezekiel, 1 Chronicles, and several shorter NT epistles (Colossians, 1–2 Thessalonians, 1–2
+Timothy, Titus, Philemon, 2–3 John) — because no single narrative "event" naturally belongs to them. Rather
+than leave the gap or claim false coverage, 25 new short text-only lessons were added (one per missing
+book, `*.highlight` ids in `src/pilgrimage/curriculumEvents.ts`), each a genuine one-passage study (a real,
+verified Scripture reference, an original summary and reflection, era-placed by each book's own traditional
+historical setting) — the same "text-based lesson, Scripture only" pattern as every existing event (item 2:
+missing footage/narrative never blocks a lesson). This raises Genesis to Revelation to 297 of 365, and the
+app's total canonical-event count to 297. All 66 books now resolve for every stop's scripture references.
+
+**Reconciling the 699-lesson target programmatically.** `curriculumSummary()` (`src/pilgrimage/curriculum.ts`)
+already computed each journey's real stop count from the live code, not a hand count; this phase additionally
+regenerated the private editorial repo's own `journey-assembly.json` from the public app's actual
+`JOURNEYS[].stops.length` for all 12 journeys (v1 only covered 11, predating the two flagships being
+populated). The reconciled totals: **target 699 exactly** (sums correctly across all 12 journeys — the
+365+90 flagships plus the 10 other non-flagship targets), **assigned 561**, **gap 138** — a real, programmatic
+number, not an estimate. The gap concentrates in Genesis to Revelation (68 remaining) and the journeys that
+were never fully populated (Women of the Bible 16 short, Miracles of Jesus 20 short, Footsteps of Jesus 16
+short, and smaller single-digit gaps elsewhere); Parables of Jesus and Seven Churches of Revelation are
+already complete at their targets.
+
+**What is honestly NOT done**: the remaining 138-lesson gap needs genuinely new drafting (new Scripture
+studies, not more reuse of what already exists) — this phase did not fabricate that remainder, and the
+private repo's reconciled `journey-assembly.json` records it as open, concrete work for a future drafting
+pass, not silently dropped.
+
+New permanent tests (`__tests__/pilgrimageEvents.test.ts`): unique stop ids, true chronological ordering, a
+realistic per-stop reading-duration range, and full 66-book coverage — all for both flagship journeys, not
+just asserted once and discarded. Two pre-existing tests were retargeted since their subject (an unpublished
+`bibles-big-story`) no longer exists: `curriculum.test.ts` now confirms Genesis to Revelation's honest
+365-target shortfall and Bible's Big Story's exact 90-target match; `productionIsolation.test.ts`'s
+progressive-publication mock test no longer needs a separate "stays hidden" journey, since every journey now
+has real stops.
+
+`tsc --noEmit` clean. Full suite: **60/60 test suites, 751/751 tests** (9 new, 2 retargeted).

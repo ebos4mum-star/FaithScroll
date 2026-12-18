@@ -101,8 +101,6 @@ describe('production isolation', () => {
     const views = approved.journeyStopViews(footsteps);
     expect(views.map((v: { stop: unknown }) => v.stop)).toEqual(footsteps.stops); // order preserved exactly
     expect(views.every((v: { available: boolean }) => v.available)).toBe(true);
-    // A journey with no stops at all (still being drafted) is still never shown just because review would pass.
-    expect(approved.PUBLISHED_JOURNEYS.find((j: { id: string }) => j.id === 'genesis-to-revelation')).toBeUndefined();
   });
 
   it.each([
