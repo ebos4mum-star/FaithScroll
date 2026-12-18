@@ -50,7 +50,10 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
   test('an event\'s chronological order is its own explicitly authored sequence, never derived from any journey\'s stop order (item 1: journey ordering consumes canonical events, not the reverse)', () => {
     const footsteps = journeyById('footsteps-of-jesus')!;
     const parables = journeyById('parables-of-jesus')!;
-    expect(parables.stops.length).toBeGreaterThan(footsteps.stops.length); // parables is the LONGEST published journey
+    // Both are fully assigned to their approved targets (2026 consumer-development pass): 40 and 30 stops
+    // respectively — neither derives its length from the other; this test only checks genuine, non-zero content.
+    expect(footsteps.stops.length).toBeGreaterThan(0);
+    expect(parables.stops.length).toBeGreaterThan(0);
     // footsteps-of-jesus lists its stops as bethlehem, jordan, galilee, capernaum, ... — but the event timeline's
     // own authored sequence puts jordan/cana/capernaum before galilee's storm-calming, independent of that list.
     expect(eventById('jordan')!.order).toBeLessThan(eventById('cana')!.order);
@@ -226,11 +229,41 @@ describe('pilgrimage eras and canonical events (Phase A architecture)', () => {
         expect(perStop).toBeLessThan(3); // not so slow it reads as inflated, vs. every other journey's own pace
       });
     }
+  });
 
-    test('genesis-to-revelation reuses every canonical event in the app exactly once, honestly short of its 365 target today', () => {
+  // Items 1 & 2 (2026 consumer-development pass): the 8 other journeys closed to their approved targets —
+  // same duplicate-stop and realistic-duration checks as the flagships above, without requiring strict
+  // global chronological order (these journeys deliberately append new lessons after their existing ones,
+  // the same established pattern already used throughout src/pilgrimage/curriculumEvents.ts).
+  describe('the 8 journeys completed to their approved targets', () => {
+    for (const id of [
+      'footsteps-of-jesus', 'moses-and-the-exodus', 'journey-of-abraham', 'kingdom-of-david',
+      'journey-of-joseph', 'pauls-missionary-journeys', 'women-of-the-bible', 'miracles-of-jesus',
+    ]) {
+      test(`${id}: every stop id is unique — no duplicate stops`, () => {
+        const journey = journeyById(id)!;
+        const ids = journey.stops.map((s) => stopId(s));
+        expect(new Set(ids).size).toBe(ids.length);
+      });
+
+      test(`${id}: every stop resolves to a real canonical event — none dropped`, () => {
+        const journey = journeyById(id)!;
+        const seq = eventsForJourney(journey);
+        expect(seq.length).toBe(journey.stops.length);
+      });
+
+      test(`${id}: reading duration is realistic for its stop count (not a placeholder)`, () => {
+        const journey = journeyById(id)!;
+        const perStop = journey.estMinutes / journey.stops.length;
+        expect(perStop).toBeGreaterThan(0.5);
+        expect(perStop).toBeLessThan(3);
+      });
+    }
+
+    test('genesis-to-revelation reuses every canonical event in the app exactly once, reaching its 365 target exactly (2026 consumer-development pass)', () => {
       const journey = journeyById('genesis-to-revelation')!;
       expect(journey.stops.length).toBe(CANONICAL_EVENTS.length);
-      expect(journey.stops.length).toBeLessThan(365);
+      expect(journey.stops.length).toBe(365);
       expect(journey.published).toBe(true);
     });
 

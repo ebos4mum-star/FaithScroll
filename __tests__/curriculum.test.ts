@@ -25,14 +25,13 @@ describe('curriculum planning outline (item 7: editorial drafting, not fabricati
     expect(miracles.reusable).toBe(JOURNEYS.find((j) => j.id === 'miracles-of-jesus')!.stops.length);
   });
 
-  // Item 2: all 12 journeys are now published, including the two flagships — but "published" never means
-  // "target met": the flagship Genesis to Revelation honestly falls short of its 365-lesson target (reused
-  // everything that exists today, 272, which is not yet 365), while the curated Bible's Big Story hits its
-  // 90-lesson target exactly.
-  it('the Genesis to Revelation flagship is published but honestly short of its 365-lesson target (no inflation)', () => {
+  // Item 2 (2026 consumer-development pass): all 12 journeys are now published and every one reaches its
+  // approved target — the flagship Genesis to Revelation reuses every canonical event that exists (365 of
+  // 365), and the curated Bible's Big Story still hits its own 90-lesson target exactly.
+  it('the Genesis to Revelation flagship is published and reaches its 365-lesson target exactly (no inflation)', () => {
     const gtr = curriculumSummary().find((r) => r.journeyId === 'genesis-to-revelation')!;
     expect(gtr.published).toBe(true);
-    expect(gtr.reusable).toBeLessThan(365);
+    expect(gtr.reusable).toBe(365);
     expect(gtr.reusable).toBe(JOURNEYS.find((j) => j.id === 'genesis-to-revelation')!.stops.length);
   });
 
