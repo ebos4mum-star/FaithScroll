@@ -59,9 +59,12 @@ export function Section({ title, children }: { title: string; children: React.Re
     </View>
   );
 }
-export function Page({ children }: { children: React.ReactNode }) {
-  return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
-}
+/** `scrollRef` is optional: pass one only when a caller needs to scroll new content (e.g. an inline confirm
+ *  form appended at the bottom) into view itself — see SecurityScreen for the motivating case, where a tap
+ *  near the unscrolled-to bottom of the page used to land on the tab bar underneath instead of the new form. */
+export const Page = React.forwardRef<React.ComponentRef<typeof ScrollView>, { children: React.ReactNode }>(function Page({ children }, scrollRef) {
+  return <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
+});
 /** Small-caps label above a heading. One style everywhere (replaces ad-hoc uppercase text). */
 export function Eyebrow({ children, tone = 'gold' }: { children: React.ReactNode; tone?: 'gold' | 'olive' | 'dim' }) {
   return <Text style={[k.eyebrow, tone === 'olive' && { color: colors.olive }, tone === 'dim' && { color: colors.textDim }]}>{children}</Text>;

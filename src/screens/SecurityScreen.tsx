@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import type { Repository } from '../db/repository';
 import { Alert } from '../ui/alert';
 import { changePin, clearPin, tryUnlock } from '../security/pin';
@@ -23,6 +23,10 @@ export function SecurityScreen({ repo, onLockNow, onSecurityChanged }: { repo: R
   const [setup, setSetup] = useState(false);
   const [disabling, setDisabling] = useState(false);
   const [changing, setChanging] = useState(false);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  // The confirm form appends below the fold (after Change PIN / biometrics / auto-lock / Lock Now / Disable
+  // cards); without this, a tap meant for it could land on the tab bar underneath the still-unscrolled page.
+  useEffect(() => { if (disabling) scrollRef.current?.scrollToEnd({ animated: true }); }, [disabling]);
 
   const load = useCallback(() => {
     Promise.all([isPinEnabled(repo), getAutoLock(repo), isBiometricEnabled(repo), availableBiometricKind()]).then(([e, al, b, kind]) => {
@@ -48,7 +52,7 @@ export function SecurityScreen({ repo, onLockNow, onSecurityChanged }: { repo: R
   if (changing) return <Page><Column><ScreenTitle title="Change PIN" /><ChangePinFlow onCancel={() => setChanging(false)} onDone={() => { setChanging(false); load(); }} /></Column></Page>;
 
   return (
-    <Page><Column>
+    <Page ref={scrollRef}><Column>
       <ScreenTitle title="Privacy & Security" subtitle="Protect your private spiritual space" />
       <Card>
         <Row icon="shield" title="PIN Protection" value={enabled ? 'On' : 'Off'} />

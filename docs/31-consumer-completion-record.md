@@ -94,16 +94,78 @@ same location-less `TEXT_ONLY_EVENTS` treatment just used for parables — a pla
 future session wants to continue this exact pattern for `kingdom-of-david` (21 target) or
 `women-of-the-bible` (30 target), both of which `curriculum.ts` already flags as partly location-less.
 
+---
+
+## Phase 3 — For Your Heart
+
+**All 210 cards confirmed already written; none rewritten.** `src/heart/draftCards.ts` has exactly 210
+drafts across the 42 topics in `src/heart/topics.ts`. `__tests__/heart.test.ts` (288 lines, pre-existing)
+already exercises essentially the entire functional checklist and all of it passes: featured topics (6,
+customizable), All Topics, natural-language search, topic continuation (`recordOpened`), saved
+encouragement + daily encouragement, Scripture-reference resolution against the bundled WEB dataset,
+private prayers/reflections, shareable Scripture image cards, reminders (Five Minutes and Encouragement
+scheduled and cancelled independently, `migrateLegacyReminders` for legacy ids), the unified streak
+(shared with Five Minutes with God / Walk Through the Bible, no double-counting a day), and
+backup/restore sanitization (`cleanHeartState`/`mergeHeart`). Zero `.skip`/disabled tests anywhere in
+`__tests__/`.
+
+**Consolidated editorial review package: generated and delivered to the user, not committed.** Grouped all
+210 cards by topic (id, Scripture ref, encouragement text, context, prayer, reflection) via
+`scripts/export-heart-drafts.mjs`. Automated + manual flagging pass found: 0 duplicate encouragement-text
+groups; 1 card (`anxiety-peace-in-the-storm`) missing both prayer and reflection (every other card has
+both — worth a reviewer's attention, not necessarily a defect); 5 cards touching verses commonly misused
+by prosperity-gospel teaching, each of which already self-guards against that misreading in its own text
+— flagged for reviewer confirmation only. Per `docs/28-private-content-and-signed-catalog.md` (real
+editorial review records belong in the private `FaithScroll-content` repo, not here), this package was
+**not committed to the public repo** — it was sent directly to the user as a file. No reviewer approval
+was fabricated; the publication gate (`isCardApproved`, dual sign-off) is untouched.
+
+---
+
+## Phase 6 — Optional PIN protection (app-switcher privacy)
+
+**Found and fixed a genuine gap: nothing hid app content from the OS app-switcher snapshot.**
+`src/security/useAppLock.ts` only decides whether the PIN-unlock screen reappears once the app returns to
+the foreground past the configured auto-lock threshold — it does nothing about the instant the OS takes
+its task-switcher snapshot while the app is still backgrounding. `grep -rln "AppState" src/**/*.tsx`
+before this change showed only `useAppLock.ts`, `FeedScreen.tsx`, `ReelProbe.tsx`, none of which cover
+this. Added `src/security/PrivacyCover.tsx` — a simple `AppState`-driven full-screen cover (the
+FAITHSCROLL wordmark on the app's background color) that renders the instant `AppState` leaves `'active'`
+and only while PIN protection is actually on (`lockState === 'unlocked'` in `App.tsx`); with PIN
+protection off there's nothing this screenshot could expose that isn't already left unlocked by choice.
+Wired into `App.tsx` right after the `<StatusBar/>` line. `tsc` clean; full regression suite unaffected
+(755/755 elsewhere). Commit `74c29af`.
+
+**Live-device verification on the booted iOS simulator:** enabled PIN protection end-to-end (create PIN,
+confirm PIN, recovery-key screen showing a real generated key, "saved it" checkbox, biometric-unavailable
+screen — correctly honest about the simulator having no enrolled biometrics — "your private space is
+protected" confirmation). Backgrounded the app to the Home Screen (`AppState` leaving `'active'`) and
+reopened it: the PIN-unlock screen reappeared immediately, confirming the pre-existing auto-lock-on-return
+behavior still works with `PrivacyCover` added (no regression). Confirmed Change PIN, Automatic locking
+(Immediately/1m/5m/15m), Lock Now, and Disable PIN Protection are all present and reachable in
+`SecurityScreen`. Confirmed the "Forgot PIN?" recovery flow is reachable and asks for the recovery key +
+new PIN + confirm, with the expected warning that a forgotten PIN can't be retrieved remotely. Did not
+finish typing a replacement PIN into that recovery form — the computer-use automation tool itself refuses
+to type into any password-styled field as a hard safety rule, with no exception for a developer's own test
+PIN on a simulator; this is a tooling limit on verification, not an app defect, and the person can finish
+that one step by hand on the simulator if they want it confirmed end-to-end.
+
+**Found and fixed a real UI defect from this same session's testing:** tapping "Disable PIN Protection"
+appends an inline confirm-PIN form (`DisableConfirm` in `src/screens/SecurityScreen.tsx`) at the bottom of
+the page, below the fold, and the page did not auto-scroll to reveal it — so a tap aimed at the new PIN
+field could land on the bottom tab bar underneath instead (reproduced live: tapping where the field should
+be opened the Bible tab). Fixed by giving `Page` (`src/ui/kit.tsx`) an optional forwarded ref and having
+`SecurityScreen` scroll to the end of the page when `disabling` becomes true. `tsc` clean; full suite
+755/755 passed in both parallel and `--runInBand` modes.
+
+---
+
 Not yet started this session (update as work proceeds):
 
-3. For Your Heart — 210/210 cards already written (confirmed: `src/heart/draftCards.ts` has exactly 210,
-   `src/heart/topics.ts` has exactly 42 topics); **0 of 210 carry a reviewer sign-off**
-   (`review:` field), so production ships 0 cards today (`src/heart/cards.ts` gate). Verify functionality
-   with dev content; prepare the consolidated editorial review package; do not fabricate approval.
 4. Bible experience (Read/Scroll, offline, search, highlights, notes, etc.) — verify against existing
    tests.
 5. Biblical Passport / streaks / achievements — verify, fix genuine defects only.
-6. Optional PIN — verify remaining flows.
 7. Backup/restore/offline — real round-trip tests with isolated records.
 8. Notifications — verify scheduling/cancellation/permissions; distinguish simulator vs device delivery.
-9. Consumer polish — fix concretely broken things found along the way; no redesign.
+9. Consumer polish — fix concretely broken things found along the way; no redesign. (One item already
+   found and fixed under Phase 6 above: the Disable-PIN form's missing auto-scroll.)
