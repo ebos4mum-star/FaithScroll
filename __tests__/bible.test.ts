@@ -71,7 +71,7 @@ describe('reading journeys (Daily Faith without a catalog)', () => {
   });
 });
 
-import { dayStreak } from '../src/daily/streak';
+import { dayStreak, longestStreak } from '../src/daily/streak';
 describe('daily streak', () => {
   const d = (date: string, ok = true) => ({ date, completedAt: ok ? 1 : null });
   it('counts consecutive completed days, forgives an unfinished today, and restarts after a gap', () => {
@@ -82,5 +82,15 @@ describe('daily streak', () => {
     expect(dayStreak([d('2026-12-12'), d('2026-12-16', false)], '2026-12-16').current).toBe(0);
     expect(dayStreak([d('2026-03-01'), d('2026-02-28'), d('2026-02-27')], '2026-03-01').current).toBe(3); // month boundary
     expect(dayStreak([d('2027-01-01'), d('2026-12-31')], '2027-01-01').current).toBe(2); // year boundary
+  });
+  it('remembers the longest run ever, independent of today, and never shrinks when a later day is missed', () => {
+    expect(longestStreak([])).toBe(0);
+    // An earlier 5-day run stays the record even though the most recent run is shorter and today is not done.
+    expect(longestStreak([d('2026-12-01'), d('2026-12-02'), d('2026-12-03'), d('2026-12-04'), d('2026-12-05'), d('2026-12-14'), d('2026-12-15')])).toBe(5);
+    // Duplicate or out-of-order rows (as a backup/restore merge could produce) don't inflate or confuse the run.
+    expect(longestStreak([d('2026-12-02'), d('2026-12-01'), d('2026-12-01'), d('2026-12-03')])).toBe(3);
+    // An uncompleted day does not count and does not bridge the gap around it.
+    expect(longestStreak([d('2026-12-01'), d('2026-12-02', false), d('2026-12-03')])).toBe(1);
+    expect(longestStreak([d('2026-02-27'), d('2026-02-28'), d('2026-03-01')])).toBe(3); // month boundary
   });
 });
