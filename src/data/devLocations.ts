@@ -2600,6 +2600,35 @@ const jairusDaughter: Pack = {
   interestingFacts: ['The white limestone synagogue whose ruins stand at Capernaum today was built over the black basalt foundations of an earlier, first-century synagogue -- the kind of building where a local leader like Jairus would have served.', 'This account is one of the few "sandwiched" stories in Mark\u2019s Gospel, where one narrative (the woman with the flow of blood) is interrupted in the middle of another (Jairus\u2019s daughter), a literary technique scholars note Mark uses deliberately elsewhere.', 'Jesus\u2019s final instruction after the miracle -- to give the girl something to eat -- is a small, practical detail the text preserves alongside the miracle itself.'],
 };
 
+const tyreSyrophoenician: Pack = {
+  ...base, id: 'dev-tyre-syrophoenician-woman', name: 'Tyre', country: 'Lebanon', region: 'Phoenician coast, south Lebanon', modernSetting: 'The modern city of Tyre (Sour), Lebanon, built on and around the ruins of the ancient Phoenician port city, including its UNESCO-listed Roman-era remains',
+  story: [
+    'Jesus withdrew to the region of Tyre, outside Jewish territory altogether, where a Gentile woman -- a Syrophoenician, Mark specifies -- came and begged him to cast a demon out of her daughter.',
+    'Jesus first responded with a hard saying: "Let the children be fed first, for it is not right to take the children\u2019s bread and throw it to the dogs." Rather than leaving offended, she persisted: "Yes, Lord, yet even the dogs under the table eat the children\u2019s crumbs."',
+    'Jesus commended her answer directly -- "For this statement you may go your way; the demon has left your daughter" -- and healed the girl from a distance, without ever seeing her. This encounter is one of the clearest moments in Mark\u2019s Gospel where Jesus\u2019s ministry visibly reaches beyond Israel to a Gentile, foreshadowing the wider Gentile mission that follows later in the New Testament.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Mark 7:24-30 (also Matthew 15:21-28) narrates Jesus\u2019s encounter with the Syrophoenician woman in the region of Tyre, and the healing of her daughter from a distance.' },
+    { basis: 'evidence', text: 'Tyre was a major, ancient Phoenician port city, already famous for centuries by Jesus\u2019s time; its extensive Roman-era remains, including a hippodrome and necropolis, are inscribed as a UNESCO World Heritage Site today.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Mark explicitly identifies the woman as a Syrophoenician by birth, a Gentile, marking this account as a deliberate departure from Jesus\u2019s more typical ministry within Jewish territory.' },
+    { basis: 'disputed', text: 'Scholars have long debated how to read Jesus\u2019s initial, seemingly harsh "dogs" comment -- whether as a real rebuff he is persuaded past, a deliberate test of her faith, or a proverb he expected her to answer -- since the text itself does not explain his intent, only his response once she answers.' },
+  ],
+  spiritual: 'This woman does not take Jesus\u2019s hard initial answer as a final no, but keeps engaging honestly until she is heard -- and Jesus commends exactly that persistence, healed from a distance, without ever seeing her daughter himself.',
+  application: ['Is there a prayer you gave up on too quickly after an answer that felt discouraging at first, the way this woman could have walked away after Jesus\u2019s first response?', 'This is one of the clearest moments where Jesus\u2019s ministry reaches beyond Israel to a Gentile; where in your own life might you need to expect God\u2019s mercy to reach further, to someone or somewhere you assumed was outside it?'],
+  topics: ['The Syrophoenician Woman', 'Persistent Faith', 'Gentile Mission'], characters: ['Jesus', 'The Syrophoenician woman', 'Her daughter'], miracles: ['Healing of the Syrophoenician woman\u2019s daughter'], events: ['The Syrophoenician Woman\u2019s Faith'],
+  prayerAnchors: ['crumbs', 'healed from a distance'],
+  scripture: [
+    { reference: 'Mark 7:24-30', summary: 'A Gentile woman from the region of Tyre persists past Jesus\u2019s initial hard answer, and her daughter is healed from a distance.' },
+    { reference: 'Matthew 15:21-28', summary: 'Matthew\u2019s account of the same encounter, where Jesus commends her as having "great faith."' },
+    { reference: 'Matthew 11:21-22', summary: 'Jesus elsewhere names Tyre and Sidon as cities that would have repented if they had seen the miracles done in Galilee -- a separate reference showing Tyre\u2019s place in Jesus\u2019s teaching.' },
+  ],
+  prayer: 'Lord, a Gentile woman in Tyre asked only for crumbs, and you healed from a distance because of her persistence. Give me that same honest persistence in my own prayers, especially the ones I have been tempted to give up on after a discouraging first answer. And remind me that your mercy was always meant to reach further than I assume it does. Amen.',
+  reflection: 'Is there a prayer you gave up on too quickly after an answer that felt discouraging at first, the way this woman could have walked away after Jesus\u2019s first response?', reflectionQuestions: ['Where in your own life might you need to expect God\u2019s mercy to reach further, to someone or somewhere you assumed was outside it, the way this encounter reached a Gentile woman outside Jewish territory?', 'How do you read Jesus\u2019s initial "dogs" comment to this woman -- as a real test, a proverb, or something else -- and does your reading change how you understand his character here?'],
+  interestingFacts: ['Tyre\u2019s extensive Roman-era remains, including a hippodrome and necropolis, are inscribed today as a UNESCO World Heritage Site.', 'Mark specifically identifies the woman as "Syrophoenician by birth" -- distinguishing the region\u2019s Phoenician population from the separate Phoenicians of Roman North Africa, called "Carthaginian" or "Punic."', 'Jesus elsewhere names Tyre and Sidon together as cities that would have repented if they had witnessed the miracles done in the Galilean towns that rejected him (Matthew 11:21-22).'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -2705,6 +2734,7 @@ const rows: Row[] = [
   { id: 'dev-bethsaida-peter-andrew-philip-short', title: 'The town of Bethsaida', url: 'https://www.youtube.com/shorts/E0xSgc1tEB0', creator: 'Philip john ch', profile: 'https://www.youtube.com/@Philipjohnch', method: OEMBED.youtube, pack: bethsaidaPeter },
   { id: 'dev-kursi-gerasene-demoniac-short', title: 'KURSI SEA OF GALILEE', url: 'https://www.youtube.com/shorts/_lQe2oLxd0c', creator: 'Jefferson Bajenting', profile: 'https://www.youtube.com/@jeffersonbajenting7295', method: OEMBED.youtube, pack: kursiGerasene },
   { id: 'dev-jairus-daughter-raised-short', title: 'Capernaum Synagogue Ruins: Where Jesus Taught', url: 'https://www.youtube.com/shorts/8hlZnPFn9j8', creator: 'Artza box - Experience Israel', profile: 'https://www.youtube.com/@artzabox', method: OEMBED.youtube, pack: jairusDaughter },
+  { id: 'dev-tyre-syrophoenician-woman-short', title: 'Day 16: Tyre \ud83c\udf05 Roman Ruins at Sunset \u2014 Season 1: Lebanon', url: 'https://www.youtube.com/shorts/Ali6hFgK8xw', creator: 'Three Couples One World', profile: 'https://www.youtube.com/@ThreeCouplesOneWorld', method: OEMBED.youtube, pack: tyreSyrophoenician },
 ];
 
 function ref(url: string): MediaRef {
