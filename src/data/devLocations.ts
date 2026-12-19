@@ -1719,6 +1719,64 @@ const jerusalemWalls: Pack = {
   interestingFacts: ['Nehemiah\u2019s wall was completed in just fifty-two days (Nehemiah 6:15), a speed the text says even Israel\u2019s enemies recognized as God\u2019s doing.', 'Archaeological excavations in Jerusalem\u2019s City of David have uncovered wall and tower remains some archaeologists date to the Persian period, matching Nehemiah\u2019s era.', 'Today\u2019s Old City ramparts, popular with visitors for their walking paths, are mostly a later Ottoman-era wall built on and near the historic city-wall line, not Nehemiah\u2019s own stonework.'],
 };
 
+const ruthShepherdsField: Pack = {
+  ...base, id: 'dev-ruth-shepherds-field', name: 'Shepherds\u2019 Field', country: 'West Bank (Beit Sahour)', region: 'Hills immediately east of Bethlehem', modernSetting: 'The hill-country fields immediately outside Bethlehem, traditionally associated with Boaz\u2019s harvest and, centuries later, with the shepherds who heard the angels announce Jesus\u2019s birth',
+  story: [
+    'Widowed and without provision, Ruth the Moabite went out to glean leftover grain in the fields outside Bethlehem to support herself and her mother-in-law Naomi, and happened to glean in a field belonging to Boaz, a relative of Naomi\u2019s late husband (Ruth 2:1-3).',
+    'Boaz noticed Ruth, learned of her loyalty to Naomi, and showed her unusual kindness -- instructing his workers to leave extra grain for her and ensuring her safety in the field (Ruth 2:8-16); Ruth\u2019s loyalty and Boaz\u2019s kindness in these same fields eventually led to their marriage.',
+    'Ruth and Boaz\u2019s son Obed became the grandfather of King David, making the fields outside Bethlehem where Ruth once gleaned the same general countryside where, generations later, shepherds watched their flocks and heard angels announce the birth of David\u2019s greater descendant, Jesus (Luke 2:8-14).',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Ruth 2:1-16 records Ruth gleaning in Boaz\u2019s field outside Bethlehem, and Boaz\u2019s unusual kindness toward her as a vulnerable foreign widow.' },
+    { basis: 'account', text: 'Ruth 4:13-17 records Ruth and Boaz\u2019s marriage and the birth of their son Obed, grandfather of King David.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The hills and terraced fields immediately east of Bethlehem, around the modern town of Beit Sahour, are real agricultural countryside consistent with the kind of harvest fields described in Ruth 2.' },
+    { basis: 'tradition', text: 'The specific field where Ruth gleaned is not pinpointed by the text or by archaeology to an exact modern plot; "Shepherds\u2019 Field" as a visited site is a traditional identification, shared with the later Nativity shepherd story, rather than a location fixed by Ruth\u2019s own narrative.' },
+  ],
+  spiritual: 'Ruth\u2019s story turns on an ordinary field and an uncommonly kind landowner -- no miracle, no angel, just one person\u2019s loyalty met by another person\u2019s decency, in a field outside a small town. That same ordinary field, in the biggest possible way, became the ancestral ground of both King David and, through him, Jesus -- proof that God\u2019s largest purposes often run straight through small, unremarkable acts of faithfulness.',
+  application: ['Read Ruth 2:8-16 and notice the specific, practical ways Boaz showed kindness -- not grand gestures, but real provision; consider what practical kindness toward someone vulnerable in your own life might look like.', 'Read Ruth 1:16-17 and consider Ruth\u2019s costly loyalty to Naomi, a choice made before she had any idea it would lead anywhere; consider what costly loyalty without a guaranteed outcome looks like for you.', 'Notice that David\u2019s and ultimately Jesus\u2019s lineage runs through a Moabite widow\u2019s ordinary decision to glean in one particular field; consider what small, unremarkable faithfulness in your own life might be serving purposes you cannot yet see.'],
+  topics: ['Ruth', 'Loyalty', 'Kindness', 'Lineage of Christ'], characters: ['Ruth', 'Boaz', 'Naomi'], miracles: [], events: ['Ruth gleaning in Boaz\u2019s field', 'Naomi\u2019s return', 'Boaz the redeemer'],
+  prayerAnchors: ['unusual kindness', 'grandfather of king david'],
+  scripture: [
+    { reference: 'Ruth 2:1-3', summary: 'Ruth goes out to glean leftover grain and happens to end up in a field belonging to Boaz.' },
+    { reference: 'Ruth 2:8-16', summary: 'Boaz shows Ruth unusual kindness, instructing his workers to leave extra grain for her and ensuring her safety.' },
+    { reference: 'Ruth 4:13-17', summary: 'Ruth and Boaz marry; their son Obed becomes the grandfather of King David.' },
+  ],
+  prayer: 'Lord, Boaz showed Ruth unusual kindness in an ordinary field, with no idea their son would become the grandfather of King David, and in time, of Jesus. I don\u2019t always see where my own small, faithful choices are leading either. Give me Ruth\u2019s loyalty and Boaz\u2019s practical, unusual kindness, and the trust that you can work through ordinary fields and ordinary decisions toward purposes far bigger than I can see. Amen.',
+  reflection: 'What small, unremarkable act of faithfulness in your own life might be serving purposes you cannot yet see, the way Ruth\u2019s gleaning did?', reflectionQuestions: ['What does Boaz\u2019s practical, specific kindness toward a vulnerable foreign widow suggest about what real kindness looks like in your own life?', 'What costly loyalty, made without a guaranteed outcome, might God be asking of you the way he asked it of Ruth?'],
+  interestingFacts: ['Ruth was a Moabite, a foreigner, yet she became a direct ancestor of King David and, through his line, of Jesus (Matthew 1:5).', 'The traditional "Shepherds\u2019 Field" site near Bethlehem is shared between Ruth\u2019s gleaning story and the later Nativity shepherd story, both set in the same general countryside.', 'Boaz\u2019s kindness to Ruth, a vulnerable foreign widow with no legal claim on him, went well beyond what the gleaning law in Leviticus 19:9-10 strictly required.'],
+};
+
+const nehemiahSusa: Pack = {
+  ...base, id: 'dev-nehemiah-susa', name: 'Susa', country: 'Iran', region: 'Khuzestan Province, southwestern Iran', modernSetting: 'Shush, southwestern Iran, built on and around the ruins of ancient Susa, winter capital of the Persian Empire, where Nehemiah served as the king\u2019s cupbearer',
+  story: [
+    'Decades after Cyrus\u2019s decree let the first exiles return, Nehemiah was serving as cupbearer to King Artaxerxes at Susa, the Persian Empire\u2019s winter capital, when his brother brought word that Jerusalem\u2019s walls still lay broken down and its gates burned (Nehemiah 1:1-3).',
+    'Nehemiah sat down and wept, mourned for days, and fasted and prayed before God -- a sustained season of grief and confession, not an immediate plan of action (Nehemiah 1:4-11), before he ever brought the matter before the king who could actually grant him permission to act.',
+    'It was from Susa that Nehemiah eventually asked Artaxerxes for permission, provisions and safe conduct to return to Jerusalem and rebuild its walls (Nehemiah 2:1-8) -- the same burden first carried, prayed over and processed at Susa, hundreds of miles from the city it concerned.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Nehemiah 1:1-11 records Nehemiah, at Susa, hearing of Jerusalem\u2019s broken walls and responding with days of weeping, fasting and prayer before taking any action.' },
+    { basis: 'account', text: 'Nehemiah 2:1-8 records Nehemiah asking King Artaxerxes, at Susa, for permission and provisions to return and rebuild Jerusalem\u2019s walls.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Susa\u2019s real ruins lie beneath and beside the modern city of Shush in southwestern Iran, and excavations have confirmed it as a major Achaemenid Persian capital, consistent with the biblical setting of Nehemiah\u2019s and Esther\u2019s stories there.' },
+    { basis: 'tradition', text: 'A tomb traditionally identified as Daniel\u2019s is venerated at Susa (Shush), though, like most such tombs, this is a longstanding local tradition rather than an archaeologically provable burial site.' },
+  ],
+  spiritual: 'Nehemiah\u2019s burden began with grief, not strategy: days of weeping and fasting before he ever formed a plan or asked the king for anything. It is a pattern easy to skip past in a culture that prizes fast action -- but the text itself places sustained, honest grief and prayer before any practical step, as if the quality of the eventual action depended on it.',
+  application: ['Read Nehemiah 1:4-11 and notice how long Nehemiah sat with his grief and prayed before taking any practical step; consider whether you tend to rush past that stage toward action.', 'Notice that Nehemiah\u2019s prayer includes confession of his people\u2019s collective sin (1:6-7), not just a request; consider what honest confession, not just a wish list, might look like in your own prayers about a burden you carry.', 'Read Nehemiah 2:1-8 and notice that Nehemiah still had to ask permission from an earthly king, even after his private season of prayer; consider what practical, even uncomfortable, steps your own burden might require of you.'],
+  topics: ['Nehemiah', 'Prayer', 'Grief', 'Persia'], characters: ['Nehemiah'], miracles: [], events: ['Nehemiah\u2019s burden'],
+  prayerAnchors: ['wept', 'fasted and prayed'],
+  scripture: [
+    { reference: 'Nehemiah 1:1-4', summary: 'At Susa, Nehemiah hears that Jerusalem\u2019s walls are broken down and its gates burned, and he sits down and wept.' },
+    { reference: 'Nehemiah 1:5-11', summary: 'Nehemiah fasted and prayed for days, confessing his people\u2019s sin before asking God for favor with the king.' },
+    { reference: 'Nehemiah 2:1-8', summary: 'Nehemiah asks King Artaxerxes, at Susa, for permission and provisions to return to Jerusalem and rebuild the walls.' },
+  ],
+  prayer: 'Lord, at Susa, Nehemiah heard hard news, wept, and then fasted and prayed for days before taking any practical step. I am tempted to rush past grief straight to action, or past confession straight to requests. Give me Nehemiah\u2019s patience to sit honestly with a burden, confess what needs confessing, and only then ask you for the practical help I actually need. Amen.',
+  reflection: 'Do you tend to rush past honest grief and prayer toward action, the way Nehemiah did not?', reflectionQuestions: ['What does it mean that Nehemiah\u2019s prayer included confession of collective sin, not just a request for help?', 'What practical, even uncomfortable, step might your own burden require of you, the way asking the king required of Nehemiah?'],
+  interestingFacts: ['Susa\u2019s real ruins lie beneath the modern city of Shush in southwestern Iran, confirmed by excavation as a major Achaemenid Persian capital.', 'Nehemiah served as the king\u2019s cupbearer (Nehemiah 1:11), a position of real trust since the cupbearer tasted the king\u2019s wine to guard against poisoning.', 'The book of Esther is also set at Susa, during the reign of a different Persian king, generations before Nehemiah\u2019s time there.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -1793,6 +1851,8 @@ const rows: Row[] = [
   { id: 'dev-samson-sorek-valley-short', title: 'Sorek River in the Judean Mountains, Israel', url: 'https://www.youtube.com/shorts/DDAUTvawm5o', creator: 'Discovering Israel', profile: 'https://www.youtube.com/@DiscoveringIsrael', method: OEMBED.youtube, pack: samsonSorek },
   { id: 'dev-nineveh-mosul-short', title: 'This is the Ancient Biblical City of Nineveh', url: 'https://www.youtube.com/shorts/1sqdgXWTRsY', creator: 'Hudson and Emily', profile: 'https://www.youtube.com/@HudsonAndEmily', method: OEMBED.youtube, pack: ninevehMosul },
   { id: 'dev-jerusalem-walls-nehemiah-short', title: 'Ramparts Walk, Old City Jerusalem', url: 'https://www.youtube.com/shorts/1JF4wRk6jFQ', creator: 'Journey to Holyland', profile: 'https://www.youtube.com/@Sanjitisrael1992', method: OEMBED.youtube, pack: jerusalemWalls },
+  { id: 'dev-ruth-shepherds-field-short', title: 'The Hills of Bethlehem, the Shepherds\u2019 Fields', url: 'https://www.youtube.com/shorts/DgRjw94Bcbk', creator: 'Journey to Holyland', profile: 'https://www.youtube.com/@Sanjitisrael1992', method: OEMBED.youtube, pack: ruthShepherdsField },
+  { id: 'dev-nehemiah-susa-short', title: 'Shush Castle: Palace of Darius', url: 'https://www.youtube.com/shorts/-TQM9cy4Uy0', creator: 'Vatan Collective', profile: 'https://www.youtube.com/@vatan.collective', method: OEMBED.youtube, pack: nehemiahSusa },
 ];
 
 function ref(url: string): MediaRef {
