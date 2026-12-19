@@ -2422,7 +2422,7 @@ const pergaPaul: Pack = {
   ],
   prayer: 'Lord, at Perga, John Mark left them, and that departure caused real pain and conflict later between two faithful servants of yours -- yet Paul himself still returned to Perga and preached the word there later in the same journey. Teach me to hold both the real disappointment of being let down and the real hope of restoration, trusting that you are not finished with anyone, including me, after a single failure. Amen.',
   reflection: 'Where in your own life might someone who disappointed you once deserve a second look rather than a permanent verdict, the way John Mark -- who left Paul at Perga -- was later called useful for ministry by that same Paul?', reflectionQuestions: ['Where might you need to return to a place of past disappointment rather than avoid it, the way Paul still preached at Perga on the return leg of the same journey where Mark had left him?', 'Years after the conflict his departure caused, Paul calls Mark useful to him for ministry (2 Timothy 4:11); who is someone you once wrote off that you might need to reconsider today?'],
-  interestingFacts: ['Perge\u2019s excavated Roman theater, stadium, and colonnaded street are among the best-preserved classical ruins in Turkey.', 'John Mark, whose departure at Perga caused lasting tension, is traditionally credited as the author of the Gospel of Mark.', 'Perga is also associated by tradition with the early life of Saint Paul\u2019s companion Timothy, though this is a later tradition, not stated directly in Acts.'],
+  interestingFacts: ['Perge\u2019s excavated Roman theater, stadium, and colonnaded street are among the best-preserved classical ruins in Turkey.', 'John Mark, whose departure at Perga caused lasting tension, is traditionally credited as the author of the Gospel of Mark.', 'Luke records Paul preaching at Perga twice: once only implicitly, by the group\u2019s arrival there (Acts 13:13), and explicitly on the return leg of the same journey (Acts 14:25).'],
 };
 
 const mountEbal: Pack = {
@@ -2459,28 +2459,28 @@ const derbePaul: Pack = {
   story: [
     'After Paul was stoned and left for dead at Lystra, he got up, went back into the city, and the next day left for Derbe with Barnabas -- the farthest point reached on his first missionary journey before the group began retracing their steps homeward.',
     'Luke records simply that at Derbe, "they preached the gospel to that city and made many disciples" -- a quiet, encouraging note after the violence at Lystra, and the turning point where the journey began heading back through the very cities they had already visited.',
-    'Derbe is also named later as the hometown of Gaius, one of Paul\u2019s traveling companions on a later journey (Acts 20:4) -- a small, specific detail suggesting the disciples made at Derbe this first time remained connected to Paul\u2019s ministry for years afterward.',
+    'Derbe is also named later as the hometown of a man called Gaius, one of several companions traveling with Paul on a much later journey (Acts 20:4) -- the text documents only that connection by name and hometown, not when or how Gaius came to faith.',
   ],
   heritage: [
     { basis: 'account', text: 'Acts 14:20-21 records Paul and Barnabas arriving at Derbe after Lystra, preaching the gospel, and making many disciples there.' },
-    { basis: 'account', text: 'Acts 20:4 names Gaius of Derbe among Paul\u2019s companions on a later journey, suggesting a lasting connection to the disciples made there.' },
+    { basis: 'account', text: 'Acts 20:4 names a Gaius of Derbe among several companions traveling with Paul on a later journey; the text states only his name and hometown, not his conversion story.' },
   ],
   historicalContext: [
     { basis: 'disputed', text: 'Derbe\u2019s precise location was debated for decades; most scholars now propose it sat at a mound (Kerti Hüyük) near Karaman, based on an inscription discovered in the area naming the city, though full certainty is limited by how little of the site has been excavated.' },
-    { basis: 'disputed', text: 'Because Derbe has not been extensively excavated, relatively little is known archaeologically about the city in Paul\u2019s own time beyond its general location, and some scholars continue to debate the exact identification of the site.' },
+    { basis: 'disputed', text: 'It is debated whether the Gaius of Derbe named in Acts 20:4 was one of the disciples made on this first visit (Acts 14:21); some readers propose the connection as a reasonable inference, but Acts never explicitly links the two passages, so the text itself does not confirm it.' },
   ],
   spiritual: 'After the violence at Lystra, Derbe is recorded with striking plainness -- no drama, no conflict, simply that they preached and many became disciples; not every place Paul visited produced a dramatic story, but every place still produced real fruit.',
-  application: ['After the violence of being stoned at Lystra, Paul\u2019s time at Derbe is recorded with simple, undramatic fruitfulness -- "they preached the gospel... and made many disciples"; where in your own life might faithfulness look quiet and ordinary rather than dramatic, right after a hard season?', 'Gaius of Derbe later traveled with Paul for years (Acts 20:4); consider the lasting, long-term fruit of a single visit or conversation whose full impact you may not see for years.'],
+  application: ['After the violence of being stoned at Lystra, Paul\u2019s time at Derbe is recorded with simple, undramatic fruitfulness -- "they preached the gospel... and made many disciples"; where in your own life might faithfulness look quiet and ordinary rather than dramatic, right after a hard season?', 'A man named Gaius of Derbe appears years later as one of Paul\u2019s traveling companions (Acts 20:4); consider the lasting, long-term fruit a single visit or conversation can have, even when you cannot trace its exact path.'],
   topics: ['Paul\u2019s first missionary journey', 'Discipleship'], characters: ['Paul', 'Barnabas', 'Gaius of Derbe'], miracles: [], events: ['Paul and Barnabas Sent Out'],
   prayerAnchors: ['made many disciples', 'preached the gospel'],
   scripture: [
     { reference: 'Acts 14:19-20', summary: 'Paul is stoned and left for dead at Lystra, then gets up and goes on to Derbe the next day.' },
     { reference: 'Acts 14:21', summary: 'At Derbe, Paul and Barnabas preach the gospel and make many disciples.' },
-    { reference: 'Acts 20:4', summary: 'Gaius of Derbe is later named among Paul\u2019s traveling companions, years after this first visit.' },
+    { reference: 'Acts 20:4', summary: 'A Gaius of Derbe is later named among several men traveling with Paul, years after this first visit; the text does not state when he came to faith.' },
   ],
-  prayer: 'Lord, after the violence Paul faced at Lystra, Derbe is recorded with simple, quiet fruitfulness -- they preached the gospel and made many disciples, nothing more dramatic than that. Let me trust that ordinary faithfulness, right after a hard season, still produces real and lasting fruit, even when I cannot see it right away. Thank you for the Gaiuses in my own life -- the quiet fruit of a single conversation that lasted for years. Amen.',
-  reflection: 'Where in your own life might faithfulness look quiet and ordinary rather than dramatic, right after a hard season, the way Paul\u2019s time at Derbe followed immediately after being stoned at Lystra?', reflectionQuestions: ['Who might be a "Gaius" in your own life -- someone whose faith took root through a single conversation or visit whose full, lasting impact you have not yet seen?', 'Derbe was the farthest point of Paul\u2019s first journey before turning back; where in your own life have you reached a far point and had to retrace your steps, and what did you learn on the way back that you could not have learned going forward?'],
-  interestingFacts: ['Derbe\u2019s location was debated for decades before most scholars settled on a mound near Karaman, Turkey, based on an inscription naming the city found nearby.', 'Derbe was the farthest point of Paul\u2019s first missionary journey before the group began retracing their route homeward.', 'Gaius of Derbe, a disciple presumably made during this visit, later traveled with Paul for years as one of his companions (Acts 20:4).'],
+  prayer: 'Lord, after the violence Paul faced at Lystra, Derbe is recorded with simple, quiet fruitfulness -- they preached the gospel and made many disciples, nothing more dramatic than that. Let me trust that ordinary faithfulness, right after a hard season, still produces real and lasting fruit, even when I cannot trace its exact path. Amen.',
+  reflection: 'Where in your own life might faithfulness look quiet and ordinary rather than dramatic, right after a hard season, the way Paul\u2019s time at Derbe followed immediately after being stoned at Lystra?', reflectionQuestions: ['A Gaius of Derbe appears years later traveling with Paul (Acts 20:4), though Acts never says exactly when he came to faith; where in your own life might you be tempted to assume a connection the evidence does not actually confirm?', 'Derbe was the farthest point of Paul\u2019s first journey before turning back; where in your own life have you reached a far point and had to retrace your steps, and what did you learn on the way back that you could not have learned going forward?'],
+  interestingFacts: ['Derbe\u2019s location was debated for decades before most scholars settled on a mound near Karaman, Turkey, based on an inscription naming the city found nearby.', 'Derbe was the farthest point of Paul\u2019s first missionary journey before the group began retracing their route homeward.', 'A man named Gaius of Derbe is named among Paul\u2019s traveling companions years later (Acts 20:4); Acts does not state whether this is the same period or circumstance as the disciples made at Derbe in Acts 14:21.'],
 };
 
 const mountTabor: Pack = {
@@ -2614,8 +2614,9 @@ const tyreSyrophoenician: Pack = {
   historicalContext: [
     { basis: 'evidence', text: 'Mark explicitly identifies the woman as a Syrophoenician by birth, a Gentile, marking this account as a deliberate departure from Jesus\u2019s more typical ministry within Jewish territory.' },
     { basis: 'disputed', text: 'Scholars have long debated how to read Jesus\u2019s initial, seemingly harsh "dogs" comment -- whether as a real rebuff he is persuaded past, a deliberate test of her faith, or a proverb he expected her to answer -- since the text itself does not explain his intent, only his response once she answers.' },
+    { basis: 'disputed', text: 'It is debated how much weight to put on "persistence" as the lesson of this account: Matthew\u2019s own text names what Jesus commends as "great faith" (Matthew 15:28), not persistence specifically, and some readers propose persistence as the natural application while others caution that it is an interpretive emphasis layered onto the Gospel\u2019s own stated word.' },
   ],
-  spiritual: 'This woman does not take Jesus\u2019s hard initial answer as a final no, but keeps engaging honestly until she is heard -- and Jesus commends exactly that persistence, healed from a distance, without ever seeing her daughter himself.',
+  spiritual: 'This woman does not take Jesus\u2019s hard initial answer as a final no, but keeps engaging honestly until she is heard; Jesus himself names what he commends as her great faith, and her daughter is healed from a distance, without Jesus ever seeing the girl himself.',
   application: ['Is there a prayer you gave up on too quickly after an answer that felt discouraging at first, the way this woman could have walked away after Jesus\u2019s first response?', 'This is one of the clearest moments where Jesus\u2019s ministry reaches beyond Israel to a Gentile; where in your own life might you need to expect God\u2019s mercy to reach further, to someone or somewhere you assumed was outside it?'],
   topics: ['The Syrophoenician Woman', 'Persistent Faith', 'Gentile Mission'], characters: ['Jesus', 'The Syrophoenician woman', 'Her daughter'], miracles: ['Healing of the Syrophoenician woman\u2019s daughter'], events: ['The Syrophoenician Woman\u2019s Faith'],
   prayerAnchors: ['crumbs', 'healed from a distance'],
@@ -2627,6 +2628,240 @@ const tyreSyrophoenician: Pack = {
   prayer: 'Lord, a Gentile woman in Tyre asked only for crumbs, and you healed from a distance because of her persistence. Give me that same honest persistence in my own prayers, especially the ones I have been tempted to give up on after a discouraging first answer. And remind me that your mercy was always meant to reach further than I assume it does. Amen.',
   reflection: 'Is there a prayer you gave up on too quickly after an answer that felt discouraging at first, the way this woman could have walked away after Jesus\u2019s first response?', reflectionQuestions: ['Where in your own life might you need to expect God\u2019s mercy to reach further, to someone or somewhere you assumed was outside it, the way this encounter reached a Gentile woman outside Jewish territory?', 'How do you read Jesus\u2019s initial "dogs" comment to this woman -- as a real test, a proverb, or something else -- and does your reading change how you understand his character here?'],
   interestingFacts: ['Tyre\u2019s extensive Roman-era remains, including a hippodrome and necropolis, are inscribed today as a UNESCO World Heritage Site.', 'Mark specifically identifies the woman as "Syrophoenician by birth" -- distinguishing the region\u2019s Phoenician population from the separate Phoenicians of Roman North Africa, called "Carthaginian" or "Punic."', 'Jesus elsewhere names Tyre and Sidon together as cities that would have repented if they had witnessed the miracles done in the Galilean towns that rejected him (Matthew 11:21-22).'],
+};
+
+const beitSheanDecapolis: Pack = {
+  ...base, id: 'dev-beit-shean-decapolis', name: 'Beit She\u2019an (Scythopolis)', country: 'Israel', region: 'Jordan Valley, northern Israel', modernSetting: 'The extensively excavated Roman-Byzantine city of Beit She\u2019an (ancient Scythopolis), the best-preserved of the ten cities of the Decapolis, including its colonnaded main street and Roman theater',
+  story: [
+    'The Decapolis -- "ten cities" -- was a loose cluster of mostly Greek-influenced cities on the eastern and southern fringes of Galilee, Gentile territory bordering Jewish Galilee rather than a single town; Mark 7:31 places Jesus\u2019s travels specifically through this region.',
+    'In the region of the Decapolis, people brought Jesus a man who was deaf and had a speech impediment. Jesus took him aside privately, away from the crowd, put his fingers in the man\u2019s ears, touched his tongue, looked up to heaven, and said "Ephphatha" -- "be opened."',
+    'Immediately the man\u2019s ears were opened, his tongue was loosed, and he spoke plainly. The crowd, astonished, declared, "He has done all things well; he even makes the deaf hear and the mute speak" -- language echoing Isaiah\u2019s prophecy of what God\u2019s coming kingdom would look like.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Mark 7:31-37 narrates Jesus healing a deaf man with a speech impediment in the region of the Decapolis, taking him aside privately before healing him.' },
+    { basis: 'evidence', text: 'Beit She\u2019an (ancient Scythopolis) is the best-preserved and most extensively excavated of the Decapolis cities, with a well-preserved Roman theater, bathhouse, and colonnaded main street still standing today.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The Decapolis cities were predominantly Greek in culture and population, making this region, unlike most of Jesus\u2019s Galilean ministry, substantially Gentile territory.' },
+    { basis: 'disputed', text: 'It is debated exactly which ten cities made up "the Decapolis" at any given time, since ancient sources do not give a single fixed list; Scythopolis (Beit She\u2019an) is the one most consistently named across them, and the only Decapolis city located west of the Jordan River.' },
+  ],
+  spiritual: 'Jesus takes this man aside privately, away from the watching crowd, before healing him -- a quiet, individual attentiveness inside a region and a miracle both large enough to become public news.',
+  application: ['Jesus took this man aside privately rather than healing him in front of the crowd; where might you need a quieter, more private kind of attention from God right now, rather than a public display?', 'The healed man\u2019s own community had no official standing in the story -- it was Gentile territory on Galilee\u2019s edge -- yet Jesus still crossed into it personally for this one man; who in your own life might you need to go out of your way for, in a place you do not usually go?'],
+  topics: ['Healing', 'The Decapolis', 'Jesus\u2019s compassion'], characters: ['Jesus', 'The deaf man'], miracles: ['Healing the deaf man of the Decapolis'], events: ['Healing the Deaf Man of the Decapolis'],
+  prayerAnchors: ['be opened', 'all things well'],
+  scripture: [
+    { reference: 'Mark 7:31-37', summary: 'In the region of the Decapolis, Jesus heals a deaf man with a speech impediment, taking him aside privately and saying "Ephphatha -- be opened."' },
+    { reference: 'Isaiah 35:5-6', summary: 'Isaiah prophesies that in the day of God\u2019s coming, "the ears of the deaf shall be unstopped... and the tongue of the mute sing for joy" -- language the crowd\u2019s own response in Mark 7:37 directly echoes.' },
+    { reference: 'Mark 7:36-37', summary: 'Jesus orders the crowd to tell no one, but the news spreads anyway, and the crowd declares, "He has done all things well."' },
+  ],
+  prayer: 'Lord, in the region of the Decapolis, you took one deaf man aside privately and said, "be opened" -- and he heard and spoke plainly. There are places in my own life that still feel closed and silent. Say to me what you said to him, and let me trust that you have done, and will keep doing, all things well. Amen.',
+  reflection: 'Where might you need a quieter, more private kind of attention from God right now, rather than a public display, the way Jesus took this man aside alone before healing him?', reflectionQuestions: ['Who in your own life might you need to go out of your way for, in a place you do not usually go, the way Jesus personally crossed into Gentile territory for this one man?', 'The crowd\u2019s response -- "he has done all things well" -- echoes Isaiah\u2019s prophecy of God\u2019s coming kingdom; where in your own life would you want to say the same of something God has done?'],
+  interestingFacts: ['Beit She\u2019an is the best-preserved of the Decapolis cities and the only one located west of the Jordan River.', 'Mark preserves the actual Aramaic word Jesus spoke, "Ephphatha," one of several places in his Gospel where Jesus\u2019s own spoken words are recorded directly rather than only translated into Greek.', 'The Decapolis cities were predominantly Greek in culture, making this region substantially Gentile territory bordering Jewish Galilee.'],
+};
+
+const callOfFirstDisciples: Pack = {
+  ...base, id: 'dev-call-first-disciples-lake', name: 'Sea of Galilee (Call of the First Disciples)', country: 'Israel', region: 'Galilee', modernSetting: 'The northwestern shore of the Sea of Galilee near Capernaum, where fishing boats still put out from the same waters Peter, James and John worked as their trade',
+  story: [
+    'Jesus was teaching by the Sea of Galilee when the crowd pressed in, so he got into Simon Peter\u2019s boat and asked him to push out a little from shore, then taught the crowd from the water.',
+    'Afterward, he told Peter to put out into deep water and let down the nets for a catch -- after a whole night of catching nothing. Peter objected, but obeyed anyway: "because you say so, I will let down the nets."',
+    'The catch was so large it began to break the nets, requiring a second boat to help haul it in -- and both boats began to sink under the weight. Peter fell at Jesus\u2019s knees: "Go away from me, Lord; I am a sinful man!" Jesus answered, "Don\u2019t be afraid; from now on you will fish for people." Peter, James and John left everything and followed him.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Luke 5:1-11 narrates the miraculous catch of fish and the calling of Peter, James and John on the Sea of Galilee.' },
+    { basis: 'account', text: 'Luke notes this calling came after some earlier contact with Jesus already described at Peter\u2019s own house (Luke 4:38-39), suggesting a relationship that had already begun.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'First-century fishing on the Sea of Galilee was commercial work done from small wooden boats with linen nets, an industry whose scale is confirmed by the excavated first-century "Jesus boat" found nearby and still on display at Kibbutz Ginosar.' },
+    { basis: 'disputed', text: 'It is debated among scholars how this calling in Luke 5 relates to the briefer, earlier-sounding calling scenes in Matthew 4:18-22 and Mark 1:16-20; some propose Luke records a later, more developed moment in an ongoing relationship, others a different telling of the same event.' },
+  ],
+  spiritual: 'Peter\u2019s honest response to this miracle is not excitement but a sense of his own unworthiness -- "Depart from me, for I am a sinful man" -- and Jesus answers that confession not with correction, but with a calling.',
+  application: ['Peter obeys an instruction that made no practical sense to him -- "because you say so" -- after a whole night of failure doing it his own way; where might you need that same kind of obedience despite your own exhaustion or doubt?', 'Peter\u2019s first response to God\u2019s power was not celebration but an honest sense of his own unworthiness; does an encounter with God\u2019s power in your own life tend to draw out gratitude, fear, humility, or some mix of all three?'],
+  topics: ['The Call of the Disciples', 'Obedience', 'Peter'], characters: ['Jesus', 'Peter', 'James', 'John'], miracles: ['The miraculous catch of fish'], events: ['The Call of the First Disciples'],
+  prayerAnchors: ['because you say so', 'fish for people'],
+  scripture: [
+    { reference: 'Luke 5:1-11', summary: 'After a night of catching nothing, Peter obeys Jesus\u2019s instruction to let down the nets again, hauls in an overwhelming catch, and leaves everything with James and John to follow Jesus.' },
+    { reference: 'Luke 4:38-39', summary: 'Luke records an earlier encounter at Peter\u2019s own house, where Jesus heals Peter\u2019s mother-in-law -- suggesting the relationship predates the dramatic calling at the lake.' },
+    { reference: 'Matthew 4:18-22', summary: 'Matthew\u2019s own account of the calling of Peter, Andrew, James and John beside the Sea of Galilee, who leave their nets immediately to follow Jesus.' },
+  ],
+  prayer: 'Lord, Peter obeyed you, "because you say so," after a whole night of catching nothing on his own, and you called him to fish for people instead. Give me that same willingness to try again at your word rather than give up at my own exhaustion. And when I see your power at work, let my honest sense of being unworthy turn, as Peter\u2019s did, into following you rather than running from you. Amen.',
+  reflection: 'Where might you need that same kind of obedience despite your own exhaustion or doubt, the way Peter let down the nets again "because you say so" after a night of catching nothing?', reflectionQuestions: ['Does an encounter with God\u2019s power in your own life tend to draw out gratitude, fear, humility, or some mix of all three, the way it drew out Peter\u2019s honest sense of his own unworthiness?', 'Peter, James and John left a working, profitable catch of fish still in the boat to follow Jesus; what is the hardest thing you have ever had to leave behind, mid-success, to follow a clear calling?'],
+  interestingFacts: ['A real first-century fishing boat, nicknamed the "Jesus boat," was discovered in the mud of the Sea of Galilee in 1986 during a drought and is now preserved and displayed at Kibbutz Ginosar nearby.', 'Peter, James and John were likely in a partnership together as commercial fishermen before this calling (Luke 5:10 calls James and John Peter\u2019s "partners").', 'The Sea of Galilee sits about 700 feet below sea level, making it the lowest freshwater lake on Earth.'],
+};
+
+const nazarethRejection: Pack = {
+  ...base, id: 'dev-nazareth-rejection-synagogue', name: 'Nazareth (Rejection at the Synagogue)', country: 'Israel', region: 'Galilee', modernSetting: 'The Synagogue Church in Nazareth, traditionally built over the site of the first-century synagogue where Jesus grew up attending and later preached',
+  story: [
+    'Returning to his hometown of Nazareth, Jesus went to the synagogue on the Sabbath, as was his custom, and stood up to read. He was handed the scroll of Isaiah and read: "The Spirit of the Lord is on me, because he has anointed me to proclaim good news to the poor."',
+    'He sat down and said simply, "Today this scripture is fulfilled in your hearing." At first the people spoke well of him, amazed at his words -- but then he pointed out that Elijah was sent not to any widow in Israel but to one in Sidon, and Elisha healed not any leper in Israel but Naaman, a Syrian.',
+    'The congregation\u2019s amazement turned instantly to fury at the suggestion that God\u2019s favor had never been limited to Israel alone. They drove him out of town and to the edge of a cliff, intending to throw him off -- but he simply walked through the crowd and went on his way.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Luke 4:16-30 narrates Jesus reading from Isaiah in the Nazareth synagogue, declaring the prophecy fulfilled, and the crowd\u2019s violent turn against him.' },
+    { basis: 'evidence', text: 'The Synagogue Church in Nazareth is traditionally venerated as standing over the site of the first-century synagogue of Jesus\u2019s own hometown, though the surviving structure itself is medieval and later.' },
+  ],
+  historicalContext: [
+    { basis: 'disputed', text: 'Whether the physical remains beneath the current Synagogue Church genuinely preserve first-century synagogue foundations is debated among archaeologists, since the site has been rebuilt multiple times across the centuries and conclusive first-century evidence is limited.' },
+    { basis: 'evidence', text: 'Jesus cites two specific Old Testament examples -- Elijah sent to a widow in Sidon (1 Kings 17), Elisha healing Naaman the Syrian (2 Kings 5) -- both outsiders to Israel, which is specifically what provokes the crowd\u2019s fury (Luke 4:25-29).' },
+  ],
+  spiritual: 'The same crowd moves from admiration to attempted murder within a single scene, the moment Jesus says something they did not want to hear -- a sharp reminder that genuine faith is tested less by what pleases us than by what challenges an assumption we hold.',
+  application: ['Have you ever watched your own regard for someone shift that quickly once they challenged an assumption you held, the way this crowd\u2019s admiration for Jesus turned instantly to rage?', 'Jesus\u2019s own hometown, the place that should have known him best, is where he faced his sharpest early rejection; where have you faced the hardest resistance not from strangers, but from people who thought they already knew you?'],
+  topics: ['Rejection', 'Nazareth', 'Jesus\u2019s ministry begins'], characters: ['Jesus'], miracles: [], events: ['Rejection at Nazareth'],
+  prayerAnchors: ['fulfilled in your hearing', 'walked through the crowd'],
+  scripture: [
+    { reference: 'Luke 4:16-21', summary: 'Jesus reads from Isaiah in the Nazareth synagogue and declares the prophecy of good news to the poor fulfilled that very day.' },
+    { reference: 'Luke 4:22-30', summary: 'The congregation\u2019s initial amazement turns to fury once Jesus cites Elijah and Elisha being sent to Gentiles, and they try to throw him off a cliff; he walks through the crowd unharmed.' },
+    { reference: 'Isaiah 61:1-2', summary: 'The passage Jesus reads aloud, prophesying one anointed to proclaim good news to the poor and freedom to the captives.' },
+  ],
+  prayer: 'Lord, you stood up in your hometown synagogue and declared the scripture fulfilled in your hearing, and the very same crowd that admired those words turned to fury and tried to kill you for them -- yet you walked through the crowd unharmed and went on your way. Give me the courage to keep speaking what is true even when it costs me the good opinion of people who thought they already knew me. Amen.',
+  reflection: 'Where have you faced the hardest resistance not from strangers, but from people who thought they already knew you, the way Jesus faced his sharpest early rejection in his own hometown?', reflectionQuestions: ['Have you ever watched your own regard for someone shift that quickly once they challenged an assumption you held, the way this crowd\u2019s admiration for Jesus turned instantly to rage?', 'Jesus\u2019s examples of Elijah and Elisha both involve God\u2019s mercy reaching outsiders; where might you resist the idea that God\u2019s favor could reach someone you assume is outside it?'],
+  interestingFacts: ['The Synagogue Church in Nazareth is traditionally venerated as standing over the site of the first-century synagogue of Jesus\u2019s own hometown.', 'Luke places this episode at the very start of Jesus\u2019s public ministry, making it a kind of programmatic preview of the resistance his ministry would continue to face.', 'The cliff traditionally associated with this episode, known as Mount Precipice, overlooks the Jezreel Valley on the edge of modern Nazareth.'],
+};
+
+const elijahMantleElisha: Pack = {
+  ...base, id: 'dev-jordan-elijah-mantle-elisha', name: 'The Jordan River (Elijah and Elisha)', country: 'Israel', region: 'Jordan Valley', modernSetting: 'The Jordan River near its traditional crossing points, the same river Elijah and Elisha crossed together shortly before Elijah was taken up to heaven (2 Kings 2)',
+  story: [
+    'After his own despair at Horeb, where God spoke to Elijah not in the wind, earthquake or fire but in a still small voice, God instructed Elijah to anoint Elisha as his successor.',
+    'Elijah found Elisha plowing with twelve yoke of oxen and threw his cloak over him -- a wordless gesture Elisha immediately understood. Elisha asked only to kiss his parents goodbye first, then slaughtered his oxen, used the plowing equipment itself as fuel for a farewell meal for the people, and left everything to follow and serve Elijah.',
+    'Elisha\u2019s decisive, costly break with his old life -- burning the very tools of his former trade -- became the model for what it meant to answer God\u2019s call without half-measures, a calling whose full story continues later at this same river, when Elijah is taken up to heaven and his mantle falls to Elisha alone (2 Kings 2:1-14).',
+  ],
+  heritage: [
+    { basis: 'account', text: '1 Kings 19:19-21 narrates Elijah throwing his cloak over Elisha while Elisha is plowing, and Elisha\u2019s complete, decisive break with his former life to follow him.' },
+    { basis: 'account', text: '2 Kings 2:1-14 narrates Elijah and Elisha\u2019s final journey together, crossing the Jordan River on dry ground before Elijah is taken up to heaven and his mantle falls to Elisha.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Twelve yoke of oxen, as Elisha was plowing with, represented substantial agricultural wealth in the ancient world, underlining how much he gave up to follow Elijah.' },
+    { basis: 'disputed', text: 'The precise location where Elijah was taken up to heaven along the Jordan is not fixed by the text itself and is debated among different traditional sites; this pack treats the Jordan River generally, not any single pinpointed spot.' },
+  ],
+  spiritual: 'Elisha does not hesitate once he understands what Elijah\u2019s gesture means, even though it costs him his entire former way of life -- he does not merely leave his oxen behind, he destroys the equipment itself, closing the door on any easy return.',
+  application: ['What has God clearly called you to that you have been slow to respond to as decisively as Elisha does here, burning his own plowing equipment so there was no easy way back?', 'Elisha asked only to kiss his parents goodbye before leaving everything -- a small, human request granted even in the middle of a total, costly obedience; where might faithfulness still leave room for a proper goodbye, rather than requiring you to sever every tie at once?'],
+  topics: ['Elijah', 'Elisha', 'Calling', 'Costly obedience'], characters: ['Elijah', 'Elisha'], miracles: [], events: ['Elijah Passes His Mantle to Elisha'],
+  prayerAnchors: ['threw his cloak', 'left everything'],
+  scripture: [
+    { reference: '1 Kings 19:19-21', summary: 'Elijah throws his cloak over Elisha, who is plowing with oxen, and Elisha leaves everything -- burning his plowing equipment as a farewell meal -- to follow and serve him.' },
+    { reference: '2 Kings 2:1-14', summary: 'Elijah and Elisha cross the Jordan River on dry ground together; Elijah is taken up to heaven in a whirlwind, and his mantle falls to Elisha.' },
+    { reference: '1 Kings 19:19-20', summary: 'Elisha asks only to kiss his parents goodbye before following Elijah -- a small, human request granted even in the middle of total obedience.' },
+  ],
+  prayer: 'Lord, the moment you threw his cloak over him, Elisha left everything to follow you, burning the very tools of his old life so there was no easy way back. Give me that same decisiveness when you call me, even when it costs me something real. And like Elisha asking only to say goodbye to his parents first, let me trust that obeying you fully still leaves room for the people I love. Amen.',
+  reflection: 'What has God clearly called you to that you have been slow to respond to as decisively as Elisha does here, burning his own plowing equipment so there was no easy way back?', reflectionQuestions: ['Where might faithfulness still leave room for a proper goodbye, rather than requiring you to sever every tie at once, the way Elisha was granted time to kiss his parents goodbye before leaving everything?', 'Elijah and Elisha\u2019s story at the Jordan does not end with this calling -- it continues years later when Elijah is taken up to heaven at this same river; where in your own life has a single costly decision opened into a much longer story than you expected at the time?'],
+  interestingFacts: ['Twelve yoke of oxen, as Elisha was plowing with, represented substantial agricultural wealth in the ancient world.', 'Elisha used his own plowing equipment as fuel to cook a farewell meal for the people -- a deliberate, symbolic act of closing the door on his old trade.', 'The same Jordan River crossing associated with this calling reappears years later in 2 Kings 2, when Elijah and Elisha cross it together just before Elijah is taken up to heaven.'],
+};
+
+const cleansingTemple: Pack = {
+  ...base, id: 'dev-cleansing-the-temple-western-wall', name: 'Jerusalem (Cleansing the Temple)', country: 'Israel', region: 'Old City, Jerusalem', modernSetting: 'The Western Wall, the last visible remnant of the retaining walls of the Second Temple complex Jesus entered and cleansed in Jerusalem',
+  story: [
+    'Entering the temple courts in Jerusalem, Jesus found money changers and sellers of sacrificial animals conducting business -- a system that existed to let worshippers coming from across the ancient world exchange currency and buy approved sacrifices for temple offerings.',
+    'Jesus drove them out, overturning the tables of the money changers and the seats of those selling doves, declaring, "It is written, \u2019My house will be called a house of prayer,\u2019 but you are making it \u2019a den of robbers.\u2019"',
+    'Immediately afterward, Matthew records, the blind and the lame came to him there in the temple, and he healed them -- the same space just cleared of commerce becoming, in the same breath, a place of healing.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Matthew 21:12-17 narrates Jesus driving out the money changers and sellers from the temple courts, then healing the blind and lame who come to him there.' },
+    { basis: 'evidence', text: 'The Western Wall is the last visible remnant of the massive retaining walls Herod the Great built to expand the Temple Mount platform; it stood during the time of Jesus\u2019s ministry and remains Judaism\u2019s holiest accessible prayer site today.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The money-changing and animal sales Jesus disrupts existed to let worshippers exchange foreign currency and purchase sacrifices for temple offerings -- a legitimate original purpose Jesus\u2019s objection targets for how it had come to operate, not for existing at all.' },
+    { basis: 'disputed', text: 'Scholars debate exactly how widespread or systemic the specific abuses Jesus confronted were versus how much this was a prophetic, symbolic act primarily announcing coming judgment on the temple system itself; the Gospels do not resolve the question either way.' },
+  ],
+  spiritual: 'Jesus\u2019s anger here is directed at something meant for genuine worship that had quietly become about convenience and profit instead -- and in the very next breath, the same cleared space becomes a place where the blind and lame are healed.',
+  application: ['Where in your own life or church practice might something meant for genuine worship have quietly become more about convenience or profit instead, the way the temple courts had?', 'The same space Jesus cleared of commerce immediately became a place of healing; where might clearing out something unhelpful in your own life make room for something genuinely good to happen instead?'],
+  topics: ['Cleansing the Temple', 'Worship', 'Jesus\u2019s authority'], characters: ['Jesus'], miracles: ['Healing the blind and lame in the temple'], events: ['Cleansing the Temple'],
+  prayerAnchors: ['house of prayer', 'healed them'],
+  scripture: [
+    { reference: 'Matthew 21:12-13', summary: 'Jesus drives out the money changers and sellers from the temple courts, declaring that his Father\u2019s house of prayer had been made a den of robbers.' },
+    { reference: 'Matthew 21:14-17', summary: 'Immediately afterward, the blind and the lame come to Jesus in the temple, and he heals them.' },
+    { reference: 'Isaiah 56:7', summary: 'The prophecy Jesus quotes, that God\u2019s house would be called "a house of prayer for all nations."' },
+  ],
+  prayer: 'Lord, you cleared the temple courts, declaring your Father\u2019s house a house of prayer, not a den of robbers, and then, in that same cleared space, healed them -- the blind and the lame who came to you. Show me where something in my own life or faith has drifted from its real purpose, and make room in me, the way you made room there, for genuine healing instead. Amen.',
+  reflection: 'Where might clearing out something unhelpful in your own life make room for something genuinely good to happen instead, the way the temple courts became a place of healing immediately after Jesus cleared them?', reflectionQuestions: ['Where in your own life or church practice might something meant for genuine worship have quietly become more about convenience or profit instead?', 'Jesus\u2019s quoted prophecy calls God\u2019s house "a house of prayer for all nations" -- not just for one group; where might your own sense of who belongs in worship need to widen?'],
+  interestingFacts: ['The Western Wall is the last visible remnant of the massive retaining walls Herod the Great built to expand the Temple Mount platform in Jesus\u2019s own era.', 'Jesus quotes two different Old Testament passages together in this single rebuke -- Isaiah 56:7 ("house of prayer") and Jeremiah 7:11 ("den of robbers") -- joining a promise with a warning.', 'The Western Wall remains Judaism\u2019s holiest accessible prayer site today, visited continuously by worshippers since well before modern times.'],
+};
+
+const hezekiahTunnel: Pack = {
+  ...base, id: 'dev-hezekiah-tunnel-siege', name: 'Hezekiah\u2019s Tunnel', country: 'Israel (City of David, Jerusalem)', region: 'Jerusalem', modernSetting: 'Hezekiah\u2019s Tunnel, an excavated 1,750-foot underground water channel beneath the City of David in Jerusalem, still flowing with water today and open for visitors to wade through',
+  story: [
+    'As the Assyrian king Sennacherib besieged Jerusalem, his officials mocked God\u2019s ability to save the city, listing other nations whose gods had failed to stop Assyria\u2019s advance -- a direct, public challenge to the uniqueness of Israel\u2019s God.',
+    'King Hezekiah took the threatening letter itself into the temple and spread it out before the Lord in prayer, pleading specifically that God\u2019s unique power, not merely Jerusalem\u2019s survival, be vindicated before the watching nations.',
+    'Through the prophet Isaiah, God promised deliverance, and in a single night the Assyrian army was devastated, forcing Sennacherib to withdraw without taking the city -- while separately, in preparation for the very same siege, Hezekiah had already carved a tunnel to secure Jerusalem\u2019s water supply from outside the city walls (2 Kings 20:20).',
+  ],
+  heritage: [
+    { basis: 'account', text: '2 Kings 18:13-19:37 narrates Sennacherib\u2019s siege of Jerusalem, Hezekiah\u2019s prayer in the temple, and the Assyrian army\u2019s sudden devastation in a single night.' },
+    { basis: 'evidence', text: 'Hezekiah\u2019s Tunnel, a real 1,750-foot channel carved through solid rock to bring water from the Gihon Spring inside Jerusalem\u2019s walls, is explicitly credited to Hezekiah in 2 Kings 20:20 and confirmed by the Siloam Inscription found inside it, describing the two work crews meeting in the middle.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The Assyrian field commander\u2019s taunt explicitly dismisses God as no different from the gods of nations Assyria had already conquered (2 Kings 18:33-35) -- the narrative\u2019s resolution directly answers that specific challenge to God\u2019s unique power, not merely the military threat itself.' },
+    { basis: 'evidence', text: 'The Siloam Inscription, an ancient Hebrew inscription carved inside the tunnel describing its construction, was discovered in 1880 and is now held at the Istanbul Archaeology Museum; it remains one of the most significant ancient Hebrew inscriptions ever found, directly corroborating the biblical account of the tunnel\u2019s construction.' },
+    { basis: 'disputed', text: 'It is debated among scholars whether Hezekiah\u2019s Tunnel was carved specifically in direct, hurried preparation for Sennacherib\u2019s siege, as 2 Chronicles 32:2-4 suggests, or as part of a longer, ongoing program of Jerusalem water-system improvements; the precise timeline is not fully settled.' },
+  ],
+  spiritual: 'Hezekiah brings a real, concrete threat directly to God in prayer rather than only to his own advisors or strategy -- and alongside that prayer, he had also taken real, practical action years in advance, carving a tunnel to secure the city\u2019s water before the siege ever began.',
+  application: ['What threat or worry in your own life might you need to lay out honestly before God the way Hezekiah laid out that letter, rather than carrying it alone?', 'Hezekiah\u2019s prayer and his practical preparation -- the tunnel built before the siege -- worked together, not against each other; where in your own life might faithful prayer and faithful preparation both be needed, rather than one standing in for the other?'],
+  topics: ['Hezekiah', 'Prayer', 'Deliverance'], characters: ['Hezekiah', 'Isaiah', 'Sennacherib'], miracles: ['The devastation of the Assyrian army'], events: ['Hezekiah and the Assyrian Siege'],
+  prayerAnchors: ['spread it out', 'in a single night'],
+  scripture: [
+    { reference: '2 Kings 18:28-35', summary: 'The Assyrian field commander publicly mocks God\u2019s ability to save Jerusalem, listing other conquered nations\u2019 failed gods.' },
+    { reference: '2 Kings 19:14-19', summary: 'Hezekiah takes the threatening letter into the temple and prays, asking specifically that God\u2019s unique power be shown to all the kingdoms of the earth.' },
+    { reference: '2 Kings 19:35-37', summary: 'In a single night, the Assyrian army is devastated, and Sennacherib withdraws and is later killed by his own sons.' },
+  ],
+  prayer: 'Lord, Hezekiah took a real, public threat, spread it out before you in the temple, and prayed that your power, not just his own survival, be shown to a watching world -- and you answered in a single night. Teach me to bring my own threats and worries directly to you rather than carrying them alone, and to trust that you are at work even in the years of quiet preparation nobody sees. Amen.',
+  reflection: 'What threat or worry in your own life might you need to lay out honestly before God the way Hezekiah laid out that letter, rather than carrying it alone?', reflectionQuestions: ['Where in your own life might faithful prayer and faithful preparation both be needed, rather than one standing in for the other, the way Hezekiah both prayed and had already built the tunnel before the siege?', 'The Assyrian commander\u2019s taunt was answered specifically, not just generally -- God\u2019s unique power was vindicated before the watching nations; where might you need God\u2019s specific character, not just a general outcome, to be proven true in your own circumstances?'],
+  interestingFacts: ['Hezekiah\u2019s Tunnel still flows with real water today and remains open for visitors to wade through its full 1,750-foot length.', 'The Siloam Inscription, discovered inside the tunnel in 1880, describes the two work crews that carved it from opposite ends meeting in the middle -- a remarkable engineering feat for its time, now held at the Istanbul Archaeology Museum.', 'The tunnel carries water from the Gihon Spring to the Pool of Siloam, connecting this siege narrative directly to the later healing of the man born blind (John 9), who was sent to wash in that same pool.'],
+};
+
+const triumphalEntry: Pack = {
+  ...base, id: 'dev-triumphal-entry-mount-of-olives', name: 'Mount of Olives (The Triumphal Entry)', country: 'Israel', region: 'Jerusalem', modernSetting: 'The traditional Palm Sunday road descending from the Mount of Olives into Jerusalem\u2019s Old City, still walked today as a pilgrimage route',
+  story: [
+    'As Jesus approached Jerusalem from the Mount of Olives, he sent two disciples ahead to bring a donkey, deliberately fulfilling Zechariah\u2019s centuries-old prophecy of a king coming "humble, and mounted on a donkey" rather than on a warhorse.',
+    'Crowds spread their cloaks on the road, and others cut branches and spread them before him, shouting "Hosanna to the Son of David! Blessed is he who comes in the name of the Lord!" -- an unmistakably royal, messianic welcome.',
+    'The same crowd whose enthusiasm filled this road would turn within days; Luke even records that as Jesus came in sight of the city on this descent, he wept over it, foreseeing its coming destruction (Luke 19:41-44) -- celebration and lament present in the very same scene.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Matthew 21:1-11 narrates Jesus entering Jerusalem on a donkey as crowds spread cloaks and palm branches before him, shouting "Hosanna."' },
+    { basis: 'account', text: 'Luke 19:41-44 records Jesus weeping over Jerusalem as he came in sight of the city on this same descent, foreseeing its coming destruction.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Matthew explicitly connects this entry to Zechariah 9:9\u2019s prophecy of a king "humble, and mounted on a donkey" (Matthew 21:4-5), a specific, deliberate fulfillment the Gospel writer wants his readers to notice.' },
+    { basis: 'evidence', text: 'The traditional road descending from the Mount of Olives into Jerusalem\u2019s Old City is still walked today as a pilgrimage route, offering a real, unobstructed view down toward the city much like the one Luke describes.' },
+    { basis: 'disputed', text: 'It is debated among scholars how literally to read Matthew\u2019s description of Jesus riding "on a donkey, and on a colt, the foal of a donkey" (21:7), since Zechariah\u2019s original prophecy names only one animal; some propose Matthew describes two animals present but one ridden, others a Hebrew poetic parallelism describing a single donkey.' },
+  ],
+  spiritual: 'This crowd\u2019s loud welcome did not survive the following week intact -- and in the very same scene where Jesus receives their praise, Luke records him weeping over the city whose celebration would turn so quickly.',
+  application: ['Has your own enthusiasm for God ever been more dependent on a specific, hoped-for outcome than you realized at the time, the way this crowd\u2019s "Hosanna" gave way so quickly once Jesus did not meet their expectations?', 'Jesus wept over the very city celebrating him, seeing what was coming that the crowd could not yet see; where might you need to hold both celebration and honest grief together, rather than only one?'],
+  topics: ['The Triumphal Entry', 'Palm Sunday', 'Jesus\u2019s kingship'], characters: ['Jesus'], miracles: [], events: ['The Triumphal Entry'],
+  prayerAnchors: ['Hosanna', 'wept over it'],
+  scripture: [
+    { reference: 'Matthew 21:1-11', summary: 'Jesus enters Jerusalem riding a donkey, fulfilling Zechariah\u2019s prophecy, as crowds welcome him shouting "Hosanna to the Son of David."' },
+    { reference: 'Luke 19:41-44', summary: 'As Jesus comes in sight of Jerusalem on this same descent, he weeps over the city, foreseeing its coming destruction.' },
+    { reference: 'Zechariah 9:9', summary: 'The prophecy of a king coming to Jerusalem "humble, and mounted on a donkey," which Matthew identifies this entry as fulfilling.' },
+  ],
+  prayer: 'Lord, the same road that carried your triumphant welcome into Jerusalem also carried the moment you saw that city and wept over it, in the very same hour. Teach me to hold both truths at once: real joy in what you are doing, and honest grief over what still breaks your heart. Let my own "Hosanna" be real enough to survive a week that does not go the way I hoped. Amen.',
+  reflection: 'Where might you need to hold both celebration and honest grief together, rather than only one, the way Jesus wept over the very city that was celebrating him on this same road?', reflectionQuestions: ['Has your own enthusiasm for God ever been more dependent on a specific, hoped-for outcome than you realized at the time, the way this crowd\u2019s "Hosanna" gave way so quickly once Jesus did not meet their expectations?', 'Matthew is careful to connect this entry to a centuries-old prophecy in Zechariah; where in your own life have you recognized, only in hindsight, that God had been preparing something for far longer than you realized?'],
+  interestingFacts: ['The traditional Palm Sunday road descending from the Mount of Olives into Jerusalem\u2019s Old City is still walked today as a pilgrimage route, especially during Holy Week.', 'Luke places Jesus\u2019s weeping over Jerusalem (Luke 19:41-44) within the very same descent as the triumphal entry itself -- celebration and lament in the same scene.', 'The palm branches crowds waved carried their own political weight in the period: they had earlier appeared on coins minted during the Maccabean revolt as a symbol of Jewish national hope and liberation.'],
+};
+
+const doubtingThomas: Pack = {
+  ...base, id: 'dev-doubting-thomas-upper-room', name: 'Jerusalem (Doubting Thomas)', country: 'Israel', region: 'Mount Zion, Jerusalem', modernSetting: 'The Cenacle (Upper Room) on Mount Zion in Jerusalem\u2019s Old City, the traditional site of the Last Supper and, by extension, the room where the risen Jesus appeared to his gathered disciples',
+  story: [
+    'On the evening of the resurrection, Jesus appeared to the disciples gathered behind locked doors -- but Thomas was not with them. When the others told him, "We have seen the Lord," Thomas refused to believe without the same evidence they had: "Unless I see the nail marks in his hands and put my finger where the nails were, and put my hand into his side, I will not believe."',
+    'A week later, the disciples were in the house again, Thomas with them this time, doors still locked. Jesus came and stood among them: "Peace be with you." Then, turning directly to Thomas, he said, "Put your finger here; see my hands. Reach out your hand and put it into my side. Stop doubting and believe."',
+    'Thomas did not need to actually touch the wounds before responding -- the text simply records his declaration: "My Lord and my God!" Jesus\u2019s closing words reach past this single scene to every later reader: "Blessed are those who have not seen and yet have believed."',
+  ],
+  heritage: [
+    { basis: 'account', text: 'John 20:24-29 narrates Thomas\u2019s initial refusal to believe the resurrection without physical evidence, and Jesus\u2019s appearance a week later meeting that exact request.' },
+    { basis: 'evidence', text: 'The Cenacle on Mount Zion is traditionally identified as the site of the Last Supper and, by extension, this later resurrection appearance to the gathered disciples, though the standing structure today is medieval, built over the traditional location.' },
+  ],
+  historicalContext: [
+    { basis: 'disputed', text: 'Whether the exact physical room identified today as the Cenacle stands precisely on the first-century location is debated among scholars, since the structure itself dates from the Crusader period, built over an earlier tradition whose own archaeological footprint is limited.' },
+    { basis: 'evidence', text: 'John\u2019s Gospel is explicit that the doors were locked both times Jesus appeared to the gathered disciples (John 20:19, 20:26), underscoring that his resurrected presence was not bound by ordinary physical constraints.' },
+  ],
+  spiritual: 'Jesus does not rebuke Thomas for wanting real evidence -- he meets him with exactly the evidence he asked for, and Thomas\u2019s doubt becomes one of the most direct declarations of Jesus\u2019s divinity in the entire Gospel: "My Lord and my God."',
+  application: ['What honest doubt of your own might you need to bring directly to God, rather than suppress out of a sense that doubting itself is unacceptable, the way Thomas brought his specific, concrete doubt rather than pretending to believe?', 'Jesus\u2019s final words here reach specifically past Thomas to "those who have not seen and yet have believed" -- to every reader who comes after; what does it mean to you that this blessing was spoken directly with you in mind?'],
+  topics: ['Doubting Thomas', 'Faith', 'The Resurrection'], characters: ['Jesus', 'Thomas'], miracles: [], events: ['Doubting Thomas'],
+  prayerAnchors: ['stop doubting', 'my Lord and my God'],
+  scripture: [
+    { reference: 'John 20:24-25', summary: 'Absent when Jesus first appeared, Thomas declares he will not believe without seeing and touching Jesus\u2019s wounds himself.' },
+    { reference: 'John 20:26-29', summary: 'A week later, Jesus appears again and invites Thomas to do exactly that, leading Thomas to declare, "My Lord and my God!"' },
+    { reference: 'John 20:19-20', summary: 'On the evening of the resurrection, Jesus appears to the disciples behind locked doors, showing them his hands and side.' },
+  ],
+  prayer: 'Lord, you did not rebuke Thomas for wanting real evidence -- you met him with exactly what he asked for, said "stop doubting and believe," and let him answer, "My Lord and my God!" Let me bring my own honest doubts directly to you rather than hide them, trusting that you meet real questions rather than punish them. And thank you for the blessing you spoke over those of us who believe without having seen. Amen.',
+  reflection: 'What honest doubt of your own might you need to bring directly to God, rather than suppress out of a sense that doubting itself is unacceptable, the way Thomas brought his specific, concrete doubt?', reflectionQuestions: ['What does it mean to you that Jesus\u2019s final blessing here -- "blessed are those who have not seen and yet have believed" -- was spoken directly with every later reader, including you, in mind?', 'Thomas\u2019s declaration, "My Lord and my God," is one of the most direct statements of Jesus\u2019s divinity in the Gospels, born out of his own doubt rather than in spite of it; where might your own honest questions lead you somewhere deeper rather than away from faith?'],
+  interestingFacts: ['The Cenacle on Mount Zion is traditionally identified as both the site of the Last Supper and this resurrection appearance to the gathered disciples, though the standing structure today dates from the Crusader period.', 'John is careful to note the doors were locked both times Jesus appeared to the group, underscoring that his resurrected body was not bound by ordinary physical constraints.', '"Doubting Thomas" has become a common English phrase for a habitual skeptic, drawn directly from this single Gospel episode.'],
 };
 
 const rows: Row[] = [
@@ -2726,7 +2961,7 @@ const rows: Row[] = [
   { id: 'dev-lydda-peter-heals-aeneas-short', title: 'Holy Oil From The Tomb of St George in Lydda', url: 'https://www.youtube.com/shorts/3Xwc0x-QxfA', creator: 'AssyrianEasternOrthodox', profile: 'https://www.youtube.com/@AssyrianEasternOrthodox', method: OEMBED.youtube, pack: lyddaAeneas },
   { id: 'dev-syracuse-paul-voyage-rome-short', title: 'Ancient ruins and sunlit coast of Syracuse!', url: 'https://www.youtube.com/shorts/4wJRS0PjjSQ', creator: 'Wonderful Places', profile: 'https://www.youtube.com/@wonderfulplacesYT', method: OEMBED.youtube, pack: syracuseVoyage },
   { id: 'dev-rhegium-paul-voyage-rome-short', title: 'Reggio Calabria along the Strait of Messina', url: 'https://www.youtube.com/shorts/a0005Xzuras', creator: 'Karen\u2019s Travel', profile: 'https://www.youtube.com/@Karens-Travel', method: OEMBED.youtube, pack: rhegiumVoyage },
-  { id: 'dev-salamis-cyprus-first-journey-short', title: 'Walking Through the Ancient Ruins of Salamis', url: 'https://www.youtube.com/shorts/ekEevgn_k6w', creator: 'Bible Visheshangal', profile: 'https://www.youtube.com/@biblevisheshangal', method: OEMBED.youtube, pack: salamisCyprus },
+  { id: 'dev-salamis-cyprus-first-journey-short', title: 'Salamis, Cyprus \u2014 A Quiet Walk Through Ancient History', url: 'https://www.youtube.com/shorts/6iaaV6TGiMk', creator: 'Walkscape', profile: 'https://www.youtube.com/@walkscapemoments', method: OEMBED.youtube, pack: salamisCyprus },
   { id: 'dev-perga-paul-first-journey-short', title: 'Perge Ancient City (Apostle Paul, Alexander The Great, and others were here)', url: 'https://www.youtube.com/shorts/A0jMRDKP_Iw', creator: 'The Remote Traveller', profile: 'https://www.youtube.com/@TheRemoteTraveller', method: OEMBED.youtube, pack: pergaPaul },
   { id: 'dev-mount-ebal-joshua-altar-short', title: 'Filmed from Mount Ebal \u2013 Overlooking Shechem (Nablus)', url: 'https://www.youtube.com/shorts/6Ro49yc18S8', creator: 'Hebrew Truth - Netanel Barak', profile: 'https://www.youtube.com/@nybarak', method: OEMBED.youtube, pack: mountEbal },
   { id: 'dev-derbe-paul-first-journey-short', title: 'Derbe\u2019s Location: Discovering the Ancient City in Turkey', url: 'https://www.youtube.com/shorts/bY1u0SfR5h0', creator: '7xSeventy', profile: 'https://www.youtube.com/@7xseventy90', method: OEMBED.youtube, pack: derbePaul },
@@ -2735,6 +2970,14 @@ const rows: Row[] = [
   { id: 'dev-kursi-gerasene-demoniac-short', title: 'KURSI SEA OF GALILEE', url: 'https://www.youtube.com/shorts/_lQe2oLxd0c', creator: 'Jefferson Bajenting', profile: 'https://www.youtube.com/@jeffersonbajenting7295', method: OEMBED.youtube, pack: kursiGerasene },
   { id: 'dev-jairus-daughter-raised-short', title: 'Capernaum Synagogue Ruins: Where Jesus Taught', url: 'https://www.youtube.com/shorts/8hlZnPFn9j8', creator: 'Artza box - Experience Israel', profile: 'https://www.youtube.com/@artzabox', method: OEMBED.youtube, pack: jairusDaughter },
   { id: 'dev-tyre-syrophoenician-woman-short', title: 'Day 16: Tyre \ud83c\udf05 Roman Ruins at Sunset \u2014 Season 1: Lebanon', url: 'https://www.youtube.com/shorts/Ali6hFgK8xw', creator: 'Three Couples One World', profile: 'https://www.youtube.com/@ThreeCouplesOneWorld', method: OEMBED.youtube, pack: tyreSyrophoenician },
+  { id: 'dev-beit-shean-decapolis-short', title: '2nd century AD Roman theater in Beit She\u2019an - Israel', url: 'https://www.youtube.com/shorts/8JecVIK4bc8', creator: 'Tour & Travel', profile: 'https://www.youtube.com/@TourAndTravelTV', method: OEMBED.youtube, pack: beitSheanDecapolis },
+  { id: 'dev-call-first-disciples-lake-short', title: 'Capernaum: The Town of Jesus | Part 2', url: 'https://www.youtube.com/shorts/V9QzwGfyslg', creator: 'Gabriella Lee', profile: 'https://www.youtube.com/@thegabilee', method: OEMBED.youtube, pack: callOfFirstDisciples },
+  { id: 'dev-nazareth-rejection-synagogue-short', title: 'The Synagogue of Jesus in Nazareth, Israel', url: 'https://www.youtube.com/shorts/7CphiEr2zA4', creator: 'The Holy Land, by Zahi Shaked', profile: 'https://www.youtube.com/@zahishaked', method: OEMBED.youtube, pack: nazarethRejection },
+  { id: 'dev-jordan-elijah-mantle-elisha-short', title: 'The Jordan River 2024 | Israel', url: 'https://www.youtube.com/shorts/4DZz6cWi6TU', creator: 'ByFaith Media', profile: 'https://www.youtube.com/@ByFaithMedia', method: OEMBED.youtube, pack: elijahMantleElisha },
+  { id: 'dev-cleansing-the-temple-western-wall-short', title: 'The Holiest Prayer Site in Judaism \ud83e\udd4a The Western Wall, Jerusalem', url: 'https://www.youtube.com/shorts/0oBPSGM2bk4', creator: 'Elijah Tours & Travel', profile: 'https://www.youtube.com/@elijahtourstravel7482', method: OEMBED.youtube, pack: cleansingTemple },
+  { id: 'dev-hezekiah-tunnel-siege-short', title: 'Hezekiah\u2019s Tunnel | Jerusalem', url: 'https://www.youtube.com/shorts/_z28ZuPYDeo', creator: 'Walk the Bible', profile: 'https://www.youtube.com/@WalktheBible', method: OEMBED.youtube, pack: hezekiahTunnel },
+  { id: 'dev-triumphal-entry-mount-of-olives-short', title: 'The Mount of Olives, Jerusalem. Walking where Jesus Walked.', url: 'https://www.youtube.com/shorts/1tLgkmrLgcc', creator: 'Laxmi Rai', profile: 'https://www.youtube.com/@LaxmiRai-p8b', method: OEMBED.youtube, pack: triumphalEntry },
+  { id: 'dev-doubting-thomas-upper-room-short', title: 'Room of the Last Supper Jerusalem Israel 2025', url: 'https://www.youtube.com/shorts/56bLFBJveFc', creator: 'Marcio Tour Guide Israel', profile: 'https://www.youtube.com/@Marcio.Israel', method: OEMBED.youtube, pack: doubtingThomas },
 ];
 
 function ref(url: string): MediaRef {
