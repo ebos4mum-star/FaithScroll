@@ -2134,6 +2134,93 @@ const ezraWaterGate: Pack = {
   interestingFacts: ['Nehemiah 8:8 specifically notes the Levites "gave the sense" of the Law as they read it, emphasizing understanding over the ceremonial act of reading alone.', 'The Feast of Booths celebrated after this reading had not been observed this fully since the days of Joshua, according to Nehemiah 8:17.', 'Ezra 7:10 credits Ezra\u2019s effectiveness to a specific order: he set his heart to study the Law, then to practice it, and only then to teach it.'],
 };
 
+const damascusSaul: Pack = {
+  ...base, id: 'dev-damascus-sauls-conversion', name: 'Damascus', country: 'Syria', region: 'Old City of Damascus', modernSetting: 'The Old City of Damascus, Syria, among the oldest continuously inhabited cities in the world, including the street still called "Straight"',
+  story: [
+    'Saul set out for Damascus carrying letters authorizing him to arrest followers of Jesus there -- an active, determined persecutor of the early church, not a bystander. On the road, a light from heaven suddenly flashed around him, and he fell to the ground, hearing a voice: "Saul, Saul, why do you persecute me?"',
+    'Blinded by the encounter, Saul was led by the hand into Damascus, where he neither ate nor drank for three days. Meanwhile, God spoke to a disciple named Ananias in a vision, instructing him to go to Saul on the street called Straight -- a real, specific Damascus street, still known by that name today.',
+    'Ananias, understandably afraid given Saul\u2019s reputation, went anyway, laid hands on him, and Saul\u2019s sight was restored. He was baptized, and almost immediately began proclaiming in the synagogues that Jesus is the Son of God -- the same man who had come to arrest believers, now one of them.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 9:1-19 narrates Saul\u2019s encounter on the road to Damascus, his blindness, and Ananias\u2019s obedience in restoring his sight and baptizing him.' },
+    { basis: 'account', text: 'Galatians 1:13-17 is Paul\u2019s own later retelling of this same conversion, in his own words, confirming the event from his own hand.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Damascus is widely regarded as one of the oldest continuously inhabited cities in the world, with archaeological evidence of settlement going back thousands of years before this event, and the street called Straight (Via Recta) remains a real, identifiable street in the Old City today.' },
+    { basis: 'disputed', text: 'Scholars debate the exact modern location of Ananias\u2019s house and the specific spot of Saul\u2019s encounter on the road; traditional sites are venerated in Damascus today, but the text itself does not pinpoint an exact location beyond "near Damascus" and "the street called Straight."' },
+  ],
+  spiritual: 'Ananias had every reason, by reputation alone, to fear Saul -- and said so directly to God in his vision. His obedience came not from having his fear removed, but from trusting God\u2019s specific instruction more than his own fear.',
+  application: ['Is there someone you have written off as unreachable, the way Saul\u2019s reputation as a persecutor might have marked him, that God might still be able to dramatically change?', 'Read Acts 9:13-14 and notice Ananias voices his fear to God directly rather than hiding it; consider whether you tend to voice your own fear honestly in prayer before obeying, or try to suppress it first.', 'Consider that Paul later retold this same conversion himself in Galatians 1:13-17, in his own words, decades afterward; what single moment in your own life would you still be retelling, in your own words, years later?'],
+  topics: ['Paul\u2019s conversion', 'Ananias', 'Obedience despite fear'], characters: ['Saul (Paul)', 'Ananias', 'Jesus'], miracles: ['Saul\u2019s blindness and restored sight'], events: ['Saul\u2019s Conversion on the Road to Damascus'],
+  prayerAnchors: ['why do you persecute me', 'street called straight'],
+  scripture: [
+    { reference: 'Acts 9:1-9', summary: 'Saul encounters a blinding light on the road to Damascus and hears, "why do you persecute me?"' },
+    { reference: 'Acts 9:10-19', summary: 'Ananias, though afraid, obeys God\u2019s instruction to find Saul on the street called Straight and restores his sight.' },
+    { reference: 'Galatians 1:13-17', summary: 'Paul retells this same conversion in his own words, years later, in his letter to the Galatians.' },
+  ],
+  prayer: 'Lord, you met Saul on the road to Damascus and asked him directly, why do you persecute me -- and you sent Ananias to find him on the street called Straight, though Ananias was afraid. Give me Ananias\u2019s honesty in voicing my own fear to you, and his obedience in going anyway, trusting your specific instruction more than my own caution. Amen.',
+  reflection: 'Is there someone you have written off as unreachable, the way Saul\u2019s reputation as a persecutor might have marked him, that God might still be able to dramatically change?', reflectionQuestions: ['Do you tend to voice your own fear honestly in prayer before obeying, the way Ananias voiced his fear of Saul directly to God, or do you try to suppress it first?', 'What single moment in your own life would you still be retelling, in your own words, years later, the way Paul retold his Damascus road conversion in Galatians 1?'],
+  interestingFacts: ['The street called Straight (Via Recta) is a real, identifiable street in Damascus\u2019s Old City today.', 'Damascus is widely regarded as one of the oldest continuously inhabited cities in the world.', 'Paul\u2019s conversion is recounted three separate times in Acts (chapters 9, 22, and 26), plus again in his own words in Galatians 1 -- more retellings than almost any other event in the book.'],
+};
+
+const antiochSyria: Pack = {
+  ...base, id: 'dev-antioch-syria-sent-out', name: 'Antioch (Syria)', country: 'Turkey', region: 'Modern Antakya, Hatay Province, southern Turkey', modernSetting: 'Modern Antakya in Turkey\u2019s Hatay Province, built on and around the site of ancient Syrian Antioch, which suffered severe earthquake damage in 2023',
+  story: [
+    'Antioch in Syria (not to be confused with Pisidian Antioch, visited later on this same journey) was the early church\u2019s major early missionary-sending center, and the place where believers were first called "Christians" (Acts 11:26). It was a large, diverse, cosmopolitan city, and its church reflected that diversity in its own leadership.',
+    'While the church at Antioch was worshiping and fasting, the Holy Spirit said, "set apart for me Barnabas and Saul for the work to which I have called them." The church responded with more fasting and prayer, then laid hands on them and sent them off -- a deliberate, prayerful commissioning, not either man simply deciding to go on his own.',
+    'From Antioch, Paul and Barnabas began what became the first of Paul\u2019s missionary journeys, traveling first to Cyprus and then on into Asia Minor -- a sending that would eventually reach much of the Roman world.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 11:19-26 narrates the founding of the church at Antioch and the first use of the name "Christians" for its believers.' },
+    { basis: 'account', text: 'Acts 13:1-3 narrates the Holy Spirit setting apart Paul and Barnabas at Antioch, and the church\u2019s fasting, prayer, and commissioning before sending them out.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Ancient Antioch was one of the largest cities in the Roman world, and its ruins lie beneath and around modern Antakya, Turkey; the modern city suffered severe damage in the devastating 2023 earthquake that struck the region.' },
+    { basis: 'disputed', text: 'Scholars debate exactly why believers at Antioch were first called "Christians" there specifically (Acts 11:26) rather than in Jerusalem or elsewhere; proposals include the city\u2019s unusual ethnic diversity and its distance from the Jerusalem church\u2019s original Jewish context, but the text itself does not explain the reason directly.' },
+  ],
+  spiritual: 'The decision to send Paul and Barnabas came from the gathered church discerning together during fasting and prayer, not from either man simply deciding to go on his own -- a deliberate, communal commissioning for significant ministry work.',
+  application: ['Where in your own life might an important step benefit from shared discernment with others in prayer, the way Antioch\u2019s church discerned together before sending Paul and Barnabas, rather than deciding entirely on your own?', 'Read Acts 13:2-3 and notice the specific pattern: worship and fasting, then the Spirit\u2019s instruction, then more fasting and prayer, then commissioning; consider what a similarly deliberate process might look like before your own next significant step.', 'Consider that believers were first called "Christians" at Antioch, a name initially likely used by outsiders, not chosen by the believers themselves; what does it mean that an identity so central to faith today began as something other people called them?'],
+  topics: ['The early church', 'Commissioning', 'Antioch'], characters: ['Barnabas', 'Saul (Paul)', 'The Antioch church'], miracles: [], events: ['Paul and Barnabas Sent Out'],
+  prayerAnchors: ['set apart for me', 'fasting and prayer'],
+  scripture: [
+    { reference: 'Acts 11:19-26', summary: 'The church at Antioch is founded, and its believers are first called "Christians."' },
+    { reference: 'Acts 13:1-3', summary: 'The Holy Spirit says, "set apart for me Barnabas and Saul"; the church responds with fasting and prayer before sending them.' },
+    { reference: 'Acts 13:4-5', summary: 'Sent out by the Holy Spirit, Paul and Barnabas travel down to Seleucia and sail from there to Cyprus, beginning the first missionary journey.' },
+  ],
+  prayer: 'Lord, at Antioch your church gathered in worship and fasting and prayer, and you said, set apart for me Barnabas and Saul, for the work I have called them to. Give your church today that same deliberate, communal discernment before significant steps, and give me the humility to seek it with others rather than deciding entirely on my own. Amen.',
+  reflection: 'Where in your own life might an important step benefit from shared discernment with others in prayer, the way Antioch\u2019s church discerned together before sending Paul and Barnabas?', reflectionQuestions: ['What might a deliberate process of worship, fasting, instruction, and commissioning, like the one at Antioch (Acts 13:2-3), look like before your own next significant step?', 'What does it mean that believers were first called "Christians" at Antioch, likely a name used initially by outsiders rather than chosen by the believers themselves?'],
+  interestingFacts: ['Believers were first called "Christians" at Antioch (Acts 11:26), not in Jerusalem.', 'Ancient Antioch was one of the largest cities in the Roman world; its ruins lie beneath and around modern Antakya, Turkey.', 'Modern Antakya suffered severe damage in the devastating 2023 earthquake that struck the region.'],
+};
+
+const puteoliPaul: Pack = {
+  ...base, id: 'dev-puteoli-paul-journey-rome', name: 'Puteoli', country: 'Italy', region: 'Bay of Naples, now modern Pozzuoli', modernSetting: 'Modern Pozzuoli on the Bay of Naples, Italy, including its excavated Roman amphitheater and harbor-area ruins',
+  story: [
+    'After the shipwreck and three months on Malta, Paul\u2019s voyage toward Rome resumed on another ship, finally landing at Puteoli, a major port on the Bay of Naples and one of the busiest harbors in the Roman world -- the last stop before the final leg overland to Rome itself.',
+    'At Puteoli, Paul found believers already present and was invited to stay with them for seven days -- a sign the gospel had already reached this far-flung Roman port city independently of Paul\u2019s own journey there.',
+    'From Puteoli, Paul continued toward Rome, and believers from the city came out to meet him along the way, as far as the Forum of Appius and Three Taverns. Seeing them, Paul "thanked God and took courage" -- a small, human detail of real encouragement near the end of a long and difficult journey.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 28:13-14 narrates Paul\u2019s arrival at Puteoli and the seven days he spent there with the believers he found already present.' },
+    { basis: 'account', text: 'Acts 28:15 records believers from Rome coming out to meet Paul on the road, and his thanking God and taking courage at the sight of them.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Puteoli (modern Pozzuoli) was one of the principal ports of the Roman world in Paul\u2019s day, confirmed by extensive excavated harbor structures, an amphitheater, and other substantial Roman-era remains still visible in the modern town.' },
+    { basis: 'disputed', text: 'The text does not say how the Puteoli believers Paul found already there first heard the gospel; scholars can only infer that the gospel had spread through ordinary travel and trade along Roman shipping routes well ahead of Paul\u2019s own arrival, not through any specific recorded mission.' },
+  ],
+  spiritual: 'Paul, a prisoner near the end of a genuinely difficult and dangerous journey, was visibly encouraged by the simple presence of fellow believers coming out to meet him -- "he thanked God and took courage" at seeing people, not at a change in his circumstances.',
+  application: ['Consider the last time you were encouraged simply by other believers showing up for you, the way Paul was at seeing the believers from Rome come out to meet him, rather than by any change in your actual circumstances.', 'Notice that Paul found believers already at Puteoli before he ever arrived there himself (Acts 28:14); consider where the gospel may already be quietly present in a place you assumed needed you to bring it.', 'Read Acts 28:15 slowly and notice the specific phrase "he thanked God and took courage" -- consider one person whose presence in your life you could specifically thank God for today.'],
+  topics: ['Paul\u2019s journey to Rome', 'Encouragement', 'Fellowship'], characters: ['Paul', 'Believers at Puteoli and Rome'], miracles: [], events: ['Paul in Rome'],
+  prayerAnchors: ['thanked god and took courage', 'seven days'],
+  scripture: [
+    { reference: 'Acts 28:11-14', summary: 'Paul\u2019s voyage resumes after Malta; he lands at Puteoli and stays seven days with believers already there.' },
+    { reference: 'Acts 28:15-16', summary: 'Believers from Rome meet Paul on the road; he thanks God and takes courage, then arrives in Rome.' },
+    { reference: 'Acts 28:30-31', summary: 'Paul spends two full years in Rome under guard, proclaiming the kingdom of God and teaching about Jesus Christ with all boldness.' },
+  ],
+  prayer: 'Lord, Paul stayed seven days with believers he found already at Puteoli, and near the end of his long and difficult journey, he thanked God and took courage simply at the sight of fellow believers who came out to meet him. Let me notice and give thanks for the people you have placed in my own life for exactly that kind of encouragement, and let me be that same encouragement to someone else who is near the end of their own hard stretch. Amen.',
+  reflection: 'When were you last encouraged simply by other believers showing up for you, the way Paul was encouraged at seeing believers from Rome come out to meet him, rather than by any change in your circumstances?', reflectionQuestions: ['Where might the gospel already be quietly present in a place you assumed needed you to bring it, the way Paul found believers already at Puteoli before he ever arrived?', 'Who is one person whose presence in your life you could specifically thank God for today, the way Paul thanked God at seeing the believers from Rome?'],
+  interestingFacts: ['Puteoli (modern Pozzuoli) was one of the busiest ports in the Roman world, the last stop by sea before Paul\u2019s final overland journey to Rome.', 'Believers from Rome walked out to meet Paul as far as the Forum of Appius and Three Taverns, roughly 30 and 40 miles from the city.', 'Pozzuoli\u2019s excavated Roman amphitheater and harbor-area ruins are still visible in the modern town today.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -2222,6 +2309,9 @@ const rows: Row[] = [
   { id: 'dev-paphos-cyprus-short', title: 'Archaeological Site of the Tombs of the Kings, Paphos, Cyprus', url: 'https://www.youtube.com/shorts/afDp5zYKRBo', creator: 'Know My Trips', profile: 'https://www.youtube.com/@KnowMyTrips', method: OEMBED.youtube, pack: paphosCyprus },
   { id: 'dev-miletus-ephesian-elders-short', title: 'Miletus Ancient City: Theatre and Roman Baths', url: 'https://www.youtube.com/shorts/98U70sYkBGE', creator: 'Creaos Travel Agency', profile: 'https://www.youtube.com/@CreaosTravelAgency', method: OEMBED.youtube, pack: miletusPaul },
   { id: 'dev-ezra-water-gate-short', title: 'Why Do People Pray at the Western Wall?', url: 'https://www.youtube.com/shorts/-VlGbAhR0I4', creator: 'GTI Biblical Study Tours', profile: 'https://www.youtube.com/@gtitours', method: OEMBED.youtube, pack: ezraWaterGate },
+  { id: 'dev-damascus-sauls-conversion-short', title: 'Old But Gold: Damascus & Umayyad Mosque, A Walk Through History', url: 'https://www.youtube.com/shorts/APNYvWb5ORI', creator: 'Diva Soul Vlog', profile: 'https://www.youtube.com/@divasoul-vlog', method: OEMBED.youtube, pack: damascusSaul },
+  { id: 'dev-antioch-syria-sent-out-short', title: 'Hatay, Turkey: Ancient Antioch & K\u00fcnefe', url: 'https://www.youtube.com/shorts/CQHxtR8DMrE', creator: 'Anatolia in a Minute', profile: 'https://www.youtube.com/@1minAnatolia', method: OEMBED.youtube, pack: antiochSyria },
+  { id: 'dev-puteoli-paul-journey-rome-short', title: 'Exploring the Ancient Ruins of Puteoli', url: 'https://www.youtube.com/shorts/B3c5tt01538', creator: 'Bible Visheshangal', profile: 'https://www.youtube.com/@biblevisheshangal', method: OEMBED.youtube, pack: puteoliPaul },
 ];
 
 function ref(url: string): MediaRef {
