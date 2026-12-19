@@ -2367,6 +2367,64 @@ const rhegiumVoyage: Pack = {
   interestingFacts: ['The Strait of Messina at Rhegium is narrow enough that ancient sailors could see Sicily\u2019s coast clearly from the Italian mainland, yet its currents made the crossing genuinely hazardous without the right wind.', 'Rhegium (modern Reggio Calabria) still sits directly on this strait today, facing Sicily across the water.', 'From Rhegium, the ship reached Puteoli in just two days with the south wind -- the final sea leg before Paul\u2019s overland journey into Rome itself.'],
 };
 
+const salamisCyprus: Pack = {
+  ...base, id: 'dev-salamis-cyprus-first-journey', name: 'Salamis', country: 'Cyprus', region: 'Eastern coast of Cyprus, near modern Famagusta', modernSetting: 'The archaeological site of ancient Salamis near Famagusta, North Cyprus, including its Roman-era theater and gymnasium ruins',
+  story: [
+    'Sent out from Antioch by the Holy Spirit, Paul (still called Saul at this point) and Barnabas, with John Mark assisting them, sailed to Cyprus -- Barnabas\u2019s home island -- and landed first at Salamis, a major port city on its eastern coast.',
+    'At Salamis, they proclaimed the word of God in the Jewish synagogues -- the first recorded stop of what became Paul\u2019s first missionary journey, beginning, as so many of his journeys did, in the synagogue before moving outward.',
+    'From Salamis they went on through the whole island to Paphos on the western coast, where the dramatic encounter with the sorcerer Elymas and the Roman proconsul Sergius Paulus took place -- but Salamis was the quiet, unremarked first landing where the journey actually began.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 13:4-5 records Paul and Barnabas sailing to Cyprus and proclaiming the word of God in the synagogues at Salamis.' },
+    { basis: 'account', text: 'Acts 13:13 notes John Mark\u2019s role on this journey, later departing at Perga (the next leg after Cyprus).' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Salamis was the largest city on ancient Cyprus and a major commercial port; its excavated ruins, including a large Roman-era gymnasium and theater, are extensively documented today.' },
+    { basis: 'disputed', text: 'It is debated among scholars exactly how long Paul and Barnabas stayed at Salamis before moving on, since Acts 13:4-5 gives no specific duration, only that they "proclaimed the word of God" there before continuing through the island.' },
+  ],
+  spiritual: 'Luke records the specific, intentional strategy of beginning in the synagogues at each new place -- Salamis included -- a consistent pattern across Paul\u2019s journeys of going first to those who already had the Scriptures before turning to the wider Gentile world.',
+  application: ['Paul and Barnabas began their first missionary journey quietly, in ordinary synagogue preaching at Salamis, not with the dramatic confrontation that came later at Paphos; where might God be asking you to begin something significant in an ordinary, unremarked way?', 'Consider that Barnabas was returning to his own home island (Cyprus) to share the gospel there; is there a place with personal significance to you where you have not yet considered sharing your own faith?'],
+  topics: ['Paul\u2019s first missionary journey', 'Barnabas', 'Evangelism'], characters: ['Paul', 'Barnabas', 'John Mark'], miracles: [], events: ['Paul and Barnabas Sent Out'],
+  prayerAnchors: ['proclaimed the word of god', 'synagogues'],
+  scripture: [
+    { reference: 'Acts 13:1-3', summary: 'The church at Antioch, led by the Holy Spirit, sets apart Barnabas and Saul and sends them out.' },
+    { reference: 'Acts 13:4-5', summary: 'Paul and Barnabas sail to Cyprus and proclaim the word of God in the synagogues at Salamis.' },
+    { reference: 'Acts 13:6-12', summary: 'They continue through the island to Paphos, where Sergius Paulus believes after the confrontation with the sorcerer Elymas.' },
+  ],
+  prayer: 'Lord, at Salamis, Paul and Barnabas proclaimed the word of God in the synagogues -- the quiet, ordinary first step of a journey that would go on to change the world. Teach me that same faithfulness in small, unremarkable beginnings, not only in the dramatic moments further down the road. Send me, like Barnabas returning to his own home island, to the places that are personally mine to reach. Amen.',
+  reflection: 'Where might God be asking you to begin something significant in an ordinary, unremarked way, the way Paul and Barnabas began their first missionary journey quietly in the synagogues at Salamis?', reflectionQuestions: ['Is there a place with personal significance to you, the way Cyprus was Barnabas\u2019s own home island, where you have not yet considered sharing your own faith?', 'Paul and Barnabas went first to the synagogues at Salamis before moving to the wider population; who are the people already closest to the truth in your own life that you might need to speak to first?'],
+  interestingFacts: ['Salamis was the largest and most important city on ancient Cyprus before Paphos became the Roman administrative capital of the island.', 'Barnabas was a native of Cyprus (Acts 4:36), making Salamis and Paphos a homecoming of sorts for him on this journey.', 'The excavated ruins at Salamis include a large Roman-era gymnasium and theater, among the most visited ancient sites in North Cyprus today.'],
+};
+
+const pergaPaul: Pack = {
+  ...base, id: 'dev-perga-paul-first-journey', name: 'Perga', country: 'Turkey', region: 'Pamphylia, near modern Antalya', modernSetting: 'The archaeological site of ancient Perge near Aksu, Antalya Province, Turkey, including its well-preserved Roman theater, stadium, and colonnaded street',
+  story: [
+    'From Paphos on Cyprus, Paul and his companions sailed to Perga in Pamphylia, on the southern coast of modern Turkey -- the first mainland stop of Paul\u2019s first missionary journey, and the point where the group\u2019s makeup changed.',
+    'It was at Perga that John Mark left them and returned to Jerusalem, a departure Paul apparently regarded seriously enough that it later caused a sharp disagreement between Paul and Barnabas before their second journey (Acts 15:37-39).',
+    'From Perga, Paul and Barnabas continued on to Pisidian Antioch, but Luke also records, almost in passing at the end of the journey (Acts 14:25), that Paul preached the word at Perga itself on the return trip before sailing home from nearby Attalia.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 13:13 records the group\u2019s arrival at Perga from Paphos and John Mark\u2019s departure back to Jerusalem.' },
+    { basis: 'account', text: 'Acts 14:25 records Paul preaching the word at Perga on the return leg of the same journey, before sailing from Attalia.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Perge was a major city of ancient Pamphylia, and its excavated ruins -- including a well-preserved Roman theater, stadium, and colonnaded street -- are among the most extensive classical sites in Turkey today.' },
+    { basis: 'disputed', text: 'Scholars continue to debate John Mark\u2019s exact reason for leaving the group at Perga, since Acts 13:13 states only that he left, not why; proposals range from homesickness to disagreement over the mission\u2019s direction, but the text itself does not say.' },
+  ],
+  spiritual: 'Perga marks a real human disappointment inside an otherwise world-changing mission -- John Mark\u2019s departure mattered enough to Paul that it later caused real conflict with Barnabas, yet Mark himself was eventually restored to usefulness in ministry (2 Timothy 4:11).',
+  application: ['John Mark\u2019s departure at Perga caused real, lasting tension between Paul and Barnabas (Acts 15:37-39), yet Mark was later restored to full usefulness (2 Timothy 4:11); where in your own life might someone who disappointed you once deserve a second look rather than a permanent verdict?', 'Consider that Luke records Paul still preaching at Perga on the return leg of the journey (Acts 14:25), after the disappointment of Mark\u2019s departure earlier in the same city; where might you need to return to a place of past disappointment rather than avoid it?'],
+  topics: ['Paul\u2019s first missionary journey', 'John Mark', 'Reconciliation'], characters: ['Paul', 'Barnabas', 'John Mark'], miracles: [], events: ['Paul and Barnabas Sent Out'],
+  prayerAnchors: ['preached the word', 'left them'],
+  scripture: [
+    { reference: 'Acts 13:13', summary: 'The group arrives at Perga from Paphos, and John Mark leaves them to return to Jerusalem.' },
+    { reference: 'Acts 14:24-26', summary: 'On the return leg, Paul preached the word at Perga, then sailed from Attalia back to Antioch.' },
+    { reference: '2 Timothy 4:11', summary: 'Years later, Paul calls for Mark specifically, saying he is useful to him for ministry -- a restoration after the earlier departure at Perga.' },
+  ],
+  prayer: 'Lord, at Perga, John Mark left them, and that departure caused real pain and conflict later between two faithful servants of yours -- yet Paul himself still returned to Perga and preached the word there later in the same journey. Teach me to hold both the real disappointment of being let down and the real hope of restoration, trusting that you are not finished with anyone, including me, after a single failure. Amen.',
+  reflection: 'Where in your own life might someone who disappointed you once deserve a second look rather than a permanent verdict, the way John Mark -- who left Paul at Perga -- was later called useful for ministry by that same Paul?', reflectionQuestions: ['Where might you need to return to a place of past disappointment rather than avoid it, the way Paul still preached at Perga on the return leg of the same journey where Mark had left him?', 'Years after the conflict his departure caused, Paul calls Mark useful to him for ministry (2 Timothy 4:11); who is someone you once wrote off that you might need to reconsider today?'],
+  interestingFacts: ['Perge\u2019s excavated Roman theater, stadium, and colonnaded street are among the best-preserved classical ruins in Turkey.', 'John Mark, whose departure at Perga caused lasting tension, is traditionally credited as the author of the Gospel of Mark.', 'Perga is also associated by tradition with the early life of Saint Paul\u2019s companion Timothy, though this is a later tradition, not stated directly in Acts.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -2464,6 +2522,8 @@ const rows: Row[] = [
   { id: 'dev-lydda-peter-heals-aeneas-short', title: 'Holy Oil From The Tomb of St George in Lydda', url: 'https://www.youtube.com/shorts/3Xwc0x-QxfA', creator: 'AssyrianEasternOrthodox', profile: 'https://www.youtube.com/@AssyrianEasternOrthodox', method: OEMBED.youtube, pack: lyddaAeneas },
   { id: 'dev-syracuse-paul-voyage-rome-short', title: 'Ancient ruins and sunlit coast of Syracuse!', url: 'https://www.youtube.com/shorts/4wJRS0PjjSQ', creator: 'Wonderful Places', profile: 'https://www.youtube.com/@wonderfulplacesYT', method: OEMBED.youtube, pack: syracuseVoyage },
   { id: 'dev-rhegium-paul-voyage-rome-short', title: 'Reggio Calabria along the Strait of Messina', url: 'https://www.youtube.com/shorts/a0005Xzuras', creator: 'Karen\u2019s Travel', profile: 'https://www.youtube.com/@Karens-Travel', method: OEMBED.youtube, pack: rhegiumVoyage },
+  { id: 'dev-salamis-cyprus-first-journey-short', title: 'Walking Through the Ancient Ruins of Salamis', url: 'https://www.youtube.com/shorts/ekEevgn_k6w', creator: 'Bible Visheshangal', profile: 'https://www.youtube.com/@biblevisheshangal', method: OEMBED.youtube, pack: salamisCyprus },
+  { id: 'dev-perga-paul-first-journey-short', title: 'Perge Ancient City (Apostle Paul, Alexander The Great, and others were here)', url: 'https://www.youtube.com/shorts/A0jMRDKP_Iw', creator: 'The Remote Traveller', profile: 'https://www.youtube.com/@TheRemoteTraveller', method: OEMBED.youtube, pack: pergaPaul },
 ];
 
 function ref(url: string): MediaRef {
