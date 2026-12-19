@@ -2309,6 +2309,64 @@ const lyddaAeneas: Pack = {
   interestingFacts: ['Lydda is one of the oldest continuously inhabited sites in the region, with roughly 3,500 years of recorded settlement under various names.', 'Peter\u2019s healing of Aeneas at Lydda directly precedes, in the same chapter, his raising of Tabitha at nearby Joppa (Acts 9:36-43).', 'The modern Church of Saint George in Lod stands on a site venerated since the Byzantine era as the martyr\u2019s burial place, a separate tradition from the Acts 9 account.'],
 };
 
+const syracuseVoyage: Pack = {
+  ...base, id: 'dev-syracuse-paul-voyage-rome', name: 'Syracuse', country: 'Italy', region: 'Sicily, at the harbor of modern Siracusa', modernSetting: 'Modern Siracusa, Sicily, including the ancient ruins and coastline around Ortigia island',
+  story: [
+    'After three months wintering on Malta following the shipwreck, Paul and his companions set sail again toward Rome on an Alexandrian ship that had also wintered there, bearing the figurehead of the twin gods Castor and Pollux.',
+    'Their first stop was Syracuse, a major Greek-founded harbor city on the eastern coast of Sicily, where they put in and stayed for three days -- a brief, unremarkable-sounding pause, yet still part of the long, carefully recorded itinerary of Paul\u2019s final journey to stand trial in Rome.',
+    'Luke records this leg of the voyage with the same careful, eyewitness detail he gives the shipwreck itself -- specific ports, specific numbers of days -- a style of writing (sometimes called the "we" passages) that many scholars take as evidence Luke himself traveled with Paul on this journey.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 28:11-12 records the ship\u2019s departure from Malta after three months and its three-day stop at Syracuse.' },
+    { basis: 'account', text: 'Acts 28:1-10 narrates the shipwreck, viper bite, and three-month stay on Malta that immediately precedes this leg of the voyage.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Syracuse was one of the most powerful and important Greek cities in the ancient Mediterranean, founded centuries before Paul\u2019s voyage; its harbor and the ruins on Ortigia island are extensively excavated and documented today.' },
+    { basis: 'disputed', text: 'The text gives no reason for the three-day stop at Syracuse specifically; scholars generally assume ordinary resupply or weather-related delay common to ancient grain-ship voyages, not any stated purpose in the account itself.' },
+  ],
+  spiritual: 'Luke\u2019s plain, detailed record of an unremarkable three-day stop is itself a reminder that most of any long journey, even one as consequential as Paul\u2019s journey to Rome, is made of ordinary, undramatic legs -- not every day of faithfulness is a dramatic one.',
+  application: ['Paul\u2019s voyage to Rome included long, quiet, undramatic legs like this three-day stop at Syracuse; where in your own life might faithfulness look like simply continuing a journey rather than a dramatic moment?', 'Luke\u2019s careful, specific record-keeping (Acts 28:11-12) suggests he valued ordinary detail, not only dramatic events; consider keeping your own honest record of an ordinary season rather than waiting only to record the dramatic ones.'],
+  topics: ['Paul\u2019s journey to Rome', 'Perseverance'], characters: ['Paul', 'Luke'], miracles: [], events: ['Paul in Rome'],
+  prayerAnchors: ['three days', 'wintering'],
+  scripture: [
+    { reference: 'Acts 28:11-12', summary: 'Paul\u2019s voyage resumes after three months on Malta; the ship puts in at Syracuse for three days.' },
+    { reference: 'Acts 28:1-6', summary: 'The preceding shipwreck on Malta, and Paul\u2019s survival of a viper bite, that led to the three-month wait before this leg of the voyage.' },
+    { reference: 'Acts 27:1', summary: 'The voyage to Rome begins under the centurion Julius, the broader journey of which Syracuse is one late leg.' },
+  ],
+  prayer: 'Lord, after three months of wintering and waiting, Paul\u2019s voyage to Rome continued through Syracuse, where they stayed three days -- just a quiet pause on a long journey toward something far larger. Help me trust you in the undramatic, waiting stretches of my own life, not only in the moments that feel consequential. Keep me faithful in the ordinary legs of the journey, the way Luke faithfully recorded even this brief stop. Amen.',
+  reflection: 'Where in your own life might faithfulness look like simply continuing a journey rather than a single dramatic moment, the way Paul\u2019s three quiet days at Syracuse were still part of his larger journey to Rome?', reflectionQuestions: ['What does it look like to value and record an ordinary season of your life honestly, the way Luke carefully recorded even this unremarkable three-day stop?', 'Paul had already survived a shipwreck and a viper bite before this quiet stop at Syracuse; how do you tend to treat the calm stretches that follow a genuinely hard season?'],
+  interestingFacts: ['Syracuse was founded by Greek colonists roughly 2,700 years before Paul\u2019s voyage and was once one of the largest cities in the ancient world.', 'The Alexandrian grain ship Paul sailed on bore the figurehead of Castor and Pollux, twin gods considered protectors of sailors in Greco-Roman religion.', 'Luke\u2019s detailed, first-person-plural ("we") style in this section of Acts is widely taken by scholars as evidence he personally traveled with Paul on this voyage.'],
+};
+
+const rhegiumVoyage: Pack = {
+  ...base, id: 'dev-rhegium-paul-voyage-rome', name: 'Rhegium', country: 'Italy', region: 'Calabria, at the Strait of Messina, modern Reggio Calabria', modernSetting: 'Modern Reggio Calabria, Italy, on the Strait of Messina facing Sicily',
+  story: [
+    'From Syracuse, Paul\u2019s ship made a circuit and arrived at Rhegium, a port city at the narrow Strait of Messina separating the Italian mainland from Sicily -- the kind of tricky, current-driven passage ancient sailors navigated carefully, often waiting for favorable wind.',
+    'After one day at Rhegium, a south wind sprang up -- exactly the wind needed to carry the ship north along the Italian coast -- and on the following day they arrived at Puteoli, the last port before the final overland leg to Rome.',
+    'The brief, practical detail of waiting for the right wind is a small but real picture of a journey governed by real weather and real geography, not glossed over or rushed past even this close to the account\u2019s dramatic conclusion in Rome.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 28:13 records the ship\u2019s arrival at Rhegium, the one-day wait, and the south wind that carried them on to Puteoli.' },
+    { basis: 'account', text: 'Acts 28:12 records the preceding stop at Syracuse, the leg of the voyage immediately before Rhegium.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The Strait of Messina, where Rhegium sits, is a genuinely difficult stretch of water for ancient sailing ships due to strong currents, and ancient sailors are well documented waiting at Rhegium for a favorable wind before attempting the crossing north.' },
+    { basis: 'disputed', text: 'It is debated among scholars exactly what "made a circuit" (Acts 28:13) describes about the route from Syracuse to Rhegium; some propose it reflects navigating around the strait\u2019s currents rather than sailing straight across, though the precise route is not stated in the text itself.' },
+  ],
+  spiritual: 'The ship\u2019s one-day wait at Rhegium for the right wind is a small, practical reminder that even a journey under God\u2019s clear providence still moved through ordinary, patient waiting on real conditions, not instant transport.',
+  application: ['The ship waited one day at Rhegium for the south wind before the final leg to Puteoli; where in your own life are you waiting for the right conditions rather than forcing a situation before its time?', 'Consider that Rhegium was the next-to-last stop before Rome -- the destination was near, yet the text still records this one ordinary day of waiting; notice the waiting seasons that come even near the end of a long pursuit.'],
+  topics: ['Paul\u2019s journey to Rome', 'Waiting on God', 'Providence'], characters: ['Paul', 'Luke'], miracles: [], events: ['Paul in Rome'],
+  prayerAnchors: ['south wind', 'one day'],
+  scripture: [
+    { reference: 'Acts 28:13', summary: 'The ship arrives at Rhegium, waits one day, and a south wind carries them on to Puteoli.' },
+    { reference: 'Acts 28:14-16', summary: 'From Puteoli, Paul finally reaches Rome itself, the destination of this long voyage.' },
+    { reference: 'Acts 27:9-10', summary: 'Earlier in the same voyage, Paul warned that sailing on was dangerous given the season -- a reminder the journey as a whole was genuinely governed by real wind and weather throughout.' },
+  ],
+  prayer: 'Lord, at Rhegium, Paul\u2019s ship waited just one day until a south wind sprang up to carry it on toward Rome. Teach me that same patience -- to wait for your timing even when the destination feels close, rather than forcing my own way forward. Thank you for the ordinary winds and small providences that carry me toward what you have planned, even when I cannot yet see the whole journey. Amen.',
+  reflection: 'Where in your own life are you waiting for the right conditions rather than forcing a situation before its time, the way the ship waited one day at Rhegium for the south wind?', reflectionQuestions: ['Rhegium was the next-to-last stop before Rome, yet the text still records an ordinary day of waiting there; where might you need to notice and accept a waiting season even near the end of a long pursuit?', 'The south wind that carried the ship on was an ordinary, explainable weather pattern, yet Luke records it as part of a journey under God\u2019s providence; where might you be overlooking God\u2019s hand in something that has a perfectly ordinary explanation?'],
+  interestingFacts: ['The Strait of Messina at Rhegium is narrow enough that ancient sailors could see Sicily\u2019s coast clearly from the Italian mainland, yet its currents made the crossing genuinely hazardous without the right wind.', 'Rhegium (modern Reggio Calabria) still sits directly on this strait today, facing Sicily across the water.', 'From Rhegium, the ship reached Puteoli in just two days with the south wind -- the final sea leg before Paul\u2019s overland journey into Rome itself.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -2404,6 +2462,8 @@ const rows: Row[] = [
   { id: 'dev-lystra-paul-stoned-short', title: 'Kilistra Ancient City: Konya\u2019s Historical Treasure', url: 'https://www.youtube.com/shorts/-AHNyk3WwH8', creator: 'YolumdaDunya', profile: 'https://www.youtube.com/@Yolumdadunya07', method: OEMBED.youtube, pack: lystraPaul },
   { id: 'dev-troas-eutychus-macedonian-call-short', title: 'Alexandria Troas', url: 'https://www.youtube.com/shorts/606SfzDEWBA', creator: 'Savas Zembillas', profile: 'https://www.youtube.com/@BishopSavas', method: OEMBED.youtube, pack: troasPaul },
   { id: 'dev-lydda-peter-heals-aeneas-short', title: 'Holy Oil From The Tomb of St George in Lydda', url: 'https://www.youtube.com/shorts/3Xwc0x-QxfA', creator: 'AssyrianEasternOrthodox', profile: 'https://www.youtube.com/@AssyrianEasternOrthodox', method: OEMBED.youtube, pack: lyddaAeneas },
+  { id: 'dev-syracuse-paul-voyage-rome-short', title: 'Ancient ruins and sunlit coast of Syracuse!', url: 'https://www.youtube.com/shorts/4wJRS0PjjSQ', creator: 'Wonderful Places', profile: 'https://www.youtube.com/@wonderfulplacesYT', method: OEMBED.youtube, pack: syracuseVoyage },
+  { id: 'dev-rhegium-paul-voyage-rome-short', title: 'Reggio Calabria along the Strait of Messina', url: 'https://www.youtube.com/shorts/a0005Xzuras', creator: 'Karen\u2019s Travel', profile: 'https://www.youtube.com/@Karens-Travel', method: OEMBED.youtube, pack: rhegiumVoyage },
 ];
 
 function ref(url: string): MediaRef {
