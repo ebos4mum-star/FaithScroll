@@ -2221,6 +2221,94 @@ const puteoliPaul: Pack = {
   interestingFacts: ['Puteoli (modern Pozzuoli) was one of the busiest ports in the Roman world, the last stop by sea before Paul\u2019s final overland journey to Rome.', 'Believers from Rome walked out to meet Paul as far as the Forum of Appius and Three Taverns, roughly 30 and 40 miles from the city.', 'Pozzuoli\u2019s excavated Roman amphitheater and harbor-area ruins are still visible in the modern town today.'],
 };
 
+const lystraPaul: Pack = {
+  ...base, id: 'dev-lystra-paul-stoned', name: 'Lystra', country: 'Turkey', region: 'Konya Province, central Turkey (traditionally identified with the site now called Kilistra)', modernSetting: 'The rural ruins near Hatunsaray, Konya Province, Turkey, traditionally associated with ancient Lystra, including the nearby cave-dwelling site now called Kilistra',
+  story: [
+    'At Lystra, Paul healed a man lame from birth, who had never walked -- and the crowd, awestruck, began shouting that Paul and Barnabas were gods come down in human form, trying to offer sacrifices to them. Paul and Barnabas tore their clothes in horror, insisting they were only men bringing good news, not objects of worship.',
+    'The same crowd\u2019s mood then turned violently, stirred up by opponents who had followed from Antioch and Iconium: they stoned Paul, dragged him out of the city, and left him for dead. Remarkably, Paul got up and went back into the city, then left the next day for Derbe.',
+    'Lystra was also home to a young disciple named Timothy, whose sincere faith -- inherited from his grandmother Lois and mother Eunice -- Paul would later recall by name, and whom Paul took along as a companion on his next journey.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 14:8-18 narrates the healing of the lame man at Lystra and the crowd\u2019s attempt to worship Paul and Barnabas as gods.' },
+    { basis: 'account', text: 'Acts 14:19-20 records Paul being stoned and left for dead at Lystra, then getting up and returning to the city.' },
+    { basis: 'account', text: '2 Timothy 1:5 and Acts 16:1-3 identify Lystra as Timothy\u2019s home, and 2 Timothy 3:10-11 has Paul recalling his own persecutions there by name.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Ancient Lystra\u2019s exact mound site near modern Hatunsaray has seen only limited, relatively recent excavation; the nearby rock-cut dwellings at Kilistra are a related but historically distinct Byzantine-era site, often visited and filmed together with the Lystra tradition because of their proximity.' },
+    { basis: 'disputed', text: 'Scholars debate how much of the crowd\u2019s specific religious reaction (identifying Paul as Hermes and Barnabas as Zeus, per Acts 14:12) reflects a genuine local cult tradition at Lystra itself versus a general pattern Luke records across the region; the text itself does not explain the reaction\u2019s precise local origin.' },
+  ],
+  spiritual: 'Paul and Barnabas had every reason to accept a crowd\u2019s eager worship, yet immediately tore their clothes and refused it, redirecting all credit to God -- a sharp contrast with how quickly the same crowd turned to violence once persuaded otherwise by others.',
+  application: ['Where might you be tempted to quietly accept credit or admiration that actually belongs to God, the way Paul and Barnabas immediately refused it at Lystra?', 'Read Acts 14:19-20 and notice Paul returns to the very city that just stoned him, rather than avoiding it entirely; where might God be asking you to return to a place or relationship that has genuinely hurt you?', 'Consider that Timothy\u2019s faith at Lystra came to him through his grandmother and mother (2 Timothy 1:5) before Paul ever arrived; who passed faith on to you long before any single dramatic moment did?'],
+  topics: ['Paul and Barnabas', 'Timothy', 'Suffering for the gospel'], characters: ['Paul', 'Barnabas', 'Timothy', 'The lame man'], miracles: ['Healing of the man lame from birth'], events: ['Paul Is Stoned at Lystra'],
+  prayerAnchors: ['tore their clothes', 'got up and went back'],
+  scripture: [
+    { reference: 'Acts 14:8-18', summary: 'Paul heals a man lame from birth; the crowd tries to worship Paul and Barnabas as gods, and they refuse, tearing their clothes.' },
+    { reference: 'Acts 14:19-20', summary: 'Paul is stoned and left for dead, then gets up and returns to the city.' },
+    { reference: '2 Timothy 1:5', summary: 'Paul recalls the sincere faith that first lived in Timothy\u2019s grandmother Lois and mother Eunice.' },
+  ],
+  prayer: 'Lord, when the crowd at Lystra tried to worship Paul and Barnabas as gods, they tore their clothes and refused it immediately, insisting all credit belonged to you. Keep me that quick to redirect any praise or credit toward you rather than quietly keeping it for myself. And like Paul, who got up and went back into the very city that had just stoned him, give me the strength to return to hard places rather than only run from them. Amen.',
+  reflection: 'Where might you be tempted to quietly accept credit or admiration that actually belongs to God, the way Paul and Barnabas immediately refused it at Lystra?', reflectionQuestions: ['Where might God be asking you to return to a place or relationship that has genuinely hurt you, the way Paul returned to Lystra after being stoned there?', 'Who passed faith on to you long before any single dramatic moment did, the way Timothy\u2019s faith came through his grandmother Lois and mother Eunice?'],
+  interestingFacts: ['The crowd at Lystra identified Barnabas as Zeus and Paul as Hermes (Acts 14:12), likely because Paul was the main speaker.', 'Timothy, from Lystra, became one of Paul\u2019s closest companions and the recipient of two of his New Testament letters.', 'The nearby rock-cut dwellings at Kilistra, often filmed together with the Lystra tradition, are themselves a historically distinct, later Byzantine-era site.'],
+};
+
+const troasPaul: Pack = {
+  ...base, id: 'dev-troas-eutychus-macedonian-call', name: 'Troas', country: 'Turkey', region: 'Dalyan, Çanakkale Province, northwestern Turkey', modernSetting: 'The archaeological ruins of Alexandria Troas near Dalyan, Çanakkale Province, Turkey, a short drive from the site of ancient Troy',
+  story: [
+    'At Troas, a major port city near the site of ancient Troy, Paul had a vision in the night of a man from Macedonia pleading, "Come over to Macedonia and help us." Concluding God was calling them there, Paul and his companions set sail at once -- the gospel\u2019s first recorded crossing from Asia into Europe.',
+    'On a later visit to Troas, Paul kept the believers there talking long into the night, since he was leaving the next day. A young man named Eutychus, sitting in a third-story window, sank into a deep sleep and fell out, and was picked up dead.',
+    'Paul went down, threw himself on the young man, and declared, "Do not be alarmed, for his life is in him." He then went back upstairs, continued talking until daylight, and the people took Eutychus home alive, greatly comforted.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 16:8-10 narrates Paul\u2019s vision at Troas of a man from Macedonia and the decision to cross into Europe.' },
+    { basis: 'account', text: 'Acts 20:6-12 narrates Paul\u2019s later visit to Troas, Eutychus\u2019s fall, and his being raised.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Alexandria Troas was one of the largest and wealthiest cities in the Roman world in Paul\u2019s day, confirmed by extensive excavated remains (an aqueduct, a bath complex, a theater and city walls) across a roughly 400-hectare site, still being excavated today.' },
+    { basis: 'disputed', text: 'The text does not identify the specific building where the believers gathered on the third floor; its exact location within ancient Troas is not knowable from the account itself, since the city\u2019s residential quarters have not been excavated to that level of detail.' },
+  ],
+  spiritual: 'Paul\u2019s vision at Troas redirected an entire missionary strategy overnight -- the gospel\u2019s crossing into Europe traces back to a single night\u2019s vision and a decision made "at once" (Acts 16:10), not a long-planned campaign.',
+  application: ['Consider how quickly Paul and his companions acted on the Macedonian vision -- "at once" (Acts 16:10); where might you be delaying a clear prompting rather than responding right away?', 'Read Acts 20:9-12 and notice the believers\u2019 willingness to keep listening long into the night, even after a genuine tragedy interrupted the gathering; what does unhurried, undistracted attention to teaching look like in your own life?', 'Paul\u2019s declaration "his life is in him" (Acts 20:10) came before any visible change; where might you need to speak or act in hope before the outcome is yet visible?'],
+  topics: ['The Macedonian call', 'Eutychus', 'Paul\u2019s missionary journeys'], characters: ['Paul', 'Eutychus', 'The believers at Troas'], miracles: ['Eutychus raised from the dead'], events: ['Eutychus Raised From the Dead'],
+  prayerAnchors: ['come over to macedonia', 'his life is in him'],
+  scripture: [
+    { reference: 'Acts 16:6-10', summary: 'Paul sees a vision of a man from Macedonia pleading for help, and the group sets sail for Europe at once.' },
+    { reference: 'Acts 20:7-12', summary: 'Eutychus falls from a third-story window during Paul\u2019s long teaching and is raised after Paul declares his life is in him.' },
+    { reference: '2 Corinthians 2:12-13', summary: 'Paul later recalls that a door was opened for him at Troas, though he went on to Macedonia still anxious not to find Titus there.' },
+  ],
+  prayer: 'Lord, at Troas you redirected Paul\u2019s entire mission overnight with a single vision -- come over to Macedonia and help us -- and he acted on it at once, not after long delay. Give me that same readiness to respond quickly to what you make clear, rather than putting it off. And when Eutychus fell, Paul declared his life is in him before anything visible had changed; give me that same hope to speak over a situation that looks finished, trusting you before the outcome is yet seen. Amen.',
+  reflection: 'Where might you be delaying a clear prompting from God rather than responding right away, the way Paul and his companions acted on the Macedonian vision at once?', reflectionQuestions: ['What does unhurried, undistracted attention to teaching or Scripture look like in your own life, the way the believers at Troas kept listening long into the night?', 'Where might you need to speak or act in hope before the outcome is yet visible, the way Paul declared Eutychus\u2019s life was in him before anything had visibly changed?'],
+  interestingFacts: ['The vision at Troas marks the gospel\u2019s first recorded crossing from Asia into Europe.', 'Alexandria Troas was one of the largest Roman cities in Asia Minor, with an excavated site spanning roughly 400 hectares, much of it still overgrown and unexcavated.', 'Eutychus\u2019s name means "fortunate" in Greek -- a detail often noted given how the story ends.'],
+};
+
+const lyddaAeneas: Pack = {
+  ...base, id: 'dev-lydda-peter-heals-aeneas', name: 'Lydda', country: 'Israel', region: 'Central Israel, on the coastal plain southeast of Tel Aviv', modernSetting: 'Modern Lod, Israel, including the Greek Orthodox Church of Saint George, traditionally venerated as the burial place of the martyr Saint George',
+  story: [
+    'While traveling among the believers, Peter came down to visit the saints living at Lydda, an ancient town on the coastal plain. There he found a man named Aeneas, bedridden and paralyzed for eight years.',
+    'Peter said to him plainly, "Aeneas, Jesus Christ heals you; get up and make your bed" -- and Aeneas got up immediately. The healing was not framed as Peter\u2019s own power, but as Jesus Christ himself acting through him.',
+    'News of the healing spread, and all the residents of Lydda and the nearby plain of Sharon who saw Aeneas turned to the Lord as a result -- a single, quiet healing in a town most of its own era barely recorded, becoming the catalyst for a much wider turning toward faith.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 9:32-35 narrates Peter\u2019s visit to Lydda, the healing of Aeneas, and the resulting turn toward faith among the town\u2019s residents.' },
+    { basis: 'tradition', text: 'Lydda (modern Lod) is also venerated in Christian tradition as the birthplace and burial place of the martyr Saint George, whose tomb is shown today beneath the Greek Orthodox Church of Saint George in Lod -- a separate tradition from the Acts 9 account, not part of the biblical text itself.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Lydda sat on a major crossroads of ancient trade routes on the coastal plain, and the site has been continuously inhabited under various names (Lod, Lydda, Diospolis) for roughly 3,500 years.' },
+    { basis: 'disputed', text: 'The exact historical basis for Lydda\u2019s association with Saint George\u2019s martyrdom is debated by historians, since contemporary first-century documentation of his life is extremely limited; this pack treats it explicitly as venerated church tradition, not a claim the biblical text itself makes.' },
+  ],
+  spiritual: 'Peter is careful to credit the healing directly to Jesus Christ, not to himself -- "Jesus Christ heals you" -- even as he is the one physically present and speaking; the miracle\u2019s wider impact on the town follows directly from that attribution, not from Peter\u2019s own reputation.',
+  application: ['Peter named Jesus, not himself, as the one healing Aeneas; where in your own life might you be tempted to let credit for something good quietly attach to you rather than to God?', 'Read Acts 9:35 and notice how one specific, localized healing became the reason "all" who saw it turned to the Lord; where might God be using something small and specific in your own life to reach people well beyond it?', 'Aeneas had been bedridden for eight years before Peter ever arrived; is there a long-standing, seemingly unresolved situation in your own life you have stopped actively bringing to God?'],
+  topics: ['Peter\u2019s ministry', 'Healing', 'The early church'], characters: ['Peter', 'Aeneas'], miracles: ['Healing of Aeneas'], events: ['Peter Heals Aeneas at Lydda'],
+  prayerAnchors: ['jesus christ heals you', 'get up and make your bed'],
+  scripture: [
+    { reference: 'Acts 9:32-35', summary: 'Peter heals the paralyzed Aeneas at Lydda, declaring that Jesus Christ heals him, and the town turns to the Lord.' },
+    { reference: 'Acts 9:36-43', summary: 'Immediately after Lydda, Peter is called to nearby Joppa, where he raises Tabitha (Dorcas) from death.' },
+    { reference: 'Acts 9:31', summary: 'Luke notes that the church throughout the region was at peace and growing, the setting just before Peter\u2019s visit to Lydda.' },
+  ],
+  prayer: 'Lord, at Lydda, Peter said to Aeneas, Jesus Christ heals you; get up and make your bed -- naming you, not himself, as the one healing him -- and a whole town turned toward you because of it. Keep me quick to point to you rather than to myself whenever something good happens through me. And for whatever in my own life has been bedridden for years, like Aeneas, waiting for someone to simply say get up -- let me bring it to you honestly again today. Amen.',
+  reflection: 'Where in your own life might you be tempted to let credit for something good quietly attach to you rather than to God, the way Peter made sure to name Jesus Christ, not himself, as the one healing Aeneas?', reflectionQuestions: ['Where might God be using something small and specific in your own life to reach people well beyond it, the way one healing at Lydda turned a whole town toward the Lord?', 'Is there a long-standing, seemingly unresolved situation in your own life, like Aeneas\u2019s eight years of paralysis, that you have stopped actively bringing to God?'],
+  interestingFacts: ['Lydda is one of the oldest continuously inhabited sites in the region, with roughly 3,500 years of recorded settlement under various names.', 'Peter\u2019s healing of Aeneas at Lydda directly precedes, in the same chapter, his raising of Tabitha at nearby Joppa (Acts 9:36-43).', 'The modern Church of Saint George in Lod stands on a site venerated since the Byzantine era as the martyr\u2019s burial place, a separate tradition from the Acts 9 account.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -2313,6 +2401,9 @@ const rows: Row[] = [
   { id: 'dev-antioch-syria-sent-out-short', title: 'Hatay, Turkey: Ancient Antioch & K\u00fcnefe', url: 'https://www.youtube.com/shorts/CQHxtR8DMrE', creator: 'Anatolia in a Minute', profile: 'https://www.youtube.com/@1minAnatolia', method: OEMBED.youtube, pack: antiochSyria },
   { id: 'dev-antioch-syria-st-peter-cave-short', title: 'St. Peter Cave Church in Antakya | One of the Oldest Christian Churches in the World', url: 'https://www.youtube.com/shorts/kyLqFLWhL5A', creator: 'Explore Anatolia', profile: 'https://www.youtube.com/@exploreanatoliatours', method: OEMBED.youtube, pack: antiochSyria },
   { id: 'dev-puteoli-paul-journey-rome-short', title: 'Exploring the Ancient Ruins of Puteoli', url: 'https://www.youtube.com/shorts/B3c5tt01538', creator: 'Bible Visheshangal', profile: 'https://www.youtube.com/@biblevisheshangal', method: OEMBED.youtube, pack: puteoliPaul },
+  { id: 'dev-lystra-paul-stoned-short', title: 'Kilistra Ancient City: Konya\u2019s Historical Treasure', url: 'https://www.youtube.com/shorts/-AHNyk3WwH8', creator: 'YolumdaDunya', profile: 'https://www.youtube.com/@Yolumdadunya07', method: OEMBED.youtube, pack: lystraPaul },
+  { id: 'dev-troas-eutychus-macedonian-call-short', title: 'Alexandria Troas', url: 'https://www.youtube.com/shorts/606SfzDEWBA', creator: 'Savas Zembillas', profile: 'https://www.youtube.com/@BishopSavas', method: OEMBED.youtube, pack: troasPaul },
+  { id: 'dev-lydda-peter-heals-aeneas-short', title: 'Holy Oil From The Tomb of St George in Lydda', url: 'https://www.youtube.com/shorts/3Xwc0x-QxfA', creator: 'AssyrianEasternOrthodox', profile: 'https://www.youtube.com/@AssyrianEasternOrthodox', method: OEMBED.youtube, pack: lyddaAeneas },
 ];
 
 function ref(url: string): MediaRef {
