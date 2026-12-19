@@ -2542,6 +2542,35 @@ const bethsaidaPeter: Pack = {
   interestingFacts: ['Three of Jesus\u2019s twelve disciples -- Peter, Andrew and Philip -- all came from the single fishing village of Bethsaida.', 'The healing of the blind man near Bethsaida (Mark 8:22-26) is one of the few healings in the Gospels that happened in two distinct stages rather than instantly.', 'Bethsaida\u2019s exact location remains debated between two excavated sites, et-Tell and el-Araj, both still under active archaeological research.'],
 };
 
+const kursiGerasene: Pack = {
+  ...base, id: 'dev-kursi-gerasene-demoniac', name: 'Kursi', country: 'Israel', region: 'Eastern shore of the Sea of Galilee', modernSetting: 'Kursi National Park, on the eastern shore of the Sea of Galilee, traditionally identified with the region of the Gerasenes',
+  story: [
+    'Jesus and his disciples crossed the Sea of Galilee to the region of the Gerasenes, on the eastern shore. There a man possessed by a legion of demons met them, living among the tombs, so violent and uncontrollable that no chains could hold him -- crying out and cutting himself with stones, night and day.',
+    'Jesus commanded the demons to come out, and at their request, allowed them to enter a large herd of pigs feeding nearby. The entire herd rushed down the steep bank into the sea and drowned. When the townspeople came to see what had happened, they found the man sitting, clothed and in his right mind -- and were afraid.',
+    'Rather than welcome Jesus, the people of the region begged him to leave. The healed man asked to go with Jesus, but Jesus instead sent him home, telling him to tell his own family how much the Lord had done for him -- and he went away proclaiming it throughout the region.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Mark 5:1-20 (also Matthew 8:28-34 and Luke 8:26-39) narrates Jesus healing the man possessed by a legion of demons, and the herd of pigs rushing into the sea.' },
+    { basis: 'tradition', text: 'Byzantine Christians built a large monastery and church at Kursi in the fifth century to commemorate this miracle, identifying the site with the "region of the Gerasenes" or "Gergesenes" named in the Gospels.' },
+  ],
+  historicalContext: [
+    { basis: 'disputed', text: 'It is debated among scholars exactly which ancient town the Gospels\u2019 "Gerasenes," "Gadarenes" or "Gergesenes" (the manuscripts vary) refers to, since the well-known city of Gerasa lies roughly 30 miles from the Sea of Galilee -- too far for the narrative\u2019s steep lakeside bank; Kursi is one of several proposed sites closer to the shore.' },
+    { basis: 'evidence', text: 'Excavations at Kursi since the 1970s have uncovered the remains of a substantial Byzantine-era monastery, church and chapel, confirming that early Christians venerated this specific site as the location of the miracle, whatever its historical-era name may have been.' },
+  ],
+  spiritual: 'The healed man wanted to follow Jesus away from his home, but Jesus sent him back to the very people and place he came from -- proof that some callings are to go, and some are to stay and tell what God has done exactly where you already are.',
+  application: ['The healed man was told to go home and tell his own family and community what had been done for him, rather than follow Jesus elsewhere; is there a story of what God has done in your life that you are meant to tell the people closest to you, rather than somewhere more distant?', 'The townspeople\u2019s response to a genuine miracle was fear and a request that Jesus leave, not gratitude; consider a time when you responded to something good God was doing with fear or resistance rather than welcome, because of what it cost you or disrupted.'],
+  topics: ['The Gerasene Demoniac', 'Deliverance', 'Sent Home'], characters: ['Jesus', 'The Gerasene man'], miracles: ['Healing of the Gerasene demoniac'], events: ['The Gerasene Demoniac'],
+  prayerAnchors: ['in his right mind', 'tell'],
+  scripture: [
+    { reference: 'Mark 5:1-20', summary: 'Jesus heals a man possessed by a legion of demons in the region of the Gerasenes, and sends the demons into a herd of pigs that rushes into the sea.' },
+    { reference: 'Matthew 8:28-34', summary: 'Matthew\u2019s account names two demon-possessed men, both living among the tombs, and the townspeople\u2019s response begging Jesus to leave.' },
+    { reference: 'Luke 8:26-39', summary: 'Luke\u2019s account adds that the healed man wanted to stay with Jesus, but was sent home instead to declare what God had done for him.' },
+  ],
+  prayer: 'Lord, a man once lived among the tombs, uncontrollable, until you made him new -- sitting there afterward, clothed and in his right mind. Whatever controls me that feels beyond my own power to break, I bring it to you. And when you heal me, give me the courage to go back and tell the people closest to me what you have done, rather than only wanting to run toward something new and distant. Amen.',
+  reflection: 'Is there a story of what God has done in your life that you are meant to tell the people closest to you, rather than somewhere more distant, the way Jesus sent the healed man home instead of letting him follow?', reflectionQuestions: ['Consider a time when you responded to something good God was doing with fear or resistance rather than welcome, the way the townspeople of the Gerasenes responded to the miracle by asking Jesus to leave.', 'What costs you about a genuine change God wants to make in your life or in someone close to you -- a loss, like the owners of the herd of pigs, that makes you want to resist the change rather than receive it?'],
+  interestingFacts: ['Byzantine Christians built a substantial monastery, church and chapel at Kursi in the fifth century specifically to commemorate this miracle.', 'Excavations at Kursi since the 1970s uncovered these Byzantine-era remains, confirming centuries of continuous veneration at this specific site.', 'The exact town named in the Gospels -- "Gerasenes," "Gadarenes" or "Gergesenes," depending on the manuscript -- remains debated among scholars; Kursi is one of several proposed identifications closer to the Sea of Galilee\u2019s shore than the well-known city of Gerasa.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -2645,6 +2674,7 @@ const rows: Row[] = [
   { id: 'dev-derbe-paul-first-journey-short', title: 'Derbe\u2019s Location: Discovering the Ancient City in Turkey', url: 'https://www.youtube.com/shorts/bY1u0SfR5h0', creator: '7xSeventy', profile: 'https://www.youtube.com/@7xseventy90', method: OEMBED.youtube, pack: derbePaul },
   { id: 'dev-mount-tabor-transfiguration-short', title: 'Mount Tabor | Mount of Transfiguration | Israel', url: 'https://www.youtube.com/shorts/aAGCxMWzeK0', creator: 'Walk the Bible', profile: 'https://www.youtube.com/@WalktheBible', method: OEMBED.youtube, pack: mountTabor },
   { id: 'dev-bethsaida-peter-andrew-philip-short', title: 'The town of Bethsaida', url: 'https://www.youtube.com/shorts/E0xSgc1tEB0', creator: 'Philip john ch', profile: 'https://www.youtube.com/@Philipjohnch', method: OEMBED.youtube, pack: bethsaidaPeter },
+  { id: 'dev-kursi-gerasene-demoniac-short', title: 'KURSI SEA OF GALILEE', url: 'https://www.youtube.com/shorts/_lQe2oLxd0c', creator: 'Jefferson Bajenting', profile: 'https://www.youtube.com/@jeffersonbajenting7295', method: OEMBED.youtube, pack: kursiGerasene },
 ];
 
 function ref(url: string): MediaRef {
