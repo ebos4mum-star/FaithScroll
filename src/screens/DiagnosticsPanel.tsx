@@ -1,7 +1,7 @@
 import React, { useEffect, useReducer } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { snapshot, subscribe } from '../diagnostics';
-import { colors } from '../theme';
+import { colors, lazyStyles, space, type } from '../theme';
 
 /** Sits in the header area (never over a player). Shows live counters for device-side measurement. */
 export function DiagnosticsPanel() {
@@ -23,8 +23,8 @@ export function DiagnosticsPanel() {
     </View>
   );
 }
-const styles = StyleSheet.create({
-  box: { backgroundColor: colors.surface, paddingHorizontal: 12, paddingVertical: 6, borderBottomColor: colors.line, borderBottomWidth: 1 },
-  line: { color: colors.text, fontSize: 11 },
-  dim: { color: colors.textFaint, fontSize: 10 },
-});
+const styles = lazyStyles(() => StyleSheet.create({
+  box: { backgroundColor: colors.surface, paddingHorizontal: space.md, paddingVertical: space.xs, borderBottomColor: colors.line, borderBottomWidth: 1 },
+  line: { color: colors.text, fontSize: type.caption },
+  dim: { color: colors.textFaint, fontSize: type.caption },
+}));

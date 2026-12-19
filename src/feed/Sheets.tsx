@@ -1,85 +1,195 @@
-import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import type { Claim, Post } from '../types';
-import { BASIS_LABEL, colors } from '../theme';
+import { BottomSheet, SheetFrame } from '../ui/kit';
+import { isPackReviewed } from '../content/review';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { Claim, LocationPack, Post } from '../types';
+import { Icon, type IconName } from '../ui/Icon';
+import { BASIS_LABEL, colors, lazyStyles, serif, radius, space, type } from '../theme';
 import type { Repository } from '../db/repository';
+import { Column, ClaimBlock, Footnote, Para, PrayerBlock, PubHeader, PubSection, ReflectionPanel, ScriptureEntry } from './Publication';
+import { PlaceReflection } from './PlaceReflection';
+import { FadeIn, haptic } from '../ui/motion';
+const openStores = () => import('../db/open').then((m) => m.getStores());
+import { ScriptureExplorer } from '../scripture/Explorer';
+import { formatRef, parseRef, type Passage } from '../scripture/ref';
+import { LOCATIONS } from '../data/locations';
+import { journeysForEvent } from '../pilgrimage/journeys';
+
+const STATUS_LABEL: Record<NonNullable<LocationPack['identificationStatus']>, string> = {
+  documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain',
+};
+const STATUS_NOTE: Record<NonNullable<LocationPack['identificationStatus']>, string> = {
+  documented: 'The modern site is essentially uncontested.', traditional: 'A long church or pilgrim tradition names this site; it is not independently provable.',
+  disputed: 'Scholars propose more than one possible site; no identification is settled.', unknown: 'No specific modern site is confidently identified.',
+};
 
 export type SheetKind = 'heritage' | 'scripture' | 'prayer';
 
-function ClaimList({ title, claims }: { title: string; claims: Claim[] }) {
+/** The quiet bridge from one panel to the next: watching, learning, Scripture, prayer, reflection. */
+function ContinueCta({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <View style={s.block}>
-      <Text style={s.h2}>{title}</Text>
-      {claims.map((c, i) => (
-        <View key={i} style={s.claim}>
-          <Text style={[s.badge, { color: colors[c.basis], borderColor: colors[c.basis] }]}>{BASIS_LABEL[c.basis]}</Text>
-          <Text style={s.body}>{c.text}</Text>
-        </View>
-      ))}
-    </View>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={s.continueCta}>
+      <Text style={s.continueText}>{label}</Text>
+      <Icon name="next" size={15} color={colors.gold} />
+    </Pressable>
   );
 }
 
-export function InfoSheet({ post, kind, onClose, onKind }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void }) {
-  const tabs: [SheetKind, string][] = [['heritage', 'Heritage'], ['scripture', 'Scripture'], ['prayer', 'Prayer']];
+function useOwnPrayerSave(packId: string | null, enabled: boolean) {
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!enabled || !packId) return;
+    let alive = true;
+    openStores().then((st) => st.library.savedPrayers()).then((l) => alive && setSaved(l.some((x) => x.packId === packId))).catch(() => {});
+    return () => { alive = false; };
+  }, [packId, enabled]);
+  const toggle = useCallback(async () => {
+    if (!packId) return;
+    const st = await openStores().catch(() => null);
+    if (!st) return;
+    if (saved) await st.library.unsavePrayer(packId); else await st.library.savePrayer(packId);
+    setSaved(!saved);
+  }, [packId, saved]);
+  return { saved, toggle };
+}
+
+export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer, allPosts, onOpenPost, onPassageNote, onOpenJourney }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void; allPosts?: Post[]; onOpenPost?: (id: string) => void; onPassageNote?: (reference: string, post: Post) => void; /** §12 "Part of a Journey": opens Walk Through the Bible on the specific event this location/Reel belongs to. */ onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
+  const [exploring, setExploring] = useState<Passage | null>(null);
+  const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => { scroller.current?.scrollTo({ y: 0, animated: false }); }, [kind, post?.id]);
+  // Discover (and anywhere else) can save a heritage prayer without the caller wiring it: the sheet reads and writes the same on-device library.
+  const own = useOwnPrayerSave(post?.pack.id ?? null, !onTogglePrayer);
+  if (!onTogglePrayer) { prayerSaved = own.saved; onTogglePrayer = own.toggle; }
+  useEffect(() => { setExploring(null); }, [post?.id]);
+  const tabs: [SheetKind, string, IconName][] = [['heritage', 'Heritage', 'heritage'], ['scripture', 'Scripture', 'scripture'], ['prayer', 'Prayer', 'prayer']];
   const p = post?.pack;
+  const reviewed = !!p && isPackReviewed(p);
   return (
     <Modal visible={!!post} animationType="slide" transparent onRequestClose={onClose}>
+<SheetFrame>
       <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close panel" />
       <View style={s.sheet}>
         <View style={s.grab} />
-        <View style={s.tabs}>
-          {tabs.map(([k, label]) => (
-            <Pressable key={k} onPress={() => onKind(k)} style={[s.tab, kind === k && s.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: kind === k }}>
+        <View style={s.tabs} accessibilityRole="tablist">
+          {tabs.map(([k, label, ic]) => (
+            <Pressable key={k} onPress={() => onKind(k)} style={[s.tab, kind === k && s.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: kind === k }} aria-selected={kind === k}>
+              <Icon name={ic} size={15} color={kind === k ? colors.gold : colors.textDim} />
               <Text style={[s.tabText, kind === k && s.tabTextOn]}>{label}</Text>
             </Pressable>
           ))}
+          <View style={{ flex: 1 }} />
+          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close panel" style={s.closeBtn} hitSlop={6}><Icon name="close" size={18} color={colors.textDim} /></Pressable>
         </View>
         {p && post && (
-          <ScrollView contentContainerStyle={s.content}>
-            <Text style={s.h1}>{p.name}</Text>
-            <Text style={s.meta}>{p.region} · {p.modernSetting}</Text>
+          <ScrollView ref={scroller} contentContainerStyle={s.content}>
+            <FadeIn k={`${post.id}:${kind}`}>
+            <Column>
+            <PubHeader eyebrow={kind === 'heritage' ? p.category : kind === 'scripture' ? 'Scripture' : 'Prayer'} title={p.name} place={`${p.country ? p.country + ' · ' : ''}${p.region} · ${p.modernSetting}`}
+              note={kind === 'heritage' ? (reviewed ? 'Reviewed by named reviewers.' : 'Pending expert review. Treat historical and archaeological notes as study aids and check them against reliable sources.') : undefined} />
             {kind === 'heritage' && (
               <>
-                <ClaimList title="Biblical heritage" claims={p.heritage} />
-                <ClaimList title="Historical context" claims={p.historicalContext} />
-                <View style={s.block}>
-                  <Text style={s.h2}>Spiritual meaning</Text>
-                  <Text style={s.body}>{p.spiritual}</Text>
-                </View>
-                {p.reflection && (
-                  <View style={[s.block, s.reflect]}>
-                    <Text style={s.h2}>Reflect</Text>
-                    <Text style={[s.body, { fontStyle: 'italic' }]}>{p.reflection}</Text>
+                {(p.identificationStatus || p.coordinates || p.modernName) && (
+                  <View style={s.placeRow}>
+                    {p.identificationStatus && (
+                      <View style={[s.statusBadge, { borderColor: colors[p.identificationStatus === 'disputed' ? 'disputed' : p.identificationStatus === 'traditional' ? 'tradition' : p.identificationStatus === 'documented' ? 'evidence' : 'textDim'] }]}>
+                        <Text style={[s.statusText, { color: colors[p.identificationStatus === 'disputed' ? 'disputed' : p.identificationStatus === 'traditional' ? 'tradition' : p.identificationStatus === 'documented' ? 'evidence' : 'textDim'] }]}>{STATUS_LABEL[p.identificationStatus]}</Text>
+                      </View>
+                    )}
+                    {p.modernName && p.modernName !== p.name && <Text style={s.modernName}>Known today as {p.modernName}</Text>}
+                    {p.coordinates && (
+                      <Pressable onPress={() => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${p.coordinates!.lat},${p.coordinates!.lng}`)} accessibilityRole="link" accessibilityLabel={`Open ${p.name} in Maps`} style={s.mapLink}>
+                        <Icon name="pin" size={14} color={colors.gold} /><Text style={s.mapLinkText}>Open in Maps</Text>
+                      </Pressable>
+                    )}
+                    {p.identificationStatus && <Text style={s.statusNote}>{STATUS_NOTE[p.identificationStatus]}</Text>}
                   </View>
                 )}
-                <Text style={s.legend}>
-                  Labels separate what the Bible says, what church tradition holds, and what archaeology or ancient sources support. Educational text is original to FaithScroll and has not yet had theological review.
-                </Text>
+                <PubSection title="The story" first>
+                  {p.story.map((para, i) => <Para key={i} lede={i === 0}>{para}</Para>)}
+                </PubSection>
+                <PubSection title="Biblical heritage"><ClaimBlock claims={p.heritage} /></PubSection>
+                <PubSection title="Historical context"><ClaimBlock claims={p.historicalContext} /></PubSection>
+                {!!p.interestingFacts?.length && (
+                  <PubSection title="Interesting facts">
+                    {p.interestingFacts.map((a, i) => (
+                      <View key={i} style={s.bullet}><View style={s.dot} /><Text style={s.bulletText}>{a}</Text></View>
+                    ))}
+                  </PubSection>
+                )}
+                <PubSection title="Spiritual meaning"><Para>{p.spiritual}</Para></PubSection>
+                <PubSection title="Living it today">
+                  {p.application.map((a, i) => (
+                    <View key={i} style={s.bullet}><View style={s.dot} /><Text style={s.bulletText}>{a}</Text></View>
+                  ))}
+                </PubSection>
+                {(p.reflection || !!p.reflectionQuestions?.length) && <ReflectionPanel intro={p.reflection} questions={p.reflectionQuestions} />}
+                {!!p.relatedLocationIds?.length && (
+                  <PubSection title="Related places">
+                    <View style={s.relatedRow}>
+                      {p.relatedLocationIds.map((id) => { const name = LOCATIONS[id]?.name; return name ? <View key={id} style={s.relatedChip}><Text style={s.relatedText}>{name}</Text></View> : null; })}
+                    </View>
+                  </PubSection>
+                )}
+                {onOpenJourney && journeysForEvent(p.id).length > 0 && (
+                  <PubSection title="Part of a Journey">
+                    {journeysForEvent(p.id).map((j) => (
+                      <Pressable key={j.id} onPress={() => onOpenJourney(j.id, p.id)} accessibilityRole="button" accessibilityLabel={`Study this story in ${j.title}`} style={s.journeyRow}>
+                        <Icon name="pin" size={14} color={colors.gold} /><Text style={s.journeyText}>Study this story in {j.title}</Text>
+                      </Pressable>
+                    ))}
+                  </PubSection>
+                )}
+                <ContinueCta label="Continue to Scripture" onPress={() => { haptic('tap'); onKind('scripture'); }} />
+                <Footnote>Labels separate what the Bible says, what church tradition holds, and what archaeology or ancient sources support. Educational text is original to FaithScroll and has not yet had theological review.</Footnote>
               </>
             )}
-            {kind === 'scripture' && (
-              <View style={s.block}>
-                <Text style={s.h2}>Related Scripture</Text>
+            {kind === 'scripture' && exploring && allPosts && (
+              <View style={{ marginTop: space.md }}>
+                <ScriptureExplorer passage={exploring} posts={allPosts} onBack={() => setExploring(null)} onPassage={setExploring}
+                  onOpenPost={(id) => { onClose(); onOpenPost?.(id); }}
+                  onNote={(ps) => onPassageNote?.(formatRef(ps), post!)} />
+              </View>
+            )}
+            {kind === 'scripture' && !exploring && (
+              <PubSection title="Related Scripture" first>
                 {p.scripture.map((r) => (
-                  <View key={r.reference} style={s.ref}>
-                    <Text style={s.refTitle}>{r.reference}</Text>
-                    <Text style={s.body}>{r.summary}</Text>
+                  <View key={r.reference}>
+                    <ScriptureEntry reference={r.reference} summary={r.summary} passage={r.passage} />
+                    {allPosts && (
+                      <Pressable onPress={() => { const ps = parseRef(r.reference); if (ps) setExploring(ps); }} accessibilityRole="button" accessibilityLabel={`Experience ${r.reference}`} style={s.expBtn}>
+                        <Text style={s.expText}>Experience this Scripture</Text>
+                      </Pressable>
+                    )}
                   </View>
                 ))}
-                <Text style={s.legend}>Summaries are paraphrases. Open your own Bible to read the passage in full.</Text>
-              </View>
+                <Footnote>Summaries are paraphrases written for FaithScroll. The Bible text is the World English Bible (public domain), stored on your device. Tap “Read all of chapter” to read the verses around it.</Footnote>
+                <ContinueCta label="Continue to Prayer" onPress={() => { haptic('tap'); onKind('prayer'); }} />
+              </PubSection>
             )}
             {kind === 'prayer' && (
-              <View style={s.block}>
-                <Text style={s.h2}>A prayer for {p.name}</Text>
-                <Text style={[s.body, s.prayer]}>{p.prayer}</Text>
-              </View>
+              <>
+                <PrayerBlock title={`A prayer for ${p.name}`} text={p.prayer} anchors={p.prayerAnchors} />
+                {onTogglePrayer && (
+                  <Pressable onPress={() => { haptic('success'); onTogglePrayer?.(); }} style={[s.ghostCta, prayerSaved && { backgroundColor: colors.oliveSoft }]} accessibilityRole="button" accessibilityLabel={prayerSaved ? 'Remove saved prayer' : 'Save this prayer'}>
+                    <Icon name="save" size={16} color={prayerSaved ? colors.olive : colors.text} filled={prayerSaved} />
+                    <Text style={s.ghostText}>{prayerSaved ? 'Saved to your library' : 'Save this prayer'}</Text>
+                  </Pressable>
+                )}
+                <Text style={s.afterPrayer}>When you have prayed, put into your own words what stays with you.</Text>
+                <PlaceReflection packId={p.id} placeName={p.name} questions={p.reflectionQuestions ?? []} />
+              </>
             )}
+            <Pressable onPress={onNote} style={s.noteCta} accessibilityRole="button">
+              <Icon name="note" size={16} color={colors.onGold} />
+              <Text style={s.noteCtaText}>Write a Bible note about this</Text>
+            </Pressable>
+            </Column>
+            </FadeIn>
           </ScrollView>
         )}
       </View>
-    </Modal>
+    </SheetFrame>
+</Modal>
   );
 }
 
@@ -87,65 +197,70 @@ export function CommentSheet({ post, repo, onClose }: { post: Post | null; repo:
   const [notes, setNotes] = useState<{ id: number; body: string }[]>([]);
   const [draft, setDraft] = useState('');
   useEffect(() => {
-    if (post && repo) repo.listNotes(post.id).then(setNotes);
+    if (post && repo) repo.listComments(post.id).then(setNotes);
   }, [post, repo]);
   const submit = async () => {
     if (!post || !repo || !draft.trim()) return;
-    await repo.addNote(post.id, draft);
+    await repo.addComment(post.id, draft);
     setDraft('');
-    setNotes(await repo.listNotes(post.id));
+    setNotes(await repo.listComments(post.id));
   };
   return (
-    <Modal visible={!!post} animationType="slide" transparent onRequestClose={onClose}>
-      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close comments" />
-      <View style={[s.sheet, { maxHeight: '60%' }]}>
-        <View style={s.grab} />
-        <Text style={[s.h1, { paddingHorizontal: 20 }]}>Comments</Text>
-        <Text style={[s.legend, { paddingHorizontal: 20 }]}>
-          Demo only: community comments arrive in a later phase. Notes below are private, saved on this device, and not visible to anyone else.
-        </Text>
-        <ScrollView contentContainerStyle={s.content}>
-          {notes.length === 0 && <Text style={s.meta}>No private notes yet.</Text>}
-          {notes.map((n) => (
-            <Text key={n.id} style={[s.body, s.note]}>{n.body}</Text>
-          ))}
-        </ScrollView>
-        <View style={s.compose}>
-          <TextInput value={draft} onChangeText={setDraft} placeholder="Write a private note…" placeholderTextColor={colors.textFaint} style={s.input} multiline />
-          <Pressable onPress={submit} style={s.send} accessibilityRole="button" accessibilityLabel="Save note">
-            <Text style={s.sendText}>Save</Text>
-          </Pressable>
-        </View>
+    <BottomSheet visible={!!post} onClose={onClose} title="Comments" subtitle="Demo only: real community comments need the live community service. These sample comments stay on this device and are not visible to anyone. For private study notes, use Note.">
+      <ScrollView contentContainerStyle={s.content}>
+        {notes.length === 0 && <Text style={s.meta}>No demo comments yet.</Text>}
+        {notes.map((n) => <Text key={n.id} style={[s.body, s.note]}>{n.body}</Text>)}
+      </ScrollView>
+      <View style={s.compose}>
+        <TextInput value={draft} onChangeText={setDraft} placeholder="Write a demo comment…" placeholderTextColor={colors.textFaint} style={s.input} multiline accessibilityLabel="Demo comment text" />
+        <Pressable onPress={submit} style={s.send} accessibilityRole="button" accessibilityLabel="Save demo comment"><Text style={s.sendText}>Save</Text></Pressable>
       </View>
-    </Modal>
+    </BottomSheet>
   );
 }
 
-const s = StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '82%', paddingBottom: 16 },
-  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: 10 },
-  tabs: { flexDirection: 'row', paddingHorizontal: 16, gap: 8, marginBottom: 4 },
-  tab: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.surfaceHi },
-  tabOn: { backgroundColor: colors.gold },
-  tabText: { color: colors.textDim, fontWeight: '600' },
-  tabTextOn: { color: '#1A1408' },
-  content: { padding: 20, paddingBottom: 40 },
-  h1: { color: colors.text, fontSize: 22, fontWeight: '700' },
-  h2: { color: colors.gold, fontSize: 13, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 8 },
-  meta: { color: colors.textDim, fontSize: 13, marginTop: 4 },
-  block: { marginTop: 20 },
-  claim: { marginBottom: 12 },
-  badge: { alignSelf: 'flex-start', fontSize: 10, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginBottom: 4 },
-  body: { color: colors.text, fontSize: 15, lineHeight: 23 },
-  reflect: { backgroundColor: colors.surfaceHi, padding: 14, borderRadius: 14 },
-  ref: { marginBottom: 14 },
-  refTitle: { color: colors.text, fontWeight: '700', fontSize: 16, marginBottom: 2 },
-  prayer: { fontSize: 17, lineHeight: 27, fontStyle: 'italic' },
-  legend: { color: colors.textFaint, fontSize: 12, marginTop: 20, lineHeight: 18 },
-  note: { backgroundColor: colors.surfaceHi, padding: 12, borderRadius: 12, marginBottom: 8 },
-  compose: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, alignItems: 'flex-end' },
-  input: { flex: 1, color: colors.text, backgroundColor: colors.surfaceHi, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 100 },
-  send: { backgroundColor: colors.gold, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11 },
-  sendText: { color: '#1A1408', fontWeight: '700' },
-});
+const s = lazyStyles(() => StyleSheet.create({
+  placeRow: { marginTop: space.md, marginBottom: space.sm, gap: space.xs },
+  statusBadge: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 3 },
+  statusText: { fontSize: type.caption, fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' },
+  statusNote: { color: colors.textFaint, fontSize: type.caption, lineHeight: 17, marginTop: 2 },
+  modernName: { color: colors.textDim, fontSize: type.small, fontStyle: 'italic' },
+  mapLink: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
+  mapLinkText: { color: colors.gold, fontWeight: '700', fontSize: type.small },
+  relatedRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  relatedChip: { backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.xs },
+  relatedText: { color: colors.text, fontSize: type.small, fontWeight: '600' },
+  journeyRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginBottom: space.xs },
+  journeyText: { color: colors.gold, fontWeight: '600', fontSize: type.small },
+  scrim: { flex: 1, backgroundColor: colors.scrim },
+  sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '90%', width: '100%', maxWidth: 820, alignSelf: 'center', paddingBottom: space.lg },
+  grab: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: space.sm },
+  tabs: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, gap: space.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 44, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tabOn: { borderBottomColor: colors.gold },
+  tabText: { color: colors.textDim, fontWeight: '600', fontSize: type.body },
+  tabTextOn: { color: colors.text },
+  closeBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  content: { paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: 48 },
+  bullet: { flexDirection: 'row', gap: space.md, marginBottom: space.md, alignItems: 'flex-start' },
+  bulletText: { flex: 1, color: colors.text, fontSize: type.bodyLg, lineHeight: 25 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.olive, marginTop: 10 },
+  expBtn: { marginTop: -space.sm, marginBottom: space.xl, alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space.lg, minHeight: 40, justifyContent: 'center', backgroundColor: colors.surfaceHi },
+  expText: { color: colors.gold, fontWeight: '700', fontSize: type.small },
+  ghostCta: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.xl, minHeight: 44 },
+  ghostText: { color: colors.text, fontWeight: '600', fontSize: type.body },
+  continueCta: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.xl, marginTop: space.xl, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.goldDim },
+  continueText: { color: colors.gold, fontWeight: '700', fontSize: type.body, letterSpacing: 0.3 },
+  afterPrayer: { color: colors.textDim, fontFamily: serif, fontStyle: 'italic', fontSize: type.bodyLg, lineHeight: 24, textAlign: 'center', marginTop: space.xl },
+  noteCta: { marginTop: space.xl, backgroundColor: colors.gold, borderRadius: radius.pill, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  noteCtaText: { color: colors.onGold, fontWeight: '700' },
+  h1: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', lineHeight: 28 },
+  meta: { color: colors.textDim, fontSize: type.small, marginTop: space.xs },
+  legend: { color: colors.textDim, fontSize: type.caption, marginTop: space.lg, lineHeight: 18 },
+  body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 25 },
+  note: { backgroundColor: colors.surface, padding: space.lg, borderRadius: radius.lg, marginBottom: space.sm },
+  compose: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.xl, paddingTop: space.sm, alignItems: 'flex-end' },
+  input: { flex: 1, color: colors.text, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 48, maxHeight: 110 },
+  send: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.xl, minHeight: 48, justifyContent: 'center' },
+  sendText: { color: colors.onGold, fontWeight: '700' },
+}));

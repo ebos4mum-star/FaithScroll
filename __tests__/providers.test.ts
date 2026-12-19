@@ -14,6 +14,7 @@ describe('URL parsing', () => {
     ['https://www.instagram.com/someuser/reel/Cabc123XYZ/', 'instagram', 'reel', 'Cabc123XYZ'],
     ['https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/', 'facebook', 'video', ''],
     ['https://www.facebook.com/watch/?v=123456789', 'facebook', 'video', ''],
+    ['https://www.facebook.com/reel/1234567890123', 'facebook', 'reel', ''],
     ['https://www.facebook.com/FacebookDevelopers/posts/10151471074398553', 'facebook', 'photo', ''],
   ];
   it.each(ok)('parses %s', (url, provider, format, id) => {
@@ -45,6 +46,7 @@ describe('embed sources', () => {
     expect(src.baseUrl).toMatch(/^https:\/\//);
     expect(src.html).toContain('"videoId":"5t6EEYsx81E"');
     expect(src.html).toContain('https://www.youtube.com/iframe_api');
+    expect(src.html).toContain('youtube-nocookie.com');
     expect(src.html).toContain('playsinline');
   });
   it('TikTok: uses documented player/v1 with attribution params on', () => {
@@ -67,6 +69,7 @@ describe('embed sources', () => {
     const p = providers.facebook.buildSource(parseMediaUrl('https://www.facebook.com/FacebookDevelopers/posts/10151471074398553')!, { autoplay: false, muted: true, loop: false }).html!;
     expect(v).toContain('class="fb-video"');
     expect(p).toContain('class="fb-post"');
+    expect(v).toContain('version=v27.0');
   });
 });
 
@@ -99,6 +102,18 @@ describe('message parsing', () => {
   it.each([[100, true], [101, true], [150, true], [153, false], [5, false], [2, false]])('YouTube error %i unavailable=%s', (code, unavailable) => {
     const e = yt(JSON.stringify({ p: 'yt', t: 'error', c: code }));
     expect(e).toMatchObject({ type: 'error', unavailable });
+  });
+  it('maps YouTube playback progress to a 0..1 fraction', () => {
+    expect(yt(JSON.stringify({ p: 'yt', t: 'progress', f: 0.42 }))).toEqual({ type: 'progress', fraction: 0.42 });
+    expect(yt(JSON.stringify({ p: 'yt', t: 'progress' }))).toBeNull(); // malformed: no fraction
+  });
+  it('the native bridge polls getCurrentTime/getDuration and posts a clamped progress fraction', () => {
+    const ref = parseMediaUrl('https://www.youtube.com/watch?v=5t6EEYsx81E')!;
+    const src = providers.youtube.buildSource(ref, { autoplay: false, muted: true, loop: true });
+    expect(src.html).toContain("t:'progress'");
+    expect(src.html).toContain('getCurrentTime');
+    expect(src.html).toContain('getDuration');
+    expect(src.html).toContain('Math.min(1,'); // never reports past 100%
   });
   it('maps TikTok events', () => {
     const tt = providers.tiktok.parseMessage;
