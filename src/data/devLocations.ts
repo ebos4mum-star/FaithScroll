@@ -2571,6 +2571,35 @@ const kursiGerasene: Pack = {
   interestingFacts: ['Byzantine Christians built a substantial monastery, church and chapel at Kursi in the fifth century specifically to commemorate this miracle.', 'Excavations at Kursi since the 1970s uncovered these Byzantine-era remains, confirming centuries of continuous veneration at this specific site.', 'The exact town named in the Gospels -- "Gerasenes," "Gadarenes" or "Gergesenes," depending on the manuscript -- remains debated among scholars; Kursi is one of several proposed identifications closer to the Sea of Galilee\u2019s shore than the well-known city of Gerasa.'],
 };
 
+const jairusDaughter: Pack = {
+  ...base, id: 'dev-jairus-daughter-raised', name: 'Capernaum: Jairus\u2019s Daughter', country: 'Israel', region: 'Galilee', modernSetting: 'The ruins of the ancient synagogue at Capernaum, on the northwest shore of the Sea of Galilee, the kind of building where a synagogue leader like Jairus would have served',
+  story: [
+    'Jairus, a leader of the local synagogue, fell at Jesus\u2019s feet and begged him urgently to come heal his dying twelve-year-old daughter. Jesus went with him, but the crowd pressed in so thickly that progress was slow -- and along the way, a woman who had suffered twelve years of bleeding touched Jesus\u2019s cloak in secret and was instantly healed, delaying the journey further.',
+    'While Jesus was still speaking with her, messengers arrived from Jairus\u2019s house with devastating news: the girl had already died, and there was no longer any point troubling the teacher. But Jesus told Jairus plainly, "Do not fear, only believe," and continued on anyway.',
+    'At the house, Jesus put out the mourners who were already wailing, took only Peter, James, John and the girl\u2019s parents inside, and told her, "Little girl, I say to you, arise." She got up immediately and walked around, to everyone\u2019s utter amazement -- and Jesus, attentive to the ordinary need even after the miracle, told them to give her something to eat.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Mark 5:21-24 and 5:35-43 (also Matthew 9:18-26 and Luke 8:40-56) narrate Jairus\u2019s plea, the delay caused by the healing of the bleeding woman, and the raising of Jairus\u2019s daughter.' },
+    { basis: 'evidence', text: 'The white limestone synagogue whose ruins stand at Capernaum today was built in a later century over the black basalt foundations of an earlier first-century synagogue, the kind of building where a local leader like Jairus would have served.' },
+  ],
+  historicalContext: [
+    { basis: 'disputed', text: 'It is debated among archaeologists exactly how much of the present visible synagogue structure, rather than its older basalt foundation beneath it, dates to Jesus\u2019s own lifetime, since the standing limestone walls are now generally dated centuries later.' },
+    { basis: 'evidence', text: 'The Gospels do not name Capernaum directly in this specific story, but it fits the general setting of Jesus\u2019s Galilean ministry, which Matthew says was centered in Capernaum after he left Nazareth.' },
+  ],
+  spiritual: 'Jesus tells Jairus "do not fear, only believe" at the exact moment the news of his daughter\u2019s death seems to make faith pointless -- the command is given not before the crisis, but inside the worst of it.',
+  application: ['What situation in your own life currently feels like it has moved past the point where faith could still matter, the way Jairus\u2019s daughter\u2019s death seemed to make Jesus\u2019s coming pointless?', 'After the miracle, Jesus\u2019s first practical instruction was to give the girl something to eat -- a small, ordinary need attended to right alongside the extraordinary one; where might you need to trust God with both the dramatic need in your life and the small, practical one beside it?'],
+  topics: ['Raising Jairus\u2019s Daughter', 'Faith Amid Fear', 'Jesus and Children'], characters: ['Jesus', 'Jairus', 'Jairus\u2019s daughter', 'Peter', 'James', 'John'], miracles: ['Raising Jairus\u2019s daughter', 'Healing of the woman with the flow of blood'], events: ['Raising Jairus\u2019s Daughter'],
+  prayerAnchors: ['only believe', 'something to eat'],
+  scripture: [
+    { reference: 'Mark 5:21-24', summary: 'Jairus, a synagogue leader, begs Jesus to come heal his dying daughter.' },
+    { reference: 'Mark 5:35-43', summary: 'Jesus arrives after the girl has died, says "do not fear, only believe," and raises her, then tells them to give her something to eat.' },
+    { reference: 'Luke 8:49-56', summary: 'Luke\u2019s account of the same episode, noting the crowd\u2019s mixture of weeping and later astonishment.' },
+  ],
+  prayer: 'Lord, to a father who had just heard the worst possible news, you said simply, do not fear, only believe. When my own situation feels like it has moved past the point where faith could still matter, remind me that this is exactly where you spoke those words before. And in whatever miracle you do in my life, do not let me miss the small, practical need right beside it, the way you remembered to say, give her something to eat. Amen.',
+  reflection: 'What situation in your own life currently feels like it has moved past the point where faith could still matter, the way Jairus\u2019s daughter\u2019s death seemed to make Jesus\u2019s coming pointless?', reflectionQuestions: ['Where might you need to trust God with both a dramatic need in your life and a small, practical one right alongside it, the way Jesus both raised the girl and remembered to have her fed?', 'The healing of the bleeding woman delayed Jesus\u2019s arrival at Jairus\u2019s house, perhaps costing his daughter\u2019s life in the meantime -- have you ever resented an interruption that later turned out to matter as much as, or more than, what it delayed?'],
+  interestingFacts: ['The white limestone synagogue whose ruins stand at Capernaum today was built over the black basalt foundations of an earlier, first-century synagogue -- the kind of building where a local leader like Jairus would have served.', 'This account is one of the few "sandwiched" stories in Mark\u2019s Gospel, where one narrative (the woman with the flow of blood) is interrupted in the middle of another (Jairus\u2019s daughter), a literary technique scholars note Mark uses deliberately elsewhere.', 'Jesus\u2019s final instruction after the miracle -- to give the girl something to eat -- is a small, practical detail the text preserves alongside the miracle itself.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -2675,6 +2704,7 @@ const rows: Row[] = [
   { id: 'dev-mount-tabor-transfiguration-short', title: 'Mount Tabor | Mount of Transfiguration | Israel', url: 'https://www.youtube.com/shorts/aAGCxMWzeK0', creator: 'Walk the Bible', profile: 'https://www.youtube.com/@WalktheBible', method: OEMBED.youtube, pack: mountTabor },
   { id: 'dev-bethsaida-peter-andrew-philip-short', title: 'The town of Bethsaida', url: 'https://www.youtube.com/shorts/E0xSgc1tEB0', creator: 'Philip john ch', profile: 'https://www.youtube.com/@Philipjohnch', method: OEMBED.youtube, pack: bethsaidaPeter },
   { id: 'dev-kursi-gerasene-demoniac-short', title: 'KURSI SEA OF GALILEE', url: 'https://www.youtube.com/shorts/_lQe2oLxd0c', creator: 'Jefferson Bajenting', profile: 'https://www.youtube.com/@jeffersonbajenting7295', method: OEMBED.youtube, pack: kursiGerasene },
+  { id: 'dev-jairus-daughter-raised-short', title: 'Capernaum Synagogue Ruins: Where Jesus Taught', url: 'https://www.youtube.com/shorts/8hlZnPFn9j8', creator: 'Artza box - Experience Israel', profile: 'https://www.youtube.com/@artzabox', method: OEMBED.youtube, pack: jairusDaughter },
 ];
 
 function ref(url: string): MediaRef {
