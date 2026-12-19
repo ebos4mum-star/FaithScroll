@@ -1340,6 +1340,385 @@ const laodicea: Pack = {
   interestingFacts: ['Laodicea was famous in antiquity for black wool garments and an exported eye salve, both apparently directly referenced in Revelation 3:17-18\u2019s imagery.', 'Some archaeologists propose Laodicea\u2019s piped-in water supply arrived lukewarm, neither the hot springs of nearby Hierapolis nor the cold water of nearby Colossae -- a detail some connect to the letter\u2019s famous image.', 'Laodicea\u2019s extensively excavated ruins include a large stadium and multiple theaters, reflecting its real historical wealth.'],
 };
 
+const thyatira: Pack = {
+  ...base, id: 'dev-thyatira-akhisar', name: 'Thyatira', country: 'Turkey', region: 'Western Anatolia (modern Akhisar)', modernSetting: 'The modern Turkish city of Akhisar, built over ancient Thyatira, one of the seven churches of Revelation',
+  story: [
+    'Of the seven letters in Revelation, Thyatira\u2019s is the longest, addressed to a church with a real, specific problem: "I have this against you: you tolerate that woman Jezebel, who calls herself a prophetess" (Revelation 2:20), a woman leading believers into compromise with pagan practice.',
+    'Yet Christ does not open with rebuke. He first commends Thyatira for genuine growth: "your deeds, your love and faith, your service and perseverance, and that you are now doing more than you did at first" (Revelation 2:19) -- real spiritual progress sitting uneasily alongside real spiritual danger.',
+    'Thyatira was known in antiquity for its trade guilds, and ancient inscriptions confirm a city with dyers, bronze-workers and other craft guilds -- a detail that illuminates why "Jezebel\u2019s" compromise with guild feasts (which often involved food sacrificed to idols) was such a live, practical temptation for ordinary believers trying to earn a living.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Revelation 2:18-29 addresses the church at Thyatira, commending its growth in love, faith, service and perseverance, while strongly rebuking its tolerance of a false prophetess leading believers into idolatry and immorality.' },
+    { basis: 'account', text: 'Revelation 2:24-25 promises those in Thyatira who have not followed this false teaching that Christ places no other burden on them, only: "hold on to what you have until I come."' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Ancient inscriptions confirm Thyatira was home to numerous trade guilds -- dyers, bronze-workers, potters and others -- a detail that helps explain the practical pressure believers faced to join guild feasts that often involved food offered to idols.' },
+    { basis: 'disputed', text: 'Some scholars propose the "Jezebel" named in Revelation 2:20 was a specific, identifiable local leader, while others argue the name is a symbolic reference to the Old Testament queen rather than an actual woman\u2019s given name; the text itself does not settle the question.' },
+  ],
+  spiritual: 'Thyatira\u2019s danger was not persecution from outside but compromise invited in -- and compromise disguised as prophecy. Christ commends real growth even while naming a real blind spot, modeling an honesty that neither dismisses genuine progress nor excuses genuine danger. His promise to those who resisted is startlingly gentle: he asks nothing more of them than to hold on to what they already have until he comes.',
+  application: ['Read Revelation 2:18-29 and consider whether your own life holds both real spiritual growth and a real blind spot at the same time, the way Thyatira\u2019s did.', 'Notice how precisely Christ commends Thyatira\u2019s progress before naming its danger; practice that same honesty with yourself rather than only noticing one or the other.', 'Consider what "holding on to what you have" might mean for you specifically, in whatever pressure to compromise you currently face.'],
+  topics: ['Seven churches', 'Compromise', 'Spiritual growth', 'Revelation'], characters: ['John'], miracles: [], events: ['The letter to Thyatira'],
+  prayerAnchors: ['hold on to what you have', 'love and faith'],
+  scripture: [
+    { reference: 'Revelation 2:18-29', summary: 'Christ commends Thyatira\u2019s growing love, faith, service and perseverance, but rebukes its tolerance of a false prophetess leading believers into idolatry, calling the faithful to hold on until he comes.' },
+    { reference: 'Revelation 2:19', summary: 'Christ tells Thyatira, "I know your deeds, your love and faith, your service and perseverance, and that you are now doing more than you did at first."' },
+    { reference: 'Revelation 1:4-5', summary: 'John\u2019s greeting to the seven churches of Asia, including Thyatira, from Jesus Christ, "the faithful witness, the firstborn from the dead."' },
+  ],
+  prayer: 'Lord, you saw Thyatira\u2019s love and faith, its service and perseverance, and you said so plainly before naming what was wrong. Let me receive that same honest love from you -- neither flattered into blindness nor crushed by correction. You ask only this of the faithful: hold on to what you have until I come. Give me the patience to hold on. Amen.',
+  reflection: 'Does your life hold both real spiritual growth and a real blind spot at the same time, the way Thyatira\u2019s did?', reflectionQuestions: ['What would it mean to receive Christ\u2019s commendation and correction with equal honesty, the way Thyatira\u2019s letter models?', 'What does Christ\u2019s gentle promise -- "hold on to what you have until I come" -- ask of you right now?'],
+  interestingFacts: ['Thyatira\u2019s letter is the longest of the seven, addressed to the smallest and least famous of the seven cities.', 'Ancient inscriptions confirm numerous active trade guilds at Thyatira -- dyers, bronze-workers, potters and others.', 'Lydia, the seller of purple cloth who became Paul\u2019s first European convert in Philippi (Acts 16:14), was originally from Thyatira, a city famous for its dye trade.'],
+};
+
+const araratNoah: Pack = {
+  ...base, id: 'dev-ararat-noah', name: 'Mount Ararat', country: 'Turkey', region: 'Eastern Anatolia (near I\u011fd\u0131r), traditionally associated with the "mountains of Ararat"', modernSetting: 'Mount Ararat, a dormant volcanic peak in eastern Turkey near the Armenian and Iranian borders, long and popularly associated with the Genesis flood account, though Genesis itself names a wider region, not a single peak',
+  story: [
+    'Genesis 8:4 records only that "the ark came to rest... on the mountains of Ararat" -- plural mountains, a region corresponding to the ancient kingdom of Urartu that covered a wide area of what is now eastern Turkey, Armenia and northwestern Iran, not a single named summit.',
+    'Today\u2019s Mount Ararat, a striking snow-capped volcanic peak near I\u011fd\u0131r, has become the popular identification over many centuries of tradition, but this identification is itself traditional rather than something Genesis specifies or archaeology has settled.',
+    'Repeated expedition claims over the past century to have located physical remains of the ark on this mountain have not produced evidence accepted by mainstream archaeology; this pack presents the mountain\u2019s striking real geography honestly, without asserting that physical ark remains have been found here.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Genesis 8:4 records that the ark "came to rest... on the mountains of Ararat" after the floodwaters receded.' },
+    { basis: 'account', text: 'Genesis 9:1 records God\u2019s command to Noah and his sons after the flood: "Be fruitful and increase in number and fill the earth."' },
+  ],
+  historicalContext: [
+    { basis: 'tradition', text: 'The identification of today\u2019s single peak called Mount Ararat with the biblical "mountains of Ararat" is a long-standing popular tradition rather than a claim made by the biblical text itself, which names a broader mountainous region corresponding to ancient Urartu.' },
+    { basis: 'disputed', text: 'Various expeditions have claimed to find physical remains of the ark on this mountain, but these claims are widely disputed and not accepted by mainstream archaeology; this pack does not assert that ark remains have been located here.' },
+  ],
+  spiritual: 'The Genesis flood account ends not with judgment but covenant -- God\u2019s rainbow promise never again to destroy the earth by flood (Genesis 9:13-15). Whatever this mountain\u2019s real connection to the ark, the deeper claim of the story is not about a peak\u2019s coordinates but about a God who judges sin honestly and then binds himself to mercy anyway.',
+  application: ['Read Genesis 8:4 and 9:8-17 together, noticing how the flood story moves from judgment to an unconditional covenant of mercy.', 'Notice this pack\u2019s own honesty about what is and is not certain regarding Ararat\u2019s exact identification; practice that same honesty when you are tempted to claim more certainty than you actually have.', 'Consider the rainbow as a sign meant for God himself to remember his promise (Genesis 9:16), not only for us -- what does it mean that God binds himself, not just you, to a covenant?'],
+  topics: ['Noah', 'Flood', 'Covenant', 'Judgment and mercy'], characters: ['Noah'], miracles: ['The flood'], events: ['Noah and the flood', 'The rainbow covenant'],
+  prayerAnchors: ['mountains of Ararat', 'be fruitful and increase in number'],
+  scripture: [
+    { reference: 'Genesis 8:1-5', summary: 'The floodwaters recede and the ark comes to rest on the mountains of Ararat.' },
+    { reference: 'Genesis 9:1-17', summary: 'God blesses Noah, commands him to be fruitful and multiply, and establishes the rainbow covenant never again to destroy the earth by flood.' },
+    { reference: 'Genesis 9:11', summary: 'God\u2019s covenant promise: "Never again will all life be destroyed by the waters of a flood."' },
+  ],
+  prayer: 'Lord, the ark came to rest on the mountains of Ararat, and the flood ended not in despair but in your covenant. You told Noah to be fruitful and increase in number, to fill the earth again. When I am tempted toward more certainty than I actually have, give me the honesty this mountain\u2019s own mystery requires, and the same trust in your mercy that outlasted the judgment. Amen.',
+  reflection: 'What would it look like for you to hold the same honesty about uncertainty that this pack holds about Ararat\u2019s exact identification?', reflectionQuestions: ['What does it mean that God\u2019s rainbow covenant was also for God himself to remember, not just for humanity?', 'Where in your own life are you tempted to claim more certainty than you actually have?'],
+  interestingFacts: ['Genesis 8:4 names "the mountains of Ararat," a region (ancient Urartu), not a single named peak -- today\u2019s single Mount Ararat is a traditional identification, not a biblical specification.', 'Mount Ararat is a dormant volcano near Turkey\u2019s borders with Armenia and Iran, and is the highest peak in Turkey.', 'Repeated expedition claims to have found physical ark remains on this mountain over the past century are disputed and not accepted by mainstream archaeology.'],
+};
+
+const towerOfBabel: Pack = {
+  ...base, id: 'dev-tower-of-babel', name: 'Tower of Babel (Babylon)', country: 'Iraq', region: 'Southern Mesopotamia (near modern Hillah), traditionally associated with Babylon\u2019s ziggurat ruins', modernSetting: 'The ruins of ancient Babylon near modern Hillah, Iraq, where the remains of a great ziggurat (stepped temple tower) called Etemenanki have long been popularly associated with the biblical Tower of Babel',
+  story: [
+    'Genesis 11 tells of a unified humanity building "a city, with a tower that reaches to the heavens" (Genesis 11:4) on the plain of Shinar -- not primarily an engineering feat gone wrong but, in the text\u2019s own telling, an act of self-glorifying ambition: "let us make a name for ourselves."',
+    'God\u2019s response was not destruction but confusion of language and scattering -- "the Lord confused the language of the whole world... from there the Lord scattered them over the face of the whole earth" (Genesis 11:9) -- the very outcome the builders had tried to prevent.',
+    'The ruins of Babylon\u2019s great ziggurat, known as Etemenanki ("the foundation of heaven and earth"), are a real excavated structure in modern Iraq and have long been popularly identified with Babel\u2019s tower, though this identification itself remains a tradition rather than something archaeology or the biblical text can settle.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Genesis 11:1-9 records humanity building a tower "that reaches to the heavens" to "make a name for ourselves," and God\u2019s response of confusing their language and scattering them across the earth.' },
+    { basis: 'account', text: 'Genesis 10:10 names Babel as the beginning of Nimrod\u2019s kingdom, "in the land of Shinar."' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Babylon\u2019s real excavated ziggurat ruins, known as Etemenanki, are a documented archaeological structure in modern Iraq, built as a stepped temple tower of the kind constructed across ancient Mesopotamia.' },
+    { basis: 'disputed', text: 'Whether Etemenanki\u2019s specific ruins are the literal tower described in Genesis 11 is disputed, since the identification is a long-standing tradition rather than a settled fact, and Genesis gives no precise coordinates -- "Shinar" names a region, not a single site.' },
+  ],
+  spiritual: 'Babel\u2019s story is about unity misused -- a shared language and shared ambition turned toward self-glorification rather than filling the earth as God had commanded Noah\u2019s sons to do. God\u2019s judgment, scattering people into many languages, becomes in Acts 2\u2019s Pentecost a kind of reversal: languages no longer dividing but, for a moment, everyone hearing the gospel "in our own tongues."',
+  application: ['Read Genesis 11:1-9 and consider what "making a name for ourselves" looks like in your own ambitions, even good ones.', 'Compare Babel\u2019s scattering of languages with Pentecost\u2019s gathering of languages in Acts 2; what does it mean that God can turn the same kind of division into a different kind of unity?', 'Notice this pack\u2019s honesty that Etemenanki\u2019s exact identification with Babel\u2019s tower is tradition, not proof; practice similar honesty about the limits of what any single ruin can establish.'],
+  topics: ['Tower of Babel', 'Pride', 'Unity', 'Scattering'], characters: ['Nimrod'], miracles: [], events: ['The scattering at Babel'],
+  prayerAnchors: ['make a name for ourselves', 'confused the language'],
+  scripture: [
+    { reference: 'Genesis 11:1-9', summary: 'Humanity builds a tower to make a name for itself; God confuses their language and scatters them across the earth.' },
+    { reference: 'Genesis 10:8-10', summary: 'Nimrod, a mighty hunter, begins his kingdom at Babel, Uruk and Akkad in the land of Shinar.' },
+    { reference: 'Acts 2:1-11', summary: 'At Pentecost, the gathered crowd hears the apostles speaking in their own native languages -- a kind of reversal of Babel\u2019s scattering.' },
+  ],
+  prayer: 'Lord, at Babel people said, "let us make a name for ourselves," and you confused the language of the whole world rather than let pride unite us against your purposes. Keep my own ambitions from becoming self-glorifying the way theirs did. At Pentecost you turned scattered languages into shared understanding of the gospel -- do that same gathering work in me and in your church today. Amen.',
+  reflection: 'What does "making a name for yourself" look like in your own ambitions, even ones that seem good on the surface?', reflectionQuestions: ['What does it mean that God can turn one kind of scattering (Babel) into another kind of gathering (Pentecost)?', 'Where might unity in your own life or community be serving pride rather than God\u2019s purposes?'],
+  interestingFacts: ['Genesis 11 names the location only as "the plain of Shinar," a region, not a single pinpointed site.', 'Babylon\u2019s real excavated ziggurat ruins, Etemenanki ("the foundation of heaven and earth"), are a genuine archaeological structure in modern Iraq, though its exact link to Genesis 11 remains a tradition, not a proven fact.', 'Nimrod, a "mighty hunter" according to Genesis 10:8-9, is named as founding kingdoms including Babel, suggesting Genesis presents this as a real historical founding account, not merely legend.'],
+};
+
+const bethel: Pack = {
+  ...base, id: 'dev-bethel-beitin', name: 'Bethel', country: 'West Bank (Beitin)', region: 'Central hill country north of Jerusalem, near modern Ramallah', modernSetting: 'Video note: this footage shows real regional hill-country landscape near Ramallah, as geographical context -- it is NOT footage of the Beitin excavation site itself. Beitin, the Palestinian village identified since antiquity with biblical Bethel, lies nearby; archaeological excavations there have uncovered Bronze and Iron Age remains',
+  story: [
+    'Fleeing his brother Esau, Jacob stopped for the night at a place later called Bethel ("house of God") and dreamed of a stairway reaching to heaven, with angels ascending and descending, and the Lord standing above it renewing the covenant promise first given to Abraham (Genesis 28:10-15).',
+    'Jacob woke and said, "Surely the Lord is in this place, and I was not aware of it... How awesome is this place! This is none other than the house of God; this is the gate of heaven" (Genesis 28:16-17), naming the place Bethel and setting up the stone he had used as a pillow as a memorial.',
+    'Centuries later, after Jacob\u2019s family had grown into the nation of Israel, Bethel became a significant worship site again -- and, under King Jeroboam, also the site of a counterfeit golden-calf shrine condemned by later prophets (1 Kings 12:28-33), showing the same place used for both true and false worship across biblical history.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Genesis 28:10-19 records Jacob\u2019s dream of a stairway to heaven at Bethel, where God renewed his covenant promise, and Jacob\u2019s response: "Surely the Lord is in this place."' },
+    { basis: 'account', text: '1 Kings 12:28-33 records King Jeroboam later setting up a golden calf for worship at Bethel, turning the same site into a place of idolatry condemned by later prophets.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The modern Palestinian village of Beitin preserves the ancient place-name Bethel, and archaeological excavations there have uncovered genuine Bronze and Iron Age remains consistent with long-term occupation across the biblical period.' },
+    { basis: 'tradition', text: 'The identification of modern Beitin with biblical Bethel is a long-standing scholarly and traditional identification based on the preserved place-name and site location relative to other named biblical towns, rather than an inscription naming the site directly.' },
+  ],
+  spiritual: 'Jacob\u2019s words at Bethel -- "Surely the Lord is in this place, and I was not aware of it" -- capture something true about ordinary life: God\u2019s presence is not confined to the places we expect it, and we often miss it until something, like a dream or a crisis, stops us long enough to notice. Bethel\u2019s later history, turned into a site of counterfeit worship, is a sobering reminder that even a true encounter with God can be distorted by those who come after.',
+  application: ['Read Genesis 28:10-19 and consider what it would mean to say, honestly, "surely the Lord is in this place, and I was not aware of it" about your own ordinary surroundings.', 'Notice how Bethel became, generations later, a site of counterfeit worship (1 Kings 12:28-33); consider what genuine encounters with God in your own life or community might be at risk of being distorted over time.', 'Consider Jacob\u2019s vow at Bethel (Genesis 28:20-22) and what an honest vow of your own, made in response to God\u2019s presence rather than demanding it first, might look like.'],
+  topics: ['Jacob', 'Dreams', 'God\u2019s presence', 'Covenant'], characters: ['Jacob'], miracles: [], events: ['Jacob\u2019s ladder at Bethel'],
+  prayerAnchors: ['surely the Lord is in this place', 'house of God'],
+  scripture: [
+    { reference: 'Genesis 28:10-19', summary: 'Jacob dreams of a stairway to heaven at Bethel, where the Lord renews his covenant promise; Jacob wakes and declares, "Surely the Lord is in this place."' },
+    { reference: 'Genesis 35:1-7', summary: 'God tells Jacob to return to Bethel and build an altar there, and Jacob does, renaming the place El Bethel.' },
+    { reference: '1 Kings 12:28-33', summary: 'King Jeroboam sets up a golden calf for worship at Bethel, turning the site of Jacob\u2019s dream into a place of idolatry.' },
+  ],
+  prayer: 'Lord, Jacob said, "surely the Lord is in this place, and I was not aware of it," at Bethel, the house of God. Open my eyes the same way to your presence in my own ordinary surroundings, before a crisis forces me to notice. Keep me from letting any true encounter with you become distorted over time, the way Bethel itself later was. Amen.',
+  reflection: 'What would it mean to say honestly, "surely the Lord is in this place, and I was not aware of it," about your own ordinary surroundings right now?', reflectionQuestions: ['What does Bethel\u2019s later history, turned into a site of counterfeit worship, suggest about protecting genuine encounters with God over time?', 'What might an honest vow, made in response to God\u2019s presence rather than demanding it first, look like for you?'],
+  interestingFacts: ['"Bethel" means "house of God" in Hebrew, the name Jacob gave the site after his dream.', 'Archaeological excavations at modern Beitin have uncovered genuine Bronze and Iron Age remains consistent with long-term ancient occupation.', 'Centuries after Jacob\u2019s dream, King Jeroboam turned Bethel into the site of a golden-calf shrine, later condemned by the prophets Amos and Hosea.'],
+};
+
+const harran: Pack = {
+  ...base, id: 'dev-harran-beehive', name: 'Harran', country: 'Turkey', region: 'Southeastern Anatolia (near \u015eanl\u0131urfa)', modernSetting: 'The ancient city of Harran in southeastern Turkey, famous today for its distinctive conical "beehive" mudbrick houses, a real stop on both Abraham\u2019s and Jacob\u2019s journeys',
+  story: [
+    'Abraham\u2019s father Terah first set out from Ur toward Canaan but settled instead in Harran, where he died; it was from Harran, not Ur, that God called Abraham onward: "Leave your country, your people and your father\u2019s household and go to the land I will show you" (Genesis 12:1).',
+    'Generations later, Jacob fled to Harran to escape his brother Esau\u2019s anger, and there met Rachel at a well, married both Rachel and Leah, and built the family that would become the twelve tribes of Israel. By his own account, he served Laban fourteen years for his two wives and six more years for his flocks -- twenty years in all (Genesis 29; Genesis 31:41).',
+    'Harran is a real, continuously identified ancient city, not a disputed location -- its name survives essentially unchanged in modern Arabic and Turkish, and its distinctive mudbrick "beehive" houses, still inhabited within living memory, give a genuine sense of the kind of dwelling this region has used for millennia.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Genesis 12:1-4 records God calling Abraham onward from Harran: "Leave your country, your people and your father\u2019s household and go to the land I will show you."' },
+    { basis: 'account', text: 'Genesis 29:1-30 records Jacob\u2019s arrival at Harran, his meeting with Rachel at the well, and his marriages to both Rachel and Leah; Genesis 31:41 has Jacob himself summarize the twenty years of service this cost him -- fourteen years for his two wives and six years for his flocks.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Harran is a well-documented, continuously identified ancient city in southeastern Turkey whose name survives essentially unchanged into the modern period, a rare case among ancient sites of this age.' },
+    { basis: 'tradition', text: 'Harran\u2019s distinctive conical mudbrick "beehive" houses are a traditional regional building style, some still inhabited within living memory, that give visitors a genuine sense of a building tradition in this region, though these specific structures are not the same buildings Abraham or Jacob would have seen.' },
+  ],
+  spiritual: 'Harran marks a real hinge point in two lives: the place Abraham left when God called him onward, and the place Jacob fled to and then, twenty years later, also left -- both times, God\u2019s purposes moved forward through ordinary, difficult family circumstances rather than around them. Neither man chose Harran as a destination; both experienced it as a waypoint on a journey God was directing even when they could not yet see where it led.',
+  application: ['Read Genesis 12:1-4 and consider what it would mean for you to leave something familiar -- not knowing fully where you are headed -- the way Abraham left Harran.', 'Read Genesis 29 and notice how God\u2019s larger purposes moved forward through twenty years of a genuinely difficult family situation for Jacob; consider where your own difficult circumstances might be doing something similar.', 'Notice how Harran functioned as a waypoint, not a destination, for both Abraham and Jacob; consider what waypoints in your own life might be preparing you for something further on.'],
+  topics: ['Abraham', 'Jacob', 'Calling', 'Family'], characters: ['Abraham', 'Jacob'], miracles: [], events: ['Abraham called onward from Harran', 'Jacob\u2019s years in Harran'],
+  prayerAnchors: ['leave your country', 'twenty years'],
+  scripture: [
+    { reference: 'Genesis 12:1-4', summary: 'God calls Abraham to leave Harran for the land he will show him, promising to make him into a great nation.' },
+    { reference: 'Genesis 29:1-20', summary: 'Jacob arrives in Harran, meets Rachel at the well, and serves Laban seven years for her hand in marriage.' },
+    { reference: 'Genesis 31:38-42', summary: 'After twenty years in Harran -- fourteen for his two wives, six for his flocks (31:41) -- Jacob recounts to Laban the hardship he endured and God\u2019s faithfulness throughout.' },
+  ],
+  prayer: 'Lord, you told Abraham, "leave your country, your people and your father\u2019s household," and he left Harran not knowing fully where he was going. Jacob also fled to Harran and, after twenty years of difficult family circumstances there, you brought him home again. Give me the same trust to leave what is familiar when you call, and the same patience to see your purposes move forward even through my own hardest, longest seasons. Amen.',
+  reflection: 'What would it mean for you to leave something familiar, the way Abraham left Harran, without yet knowing fully where you are headed?', reflectionQuestions: ['Where might God\u2019s purposes be moving forward through your own difficult, lengthy family or life circumstances, the way they did through Jacob\u2019s twenty years in Harran?', 'What waypoints in your own life might be preparing you for something further on, the way Harran was for both Abraham and Jacob?'],
+  interestingFacts: ['Harran\u2019s name survives essentially unchanged from antiquity into modern Turkish and Arabic, unlike many biblical sites whose exact identification is uncertain.', 'Harran\u2019s distinctive conical mudbrick "beehive" houses are a real regional building style, some inhabited within living memory, prized for staying cool in the region\u2019s extreme heat.', 'Both Abraham\u2019s father Terah and, generations later, Jacob, spent significant years in Harran before moving on -- the same city appearing at two different hinge points in the same family\u2019s story.'],
+};
+
+const enGedi: Pack = {
+  ...base, id: 'dev-en-gedi-oasis', name: 'En Gedi', country: 'Israel', region: 'Judean Desert, western shore of the Dead Sea', modernSetting: 'The En Gedi Nature Reserve, a real freshwater oasis with waterfalls and springs on the Dead Sea\u2019s western shore, where David hid from King Saul',
+  story: [
+    'Fleeing King Saul\u2019s jealous pursuit, David hid in the strongholds of En Gedi, a genuine freshwater oasis of springs and waterfalls improbably set in the middle of the barren Judean desert beside the Dead Sea (1 Samuel 23:29-24:1).',
+    'In one of the caves here, Saul unknowingly entered the very cave where David and his men were hiding -- and David, with the chance to kill his pursuer, instead only cut off a corner of Saul\u2019s robe, refusing to harm "the Lord\u2019s anointed" (1 Samuel 24:1-7).',
+    'David\u2019s restraint at En Gedi, sparing a king actively trying to kill him, is presented in Scripture as a defining moment of character -- choosing to trust God\u2019s timing for his own rise to the throne rather than seizing it by violence.',
+  ],
+  heritage: [
+    { basis: 'account', text: '1 Samuel 24:1-7 records David hiding with his men in a cave at En Gedi, Saul entering the same cave unaware, and David cutting off only a corner of Saul\u2019s robe rather than killing him.' },
+    { basis: 'account', text: '1 Samuel 24:6 records David\u2019s words after sparing Saul: "The Lord forbid that I should do such a thing to my master, the Lord\u2019s anointed, or lift my hand against him."' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'En Gedi is a real, well-documented freshwater oasis of springs and waterfalls on the Dead Sea\u2019s western shore, and its genuinely dramatic desert-to-oasis contrast matches the biblical description of a rugged wilderness refuge.' },
+    { basis: 'tradition', text: 'The specific cave traditionally shown to visitors as "David\u2019s cave" at En Gedi is a traditional identification rather than an archaeologically proven location, since numerous caves exist throughout the area\u2019s cliffs.' },
+  ],
+  spiritual: 'En Gedi\u2019s dramatic landscape -- lush springs bursting out of barren desert cliffs -- mirrors the moral drama that happened in one of its caves: David had every practical reason and every opportunity to kill the man hunting him, and chose restraint instead, trusting God rather than his own hand to settle the outcome. It is a story about the discipline of waiting even when taking control yourself would be easy and justifiable.',
+  application: ['Read 1 Samuel 24 and consider a situation in your own life where taking control yourself would be easy, even justifiable, and ask what trusting God\u2019s timing instead might look like.', 'Notice En Gedi\u2019s real, dramatic contrast between barren desert and lush oasis; consider where God might be providing unexpected refreshment for you in an otherwise difficult season.', 'Consider David\u2019s words, refusing to harm "the Lord\u2019s anointed" even in self-defense; what does it mean to extend that kind of restraint to someone who has wronged you?'],
+  topics: ['David', 'Restraint', 'Trusting God\u2019s timing', 'Wilderness'], characters: ['David', 'Saul'], miracles: [], events: ['David spares Saul at En Gedi'],
+  prayerAnchors: ['the Lord\u2019s anointed', 'springs and waterfalls'],
+  scripture: [
+    { reference: '1 Samuel 24:1-7', summary: 'David hides with his men in a cave at En Gedi; Saul unknowingly enters the same cave, and David spares his life, cutting only a corner of his robe.' },
+    { reference: '1 Samuel 24:16-22', summary: 'Saul weeps on realizing David spared him, and acknowledges that David will one day be king.' },
+    { reference: 'Psalm 57', summary: 'A psalm attributed to David "when he had fled from Saul into the cave," expressing trust in God\u2019s protection amid danger.' },
+  ],
+  prayer: 'Lord, at En Gedi, among real springs and waterfalls in the middle of the desert, David had every reason to kill the man hunting him, and chose instead to trust you, refusing to harm the Lord\u2019s anointed. Give me that same restraint when taking control myself would be easy and even justifiable. Let me trust your timing rather than my own hand to settle what only you can rightly settle. Amen.',
+  reflection: 'Where in your own life would taking control yourself be easy, even justifiable, and what would trusting God\u2019s timing instead actually require of you?', reflectionQuestions: ['What does David\u2019s restraint toward Saul suggest about extending that same restraint to someone who has wronged you?', 'Where might God be providing unexpected refreshment for you in an otherwise difficult, desert-like season?'],
+  interestingFacts: ['En Gedi is a real freshwater oasis of springs and waterfalls on the Dead Sea\u2019s western shore, an improbable contrast with the surrounding barren desert.', 'The ibex and rock hyrax that still live at En Gedi today are the same kinds of wild goats mentioned in connection with the region in 1 Samuel 24:2.', 'A specific cave is traditionally shown to visitors as "David\u2019s cave," though this is a traditional identification, since many caves exist throughout the area\u2019s cliffs.'],
+};
+
+const shiloh: Pack = {
+  ...base, id: 'dev-shiloh-tabernacle', name: 'Shiloh', country: 'West Bank (Tel Shiloh)', region: 'Hill country of Ephraim', modernSetting: 'Tel Shiloh, an active archaeological excavation site in the West Bank, identified with the biblical Shiloh where the Tabernacle stood for centuries before the Temple was built',
+  story: [
+    'After the conquest of Canaan, Joshua set up the Tabernacle -- the portable tent sanctuary built at Mount Sinai -- at Shiloh, where it remained Israel\u2019s central place of worship for roughly three centuries before Solomon\u2019s Temple was built in Jerusalem (Joshua 18:1).',
+    'It was at Shiloh that young Samuel grew up serving under the priest Eli, and where, as a boy, he first heard God calling his name in the night (1 Samuel 3:1-10) -- the beginning of his life as Israel\u2019s last judge and the prophet who would anoint both Saul and David as king.',
+    'Shiloh\u2019s importance ended abruptly: the Ark of the Covenant was captured by the Philistines after Israel took it into battle from Shiloh (1 Samuel 4), and the site\u2019s destruction afterward became, generations later, a prophetic warning that God\u2019s presence had departed because of Israel\u2019s unfaithfulness there (Jeremiah 7:12-14).',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Joshua 18:1 records the Israelites setting up the Tabernacle at Shiloh after the conquest of Canaan, where it remained for centuries as Israel\u2019s central place of worship.' },
+    { basis: 'account', text: '1 Samuel 3:1-10 records young Samuel, serving at Shiloh under the priest Eli, hearing God call his name in the night for the first time: "Speak, Lord, for your servant is listening."' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Ongoing excavations at Tel Shiloh have uncovered substantial Iron Age remains, including large public buildings and pottery, consistent with a long-term major Israelite cultic site at this location.' },
+    { basis: 'tradition', text: 'The identification of Tel Shiloh with biblical Shiloh is widely accepted by archaeologists based on the site\u2019s location matching the geographical description in Judges 21:19, though, as with most ancient sites, no inscription at the site names it directly.' },
+  ],
+  spiritual: 'Shiloh held Israel\u2019s most sacred object, the Ark of the Covenant, for centuries -- and then lost it, through its own people\u2019s unfaithfulness, in a single battle. Samuel\u2019s call story, "speak, Lord, for your servant is listening," happened at this same site in its final, declining generation, a reminder that God still calls ordinary people to real obedience even in a time and place where faith has grown shallow around them.',
+  application: ['Read 1 Samuel 3:1-10 and consider what it would mean for you to say, honestly, "speak, Lord, for your servant is listening," the way young Samuel did.', 'Read Jeremiah 7:12-14\u2019s later warning about Shiloh\u2019s fate; consider what it means that no place or history entitles anyone to presume on God\u2019s presence, even though his welcome toward us is a gift, not something earned.', 'Notice that Samuel grew up faithfully even while the priesthood around him (Eli\u2019s sons) was failing badly; consider what faithful, attentive listening in a compromised environment might look like for you, not as a condition for God\u2019s love but as a response to it.'],
+  topics: ['Samuel', 'Calling', 'The Tabernacle', 'Faithfulness'], characters: ['Samuel', 'Eli'], miracles: [], events: ['Samuel\u2019s calling at Shiloh'],
+  prayerAnchors: ['speak, lord, for your servant is listening', 'central place of worship'],
+  scripture: [
+    { reference: 'Joshua 18:1', summary: 'The Israelites set up the Tabernacle at Shiloh after the conquest of Canaan.' },
+    { reference: '1 Samuel 3:1-10', summary: 'Young Samuel, serving at Shiloh, hears God call his name in the night and responds, "Speak, Lord, for your servant is listening."' },
+    { reference: '1 Samuel 4:1-11', summary: 'Israel takes the Ark of the Covenant into battle from Shiloh, and the Philistines capture it, ending Shiloh\u2019s central role.' },
+  ],
+  prayer: 'Lord, at Shiloh, your central place of worship for generations, young Samuel said, "speak, Lord, for your servant is listening," even while faith around him had grown shallow. Give me that same honest, attentive listening in whatever compromised environment surrounds me. Your presence and your love are gifts I cannot earn by my own faithfulness; let me receive them as grace, and let my response be gratitude and attention, not performance. Amen.',
+  reflection: 'What would it mean for you to say honestly, "speak, Lord, for your servant is listening," the way young Samuel did at Shiloh?', reflectionQuestions: ['What does it mean that Samuel grew up faithfully even in a time and place where faith had grown shallow around him?', 'How is Shiloh\u2019s loss of the Ark a warning against presuming on God\u2019s presence, without turning that presence into something any of us could earn by our own faithfulness?'],
+  interestingFacts: ['Shiloh served as Israel\u2019s central worship site for roughly three centuries, from Joshua\u2019s conquest until Samuel\u2019s early adulthood, before the Temple was built in Jerusalem.', 'Ongoing excavations at Tel Shiloh have uncovered substantial Iron Age remains, including large public buildings consistent with a major ancient cultic site.', 'The prophet Jeremiah, generations after Shiloh\u2019s fall, used its destruction as a direct warning to Jerusalem: God\u2019s presence is not a permanent guarantee regardless of unfaithfulness (Jeremiah 7:12-14).'],
+};
+
+const persepolisCyrus: Pack = {
+  ...base, id: 'dev-persepolis-cyrus', name: 'Persepolis', country: 'Iran', region: 'Fars Province, near Shiraz', modernSetting: 'The monumental ruins of Persepolis, ceremonial capital of the Achaemenid Persian Empire, in the dynasty founded by Cyrus the Great -- the king named in Scripture as God\u2019s instrument to end the Babylonian exile',
+  story: [
+    'Isaiah names Cyrus by name more than a century before his birth, calling him God\u2019s "shepherd" and even God\u2019s "anointed" who would accomplish his purposes -- "He will say of Jerusalem, \u2018Let it be rebuilt,\u2019 and of the temple, \u2018Let its foundations be laid\u2019" (Isaiah 44:28, 45:1) -- an extraordinary claim of specific, named prophecy fulfilled in actual history.',
+    'In 539 BC, Cyrus the Great conquered Babylon and, within his first year, issued a decree permitting the Jewish exiles to return home and rebuild their Temple in Jerusalem, recorded in both the biblical text and corroborated by the Cyrus Cylinder, a real surviving inscription documenting Cyrus\u2019s broader policy of restoring displaced peoples and their temples.',
+    'Persepolis itself, the grand ceremonial capital built by Cyrus\u2019s successors, was not Cyrus\u2019s own capital city, but its monumental ruins today give a genuinely vivid, real sense of the scale and power of the empire God used to end Judah\u2019s seventy years of exile.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Isaiah 44:28 and 45:1 name Cyrus specifically, generations before his birth, as God\u2019s chosen instrument to let the exiles return and rebuild Jerusalem and its temple.' },
+    { basis: 'account', text: 'Ezra 1:1-4 records Cyrus\u2019s decree in his first year as king of Babylon, permitting the Jewish exiles to return to Jerusalem and rebuild the temple of the Lord.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The Cyrus Cylinder, a real surviving ancient inscription now in the British Museum, documents Cyrus\u2019s broader policy of permitting displaced peoples under his rule to return home and restore their own temples, corroborating the general policy described in Ezra 1.' },
+    { basis: 'disputed', text: 'Some scholars debate exactly how directly the Cyrus Cylinder\u2019s general, broadly-worded restoration policy applies specifically to the Jewish exiles described in Ezra, since the cylinder itself does not mention Jerusalem or the Jewish people by name, is not itself independent confirmation of the specific Jerusalem decree, and documents Cyrus\u2019s general practice toward displaced peoples rather than that one decree.' },
+    { basis: 'disputed', text: 'Traditional readings treat Isaiah 44:28 and 45:1 as the eighth-century prophet Isaiah naming Cyrus more than a century before his birth; many modern scholars instead date these chapters to a later, anonymous exilic-era writer (sometimes called "Deutero-Isaiah"), writing closer to or during Cyrus\u2019s own lifetime, and debate how this dating question should be weighed alongside the text\u2019s own traditional attribution.' },
+  ],
+  spiritual: 'Cyrus never worshiped the God of Israel, yet Isaiah calls him God\u2019s "anointed," used for God\u2019s purposes without his own awareness or consent. It\u2019s a striking claim: that God can direct the decisions of history\u2019s great powers toward his own ends, named specifically, generations in advance, regardless of whether those powers know or acknowledge him at all.',
+  application: ['Read Isaiah 44:28-45:7 and consider what it means that God named a pagan king as his "anointed" instrument, generations before that king existed.', 'Read Ezra 1:1-4 alongside the Cyrus Cylinder\u2019s real, surviving historical record; consider what it means that biblical and secular history corroborate each other here.', 'Consider what parts of your own circumstances, even ones that feel entirely secular or outside anyone\u2019s awareness of God, might actually be serving God\u2019s purposes the way Cyrus\u2019s decree did.'],
+  topics: ['Exile', 'Prophecy fulfilled', 'God\u2019s sovereignty', 'Persia'], characters: ['Cyrus'], miracles: [], events: ['Cyrus\u2019s decree ending the exile'],
+  prayerAnchors: ['let it be rebuilt', 'return to jerusalem and rebuild'],
+  scripture: [
+    { reference: 'Isaiah 44:28', summary: 'God calls Cyrus "my shepherd," naming him by name generations before his birth as the one who will say of Jerusalem, "Let it be rebuilt."' },
+    { reference: 'Isaiah 45:1-4', summary: 'God calls Cyrus his "anointed," whose hand he will strengthen, even though Cyrus does not know God, to accomplish his purposes.' },
+    { reference: 'Ezra 1:1-4', summary: 'Cyrus issues a decree in his first year as king of Babylon permitting the Jewish exiles to return to Jerusalem and rebuild the temple of the Lord.' },
+  ],
+  prayer: 'Lord, you named Cyrus generations before his birth, and said of Jerusalem through him, "let it be rebuilt." His decree let your exiled people return to Jerusalem and rebuild what had been destroyed, even though he did not know you. Remind me that you can direct history\u2019s great powers toward your purposes, named or not, and give me the trust to see your hand even in circumstances that look entirely outside anyone\u2019s awareness of you. Amen.',
+  reflection: 'What parts of your own circumstances, even ones that feel entirely secular, might actually be serving God\u2019s purposes the way Cyrus\u2019s decree did?', reflectionQuestions: ['What does it mean that God named Cyrus specifically, generations before his birth, as his chosen instrument?', 'Where might you need to trust that God is directing events even when the people involved don\u2019t know or acknowledge him?'],
+  interestingFacts: ['Isaiah names Cyrus specifically more than a century before Cyrus was born, an unusually direct and named prophecy.', 'The Cyrus Cylinder, a real surviving ancient inscription now in the British Museum, documents Cyrus\u2019s broader policy of restoring displaced peoples and their temples.', 'Persepolis itself was built mainly by Cyrus\u2019s successors Darius I and Xerxes, not by Cyrus; its monumental ruins still give a genuine sense of the empire\u2019s real power and scale.'],
+};
+
+const kadeshBarnea: Pack = {
+  ...base, id: 'dev-kadesh-barnea', name: 'Kadesh Barnea', country: 'Egypt/Israel border region (Negev/Sinai)', region: 'Wilderness of Zin, on the southern edge of Canaan', modernSetting: 'The wilderness of Zin, the real desert region Israel crossed on the route to Kadesh Barnea, the base camp from which the twelve spies were sent into Canaan',
+  story: [
+    'At Kadesh Barnea, on the southern edge of the promised land, Moses sent twelve spies -- one from each tribe -- to scout Canaan; they returned forty days later with the same report of a rich, fruitful land, but ten of the twelve added that its people were too strong to overcome (Numbers 13).',
+    'Only Joshua and Caleb urged the people to trust God and go up anyway; the rest of Israel sided with the fearful majority, and God sentenced that entire generation to wander the wilderness for forty years -- one year for each day the spies had spent scouting the land (Numbers 14:26-35).',
+    'The journey from Egypt to Kadesh Barnea itself was only an eleven-day walk (Deuteronomy 1:2); it was unbelief, not geography, that turned it into forty years -- a sobering real-world measure of the cost of fear overruling trust.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Numbers 13:1-14:38 records the twelve spies\u2019 scouting mission from Kadesh Barnea, the fearful report of ten of them, and Joshua and Caleb\u2019s lone call to trust God and go up.' },
+    { basis: 'account', text: 'Numbers 14:34 and Deuteronomy 1:2-3 record God\u2019s sentence of forty years of wandering, one year for each of the forty days the spies spent in the land, and note the journey itself was only an eleven-day walk.' },
+  ],
+  historicalContext: [
+    { basis: 'tradition', text: 'Kadesh Barnea is traditionally identified with the spring and oasis of Ein el-Qudeirat in the northeastern Sinai/Negev border region, a site with real ancient fortress remains, though the identification rests on name-preservation and geography rather than an inscription naming the site directly.' },
+    { basis: 'evidence', text: 'The wilderness of Zin, the region immediately around Kadesh Barnea, is a real, harsh desert landscape in the northeastern Sinai and southern Negev, consistent with the biblical description of Israel\u2019s wilderness route.' },
+  ],
+  spiritual: 'Kadesh Barnea marks the difference an eleven-day walk and forty years of wandering: not a difference of distance, but of trust. Ten spies saw giants and despaired; two saw the same giants and the same God\u2019s past faithfulness, and trusted. The gap between those two responses to the identical facts cost an entire generation the land God had already promised them.',
+  application: ['Read Numbers 13-14 and notice that the ten fearful spies and the two faithful ones saw exactly the same land, the same obstacles, and the same past evidence of God\u2019s faithfulness; what made their responses so different?', 'Consider where you might be at your own Kadesh Barnea -- close enough to something God has promised to see it clearly, but tempted to let fear of real obstacles turn eleven days into forty years.', 'Read Deuteronomy 1:2-3\u2019s quiet, almost incidental note that the journey was only eleven days; consider what unbelief might be adding to the length of your own current wilderness.'],
+  topics: ['Moses', 'Faith', 'Fear', 'The Exodus'], characters: ['Moses', 'Joshua', 'Caleb'], miracles: [], events: ['The Twelve Spies and Israel\u2019s Unbelief'],
+  prayerAnchors: ['eleven-day', 'forty years'],
+  scripture: [
+    { reference: 'Numbers 13:25-33', summary: 'The twelve spies return from Canaan; ten report the people are too strong to overcome, while Joshua and Caleb alone urge Israel to trust God and go up.' },
+    { reference: 'Numbers 14:26-35', summary: 'God sentences the unbelieving generation to forty years of wandering, one year for each of the forty days the spies scouted the land.' },
+    { reference: 'Deuteronomy 1:2-3', summary: 'Moses notes that the journey from Horeb to Kadesh Barnea by the Mount Seir road is only an eleven-day walk.' },
+  ],
+  prayer: 'Lord, at Kadesh Barnea, ten spies saw the same land and the same God\u2019s past faithfulness that Joshua and Caleb saw, yet let fear turn an eleven-day journey into forty years of wandering. Give me Joshua and Caleb\u2019s eyes: to see real obstacles honestly, without letting them erase what I already know of your faithfulness. Don\u2019t let my own unbelief add years to a journey you meant to be shorter. Amen.',
+  reflection: 'Where might you be at your own Kadesh Barnea -- close enough to see something God has promised, but tempted to let fear turn a short journey into a long wandering?', reflectionQuestions: ['What made Joshua and Caleb\u2019s response to the same facts so different from the other ten spies\u2019?', 'What might an honest reckoning with how much of your own current wilderness is geography, and how much is unbelief, look like?'],
+  interestingFacts: ['The journey from Egypt to Kadesh Barnea was only an eleven-day walk (Deuteronomy 1:2) -- the forty years were a consequence of unbelief, not distance.', 'Kadesh Barnea is traditionally identified with Ein el-Qudeirat, an oasis with real ancient fortress remains on the Sinai/Negev border.', 'Of the twelve spies sent from Kadesh Barnea, only Joshua and Caleb from that entire generation lived to enter the promised land (Numbers 14:30).'],
+};
+
+const gideonHarod: Pack = {
+  ...base, id: 'dev-gideon-harod-spring', name: 'Spring of Harod', country: 'Israel', region: 'Jezreel Valley, foot of Mount Gilboa', modernSetting: 'Gideon Spring (Ein Harod), a real freshwater spring at the foot of Mount Gilboa in Israel\u2019s Jezreel Valley, where Gideon\u2019s army was tested and reduced',
+  story: [
+    'With the Midianites oppressing Israel, Gideon gathered thirty-two thousand men at the spring of Harod -- but God told him the army was too large: "if I let all the men fight, Israel would boast... that her own strength saved her" (Judges 7:2).',
+    'God narrowed the army twice: first, Gideon sent home everyone afraid, leaving ten thousand; then, at the water of Harod itself, God chose the three hundred men who lapped water from their hands rather than kneeling to drink, leaving an army of only three hundred (Judges 7:3-7).',
+    'With torches, trumpets and clay jars instead of swords, those three hundred routed the entire Midianite camp in the dark -- a victory the text is explicit could not be credited to Israel\u2019s own strength, since there was so little of it left (Judges 7:19-22).',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Judges 7:1-7 records Gideon\u2019s army being tested and reduced from thirty-two thousand to three hundred at the spring of Harod, so that Israel could not credit the victory to its own strength.' },
+    { basis: 'account', text: 'Judges 7:19-22 records the three hundred routing the Midianite camp with torches, trumpets and clay jars rather than conventional weapons.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Ein Harod, at the foot of Mount Gilboa in the Jezreel Valley, is a real, flowing freshwater spring, and its location matches the geographical description in Judges 7:1 of Israel\u2019s camp "beside the spring of Harod."' },
+    { basis: 'tradition', text: 'The specific spot where the water test described in Judges 7:4-7 took place is not pinpointed beyond "the spring of Harod" itself; the modern spring and park carry the traditional association rather than an excavated marker of the exact test site.' },
+  ],
+  spiritual: 'God\u2019s math at Harod runs backward from ours: fewer soldiers, not more, so that no one could mistake whose victory it was. It is an uncomfortable principle -- that God sometimes strips away exactly the resources we think we need most -- but also a freeing one: our own insufficiency was never actually the obstacle to what God wanted to do.',
+  application: ['Read Judges 7:1-7 and consider what it might mean if God is intentionally reducing your own resources for something, rather than that effort or resources were ever the real issue.', 'Notice the two rounds of reduction -- fear, then the water test -- and consider what kind of testing your own "army" might need to go through.', 'Read Judges 7:19-22 and consider what it would look like to trust God with an obviously insufficient set of resources, the way the three hundred did with torches and jars instead of swords.'],
+  topics: ['Gideon', 'Faith', 'God\u2019s sovereignty', 'Judges'], characters: ['Gideon'], miracles: [], events: ['Gideon\u2019s call and the fleece', 'Gideon\u2019s three hundred'],
+  prayerAnchors: ['thirty-two thousand', 'three hundred'],
+  scripture: [
+    { reference: 'Judges 7:2-3', summary: 'God tells Gideon his army of thirty-two thousand is too large, lest Israel credit its own strength for the victory; twenty-two thousand afraid men go home.' },
+    { reference: 'Judges 7:4-7', summary: 'At the water of Harod, God narrows the remaining ten thousand to three hundred by how they drink.' },
+    { reference: 'Judges 7:19-22', summary: 'The three hundred rout the entire Midianite camp at night using torches, trumpets and clay jars instead of conventional weapons.' },
+  ],
+  prayer: 'Lord, at the spring of Harod you reduced Gideon\u2019s army from thirty-two thousand to three hundred, so no one could mistake whose victory it was. Where I am tempted to trust my own resources or strength, strip that confidence away gently, and show me that my own insufficiency was never actually the obstacle to what you wanted to do. Amen.',
+  reflection: 'Where might God be intentionally reducing your own resources for something, rather than resources ever having been the real issue?', reflectionQuestions: ['What does it mean that God deliberately made Gideon\u2019s army smaller, not larger, before the battle?', 'What would it look like to trust God with an obviously insufficient set of resources, the way the three hundred did?'],
+  interestingFacts: ['Gideon\u2019s army of three hundred is about one percent the size of his original thirty-two thousand -- a deliberate, extreme reduction, not a natural attrition.', 'Ein Harod (the Spring of Harod) is a real, flowing freshwater spring still found today at the foot of Mount Gilboa in Israel\u2019s Jezreel Valley.', 'The water test in Judges 7:5-6 -- lapping water from cupped hands versus kneeling to drink -- selected roughly three hundred of ten thousand men, about three percent.'],
+};
+
+const samsonSorek: Pack = {
+  ...base, id: 'dev-samson-sorek-valley', name: 'Valley of Sorek', country: 'Israel', region: 'Judean foothills (Shephelah), between Israelite and Philistine territory', modernSetting: 'The Sorek Valley and river in the Judean foothills, real terrain along the border between ancient Israelite and Philistine territory where Samson\u2019s story unfolds',
+  story: [
+    'Samson, a Nazirite set apart to God from birth and gifted with extraordinary strength, spent his adult life in the valley of Sorek, a real borderland between Israelite and Philistine territory, where his story of strength, weakness and repeated entanglement with Philistine women played out (Judges 13-16).',
+    'Samson fell in love with Delilah, from the valley of Sorek, and the Philistine rulers bribed her to discover the secret of his strength; after three false answers, Samson finally told her the truth -- his uncut hair was the sign of his lifelong Nazirite vow -- and she had it cut while he slept, costing him his strength and freedom (Judges 16:4-21).',
+    'Blinded and enslaved, Samson\u2019s hair grew back, and in his final act he asked God for strength one last time, pulling down the pillars of a Philistine temple and killing more in his death than in his life (Judges 16:23-30) -- a story of real human weakness used, even so, within God\u2019s larger purposes for Israel.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Judges 16:4-21 records Samson\u2019s relationship with Delilah in the valley of Sorek, her repeated attempts to learn the secret of his strength, and his eventual betrayal and capture.' },
+    { basis: 'account', text: 'Judges 16:23-30 records Samson\u2019s final act, asking God for strength one last time to pull down the pillars of the Philistine temple at Gaza.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The Sorek Valley and its seasonal river are real geographical features in the Judean foothills (the Shephelah), located on the historical border zone between Israelite hill-country territory and the Philistine coastal plain, consistent with the biblical setting of Samson\u2019s story.' },
+    { basis: 'tradition', text: 'The exact modern boundaries of ancient Philistine versus Israelite territory in this region are not fixed by a single ancient marker; the general Sorek Valley border-zone setting is well established, though pinpointing specific individual events to exact modern coordinates is not possible.' },
+  ],
+  spiritual: 'Samson\u2019s story is uncomfortable precisely because it refuses to flatter him: a man given extraordinary gifts who repeatedly squandered them through compromised relationships, and who still, somehow, remained within God\u2019s larger purposes for Israel even in his worst moments. It is not a story about a hero earning God\u2019s favor; it is a story about God accomplishing his purposes even through deeply flawed people.',
+  application: ['Read Judges 16:4-21 and notice how Samson\u2019s own repeated choices, not just Delilah\u2019s scheming, led to his downfall; consider what patterns in your own life might be quietly repeating themselves toward a similar outcome.', 'Read Judges 16:28 and notice Samson\u2019s final prayer, asking for strength one more time despite everything that had led him there; consider what it means that God still answered him.', 'Consider what it means that God\u2019s purposes moved forward through Samson\u2019s story despite his repeated failures, not because he had earned it.'],
+  topics: ['Samson', 'Weakness', 'God\u2019s sovereignty', 'Judges'], characters: ['Samson', 'Delilah'], miracles: [], events: ['Samson\u2019s birth', 'Samson and Delilah', 'Samson\u2019s riddle and strength'],
+  prayerAnchors: ['one last time', 'secret of his strength'],
+  scripture: [
+    { reference: 'Judges 16:4-6', summary: 'Samson falls in love with Delilah in the valley of Sorek; the Philistine rulers bribe her to discover the secret of his strength.' },
+    { reference: 'Judges 16:17-21', summary: 'Samson tells Delilah the true secret of his strength -- his Nazirite vow, shown in his uncut hair -- and she has it cut while he sleeps.' },
+    { reference: 'Judges 16:28-30', summary: 'Blinded and enslaved, Samson asks God for strength one last time and pulls down the Philistine temple, killing more in his death than in his life.' },
+  ],
+  prayer: 'Lord, Samson let Delilah talk him into revealing the secret of his strength, and lost everything because of it, yet you still answered him one last time and moved your purposes forward even through his failures. I know my own patterns of repeated compromise; I am not asking you to overlook them, but to keep working your purposes even through my own flawed, unfinished story, the way you did through his. Amen.',
+  reflection: 'What patterns in your own life might be quietly repeating themselves toward an outcome you don\u2019t want, the way Samson\u2019s choices did?', reflectionQuestions: ['What does it mean that God still answered Samson\u2019s final prayer despite everything that had led him there?', 'How does Samson\u2019s story challenge the idea that God only works through people who have already gotten their lives together?'],
+  interestingFacts: ['The Sorek Valley is a real geographical feature in the Judean foothills, historically a border zone between Israelite and Philistine territory.', 'Samson was a Nazirite from birth (Judges 13:5), a vow that included never cutting his hair -- the detail Delilah eventually discovered and exploited.', 'Samson judged Israel for twenty years (Judges 15:20, 16:31), a detail easy to miss given how much of his recorded story focuses on his failures.'],
+};
+
+const ninevehMosul: Pack = {
+  ...base, id: 'dev-nineveh-mosul', name: 'Nineveh', country: 'Iraq', region: 'Mosul, northern Iraq', modernSetting: 'Mosul, northern Iraq, built on and around the ruins of ancient Nineveh, capital of the Assyrian Empire and the city Jonah was sent to warn',
+  story: [
+    'God sent the prophet Jonah to Nineveh, capital of the brutal Assyrian Empire, Israel\u2019s most feared enemy, to warn the city of coming judgment -- and Jonah fled in the opposite direction rather than go, eventually being swallowed by a great fish before finally obeying (Jonah 1-2).',
+    'When Jonah finally delivered his message, Nineveh -- from its king down to the lowest citizen -- repented in sackcloth and ashes, and God relented from the judgment he had threatened (Jonah 3), a result that angered Jonah rather than pleased him, since he had wanted Israel\u2019s enemy destroyed, not shown mercy (Jonah 4).',
+    'Nineveh\u2019s real ruins lie within and beneath the modern city of Mosul in northern Iraq; the region suffered severe destruction during the 2014-2017 occupation by ISIS, including damage to ancient Assyrian monuments and the traditional tomb of Jonah himself, with recovery and rebuilding ongoing in the years since.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Jonah 1:1-2 and 3:1-10 record God sending Jonah to warn Nineveh, Jonah\u2019s initial flight, and the city\u2019s eventual repentance and God\u2019s mercy toward it.' },
+    { basis: 'account', text: 'Jonah 4 records Jonah\u2019s anger at God\u2019s mercy toward Nineveh, revealing a prophet more concerned with his enemy\u2019s destruction than with God\u2019s stated character of compassion.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Nineveh\u2019s real ruins, including the mounds of Kuyunjik and Nebi Yunus, lie within and beside the modern city of Mosul in northern Iraq, and have been excavated since the nineteenth century, showing a city of the scale and layout described as the Assyrian Empire\u2019s capital.' },
+    { basis: 'evidence', text: 'The Mosul region suffered severe destruction during the 2014-2017 ISIS occupation, including damage to ancient Assyrian monuments and the traditional tomb of Jonah at Nebi Yunus, with recovery and rebuilding work ongoing in the years since.' },
+    { basis: 'tradition', text: 'The shrine at Nebi Yunus has been venerated by tradition as Jonah\u2019s burial place for centuries, under both Muslim and earlier Christian care, though this is a longstanding veneration rather than an archaeologically provable identification of an actual grave.' },
+  ],
+  spiritual: 'Jonah\u2019s story is unusual among the prophets for making the prophet himself, not just his audience, the object of correction: Jonah preached God\u2019s judgment and resented God\u2019s mercy, revealing a heart that wanted his enemies punished more than he wanted them saved. The story ends not with Nineveh\u2019s fate but with an open question to Jonah -- and to every reader since -- about whether we can share God\u2019s compassion even for people we think deserve judgment.',
+  application: ['Read Jonah 4 and notice that Jonah\u2019s real problem was not fear or inadequacy but anger at God\u2019s mercy toward people he hated; consider whether you have ever resented grace extended to someone you felt deserved judgment instead.', 'Read Jonah 3:5-9 and notice the scale of Nineveh\u2019s repentance -- from the king down to the animals in sackcloth; consider what an unreserved, whole-hearted repentance in your own life might look like.', 'Consider Nineveh\u2019s real modern history of destruction and recovery in Mosul; let it make Jonah\u2019s story concrete rather than purely ancient.'],
+  topics: ['Jonah', 'Mercy', 'Repentance', 'Assyria'], characters: ['Jonah'], miracles: [], events: ['Jonah and Nineveh'],
+  prayerAnchors: ['sackcloth and ashes', 'relented'],
+  scripture: [
+    { reference: 'Jonah 1:1-3', summary: 'God sends Jonah to warn Nineveh, and Jonah flees in the opposite direction by ship instead.' },
+    { reference: 'Jonah 3:5-10', summary: 'Nineveh repents in sackcloth and ashes from the king down to the lowest citizen, and God relents from the judgment he had threatened.' },
+    { reference: 'Jonah 4:1-11', summary: 'Jonah is angry at God\u2019s mercy toward Nineveh, and God questions whether Jonah\u2019s anger is justified.' },
+  ],
+  prayer: 'Lord, when Nineveh repented in sackcloth and ashes, you relented from the judgment you had threatened -- and Jonah resented that mercy more than he valued their survival. Search my own heart for the same resentment -- anywhere I want judgment for someone more than I want your mercy to reach them. Give me your compassion, not just your message, for people I am tempted to write off as beyond it. Amen.',
+  reflection: 'Have you ever resented grace extended to someone you felt deserved judgment instead, the way Jonah resented God\u2019s mercy toward Nineveh?', reflectionQuestions: ['What does it mean that Jonah\u2019s real problem was anger at mercy, not fear or inadequacy?', 'What would an unreserved, whole-hearted repentance -- the kind Nineveh showed -- look like in your own life right now?'],
+  interestingFacts: ['Nineveh\u2019s real ruins lie within and beside the modern city of Mosul, Iraq, and have been excavated since the nineteenth century.', 'The traditional tomb of Jonah at Nebi Yunus, within Mosul, was damaged during the 2014-2017 ISIS occupation; recovery work has continued in the years since.', 'Jonah 4:11 ends the book with God\u2019s own question to Jonah about Nineveh\u2019s "more than a hundred and twenty thousand people" -- an open question to the reader as much as to Jonah himself.'],
+};
+
+const jerusalemWalls: Pack = {
+  ...base, id: 'dev-jerusalem-walls-nehemiah', name: 'Jerusalem\u2019s Walls', country: 'Israel', region: 'Old City, Jerusalem', modernSetting: 'The Old City ramparts of Jerusalem, real stretches of ancient and later city wall standing on the line Nehemiah\u2019s rebuilt wall once followed',
+  story: [
+    'Decades after Cyrus\u2019s decree let the exiles return, Nehemiah, serving as cupbearer to the Persian king, heard that Jerusalem\u2019s walls still lay in ruins and its gates burned; grieved, he asked the king\u2019s permission to go and rebuild the wall (Nehemiah 1-2).',
+    'Facing opposition, mockery and plots against his life, Nehemiah organized the people -- families and officials working on the section of wall nearest their own homes -- and the wall was rebuilt in just fifty-two days, a feat so fast that even Israel\u2019s enemies recognized it as the work of God (Nehemiah 4, 6:15-16).',
+    'With the wall complete, Ezra the priest read the Law aloud to the assembled people, who wept as they heard it and then celebrated -- Jerusalem\u2019s physical rebuilding completed by a spiritual renewal of the community itself (Nehemiah 8).',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Nehemiah 1-2 records Nehemiah hearing of Jerusalem\u2019s ruined walls, grieving, and asking the Persian king\u2019s permission to return and rebuild them.' },
+    { basis: 'account', text: 'Nehemiah 6:15-16 records the wall\u2019s completion in fifty-two days despite organized opposition, a speed that led even Israel\u2019s enemies to recognize God\u2019s hand in the work.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Archaeological excavations in Jerusalem\u2019s City of David area have uncovered wall sections and a tower dated by some archaeologists to the Persian period, consistent with a genuine fifth-century-BC rebuilding project at this site.' },
+    { basis: 'tradition', text: 'The exact course of Nehemiah\u2019s specific wall is not fully recoverable from the ground alone; today\u2019s visible Old City ramparts are mostly a later, Ottoman-era wall built on and near the historic city-wall line, giving a real sense of the terrain rather than Nehemiah\u2019s own stonework.' },
+  ],
+  spiritual: 'Nehemiah\u2019s rebuilding is a story of ordinary, organized obedience under real opposition: not a single dramatic miracle, but families working, trowel in one hand and weapon in the other, on the section of wall nearest their own homes, until the work was done. The speed itself -- fifty-two days -- became the testimony, recognized even by people who wanted the work to fail.',
+  application: ['Read Nehemiah 2:17-18 and notice how Nehemiah moved from grief over a broken situation to organized, practical action; consider what your own next practical step toward something broken in your life or community might be.', 'Read Nehemiah 4 and notice how the builders worked with a weapon in one hand, staying alert to real opposition while continuing the work; consider what completing something good in your own life despite real opposition might require.', 'Read Nehemiah 8 and notice that the wall\u2019s completion led the people straight to hearing God\u2019s word together; consider what it would mean for your own practical accomplishments to lead you back to that, rather than becoming an end in themselves.'],
+  topics: ['Nehemiah', 'Ezra', 'Rebuilding', 'Perseverance'], characters: ['Nehemiah', 'Ezra'], miracles: [], events: ['Nehemiah rebuilds the wall', 'The Law read aloud', 'Nehemiah\u2019s burden'],
+  prayerAnchors: ['fifty-two days', 'rebuild the wall'],
+  scripture: [
+    { reference: 'Nehemiah 2:17-18', summary: 'Nehemiah tells the people of Jerusalem\u2019s disgrace and calls them to rebuild the wall; they respond, "Let us start rebuilding," and begin the good work.' },
+    { reference: 'Nehemiah 6:15-16', summary: 'The wall is completed in fifty-two days despite organized opposition, and even Israel\u2019s enemies recognize the work was done with God\u2019s help.' },
+    { reference: 'Nehemiah 8:1-12', summary: 'Ezra reads the Law aloud to the assembled people, who weep as they hear it and then celebrate with a feast.' },
+  ],
+  prayer: 'Lord, Nehemiah moved from grief to organized, practical action, asked for permission to rebuild the wall, and the work was completed in just fifty-two days despite real opposition -- a speed even your people\u2019s enemies recognized as your doing. Give me that same movement from grief to action in whatever is broken around me, and let whatever I manage to rebuild lead me back to hearing and living your word, the way Jerusalem\u2019s rebuilt wall led straight to Ezra reading the Law. Amen.',
+  reflection: 'What is your own next practical step toward something broken in your life or community, the way Nehemiah moved from grief to organized action?', reflectionQuestions: ['What does it mean that the builders worked with a weapon in one hand, staying alert to real opposition while continuing the work?', 'What would it mean for your own practical accomplishments to lead you back to hearing God\u2019s word, the way Jerusalem\u2019s rebuilt wall led to Ezra\u2019s public reading of the Law?'],
+  interestingFacts: ['Nehemiah\u2019s wall was completed in just fifty-two days (Nehemiah 6:15), a speed the text says even Israel\u2019s enemies recognized as God\u2019s doing.', 'Archaeological excavations in Jerusalem\u2019s City of David have uncovered wall and tower remains some archaeologists date to the Persian period, matching Nehemiah\u2019s era.', 'Today\u2019s Old City ramparts, popular with visitors for their walking paths, are mostly a later Ottoman-era wall built on and near the historic city-wall line, not Nehemiah\u2019s own stonework.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -1401,6 +1780,19 @@ const rows: Row[] = [
   { id: 'dev-sardis-sart-short', title: 'Hidden Symbol of the Gospel on the Sardis Synagogue Floor', url: 'https://www.youtube.com/shorts/Ty4hQ3xmkMc', creator: 'Living Passages', profile: 'https://www.youtube.com/results?search_query=Living+Passages', method: OEMBED.youtube, pack: sardis },
   { id: 'dev-philadelphia-alasehir-short', title: 'Exploring Turkey: Alaşehir, ancient Philadelphia', url: 'https://www.youtube.com/shorts/394EvH155Hk', creator: 'Mafe Caspillan', profile: 'https://www.youtube.com/results?search_query=Mafe+Caspillan', method: OEMBED.youtube, pack: philadelphiaChurch },
   { id: 'dev-laodicea-denizli-short', title: 'Laodicea: the Second Largest Ancient City in Turkey', url: 'https://www.youtube.com/shorts/gIc5XThXoi4', creator: '2Geographers', profile: 'https://www.youtube.com/results?search_query=2Geographers', method: OEMBED.youtube, pack: laodicea },
+  { id: 'dev-thyatira-akhisar-short', title: 'Exploring Akhisar, Turkey', url: 'https://www.youtube.com/shorts/9btJk96-6y4', creator: 'Mafe Caspillan', profile: 'https://www.youtube.com/results?search_query=Mafe+Caspillan', method: OEMBED.youtube, pack: thyatira },
+  { id: 'dev-ararat-noah-short', title: 'Mount Ararat: Turkiye\u2019s Legendary Mountain and the Mystery of Noah\u2019s Ark', url: 'https://www.youtube.com/shorts/YdzPvz0t5wA', creator: 'Explore Anatolia', profile: 'https://www.youtube.com/results?search_query=Explore+Anatolia', method: OEMBED.youtube, pack: araratNoah },
+  { id: 'dev-tower-of-babel-short', title: 'Walking Through the Ruins of Ancient Babylon', url: 'https://www.youtube.com/shorts/swqxf_wixHI', creator: 'Froglegs Podcast', profile: 'https://www.youtube.com/results?search_query=Froglegs+Podcast', method: OEMBED.youtube, pack: towerOfBabel },
+  { id: 'dev-bethel-beitin-short', title: 'Hiking in Ramallah, Palestine', url: 'https://www.youtube.com/shorts/B8JVeR6qF6o', creator: 'Discover', profile: 'https://www.youtube.com/@meediscover', method: OEMBED.youtube, pack: bethel },
+  { id: 'dev-harran-beehive-short', title: 'Harran Beehive Houses Are One-of-a-Kind', url: 'https://www.youtube.com/shorts/j_AamJeyD1U', creator: 'Traveling Faze', profile: 'https://www.youtube.com/results?search_query=Traveling+Faze', method: OEMBED.youtube, pack: harran },
+  { id: 'dev-en-gedi-oasis-short', title: 'Walking the Path to Ein Gedi, King David\u2019s Oasis Hideout', url: 'https://www.youtube.com/shorts/cifVXPGfZws', creator: 'Jimmy McLoud', profile: 'https://www.youtube.com/results?search_query=Jimmy+McLoud', method: OEMBED.youtube, pack: enGedi },
+  { id: 'dev-shiloh-tabernacle-short', title: 'Touring Tel Shiloh', url: 'https://www.youtube.com/shorts/Aa0LAKgVJCs', creator: 'Armstrong Institute of Biblical Archaeology', profile: 'https://www.youtube.com/results?search_query=Armstrong+Institute+of+Biblical+Archaeology', method: OEMBED.youtube, pack: shiloh },
+  { id: 'dev-persepolis-cyrus-short', title: 'This Is Iran, Persepolis, a Great Civilization', url: 'https://www.youtube.com/shorts/2Hz7Dq1SevE', creator: 'ra57.3458', profile: 'https://www.youtube.com/results?search_query=Persepolis+Iran', method: OEMBED.youtube, pack: persepolisCyrus },
+  { id: 'dev-kadesh-barnea-short', title: 'Wilderness of Zin - The wilderness route of the Israelites going to Kadesh Barnea', url: 'https://www.youtube.com/shorts/fD2AByC_MgU', creator: 'kingsmedia tv', profile: 'https://www.youtube.com/@kingsmediatv9085', method: OEMBED.youtube, pack: kadeshBarnea },
+  { id: 'dev-gideon-harod-spring-short', title: 'What Makes Gideon Spring a Must-See in Israel', url: 'https://www.youtube.com/shorts/fshscBgt5jo', creator: 'Shalom Adventure TV', profile: 'https://www.youtube.com/@shalomadventuretv', method: OEMBED.youtube, pack: gideonHarod },
+  { id: 'dev-samson-sorek-valley-short', title: 'Sorek River in the Judean Mountains, Israel', url: 'https://www.youtube.com/shorts/DDAUTvawm5o', creator: 'Discovering Israel', profile: 'https://www.youtube.com/@DiscoveringIsrael', method: OEMBED.youtube, pack: samsonSorek },
+  { id: 'dev-nineveh-mosul-short', title: 'This is the Ancient Biblical City of Nineveh', url: 'https://www.youtube.com/shorts/1sqdgXWTRsY', creator: 'Hudson and Emily', profile: 'https://www.youtube.com/@HudsonAndEmily', method: OEMBED.youtube, pack: ninevehMosul },
+  { id: 'dev-jerusalem-walls-nehemiah-short', title: 'Ramparts Walk, Old City Jerusalem', url: 'https://www.youtube.com/shorts/1JF4wRk6jFQ', creator: 'Journey to Holyland', profile: 'https://www.youtube.com/@Sanjitisrael1992', method: OEMBED.youtube, pack: jerusalemWalls },
 ];
 
 function ref(url: string): MediaRef {

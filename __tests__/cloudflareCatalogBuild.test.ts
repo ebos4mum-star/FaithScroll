@@ -18,6 +18,13 @@ import type { SqlDb } from '../src/db/types';
 import { LOCATIONS } from '../src/data/locations';
 import type { OwnerEntry } from '../src/content/validate';
 
+// This suite is a REAL end-to-end test: several `it`s spawn 2-3 separate child Node processes (one full
+// `cloudflare-catalog-build.mjs` run each), plus real git commands and file I/O. Jest's default 5000ms
+// per-test timeout is too tight for that under any real system load (confirmed: the failures were always
+// a `jest-circus` "Exceeded timeout of 5000 ms" on the test doing 3 builds, which then starves the later
+// tests in the same describe block of the state they depend on -- not an app-code bug or real flakiness).
+jest.setTimeout(30000);
+
 const memoryDb = (): SqlDb => {
   const raw = new DatabaseSync(':memory:');
   return {
