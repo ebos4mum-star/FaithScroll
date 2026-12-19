@@ -1,5 +1,11 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+
+// Same root cause and fix as cloudflareCatalogBuild.test.ts and shell.test.tsx: real component rendering
+// is legitimately slower than Jest's default 5000ms per-test timeout under real parallel-run system load,
+// not an app-code bug or real flakiness.
+jest.setTimeout(30000);
+
 jest.mock('../src/db/open', () => ({ getStores: () => new Promise(() => {}) }));
 import { CommunityContext } from '../src/community/context';
 import { CommunityWall, AnsweredPrayersWall } from '../src/screens/CommunityWall';

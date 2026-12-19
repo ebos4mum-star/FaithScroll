@@ -11,6 +11,11 @@ import { buildBackup, notesToMarkdown, parseBackup } from '../src/notes/backup';
 import { POSTS } from '../src/data/posts';
 import type { SqlDb } from '../src/db/types';
 
+// Same root cause and fix as cloudflareCatalogBuild.test.ts and shell.test.tsx: real component rendering
+// is legitimately slower than Jest's default 5000ms per-test timeout under real parallel-run system load,
+// not an app-code bug or real flakiness.
+jest.setTimeout(30000);
+
 jest.mock('react-native-webview', () => ({ WebView: () => null }));
 function memoryDb(): SqlDb {
   const raw = new DatabaseSync(':memory:');

@@ -8,15 +8,15 @@ import { isVerticalEligible } from '../src/media/classification';
 import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
-  it('has eighty-five posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(85);
+  it('has eighty-six posts, real locations only, with official embeds from known providers', () => {
+    expect(DEV_LOCATION_POSTS).toHaveLength(86);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
-    // Priority-1 playback testing, plus 70 directly-discovered YouTube Shorts added after the aggregator
+    // Priority-1 playback testing, plus 71 directly-discovered YouTube Shorts added after the aggregator
     // method was retired): Instagram could not be sourced or verified.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 74, tiktok: 3, facebook: 8, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(85);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(85);
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 75, tiktok: 3, facebook: 8, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(86);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(86);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];

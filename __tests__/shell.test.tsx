@@ -8,6 +8,14 @@ import { LocalPrayerWall } from '../src/prayer/store';
 import type { SqlDb } from '../src/db/types';
 import { POSTS } from '../src/data/posts';
 
+// Each test seeds a real in-memory SQLite DB via Repository.init(POSTS) (POSTS now covers the full dev +
+// catalog library) and fully renders <App/>. That is legitimately slower than Jest's default 5000ms
+// per-test timeout under real system load -- confirmed: these tests pass 12/12 every time run alone or
+// with --maxWorkers=2, and only time out when several other heavy suites (e.g. the Cloudflare catalog
+// build's child-process spawns) are contending for CPU in the same parallel run. Same root cause and fix
+// as cloudflareCatalogBuild.test.ts's jest.setTimeout(30000): not an app-code bug or real flakiness.
+jest.setTimeout(30000);
+
 jest.mock('react-native-webview', () => {
   const R = require('react');
   const { View } = require('react-native');

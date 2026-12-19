@@ -2311,6 +2311,7 @@ const rows: Row[] = [
   { id: 'dev-ezra-water-gate-short', title: 'Why Do People Pray at the Western Wall?', url: 'https://www.youtube.com/shorts/-VlGbAhR0I4', creator: 'GTI Biblical Study Tours', profile: 'https://www.youtube.com/@gtitours', method: OEMBED.youtube, pack: ezraWaterGate },
   { id: 'dev-damascus-sauls-conversion-short', title: 'Old But Gold: Damascus & Umayyad Mosque, A Walk Through History', url: 'https://www.youtube.com/shorts/APNYvWb5ORI', creator: 'Diva Soul Vlog', profile: 'https://www.youtube.com/@divasoul-vlog', method: OEMBED.youtube, pack: damascusSaul },
   { id: 'dev-antioch-syria-sent-out-short', title: 'Hatay, Turkey: Ancient Antioch & K\u00fcnefe', url: 'https://www.youtube.com/shorts/CQHxtR8DMrE', creator: 'Anatolia in a Minute', profile: 'https://www.youtube.com/@1minAnatolia', method: OEMBED.youtube, pack: antiochSyria },
+  { id: 'dev-antioch-syria-st-peter-cave-short', title: 'St. Peter Cave Church in Antakya | One of the Oldest Christian Churches in the World', url: 'https://www.youtube.com/shorts/kyLqFLWhL5A', creator: 'Explore Anatolia', profile: 'https://www.youtube.com/@exploreanatoliatours', method: OEMBED.youtube, pack: antiochSyria },
   { id: 'dev-puteoli-paul-journey-rome-short', title: 'Exploring the Ancient Ruins of Puteoli', url: 'https://www.youtube.com/shorts/B3c5tt01538', creator: 'Bible Visheshangal', profile: 'https://www.youtube.com/@biblevisheshangal', method: OEMBED.youtube, pack: puteoliPaul },
 ];
 
@@ -2370,6 +2371,7 @@ const UNSUITABLE: Record<string, string> = {
   'dev-nativity-grotto-tiktok': 'Same reproducible TikTok playback failure as dev-golgotha-tiktok, confirmed this session. Replaced for Bethlehem/Nativity coverage by dev-nativity-church-short (a working YouTube Short).',
   'dev-bethlehem-tiktok-2': 'Same reproducible TikTok playback failure as dev-golgotha-tiktok, confirmed this session. Replaced for Bethlehem coverage by dev-nativity-church-short (a working YouTube Short).',
   'dev-galilee-ancient-short': 'Confirmed, reproducible failure this session: tapping play navigates the embed into this video\u2019s YouTube channel page instead of playing the Short, on two separate attempts with different tap coordinates. Replaced for Sea of Galilee coverage by dev-galilee-walked-water-short.',
+  'dev-antioch-syria-sent-out-short': 'Confirmed this session: live Simulator playback shows this is a graphics/infographic travel-statistics video ("THE BASICS" country facts, "GETTING THERE & AROUND" transit info), not real location footage of Antioch, despite being a legitimate, official, portrait YouTube Short. Replaced for Antioch (Syria) coverage by dev-antioch-syria-st-peter-cave-short.',
 };
 
 export const DEV_LOCATION_POSTS: Post[] = rows.map((r, i) => {

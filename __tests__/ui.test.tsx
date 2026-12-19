@@ -8,6 +8,11 @@ import type { SqlDb } from '../src/db/types';
 import { POSTS } from '../src/data/posts';
 import { snapshotFromPost } from '../src/notes/snapshot';
 
+// Same root cause and fix as cloudflareCatalogBuild.test.ts and shell.test.tsx: real component rendering
+// is legitimately slower than Jest's default 5000ms per-test timeout under real parallel-run system load,
+// not an app-code bug or real flakiness.
+jest.setTimeout(30000);
+
 jest.mock('react-native-webview', () => {
   const R = require('react');
   const { View } = require('react-native');
