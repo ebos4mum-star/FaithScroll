@@ -1924,6 +1924,35 @@ const estherSusa: Pack = {
   interestingFacts: ['Esther\u2019s story and Nehemiah\u2019s both take place at Susa, generations apart, under different Persian kings -- the same real excavated site underlies both narratives.', 'The king in Esther, "Ahasuerus," is widely identified by scholars with the historical Xerxes I, who reigned 486-465 BC.', 'The book of Esther never directly names God, though the narrative\u2019s reversals are read by Jewish and Christian tradition alike as evidence of his unseen providence.'],
 };
 
+const jezreel: Pack = {
+  ...base, id: 'dev-jezreel-valley', name: 'Jezreel', country: 'Israel', region: 'Lower Galilee, overlooking the Jezreel Valley', modernSetting: 'Tel Jezreel, overlooking the broad Jezreel Valley in Lower Galilee, where King Ahab and Queen Jezebel kept a royal residence beside Samaria',
+  story: [
+    'Jezreel was a royal residence of King Ahab and Queen Jezebel, set on a hill overlooking the broad, fertile valley that bears its name -- a second palace beside their capital at Samaria. It was here that one of the Old Testament\u2019s starkest stories of injustice and judgment played out.',
+    'Ahab wanted Naboth\u2019s vineyard, next to the palace at Jezreel, but Naboth refused to sell his family\u2019s inheritance, as the law protected. Jezebel arranged false charges that led to Naboth\u2019s execution, and Ahab took the vineyard anyway. Elijah met Ahab there with God\u2019s judgment: in the very place dogs had licked up Naboth\u2019s blood, dogs would one day lick up Ahab\u2019s own.',
+    'Jezreel reappears later in the story of Jehu\u2019s violent purge of Ahab\u2019s dynasty, where Jezebel herself meets a brutal end, thrown from a window at the very palace where Naboth\u2019s murder had been arranged years before -- the judgment Elijah pronounced finding its way, in time, to the place where the crime occurred.',
+  ],
+  heritage: [
+    { basis: 'account', text: '1 Kings 21:1-29 narrates Naboth\u2019s refusal to sell his vineyard, Jezebel\u2019s false charges against him, his execution, and Elijah\u2019s confrontation of Ahab with God\u2019s judgment.' },
+    { basis: 'account', text: '2 Kings 9:30-37 narrates Jezebel\u2019s death at Jezreel during Jehu\u2019s purge of Ahab\u2019s dynasty, fulfilling Elijah\u2019s earlier judgment.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Archaeological excavation at Tel Jezreel has uncovered a large Iron Age royal enclosure with a massive surrounding ditch and tower, consistent with a fortified royal residence of the Omride dynasty (Ahab\u2019s family), matching the site\u2019s biblical role as a royal palace beside Samaria.' },
+    { basis: 'disputed', text: 'Some scholars debate the precise extent and dating of the Jezreel enclosure\u2019s construction phases, since the site was only partially excavated and its full layout compared to contemporary Samaria is not completely settled among archaeologists.' },
+  ],
+  spiritual: 'Naboth held to a real, costly conviction -- the law\u2019s protection of his family\u2019s inheritance -- rather than simply yielding to what the powerful wanted, and it cost him his life. Elijah\u2019s confrontation of Ahab shows that this injustice was not hidden from God, even when it looked, for a time, like Ahab and Jezebel had gotten away with it.',
+  application: ['Consider a conviction you hold that you would maintain even under real pressure to abandon it, the way Naboth held to his inheritance; what would that cost you?', 'Read 1 Kings 21:17-19 and notice that God sees and addresses an injustice that looked, from the outside, like it had simply succeeded; consider what it means to trust God\u2019s justice even in a situation that currently looks unresolved to you.', 'Notice how long the gap was between Elijah\u2019s judgment on Ahab\u2019s house and its actual fulfillment in Jehu\u2019s purge, years later; consider what patient trust in a long-delayed justice might look like for you.'],
+  topics: ['Elijah', 'Justice', 'Ahab and Jezebel'], characters: ['Naboth', 'Ahab', 'Jezebel', 'Elijah', 'Jehu'], miracles: [], events: ['Naboth\u2019s Vineyard'],
+  prayerAnchors: ['naboth', 'did not give in'],
+  scripture: [
+    { reference: '1 Kings 21:1-16', summary: 'Naboth refuses to sell his vineyard; Jezebel arranges false charges that lead to his execution.' },
+    { reference: '1 Kings 21:17-29', summary: 'Elijah confronts Ahab at the vineyard with God\u2019s judgment for Naboth\u2019s murder.' },
+    { reference: '2 Kings 9:30-37', summary: 'Jezebel dies at Jezreel during Jehu\u2019s purge, fulfilling Elijah\u2019s earlier judgment.' },
+  ],
+  prayer: 'Lord, Naboth did not give in to pressure from a king who wanted what was not his to take, even though it cost Naboth his life. Give me that same conviction when what is right costs me something real. And when injustice looks, for a season, like it has won, remind me that you see Naboth, even when no one else does, and that your justice is not fooled by how things look. Amen.',
+  reflection: 'What conviction do you hold that you would maintain even under real pressure to abandon it, the way Naboth did not give in to Ahab?', reflectionQuestions: ['What does it mean to trust God\u2019s justice in a situation that currently looks, to you, like it has simply succeeded unfairly?', 'How long was the gap between Elijah\u2019s judgment on Ahab\u2019s house and its actual fulfillment years later in Jehu\u2019s purge? What might that suggest about patient trust in a long-delayed justice?'],
+  interestingFacts: ['Archaeological excavation at Tel Jezreel uncovered a massive Iron Age royal enclosure with a surrounding ditch, consistent with a fortified Omride-dynasty royal residence.', 'Jezreel served as a second royal residence for Ahab\u2019s family, beside their main capital at Samaria.', 'The name "Jezreel" means "God sows" -- an ironic backdrop to the Old Testament\u2019s account of violence and injustice centered there.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -2005,6 +2034,7 @@ const rows: Row[] = [
   { id: 'dev-malta-shipwreck-short', title: 'Where the Apostle Paul Stayed on the Island of Malta!', url: 'https://www.youtube.com/shorts/AtnxQiBl11A', creator: 'Evan Schwaegerle', profile: 'https://www.youtube.com/@EvanSchwaegerle', method: OEMBED.youtube, pack: maltaShipwreck },
   { id: 'dev-pisidian-antioch-short', title: 'Antioch of Pisidia, Historical Landmark in Turkey', url: 'https://www.youtube.com/shorts/7o4NxEEXvCY', creator: 'Portage Learning', profile: 'https://www.youtube.com/@portagelearning', method: OEMBED.youtube, pack: pisidianAntioch },
   { id: 'dev-esther-susa-short', title: 'Apadana Palace of Xerxes (Ahasuerus), Shush/Susa, Iran', url: 'https://www.youtube.com/shorts/UjWmBsg5gRM', creator: 'AYidsTravels', profile: 'https://www.youtube.com/@ayidstravels', method: OEMBED.youtube, pack: estherSusa },
+  { id: 'dev-jezreel-valley-short', title: 'The Great View Of Jezreel Valley', url: 'https://www.youtube.com/shorts/b81axwmoKS8', creator: 'JadeYol DIARIES', profile: 'https://www.youtube.com/@jadeyoldiaries', method: OEMBED.youtube, pack: jezreel },
 ];
 
 function ref(url: string): MediaRef {
