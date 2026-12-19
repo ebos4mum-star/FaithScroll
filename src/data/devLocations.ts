@@ -782,6 +782,302 @@ const philippi: Pack = {
   interestingFacts: ['Philippi is no longer inhabited; it survives today only as an extensively excavated archaeological park in northern Greece.', 'A vaulted structure at the site has long been traditionally shown to visitors as the prison of Paul and Silas, though this identification rests on tradition rather than inscriptional proof.', 'Paul\u2019s letter to the Philippians is notably warmer and more affectionate in tone than several of his other letters, reflecting his close bond with this specific church.'],
 };
 
+const ur: Pack = {
+  ...base, id: 'dev-ur-of-the-chaldeans', name: 'Ur of the Chaldeans', country: 'Iraq (near Nasiriyah)', region: 'Mesopotamia', modernSetting: 'An excavated ancient Sumerian city near modern Nasiriyah, dominated by its restored ziggurat, first excavated by Leonard Woolley in the 1920s-30s',
+  story: [
+    'Before he was ever called Abraham, he was Abram of Ur -- a city in southern Mesopotamia, in what is now Iraq, with its own established religious and family ties, where he lived with his father Terah, his wife Sarai and his nephew Lot. Genesis records Terah\u2019s family first setting out from Ur toward Canaan, but settling instead partway at Haran.',
+    'It was from Haran, after Terah\u2019s death, that God called Abram to leave his country, his people and his father\u2019s household for a land God would show him, with a promise to make him into a great nation and bless the whole earth through him. Hebrews 11:8 remembers this moment pointedly: Abram "went out, not knowing where he was going."',
+    'Ur was a real, major Sumerian city, not a legendary or symbolic place -- its ruins, including a massive ziggurat dedicated to the moon god Nanna, were excavated by the British archaeologist Leonard Woolley between 1922 and 1934, uncovering a sophisticated urban civilization with writing, law and long-distance trade centuries before Abram\u2019s own likely lifetime.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Genesis 11:27-32 identifies Ur of the Chaldeans as Abram\u2019s family\u2019s starting point, with Haran as their waypoint; Genesis 12:1-9 and Hebrews 11:8 describe the call that sent Abram onward from Haran toward Canaan.' },
+    { basis: 'disputed', text: 'Some scholars question whether the great excavated site near Nasiriyah is the same "Ur of the Chaldeans" Genesis names, since "Chaldeans" is a later ethnic term than the site\u2019s main period of occupation; a northern Mesopotamian location for the biblical Ur has also been proposed, though the southern site remains the most widely held identification.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Leonard Woolley\u2019s excavations at Ur (1922-1934) uncovered a major Sumerian city with a large ziggurat, royal tombs and evidence of writing and long-distance trade, confirming it as a real, sophisticated urban center of the period associated with the patriarchal narratives.' },
+    { basis: 'evidence', text: 'The ziggurat visible at the site today has been partially restored; its lower stages are original ancient construction.' },
+  ],
+  spiritual: 'Leaving Ur meant leaving real, established social and economic security, not an abstract risk -- Abram\u2019s obedience was costly in concrete terms. Hebrews 11:8\u2019s description, going "not knowing where he was going," names faith as trusting God\u2019s character even without seeing the whole path ahead.',
+  application: ['Where is God currently asking you to take a step before you can see the whole path, the way Abram left Ur without knowing his destination?', 'Consider what "established security" you might be holding onto more tightly than your trust in God\u2019s direction.', 'Read Hebrews 11:8-10 slowly, noticing that even Abraham himself did not live to see the promise\u2019s full fulfillment, yet is commended for the faith of the journey itself.'],
+  topics: ['Abraham', 'Faith and obedience', 'The patriarchs'], characters: ['Abram (Abraham)', 'Terah', 'Sarai (Sarah)', 'Lot'], miracles: [], events: ['The Call of Abram'],
+  prayerAnchors: ['Ur of the Chaldeans', 'not knowing where he was going'],
+  scripture: [
+    { reference: 'Genesis 11:27-32', summary: 'Terah\u2019s family, including Abram, Sarai and Lot, sets out from Ur of the Chaldeans toward Canaan but settles at Haran.' },
+    { reference: 'Genesis 12:1-9', summary: 'God calls Abram from Haran to a land he will show him, with a promise to make him into a great nation.' },
+    { reference: 'Hebrews 11:8', summary: 'Abram is commended for going out "not knowing where he was going," the model of faith as trust without full sight.' },
+  ],
+  prayer: 'Lord, you called Abram out of Ur of the Chaldeans toward a land he could not yet see, and he went, "not knowing where he was going." I don\u2019t always know where your calling will lead me either. Give me Abram\u2019s willingness to leave what is familiar and secure, trusting your character even without seeing the whole path. Amen.',
+  reflection: 'Where is God currently asking you to take a step before you can see the whole path, the way Abram left Ur without knowing his destination?', reflectionQuestions: ['What "established security," like the one Abram left behind in Ur, do you find hardest to imagine leaving?', 'Does knowing Ur was a real, sophisticated city -- not a small or primitive place -- change how costly Abram\u2019s obedience feels to you?'],
+  interestingFacts: ['Leonard Woolley\u2019s 1920s-30s excavations at Ur also uncovered elaborate royal tombs with gold jewelry and musical instruments, now held partly by the British Museum and the Penn Museum.', 'The ziggurat at Ur was dedicated to Nanna, the Sumerian moon god -- a reminder of the religious world Abram\u2019s family left behind.', 'Ur\u2019s excavated archives include some of the earliest known written law codes, predating the more famous Code of Hammurabi.'],
+};
+
+const hebron: Pack = {
+  ...base, id: 'dev-cave-of-machpelah', name: 'Hebron (Cave of the Patriarchs)', country: 'West Bank (Hebron)', region: 'Judea', modernSetting: 'The Cave of the Patriarchs (Ibrahimi Mosque / Tomb of the Patriarchs), a monumental enclosure built by Herod the Great over the traditional burial cave, still a functioning site of Jewish and Muslim worship',
+  story: [
+    'When Sarah died, Abraham had no land of his own in Canaan -- he was, in his own words, "a foreigner and stranger" among the people there. He bought the cave of Machpelah and the field around it from Ephron the Hittite, in a transaction Genesis records in careful legal detail, as his first piece of owned land in the land God had promised him.',
+    'That same cave became the burial place of Abraham himself, and later of Isaac, Rebekah, Jacob and Leah -- effectively the patriarchal family tomb. Genesis 25 records Isaac and Ishmael, whose families had been separated under painful circumstances, coming together to bury their father there.',
+    'The massive stone enclosure that still stands over the traditional cave today was built by Herod the Great in the first century BC, using the same monumental building style as his expansion of the Jerusalem Temple Mount -- making it one of the few Herodian structures still in continuous religious use, now shared between a mosque and a synagogue.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Genesis 23 narrates Abraham\u2019s careful legal purchase of the cave of Machpelah and its field from Ephron the Hittite as a burial place for Sarah.' },
+    { basis: 'account', text: 'Genesis 25:7-10 and later passages record Abraham, Isaac, Rebekah, Jacob and Leah all buried in the same cave.' },
+    { basis: 'tradition', text: 'The specific cave beneath the Herodian enclosure has not been excavated or opened in modern times out of respect for its ongoing religious use, so its contents are not independently verified; the site\u2019s identification as Machpelah rests on a continuous, very old tradition rather than archaeological excavation of the cave itself.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The massive stone enclosure (haram) over the cave was built by Herod the Great in the first century BC, using the same large, finely dressed ashlar masonry as his Temple Mount expansion in Jerusalem, making it one of the best-preserved Herodian structures anywhere.' },
+    { basis: 'evidence', text: 'Genesis 23\u2019s purchase account uses real, period-appropriate Hittite legal and commercial conventions for land transactions, a detail scholars have noted as consistent with the narrative\u2019s claimed setting.' },
+  ],
+  spiritual: 'Abraham\u2019s first owned land in the promise was not a palace or a field to farm, but a grave -- bought while still, in his own words, "a foreigner and stranger." The promise of land began with a down payment of grief, long before it was ever fully possessed.',
+  application: ['Consider how Abraham held the promise and the waiting together -- owning only a burial cave while still trusting a much larger promise he would not see fulfilled in his lifetime.', 'Isaac and Ishmael, estranged for much of their lives, came together at their father\u2019s burial. Is there a relationship in your life where a shared loss might be an occasion for reconciliation rather than more distance?', 'Read Genesis 23 slowly, noticing how much careful, ordinary detail Scripture gives to something as unglamorous as a real-estate transaction.'],
+  topics: ['Abraham', 'The patriarchs', 'Grief and promise'], characters: ['Abraham', 'Sarah', 'Isaac', 'Ishmael', 'Jacob'], miracles: [], events: ['The Death of Abraham'],
+  prayerAnchors: ['cave of Machpelah', 'a foreigner and stranger'],
+  scripture: [
+    { reference: 'Genesis 23:1-20', summary: 'Abraham buys the cave of Machpelah from Ephron the Hittite as a burial place for Sarah, calling himself "a foreigner and stranger" among the people there.' },
+    { reference: 'Genesis 25:7-11', summary: 'Abraham dies and is buried beside Sarah at Machpelah by his sons Isaac and Ishmael together.' },
+    { reference: 'Genesis 49:29-33', summary: 'Jacob, near death, instructs his sons to bury him in the same cave of Machpelah with his fathers.' },
+  ],
+  prayer: 'Lord, Abraham\u2019s first owned piece of the land you promised him was the cave of Machpelah, a grave bought while he still called himself a foreigner and stranger there. Teach me to hold your promises and my own unfinished waiting together, the way he did. And where there is a broken relationship in my own life, bring the kind of reconciliation Isaac and Ishmael found at their father\u2019s burial. Amen.',
+  reflection: 'Is there a relationship in your life where a shared loss might be an occasion for reconciliation rather than more distance, the way it was for Isaac and Ishmael at Machpelah?', reflectionQuestions: ['How does it change the promise of "the land" to know Abraham\u2019s own first owned piece of it was a burial cave, not a home?', 'What does Abraham\u2019s self-description, "a foreigner and a stranger," suggest about how he held the promise while still waiting for it?'],
+  interestingFacts: ['The Herodian enclosure over the cave uses the same monumental ashlar masonry style as Herod\u2019s expansion of the Jerusalem Temple Mount, built in the same general period.', 'The site today is shared between the Ibrahimi Mosque and a synagogue, reflecting its standing in both Jewish and Muslim tradition as the patriarchs\u2019 burial place.', 'The cave itself, beneath the visible enclosure, has not been opened or excavated in modern times.'],
+};
+
+const beersheba: Pack = {
+  ...base, id: 'dev-beersheba-wells', name: 'Beersheba', country: 'Israel (Negev)', region: 'Negev', modernSetting: 'Tel Be\u2019er Sheva, an excavated biblical-era city mound near the modern city of Beersheba, with ancient wells nearby traditionally associated with Abraham and Isaac',
+  story: [
+    'Beersheba sits at the edge of the Negev, where the land turns to desert -- a natural place to need a reliable well. Genesis records both Abraham and, a generation later, Isaac digging and defending wells there, and making formal treaties with the local ruler Abimelech over water rights, a real and valuable resource in that arid region.',
+    'The name "Beersheba" itself plays on two Hebrew meanings Genesis highlights directly: "well of the oath" (from the treaty sworn there) and "well of seven" (from the seven lambs Abraham gave as part of the agreement). Abraham planted a tamarisk tree at Beersheba and called on the name of the Lord there (Genesis 21:33).',
+    'The site today includes Tel Be\u2019er Sheva, an excavated mound with a well at its base traditionally associated with these accounts, and the city of Beersheba\u2019s own modern "Abraham\u2019s Well" site -- both show real ancient wells in the area, though neither can be proven to be the literal well Abraham or Isaac dug.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Genesis 21:22-34 narrates Abraham\u2019s treaty with Abimelech over a well at Beersheba, and the naming of the place.' },
+    { basis: 'account', text: 'Genesis 26:17-33 narrates a parallel story a generation later: Isaac re-digging his father\u2019s wells and making his own treaty with Abimelech at Beersheba.' },
+    { basis: 'tradition', text: 'The specific well shown to visitors today as "Abraham\u2019s Well" is a well of genuine antiquity, but it cannot be proven to be the literal well of Genesis 21 or 26; the identification rests on long-standing local tradition.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Tel Be\u2019er Sheva, excavated nearby, shows a fortified Iron Age city with a sophisticated water system, confirming Beersheba as a real, significant settlement at the edge of the Negev in the biblical period.' },
+    { basis: 'evidence', text: 'A well of genuine ancient date survives near the modern city, consistent with Genesis\u2019s description of Beersheba as defined by its wells, even though it cannot be matched to a specific patriarchal account.' },
+  ],
+  spiritual: 'Water in the Negev was not a convenience but survival itself, which is why the wells at Beersheba needed treaties, not just digging. Both Abraham and Isaac made peace with a rival over something they could have simply fought for -- choosing a costly, patient treaty over an easier, more immediate claim.',
+  application: ['Consider a situation where you could simply assert a claim, like a well you dug yourself, but where a costly, patient peace might be the better path, as it was for Abraham and Isaac.', 'Notice how Isaac, a full generation later, has to re-dig and re-defend the very same wells his father already secured -- some peace has to be renewed, not just won once.', 'Call on the name of the Lord today in an ordinary place, the way Abraham did at Beersheba, rather than waiting for a dramatic or sacred setting.'],
+  topics: ['Abraham', 'Isaac', 'Peacemaking'], characters: ['Abraham', 'Isaac', 'Abimelech'], miracles: [], events: ['Abraham\u2019s Treaty at Beersheba'],
+  prayerAnchors: ['Beersheba', 'well of the oath'],
+  scripture: [
+    { reference: 'Genesis 21:22-34', summary: 'Abraham and Abimelech make a treaty over a well at Beersheba; Abraham plants a tamarisk tree and calls on the name of the Lord there.' },
+    { reference: 'Genesis 26:17-33', summary: 'A generation later, Isaac re-digs his father\u2019s wells and makes his own treaty with Abimelech at the same place.' },
+    { reference: 'Genesis 46:1-4', summary: 'Jacob stops at Beersheba on his way to Egypt and receives a reassuring vision from God before continuing the journey.' },
+  ],
+  prayer: 'Lord, at Beersheba, the well of the oath, Abraham and later Isaac chose costly, patient peace over an easier claim to water they needed to survive. Give me that same willingness to make peace rather than simply assert what I could take. Thank you that you meet your people in ordinary places, the way Abraham called on your name beside an ordinary well. Amen.',
+  reflection: 'Where in your own life could you simply assert a claim, the way Abraham could have simply kept his well by force, but where a costly, patient peace might be the better path?', reflectionQuestions: ['What does it mean to you that Isaac had to re-secure the very same wells his father already won, a full generation later?', 'Where do you most need to "call on the name of the Lord," as Abraham did, in an ordinary rather than a dramatic setting?'],
+  interestingFacts: ['Tel Be\u2019er Sheva, the excavated mound near modern Beersheba, has a sophisticated ancient water system including a deep well and underground cisterns.', 'The Hebrew name "Beersheba" carries a double meaning Genesis plays on directly: "well of the oath" and "well of seven."', 'Modern Beersheba\u2019s "Abraham\u2019s Well" site shows a well of genuine ancient date, though it cannot be proven to be the specific well of Genesis 21 or 26.'],
+};
+
+const josephGranaries: Pack = {
+  ...base, id: 'dev-josephs-granaries-egypt', name: 'Joseph in Egypt', country: 'Egypt', region: 'Nile Valley', modernSetting: 'The pyramids and storage structures of ancient Egypt, long popularly but inaccurately associated with Joseph\u2019s seven years of grain storage',
+  story: [
+    'Sold into slavery by his own brothers, Joseph rose from an Egyptian prison to become the official in charge of surviving a famine that would stretch across the whole region. Pharaoh, moved by Joseph\u2019s God-given interpretation of his dreams, put him in charge of storing surplus grain during seven years of plenty, to prepare for seven years of severe famine.',
+    'The plan worked exactly as Joseph predicted, and when the famine reached Canaan, it was this very stored grain that brought Joseph\u2019s own brothers to Egypt to buy food -- setting up one of Scripture\u2019s most striking reconciliation stories, where Joseph forgives the brothers who once sold him into slavery.',
+    'A popular legend, repeated for centuries, claims the Great Pyramids of Giza were actually built as Joseph\u2019s grain storehouses. This is a widely held misconception, not a historical finding: the pyramids were built as royal tombs centuries before Joseph\u2019s likely lifetime, and their solid internal construction would have made them useless as granaries in any case. Real evidence for large-scale Egyptian grain storage comes instead from separate, purpose-built granary structures and administrative records from the period.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Genesis 41 narrates Joseph\u2019s rise to power, his interpretation of Pharaoh\u2019s dreams, and his plan to store grain through seven years of plenty before seven years of famine.' },
+    { basis: 'account', text: 'Genesis 42-45 narrates the famine reaching Canaan, Joseph\u2019s brothers coming to Egypt for grain, and Joseph eventually revealing himself and forgiving them.' },
+    { basis: 'disputed', text: 'The popular claim that the Great Pyramids were built as Joseph\u2019s granaries is a long-repeated legend, not a scholarly finding; most Egyptologists date the pyramids\u2019 construction centuries before Joseph\u2019s likely timeframe, and their design (solid stone interiors with narrow passages) is inconsistent with large-scale grain storage.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Ancient Egyptian administrative records and archaeology confirm the practical reality of organized state grain storage and famine management in this general period, even though it is not tied to the specific pyramid structures.' },
+    { basis: 'evidence', text: 'Egyptian officials with titles resembling Joseph\u2019s described role (overseer of granaries, second to Pharaoh) are independently attested in Egyptian sources from various periods, lending plausibility to the kind of office Genesis describes, without confirming Joseph\u2019s own historicity directly.' },
+  ],
+  spiritual: 'Joseph names the meaning of his own suffering directly to the brothers who caused it: "you intended to harm me, but God intended it for good." He does not minimize what was done to him, but reframes its ultimate purpose without excusing the wrong.',
+  application: ['Read Genesis 50:20 slowly, and consider a painful chapter of your own story where you might, like Joseph, eventually be able to say God intended it for good without pretending the wrong itself didn\u2019t happen.', 'Notice how long Joseph\u2019s reconciliation with his brothers takes -- years of testing and process, not an instant decision -- before he reveals himself and forgives them.', 'Where popular legend (like the pyramid-granary claim) has replaced a less dramatic but more solid truth in your own understanding of faith, let this be a small reminder to check sources rather than repeat what is simply widely believed.'],
+  topics: ['Joseph', 'Forgiveness', 'God\u2019s providence'], characters: ['Joseph', 'Pharaoh', 'Joseph\u2019s brothers'], miracles: [], events: ['Pharaoh\u2019s Dreams Interpreted', 'Joseph Reveals Himself to His Brothers'],
+  prayerAnchors: ['you intended to harm me', 'seven years of famine'],
+  scripture: [
+    { reference: 'Genesis 41:14-40', summary: 'Joseph interprets Pharaoh\u2019s dreams and is put in charge of storing grain through seven years of plenty before seven years of famine.' },
+    { reference: 'Genesis 42:1-8', summary: 'Famine reaches Canaan, and Joseph\u2019s brothers come to Egypt to buy grain, not recognizing him.' },
+    { reference: 'Genesis 50:15-21', summary: 'Joseph reassures his brothers after their father\u2019s death: "you intended to harm me, but God intended it for good."' },
+  ],
+  prayer: 'Lord, Joseph was sold into slavery by his own brothers, and prepared a nation through seven years of famine before he could say to them, "you intended to harm me, but God intended it for good." I carry my own chapters of real harm done to me. Teach me, in your timing and not before, to trust that you can bring good even from what was genuinely wrong, without ever pretending the wrong itself was fine. Amen.',
+  reflection: 'Is there a painful chapter of your own story where you might, like Joseph, eventually be able to say God intended it for good, without pretending the wrong itself didn\u2019t happen?', reflectionQuestions: ['How long did Joseph\u2019s own process of testing and reconciliation take before he revealed himself to his brothers -- what does that suggest about your own timeline for forgiveness?', 'Why might a dramatic but false explanation (like the pyramid-granary legend) spread more easily than a less exciting, better-evidenced one?'],
+  interestingFacts: ['Most Egyptologists date the Great Pyramids\u2019 construction centuries before Joseph\u2019s likely biblical timeframe, and their solid stone interiors would have made poor grain storage in any case.', 'Ancient Egyptian officials held titles resembling "overseer of granaries" and "second to the king" in various periods, showing the kind of office Genesis describes was a real category of position.', 'Genesis 50:20\u2019s line, "you intended to harm me, but God intended it for good," is one of the most quoted verses in the whole Joseph narrative.'],
+};
+
+const cityOfDavid: Pack = {
+  ...base, id: 'dev-city-of-david-excavation', name: 'The City of David', country: 'Israel (Jerusalem)', region: 'Jerusalem', modernSetting: 'An active archaeological excavation site just south of Jerusalem\u2019s Old City walls, built over the original, much smaller Jebusite and early Israelite settlement',
+  story: [
+    'Before Jerusalem was the sprawling walled city of later centuries, it was a small, well-defended Jebusite stronghold on a narrow ridge above the Gihon Spring. David captured it from the Jebusites by a surprise attack, reportedly through its water shaft, and made it his new capital -- a politically neutral site belonging to neither the northern nor southern tribes, binding a newly united kingdom together.',
+    'David renamed it the City of David and brought the ark of the covenant there, making it both his political and spiritual capital. 2 Samuel records his famous, uninhibited dance before the ark as it entered the city -- an act his wife Michal despised, but which David defended as worship offered without regard for his own dignity.',
+    'What is now called "the City of David" is an active excavation site today, continually uncovering new finds beneath and around the original ridge, including sections of the ancient water system David\u2019s forces may have used and layers of occupation stretching from the Jebusite period through the First and Second Temple eras.',
+  ],
+  heritage: [
+    { basis: 'account', text: '2 Samuel 5:6-10 narrates David\u2019s capture of the Jebusite stronghold, renamed the City of David, and his recognition that the Lord was with him as he grew stronger.' },
+    { basis: 'account', text: '2 Samuel 6 narrates David bringing the ark of the covenant into the city, including his uninhibited dance before it and Michal\u2019s contempt for him.' },
+    { basis: 'disputed', text: 'The precise means of David\u2019s capture of the city -- traditionally read as an attack through a water shaft (2 Samuel 5:8) -- is debated among archaeologists, since the Hebrew term is unclear and the water-system features excavated at the site have been dated and interpreted differently by different teams.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Ongoing excavation at the City of David site has uncovered continuous occupation layers from the Jebusite period through the First and Second Temple eras, confirming it as the original, much smaller core of what later became the walled city of Jerusalem.' },
+    { basis: 'evidence', text: 'A large stepped stone structure and adjoining structure at the site are dated by some archaeologists to the 10th century BC and identified as remains consistent with the scale of David\u2019s own capital.' },
+  ],
+  spiritual: 'David dances before the ark "with all his might," unconcerned with how undignified it looks to onlookers -- an image of worship offered without self-consciousness, even at the cost of his own wife\u2019s contempt. The City of David becomes his capital not for its size or grandeur but because it was the place God had given him to secure.',
+  application: ['Consider where self-consciousness or concern for how you appear might be holding back your own honest worship, the way Michal\u2019s judgment nearly shamed David\u2019s.', 'Read 2 Samuel 6:14-22 slowly, noticing David\u2019s own defense of his undignified worship: "I will celebrate before the Lord."', 'Notice that David\u2019s capital was chosen for strategic and unifying reasons, not grandeur -- consider where God might be calling you to a less glamorous but more genuinely useful place in your own life.'],
+  topics: ['David', 'Worship', 'Jerusalem'], characters: ['David', 'Michal'], miracles: [], events: ['David Captures Jerusalem'],
+  prayerAnchors: ['City of David', 'with all his might'],
+  scripture: [
+    { reference: '2 Samuel 5:6-10', summary: 'David captures the Jebusite stronghold and makes it his capital, the City of David.' },
+    { reference: '2 Samuel 6:12-23', summary: 'David brings the ark of the covenant into the city, dancing before it "with all his might," to Michal\u2019s contempt.' },
+    { reference: '1 Chronicles 11:4-9', summary: 'A parallel account of David\u2019s capture of the Jebusite stronghold and his fortification of the City of David.' },
+  ],
+  prayer: 'Lord, David danced before the ark with all his might, unconcerned with how undignified it looked, when he brought it into the City of David. Give me that same freedom in worship, not held back by self-consciousness or others\u2019 judgment. Thank you that you chose David\u2019s small, strategic stronghold over a grander capital -- remind me that you often work through the less glamorous places and people I might otherwise overlook. Amen.',
+  reflection: 'Where might self-consciousness or concern for how you appear be holding back your own honest worship, the way Michal\u2019s judgment nearly shamed David\u2019s?', reflectionQuestions: ['What would it look like for you to "celebrate before the Lord" the way David insisted on doing, even at the cost of someone else\u2019s disapproval?', 'Why might God choose a small, strategically useful place, like David\u2019s original stronghold, over a grander and more obvious capital?'],
+  interestingFacts: ['The City of David excavation is an active, ongoing dig today, continuing to uncover new finds beneath and around modern Jerusalem.', 'A large stepped stone structure at the site has been proposed by some archaeologists as part of David\u2019s own capital, though its dating and purpose remain debated.', 'The site sits just outside and below Jerusalem\u2019s current Old City walls, on the much smaller original ridge the ancient city occupied.'],
+};
+
+const solomonsTemple: Pack = {
+  ...base, id: 'dev-solomons-temple-model', name: 'Solomon\u2019s Temple', country: 'Israel (Jerusalem) / United States (New York, museum model)', region: 'Jerusalem', modernSetting: 'No physical remains of Solomon\u2019s Temple survive above ground; its traditional site lies beneath the Temple Mount in Jerusalem\u2019s Old City, and architectural models (including one at the Metropolitan Museum of Art) reconstruct its likely appearance from biblical and comparative evidence',
+  story: [
+    'Solomon built the first Temple in Jerusalem as a permanent house for the ark of the covenant, replacing the portable tabernacle his father David had wanted to build but was told to leave to his son instead. 1 Kings describes its construction in detailed measurements, materials (cedar from Lebanon, gold overlay, carved cherubim) and the seven years the work took.',
+    'At its dedication, the glory of the Lord filled the Temple so powerfully that the priests could not even continue their service (1 Kings 8:10-11) -- echoing the same cloud of glory that had filled the tabernacle in the wilderness generations earlier. Solomon\u2019s own dedication prayer acknowledges something striking: "will God really dwell on earth? The heavens, even the highest heaven, cannot contain you. How much less this temple I have built!"',
+    'No physical remains of Solomon\u2019s Temple survive today -- it was destroyed by the Babylonians in 586 BC, and its traditional site beneath the Temple Mount has never been archaeologically excavated, for religious and political reasons. What can be seen today are scholarly architectural reconstructions, like the detailed model at the Metropolitan Museum of Art, built from the biblical description and comparative evidence from other ancient Near Eastern temples, not excavated ruins of the building itself.',
+  ],
+  heritage: [
+    { basis: 'account', text: '1 Kings 5-8 narrates Solomon\u2019s construction of the Temple, its dedication, and his prayer acknowledging that no building could truly contain God.' },
+    { basis: 'account', text: '2 Kings 25:8-9 records the Temple\u2019s destruction by the Babylonians under Nebuzaradan in 586 BC.' },
+  ],
+  historicalContext: [
+    { basis: 'disputed', text: 'No archaeological excavation of the Temple Mount itself has taken place in the modern era, for religious and political reasons, so it is debated among scholars how closely Solomon\u2019s Temple\u2019s exact form matched later reconstructions, which rest on the biblical account and comparative evidence from other ancient Near Eastern temples, not on direct excavation of the building.' },
+    { basis: 'evidence', text: 'Modern architectural reconstructions, including the Metropolitan Museum of Art\u2019s model, are built from 1 Kings\u2019 detailed measurements and comparison with excavated temples of similar design and period elsewhere in the ancient Near East.' },
+  ],
+  spiritual: 'Solomon\u2019s own dedication prayer undercuts any temptation to think the Temple somehow contained or controlled God: "will God really dwell on earth? ... How much less this temple I have built!" The builder of the greatest religious structure of his age is the first to say it could never be large enough.',
+  application: ['Read 1 Kings 8:27-30 slowly, and consider where you might be tempted to locate God too narrowly -- in a building, a routine, or a particular feeling -- the way Solomon explicitly warns against.', 'Notice that the glory filled the Temple at its dedication, not at its completion of construction -- consider what in your own life is finished but not yet truly dedicated to God.', 'Reflect on the Temple\u2019s eventual destruction as part of its real history, not a footnote -- even the most glorious human achievement built for God remains fragile and temporary.'],
+  topics: ['Solomon', 'Worship', 'The Temple'], characters: ['Solomon', 'David'], miracles: [], events: ['Solomon Builds the Temple'],
+  prayerAnchors: ['How much less this temple', 'the glory of the Lord filled'],
+  scripture: [
+    { reference: '1 Kings 6:1-38', summary: 'Solomon builds the Temple in Jerusalem over seven years, with detailed materials and measurements.' },
+    { reference: '1 Kings 8:10-11', summary: 'At the Temple\u2019s dedication, the glory of the Lord fills it so powerfully the priests cannot continue their service.' },
+    { reference: '1 Kings 8:27-30', summary: 'Solomon\u2019s dedication prayer acknowledges that no building, however great, could truly contain God.' },
+  ],
+  prayer: 'Lord, the glory of the Lord filled Solomon\u2019s Temple at its dedication, and still Solomon prayed, "how much less this temple I have built!" I don\u2019t want to locate you too narrowly either -- in one building, one routine, or one feeling. Fill whatever I build for you with your glory, the way you filled Solomon\u2019s Temple, and remind me that no effort of mine could ever contain you. Amen.',
+  reflection: 'Where might you be tempted to locate God too narrowly -- in a building, a routine, or a particular feeling -- the way Solomon explicitly warns against in his own dedication prayer?', reflectionQuestions: ['What in your own life is finished but not yet truly dedicated to God, the way the Temple\u2019s construction and its dedication were two separate moments?', 'Does knowing Solomon\u2019s Temple itself was eventually destroyed change how you think about building something lasting for God?'],
+  interestingFacts: ['No archaeological excavation of the Temple Mount itself has ever taken place in the modern era, so reconstructions rely on the biblical text and comparable ancient temples, not excavated ruins of Solomon\u2019s building.', 'The Metropolitan Museum of Art\u2019s architectural model reconstructs the Temple\u2019s likely appearance from 1 Kings\u2019 own detailed measurements.', 'Solomon\u2019s Temple stood for roughly four centuries before its destruction by the Babylonians in 586 BC.'],
+};
+
+const babylonRuins: Pack = {
+  ...base, id: 'dev-babylon-ruins', name: 'Babylon', country: 'Iraq (near Hillah)', region: 'Mesopotamia', modernSetting: 'The excavated ruins of ancient Babylon near modern Hillah, including reconstructed sections of its walls and the Ishtar Gate (the original tilework is held by the Pergamon Museum in Berlin)',
+  story: [
+    'Babylon was the great empire that conquered Judah, destroyed Solomon\u2019s Temple, and carried its leading citizens into exile in 586 BC -- the central trauma of the Old Testament\u2019s later history. It was also, generations earlier, the site of the tower of Babel narrative (Genesis 11), a byword in Scripture for human pride and opposition to God.',
+    'It was in Babylon, in exile, that figures like Daniel served in the royal court while remaining faithful to God under real pressure -- including the famous episode of the fiery furnace and, later, Daniel\u2019s own night in a den of lions under a different Babylonian-successor king, Darius the Mede.',
+    'Babylon was an enormous, genuinely impressive ancient city, not merely a symbol -- its ruins, excavated extensively in the early 20th century by German archaeologist Robert Koldewey, include sections of its massive walls and the famous blue-glazed Ishtar Gate, whose original tiles were removed to Germany and now stand reconstructed in Berlin\u2019s Pergamon Museum; a full-scale replica gate stands at the site in Iraq today.',
+  ],
+  heritage: [
+    { basis: 'account', text: '2 Kings 25 and Daniel 1 narrate Babylon\u2019s conquest of Judah, the destruction of the Temple, and the exile of Judah\u2019s leading citizens, including Daniel, to Babylon.' },
+    { basis: 'account', text: 'Daniel 3 and 6 narrate Daniel and his companions\u2019 faithfulness under Babylonian and Medo-Persian rule, including the fiery furnace and the den of lions.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Robert Koldewey\u2019s early-20th-century excavations at Babylon uncovered the city\u2019s massive walls and the Ishtar Gate, confirming Babylon as a genuinely vast and architecturally sophisticated ancient capital, consistent with its central role in the biblical narrative.' },
+    { basis: 'evidence', text: 'The Ishtar Gate\u2019s original glazed-brick tiles were excavated and transported to Germany in the early 20th century; they are reconstructed and displayed today in Berlin\u2019s Pergamon Museum, while a full-scale concrete replica stands at the original site in Iraq.' },
+    { basis: 'disputed', text: 'The Hanging Gardens of Babylon, one of the Seven Wonders of the Ancient World and traditionally located at Babylon itself, have never been identified archaeologically at the site; some scholars propose they may instead describe gardens at Nineveh, a separate Mesopotamian city, rather than Babylon at all.' },
+  ],
+  spiritual: 'Daniel and his companions remained faithful to God inside the very empire that had destroyed their homeland and taken them captive -- their faith was not contingent on favorable circumstances or being back in a "safe," familiar place. Babylon, the symbol of opposition to God in Genesis 11, becomes instead the setting where God\u2019s people bore consistent, visible witness.',
+  application: ['Consider a "Babylon" in your own life -- a circumstance or environment you did not choose and would not have picked, where you are nonetheless called to remain faithful, as Daniel was.', 'Read Daniel 1:8 slowly: Daniel\u2019s faithfulness began with a small, specific, costly decision, not a dramatic public stand.', 'Notice how long Daniel served faithfully in a foreign court across multiple kings and decades -- consider what sustained, patient faithfulness (rather than one dramatic moment) might look like in your own life.'],
+  topics: ['Daniel', 'Exile', 'Faithfulness under pressure'], characters: ['Daniel', 'Nebuchadnezzar', 'Darius the Mede'], miracles: ['The fiery furnace', 'Daniel in the lions\u2019 den'], events: ['Daniel in the Lions\u2019 Den', 'Daniel\u2019s Resolve'],
+  prayerAnchors: ['Babylon', 'Daniel'],
+  scripture: [
+    { reference: '2 Kings 25:1-21', summary: 'Babylon conquers Jerusalem, destroys the Temple, and carries Judah\u2019s leading citizens into exile.' },
+    { reference: 'Daniel 1:1-21', summary: 'Daniel and his companions are taken to Babylon and resolve not to defile themselves, even in small matters, while serving in the royal court.' },
+    { reference: 'Daniel 6:1-28', summary: 'Daniel is thrown into a den of lions for continuing to pray faithfully, and is miraculously preserved.' },
+  ],
+  prayer: 'Lord, Daniel remained faithful to you in Babylon, the very empire that destroyed his homeland and carried him into exile. Give me that same faithfulness in whatever "Babylon" I find myself in -- a circumstance I did not choose and would not have picked. Let my faith not depend on being back in a safe or familiar place, but on you, wherever I am. Amen.',
+  reflection: 'What "Babylon" in your own life -- a circumstance or environment you did not choose -- are you nonetheless called to remain faithful in, the way Daniel was?', reflectionQuestions: ['Daniel\u2019s faithfulness began with a small, specific, costly decision (Daniel 1:8), not a dramatic public stand. What is the small decision in front of you right now?', 'How does it change the story to know Babylon was a real, vast, architecturally impressive city -- not a symbol only, but a genuine place Daniel lived in for decades?'],
+  interestingFacts: ['The Ishtar Gate\u2019s original blue-glazed tiles were excavated and taken to Germany in the early 20th century; they are displayed reconstructed in Berlin\u2019s Pergamon Museum today.', 'A full-scale replica of the Ishtar Gate, built from concrete, stands at the original site in Iraq.', 'Babylon appears in Scripture both as the literal empire of the exile and, earlier, as the setting of the tower of Babel narrative in Genesis 11 -- two separate episodes centuries apart, tied to the same place.'],
+};
+
+const nazareth: Pack = {
+  ...base, id: 'dev-nazareth-village', name: 'Nazareth', country: 'Israel (Galilee)', region: 'Galilee', modernSetting: 'A modern Israeli-Arab city in Galilee, built over and around the small first-century village where Jesus grew up, with ongoing archaeological excavation uncovering homes and installations from that period',
+  story: [
+    'Nazareth was a small, unremarkable village in Galilee -- so obscure that Nathanael\u2019s first reaction to hearing Jesus was, "can anything good come from Nazareth?" (John 1:46). It was here that the angel Gabriel appeared to Mary with the news that she would bear the Messiah, and here that Jesus grew up: in Luke\u2019s brief summary, he grew in wisdom and stature, and in favor with God and man.',
+    'Returning to Nazareth as an adult, Jesus read from Isaiah in the synagogue and declared the prophecy fulfilled in himself -- and was nearly thrown off a cliff by his own hometown neighbors for it (Luke 4:16-30), a stark early sign that Jesus\u2019s mission would not be welcomed even by those who knew him best.',
+    'Archaeological excavation has confirmed Nazareth as a genuinely small, poor agricultural village in Jesus\u2019s lifetime -- recent digs have uncovered houses, cisterns and agricultural installations dating to the first century, including a dwelling found beneath a later church that some archaeologists have proposed, cautiously, may be from a home of that era, though this specific identification remains debated.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Luke 1:26-38 narrates Gabriel\u2019s announcement to Mary in Nazareth; Luke 2:39-40 and 2:51-52 summarize Jesus\u2019s childhood there.' },
+    { basis: 'account', text: 'Luke 4:16-30 narrates Jesus\u2019s rejection in the Nazareth synagogue after declaring Isaiah\u2019s prophecy fulfilled in himself.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Archaeological excavation has confirmed first-century Nazareth as a small, poor agricultural village, consistent with Nathanael\u2019s skeptical reaction in John 1:46 and with the Gospels\u2019 general picture of Jesus\u2019s humble upbringing.' },
+    { basis: 'disputed', text: 'A first-century dwelling excavated beneath the Sisters of Nazareth convent has been cautiously proposed by some archaeologists as possibly the kind of home Jesus\u2019s own family might have lived in, but this specific identification is not established as fact and remains debated among scholars.' },
+  ],
+  spiritual: '"Can anything good come from Nazareth?" is asked by a would-be disciple, not an enemy -- showing how ordinary and unremarkable Jesus\u2019s origins genuinely were, even to people within his own movement. God\u2019s choice of Nazareth, rather than Jerusalem or a more prominent town, is itself part of the pattern of how he tends to work.',
+  application: ['Consider your own "Nazareth" -- a background, place or circumstance that seems too ordinary or unremarkable to matter -- and let Jesus\u2019s own origin there challenge that assumption.', 'Read Luke 4:16-30 slowly, noticing how quickly a hometown\u2019s initial amazement at Jesus\u2019s words turns to anger once he applies the point to them specifically.', 'Reflect on Jesus\u2019s "hidden years" in Nazareth -- some thirty years of ordinary life before his public ministry began -- and what faithfulness in an unremarkable, unseen season might look like for you.'],
+  topics: ['Jesus\u2019s childhood', 'The Annunciation', 'Rejection'], characters: ['Jesus', 'Mary', 'Gabriel'], miracles: [], events: ['The Annunciation', 'Jesus Rejected at Nazareth'],
+  prayerAnchors: ['Can anything good come from Nazareth', 'grew in wisdom'],
+  scripture: [
+    { reference: 'Luke 1:26-38', summary: 'The angel Gabriel appears to Mary in Nazareth, announcing she will bear the Messiah.' },
+    { reference: 'Luke 2:39-52', summary: 'Jesus grows up in Nazareth, increasing "in wisdom and stature, and in favor with God and man."' },
+    { reference: 'Luke 4:16-30', summary: 'Jesus reads from Isaiah in the Nazareth synagogue, declares it fulfilled in himself, and is nearly thrown off a cliff by his own neighbors.' },
+  ],
+  prayer: 'Lord Jesus, you grew in wisdom in Nazareth, a place so ordinary that even a future disciple asked, "can anything good come from Nazareth?" Thank you for choosing the unremarkable and overlooked as the setting for your own life. Where I feel too ordinary or hidden to matter, remind me that this is exactly the kind of place you tend to work. Amen.',
+  reflection: 'What is your own "Nazareth" -- a background, place or circumstance that seems too ordinary or unremarkable to matter -- and how might Jesus\u2019s own origin there challenge that assumption?', reflectionQuestions: ['Why do you think Jesus\u2019s own hometown reacted with anger rather than pride, once he applied his message specifically to them?', 'What would faithfulness look like for you during an unremarkable, unseen season, the way Jesus spent some thirty hidden years in Nazareth before his public ministry began?'],
+  interestingFacts: ['Nathanael\u2019s skeptical question in John 1:46, "can anything good come from Nazareth?", is widely read as reflecting the village\u2019s genuinely low status even among other Galilean towns.', 'Archaeological excavation has confirmed first-century Nazareth as a small, poor agricultural village of perhaps a few hundred people.', 'A first-century dwelling found beneath the Sisters of Nazareth convent has been cautiously, and controversially, proposed by some archaeologists as possibly connected to Jesus\u2019s own family, though this is not an established fact.'],
+};
+
+const corinth: Pack = {
+  ...base, id: 'dev-corinth-ancient-city', name: 'Corinth', country: 'Greece', region: 'Peloponnese', modernSetting: 'An extensively excavated ancient city near the Corinth Canal, including its forum, temple of Apollo, and the famous bema (judgment seat) where Paul was brought before the Roman proconsul Gallio',
+  story: [
+    'Corinth was a wealthy, cosmopolitan Roman port city, strategically sitting on the narrow isthmus connecting mainland Greece to the Peloponnese -- a crossroads of trade and travel, and also, by reputation, a byword for sexual immorality in the wider Greco-Roman world. Paul spent eighteen months there on his second missionary journey, longer than in almost any other city, establishing a church that would become one of his most significant and most troubled congregations.',
+    'It was in Corinth that Paul was brought before the Roman proconsul Gallio on charges from the local Jewish community, only for Gallio to dismiss the case as an internal religious dispute not worth Roman jurisdiction (Acts 18:12-17) -- an episode whose precise date, independently fixed by an inscription naming Gallio, has become one of the most important anchor points for dating Paul\u2019s whole ministry.',
+    'Paul\u2019s two letters to the Corinthians address a congregation marked by real, serious problems -- factions, lawsuits between believers, sexual immorality, disorder at the Lord\u2019s Supper, and confusion over spiritual gifts -- alongside some of his most famous teaching, including the great hymn to love in 1 Corinthians 13: "love is patient, love is kind."',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 18:1-18 narrates Paul\u2019s eighteen-month ministry in Corinth, his partnership with Aquila and Priscilla, and his appearance before Gallio.' },
+    { basis: 'account', text: '1 and 2 Corinthians, Paul\u2019s letters to the church there, address serious internal problems alongside foundational teaching on love, resurrection and spiritual gifts.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'An inscription found at Delphi names Gallio as proconsul of Achaia during a specific, datable period, allowing scholars to fix Paul\u2019s time in Corinth with unusual precision -- one of the firmest anchor points in the whole chronology of Paul\u2019s ministry.' },
+    { basis: 'evidence', text: 'Extensive excavation at Corinth has uncovered its forum, temple of Apollo, and the bema (a raised judgment platform) widely identified with the "judgment seat" where Paul was brought before Gallio in Acts 18:12.' },
+    { basis: 'disputed', text: 'Ancient Corinth\u2019s reputation for sexual immorality, reflected in the Greek verb "to corinthianize," is debated among historians as possibly exaggerated by rival cities\u2019 own rhetoric rather than a precisely documented fact about the city\u2019s actual conduct relative to its neighbors.' },
+  ],
+  spiritual: 'Paul\u2019s great hymn to love in 1 Corinthians 13 was written not to an idealized church but to one genuinely torn by factions, lawsuits and disorder -- love, for Paul, is not a description of how Corinth already was, but a corrective for how they urgently needed to become.',
+  application: ['Read 1 Corinthians 13 in its original context -- addressed to a divided, dysfunctional church -- rather than only as a wedding reading, and let its corrective edge land again.', 'Consider a community of your own (a church, a family, a team) marked by real dysfunction, the way Corinth was, and what patient correction rather than abandonment might look like there.', 'Notice how long Paul invested in Corinth (eighteen months) despite its difficulties -- consider where your own patience with a difficult but important relationship or community might need to lengthen.'],
+  topics: ['Paul\u2019s missionary journeys', 'Love', 'Church conflict'], characters: ['Paul', 'Aquila', 'Priscilla', 'Gallio'], miracles: [], events: ['Paul in Corinth'],
+  prayerAnchors: ['Corinth', 'love is patient'],
+  scripture: [
+    { reference: 'Acts 18:1-11', summary: 'Paul arrives in Corinth, partners with Aquila and Priscilla, and ministers there for eighteen months.' },
+    { reference: 'Acts 18:12-17', summary: 'Paul is brought before the proconsul Gallio, who dismisses the charges against him as an internal religious dispute.' },
+    { reference: '1 Corinthians 13:4-7', summary: 'Paul\u2019s hymn to love, written to a genuinely divided and dysfunctional church as both teaching and correction.' },
+  ],
+  prayer: 'Lord, you gave Paul patience to stay eighteen months in Corinth, a church genuinely torn by factions and disorder, long enough to write it some of your most important teaching: that love is patient, love is kind. Give me that same patience with the difficult people and communities in my own life. Let love, as Paul described it to Corinth, correct me where I fall short rather than only comfort me where I already succeed. Amen.',
+  reflection: 'Is there a community of your own -- a church, a family, a team -- marked by real dysfunction, the way Corinth was, where patient correction rather than abandonment might be the harder but better path?', reflectionQuestions: ['How does reading 1 Corinthians 13 as a corrective to a divided church, rather than only a wedding reading, change how it lands for you?', 'What does Gallio\u2019s dismissal of the case against Paul suggest about how the earliest Christian movement was perceived by Roman authority?'],
+  interestingFacts: ['An inscription at Delphi naming Gallio as proconsul of Achaia lets scholars date Paul\u2019s time in Corinth with unusual precision, making it a key anchor point for the whole chronology of his ministry.', 'Corinth\u2019s excavated bema (judgment platform) is widely identified as the site where Paul stood before Gallio in Acts 18.', 'Corinth sat on a narrow isthmus and was a major trade crossroads, which is part of why Paul invested so much time ministering there.'],
+};
+
+const rome: Pack = {
+  ...base, id: 'dev-rome-pauls-journey-ends', name: 'Rome', country: 'Italy', region: 'Italy', modernSetting: 'The city of Rome, including the Roman Forum, the Colosseum (built after Paul\u2019s lifetime) and other ancient sites from the empire Paul\u2019s letters and journeys were set within',
+  story: [
+    'Rome was the destination Paul had long hoped to reach, even writing ahead to the church already established there (his letter to the Romans) before he ever arrived in person. He finally came to the city not as a free missionary but as a prisoner, having appealed his case to Caesar after years of legal proceedings following his arrest in Jerusalem.',
+    'Acts ends with Paul under house arrest in Rome for two full years, "proclaiming the kingdom of God and teaching about the Lord Jesus Christ -- with all boldness and without hindrance" (Acts 28:30-31), even in chains. Several of his letters, including Philippians, Colossians, Ephesians and Philemon, are traditionally understood to have been written from a Roman imprisonment.',
+    'Tradition holds that Paul was eventually martyred in Rome under the emperor Nero, though the book of Acts itself ends before this, with Paul still alive and still preaching. Rome today preserves extensive remains of the empire Paul lived and traveled within -- the Forum, aqueducts, roads -- even though specific sites tied directly to Paul\u2019s own imprisonment are a matter of long-standing tradition rather than archaeological certainty.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 28:11-31 narrates Paul\u2019s arrival in Rome and his two years of house arrest there, ending the book of Acts with him still preaching "with all boldness and without hindrance."' },
+    { basis: 'tradition', text: 'Early Christian tradition holds that Paul was martyred in Rome under Nero, but this is not narrated in Acts itself and rests on later Christian historical tradition rather than a biblical account of the event.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Rome\u2019s extensive surviving ruins -- the Forum, roads, aqueducts -- confirm the scale and sophistication of the empire whose legal system Paul appealed to and whose roads carried his own and others\u2019 missionary journeys.' },
+    { basis: 'disputed', text: 'Specific sites in Rome traditionally associated with Paul\u2019s imprisonment and martyrdom rest on later Christian tradition, not on archaeological or textual evidence contemporary with the events themselves.' },
+  ],
+  spiritual: 'Acts ends not with Paul\u2019s death or vindication, but mid-sentence, almost -- still under guard, still preaching "without hindrance." The chains that were meant to silence him instead framed some of the New Testament\u2019s most significant letters, written from that same captivity.',
+  application: ['Consider a constraint or limitation in your own life and whether, like Paul\u2019s imprisonment, it might become the unexpected setting for something significant rather than simply an obstacle.', 'Read Philippians, traditionally written from this same Roman imprisonment, noticing how often Paul speaks of joy despite his circumstances, not instead of acknowledging them.', 'Notice that Acts ends without full resolution -- Paul\u2019s story continues past the page. Consider where your own faith requires trusting an outcome you will not get to see fully resolved either.'],
+  topics: ['Paul\u2019s missionary journeys', 'Imprisonment', 'Perseverance'], characters: ['Paul'], miracles: [], events: ['Paul Arrives in Rome'],
+  prayerAnchors: ['with all boldness', 'without hindrance'],
+  scripture: [
+    { reference: 'Acts 28:11-16', summary: 'Paul arrives in Rome after his long journey and appeal to Caesar, and is allowed to live under guard in his own rented house.' },
+    { reference: 'Acts 28:30-31', summary: 'Paul spends two years under house arrest, "proclaiming the kingdom of God... with all boldness and without hindrance," the final words of Acts.' },
+    { reference: 'Romans 1:8-15', summary: 'Paul writes to the Roman church years before arriving, expressing his long-held eagerness to visit them in person.' },
+  ],
+  prayer: 'Lord, Paul reached Rome not as a free man but as a prisoner, and still preached with all boldness and without hindrance. Where I feel constrained or limited in my own life, help me trust that you can still work powerfully through it, the way you worked through Paul\u2019s own chains. Thank you that the story does not end where it looks finished, but where you are still writing it. Amen.',
+  reflection: 'Is there a constraint or limitation in your own life that, like Paul\u2019s imprisonment, might become the unexpected setting for something significant rather than simply an obstacle?', reflectionQuestions: ['What does it mean to you that Acts ends without full resolution -- Paul\u2019s story, and the church\u2019s, continuing past the page?', 'How does knowing several of Paul\u2019s letters were written from this same imprisonment change how you read their repeated calls to joy and boldness?'],
+  interestingFacts: ['Acts ends abruptly with Paul still under house arrest and still preaching -- it narrates neither his trial outcome nor his death.', 'Philippians, Colossians, Ephesians and Philemon are traditionally called Paul\u2019s "prison epistles," understood to have been written during a Roman imprisonment.', 'Early Christian tradition, not Acts itself, holds that Paul was eventually martyred in Rome under Nero.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -824,6 +1120,16 @@ const rows: Row[] = [
   { id: 'dev-areopagus-short', title: 'Mars Hill (the Areopagus), Athens', url: 'https://www.youtube.com/shorts/20w7oWz3tm4', creator: 'Thomas Institute', profile: 'https://www.youtube.com/results?search_query=Thomas+Institute+Walk+the+Bible', method: OEMBED.youtube, pack: areopagus },
   { id: 'dev-ephesus-short', title: 'Ephesus, ancient city of Asia Minor', url: 'https://www.youtube.com/shorts/jMTMIvsy5PY', creator: 'Artemis Vault', profile: 'https://www.youtube.com/results?search_query=Artemis+Vault', method: OEMBED.youtube, pack: ephesus },
   { id: 'dev-philippi-short', title: 'The archaeological site of Philippi', url: 'https://www.youtube.com/shorts/kx03D58yy4U', creator: 'NEMOEARTH', profile: 'https://www.youtube.com/results?search_query=NEMOEARTH', method: OEMBED.youtube, pack: philippi },
+  { id: 'dev-ur-of-the-chaldeans-short', title: 'Ur of the Chaldees: Woolley\u2019s excavation', url: 'https://www.youtube.com/shorts/FsmAHDAYAKA', creator: 'Scriptorium', profile: 'https://www.youtube.com/results?search_query=Scriptorium', method: OEMBED.youtube, pack: ur },
+  { id: 'dev-cave-of-machpelah-short', title: 'The Tomb of Abraham, Isaac and Jacob', url: 'https://www.youtube.com/shorts/6gibXmUHmmA', creator: 'JMC Kancha holyland Vlogs', profile: 'https://www.youtube.com/results?search_query=JMC+Kancha+holyland+Vlogs', method: OEMBED.youtube, pack: hebron },
+  { id: 'dev-beersheba-well-short', title: 'Abraham\u2019s Well, Beersheba', url: 'https://www.youtube.com/shorts/scRvDvoJ4HU', creator: 'Walk the Bible', profile: 'https://www.youtube.com/results?search_query=Walk+the+Bible', method: OEMBED.youtube, pack: beersheba },
+  { id: 'dev-josephs-granaries-short', title: 'Did they just find Joseph\u2019s granaries?', url: 'https://www.youtube.com/shorts/yGpdaakoCpM', creator: 'Proof in The Dirt', profile: 'https://www.youtube.com/results?search_query=Proof+in+The+Dirt', method: OEMBED.youtube, pack: josephGranaries },
+  { id: 'dev-city-of-david-short', title: 'Beneath Jerusalem: the City of David excavation', url: 'https://www.youtube.com/shorts/KYWlfLCPKSc', creator: 'David Ha\u2019ivri', profile: 'https://www.youtube.com/results?search_query=David+Haivri+Israel+Tour+Guide', method: OEMBED.youtube, pack: cityOfDavid },
+  { id: 'dev-solomons-temple-model-short', title: 'Solomon\u2019s Temple: the Met Museum model', url: 'https://www.youtube.com/shorts/cLp5_RRtnms', creator: 'Live Walking NYC', profile: 'https://www.youtube.com/results?search_query=Live+Walking+NYC', method: OEMBED.youtube, pack: solomonsTemple },
+  { id: 'dev-babylon-ruins-short', title: 'The ancient ruins of Babylon', url: 'https://www.youtube.com/shorts/nQXi54NeJDw', creator: 'native ty food', profile: 'https://www.youtube.com/results?search_query=native+ty+food', method: OEMBED.youtube, pack: babylonRuins },
+  { id: 'dev-nazareth-house-short', title: 'A house from Jesus\u2019s time, found in Nazareth', url: 'https://www.youtube.com/shorts/0N1W_DgAV24', creator: 'Stone & Scroll', profile: 'https://www.youtube.com/results?search_query=Stone+and+Scroll', method: OEMBED.youtube, pack: nazareth },
+  { id: 'dev-corinth-short', title: 'Exploring ancient Corinth', url: 'https://www.youtube.com/shorts/87FvQ5n9Ipo', creator: 'Roadmap2Adventures', profile: 'https://www.youtube.com/results?search_query=Roadmap2Adventures', method: OEMBED.youtube, pack: corinth },
+  { id: 'dev-rome-pauls-journey-short', title: 'Where Paul\u2019s journey ended: Rome', url: 'https://www.youtube.com/shorts/_BbnuidXTfI', creator: 'The World Explored', profile: 'https://www.youtube.com/results?search_query=The+World+Explored', method: OEMBED.youtube, pack: rome },
 ];
 
 function ref(url: string): MediaRef {
@@ -833,23 +1139,24 @@ function ref(url: string): MediaRef {
 }
 
 /**
- * Thirty-six development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
+ * Forty-six development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
  * videos 3 -- landscape videos, not confirmed Reels, Instagram 0, no Instagram Reel could be found or verified
  * without a Meta login; see docs/24) plus 5 owner-supplied Facebook Reels (content/sourcing/owner-7-reels.md in
  * the private content repo), added once Priority-1 playback testing confirmed each one genuinely plays as a
  * real video Reel (format 'reel', not the landscape-video or photo-post formats the vertical-only standard
- * withholds), plus 21 YouTube Shorts found by directly discovering real video URLs (searching exact event,
+ * withholds), plus 31 YouTube Shorts found by directly discovering real video URLs (searching exact event,
  * location and Scripture names, not travel-aggregator pages) once that aggregator method was retired for new
- * discovery. Each was confirmed relevant by fetching its own watch page directly -- real title, real channel,
+ * discovery. Each was confirmed relevant by fetching its own watch page directly -- real title, real channel.
  * A Short's own /shorts/ URL establishes YouTube classifies it as a Short, but not that it actually renders
  * in portrait with no black borders or bad cropping inside this app's own embed -- that is only established
  * by individually opening and watching the post live (see the live-verification notes below).
  * Eight reuse the app's own existing, already-written packs (Cana, the Jordan River, the Mount of Beatitudes,
  * the feeding of the five thousand, Golgotha for a second Garden Tomb-focused video, the Bethlehem nativity pack,
- * the Sea of Galilee pack, and the Jericho pack); thirteen (Valley of Elah, Patmos, the Mount of Temptation,
+ * the Sea of Galilee pack, and the Jericho pack); twenty-three (Valley of Elah, Patmos, the Mount of Temptation,
  * Mount Sinai, Mount Nebo, Bethany/Lazarus's tomb, Mount Carmel/Muhraka, the Pool of Siloam, the Pool of Bethesda,
- * Emmaus, the Areopagus, Ephesus, Philippi) are newly written because no pack existed yet for those canonical
- * events.
+ * Emmaus, the Areopagus, Ephesus, Philippi, Ur of the Chaldeans, the Cave of Machpelah/Hebron, Beersheba, Joseph's
+ * granaries in Egypt, the City of David, Solomon's Temple, Babylon, Nazareth, Corinth, Rome) are newly written
+ * because no pack existed yet for those canonical events.
  *
  * Individual live-playback verification in the iOS Simulator (Priority 2, 2026-12-18) found that all three of the
  * app's TikTok dev entries ('dev-golgotha-tiktok', 'dev-nativity-grotto-tiktok', 'dev-bethlehem-tiktok-2')
