@@ -1777,6 +1777,153 @@ const nehemiahSusa: Pack = {
   interestingFacts: ['Susa\u2019s real ruins lie beneath the modern city of Shush in southwestern Iran, confirmed by excavation as a major Achaemenid Persian capital.', 'Nehemiah served as the king\u2019s cupbearer (Nehemiah 1:11), a position of real trust since the cupbearer tasted the king\u2019s wine to guard against poisoning.', 'The book of Esther is also set at Susa, during the reign of a different Persian king, generations before Nehemiah\u2019s time there.'],
 };
 
+const caesareaMaritima: Pack = {
+  ...base, id: 'dev-caesarea-maritima', name: 'Caesarea Maritima', country: 'Israel', region: 'Northern coastal plain, between Tel Aviv and Haifa', modernSetting: 'The excavated Roman-Herodian port city on Israel\u2019s Mediterranean coast, now Caesarea National Park, including a theater, hippodrome, and the remains of Herod\u2019s engineered harbor',
+  story: [
+    'Herod the Great built Caesarea from nothing, on a stretch of open coastline with no natural harbor, as a showcase city honoring the Roman emperor Augustus -- a deliberately Roman city in Judea, complete with a theater, hippodrome, temple and an artificial harbor built using Roman hydraulic concrete poured underwater.',
+    'Caesarea became the Roman administrative capital of Judea, the residence of governors including Pontius Pilate (whose name appears on an inscription found at the site) and, later, Felix and Festus. It was here that Paul, a Roman citizen under arrest, spent two years imprisoned and eventually made his defense before King Agrippa, declaring he had only proclaimed what the prophets and Moses said would happen.',
+    'Agrippa\u2019s famous response -- "in a short time would you persuade me to be a Christian?" -- was spoken in this city, inside a real Roman audience hall, not a figure of speech from nowhere. Caesarea was also where Peter first brought the gospel to a Gentile, the Roman centurion Cornelius (Acts 10).',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 26:1-32 records Paul\u2019s defense before King Agrippa at Caesarea, where Agrippa remarks that Paul is almost persuading him to become a Christian.' },
+    { basis: 'account', text: 'Acts 10:1-48 narrates Peter\u2019s visit to Cornelius, a Roman centurion stationed at Caesarea, the first recorded Gentile conversion in Acts.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Excavations at Caesarea have uncovered Herod\u2019s theater, hippodrome, palace, and the remains of his engineered harbor, built using Roman hydraulic concrete poured directly into the sea -- a genuinely ambitious engineering project confirmed by archaeology, not only by ancient written descriptions.' },
+    { basis: 'evidence', text: 'A limestone block bearing the inscription "Pontius Pilatus, Prefect of Judea" was discovered at Caesarea in 1961, the only archaeological inscription confirming Pilate\u2019s historical governorship and his official Roman title.' },
+    { basis: 'disputed', text: 'Scholars debate exactly how much of Herod\u2019s original harbor survives intact beneath the waterline versus how much has shifted or collapsed over two millennia of seismic activity and marine erosion, since the harbor\u2019s underwater structure is harder to date precisely than the city\u2019s standing buildings.' },
+  ],
+  spiritual: 'Paul spent two years imprisoned at Caesarea waiting on a legal process entirely outside his control, and used the opportunity he was eventually given -- a hearing before a king -- not to secure his own release but to tell his story plainly. Agrippa\u2019s near-persuasion is left unresolved in the text; Paul\u2019s faithfulness in that room did not depend on the outcome he could see.',
+  application: ['Consider a long, uncertain waiting period in your own life, like Paul\u2019s two years of imprisonment at Caesarea -- how might faithful use of an unwanted delay look different from simply enduring it?', 'Read Acts 26:29 and notice what Paul actually wanted for Agrippa, even in chains -- consider whether you want that same outcome for someone skeptical of your own faith.', 'Notice that the Pilate inscription found at Caesarea confirms a specific, minor administrative detail from the Gospels -- consider what it means that Scripture\u2019s claims are open to this kind of ordinary historical checking.'],
+  topics: ['Paul', 'Roman Judea', 'Imprisonment', 'Witness'], characters: ['Paul', 'King Agrippa', 'Felix', 'Festus', 'Cornelius', 'Peter'], miracles: [], events: ['Paul\u2019s Defense Before Agrippa', 'Peter and Cornelius'],
+  prayerAnchors: ['two years', 'persuading'],
+  scripture: [
+    { reference: 'Acts 10:1-48', summary: 'At Caesarea, Peter brings the gospel to Cornelius, a Roman centurion -- the first recorded Gentile conversion.' },
+    { reference: 'Acts 23:23-35', summary: 'Paul is transferred under guard to Caesarea, where he will be held for two years awaiting trial.' },
+    { reference: 'Acts 26:1-32', summary: 'Paul makes his defense before King Agrippa at Caesarea; Agrippa says Paul is almost persuading him to become a Christian.' },
+  ],
+  prayer: 'Lord, Paul spent two years imprisoned at Caesarea, waiting on a process entirely outside his control, and still used the one hearing he was given to speak plainly instead of simply pleading his own case. Teach me that same patience in my own uncertain waiting, and that same focus on persuading rather than merely surviving. Amen.',
+  reflection: 'How might faithful use of an unwanted delay or waiting period look different from simply enduring it, the way Paul used his two years at Caesarea?', reflectionQuestions: ['What does Paul\u2019s answer to Agrippa (Acts 26:29) suggest he actually wanted for a skeptical, powerful listener, even in chains?', 'What does the 1961 discovery of a real inscription naming Pontius Pilate at this site suggest about how Scripture\u2019s historical claims can be checked?'],
+  interestingFacts: ['A 1961 excavation at Caesarea uncovered a limestone inscription naming "Pontius Pilatus, Prefect of Judea" -- the only archaeological confirmation of Pilate\u2019s title found anywhere.', 'Herod\u2019s harbor at Caesarea was built using Roman hydraulic concrete poured directly underwater, an advanced engineering technique for its time.', 'Paul was held at Caesarea for two years (Acts 24:27) before his case was transferred to Rome.'],
+};
+
+const caesareaPhilippi: Pack = {
+  ...base, id: 'dev-caesarea-philippi-banias', name: 'Caesarea Philippi', country: 'Israel', region: 'Golan Heights, at the foot of Mount Hermon', modernSetting: 'The Banias Nature Reserve (Banias/Paneas) at the foot of Mount Hermon, where a spring -- one of the Jordan River\u2019s main sources -- flows out from a rock face beside the ruins of an ancient shrine to the god Pan',
+  story: [
+    'Caesarea Philippi -- distinct from the coastal Caesarea Maritima -- sat at the foot of Mount Hermon, beside a spring that gives rise to one of the Jordan River\u2019s main sources. In Jesus\u2019s day it was a center of pagan worship, including a prominent shrine to the Greek god Pan built into the rock face beside the flowing spring.',
+    'It was here, in the shadow of that pagan shrine, that Jesus asked his disciples who people said he was, and then, more pointedly, who they said he was. Peter answered: "You are the Christ, the Son of the living God" -- the clearest declaration of Jesus\u2019s identity any disciple makes up to this point in the Gospels.',
+    'Jesus told Peter this had been revealed to him not by human insight but by the Father himself, and spoke of building his church on this confession -- against which, he said, the gates of Hades would not prevail. The deliberate setting, a center of other gods\u2019 worship, makes the confession\u2019s claim to Jesus\u2019s unique identity sharper, not softer.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Matthew 16:13-20 places Peter\u2019s confession of Jesus as "the Christ, the Son of the living God" at Caesarea Philippi, with Jesus\u2019s response about building his church on this confession.' },
+    { basis: 'account', text: 'Mark 8:27-30 narrates the same episode, with Jesus first asking who people say he is before asking the disciples directly.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Archaeological excavation at Banias has uncovered the remains of a shrine complex to the god Pan built directly into the rock face beside the spring, confirming the site\u2019s identity as a genuine center of pagan worship in the first century, consistent with the Gospel setting.' },
+    { basis: 'evidence', text: 'The Banias spring is one of three principal sources that join to form the Jordan River, a hydrological detail confirmed by modern surveys of the region\u2019s watershed.' },
+    { basis: 'tradition', text: 'The exact rock or cave Jesus had in mind when speaking of building his church "on this rock" is not specified in the text itself; tradition and scholarly opinion vary on whether this refers to Peter himself, his confession, or the visually striking rock face at Caesarea Philippi behind him.' },
+  ],
+  spiritual: 'Jesus asked for Peter\u2019s answer in a place deliberately full of other claims to divine identity -- a shrine to Pan carved into the very rock beside them. Peter\u2019s confession was not made in a neutral, convenient setting; it was made in direct view of a visible, competing claim, which is exactly where a confession of this kind means the most.',
+  application: ['Consider the "shrines to other gods" -- competing claims on your own ultimate loyalty -- that surround your own daily life; where might you need to make Peter\u2019s same confession in full view of them, not somewhere easier?', 'Read Matthew 16:13-20 slowly and notice that Jesus first asks what others say, then asks the disciples directly -- consider the difference between repeating someone else\u2019s answer about Jesus and giving your own.', 'Notice that Jesus credits Peter\u2019s insight to revelation from the Father, not human cleverness -- consider what it means that your own clearest convictions about Jesus may be gifts, not achievements.'],
+  topics: ['Jesus\u2019s ministry', 'Identity of Christ', 'Peter'], characters: ['Jesus', 'Peter', 'The disciples'], miracles: [], events: ['Peter\u2019s Confession at Caesarea Philippi'],
+  prayerAnchors: ['son of the living god', 'gates of hades'],
+  scripture: [
+    { reference: 'Matthew 16:13-20', summary: 'At Caesarea Philippi, Jesus asks who the disciples say he is; Peter answers, "You are the Christ, the Son of the living God."' },
+    { reference: 'Mark 8:27-30', summary: 'Mark\u2019s parallel account of the same confession at Caesarea Philippi.' },
+    { reference: 'Matthew 16:21-23', summary: 'Immediately after the confession, Jesus begins to foretell his suffering and death, and rebukes Peter for resisting it.' },
+  ],
+  prayer: 'Lord, Peter made his confession of who you are in full view of a shrine to another god -- not somewhere neutral or convenient. Give me that same clarity and courage wherever competing claims on my loyalty surround me. You are the Christ, the Son of the living God, and against that confession the gates of Hades will not prevail; let my life actually answer that way, not just my words. Amen.',
+  reflection: 'In full view of whatever competing claims surround your own daily life, could you make Peter\u2019s same confession -- in your own words, not someone else\u2019s?', reflectionQuestions: ['What is the difference between repeating someone else\u2019s answer about who Jesus is and giving your own, the way Jesus pushed the disciples to do?', 'What does it mean that Jesus credits Peter\u2019s insight to the Father\u2019s revelation, not human cleverness?'],
+  interestingFacts: ['The Banias spring is one of three principal sources of the Jordan River, confirmed by modern hydrological surveys.', 'Archaeologists have excavated a real shrine complex to the god Pan carved into the rock face at Banias, confirming the site\u2019s pagan significance in the first century.', '"Caesarea Philippi" distinguishes this inland city, named for Herod\u2019s son Philip, from the coastal city of Caesarea Maritima, named for Augustus.'],
+};
+
+const maltaShipwreck: Pack = {
+  ...base, id: 'dev-malta-shipwreck', name: 'St. Paul\u2019s Bay, Malta', country: 'Malta', region: 'Northern coast of Malta', modernSetting: 'San Pawl il-Ba\u0127ar (St. Paul\u2019s Bay) on Malta\u2019s northern coast, the traditional site of Paul\u2019s shipwreck, including a grotto traditionally associated with his stay on the island',
+  story: [
+    'Sailing to Rome as a prisoner, Paul\u2019s ship was caught in a violent storm for many days -- so long that the crew eventually gave up hope of being saved. Paul, who had received assurance from God in a dream, told the crew to take heart: the ship would be lost, but every life aboard would be spared.',
+    'It happened exactly as he said. The ship ran aground on a sandbar and began to break apart in the surf, but every one of the 276 people aboard reached the shore safely -- some swimming, others clinging to planks and debris from the wreck, on an island the sailors did not even recognize until they were already on it.',
+    'The island was Malta. The local people showed Paul and the crew unusual kindness, building a fire in the rain. A viper fastened onto Paul\u2019s hand as he placed wood on the fire, and when he suffered no harm, the islanders took him for a god. Paul went on to heal the sick on the island, including the father of the chief official, before the ship\u2019s company eventually continued on to Rome.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 27:1-44 narrates the storm, Paul\u2019s assurance of safety, and the shipwreck itself.' },
+    { basis: 'account', text: 'Acts 28:1-10 narrates the arrival on Malta, the viper, and Paul\u2019s healings on the island.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Luke\u2019s detailed, firsthand-sounding account of the storm and shipwreck (the narrative shifts to "we" throughout this section) is often cited by historians and sailors as a remarkably accurate account of ancient Mediterranean seafaring and storm conditions for its period.' },
+    { basis: 'tradition', text: 'St. Paul\u2019s Bay on Malta\u2019s northern coast has been the traditional, locally venerated site of the shipwreck since antiquity, including a grotto traditionally associated with Paul\u2019s stay, though the precise ancient coastline and exact wreck location cannot be confirmed archaeologically with certainty.' },
+  ],
+  spiritual: 'Paul maintained calm confidence in the middle of a situation entirely outside his own control, based on a specific assurance he had received from God rather than on any evidence visible to the frightened crew around him. His steadiness became something the whole ship\u2019s company could act on, even those who did not share his faith.',
+  application: ['Consider a situation in your own life entirely outside your control, like the storm Paul\u2019s ship faced; where might you need his same steady confidence, based on God\u2019s word rather than visible circumstances?', 'Notice that Paul\u2019s confidence did not make him passive -- he still gave practical instructions to the crew throughout the storm (Acts 27:21-26, 33-36); consider what practical faithfulness alongside trust might look like for you.', 'Read Acts 28:1-6 and notice the islanders\u2019 quick reversal, from suspecting Paul was a murderer to believing he was a god -- consider how easily people around you might misread a hard circumstance in your own life.'],
+  topics: ['Paul', 'Storms', 'Trust', 'Providence'], characters: ['Paul', 'The ship\u2019s crew', 'The people of Malta'], miracles: ['Paul surviving the viper bite', 'Healings on Malta'], events: ['Paul\u2019s Shipwreck and Arrival at Malta'],
+  prayerAnchors: ['take heart', 'unusual kindness'],
+  scripture: [
+    { reference: 'Acts 27:21-26', summary: 'In the middle of the storm, Paul assures the crew that an angel told him none of them would be lost, though the ship would be.' },
+    { reference: 'Acts 27:39-44', summary: 'The ship runs aground near Malta and breaks apart, but everyone aboard reaches shore safely, exactly as Paul had said.' },
+    { reference: 'Acts 28:1-10', summary: 'On Malta, the islanders show unusual kindness; Paul survives a viper bite and heals the sick on the island.' },
+  ],
+  prayer: 'Lord, in the middle of a storm entirely outside his control, Paul told the frightened crew to take heart, based on your word to him rather than on anything they could see. When he reached shore as a shipwrecked stranger, the people of Malta showed him unusual kindness. Give me that same steady confidence in my own uncontrollable circumstances, and that same readiness to show unusual kindness to a stranger in need. Amen.',
+  reflection: 'Where in your own life do you need Paul\u2019s steady confidence -- based on God\u2019s word rather than on what is visible around you?', reflectionQuestions: ['Paul\u2019s confidence did not make him passive during the storm -- he still gave the crew practical instructions. What might practical faithfulness alongside trust look like for you?', 'How easily did the islanders\u2019 opinion of Paul swing from "murderer" to "a god" (Acts 28:4-6)? How easily might people around you misread a hard circumstance in your own life?'],
+  interestingFacts: ['276 people were aboard Paul\u2019s ship, according to Acts 27:37 -- a specific, carefully preserved number in the text.', 'Luke\u2019s account of the storm shifts to "we" throughout this section, indicating he was personally present for the voyage and shipwreck.', 'St. Paul\u2019s Bay on Malta\u2019s northern coast has been the traditional site of the shipwreck since antiquity, including a grotto traditionally associated with Paul\u2019s stay on the island.'],
+};
+
+const pisidianAntioch: Pack = {
+  ...base, id: 'dev-pisidian-antioch', name: 'Pisidian Antioch', country: 'Turkey', region: 'Near modern Yalva\u00e7, central Anatolia', modernSetting: 'The excavated ruins of Antioch of Pisidia near modern Yalva\u00e7, Turkey, including a Roman-era temple, colonnaded street, and the remains of a synagogue-era city',
+  story: [
+    'Not to be confused with Antioch in Syria (where believers were first called Christians), Pisidian Antioch was a Roman colony city in central Anatolia that Paul and Barnabas reached on their first missionary journey, after sailing from Cyprus to the mainland.',
+    'In the synagogue at Pisidian Antioch, Paul delivered an extended sermon tracing Israel\u2019s history from Egypt through David to Jesus, declaring forgiveness of sins through him. Many Gentiles who heard it responded with joy the following week, but jealousy among some Jewish leaders stirred up opposition and persecution against Paul and Barnabas.',
+    'Paul and Barnabas responded by declaring they would now turn more fully to the Gentiles -- a pivot that becomes a recurring pattern through the rest of Acts, as Paul typically preached first in each city\u2019s synagogue before turning to Gentile audiences once that specific door closed. They were eventually driven out of the region, but the text records that the message spread throughout the surrounding countryside regardless.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 13:13-52 narrates Paul\u2019s sermon in the synagogue at Pisidian Antioch, the Gentile response, the opposition that followed, and Paul and Barnabas\u2019s declaration that they would turn to the Gentiles.' },
+    { basis: 'account', text: 'Acts 13:46-49 records Paul and Barnabas declaring, "since you thrust it aside... we are turning to the Gentiles," and notes that the word of the Lord spread throughout the whole region.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Archaeological excavation at the site near modern Yalva\u00e7 has uncovered a Roman-era temple, a colonnaded main street, a theater, and city walls, confirming Pisidian Antioch as a genuine, substantial Roman colony city consistent with Luke\u2019s narrative setting.' },
+    { basis: 'disputed', text: 'The exact location and remains of the synagogue where Paul preached have not been identified with certainty among the excavated ruins; scholars continue to debate which specific structures at the site correspond to the city\u2019s first-century religious and civic life described in Acts.' },
+  ],
+  spiritual: 'Paul and Barnabas met real, painful rejection at Pisidian Antioch -- not abstract resistance, but organized opposition that eventually drove them from the region. Their response was not to abandon the mission but to redirect it, turning toward an audience that would receive it. A closed door became a pivot, not a stopping point.',
+  application: ['Consider a closed door in your own life or ministry; where might it be meant to redirect your effort somewhere else, the way Paul and Barnabas\u2019s rejection at Pisidian Antioch redirected theirs, rather than end the effort altogether?', 'Read Acts 13:48-49 and notice that the message still spread through the whole region even after Paul and Barnabas themselves were driven out; consider what it means that an outcome you cannot see can still follow from faithfulness in a moment that looks, to you, like failure.', 'Notice Paul\u2019s sermon traces a long, specific history (Egypt, the judges, David) before ever mentioning Jesus; consider what it might look like to root your own explanation of your faith in a larger, specific story rather than an isolated claim.'],
+  topics: ['Paul\u2019s missionary journeys', 'Rejection and redirection', 'The Gentile mission'], characters: ['Paul', 'Barnabas'], miracles: [], events: ['Paul Preaches at Pisidian Antioch'],
+  prayerAnchors: ['turning to the gentiles', 'spread throughout'],
+  scripture: [
+    { reference: 'Acts 13:13-41', summary: 'In the synagogue at Pisidian Antioch, Paul traces Israel\u2019s history to Jesus and declares forgiveness of sins through him.' },
+    { reference: 'Acts 13:42-49', summary: 'Gentiles respond with joy, but jealousy stirs opposition; Paul and Barnabas declare they are turning to the Gentiles.' },
+    { reference: 'Acts 13:50-52', summary: 'Paul and Barnabas are driven from the region, but the message spreads throughout the surrounding countryside regardless.' },
+  ],
+  prayer: 'Lord, Paul and Barnabas met real rejection at Pisidian Antioch, and responded by turning to the Gentiles rather than giving up the mission. When I meet a closed door, give me that same willingness to pivot rather than quit, trusting that your word can still spread throughout a situation that looks to me like failure. Amen.',
+  reflection: 'Where might a closed door in your own life be meant to redirect your effort somewhere else, rather than stop it altogether, the way Paul and Barnabas\u2019s rejection at Pisidian Antioch did for them?', reflectionQuestions: ['What does it mean that the message still spread through the whole region (Acts 13:49) even after Paul and Barnabas themselves were driven out?', 'What might it look like to root your own explanation of your faith in a longer, specific story, the way Paul\u2019s sermon traced Israel\u2019s history before ever mentioning Jesus?'],
+  interestingFacts: ['Pisidian Antioch is distinct from the better-known Antioch in Syria, where believers were first called Christians (Acts 11:26).', 'Excavations near modern Yalva\u00e7, Turkey have uncovered a Roman temple, colonnaded street, theater and city walls from the ancient city.', 'Paul\u2019s declaration "we are turning to the Gentiles" (13:46) at Pisidian Antioch marks a pattern repeated throughout the rest of Acts.'],
+};
+
+const estherSusa: Pack = {
+  ...base, id: 'dev-esther-susa', name: 'Susa (Esther\u2019s Palace)', country: 'Iran', region: 'Khuzestan Province, southwestern Iran', modernSetting: 'Shush, southwestern Iran, built on and around the ruins of ancient Susa, winter capital of the Persian Empire, where Esther became queen generations before Nehemiah served there',
+  story: [
+    'Generations before Nehemiah served as cupbearer at Susa, the same Persian winter capital was the setting for the story of Esther. After King Xerxes deposed Queen Vashti, a search was held across the empire for a new queen, and Esther -- a Jewish orphan raised by her cousin Mordecai -- was taken into the king\u2019s harem and chosen as queen, all without revealing her Jewish identity.',
+    'When Haman, a powerful official, plotted the destruction of the Jewish people throughout the empire, Mordecai urged Esther to approach the king on her people\u2019s behalf, even though approaching him uninvited carried a real risk of death unless he extended his scepter. He challenged her that she may have come to the kingdom for such a time as this. Esther resolved to go, saying, "if I perish, I perish."',
+    'Esther\u2019s careful approach -- a series of banquets for the king and Haman -- gave her the moment to expose Haman\u2019s plot. The king, enraged, ordered Haman executed on the very gallows Haman had built for Mordecai: the harm Haman intended for someone else became the very thing that undid him, and the threat to Esther\u2019s people was completely reversed.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Esther 4:1-17 narrates Mordecai urging Esther to approach the king on behalf of her people, and Esther\u2019s resolve to go even at the risk of her life.' },
+    { basis: 'account', text: 'Esther 5:1-7:10 narrates Esther\u2019s banquets, the exposure of Haman\u2019s plot, and his execution on the gallows he had built for Mordecai.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Susa\u2019s real ruins lie beneath and beside the modern city of Shush in southwestern Iran, and excavations have confirmed it as a major Achaemenid Persian capital with a royal palace complex, consistent with the biblical setting of Esther\u2019s story there.' },
+    { basis: 'disputed', text: 'The Persian king called "Ahasuerus" in Esther (rendered "Xerxes" in some translations) is widely identified by scholars with the historical Xerxes I, who reigned 486-465 BC, though the book of Esther itself names no independent extra-biblical source confirming Esther or Mordecai specifically, and some details of the narrative\u2019s court customs are debated among historians of the period.' },
+  ],
+  spiritual: 'Esther\u2019s identity remained hidden for a time, setting up a decision she eventually had to make at real, concrete risk to herself -- not an abstract act of courage, but a specific, named danger she walked into anyway. Mordecai\u2019s challenge, that she may have come to her position for exactly this purpose, reframes her whole situation as preparation rather than coincidence.',
+  application: ['Consider a part of your own identity or convictions you are currently keeping hidden; what might it cost to reveal it, the way revealing her Jewish identity cost Esther something real?', 'Read Esther 4:14 slowly -- "who knows whether you have not come to the kingdom for such a time as this?" -- consider what position or circumstance in your own life might exist, in part, so you could act faithfully in a moment like this one.', 'Notice that Esther asked for three days of fasting before she acted (Esther 4:16); consider what deliberate preparation, not just impulsive courage, might look like before your own difficult or risky obedience.'],
+  topics: ['Esther', 'Courage', 'Providence', 'Persia'], characters: ['Esther', 'Mordecai', 'King Xerxes', 'Haman'], miracles: [], events: ['Esther Becomes Queen', 'Esther: "For Such a Time as This"', 'Esther\u2019s Banquet and Haman\u2019s Downfall'],
+  prayerAnchors: ['such a time as this', 'if i perish'],
+  scripture: [
+    { reference: 'Esther 2:1-18', summary: 'Esther, a Jewish orphan raised by Mordecai, is chosen as Xerxes\u2019s queen without revealing her Jewish identity.' },
+    { reference: 'Esther 4:1-17', summary: 'Mordecai urges Esther to approach the king for her people; she resolves to go, saying "if I perish, I perish."' },
+    { reference: 'Esther 7:1-10', summary: 'At her banquet, Esther exposes Haman\u2019s plot; Haman is executed on the gallows he built for Mordecai.' },
+  ],
+  prayer: 'Lord, Esther was given a position she did not choose, at a moment she could not have planned, and still decided she had come to the kingdom for such a time as this, ready to say "if I perish, I perish." If I have been placed somewhere for a purpose I cannot yet see, give me Esther\u2019s courage -- and her patience to prepare honestly before I act, not just impulsive bravery. Amen.',
+  reflection: 'What position or circumstance in your own life might exist, in part, so that you could act faithfully in a moment just like this one, the way Mordecai challenged Esther to consider?', reflectionQuestions: ['What might it cost you to reveal a part of your own identity or convictions you are currently keeping hidden, the way revealing her Jewish identity eventually cost Esther something real?', 'Esther asked for three days of fasting before she acted (4:16). What might deliberate preparation, rather than impulsive courage alone, look like before your own difficult obedience?'],
+  interestingFacts: ['Esther\u2019s story and Nehemiah\u2019s both take place at Susa, generations apart, under different Persian kings -- the same real excavated site underlies both narratives.', 'The king in Esther, "Ahasuerus," is widely identified by scholars with the historical Xerxes I, who reigned 486-465 BC.', 'The book of Esther never directly names God, though the narrative\u2019s reversals are read by Jewish and Christian tradition alike as evidence of his unseen providence.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -1853,6 +2000,11 @@ const rows: Row[] = [
   { id: 'dev-jerusalem-walls-nehemiah-short', title: 'Ramparts Walk, Old City Jerusalem', url: 'https://www.youtube.com/shorts/1JF4wRk6jFQ', creator: 'Journey to Holyland', profile: 'https://www.youtube.com/@Sanjitisrael1992', method: OEMBED.youtube, pack: jerusalemWalls },
   { id: 'dev-ruth-shepherds-field-short', title: 'The Hills of Bethlehem, the Shepherds\u2019 Fields', url: 'https://www.youtube.com/shorts/DgRjw94Bcbk', creator: 'Journey to Holyland', profile: 'https://www.youtube.com/@Sanjitisrael1992', method: OEMBED.youtube, pack: ruthShepherdsField },
   { id: 'dev-nehemiah-susa-short', title: 'Shush Castle: Palace of Darius', url: 'https://www.youtube.com/shorts/-TQM9cy4Uy0', creator: 'Vatan Collective', profile: 'https://www.youtube.com/@vatan.collective', method: OEMBED.youtube, pack: nehemiahSusa },
+  { id: 'dev-caesarea-maritima-short', title: 'Caesarea | Shalom Israel Tours', url: 'https://www.youtube.com/shorts/a-ZSccvrV1E', creator: 'Shalom Israel Tours', profile: 'https://www.youtube.com/@ShalomIsraelTours', method: OEMBED.youtube, pack: caesareaMaritima },
+  { id: 'dev-caesarea-philippi-banias-short', title: 'Israel Facts: The Banias Spring at the Foot of Mount Hermon', url: 'https://www.youtube.com/shorts/5kqLBFrUVdw', creator: 'Israel Unfiltered Official', profile: 'https://www.youtube.com/@IsraelUnfilteredOfficial', method: OEMBED.youtube, pack: caesareaPhilippi },
+  { id: 'dev-malta-shipwreck-short', title: 'Where the Apostle Paul Stayed on the Island of Malta!', url: 'https://www.youtube.com/shorts/AtnxQiBl11A', creator: 'Evan Schwaegerle', profile: 'https://www.youtube.com/@EvanSchwaegerle', method: OEMBED.youtube, pack: maltaShipwreck },
+  { id: 'dev-pisidian-antioch-short', title: 'Antioch of Pisidia, Historical Landmark in Turkey', url: 'https://www.youtube.com/shorts/7o4NxEEXvCY', creator: 'Portage Learning', profile: 'https://www.youtube.com/@portagelearning', method: OEMBED.youtube, pack: pisidianAntioch },
+  { id: 'dev-esther-susa-short', title: 'Apadana Palace of Xerxes (Ahasuerus), Shush/Susa, Iran', url: 'https://www.youtube.com/shorts/UjWmBsg5gRM', creator: 'AYidsTravels', profile: 'https://www.youtube.com/@ayidstravels', method: OEMBED.youtube, pack: estherSusa },
 ];
 
 function ref(url: string): MediaRef {
