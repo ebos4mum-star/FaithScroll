@@ -1078,6 +1078,268 @@ const rome: Pack = {
   interestingFacts: ['Acts ends abruptly with Paul still under house arrest and still preaching -- it narrates neither his trial outcome nor his death.', 'Philippians, Colossians, Ephesians and Philemon are traditionally called Paul\u2019s "prison epistles," understood to have been written during a Roman imprisonment.', 'Early Christian tradition, not Acts itself, holds that Paul was eventually martyred in Rome under Nero.'],
 };
 
+const eden: Pack = {
+  ...base, id: 'dev-eden-tigris-euphrates', name: 'The Garden of Eden', country: 'Iraq (Al-Qurnah, southern Mesopotamia)', region: 'Mesopotamia', modernSetting: 'Al-Qurnah, Iraq, the traditional confluence of the Tigris and Euphrates rivers -- two of the four rivers Genesis names as flowing from Eden',
+  story: [
+    'Genesis opens with the garden God planted "in Eden, in the east," watered by a river that divided into four: the Pishon, the Gihon, the Tigris (Hiddekel) and the Euphrates. Of these four, only the Tigris and Euphrates can be identified with any real confidence today -- the other two have never been located with scholarly agreement.',
+    'Al-Qurnah, in southern Iraq, is a traditional candidate for the garden\u2019s location precisely because it is where the Tigris and Euphrates visibly meet, forming the Shatt al-Arab river -- a real, strikingly visual confluence that has drawn pilgrims and tourists for this reason for generations.',
+    'No archaeological or textual evidence identifies this confluence, or any other single site, as the garden\u2019s actual historical location -- Eden\u2019s exact location is one of the most genuinely unresolved questions in the entire Bible, not a settled fact dressed up as uncertain for effect.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Genesis 2:10-14 names four rivers flowing from Eden, including the Tigris and Euphrates, as the geographical description of the garden\u2019s location.' },
+    { basis: 'disputed', text: 'The Pishon and Gihon, the other two rivers Genesis names, have never been identified with scholarly agreement, and some scholars propose the entire description may reflect an ancient cosmological geography rather than a map of a literal, locatable place.' },
+  ],
+  historicalContext: [
+    { basis: 'disputed', text: 'Al-Qurnah is a popular traditional candidate for Eden\u2019s location because it is where the Tigris and Euphrates visibly converge, but no archaeological evidence supports this or any other specific site as the garden\u2019s actual location, and it is debated among scholars whether Eden refers to a literal, locatable place at all.' },
+    { basis: 'evidence', text: 'The Tigris and Euphrates themselves are real, well-documented rivers of ancient Mesopotamia, and their confluence at Al-Qurnah is a genuine, visible geographical feature, whatever one concludes about Eden\u2019s own exact location.' },
+  ],
+  spiritual: 'Genesis begins with a real place made for real communion between God and the people he made, and it is lost in the very next chapter -- the entire rest of Scripture can be read as the long story of what was lost there being restored. The uncertainty about Eden\u2019s exact location does not diminish this; it was never the point to be able to visit it.',
+  application: ['Consider what it means that Scripture opens with intimacy with God as the created norm, not an achievement -- and that the rest of the story is about regaining, not earning, something lost rather than never possessed.', 'Notice how much of Genesis 3\u2019s aftermath (shame, blame, broken relationship, exile from God\u2019s presence) still shapes human experience, and how the gospel addresses each one specifically.', 'Resist the urge to resolve every uncertainty in Scripture into false confidence -- some questions, like Eden\u2019s exact location, are genuinely open, and holding that honestly is itself a form of faithfulness.'],
+  topics: ['Creation', 'The Fall', 'Mesopotamia', 'Uncertainty'], characters: ['Adam', 'Eve'], miracles: [], events: ['The creation of the garden', 'The fall of humanity'],
+  prayerAnchors: ['in Eden, in the east', 'what was lost there'],
+  scripture: [
+    { reference: 'Genesis 2:8-14', summary: 'God plants a garden "in Eden, in the east," watered by a river dividing into four, including the Tigris and Euphrates.' },
+    { reference: 'Genesis 3:1-24', summary: 'Adam and Eve disobey God and are exiled from the garden, ending humanity\u2019s unbroken communion with God.' },
+    { reference: 'Revelation 22:1-5', summary: 'Revelation\u2019s closing vision echoes Eden\u2019s river and tree of life, restored in the new creation.' },
+  ],
+  prayer: 'Lord, you planted a garden in Eden, in the east, for real communion with the people you made, and we lost it almost immediately. I don\u2019t need to know exactly where it stood to know what was lost there, and what you have been restoring ever since. Thank you that the story doesn\u2019t end in exile. Amen.',
+  reflection: 'What does it change for you to think of intimacy with God as the original, created norm -- something being restored, not a reward still to be earned?', reflectionQuestions: ['How does holding Eden\u2019s exact location as genuinely uncertain, rather than forcing a confident answer, feel different from how you usually relate to questions of faith?', 'Revelation ends by echoing Eden\u2019s river and tree of life -- what does that tell you about where the whole biblical story is actually heading?'],
+  interestingFacts: ['Of the four rivers Genesis names flowing from Eden, only the Tigris and Euphrates can be identified with any confidence today.', 'Al-Qurnah, where the Tigris and Euphrates visibly meet to form the Shatt al-Arab, is a popular tourist stop partly because local tradition has long associated it with the Genesis account.', 'Revelation\u2019s final chapters deliberately echo Eden\u2019s imagery -- a river and a tree of life -- suggesting the Bible\u2019s whole story arcs from a garden lost to a garden-city restored.'],
+};
+
+const redSeaCrossing: Pack = {
+  ...base, id: 'dev-red-sea-crossing', name: 'The Exodus and the Red Sea', country: 'Egypt', region: 'Gulf of Suez / Gulf of Aqaba', modernSetting: 'The Red Sea and its two northern gulfs (Suez and Aqaba), both proposed at different times as the body of water the Israelites crossed in Exodus 14',
+  story: [
+    'After the tenth plague and Pharaoh\u2019s sudden release of the Israelites, Moses led them out of Egypt -- only for Pharaoh to change his mind and pursue them with his army. Trapped between the Egyptian army and a body of water Exodus calls Yam Suph ("Sea of Reeds" or "Red Sea"), the terrified people were told to stand firm, because the Lord will fight for you -- and Moses stretched out his hand and the sea parted, the people crossing on dry ground.',
+    'Exactly which body of water Yam Suph refers to is a long-running, genuinely open scholarly question -- not a single settled location. Proposals include the Gulf of Suez, the Gulf of Aqaba, and various marshy lakes along Egypt\u2019s northeastern frontier, each with different implications for the Exodus route.',
+    'No archaeological evidence has been found that confirms any specific crossing site, and this pack intentionally avoids endorsing any single proposed location as settled fact -- what can be shown is the real body of water itself, not a confirmed crossing point.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Exodus 14 narrates the crossing of the sea: the water dividing, the Israelites walking through on dry ground, and the pursuing Egyptian army being overwhelmed when the waters returned.' },
+    { basis: 'disputed', text: 'The Hebrew phrase Yam Suph, translated "Red Sea," is debated among scholars as possibly referring to several different bodies of water, including reed-marsh lakes no longer in their ancient configuration, rather than the Red Sea proper.' },
+  ],
+  historicalContext: [
+    { basis: 'disputed', text: 'Proposed locations for the Exodus crossing include the Gulf of Suez, the Gulf of Aqaba, and several marshy lakes on Egypt\u2019s northeastern frontier; some scholars propose the exact crossing point may never be identifiable from the available archaeological evidence.' },
+    { basis: 'evidence', text: 'The Red Sea and its northern gulfs are real, well-documented bodies of water, and the broader geography of Egypt and the Sinai Peninsula that the Exodus narrative moves through is historically well attested, whatever one concludes about the precise crossing point itself.' },
+  ],
+  spiritual: 'The sea did not part because the Israelites had resolved their fear -- Exodus is explicit that they were terrified, trapped, and blaming Moses, right up until the water moved. God\u2019s deliverance in Scripture consistently comes to people still in the middle of their fear, not only to people who have already overcome it.',
+  application: ['Consider a situation in your own life that feels like being trapped between two impossible options, the way Israel was trapped between Pharaoh\u2019s army and the sea -- and notice that this is exactly where Exodus 14 is set.', 'Read Exodus 14:10-14 closely, noticing how openly the people express fear and blame even as deliverance is about to happen -- let that soften any pressure you feel to have your own fear resolved before God can act.', 'Resist forcing a confident answer onto a genuinely open question like the crossing\u2019s exact location -- the point of the story was never the precise GPS coordinates.'],
+  topics: ['Exodus', 'Deliverance', 'Fear', 'Red Sea'], characters: ['Moses', 'Pharaoh'], miracles: ['The parting of the Red Sea'], events: ['The Exodus from Egypt', 'The crossing of the Red Sea'],
+  prayerAnchors: ['stand firm', 'the Lord will fight for you'],
+  scripture: [
+    { reference: 'Exodus 14:10-14', summary: 'Trapped between Pharaoh\u2019s army and the sea, the terrified Israelites cry out, and Moses tells them, "stand firm... the Lord will fight for you."' },
+    { reference: 'Exodus 14:21-31', summary: 'The sea divides, the Israelites cross on dry ground, and the pursuing Egyptian army is overwhelmed when the waters return.' },
+    { reference: 'Exodus 15:1-21', summary: 'Moses and Miriam lead Israel in a song celebrating the Lord\u2019s deliverance at the sea.' },
+  ],
+  prayer: 'Lord, your people were trapped and terrified when you told them to stand firm, because the Lord will fight for you -- not after their fear had passed, but in the middle of it. Where I feel trapped between impossible options, remind me that this is exactly where you have met your people before. Amen.',
+  reflection: 'Where in your own life do you feel trapped between two impossible options, the way Israel was trapped between Pharaoh\u2019s army and the sea?', reflectionQuestions: ['What does it change for you that the Israelites were still afraid and still blaming Moses right up until the sea actually moved?', 'How do you sit with a genuinely unresolved historical question, like the Red Sea crossing\u2019s exact location, without needing to force a confident answer either way?'],
+  interestingFacts: ['The Hebrew phrase translated "Red Sea," Yam Suph, literally means "Sea of Reeds," fueling the ongoing scholarly debate over which body of water is meant.', 'No archaeological evidence has been found that confirms any specific site as the Exodus crossing point.', 'Exodus 15\u2019s victory song is considered by many scholars one of the oldest pieces of poetry preserved in the Hebrew Bible.'],
+};
+
+const wildernessJourney: Pack = {
+  ...base, id: 'dev-wilderness-journey', name: 'The Wilderness Journey', country: 'Egypt (South Sinai)', region: 'Sinai Peninsula', modernSetting: 'The canyons and desert terrain of the Sinai Peninsula, the traditional setting of Israel\u2019s forty years of wilderness wandering described in Exodus and Numbers',
+  story: [
+    'After the Red Sea crossing, Israel did not go directly to the Promised Land -- they spent forty years wandering the wilderness, a consequence of their own refusal to trust God\u2019s promise after the report of the twelve spies (Numbers 13-14). The terrain itself -- vast, dry, unforgiving -- became the daily backdrop for forty years of complaint, provision, failure and renewal.',
+    'It was in this same wilderness that God provided bread from heaven -- manna -- and quail daily, water from rock, and the law at Sinai -- provision and instruction arriving in a landscape that could not sustain the people on its own.',
+    'The exact wilderness route Israel traveled, like the Red Sea crossing itself, is debated among scholars, with several proposed paths through the Sinai Peninsula; the terrain shown here is representative of that landscape, not a claim to the specific route itself.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Numbers 13-14 narrates the twelve spies\u2019 report and Israel\u2019s refusal to trust God\u2019s promise, resulting in forty years of wilderness wandering as a consequence.' },
+    { basis: 'account', text: 'Exodus 16 and 17 narrate God\u2019s provision of manna, quail and water from rock during the wilderness years.' },
+  ],
+  historicalContext: [
+    { basis: 'disputed', text: 'The specific route of Israel\u2019s forty years of wilderness wandering is debated among scholars, with multiple paths through the Sinai Peninsula proposed and no single route settled by the archaeological evidence.' },
+    { basis: 'evidence', text: 'The Sinai Peninsula\u2019s canyons and desert terrain are real, well-documented geographical features, and this harsh landscape is broadly consistent with the wilderness conditions the Exodus and Numbers narratives describe, whatever one concludes about the exact route taken.' },
+  ],
+  spiritual: 'Forty years is a long time to wait for a promise already made -- and Israel\u2019s wilderness years show that waiting is rarely passive. It was marked by real daily provision alongside real daily failure: complaint, idolatry, and renewed trust, often within the same chapter.',
+  application: ['Consider a long season of waiting in your own life, and whether, like Israel\u2019s wilderness years, it has been marked by real provision even in the midst of real struggle.', 'Read Numbers 14 closely, noticing how quickly fear overtook a people who had just witnessed the Red Sea part -- and let that temper any judgment of your own inconsistency in trusting God.', 'Notice how often Scripture locates its most formative moments -- Sinai, the manna, the water from rock -- not in comfort but in a landscape that could not sustain the people on its own.'],
+  topics: ['Wilderness', 'Waiting', 'Provision', 'Trust'], characters: ['Moses', 'Joshua', 'Caleb'], miracles: ['Manna and quail', 'Water from the rock'], events: ['The report of the twelve spies', 'Forty years of wilderness wandering'],
+  prayerAnchors: ['bread from heaven', 'forty years'],
+  scripture: [
+    { reference: 'Numbers 14:1-4', summary: 'Ten of the twelve spies report fear rather than faith, and the people refuse to enter the Promised Land.' },
+    { reference: 'Numbers 14:26-35', summary: 'As a consequence, God sentences that generation to forty years of wandering in the wilderness.' },
+    { reference: 'Exodus 16:1-18', summary: 'God provides "bread from heaven," manna, daily throughout the wilderness years.' },
+  ],
+  prayer: 'Lord, you fed your people bread from heaven every single day for forty years in a wilderness that could not sustain them on its own. I am often impatient in my own seasons of waiting. Teach me to see your provision even now, in whatever wilderness I am in, rather than only once I am finally through it. Amen.',
+  reflection: 'Is there a long season of waiting in your own life where, like Israel\u2019s wilderness years, real provision and real struggle have coexisted?', reflectionQuestions: ['What does it mean to you that the generation who had just witnessed the Red Sea part still refused to trust God\u2019s promise days later?', 'How does daily provision -- manna that could not be stockpiled, only gathered fresh each morning -- challenge your own instinct to secure the future rather than trust it day by day?'],
+  interestingFacts: ['Manna could not be hoarded -- any kept overnight (except before the Sabbath) spoiled, requiring Israel to trust God\u2019s provision fresh each day.', 'The specific forty-year wilderness route is debated among scholars, with several paths through the Sinai Peninsula proposed.', 'Mount Sinai, where the law was given during these same wilderness years, is covered in its own entry in this app.'],
+};
+
+const upperRoom: Pack = {
+  ...base, id: 'dev-upper-room-cenacle', name: 'The Upper Room (the Cenacle)', country: 'Israel (Jerusalem)', region: 'Jerusalem', modernSetting: 'The Cenacle, a room on Mount Zion in Jerusalem\u2019s Old City traditionally identified as the site of the Last Supper and, later, the coming of the Holy Spirit at Pentecost',
+  story: [
+    'On the night before his crucifixion, Jesus shared the Passover meal with his disciples in "a large upper room, furnished and ready" (Mark 14:15) -- taking bread and saying "this is my body," instituting what Christians now call the Lord\u2019s Supper, and washing his disciples\u2019 feet as a final act of servant leadership before his arrest.',
+    'That same upper room is traditionally identified as the place the disciples gathered after the resurrection, and where the Holy Spirit came upon them at Pentecost (Acts 2), with the sound of a rushing wind and tongues of fire -- the event Christians mark as the church\u2019s birth.',
+    'The Cenacle on Mount Zion today is a medieval structure built over an earlier Byzantine church, itself traditionally built over the actual room -- the present building is not the first-century room itself, but the traditional site has been venerated continuously since at least the Byzantine period.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Mark 14:12-26 narrates the Last Supper in "a large upper room, furnished and ready," where Jesus instituted the Lord\u2019s Supper.' },
+    { basis: 'account', text: 'Acts 1:12-14 and 2:1-4 narrate the disciples gathering in an upper room after the ascension, where the Holy Spirit came upon them at Pentecost.' },
+    { basis: 'tradition', text: 'Christian tradition identifies the present Cenacle on Mount Zion as standing on the site of this same upper room, though the current structure is a medieval building, not the first-century room itself.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The current Cenacle structure dates to the Crusader period (12th-14th centuries), built over an earlier Byzantine church that itself marked the traditional site, reflecting continuous veneration of this location since at least that era.' },
+    { basis: 'tradition', text: 'The identification of this specific room as the actual first-century site of the Last Supper and Pentecost is a matter of continuous Christian tradition, not archaeological proof of the exact original location.' },
+  ],
+  spiritual: 'The same room traditionally holds both Jesus\u2019s final act of servant leadership -- washing his disciples\u2019 feet -- and the church\u2019s first outpouring of power at Pentecost. Humility and power are not opposites in the gospel story; they share the same room.',
+  application: ['Read John 13:1-17\u2019s account of Jesus washing his disciples\u2019 feet, and consider one concrete way you could serve someone this week in a way that costs you some dignity, as it did him.', 'Read Acts 2:1-4 and consider what it means that the church\u2019s defining moment of power came not to isolated individuals but to a group gathered together, waiting.', 'Notice how the Last Supper and Pentecost -- humble service and empowered mission -- are traditionally located in the very same room; consider whether your own life holds both together or treats them as separate.'],
+  topics: ['Last Supper', 'Pentecost', 'Holy Spirit', 'Communion'], characters: ['Jesus', 'The twelve disciples', 'Mary'], miracles: ['The coming of the Holy Spirit'], events: ['The Last Supper', 'The washing of the disciples\u2019 feet', 'Pentecost'],
+  prayerAnchors: ['this is my body', 'tongues of fire'],
+  scripture: [
+    { reference: 'Mark 14:12-26', summary: 'Jesus shares the Passover meal with his disciples in an upper room, instituting the Lord\u2019s Supper: "this is my body."' },
+    { reference: 'John 13:1-17', summary: 'Jesus washes his disciples\u2019 feet in the same setting, a final act of servant leadership before his arrest.' },
+    { reference: 'Acts 2:1-4', summary: 'The Holy Spirit comes upon the gathered disciples with the sound of wind and tongues of fire, the traditional birth of the church.' },
+  ],
+  prayer: 'Lord, in that same upper room you took bread and said, this is my body, knelt to wash feet, and, later, poured out tongues of fire on a waiting, gathered people. Teach me to hold both together in my own life -- the humility of serving in small, unglamorous ways, and the confidence that you still pour out real power on ordinary, waiting people. Amen.',
+  reflection: 'What would it look like for your own life to hold together both Jesus\u2019s humble service at the Last Supper and the church\u2019s empowered mission at Pentecost, rather than treating them as separate?', reflectionQuestions: ['How does it change your reading of the Lord\u2019s Supper to remember it was instituted the same night as the washing of feet?', 'What does the Holy Spirit coming to a gathered, waiting group rather than isolated individuals suggest about how God tends to work?'],
+  interestingFacts: ['The current Cenacle structure on Mount Zion dates to the Crusader period, built over an earlier Byzantine church marking the same traditional site.', 'The same room is traditionally linked to three distinct events: the Last Supper, the post-resurrection appearances to the disciples, and Pentecost.', 'King David\u2019s traditional tomb is located in the same building complex, one floor below the Cenacle, though this identification is also traditional rather than archaeologically confirmed.'],
+};
+
+const smyrna: Pack = {
+  ...base, id: 'dev-smyrna-izmir', name: 'Smyrna (modern Izmir)', country: 'Turkey', region: 'Western Anatolia', modernSetting: 'The ancient agora of Smyrna, in the heart of modern Izmir, Turkey\u2019s third-largest city, built over the ruins of the city addressed in Revelation 2',
+  story: [
+    'Smyrna was one of the seven churches addressed directly by the risen Christ in Revelation 2-3 -- and uniquely among the seven, it receives no rebuke at all, only commendation and an explicit warning of coming persecution: "do not be afraid... be faithful, even to the point of death."',
+    'Smyrna\u2019s church is believed to have faced real, severe persecution; Polycarp, the city\u2019s bishop in the early 2nd century and a figure of major significance in early church history, was martyred there, reportedly refusing to renounce Christ even at the cost of his life.',
+    'Ancient Smyrna\u2019s agora (marketplace) survives today as an excavated archaeological site in the middle of modern Izmir -- a rare case among the seven churches where the ancient and modern cities are the very same place, continuously inhabited.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Revelation 2:8-11 addresses the church at Smyrna, the only one of the seven churches to receive no rebuke, only commendation and a warning of coming persecution.' },
+    { basis: 'tradition', text: 'Early Christian tradition identifies Polycarp, Smyrna\u2019s bishop in the early 2nd century, as a disciple of the apostle John and records his martyrdom there for refusing to renounce Christ.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Ancient Smyrna\u2019s agora survives as an excavated archaeological site within modern Izmir, Turkey\u2019s third-largest city, making it one of the few of the seven churches\u2019 cities still continuously inhabited on the same site.' },
+    { basis: 'tradition', text: 'Polycarp\u2019s martyrdom at Smyrna is recorded in an early Christian account, the Martyrdom of Polycarp, considered one of the earliest surviving records of a Christian martyrdom outside the New Testament itself, though not a government or Roman administrative record.' },
+  ],
+  spiritual: 'Smyrna is the only one of the seven churches to receive no correction at all -- and it is also the one explicitly told to expect suffering. The letter does not promise that faithfulness protects from hardship; it promises that hardship does not have the final word: "be faithful, even to the point of death, and I will give you the crown of life."',
+  application: ['Read Revelation 2:8-11 slowly, noticing that the only unambiguously commended church is also the one told plainly to expect suffering -- let that reshape any assumption that faithfulness should mean an easier life.', 'Consider Polycarp\u2019s traditional martyrdom and what it would mean to hold your own convictions with that same steadiness under far smaller pressures.', 'Notice how the letter addresses real poverty ("I know... your poverty -- yet you are rich!") -- consider what kind of richness Revelation means here, and whether you measure your own life by it.'],
+  topics: ['Seven churches', 'Persecution', 'Faithfulness', 'Revelation'], characters: ['Polycarp'], miracles: [], events: ['The letter to Smyrna', 'The martyrdom of Polycarp'],
+  prayerAnchors: ['faithful, even to the point of death', 'crown of life'],
+  scripture: [
+    { reference: 'Revelation 2:8-11', summary: 'Christ commends the church at Smyrna, warns of coming persecution, and tells them, "be faithful, even to the point of death, and I will give you the crown of life."' },
+    { reference: 'Revelation 2:9', summary: 'Christ tells Smyrna, "I know your afflictions and your poverty -- yet you are rich!"' },
+    { reference: 'Revelation 1:4-5', summary: 'John addresses his whole letter, including to Smyrna, to "the seven churches in the province of Asia," from Christ, the faithful witness.' },
+  ],
+  prayer: 'Lord, you told the church at Smyrna not to fear what they were about to suffer, but to be faithful, even to the point of death, promising them the crown of life. I don\u2019t face what they faced, but teach me that same steadiness in whatever smaller pressures test my own faithfulness. Thank you that suffering never has the final word. Amen.',
+  reflection: 'What would it look like for you to hold your own convictions as steadily as Smyrna\u2019s church is remembered for holding theirs, even under real pressure?', reflectionQuestions: ['Why do you think Smyrna, the one church told plainly to expect suffering, is also the only one to receive no rebuke at all?', 'What kind of richness do you think Revelation 2:9 means by telling a materially poor church, "you are rich"?'],
+  interestingFacts: ['Smyrna (modern Izmir) is one of the few of the seven churches\u2019 cities still continuously inhabited on the very same site today.', 'Polycarp, Smyrna\u2019s early bishop, is traditionally remembered as a direct disciple of the apostle John.', 'Smyrna and Philadelphia are the only two of the seven churches to receive no correction at all in Revelation 2-3.'],
+};
+
+const pergamum: Pack = {
+  ...base, id: 'dev-pergamum-bergama', name: 'Pergamum (modern Bergama)', country: 'Turkey', region: 'Western Anatolia', modernSetting: 'The dramatic acropolis of ancient Pergamum, perched on a hilltop above modern Bergama, Turkey',
+  story: [
+    'Pergamum was a major center of Greco-Roman religious and political power -- Revelation 2:13 calls it the place "where Satan has his throne," widely understood to reference the city\u2019s prominent altar to Zeus and its role as a center of the imperial cult (emperor worship).',
+    'Christ\u2019s letter to Pergamum commends the church for remaining faithful "even in the days of Antipas, my faithful witness, who was put to death in your city" -- a specific, named martyr otherwise unknown outside this verse -- while also rebuking the church for tolerating false teaching within its ranks.',
+    'The ancient acropolis survives as a dramatic hilltop archaeological site above modern Bergama, including a steep Hellenistic theater and the remains of major temples, visibly dominating the landscape the way the city\u2019s religious and political power once did.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Revelation 2:12-17 addresses the church at Pergamum, commending their faithfulness under pressure while rebuking them for tolerating false teaching.' },
+    { basis: 'disputed', text: 'Revelation 2:13\u2019s reference to "Satan\u2019s throne" is debated among scholars as possibly referencing Pergamum\u2019s great altar to Zeus, its role as a center of the imperial cult, or both together.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Pergamum\u2019s acropolis survives as a dramatic excavated hilltop site above modern Bergama, including one of the steepest ancient theaters known and the remains of major temples, confirming its historical significance as a center of Greco-Roman religious and political power.' },
+    { basis: 'disputed', text: 'The identity of the martyr Antipas is debated among scholars, since he is mentioned nowhere outside Revelation 2:13 and no independent historical record of him survives.' },
+  ],
+  spiritual: 'The letter to Pergamum holds two things together that are easy to separate: real external courage under genuine persecution, and a real internal compromise the church had let slide unaddressed. Faithfulness under pressure from outside did not excuse tolerance of corruption within.',
+  application: ['Read Revelation 2:12-17 and notice how the church is both commended for courage under real persecution and rebuked for tolerating false teaching -- consider whether your own life might hold a similar mix of genuine strength in one area and unaddressed compromise in another.', 'Consider Antipas, named as a faithful witness put to death yet otherwise unknown to history -- what would it mean to be faithful in a way that costs you everything, with no promise of being remembered for it?', 'Notice that external pressure and internal compromise are treated as two separate, equally real dangers in this letter -- consider which one is the more present danger in your own life right now.'],
+  topics: ['Seven churches', 'Compromise', 'Idolatry', 'Revelation'], characters: ['Antipas'], miracles: [], events: ['The letter to Pergamum', 'The martyrdom of Antipas'],
+  prayerAnchors: ['Satan\u2019s throne', 'my faithful witness'],
+  scripture: [
+    { reference: 'Revelation 2:12-17', summary: 'Christ commends Pergamum\u2019s faithfulness under persecution, naming the martyr Antipas, while rebuking their tolerance of false teaching within the church.' },
+    { reference: 'Revelation 2:17', summary: 'Christ promises Pergamum\u2019s faithful a new name, "known only to the one who receives it."' },
+    { reference: 'Revelation 1:4-5', summary: 'John addresses his whole letter, including to Pergamum, to "the seven churches in the province of Asia," from Christ, the faithful witness.' },
+  ],
+  prayer: 'Lord, the church at Pergamum stood firm where Satan\u2019s throne was, even to the death of Antipas, my faithful witness, and still let compromise slide unaddressed within its own walls. Show me where I might be holding real courage in one area of my life while quietly tolerating something that needs to be confronted in another. Amen.',
+  reflection: 'Where might your own life hold real strength in one area alongside an unaddressed compromise in another, the way Pergamum\u2019s church did?', reflectionQuestions: ['What would it mean to you to be faithful the way Antipas was, with no promise that history would remember you for it?', 'Why do you think external persecution and internal compromise are treated as two separate dangers in this letter, rather than one making up for the other?'],
+  interestingFacts: ['Antipas, named in Revelation 2:13 as a martyr at Pergamum, is otherwise entirely unknown to history outside this single verse.', 'Pergamum\u2019s ancient theater, built into the steep hillside of its acropolis, is among the steepest theaters known from the ancient world.', 'Pergamum was also known in antiquity for its library, traditionally said to have rivaled Alexandria\u2019s.'],
+};
+
+const sardis: Pack = {
+  ...base, id: 'dev-sardis-sart', name: 'Sardis (modern Sart)', country: 'Turkey', region: 'Western Anatolia', modernSetting: 'The archaeological site of ancient Sardis near the modern village of Sart, including a large excavated synagogue and gymnasium complex',
+  story: [
+    'Sardis receives the harshest letter of the seven: "you have a reputation of being alive, but you are dead" (Revelation 3:1) -- a church with an outward appearance of vitality masking real spiritual lifelessness, called to "wake up" before it is too late.',
+    'Ancient Sardis had been a wealthy, powerful capital centuries earlier under King Croesus, famous for his riches -- a city whose glory days were, by the time of Revelation, long past, which may sharpen the force of the letter\u2019s warning about appearances outliving substance.',
+    'The excavated site includes one of the largest ancient synagogues ever found, built directly alongside a Roman gymnasium and bathhouse complex -- physical evidence of a substantial, prosperous Jewish community in the same city addressed in Revelation.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Revelation 3:1-6 addresses the church at Sardis with the harshest rebuke of the seven: "you have a reputation of being alive, but you are dead," calling them to wake up and strengthen what remains.' },
+    { basis: 'account', text: 'Revelation 3:4-5 notes that a few in Sardis "have not soiled their clothes," promising them white garments and acknowledgment before Christ\u2019s Father.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Excavations at Sardis have uncovered one of the largest ancient synagogues ever found, built directly alongside a Roman gymnasium and bathhouse complex, confirming a substantial and prosperous Jewish community in the city.' },
+    { basis: 'tradition', text: 'Sardis was famous in antiquity as the capital of King Croesus, proverbial for his wealth, though by the time of Revelation the city\u2019s period of greatest power had passed -- a detail some readers connect to the letter\u2019s warning about appearances outliving real vitality.' },
+  ],
+  spiritual: 'Sardis\u2019s problem was not persecution or false teaching, like several of the other churches -- it was a reputation for life that no longer matched the reality. The letter\u2019s call to "wake up and strengthen what remains" assumes something real is still there to be revived, not only mourned.',
+  application: ['Read Revelation 3:1-6 and honestly consider whether any part of your own life -- a habit, a relationship, a practice of faith -- has become more reputation than reality.', 'Notice the letter\u2019s call to "strengthen what remains" rather than start over entirely -- consider what in your own faith is worth reviving rather than abandoning.', 'Consider Sardis\u2019s history as a once-great, now-diminished capital, and what it means to build a life (or a church) on substance rather than past reputation.'],
+  topics: ['Seven churches', 'Spiritual complacency', 'Renewal', 'Revelation'], characters: ['John'], miracles: [], events: ['The letter to Sardis'],
+  prayerAnchors: ['reputation of being alive', 'wake up'],
+  scripture: [
+    { reference: 'Revelation 3:1-6', summary: 'Christ rebukes Sardis for a reputation of spiritual life that masks real deadness, calling the church to "wake up and strengthen what remains."' },
+    { reference: 'Revelation 3:4-5', summary: 'Christ notes that a few in Sardis "have not soiled their clothes," promising them white garments and acknowledgment before his Father.' },
+    { reference: 'Revelation 1:4-5', summary: 'John addresses his whole letter, including to Sardis, to "the seven churches in the province of Asia," from Christ, the faithful witness.' },
+  ],
+  prayer: 'Lord, you told Sardis they had a reputation of being alive while actually being dead. Examine my own life honestly -- show me anywhere a habit or practice of faith has become more appearance than reality, and give me the humility to wake up and strengthen what still remains rather than defend the reputation. Amen.',
+  reflection: 'Is there a part of your own life -- a habit, a relationship, a practice of faith -- that has become more reputation than reality, the way Sardis\u2019s church had?', reflectionQuestions: ['What does it mean to you that the letter calls Sardis to "strengthen what remains" rather than simply start over -- what do you think is still worth reviving in your own life?', 'How does Sardis\u2019s history as a once-great, now-diminished capital add weight to a letter about appearances outliving real substance?'],
+  interestingFacts: ['Sardis\u2019s excavated synagogue is one of the largest ever found from the ancient world, built directly alongside a Roman gymnasium and bathhouse.', 'Sardis was the capital of the legendarily wealthy King Croesus centuries before the time of Revelation.', 'Sardis is the only one of the seven churches not given a single commendation anywhere in its letter.'],
+};
+
+const philadelphiaChurch: Pack = {
+  ...base, id: 'dev-philadelphia-alasehir', name: 'Philadelphia (modern Alaşehir)', country: 'Turkey', region: 'Western Anatolia', modernSetting: 'The modern Turkish town of Alaşehir, built over and around the ancient city of Philadelphia, one of the seven churches of Revelation',
+  story: [
+    'Philadelphia, like Smyrna, receives no rebuke at all from Christ in Revelation 3:7-13 -- only commendation for keeping his word despite "little strength," and the promise of an "open door that no one can shut."',
+    'Philadelphia sat in an earthquake-prone region, and the city had been devastated by a major earthquake in AD 17 -- rebuilt afterward with imperial Roman assistance. Some readers connect Revelation\u2019s imagery of being made "a pillar in the temple of my God" that will "never again leave it" to a city whose residents had real, lived experience of instability and displacement.',
+    'Modern Alaşehir preserves relatively little of the ancient city compared to some of the other six churches\u2019 sites -- a modest ruin of a once-significant city, itself a quiet illustration of how even faithful communities do not always leave grand physical remains behind.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Revelation 3:7-13 addresses the church at Philadelphia, one of only two of the seven churches to receive no rebuke, commending their faithfulness despite "little strength" and promising an "open door that no one can shut."' },
+    { basis: 'account', text: 'Revelation 3:11 records Christ telling Philadelphia, "I am coming soon. Hold on to what you have, so that no one will take your crown."' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Philadelphia was devastated by a major earthquake in AD 17 and rebuilt with Roman imperial assistance, a historically documented event in a genuinely earthquake-prone region of western Anatolia.' },
+    { basis: 'disputed', text: 'Some readers propose that Revelation\u2019s promise of being made "a pillar" that will "never again leave" the temple specifically speaks to a community with lived experience of earthquake-driven displacement, though this remains an interpretive reading rather than a documented authorial intent.' },
+  ],
+  spiritual: 'Philadelphia is commended not for great strength but for faithfulness despite having "little" -- the promise that follows is not more strength on their own terms, but an open door that no one can shut. Faithfulness with limited resources, not impressive resources, is what the letter commends.',
+  application: ['Read Revelation 3:7-13 and consider an area of your own life where you feel you have "little strength," and what it would mean to remain faithful there anyway rather than waiting until you feel more capable.', 'Consider Philadelphia\u2019s history of earthquake and rebuilding, and what it means to you that Revelation promises permanence ("never again leave") to a community that had known real instability.', 'Notice that the modern remains of ancient Philadelphia are modest compared to several of the other six churches -- consider what this suggests about measuring faithfulness by physical legacy versus by the record Christ himself keeps.'],
+  topics: ['Seven churches', 'Faithfulness', 'Open doors', 'Revelation'], characters: ['John'], miracles: [], events: ['The letter to Philadelphia'],
+  prayerAnchors: ['little strength', 'open door'],
+  scripture: [
+    { reference: 'Revelation 3:7-13', summary: 'Christ commends Philadelphia\u2019s faithfulness despite "little strength," promising an "open door that no one can shut" and lasting permanence as "a pillar."' },
+    { reference: 'Revelation 3:11', summary: 'Christ tells Philadelphia, "I am coming soon. Hold on to what you have, so that no one will take your crown."' },
+    { reference: 'Revelation 1:4-5', summary: 'John addresses his whole letter, including to Philadelphia, to "the seven churches in the province of Asia," from Christ, the faithful witness.' },
+  ],
+  prayer: 'Lord, you commended Philadelphia not for great strength but for faithfulness despite little strength. Where I feel I have too little to offer, remind me that you open doors no one can shut, and that faithfulness with limited resources is what you actually commend. Amen.',
+  reflection: 'Where in your own life do you feel you have "little strength," and what would it mean to remain faithful there anyway rather than waiting until you feel more capable?', reflectionQuestions: ['What does an "open door that no one can shut" mean to you in your own circumstances right now?', 'How does Philadelphia\u2019s history of earthquake and rebuilding add meaning to the promise that a faithful community will be made a permanent pillar?'],
+  interestingFacts: ['Ancient Philadelphia was devastated by a major earthquake in AD 17 and rebuilt with Roman imperial assistance, a historically documented event.', 'Philadelphia and Smyrna are the only two of the seven churches to receive no rebuke at all in Revelation 2-3.', 'Modern Alaşehir preserves comparatively modest physical remains of the ancient city compared to several of the other six churches\u2019 sites.'],
+};
+
+const laodicea: Pack = {
+  ...base, id: 'dev-laodicea-denizli', name: 'Laodicea', country: 'Turkey', region: 'Western Anatolia (near Denizli)', modernSetting: 'The extensively excavated ruins of ancient Laodicea near modern Denizli, Turkey, including a large stadium, theaters, and an ancient water-supply system',
+  story: [
+    'Laodicea receives the most famous image among the seven letters: "I know your deeds, that you are neither cold nor hot... because you are lukewarm... I am about to spit you out of my mouth" (Revelation 3:15-16) -- a city whose wealth and self-sufficiency ("I am rich... I do not need a thing") masked, in Christ\u2019s assessment, real spiritual poverty.',
+    'Laodicea was a genuinely wealthy banking and textile center in antiquity, famous for black wool garments and an eye salve exported widely -- details Revelation 3:17-18 appears to deliberately invert, telling the proud, wealthy, self-medicating city that it is actually "wretched, pitiful, poor, blind and naked," and needs gold, white clothes, and salve from Christ instead.',
+    'Archaeologists have proposed that Laodicea\u2019s water supply, piped in from hot springs at nearby Hierapolis, arrived lukewarm by the time it reached the city -- a detail some readers connect directly to the letter\u2019s famous "lukewarm" image, since Laodicea had neither the hot therapeutic springs of Hierapolis nor the cold fresh water of nearby Colossae.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Revelation 3:14-22 addresses the church at Laodicea, rebuking their self-satisfied "lukewarm" faith and proud self-sufficiency, and calling them to genuine repentance.' },
+    { basis: 'account', text: 'Revelation 3:20 records Christ telling Laodicea, "I stand at the door and knock. If anyone hears my voice and opens the door, I will come in."' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Laodicea was a genuinely wealthy ancient banking and textile center, documented for black wool garments and an exported eye salve -- both apparently directly referenced and inverted in Revelation 3:17-18\u2019s imagery of spiritual poverty, blindness and nakedness.' },
+    { basis: 'disputed', text: 'Some archaeologists propose that Laodicea\u2019s piped water supply, arriving lukewarm from the hot springs at nearby Hierapolis, directly informs the letter\u2019s famous "lukewarm" image, though this remains an interpretive connection rather than a certainty stated in the text itself.' },
+  ],
+  spiritual: 'Laodicea\u2019s danger was not persecution or doctrinal error like some of the other churches -- it was self-sufficiency so complete it could no longer recognize its own need. "I am rich, I have acquired wealth" is answered with "you do not realize you are wretched" -- yet the letter ends not with abandonment but an invitation: "I stand at the door and knock," Christ still pursuing a church that no longer thought it needed him.',
+  application: ['Read Revelation 3:14-22 and honestly consider whether comfort or self-sufficiency in your own life has ever dulled your own sense of needing God, the way Laodicea\u2019s wealth had.', 'Notice how precisely the letter inverts Laodicea\u2019s own civic pride -- its banking wealth, its wool, its eye salve -- back at the church as spiritual poverty, blindness and nakedness; consider what a similarly precise inversion of your own points of pride might look like.', 'Consider the proposed detail of Laodicea\u2019s lukewarm piped water, neither the hot springs of Hierapolis nor the cold water of Colossae, and what it means to you to be told your own faith is neither refreshing nor healing but merely tepid.'],
+  topics: ['Seven churches', 'Lukewarmness', 'Self-sufficiency', 'Revelation'], characters: ['John'], miracles: [], events: ['The letter to Laodicea'],
+  prayerAnchors: ['neither cold nor hot', 'I stand at the door and knock'],
+  scripture: [
+    { reference: 'Revelation 3:14-22', summary: 'Christ rebukes Laodicea\u2019s lukewarm, self-satisfied faith -- "neither cold nor hot" -- and calls the proud, wealthy church to recognize its real spiritual poverty.' },
+    { reference: 'Revelation 3:20', summary: 'Christ tells Laodicea, "I stand at the door and knock. If anyone hears my voice and opens the door, I will come in."' },
+    { reference: 'Colossians 4:16', summary: 'Paul instructs his letter to the Colossians to also be read in the neighboring church at Laodicea, confirming an early Christian community there.' },
+  ],
+  prayer: 'Lord, Laodicea was neither cold nor hot, and said "I am rich, I do not need a thing," while you told them they were actually wretched, poor and blind. Where my own comfort has dulled my sense of needing you, open my eyes. You say, "I stand at the door and knock" -- give me the honesty to let you in rather than hide behind my own self-sufficiency. Amen.',
+  reflection: 'Has comfort or self-sufficiency in your own life ever dulled your sense of needing God, the way Laodicea\u2019s wealth seems to have?', reflectionQuestions: ['What would a precise inversion of your own points of pride -- the way Laodicea\u2019s wealth, wool and eye salve were inverted back as spiritual poverty, nakedness and blindness -- look like for you?', 'What does the image of Christ standing at the door and knocking, even of a self-satisfied church, suggest about how persistent his pursuit is even when it is not wanted?'],
+  interestingFacts: ['Laodicea was famous in antiquity for black wool garments and an exported eye salve, both apparently directly referenced in Revelation 3:17-18\u2019s imagery.', 'Some archaeologists propose Laodicea\u2019s piped-in water supply arrived lukewarm, neither the hot springs of nearby Hierapolis nor the cold water of nearby Colossae -- a detail some connect to the letter\u2019s famous image.', 'Laodicea\u2019s extensively excavated ruins include a large stadium and multiple theaters, reflecting its real historical wealth.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -1130,6 +1392,15 @@ const rows: Row[] = [
   { id: 'dev-nazareth-house-short', title: 'Aerial view of Nazareth', url: 'https://www.youtube.com/shorts/0KGo6Gj2kd4', creator: 'Journey to Holyland', profile: 'https://www.youtube.com/results?search_query=Journey+to+Holyland', method: OEMBED.youtube, pack: nazareth },
   { id: 'dev-corinth-short', title: 'Exploring ancient Corinth', url: 'https://www.youtube.com/shorts/87FvQ5n9Ipo', creator: 'Roadmap2Adventures', profile: 'https://www.youtube.com/results?search_query=Roadmap2Adventures', method: OEMBED.youtube, pack: corinth },
   { id: 'dev-rome-pauls-journey-short', title: 'Where Paul\u2019s journey ended: Rome', url: 'https://www.youtube.com/shorts/_BbnuidXTfI', creator: 'The World Explored', profile: 'https://www.youtube.com/results?search_query=The+World+Explored', method: OEMBED.youtube, pack: rome },
+  { id: 'dev-eden-tigris-euphrates-short', title: 'Where Civilization Began \u2013 Confluence of the Tigris & Euphrates', url: 'https://www.youtube.com/shorts/FR8amwElAS0', creator: 'AYidsTravels', profile: 'https://www.youtube.com/results?search_query=AYidsTravels', method: OEMBED.youtube, pack: eden },
+  { id: 'dev-red-sea-crossing-short', title: 'Egypt\u2019s Red Sea from Above & Below', url: 'https://www.youtube.com/shorts/ylkULGvVLpk', creator: 'Nemo Below', profile: 'https://www.youtube.com/results?search_query=Nemo+Below', method: OEMBED.youtube, pack: redSeaCrossing },
+  { id: 'dev-wilderness-journey-short', title: 'This is Sinai: desert, mountains and the Red Sea coast', url: 'https://www.youtube.com/shorts/lpVca8YB1cw', creator: 'Map Masr', profile: 'https://www.youtube.com/results?search_query=Map+Masr', method: OEMBED.youtube, pack: wildernessJourney },
+  { id: 'dev-upper-room-cenacle-short', title: 'The Cenacle (The Upper Room), Jerusalem', url: 'https://www.youtube.com/shorts/EFzuvjag3z8', creator: 'Discovering Israel', profile: 'https://www.youtube.com/results?search_query=Discovering+Israel', method: OEMBED.youtube, pack: upperRoom },
+  { id: 'dev-smyrna-izmir-short', title: 'The Agora of Smyrna at Night, Izmir', url: 'https://www.youtube.com/shorts/te5cVQPgI5Q', creator: 'DroneUfuk', profile: 'https://www.youtube.com/results?search_query=DroneUfuk', method: OEMBED.youtube, pack: smyrna },
+  { id: 'dev-pergamum-bergama-short', title: 'Pergamon: Ancient Acropolis City Above Bergama', url: 'https://www.youtube.com/shorts/6wc6KpKBYt4', creator: 'ALYS Tours', profile: 'https://www.youtube.com/results?search_query=ALYS+Tours', method: OEMBED.youtube, pack: pergamum },
+  { id: 'dev-sardis-sart-short', title: 'Hidden Symbol of the Gospel on the Sardis Synagogue Floor', url: 'https://www.youtube.com/shorts/Ty4hQ3xmkMc', creator: 'Living Passages', profile: 'https://www.youtube.com/results?search_query=Living+Passages', method: OEMBED.youtube, pack: sardis },
+  { id: 'dev-philadelphia-alasehir-short', title: 'Exploring Turkey: Alaşehir, ancient Philadelphia', url: 'https://www.youtube.com/shorts/394EvH155Hk', creator: 'Mafe Caspillan', profile: 'https://www.youtube.com/results?search_query=Mafe+Caspillan', method: OEMBED.youtube, pack: philadelphiaChurch },
+  { id: 'dev-laodicea-denizli-short', title: 'Laodicea: the Second Largest Ancient City in Turkey', url: 'https://www.youtube.com/shorts/gIc5XThXoi4', creator: '2Geographers', profile: 'https://www.youtube.com/results?search_query=2Geographers', method: OEMBED.youtube, pack: laodicea },
 ];
 
 function ref(url: string): MediaRef {
@@ -1139,12 +1410,12 @@ function ref(url: string): MediaRef {
 }
 
 /**
- * Forty-six development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
+ * Fifty-five development posts about real biblical places: the original ten (YouTube Shorts 4, TikTok 3, Facebook
  * videos 3 -- landscape videos, not confirmed Reels, Instagram 0, no Instagram Reel could be found or verified
  * without a Meta login; see docs/24) plus 5 owner-supplied Facebook Reels (content/sourcing/owner-7-reels.md in
  * the private content repo), added once Priority-1 playback testing confirmed each one genuinely plays as a
  * real video Reel (format 'reel', not the landscape-video or photo-post formats the vertical-only standard
- * withholds), plus 31 YouTube Shorts found by directly discovering real video URLs (searching exact event,
+ * withholds), plus 40 YouTube Shorts found by directly discovering real video URLs (searching exact event,
  * location and Scripture names, not travel-aggregator pages) once that aggregator method was retired for new
  * discovery. Each was confirmed relevant by fetching its own watch page directly -- real title, real channel.
  * A Short's own /shorts/ URL establishes YouTube classifies it as a Short, but not that it actually renders
@@ -1152,11 +1423,13 @@ function ref(url: string): MediaRef {
  * by individually opening and watching the post live (see the live-verification notes below).
  * Eight reuse the app's own existing, already-written packs (Cana, the Jordan River, the Mount of Beatitudes,
  * the feeding of the five thousand, Golgotha for a second Garden Tomb-focused video, the Bethlehem nativity pack,
- * the Sea of Galilee pack, and the Jericho pack); twenty-three (Valley of Elah, Patmos, the Mount of Temptation,
+ * the Sea of Galilee pack, and the Jericho pack); thirty-two (Valley of Elah, Patmos, the Mount of Temptation,
  * Mount Sinai, Mount Nebo, Bethany/Lazarus's tomb, Mount Carmel/Muhraka, the Pool of Siloam, the Pool of Bethesda,
  * Emmaus, the Areopagus, Ephesus, Philippi, Ur of the Chaldeans, the Cave of Machpelah/Hebron, Beersheba, Joseph's
- * granaries in Egypt, the City of David, Solomon's Temple, Babylon, Nazareth, Corinth, Rome) are newly written
- * because no pack existed yet for those canonical events.
+ * granaries in Egypt, the City of David, Solomon's Temple, Babylon, Nazareth, Corinth, Rome, the Garden of Eden,
+ * the Exodus/Red Sea crossing, the wilderness journey, the Upper Room/Cenacle, and four more of the seven
+ * churches of Revelation -- Smyrna, Pergamum, Sardis, Philadelphia and Laodicea) are newly written because no
+ * pack existed yet for those canonical events.
  *
  * Individual live-playback verification in the iOS Simulator (Priority 2, 2026-12-18) found that all three of the
  * app's TikTok dev entries ('dev-golgotha-tiktok', 'dev-nativity-grotto-tiktok', 'dev-bethlehem-tiktok-2')
