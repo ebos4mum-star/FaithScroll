@@ -2483,6 +2483,65 @@ const derbePaul: Pack = {
   interestingFacts: ['Derbe\u2019s location was debated for decades before most scholars settled on a mound near Karaman, Turkey, based on an inscription naming the city found nearby.', 'Derbe was the farthest point of Paul\u2019s first missionary journey before the group began retracing their route homeward.', 'Gaius of Derbe, a disciple presumably made during this visit, later traveled with Paul for years as one of his companions (Acts 20:4).'],
 };
 
+const mountTabor: Pack = {
+  ...base, id: 'dev-mount-tabor-transfiguration', name: 'Mount Tabor', country: 'Israel', region: 'Lower Galilee, near Nazareth', modernSetting: 'Mount Tabor in Lower Galilee, Israel, traditionally venerated as the site of the Transfiguration, including the Church of the Transfiguration at its summit',
+  story: [
+    'Jesus took Peter, James and John up a high mountain by themselves, and was transfigured before them: his face shone like the sun, and his clothes became dazzling white. Moses and Elijah appeared, talking with him -- the Law and the Prophets, standing alongside the one both had pointed toward.',
+    'Peter, overwhelmed, offered to build three shelters, not fully grasping what he was seeing. Then a bright cloud overshadowed them, and a voice from the cloud said, "This is my beloved Son, with whom I am well pleased; listen to him" -- the same words spoken at Jesus\u2019s baptism, now repeated at this turning point before his journey toward Jerusalem and the cross.',
+    'When the moment ended, the disciples saw only Jesus. Coming down the mountain, he told them to tell no one what they had seen until after the Son of Man had risen from the dead -- a glimpse of glory deliberately kept private until its proper time.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Matthew 17:1-8 (also Mark 9:2-8 and Luke 9:28-36) narrates the Transfiguration: Jesus\u2019s appearance changes, Moses and Elijah appear, and a voice from the cloud speaks.' },
+    { basis: 'tradition', text: 'Mount Tabor has been venerated since at least the fourth century as the traditional site of the Transfiguration, though the Gospels themselves name only "a high mountain" without specifying which one.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The current Church of the Transfiguration at Mount Tabor\u2019s summit, completed in 1924, stands on the remains of earlier Byzantine and Crusader-era churches built on the same site, confirming centuries of continuous veneration there.' },
+    { basis: 'disputed', text: 'Scholars debate whether Mount Tabor or Mount Hermon (near Caesarea Philippi, where the preceding events in the Gospel narrative are set) better fits the Gospels\u2019 geography, since the text itself does not name the mountain; this pack follows the long-standing traditional identification while noting it is not textually certain.' },
+  ],
+  spiritual: 'The same voice that spoke "this is my beloved Son" at Jesus\u2019s baptism, before his ministry began, speaks again here, before his journey to the cross begins -- bracketing his public ministry with the same divine affirmation at both ends.',
+  application: ['Peter wanted to stay on the mountain and build shelters, but the moment was not meant to be prolonged or institutionalized -- it was meant to be carried back down into ordinary life; where might you be tempted to cling to a spiritual high rather than let it strengthen you for what comes next?', 'The voice said "listen to him" -- not "worship him from a distance" or "admire him," but listen; consider one specific area of your life where you have not yet actually listened to what Jesus has said.', 'Jesus told the disciples to keep what they saw private until after the resurrection; consider what it means that not every spiritual experience is meant to be shared immediately, but held and understood first.'],
+  topics: ['The Transfiguration', 'Peter, James and John', 'Moses and Elijah'], characters: ['Jesus', 'Peter', 'James', 'John', 'Moses', 'Elijah'], miracles: ['The Transfiguration'], events: ['The Transfiguration'],
+  prayerAnchors: ['listen to him', 'dazzling white'],
+  scripture: [
+    { reference: 'Matthew 17:1-8', summary: 'Jesus is transfigured before Peter, James and John; Moses and Elijah appear, and a voice from the cloud calls Jesus the beloved Son and says, "listen to him."' },
+    { reference: 'Mark 9:2-8', summary: 'Mark\u2019s account of the same event, noting Jesus\u2019s clothes became dazzling white, whiter than anyone on earth could bleach them.' },
+    { reference: 'Luke 9:28-36', summary: 'Luke\u2019s account adds that Moses and Elijah spoke with Jesus about his coming departure, which he was about to accomplish in Jerusalem.' },
+  ],
+  prayer: 'Lord, on the mountain, Jesus\u2019s clothes became dazzling white, and a voice called him your beloved Son, saying simply, listen to him -- not merely admire him from a distance. Teach me to actually listen, not just admire, and to let his glory strengthen me for the ordinary road ahead rather than something I only want to stay and gaze at. Amen.',
+  reflection: 'Where might you be tempted to cling to a spiritual high rather than let it strengthen you for what comes next, the way Peter wanted to stay on the mountain and build shelters?', reflectionQuestions: ['What is one specific area of your life where you have not yet actually listened to what Jesus has said, given the voice\u2019s instruction was simply "listen to him"?', 'What does it mean that not every spiritual experience is meant to be shared immediately, given Jesus told the disciples to keep what they saw private until after the resurrection?'],
+  interestingFacts: ['The current Church of the Transfiguration at Mount Tabor\u2019s summit was completed in 1924 and stands on the remains of earlier Byzantine and Crusader churches.', 'The Gospels themselves never name the specific mountain of the Transfiguration; Mount Tabor is a tradition dating to at least the fourth century.', 'The voice from the cloud echoes almost word for word the voice heard at Jesus\u2019s baptism (Matthew 3:17), bracketing his public ministry at both ends.'],
+};
+
+const bethsaidaPeter: Pack = {
+  ...base, id: 'dev-bethsaida-peter-andrew-philip', name: 'Bethsaida', country: 'Israel', region: 'Northeastern shore of the Sea of Galilee', modernSetting: 'The archaeological site of et-Tell (or nearby Araj), near the northeastern shore of the Sea of Galilee, generally identified as ancient Bethsaida',
+  story: [
+    'Bethsaida was the hometown of Peter, Andrew and Philip -- three of Jesus\u2019s twelve disciples all came from this single fishing village on the Sea of Galilee, a striking concentration for such a small place.',
+    'It was near Bethsaida that Jesus healed a blind man in a particularly gradual, two-stage miracle: Jesus spit on the man\u2019s eyes, and he first saw people "like trees, walking," then Jesus touched his eyes again and his sight was fully restored -- one of the few healings in the Gospels that did not happen instantly.',
+    'Jesus also pronounced a specific, sobering judgment on Bethsaida along with Chorazin and Capernaum, saying that if the miracles done there had been done in Tyre and Sidon, those cities would have repented -- naming real unbelief in a place that had seen real, undeniable miracles.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'John 1:44 and John 12:21 identify Bethsaida as the hometown of Peter, Andrew and Philip.' },
+    { basis: 'account', text: 'Mark 8:22-26 narrates the gradual, two-stage healing of a blind man near Bethsaida.' },
+    { basis: 'account', text: 'Matthew 11:21 and Luke 10:13 record Jesus\u2019s pronouncement of judgment on Bethsaida for its unbelief despite the miracles performed there.' },
+  ],
+  historicalContext: [
+    { basis: 'disputed', text: 'It is debated among archaeologists whether Bethsaida\u2019s exact location is the mound of et-Tell, the identification most have historically favored, or nearby el-Araj, which a more recent excavation has proposed as an alternative candidate; the matter remains actively researched.' },
+    { basis: 'disputed', text: 'Because two sites both claim to be ancient Bethsaida, with ongoing excavation at both, this pack does not assert a single settled identification, consistent with the genuine, unresolved state of the archaeological debate.' },
+  ],
+  spiritual: 'The blind man\u2019s healing happened in two distinct stages, not instantly -- a rare, deliberately gradual miracle that pictures how spiritual sight itself can come into clearer and clearer focus over time, rather than all at once.',
+  application: ['The blind man at Bethsaida first saw indistinctly -- "people, like trees, walking" -- before his sight was fully restored; where in your own spiritual life might you need to keep trusting a gradual process rather than expect everything to become clear all at once?', 'Jesus pronounced real judgment on Bethsaida specifically because of the miracles it had seen without responding in repentance; consider what it means to have witnessed real evidence of God\u2019s work in your own life and ask honestly whether you have actually responded to it.'],
+  topics: ['Peter, Andrew and Philip', 'Healing', 'Unbelief'], characters: ['Jesus', 'Peter', 'Andrew', 'Philip', 'The blind man'], miracles: ['Healing of the blind man at Bethsaida'], events: ['Healing the Blind Man at Bethsaida'],
+  prayerAnchors: ['trees, walking', 'fully restored'],
+  scripture: [
+    { reference: 'John 1:44', summary: 'Bethsaida is identified as the hometown of Philip, Andrew and Peter.' },
+    { reference: 'Mark 8:22-26', summary: 'Jesus heals a blind man near Bethsaida in two stages: first seeing people "like trees, walking," then his sight is fully restored.' },
+    { reference: 'Matthew 11:20-24', summary: 'Jesus pronounces judgment on Bethsaida, Chorazin and Capernaum for their unbelief despite the miracles performed there.' },
+  ],
+  prayer: 'Lord, at Bethsaida, a blind man\u2019s sight came back in stages -- first blurred, seeing people like trees, walking, and then fully restored. Teach me to trust your gradual work in my own life rather than demand everything become clear all at once. And where I have seen real evidence of your work and not yet fully responded, convict me honestly, the way you confronted Bethsaida\u2019s own unbelief. Amen.',
+  reflection: 'Where in your own spiritual life might you need to keep trusting a gradual process rather than expect everything to become clear all at once, the way the blind man at Bethsaida first saw only indistinctly?', reflectionQuestions: ['Have you witnessed real evidence of God\u2019s work in your own life, and have you actually responded to it, given Jesus\u2019s specific judgment on Bethsaida for seeing miracles without repenting?', 'Three of the twelve disciples came from the same small village of Bethsaida; what does it suggest that God sometimes concentrates significant calling in one unremarkable, ordinary place rather than spreading it evenly?'],
+  interestingFacts: ['Three of Jesus\u2019s twelve disciples -- Peter, Andrew and Philip -- all came from the single fishing village of Bethsaida.', 'The healing of the blind man near Bethsaida (Mark 8:22-26) is one of the few healings in the Gospels that happened in two distinct stages rather than instantly.', 'Bethsaida\u2019s exact location remains debated between two excavated sites, et-Tell and el-Araj, both still under active archaeological research.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -2584,6 +2643,8 @@ const rows: Row[] = [
   { id: 'dev-perga-paul-first-journey-short', title: 'Perge Ancient City (Apostle Paul, Alexander The Great, and others were here)', url: 'https://www.youtube.com/shorts/A0jMRDKP_Iw', creator: 'The Remote Traveller', profile: 'https://www.youtube.com/@TheRemoteTraveller', method: OEMBED.youtube, pack: pergaPaul },
   { id: 'dev-mount-ebal-joshua-altar-short', title: 'Filmed from Mount Ebal \u2013 Overlooking Shechem (Nablus)', url: 'https://www.youtube.com/shorts/6Ro49yc18S8', creator: 'Hebrew Truth - Netanel Barak', profile: 'https://www.youtube.com/@nybarak', method: OEMBED.youtube, pack: mountEbal },
   { id: 'dev-derbe-paul-first-journey-short', title: 'Derbe\u2019s Location: Discovering the Ancient City in Turkey', url: 'https://www.youtube.com/shorts/bY1u0SfR5h0', creator: '7xSeventy', profile: 'https://www.youtube.com/@7xseventy90', method: OEMBED.youtube, pack: derbePaul },
+  { id: 'dev-mount-tabor-transfiguration-short', title: 'Mount Tabor | Mount of Transfiguration | Israel', url: 'https://www.youtube.com/shorts/aAGCxMWzeK0', creator: 'Walk the Bible', profile: 'https://www.youtube.com/@WalktheBible', method: OEMBED.youtube, pack: mountTabor },
+  { id: 'dev-bethsaida-peter-andrew-philip-short', title: 'The town of Bethsaida', url: 'https://www.youtube.com/shorts/E0xSgc1tEB0', creator: 'Philip john ch', profile: 'https://www.youtube.com/@Philipjohnch', method: OEMBED.youtube, pack: bethsaidaPeter },
 ];
 
 function ref(url: string): MediaRef {

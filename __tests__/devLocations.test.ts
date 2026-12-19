@@ -8,15 +8,15 @@ import { isVerticalEligible } from '../src/media/classification';
 import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
-  it('has ninety-five posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(95);
+  it('has ninety-seven posts, real locations only, with official embeds from known providers', () => {
+    expect(DEV_LOCATION_POSTS).toHaveLength(97);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
-    // Priority-1 playback testing, plus 80 directly-discovered YouTube Shorts added after the aggregator
+    // Priority-1 playback testing, plus 82 directly-discovered YouTube Shorts added after the aggregator
     // method was retired): Instagram could not be sourced or verified.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 84, tiktok: 3, facebook: 8, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(95);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(95);
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 86, tiktok: 3, facebook: 8, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(97);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(97);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -55,7 +55,7 @@ describe('development location videos', () => {
     // `unsuitable` flag. All 5 owner-supplied additions are true Facebook Reels (format 'reel'), so none of
     // them are excluded by this rule.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(87);
+    expect(shown.length).toBe(89);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
