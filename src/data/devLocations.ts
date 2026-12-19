@@ -2425,6 +2425,64 @@ const pergaPaul: Pack = {
   interestingFacts: ['Perge\u2019s excavated Roman theater, stadium, and colonnaded street are among the best-preserved classical ruins in Turkey.', 'John Mark, whose departure at Perga caused lasting tension, is traditionally credited as the author of the Gospel of Mark.', 'Perga is also associated by tradition with the early life of Saint Paul\u2019s companion Timothy, though this is a later tradition, not stated directly in Acts.'],
 };
 
+const mountEbal: Pack = {
+  ...base, id: 'dev-mount-ebal-joshua-altar', name: 'Mount Ebal', country: 'West Bank', region: 'Overlooking Nablus (ancient Shechem), facing Mount Gerizim', modernSetting: 'Mount Ebal, overlooking the city of Nablus in the West Bank, facing Mount Gerizim across the valley of ancient Shechem',
+  story: [
+    'Mount Ebal, facing Gerizim across the valley of ancient Shechem, was designated the mountain of curses -- the place where six tribes of Israel stood to pronounce the consequences of disobedience to the Law, while six stood on Gerizim for blessing (Deuteronomy 27:11-13).',
+    'But Ebal was not only the mountain of curses: it was also where Joshua built an altar of uncut stones, exactly as Moses had commanded, and offered burnt offerings and peace offerings to the Lord -- then had the Law written on the stones and read aloud to the whole assembly, foreigners included (Joshua 8:30-35).',
+    'In the 1980s, archaeologists excavated a large stone structure on Mount Ebal that some identify as the remains of this very altar; more recently, a small folded lead tablet recovered from material at the site has become the subject of active scholarly debate over whether it bears an early inscribed curse formula -- a genuinely disputed claim, not a settled one.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Joshua 8:30-35 narrates Joshua building an altar on Mount Ebal, offering sacrifices, and reading the Law aloud to all Israel, exactly as Moses had commanded (Deuteronomy 27:4-8).' },
+    { basis: 'account', text: 'Deuteronomy 27:11-13 designates Ebal as the mountain from which six tribes would pronounce the curses for disobedience.' },
+  ],
+  historicalContext: [
+    { basis: 'disputed', text: 'It is debated among scholars whether the large stone structure archaeologist Adam Zertal excavated on Mount Ebal in the 1980s is genuinely the Iron Age altar described in Joshua 8; some propose the identification fits, but not every scholar accepts it.' },
+    { basis: 'disputed', text: 'It is actively debated among scholars whether a small folded lead tablet recovered from wet-sifted material at the Mount Ebal site genuinely bears a readable, ancient Hebrew curse-formula inscription; some researchers propose this reading, but the claim has not achieved scholarly consensus, and this pack treats it explicitly as a disputed, unresolved claim.' },
+  ],
+  spiritual: 'Ebal, the mountain of curses, was also the mountain where Joshua built an altar for sacrifice and the Law was read aloud to everyone, Israelite and foreigner alike -- judgment and the means of atonement and instruction stood on the very same ground.',
+  application: ['Consider that the mountain of curses was also where Joshua built an altar and offered sacrifice -- judgment and the provision for atonement stood on the same ground; where in your own life do you need to hold both the reality of consequence and the reality of grace together, rather than only one?', 'Joshua had the Law read aloud to the whole assembly, "including the foreigner" (Joshua 8:35) -- not a private ceremony for insiders only; consider who in your own life might need to be included, not excluded, from something meaningful to you.'],
+  topics: ['Joshua', 'The Law', 'Blessing and curse'], characters: ['Moses', 'Joshua'], miracles: [], events: ['Blessings and Curses at Gerizim and Ebal'],
+  prayerAnchors: ['built an altar', 'uncut stones'],
+  scripture: [
+    { reference: 'Deuteronomy 27:4-8', summary: 'Moses commands that Israel build an altar of uncut stones on Mount Ebal once they enter the land.' },
+    { reference: 'Joshua 8:30-35', summary: 'Joshua builds the altar on Mount Ebal, offers sacrifices, and reads all the words of the Law to the whole assembly.' },
+    { reference: 'Deuteronomy 27:11-13', summary: 'Moses designates Ebal as the mountain from which six tribes pronounce the curses for disobedience.' },
+  ],
+  prayer: 'Lord, on Ebal, the mountain of curses, Joshua still built an altar of uncut stones and read your Law aloud to everyone, including the foreigner among them. Let me hold both truths together in my own life: the real weight of consequence, and the real provision you make for atonement and inclusion, never one without the other. Amen.',
+  reflection: 'Where in your own life do you need to hold both the reality of consequence and the reality of grace together, the way judgment and the altar stood on the very same mountain at Ebal?', reflectionQuestions: ['Who in your own life might need to be included, not excluded, from something meaningful to you, the way Joshua had the Law read aloud to the whole assembly, "including the foreigner" (Joshua 8:35)?', 'The Mount Ebal curse-tablet claim remains genuinely disputed among scholars; how do you distinguish a real archaeological finding from a claim that is still being actively debated, in this and other cases?'],
+  interestingFacts: ['Mount Ebal and Mount Gerizim face each other directly across the valley where ancient Shechem once stood.', 'Archaeologist Adam Zertal excavated a large stone structure on Mount Ebal in the 1980s that he identified as an Iron Age altar.', 'A small folded lead tablet recovered from the Mount Ebal site is the subject of active, unresolved scholarly debate over whether it bears an ancient inscribed curse formula.'],
+};
+
+const derbePaul: Pack = {
+  ...base, id: 'dev-derbe-paul-first-journey', name: 'Derbe', country: 'Turkey', region: 'Karaman Province, south-central Turkey', modernSetting: 'The archaeological mound near Karaman, Turkey, generally identified as ancient Derbe',
+  story: [
+    'After Paul was stoned and left for dead at Lystra, he got up, went back into the city, and the next day left for Derbe with Barnabas -- the farthest point reached on his first missionary journey before the group began retracing their steps homeward.',
+    'Luke records simply that at Derbe, "they preached the gospel to that city and made many disciples" -- a quiet, encouraging note after the violence at Lystra, and the turning point where the journey began heading back through the very cities they had already visited.',
+    'Derbe is also named later as the hometown of Gaius, one of Paul\u2019s traveling companions on a later journey (Acts 20:4) -- a small, specific detail suggesting the disciples made at Derbe this first time remained connected to Paul\u2019s ministry for years afterward.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Acts 14:20-21 records Paul and Barnabas arriving at Derbe after Lystra, preaching the gospel, and making many disciples there.' },
+    { basis: 'account', text: 'Acts 20:4 names Gaius of Derbe among Paul\u2019s companions on a later journey, suggesting a lasting connection to the disciples made there.' },
+  ],
+  historicalContext: [
+    { basis: 'disputed', text: 'Derbe\u2019s precise location was debated for decades; most scholars now propose it sat at a mound (Kerti Hüyük) near Karaman, based on an inscription discovered in the area naming the city, though full certainty is limited by how little of the site has been excavated.' },
+    { basis: 'disputed', text: 'Because Derbe has not been extensively excavated, relatively little is known archaeologically about the city in Paul\u2019s own time beyond its general location, and some scholars continue to debate the exact identification of the site.' },
+  ],
+  spiritual: 'After the violence at Lystra, Derbe is recorded with striking plainness -- no drama, no conflict, simply that they preached and many became disciples; not every place Paul visited produced a dramatic story, but every place still produced real fruit.',
+  application: ['After the violence of being stoned at Lystra, Paul\u2019s time at Derbe is recorded with simple, undramatic fruitfulness -- "they preached the gospel... and made many disciples"; where in your own life might faithfulness look quiet and ordinary rather than dramatic, right after a hard season?', 'Gaius of Derbe later traveled with Paul for years (Acts 20:4); consider the lasting, long-term fruit of a single visit or conversation whose full impact you may not see for years.'],
+  topics: ['Paul\u2019s first missionary journey', 'Discipleship'], characters: ['Paul', 'Barnabas', 'Gaius of Derbe'], miracles: [], events: ['Paul and Barnabas Sent Out'],
+  prayerAnchors: ['made many disciples', 'preached the gospel'],
+  scripture: [
+    { reference: 'Acts 14:19-20', summary: 'Paul is stoned and left for dead at Lystra, then gets up and goes on to Derbe the next day.' },
+    { reference: 'Acts 14:21', summary: 'At Derbe, Paul and Barnabas preach the gospel and make many disciples.' },
+    { reference: 'Acts 20:4', summary: 'Gaius of Derbe is later named among Paul\u2019s traveling companions, years after this first visit.' },
+  ],
+  prayer: 'Lord, after the violence Paul faced at Lystra, Derbe is recorded with simple, quiet fruitfulness -- they preached the gospel and made many disciples, nothing more dramatic than that. Let me trust that ordinary faithfulness, right after a hard season, still produces real and lasting fruit, even when I cannot see it right away. Thank you for the Gaiuses in my own life -- the quiet fruit of a single conversation that lasted for years. Amen.',
+  reflection: 'Where in your own life might faithfulness look quiet and ordinary rather than dramatic, right after a hard season, the way Paul\u2019s time at Derbe followed immediately after being stoned at Lystra?', reflectionQuestions: ['Who might be a "Gaius" in your own life -- someone whose faith took root through a single conversation or visit whose full, lasting impact you have not yet seen?', 'Derbe was the farthest point of Paul\u2019s first journey before turning back; where in your own life have you reached a far point and had to retrace your steps, and what did you learn on the way back that you could not have learned going forward?'],
+  interestingFacts: ['Derbe\u2019s location was debated for decades before most scholars settled on a mound near Karaman, Turkey, based on an inscription naming the city found nearby.', 'Derbe was the farthest point of Paul\u2019s first missionary journey before the group began retracing their route homeward.', 'Gaius of Derbe, a disciple presumably made during this visit, later traveled with Paul for years as one of his companions (Acts 20:4).'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -2524,6 +2582,8 @@ const rows: Row[] = [
   { id: 'dev-rhegium-paul-voyage-rome-short', title: 'Reggio Calabria along the Strait of Messina', url: 'https://www.youtube.com/shorts/a0005Xzuras', creator: 'Karen\u2019s Travel', profile: 'https://www.youtube.com/@Karens-Travel', method: OEMBED.youtube, pack: rhegiumVoyage },
   { id: 'dev-salamis-cyprus-first-journey-short', title: 'Walking Through the Ancient Ruins of Salamis', url: 'https://www.youtube.com/shorts/ekEevgn_k6w', creator: 'Bible Visheshangal', profile: 'https://www.youtube.com/@biblevisheshangal', method: OEMBED.youtube, pack: salamisCyprus },
   { id: 'dev-perga-paul-first-journey-short', title: 'Perge Ancient City (Apostle Paul, Alexander The Great, and others were here)', url: 'https://www.youtube.com/shorts/A0jMRDKP_Iw', creator: 'The Remote Traveller', profile: 'https://www.youtube.com/@TheRemoteTraveller', method: OEMBED.youtube, pack: pergaPaul },
+  { id: 'dev-mount-ebal-joshua-altar-short', title: 'Filmed from Mount Ebal \u2013 Overlooking Shechem (Nablus)', url: 'https://www.youtube.com/shorts/6Ro49yc18S8', creator: 'Hebrew Truth - Netanel Barak', profile: 'https://www.youtube.com/@nybarak', method: OEMBED.youtube, pack: mountEbal },
+  { id: 'dev-derbe-paul-first-journey-short', title: 'Derbe\u2019s Location: Discovering the Ancient City in Turkey', url: 'https://www.youtube.com/shorts/bY1u0SfR5h0', creator: '7xSeventy', profile: 'https://www.youtube.com/@7xseventy90', method: OEMBED.youtube, pack: derbePaul },
 ];
 
 function ref(url: string): MediaRef {
