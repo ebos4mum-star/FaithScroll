@@ -54,6 +54,9 @@ interface Props {
   /** Real community counts; undefined when the community service is not live (nothing is invented). */
   likeCount?: number;
   commentCount?: number;
+  /** Advances the outer pager to the next post. Only passed when a next post actually exists, so the embed's
+   *  own unavailable/error state can offer "Continue to the next video" exclusively where it is genuinely supported. */
+  onSkipNext?: () => void;
 }
 
 /**
@@ -98,7 +101,7 @@ function PostPageImpl(p: Props) {
         ) : p.mounted && p.post.slides?.length ? (
           <Slideshow slides={p.post.slides} width={laid.mediaW} height={laid.mediaH} active={p.active} title={p.post.title} />
         ) : p.mounted ? (
-          <EmbedPlayer media={m} width={laid.mediaW} height={laid.mediaH} active={p.active} muted={p.muted} onMutedChange={p.onMutedChange} onStatus={onStatus} onMetric={p.onMetric} onProgress={setProgress} />
+          <EmbedPlayer media={m} width={laid.mediaW} height={laid.mediaH} active={p.active} muted={p.muted} onMutedChange={p.onMutedChange} onStatus={onStatus} onMetric={p.onMetric} onProgress={setProgress} onSkipNext={p.onSkipNext} />
         ) : (
           <View style={{ width: laid.mediaW, height: laid.mediaH }}><MediaLoading label="Getting ready\u2026" /></View>
         )}

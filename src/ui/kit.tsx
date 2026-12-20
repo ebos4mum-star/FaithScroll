@@ -2,7 +2,11 @@ import { useReducedMotion } from './motion';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon, type IconName } from './Icon';
-import { colors, lazyStyles, serif, radius, space, stage, type } from '../theme';
+import { colors, getScheme, lazyStyles, serif, radius, space, stage, type } from '../theme';
+
+/** Brief §8: empty states use forest-green headline text in light mode specifically (not the app's
+ *  usual charcoal), alongside the existing gold accent; dark mode keeps the app's own existing theme text color. */
+const FOREST_GREEN = '#2B3C33';
 
 export function ScreenTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: React.ReactNode }) {
   return (
@@ -169,7 +173,7 @@ export const k = lazyStyles(() => StyleSheet.create({
   eyebrow: { color: colors.gold, fontSize: type.caption, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase' },
   state: { alignItems: 'center', paddingVertical: space.xl, paddingHorizontal: space.lg, gap: space.sm },
   stateIcon: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
-  stateTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, textAlign: 'center' },
+  stateTitle: { color: getScheme() === 'light' ? FOREST_GREEN : colors.text, fontFamily: serif, fontSize: type.title, textAlign: 'center' },
   stateText: { color: colors.textDim, fontSize: type.body, lineHeight: 21, textAlign: 'center', maxWidth: 420 },
   cover: { borderRadius: radius.lg, padding: space.lg, overflow: 'hidden' },
   coverSun: { position: 'absolute', right: space.lg, top: space.lg, width: 34, height: 34, borderRadius: 17, opacity: 0.32 },

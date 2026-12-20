@@ -36,7 +36,7 @@ import { LegalScreen } from './LegalScreen';
 import { LEGAL_DOCS } from '../legal/content';
 import { NotificationsScreen } from './NotificationsScreen';
 import { useCommunity } from '../community/context';
-import { BackBar, Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section, k } from '../ui/kit';
+import { BackBar, Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section, StateCard, k } from '../ui/kit';
 import { Column } from '../feed/Publication';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
@@ -154,7 +154,7 @@ function Saved({ stores, posts, onOpenPost, back }: { stores: Stores; posts: Pos
   return (
     <Sub title="Saved posts" back={back}>
       {loadErr}
-      {!list.length && <Empty text="Tap Save under any post in Home and it will appear here." />}
+      {!list.length && <StateCard icon="save" title="Keep what speaks to you." text="Save meaningful videos and return to them whenever you need." action={{ label: 'Explore videos', onPress: back }} />}
       {list.map((p) => <Pressable key={p.id} onPress={() => onOpenPost(p.id)} accessibilityRole="button"><Card><Text style={st.menuT}>{p.title}</Text><Text style={st.menuD}>{p.sourcePlatform} · {p.biblicalLocation}</Text></Card></Pressable>)}
     </Sub>
   );

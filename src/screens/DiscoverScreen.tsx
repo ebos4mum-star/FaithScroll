@@ -6,7 +6,7 @@ import { getStores } from '../db/open';
 import { POSTS } from '../data/posts';
 import { buildFacets, postsFor, searchCatalog, FACET_LABEL, FACET_ORDER, type FacetKind } from '../discover';
 import { usableCoverImage } from '../content/coverImage';
-import { Card, Cover, Eyebrow, Pill, ScreenTitle, Section, StateCard, k } from '../ui/kit';
+import { Button, Card, Cover, Eyebrow, Pill, ScreenTitle, Section, StateCard, k } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, serif, radius, space, type } from '../theme';
 import { InfoSheet, type SheetKind } from '../feed/Sheets';
@@ -75,7 +75,12 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
               <Pill key={f.kind + f.value} label={`${f.value} · ${FACET_LABEL[f.kind]}`} onPress={() => { setKind(f.kind); setQ(''); const bp = f.kind === 'scripture' ? parseRef(f.value) : null; if (bp) setPassage(bp); else setValue(f.value); }} />
             ))}
             {search.posts.map((p) => <PostRow key={p.id} post={p} watched={watchedIds.has(p.id)} viewedOnly={viewedOnlyIds.has(p.id)} onPress={() => onOpenPost(p.id)} />)}
-            {!search.facets.length && !search.posts.length && <StateCard icon="search" title="Nothing matched" text="Try a place like “Galilee”, a person like “Peter”, or a topic like “Peace”." />}
+            {!search.facets.length && !search.posts.length && (
+              <View style={{ alignItems: 'center', gap: space.sm }}>
+                <StateCard icon="search" title="Still searching?" text="Try another biblical place, person or Scripture reference." />
+                <Button label="Browse topics" kind="ghost" onPress={() => { setQ(''); setKind('topic'); setValue(null); }} />
+              </View>
+            )}
           </Section>
         ) : (
           <>

@@ -13,6 +13,7 @@ import { BackupError, buildBackup, notesToMarkdown, parseBackup } from './backup
 import { NoteEditor } from './NoteEditor';
 import { isPassageNote } from './snapshot';
 import { safeExternalUrl } from '../community/guard';
+import { useBibleNav } from '../scripture/nav';
 import type { NoteFacets, NoteRecord } from './types';
 
 const when = (t: number) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
@@ -22,6 +23,7 @@ type FacetKind = 'location' | 'scripture' | 'topic';
 
 /** My Bible Notes: view, search, filter, edit, delete, return to post, export and restore. */
 export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPost: (postId: string) => void; refreshKey: number; onExperience?: (reference: string) => void }) {
+  const { openBible } = useBibleNav();
   const [repo, setRepo] = useState<Repository | null>(null);
   const [failed, setFailed] = useState(false);
   const [notes, setNotes] = useState<NoteRecord[]>([]);
@@ -117,7 +119,13 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
         </ScrollView>
 
         {message && <Text style={s.msg}>{message}</Text>}
-        {notes.length === 0 && <StateCard icon="note" title={total === 0 ? 'No notes yet' : 'No notes match'} text={total === 0 ? 'Tap Note on any story to write your first reflection. Notes stay on this device.' : 'Try a different search or clear the filter.'} />}
+        {notes.length === 0 && (
+          total === 0 ? (
+            <StateCard icon="note" title="A place for your thoughts." text="Capture what God's Word means to you." action={{ label: 'Read the Bible', onPress: () => openBible() }} />
+          ) : (
+            <StateCard icon="note" title="No notes match" text="Try a different search or clear the filter." />
+          )
+        )}
 
         {notes.map((n) => {
           const inCatalog = catalogIds.has(n.postId);

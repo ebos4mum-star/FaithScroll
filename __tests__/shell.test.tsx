@@ -46,6 +46,7 @@ beforeEach(async () => {
   const repo = new Repository(db);
   await repo.init(POSTS);
   await repo.setPref('p2.onboarded', '1'); // these shell tests are about the tab bar/feed, not first-launch onboarding (covered separately)
+  await repo.setPref('p2.notifIntroSeen', '1'); // same: not the screen under test here
   const wall = new LocalPrayerWall(db);
   await wall.seedDemo();
   mockStores = { repo, library: new LibraryStore(db), wall };
@@ -65,6 +66,7 @@ describe('App shell', () => {
 
   async function openApp() {
     await (mockStores as { repo: Repository }).repo.setPref('p2.onboarded', '1');
+    await (mockStores as { repo: Repository }).repo.setPref('p2.notifIntroSeen', '1');
     await render(<App />);
     await screen.findByLabelText('Discover');
   }
@@ -167,7 +169,7 @@ describe('App shell', () => {
     await fireEvent.press(screen.getByLabelText('Bible'));
     for (const l of ['Read the Bible', 'Bible notes', 'Bible highlights', 'Bible bookmarks']) expect(await screen.findByLabelText(l)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Bible highlights'));
-    await screen.findByText(/choose a colour/i);
+    await screen.findByText(/Let His Word stay with you/i);
   });
 
   // --- audit PR-02 / PR-06 / UX-04: navigation and state ---

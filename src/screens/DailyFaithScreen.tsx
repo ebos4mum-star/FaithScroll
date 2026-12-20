@@ -304,7 +304,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
       )}
 
       <Section title="Previous journeys">
-        {history.filter((h) => h.date !== today).length === 0 && <Empty text="Your past journeys will appear here." />}
+        {history.filter((h) => h.date !== today).length === 0 && <StateCard icon="daily" title="Every journey begins somewhere." text="Your past journeys and reflections will appear here as you complete them." />}
         {history.filter((h) => h.date !== today).map((h) => {
           const r = reflections.find((x) => x.refDate === h.date);
           return (

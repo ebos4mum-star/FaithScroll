@@ -440,6 +440,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
                 onMore={() => setMorePost(item)}
                 likeCount={engagement[item.id]?.likes}
                 commentCount={engagement[item.id]?.comments}
+                onSkipNext={index < items.length - 1 ? () => listRef.current?.scrollToIndex({ index: index + 1, animated: true }) : undefined}
               />
               {mode === 'chronological' && <ChronoCaption locationId={item.pack.id} selectedEventId={eventOverride[item.id]} onOpenJourney={onOpenJourney} onAdjacentEvent={onAdjacentEvent} />}
             </View>
@@ -463,7 +464,12 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
               <Text style={styles.emptyP}>You have hidden every post, or the catalog is empty. You can bring your suggestions back at any time.</Text>
               <Button label="Reset my suggestions" onPress={() => { void getStores().then((st) => savePrefs(st.repo, { notInterested: [] })).then(() => setReload((n) => n + 1)).catch(() => setReload((n) => n + 1)); }} />
             </View>
-          ) : <ActivityIndicator color={colors.gold} accessibilityLabel="Loading" />}
+          ) : (
+            <View style={{ alignItems: 'center' }} accessibilityLabel="Loading your feed" accessibilityRole="progressbar">
+              <Text style={styles.brandMark} accessibilityElementsHidden>FaithScroll</Text>
+              <ActivityIndicator color={colors.gold} accessibilityElementsHidden />
+            </View>
+          )}
         </View>
       )}
       {shareNote && <View style={styles.toast} pointerEvents="none" accessibilityRole="alert"><Text style={styles.dbErr}>{shareNote}</Text></View>}

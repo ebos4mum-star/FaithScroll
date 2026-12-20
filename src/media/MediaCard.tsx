@@ -7,7 +7,7 @@ import { lazyStyles, radius, serif, space, stage, type } from '../theme';
  * Our own states for the media stage: consent, unavailable, error and loading.
  * These replace the player only while no third-party player is shown, so they never sit over a provider's controls.
  */
-export function MediaCard(p: { width: number; height: number; icon?: IconName; eyebrow?: string; title: string; body: string; cta?: string; onPress?: () => void; secondary?: { label: string; onPress: () => void }; testID?: string }) {
+export function MediaCard(p: { width: number; height: number; icon?: IconName; eyebrow?: string; title: string; body: string; cta?: string; onPress?: () => void; secondary?: { label: string; onPress: () => void }; tertiary?: { label: string; onPress: () => void }; testID?: string }) {
   const compact = p.height < 300;
   return (
     <View style={[st.card, { width: p.width, height: p.height }]} testID={p.testID}>
@@ -19,6 +19,11 @@ export function MediaCard(p: { width: number; height: number; icon?: IconName; e
         {p.cta && p.onPress ? (
           <Pressable style={st.btn} onPress={p.onPress} accessibilityRole="button" accessibilityLabel={p.cta}>
             <Text style={st.btnText}>{p.cta}</Text>
+          </Pressable>
+        ) : null}
+        {p.tertiary ? (
+          <Pressable style={st.btnOutline} onPress={p.tertiary.onPress} accessibilityRole="button" accessibilityLabel={p.tertiary.label}>
+            <Text style={st.btnOutlineText}>{p.tertiary.label}</Text>
           </Pressable>
         ) : null}
         {p.secondary ? (
@@ -60,6 +65,8 @@ const st = lazyStyles(() => StyleSheet.create({
   body: { color: stage.dim, fontSize: type.small, lineHeight: 19, textAlign: 'center' },
   btn: { backgroundColor: stage.gold, paddingHorizontal: space.xl, minHeight: 44, justifyContent: 'center', borderRadius: radius.pill, marginTop: space.sm },
   btnText: { color: stage.onGold, fontWeight: '700', fontSize: type.body },
+  btnOutline: { borderWidth: 1, borderColor: stage.gold, paddingHorizontal: space.xl, minHeight: 44, justifyContent: 'center', borderRadius: radius.pill, marginTop: space.sm },
+  btnOutlineText: { color: stage.gold, fontWeight: '700', fontSize: type.body },
   link: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: space.xs },
   linkText: { color: stage.gold, fontSize: type.small },
   loading: { alignItems: 'center', justifyContent: 'center', gap: space.md, backgroundColor: stage.bg },

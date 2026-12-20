@@ -135,7 +135,7 @@ function LocalList() {
         </Card>
       )}
       {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
-      {list.length === 0 && <StateCard icon="prayer" title="Your prayer list is empty" text="Write a private prayer, or save a request from the Prayer Wall." />}
+      {list.length === 0 && <StateCard icon="prayer" title="Every prayer matters." text="Make space for what is on your heart today." action={{ label: 'Add a prayer', onPress: () => setComposing(true) }} />}
       {list.map((r) => (
         <PrayerCard key={r.id} who={r.authorDisplay} anonymous={r.authorDisplay.toLowerCase().includes('anonymous')} category={r.category} answered={r.status === 'answered'} tag={sourceLabel(r.source) ?? undefined} body={r.body} testimony={r.answerNote ?? undefined}>
           {r.encouragements.map((e) => <Quote key={e.id} by={e.authorDisplay}>{e.body}</Quote>)}

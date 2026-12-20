@@ -10,7 +10,7 @@ import { getStores } from '../db/open';
 import type { Repository } from '../db/repository';
 import type { Post } from '../types';
 import { session, type BibleSeg } from '../state/session';
-import { Empty, Pill, ScreenTitle } from '../ui/kit';
+import { Empty, Pill, ScreenTitle, StateCard } from '../ui/kit';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 
 const SEGS: [BibleSeg, string][] = [['read', 'Read'], ['notes', 'Notes'], ['highlights', 'Highlights'], ['bookmarks', 'Bookmarks']];
@@ -35,8 +35,8 @@ export function BibleHub({ request, onRequestConsumed, active, onPrefsChanged, o
       )}
       {seg === 'read' && <BibleScreen request={req} onRequestConsumed={() => { setReq(null); onRequestConsumed?.(); }} active={active} onPrefsChanged={onPrefsChanged} onDepth={setDeep} posts={posts} onOpenPost={onOpenPost} onOpenJourney={onOpenJourney} />}
       {seg === 'notes' && <NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} onExperience={onExperience} />}
-      {seg === 'highlights' && <Marks kind="highlights" onOpen={open} />}
-      {seg === 'bookmarks' && <Marks kind="bookmarks" onOpen={open} />}
+      {seg === 'highlights' && <Marks kind="highlights" onOpen={open} onBrowse={() => setSeg('read')} />}
+      {seg === 'bookmarks' && <Marks kind="bookmarks" onOpen={open} onBrowse={() => setSeg('read')} />}
     </View>
   );
 }
@@ -45,7 +45,7 @@ interface Item { ref: string; hue?: Hue; at?: number }
 const order = (ref: string) => { const p = parseRef(ref); return p ? [bookIndex(p.book), p.chapter ?? 0, p.verse ?? 0] : [999, 0, 0]; };
 
 /** Your highlighted or bookmarked verses with their text; tap one to open the chapter at that verse. */
-function Marks({ kind, onOpen }: { kind: 'highlights' | 'bookmarks'; onOpen: (ref: string) => void }) {
+function Marks({ kind, onOpen, onBrowse }: { kind: 'highlights' | 'bookmarks'; onOpen: (ref: string) => void; onBrowse: () => void }) {
   const [repo, setRepo] = useState<Repository | null>(null);
   const [state, setState] = useState<ReaderState | null>(null);
   const [text, setText] = useState<Record<string, string>>({});
@@ -77,7 +77,11 @@ function Marks({ kind, onOpen }: { kind: 'highlights' | 'bookmarks'; onOpen: (re
   return (
     <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }}>
       {failed && <Empty text="Your reading marks could not be opened. Nothing was deleted." />}
-      {state && !items.length && <Empty text={kind === 'highlights' ? 'Open a chapter in Read, tap verses and choose a colour. Your highlights appear here.' : 'Open a chapter in Read, tap verses and choose Bookmark. They appear here.'} />}
+      {state && !items.length && (
+        kind === 'highlights'
+          ? <StateCard icon="star" title="Let His Word stay with you." text="Highlight verses that speak to your heart." action={{ label: 'Read Scripture', onPress: onBrowse }} />
+          : <StateCard icon="save" title="Words worth remembering." text="Bookmark meaningful verses and return to them anytime." action={{ label: 'Explore the Bible', onPress: onBrowse }} />
+      )}
       {items.map((it) => (
         <View key={it.ref} style={st.card}>
           <Pressable onPress={() => onOpen(it.ref)} accessibilityRole="button" accessibilityLabel={`Open ${it.ref}`}>

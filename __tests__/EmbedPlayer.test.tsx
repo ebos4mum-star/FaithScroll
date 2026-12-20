@@ -101,7 +101,7 @@ describe('EmbedPlayer lifecycle', () => {
   it('shows an unavailable card for removed/private/embedding-disabled videos', async () => {
     await render(el());
     await msg({ p: 'yt', t: 'error', c: 101 });
-    expect(screen.getByText('This post is no longer available')).toBeTruthy();
+    expect(screen.getByText('This video is unavailable')).toBeTruthy();
     expect(screen.getByText('Open on YouTube')).toBeTruthy();
     expect(screen.queryByTestId('webview')).toBeNull();
   });
@@ -109,7 +109,7 @@ describe('EmbedPlayer lifecycle', () => {
   it('times out a player that never loads and offers retry', async () => {
     await render(el());
     await act(async () => void jest.advanceTimersByTime(LOAD_TIMEOUT_MS + 10));
-    expect(screen.getByText("Couldn't load this post")).toBeTruthy();
+    expect(screen.getAllByText('This video is unavailable').length).toBeGreaterThan(0);
     expect(screen.getByText('Try again')).toBeTruthy();
   });
 
@@ -117,7 +117,7 @@ describe('EmbedPlayer lifecycle', () => {
     await render(el());
     await msg({ p: 'yt', t: 'ready' });
     await act(async () => void jest.advanceTimersByTime(LOAD_TIMEOUT_MS + 10));
-    expect(screen.queryByText("Couldn't load this post")).toBeNull();
+    expect(screen.queryByText('Try again')).toBeNull();
   });
 
   it('never sends commands to providers without a control API', async () => {

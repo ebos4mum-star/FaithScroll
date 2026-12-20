@@ -20,7 +20,7 @@ import { session } from '../state/session';
 import { loadPrefs, savePrefs } from '../state/prefs';
 import { applyReminder, expoReminderAdapter, parseTime, HEART_REMINDER_ID } from '../daily/reminders';
 import { PRAYER_CATEGORIES } from '../prayer/contracts';
-import { Button, Card, Empty, Pill, ScreenTitle, Section } from '../ui/kit';
+import { Button, Card, Empty, Pill, ScreenTitle, Section, StateCard } from '../ui/kit';
 import { Icon, type IconName } from '../ui/Icon';
 import { TopicArt, TOPIC_ART_IDS } from './TopicArt';
 import { ScriptureCard, exportAndShareCard, cardSize, type CardFormat, type CardShape } from './shareCard';
@@ -470,7 +470,7 @@ export function SavedEncouragementList({ stores, onOpenCard }: { stores: Stores;
   const [state, setState] = useState<HeartState | null>(null);
   useEffect(() => { let alive = true; loadHeart(stores.repo).then((h) => alive && setState(h)).catch(() => {}); return () => { alive = false; }; }, [stores]);
   const saved = (state?.savedCards ?? []).map((s_) => ({ s: s_, c: cardById(s_.cardId) })).filter((x): x is { s: SavedEncouragement; c: EncouragementCard } => !!x.c);
-  if (!saved.length) return <Empty text="Tap Save under any encouragement card in For Your Heart and it will appear here." />;
+  if (!saved.length) return <StateCard icon="save" title="Keep what speaks to you." text="Tap Save under any encouragement card in For Your Heart and it will appear here." />;
   const clearAll = () => Alert.alert('Clear all saved encouragement?', 'This removes every card you saved. It does not affect your favorites or history.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Clear all', style: 'destructive', onPress: () => void clearSavedEncouragement(stores.repo).then(setState) }]);
   return (
     <>

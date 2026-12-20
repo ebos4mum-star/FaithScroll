@@ -33,13 +33,16 @@ interface Props {
   onMetric?: (m: PlayerMetric) => void;
   /** 0..1 playback position, only called by a provider whose embed actually reports it. */
   onProgress?: (fraction: number) => void;
+  /** Advances to the next post in the feed. Only passed by callers where a next post genuinely exists
+   *  (src/feed/FeedScreen.tsx), so "Continue to the next video" only ever appears where it is supported. */
+  onSkipNext?: () => void;
 }
 
 /**
  * Provider-agnostic player. The WebView fills the media rectangle exactly; nothing in this
  * component or its parents may be drawn over it (provider terms forbid obscuring controls/attribution).
  */
-export function EmbedPlayer({ media, width, height, active, muted, loop = true, onMutedChange, onStatus, onMetric, onProgress }: Props) {
+export function EmbedPlayer({ media, width, height, active, muted, loop = true, onMutedChange, onStatus, onMetric, onProgress, onSkipNext }: Props) {
   const adapter = adapterFor(media);
   const caps = adapter.capabilities;
   const [state, dispatch] = useReducer(playerReducer, muted, initialPlayerState);
@@ -121,16 +124,18 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
 
   if (state.status === 'unavailable') {
     return (
-      <MediaCard width={width} height={height} icon="close" title="This post is no longer available"
-        body={state.errorMessage ?? 'It may have been removed, made private, or its owner disabled embedding.'}
+      <MediaCard width={width} height={height} icon="close" title="This video is unavailable"
+        body={state.errorMessage ?? 'It may have been removed, made private, or its owner disabled embedding. You can continue your journey.'}
+        cta={onSkipNext ? 'Continue to the next video' : undefined} onPress={onSkipNext}
         secondary={{ label: `Open on ${adapter.displayName}`, onPress: () => Linking.openURL(media.url).catch(() => {}) }} />
     );
   }
   if (state.status === 'error') {
     return (
-      <MediaCard width={width} height={height} icon="help" title="Couldn't load this post"
-        body={state.errorMessage ?? `${adapter.displayName} player error${state.errorCode ? ` (${state.errorCode})` : ''}.`}
+      <MediaCard width={width} height={height} icon="help" title="This video is unavailable"
+        body={state.errorMessage ?? `You can try again or continue your journey. (${adapter.displayName}${state.errorCode ? ` \u00b7 ${state.errorCode}` : ''})`}
         cta="Try again" onPress={() => setAttempt((n) => n + 1)}
+        tertiary={onSkipNext ? { label: 'Continue to the next video', onPress: onSkipNext } : undefined}
         secondary={{ label: `Open on ${adapter.displayName}`, onPress: () => Linking.openURL(media.url).catch(() => {}) }} />
     );
   }
