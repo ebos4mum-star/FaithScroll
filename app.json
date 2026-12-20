@@ -9,6 +9,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.faithscroll.mobile",
+      "appleTeamId": "9RA6G4GC6Q",
       "buildNumber": "1",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -105,12 +106,12 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 200,
+          "imageWidth": 260,
           "resizeMode": "contain",
-          "backgroundColor": "#FBF7EF",
+          "backgroundColor": "#2B3C33",
           "dark": {
             "image": "./assets/splash-icon.png",
-            "backgroundColor": "#0B0A08"
+            "backgroundColor": "#2B3C33"
           }
         }
       ],

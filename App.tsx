@@ -24,6 +24,7 @@ import { initialRoute, isWeb, useBrowserNav } from './src/web/useBrowserNav';
 import { useOnline } from './src/web/useOnline';
 import type { Route } from './src/web/routes';
 import { OnboardingFlow } from './src/onboarding/OnboardingFlow';
+import { BrandSplash } from './src/ui/BrandSplash';
 
 /** Width from which the web build shows a side rail and a centred reel column instead of a phone layout. */
 export const WIDE_BREAKPOINT = 900;
@@ -140,13 +141,15 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   }, [setTab]);
   useBrowserNav({ tab, setTab, openPost, openScripture, focus, enabled: onboarding === 'done' && !IS_PREVIEW });
 
-  // Fresh installs and a Settings → About replay both show onboarding; 'checking' renders a blank frame rather
-  // than guessing, so a returning user never sees so much as a flash of onboarding before it resolves to 'done'.
+  // Fresh installs and a Settings → About replay both show onboarding; 'checking' renders the brand splash
+  // (identical background/artwork to the native launch screen) rather than guessing, so a returning user
+  // never sees so much as a flash of onboarding before it resolves to 'done'.
   if (onboarding !== 'done') {
+    if (onboarding === 'checking') return <BrandSplash />;
     return (
       <SafeAreaView style={styles.root} edges={['top', 'left', 'right', 'bottom']}>
         <StatusBar barStyle="light-content" />
-        {onboarding === 'show' && <OnboardingFlow onDone={finishOnboarding} />}
+        <OnboardingFlow onDone={finishOnboarding} />
       </SafeAreaView>
     );
   }
