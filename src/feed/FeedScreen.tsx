@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, FlatList, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { shareLink } from '../web/share';
 import { Button, StateCard } from '../ui/kit';
 import type { Post } from '../types';
@@ -110,6 +111,10 @@ const cc = StyleSheet.create({
 
 const ENGAGEMENT_TTL_MS = 5 * 60_000;
 export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsumed, suspended = false, onNotesChanged, prefsVersion = 0, onOpenDaily, dailyVersion = 0, onOpenDiscover, onOpenSaved, onOpenSettings, onOpenJourney }: { onOpenDiscover?: () => void; onOpenSaved?: () => void; onOpenSettings?: () => void; onOpenDaily?: () => void; dailyVersion?: number; onJumpConsumed?: () => void; /** Unmounts the player entirely (another tab owns the only WebView). */ suspended?: boolean; prefsVersion?: number; muted: boolean; onMutedChange: (m: boolean) => void; paused: boolean; jumpTo: { postId: string; nonce: number } | null; onNotesChanged: () => void; onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
+  // Added when the phone layout stopped reserving the bottom safe-area inset for the floating glass tab bar
+  // (see App.tsx): keeps this transient toast clear of the physical home indicator and the tab bar, not a
+  // change to the toast itself.
+  const insets = useSafeAreaInsets();
   const [items, setItems] = useState<FeedItem<Post>[]>([]);
   // §10 Discover/Chronological Reel mode: discoverItemsRef holds the normal personalised+trivia order so toggling
   // back from chronological never needs to recompute it; chronological mode itself is a pure reorder of allPosts
@@ -472,7 +477,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
           )}
         </View>
       )}
-      {shareNote && <View style={styles.toast} pointerEvents="none" accessibilityRole="alert"><Text style={styles.dbErr}>{shareNote}</Text></View>}
+      {shareNote && <View style={[styles.toast, { bottom: 24 + insets.bottom }]} pointerEvents="none" accessibilityRole="alert"><Text style={styles.dbErr}>{shareNote}</Text></View>}
       {dbError && (
         <View style={styles.dbBar} accessibilityRole="alert">
           <Text style={styles.dbErr}>Your library could not be opened, so Home is showing the built-in catalog. Notes and saved items are unavailable until it opens.</Text>

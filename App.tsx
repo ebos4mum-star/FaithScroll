@@ -177,10 +177,11 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
 
   return (
     <BibleNavContext.Provider value={bibleNav}>
-    <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={['top', 'left', 'right', 'bottom']}>
-      {/* The safe-area insets (status bar, home indicator) keep FaithScroll's original warm ivory on every tab,
-          Home included: only the reel viewport itself (its own `mediaBg`/`stage.bg`, painted by the player
-          components) is pure black, for immersive vertical playback. */}
+    <SafeAreaView style={[styles.root, wide && { flexDirection: 'row' }]} edges={wide ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']}>
+      {/* The bottom safe-area inset is deliberately NOT reserved here on phone layouts (unlike the wide/web
+          rail layout, which keeps it): the floating glass tab bar needs real screen content -- not a flat
+          reserved strip in `colors.bg` -- extending all the way behind the physical home indicator, the same
+          way Nadiya's own floating bar works. FloatingTabBar computes its own clearance from the inset instead. */}
       <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
       {wide && <Rail tab={tab} setTab={setTab} dailyDone={dailyDone} />}
       {IS_PREVIEW && <View style={styles.preview} pointerEvents="none" accessibilityRole="summary"><Text style={styles.previewText}>Preview · demo community, resets on reload</Text></View>}

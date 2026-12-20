@@ -1,6 +1,7 @@
-import React, { memo, useCallback, useState } from 'react';
+import React, { memo, useCallback, useContext, useState } from 'react';
 import { openExternal } from '../web/openExternal';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { Post } from '../types';
 import { EmbedPlayer, type PlayerMetric } from '../media/EmbedPlayer';
 import type { PlayerStatus } from '../media/playerState';
@@ -75,6 +76,13 @@ interface Props {
  * nothing else is held back, repositioned or hidden for them.
  */
 function PostPageImpl(p: Props) {
+  // The phone layout's SafeAreaView no longer reserves the bottom safe-area inset (the floating glass tab
+  // bar needs genuine full-bleed content behind it, see App.tsx) -- added here so these actions still clear
+  // the physical home indicator and the floating tab bar exactly as before, not the row's own design/position.
+  // Reads the context directly (not the `useSafeAreaInsets` hook, which throws without a provider) so this
+  // page still renders standalone, insets defaulting to zero, wherever it is used or tested without one.
+  const insets = useContext(SafeAreaInsetsContext);
+  const bottomSafeEdge = PLAYER_SAFE_EDGE + (insets?.bottom ?? 0);
   const [status, setStatus] = useState<PlayerStatus>('idle');
   const [expanded, setExpanded] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
@@ -108,7 +116,7 @@ function PostPageImpl(p: Props) {
       </View>
 
       {/* Right-side Reels action rail: a true floating overlay, kept clear of the bottom safe edge. */}
-      <View style={[styles.rail, { bottom: PLAYER_SAFE_EDGE + 130 }]} pointerEvents="box-none">
+      <View style={[styles.rail, { bottom: bottomSafeEdge + 130 }]} pointerEvents="box-none">
         <Action icon="like" filled={p.liked} on={p.liked} count={p.likeCount} label="Like" onPress={p.onLike} hint="Your like is private to this device unless you are signed in to a community account" />
         <Action icon="comment" count={p.commentCount} label="Comment" onPress={p.onComment} hint="Open comments" />
         <Action icon="save" filled={p.saved} on={p.saved} label={p.saved ? 'Saved' : 'Save'} onPress={p.onSave} hint="Stored on this device only" />
@@ -117,7 +125,7 @@ function PostPageImpl(p: Props) {
       </View>
 
       {/* Floating story information + the four distinctive FaithScroll actions, over the lower-left of the video. */}
-      <View style={[styles.bottomWrap, { width: p.width, bottom: PLAYER_SAFE_EDGE }]} pointerEvents="box-none">
+      <View style={[styles.bottomWrap, { width: p.width, bottom: bottomSafeEdge }]} pointerEvents="box-none">
         <Scrim from="bottom" height={280} />
         <View style={styles.bottomContent} pointerEvents="box-none">
           <View style={styles.attrRow} pointerEvents="box-none">
