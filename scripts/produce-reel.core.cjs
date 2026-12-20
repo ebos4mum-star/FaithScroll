@@ -14,7 +14,7 @@ const RECIPE_EXAMPLE = {
   narration: { path: 'audio/example-narration.wav', mode: 'replace' },
   subtitles: { path: 'captions/example.srt', burnIn: true },
   scriptureOverlay: { reference: 'Mark 2:1-12', text: 'Jesus heals the paralyzed man lowered through the roof.', startSec: 1, durationSec: 5 },
-  branding: { logo: 'assets/brand/mark.png', position: 'top-right', slogan: 'You never walk alone.' },
+  branding: { logo: 'assets/brand/mark.png', position: 'top-right', slogan: "You'll never walk alone." },
   attribution: 'Footage: FaithScroll field team',
   thumbnail: { atSec: 1.5 },
 };

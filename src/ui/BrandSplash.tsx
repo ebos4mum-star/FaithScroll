@@ -13,7 +13,7 @@ export function BrandSplash() {
     <View style={styles.root}>
       <Image source={require('../../assets/splash-icon.png')} style={styles.mark} resizeMode="contain" />
       <Text style={styles.wordmark}>FaithScroll</Text>
-      <Text style={styles.slogan}>You never walk alone.</Text>
+      <Text style={styles.slogan}>You'll never walk alone.</Text>
     </View>
   );
 }

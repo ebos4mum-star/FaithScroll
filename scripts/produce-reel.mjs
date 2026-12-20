@@ -28,7 +28,7 @@
 //   "narration": { "path": "audio/narration.wav", "mode": "replace" },  // optional; mode: "replace" | "mix"
 //   "subtitles": { "path": "captions/capernaum.srt", "burnIn": true },  // optional — "Subtitle tracks and burned-in captions"
 //   "scriptureOverlay": { "reference": "Mark 2:1-12", "text": "...", "startSec": 1, "durationSec": 5 }, // optional
-//   "branding": { "logo": "assets/brand/mark.png", "position": "top-right", "slogan": "You never walk alone." }, // optional
+//   "branding": { "logo": "assets/brand/mark.png", "position": "top-right", "slogan": "You'll never walk alone." }, // optional
 //   "attribution": "Footage: Name / Source, used with permission",     // optional, burned in near the end
 //   "thumbnail": { "atSec": 1.5 }                      // optional, default: 1s in
 // }

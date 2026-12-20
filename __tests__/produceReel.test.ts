@@ -36,7 +36,7 @@ describe('Immersive Reel Video Standard: Original Reel production pipeline', () 
   it('builds the Scripture overlay, branding slogan and attribution drawtext filters', () => {
     const filters = buildOverlayFilters(RECIPE_EXAMPLE);
     expect(filters.some((f) => f.includes('Mark 2'))).toBe(true);
-    expect(filters.some((f) => f.includes('You never walk alone'))).toBe(true);
+    expect(filters.some((f) => f.includes("You\\'ll never walk alone"))).toBe(true);
     expect(filters.some((f) => f.includes('FaithScroll field team'))).toBe(true);
   });
 
