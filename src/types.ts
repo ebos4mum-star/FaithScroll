@@ -301,4 +301,13 @@ export interface ProviderAdapter {
   parseMessage(raw: string): PlayerEvent | null;
   /** Hosts the WebView may navigate to in-frame; everything else opens externally. */
   allowedHosts: string[];
+  /**
+   * The provider's own official thumbnail for this reference, if the provider publishes a stable, predictable
+   * one (never fetched, downloaded or re-hosted by FaithScroll \u2014 always a URL on the provider's own CDN).
+   * When present, EmbedPlayer shows a branded tap-to-play preview over it instead of loading the embed
+   * immediately, so the provider's own pre-playback UI (e.g. YouTube's red play button, shown whenever
+   * autoplay is not granted) is never what the viewer actually sees. Absent for a provider without one: that
+   * provider's embed behaves exactly as before (loads immediately, autoplay host-driven as today).
+   */
+  thumbnailUrl?(ref: MediaRef): string | null;
 }

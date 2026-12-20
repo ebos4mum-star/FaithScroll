@@ -87,6 +87,9 @@ describe('PostPage', () => {
     const { rerender } = await render(<PostPage {...baseProps()} mounted={false} />);
     expect(screen.queryByTestId('webview')).toBeNull();
     await rerender(<PostPage {...baseProps()} mounted />);
+    // This post's video is YouTube, which now shows FaithScroll's own branded tap-to-play facade over the
+    // official thumbnail before the WebView mounts (see EmbedPlayer.tsx) \u2014 tap through it, same as a viewer.
+    await act(async () => fireEvent.press(screen.getByLabelText('Play video from YouTube')));
     expect(screen.getByTestId('webview')).toBeTruthy();
   });
 });

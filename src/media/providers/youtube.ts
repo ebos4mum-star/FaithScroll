@@ -49,6 +49,11 @@ export const youtube: ProviderAdapter = {
 
   aspectRatio: (ref) => (ref.format === 'short' ? 9 / 16 : 16 / 9),
 
+  // YouTube's own documented, stable thumbnail CDN (i.ytimg.com) \u2014 the same host every official YouTube
+  // embed and share card loads its thumbnail from. `hqdefault.jpg` is generated for every public video
+  // (unlike `maxresdefault.jpg`, which many videos never get), so it is the one guaranteed to exist.
+  thumbnailUrl: (ref) => `https://i.ytimg.com/vi/${ref.id}/hqdefault.jpg`,
+
   buildSource(ref, opts) {
     const cfg = JSON.stringify({
       videoId: ref.id,

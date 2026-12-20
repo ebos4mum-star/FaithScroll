@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { MediaCard, MediaLoading } from './MediaCard';
-import { colors } from '../theme';
-import { Linking, View } from 'react-native';
+import { colors, lazyStyles, radius } from '../theme';
+import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { Icon } from '../ui/Icon';
 import type { MediaRef, PlayerEvent } from '../types';
 import { adapterFor } from './registry';
 import { initialPlayerState, isRevealed, playerReducer, type PlayerStatus } from './playerState';
@@ -47,6 +48,11 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
   const caps = adapter.capabilities;
   const [state, dispatch] = useReducer(playerReducer, muted, initialPlayerState);
   const [attempt, setAttempt] = useState(0);
+  // Providers with no thumbnailUrl keep today's behaviour exactly: the embed loads immediately and `started`
+  // is true from the first render, so every branch below that checks it is a no-op for them.
+  const thumbnailUrl = adapter.thumbnailUrl?.(media) ?? null;
+  const hasFacade = !!thumbnailUrl;
+  const [started, setStarted] = useState(() => !hasFacade);
   // react-native-webview 14 typings reject a typed ref under React 19 types; only injectJavaScript is needed.
   const webRef = useRef<{ injectJavaScript(js: string): void } | null>(null);
   const t0 = useRef(Date.now());
@@ -55,10 +61,12 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
   activeRef.current = active;
   mutedRef.current = muted;
 
-  // Build source once per media; autoplay is host-driven after `ready`.
+  // Build source once per media; autoplay is host-driven after `ready` for a provider with no facade. A
+  // facade provider instead requests autoplay directly in the first build, since by the time this ever runs
+  // (`started` can only become true from the viewer's own tap below) that tap IS the user gesture requesting it.
   const source = useMemo(
-    () => adapter.buildSource(media, { autoplay: false, muted: true, loop }),
-    [adapter, media, loop],
+    () => adapter.buildSource(media, { autoplay: hasFacade && started, muted: true, loop }),
+    [adapter, media, loop, hasFacade, started],
   );
 
   const run = useCallback(
@@ -69,8 +77,10 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
     [adapter],
   );
 
-  // Lifecycle: mount -> loading, with a hard timeout.
+  // Lifecycle: mount -> loading, with a hard timeout. Held off until `started` so a facade still awaiting a
+  // tap is never counted as "loading" and never times out while the viewer simply hasn't tapped yet.
   useEffect(() => {
+    if (!started) return;
     t0.current = Date.now();
     dispatch({ type: 'LOAD' });
     onMetric?.({ kind: 'mount', provider: media.provider, id: media.id });
@@ -80,7 +90,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
       onMetric?.({ kind: 'unmount', provider: media.provider, id: media.id, ms: Date.now() - t0.current });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [media.provider, media.id, attempt]);
+  }, [media.provider, media.id, attempt, started]);
 
   useEffect(() => onStatus?.(state.status), [state.status, onStatus]);
 
@@ -140,6 +150,25 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
     );
   }
 
+  // A facade not yet tapped never mounts the WebView at all: there is no third-party player yet to overlay,
+  // modify or obstruct \u2014 this stage is entirely FaithScroll's own UI, over the provider's own public thumbnail.
+  if (hasFacade && !started) {
+    return (
+      <Pressable
+        onPress={() => setStarted(true)}
+        style={[fs.wrap, { width, height }]}
+        accessibilityRole="button"
+        accessibilityLabel={`Play video from ${adapter.displayName}`}
+      >
+        <Image source={{ uri: thumbnailUrl! }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <View style={fs.scrim} />
+        <View style={fs.playButton}>
+          <Icon name="play" size={30} color={BRAND_FOREST} filled strokeWidth={0} />
+        </View>
+      </Pressable>
+    );
+  }
+
   const revealed = isRevealed(state.status);
   return (
     <View style={{ width, height, backgroundColor: colors.mediaBg }}>
@@ -178,3 +207,32 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
     </View>
   );
 }
+
+// FaithScroll's brand forest green (matches src/ui/FloatingTabBar.tsx's FOREST constant): used only for the
+// play triangle on FaithScroll's own pre-player facade, never anywhere near the provider's actual embed.
+const BRAND_FOREST = '#2B3C33';
+
+// lazyStyles (not a plain StyleSheet.create): this reads colors.gold, which differs per appearance, and must
+// be re-evaluated on a scheme change rather than frozen at import time (see src/ui/FloatingTabBar.tsx's own
+// "READABILITY FIX" note for the bug this exact mistake caused there).
+const fs = lazyStyles(() => StyleSheet.create({
+  wrap: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#000' },
+  // A soft, even darkening \u2014 not a provider control, just lift for the button and any attribution text
+  // the caller draws over this stage \u2014 so the official thumbnail itself still reads as the background.
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.18)' },
+  playButton: {
+    width: 76,
+    height: 76,
+    borderRadius: radius.pill,
+    backgroundColor: colors.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+    // The triangle glyph optically sits left-of-centre inside a circle; nudge it right to look centred.
+    paddingLeft: 4,
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+}));
