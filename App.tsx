@@ -26,6 +26,7 @@ import type { Route } from './src/web/routes';
 import { OnboardingFlow } from './src/onboarding/OnboardingFlow';
 import { BrandSplash } from './src/ui/BrandSplash';
 import { NotificationIntro } from './src/notifications/NotificationIntro';
+import { FloatingTabBar } from './src/ui/FloatingTabBar';
 
 /** Width from which the web build shows a side rail and a centred reel column instead of a phone layout. */
 export const WIDE_BREAKPOINT = 900;
@@ -207,20 +208,13 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
         {tab === 'daily' && <DailyHub muted={muted} onMutedChange={setMuted} onOpenPost={openPost} onChanged={() => setDailyVersion((v) => v + 1)} onOpenScripture={openScripture} onDiscover={() => setTab('discover')} onReturnToSaved={() => setTab('saved')} version={dailyVersion} />}
       </View>
       </View>
-      {!wide && <View style={styles.bar} accessibilityRole="tablist">
-        {TABS.map((t) => {
-          const on = primaryOf(tab) === t.id;
-          return (
-            <Pressable key={t.id} onPress={() => setTab(t.id)} style={styles.tab} accessibilityRole="tab" accessibilityLabel={t.id === 'daily' && !dailyDone ? 'Daily Faith, today’s session not done' : t.label} accessibilityState={{ selected: on }} aria-selected={on} hitSlop={4}>
-              <View>
-                <Icon name={t.icon} size={22} color={on ? colors.gold : colors.textDim} strokeWidth={on ? 2.2 : 1.75} />
-                {t.id === 'daily' && !dailyDone && <View style={styles.dot} testID="daily-dot" />}
-              </View>
-              <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>{t.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>}
+      {!wide && (
+        <FloatingTabBar
+          items={TABS.map((t) => ({ id: t.id, label: t.label, a11yLabel: t.id === 'daily' && !dailyDone ? 'Daily Faith, today’s session not done' : t.label, icon: t.icon, badge: t.id === 'daily' && !dailyDone }))}
+          selected={primaryOf(tab)}
+          onSelect={(id) => setTab(id as Tab)}
+        />
+      )}
     </SafeAreaView>
     </BibleNavContext.Provider>
   );
@@ -246,10 +240,6 @@ function Rail({ tab, setTab, dailyDone }: { tab: Tab; setTab: (t: Tab) => void; 
 
 const styles = lazyStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  bar: { flexDirection: 'row', backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, paddingBottom: 2 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingTop: space.xs },
-  label: { color: colors.textDim, fontSize: 10.5, marginTop: 3, fontWeight: '600' },
-  dot: { position: 'absolute', top: -1, right: -4, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold, borderWidth: 1, borderColor: colors.surface },
   labelOn: { color: colors.gold, fontWeight: '700' },
   offline: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, backgroundColor: colors.bannerBg, paddingVertical: space.sm, paddingHorizontal: space.md, gap: 2 },
   preview: { position: 'absolute', top: 4, right: 8, zIndex: 9, backgroundColor: colors.oliveSoft, borderRadius: radius.pill, paddingVertical: 2, paddingHorizontal: space.sm, opacity: 0.92 },

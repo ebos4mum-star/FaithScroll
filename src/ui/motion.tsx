@@ -18,6 +18,18 @@ export function useReducedMotion(): boolean {
   return reduced;
 }
 
+/** True when the person has asked their device to reduce transparency (e.g. for the floating tab bar's glass). */
+export function useReduceTransparency(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    AccessibilityInfo.isReduceTransparencyEnabled?.().then((v) => alive && setReduced(!!v)).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener?.('reduceTransparencyChanged', (v: boolean) => setReduced(!!v));
+    return () => { alive = false; sub?.remove?.(); };
+  }, []);
+  return reduced;
+}
+
 export type HapticKind = 'tap' | 'success';
 const PATTERN: Record<HapticKind, number | number[]> = { tap: 8, success: [0, 10, 60, 14] };
 /** Pure decision, exported for tests: which pulse (if any) this platform should play. */
