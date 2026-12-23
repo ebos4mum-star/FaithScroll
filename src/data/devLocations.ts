@@ -3039,11 +3039,6 @@ const UNSUITABLE: Record<string, string> = {
   'dev-antioch-syria-sent-out-short': 'Confirmed this session: live Simulator playback shows this is a graphics/infographic travel-statistics video ("THE BASICS" country facts, "GETTING THERE & AROUND" transit info), not real location footage of Antioch, despite being a legitimate, official, portrait YouTube Short. Replaced for Antioch (Syria) coverage by dev-antioch-syria-st-peter-cave-short.',
   'dev-sea-of-galilee-fb': 'Excluded pending resolved authorization, not a playback issue: docs/02-embedding-permissions-and-restrictions.md (item 7) finds Facebook\u2019s plugin docs describe embedding on websites, and leaves native-app (WebView) use of the Facebook embed unconfirmed. oEmbed returning HTTP 200 only confirms the video is technically embeddable, not that Meta\u2019s terms permit this use. Re-include once that is confirmed in writing or by counsel.',
   'dev-galilee-storm-fb': 'Same unresolved native-app Facebook-embedding authorization as dev-sea-of-galilee-fb (docs/02, item 7); not a playback issue.',
-  'dev-fb-owner-sodom-1': 'Same unresolved native-app Facebook-embedding authorization as dev-sea-of-galilee-fb (docs/02, item 7); not a playback issue \u2014 this one plays fine.',
-  'dev-fb-owner-sodom-2': 'Same unresolved native-app Facebook-embedding authorization as dev-sea-of-galilee-fb (docs/02, item 7); not a playback issue \u2014 this one plays fine.',
-  'dev-fb-owner-jacobswell': 'Same unresolved native-app Facebook-embedding authorization as dev-sea-of-galilee-fb (docs/02, item 7); not a playback issue \u2014 this one plays fine.',
-  'dev-fb-owner-gethsemane': 'Same unresolved native-app Facebook-embedding authorization as dev-sea-of-galilee-fb (docs/02, item 7); not a playback issue \u2014 this one plays fine.',
-  'dev-fb-owner-ascension': 'Same unresolved native-app Facebook-embedding authorization as dev-sea-of-galilee-fb (docs/02, item 7); not a playback issue \u2014 this one plays fine.',
 };
 
 export const DEV_LOCATION_POSTS: Post[] = rows.map((r, i) => {

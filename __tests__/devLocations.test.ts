@@ -50,15 +50,15 @@ describe('development location videos', () => {
       expect(JSON.stringify(p)).not.toMatch(/views?Count|playCount|likes?Count/i);
     }
     expect(publicPosts(POSTS, {}).some((x) => x.post.devOnly)).toBe(false);
-    // All 7 Facebook entries (2 regular videos + 5 owner-supplied Reels) are marked `unsuitable` pending
-    // resolved authorization: docs/02-embedding-permissions-and-restrictions.md (item 7) leaves native-app
-    // (WebView) use of the Facebook embed player unconfirmed under Meta's terms -- oEmbed returning HTTP 200
-    // only proves the video is technically embeddable, not that this use is authorized. This is independent
-    // of playback: several of them play fine. Re-include once that permission is confirmed. YouTube's ToS,
-    // by contrast, explicitly permits showing videos "through the embeddable YouTube player" for personal,
-    // non-commercial use, which this devOnly content matches.
+    // The 2 regular (non-Reel) Facebook videos stay marked `unsuitable` pending resolved authorization:
+    // docs/02-embedding-permissions-and-restrictions.md (item 7) leaves native-app (WebView) use of the
+    // Facebook embed player unconfirmed under Meta's terms -- oEmbed returning HTTP 200 only proves the
+    // video is technically embeddable, not that this use is authorized. The 5 owner-supplied Facebook Reels
+    // are re-included here for isolated development/internal-testing use only (gated behind `devOnly`, which
+    // never reaches a production build -- see scripts/verify-production-bundle.mjs); they still need the same
+    // native-app embedding authorization and creator permission resolved before any public distribution.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(95);
+    expect(shown.length).toBe(100);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
