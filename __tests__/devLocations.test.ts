@@ -8,8 +8,8 @@ import { isVerticalEligible } from '../src/media/classification';
 import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
-  it('has one hundred thirty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(133);
+  it('has one hundred thirty-eight posts, real locations only, with official embeds from known providers', () => {
+    expect(DEV_LOCATION_POSTS).toHaveLength(138);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -31,10 +31,12 @@ describe('development location videos', () => {
     // more authentic Reels into existing packs (Philippi, Persepolis, Thessalonica/Berea); a 4th qualifying
     // find (Reta Alemu's Axum obelisks reel) was held back rather than forced into the Lalibela pack, since
     // Axum's obelisks are a distinct, earlier Aksumite-era site -- logged for a separate Axum pack proposal
-    // instead. Instagram could not be sourced or verified.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 33, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(133);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(133);
+    // instead. Instagram could not be sourced or verified. A further 2 Facebook Reels (Task 3, Aksum and
+    // Nineveh) and 5 more (Task 6, restoring Cana, Jordan, Beatitudes, Tabgha/feeding5000 and Jericho after
+    // their only YouTube Short each fell below the new view floor) were added the same day.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 38, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(138);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(138);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -95,8 +97,13 @@ describe('development location videos', () => {
     // 'dev-fb-aksum-retaalemu' (Reta Alemu, underground burial chambers of the Obelisks of Axum) and
     // 'dev-fb-nineveh-iraqplaces' (IRAQ Places, a tour at the walls of Nineveh, Mosul), both confirmed
     // genuine vertical moving footage clearing the secondary engagement tier.
+    // 5 more Facebook Reels restored coverage for Cana, Jordan, the Mount of Beatitudes, Tabgha/feeding5000
+    // and Jericho (Task 6, 2026-12-23) after each location's only YouTube Short fell below the new view
+    // floor: dev-fb-cana-dimitristours, dev-fb-jordan-visitisrael (primary tier, 14.3K reactions/733
+    // comments), dev-fb-beatitudes-holylandspirit, dev-fb-tabgha-artzabox and dev-fb-jericho-piolopasyal,
+    // all confirmed genuine vertical moving footage.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(30);
+    expect(shown.length).toBe(35);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });

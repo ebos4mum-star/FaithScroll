@@ -12,18 +12,19 @@ describe('sample catalog', () => {
     // itself remains real and fully documented. This test only covers the ten required locations themselves.
     expect(Object.keys(LOCATIONS).sort()).toEqual([...REQUIRED_PACKS].sort());
   });
-  it('the vertical-only video standard withholds the regular (non-Short) YouTube video most of these locations used to have; each still with a post keeps one only via an eligible TikTok or Short', () => {
+  it('the vertical-only video standard withholds the regular (non-Short) YouTube video most of these locations used to have; each still with a post keeps one only via an eligible TikTok, Short or Facebook Reel', () => {
     const used = new Set(POSTS.map((p) => p.pack.id));
     // 'galilee' and 'bethlehem' still have a post because a TikTok (always vertical) also targets that pack;
     // 'gethsemane' keeps a non-dev catalog post independent of the dev YouTube library. 'cana', 'jordan',
     // 'beatitudes', 'feeding5000' and 'jericho' each had only a dev-only YouTube Short, and lost it on
     // 2026-12-23 when the owner's new 1,000,000 verified-view minimum for YouTube Shorts marked all five
     // `unsuitable` for falling short (their verified view counts are in the private content repo's YouTube-
-    // review notes); the rows and their teaching content stay in DEV_LOCATION_POSTS for provenance, but none
-    // is eligible for the active feed until a higher-performing, authentic Short replaces it.
-    // The remaining required locations currently have no eligible post at all (their Scripture, history and
-    // geography remain available directly through LOCATIONS regardless).
-    expect(REQUIRED_PACKS.filter((id) => used.has(id)).sort()).toEqual(['bethlehem', 'galilee', 'gethsemane']);
+    // review notes). The same day (Task 6 restoration), each of those five regained an eligible post via a
+    // newly sourced, genuine native-vertical Facebook Reel clearing the secondary (or, for Jordan, primary)
+    // engagement tier -- see content/sourcing/2026-12-23-restoring-five-locations.md in the private content
+    // repo. The original dev-only YouTube Shorts stay marked unsuitable; the rows and their teaching content
+    // stay in DEV_LOCATION_POSTS for provenance either way.
+    expect(REQUIRED_PACKS.filter((id) => used.has(id)).sort()).toEqual(['beatitudes', 'bethlehem', 'cana', 'feeding5000', 'galilee', 'gethsemane', 'jericho', 'jordan']);
   });
   it('has unique ids', () => expect(new Set(POSTS.map((p) => p.id)).size).toBe(POSTS.length));
 
