@@ -88,8 +88,11 @@ describe('development location videos', () => {
     // provenance, per the owner's instruction not to delete the historical inventory. Only one YouTube Short,
     // 'dev-josephs-granaries-short' (History Piece's "Drone Discovery at Pyramid of Khafre," 3.2M verified
     // views, confirmed native-vertical HD drone footage with no AI-disclosure tag), cleared the new bar.
+    // A 2026-12-23 visual quality review of all 31 Facebook Reels and 3 TikTok videos then found one more
+    // issue: 'dev-fb-patmos-drivethruhistory' is landscape (16:9), not native vertical, so it was also marked
+    // unsuitable, leaving the patmos pack with no active video until a native-vertical replacement is sourced.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(29);
+    expect(shown.length).toBe(28);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });

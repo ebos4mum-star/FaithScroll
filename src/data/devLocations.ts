@@ -66,6 +66,7 @@ const mountOfOlives: Pack = {
     { basis: 'account', text: 'Luke 19:28-44 describes Jesus approaching Jerusalem by the Mount of Olives and weeping over the city; Matthew 24:3 places the teaching about the end of the age on the mountain.' },
     { basis: 'account', text: 'Acts 1:9-12 describes the ascension and says the disciples returned to Jerusalem from "the mount called Olivet", a short Sabbath day’s walk away.' },
     { basis: 'tradition', text: 'Churches on the ridge honour specific spots: the Chapel of the Ascension, the Pater Noster church (the Lord’s Prayer) and Dominus Flevit (the weeping of Jesus).' },
+    { basis: 'disputed', text: 'The Chapel of the Ascension displays a stone slab with an impression venerated by tradition as Jesus\u2019 footprint, left as he ascended. This is a devotional tradition, not a historical or archaeological finding: the stone\u2019s veneration is first attested centuries after the New Testament period, and Acts 1:9-12 itself records no footprint.' },
   ],
   historicalContext: [
     { basis: 'evidence', text: 'The Jewish cemetery on the western slope has been used for burial for roughly three thousand years and is still in use today.' },
@@ -3348,6 +3349,7 @@ const UNSUITABLE: Record<string, string> = {
   'dev-triumphal-entry-mount-of-olives-short': 'Below the new 1,000,000 verified-view minimum adopted 2026-12-23: 1.6K views on YouTube as of 2026-12-23. Hidden from the active feed pending a higher-performing, authentic Short for this location; full record kept in the private content repo\'s YouTube library review.',
   'dev-doubting-thomas-upper-room-short': 'Below the new 1,000,000 verified-view minimum adopted 2026-12-23: 25K views on YouTube as of 2026-12-23. Hidden from the active feed pending a higher-performing, authentic Short for this location; full record kept in the private content repo\'s YouTube library review.',
   'dev-patmos-cave-apocalypse': 'Below the new 1,000,000 verified-view minimum adopted 2026-12-23: 1.2K views on YouTube as of 2026-12-23. Hidden from the active feed pending a higher-performing, authentic Short for this location; full record kept in the private content repo\'s YouTube library review.',
+  'dev-fb-patmos-drivethruhistory': 'Quality review, 2026-12-23: confirmed on Facebook\u2019s own player to be landscape (16:9) footage, not native vertical -- it would show letterboxed with black bars in FaithScroll\u2019s vertical feed, which the owner\u2019s quality standards exclude. Hidden pending a native-vertical replacement for Patmos; this leaves the patmos pack with no active video, matching the owner\u2019s instruction that quantity is not the goal.',
 };
 
 export const DEV_LOCATION_POSTS: Post[] = rows.map((r, i) => {
