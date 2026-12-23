@@ -8,8 +8,8 @@ import { isVerticalEligible } from '../src/media/classification';
 import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
-  it('has one hundred forty posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(140);
+  it('has one hundred forty-seven posts, real locations only, with official embeds from known providers', () => {
+    expect(DEV_LOCATION_POSTS).toHaveLength(147);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -35,10 +35,13 @@ describe('development location videos', () => {
     // Nineveh) and 5 more (Task 6, restoring Cana, Jordan, Beatitudes, Tabgha/feeding5000 and Jericho after
     // their only YouTube Short each fell below the new view floor) were added the same day. 2 more Facebook
     // Reels (Task 5 continued sourcing) restored Capernaum (a second, additional Reel; it already had one)
-    // and Mount Sinai (which had also lost its only YouTube Short to the view floor).
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 40, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(140);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(140);
+    // and Mount Sinai (which had also lost its only YouTube Short to the view floor). 7 more Facebook Reels
+    // (Task 5 continued, 2026-12-23: creator-profile sourcing, not keyword search) added 3 at Petra (new
+    // creator "Petra - Jordan"), 1 more at Sea of Galilee, 1 new Bethphage/Mount-of-Olives find, and 2 at
+    // Bethlehem/Beit Jala (creator "Eastern Christians").
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 47, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(147);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(147);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -109,9 +112,11 @@ describe('development location videos', () => {
     // minimum regardless of view count; re-reviewing all 97 existing YouTube Shorts' actual like counts
     // restored 5 that clear 2,000 likes and pass quality/authenticity (dev-bethany-lazarus-short 3.5K,
     // dev-garden-tomb-short 10K, dev-galilee-walked-water-short 8K, dev-upper-room-cenacle-short 9.7K,
-    // dev-jerusalem-walls-nehemiah-short 11K), bringing shown from 37 to 42.
+    // dev-jerusalem-walls-nehemiah-short 11K), bringing shown from 37 to 42. 7 more Facebook Reels (Task 5
+    // continued, same day) brought it to 49: 3 Petra (1 primary), Sea of Galilee, Bethphage, and 2 at
+    // Bethlehem/Beit Jala (1 primary).
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(42);
+    expect(shown.length).toBe(49);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
