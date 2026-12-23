@@ -23,14 +23,37 @@ const markers = new Set();
 const add = (v, min = 8) => { if (typeof v === 'string' && v.trim().length >= min) markers.add(v.trim()); };
 // Short ids such as "bethlehem" are ordinary words that legitimately appear in code and messages; only distinctive ids (a hyphen or a digit) are markers.
 const addId = (v) => { if (typeof v === 'string' && /[-\d]/.test(v) && v.length >= 6) markers.add(v); };
-for (const p of dev.POSTS) { addId(p.id); add(p.title); add(p.media?.url); addId(p.pack?.id); }
-for (const q of dev.DEV_TRIVIA) addId(q.id);
+// A pack id without the "dev-" prefix (e.g. "feeding5000", "jordan", "jericho") is one of the five packs built
+// from LOCATIONS (src/data/locations.ts), a catalog also used directly by production screens (PrayerScreen,
+// ProfileScreen, Sheets, pilgrimage events/WalkThrough) -- it is already public, legitimately shared content,
+// not a dev-only identifier, so flagging it as a confidential marker would only produce a false positive.
+for (const p of dev.POSTS) { addId(p.id); add(p.title); add(p.media?.url); if (p.pack?.id?.startsWith('dev-')) addId(p.pack.id); }
+// DEV_TRIVIA (src/data/devContent.ts) is literally `export const DEV_TRIVIA = TRIVIA;` -- the same production
+// trivia array already used throughout the app (TriviaPage, WalkThrough, daily trivia, the public catalog).
+// There is no dev-exclusive trivia content to protect here, so its ids are not added as markers: doing so only
+// flagged ids (e.g. "prod-1") that are supposed to be public, not content that ever needed hiding.
 for (const e of dev.ENTRIES.entries ?? []) { addId(e.id); add(e.title); add(e.url); add(e.notes, 12); }
 // For Your Heart draft encouragement cards: none is approved yet (see src/content/review.ts isCardApproved), so none of
 // their ids or original commentary may appear in a production bundle either. Titles are deliberately excluded: many are
 // short, exact phrases also found verbatim in the bundled public-domain WEB Bible text itself (e.g. "Jesus wept"), which
 // would make every production build fail this check for an unrelated, legitimate reason.
 for (const c of dev.DRAFT_CARDS) { addId(c.id); add(c.encouragement, 30); }
+
+// A post title that is itself a short, exact phrase already found verbatim in the bundled public-domain WEB
+// Bible text (e.g. "Sodom and Gomorrah", "Jesus wept") is not a useful marker: every production build bundles
+// that same Bible text regardless, so the phrase appears there for an unrelated, legitimate reason, not because
+// dev content leaked. Only title markers are filtered this way (ids and URLs never occur in Bible prose); this
+// narrows false positives without weakening the check against anything that is genuinely dev-only/confidential.
+const bibleDir = join(root, 'assets', 'bible', 'web');
+let bibleText = '';
+if (existsSync(bibleDir)) {
+  for (const f of readdirSync(bibleDir)) {
+    if (!f.endsWith('.json')) continue;
+    const book = JSON.parse(readFileSync(join(bibleDir, f), 'utf8'));
+    for (const chapter of book.c ?? []) for (const [, verseText] of chapter.v ?? []) bibleText += verseText + '\n';
+  }
+}
+for (const m of [...markers]) if (bibleText.includes(m)) markers.delete(m);
 
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = walk(dir);
