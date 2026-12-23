@@ -8,8 +8,8 @@ import { isVerticalEligible } from '../src/media/classification';
 import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
-  it('has one hundred thirty-one posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(131);
+  it('has one hundred thirty-three posts, real locations only, with official embeds from known providers', () => {
+    expect(DEV_LOCATION_POSTS).toHaveLength(133);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -32,9 +32,9 @@ describe('development location videos', () => {
     // find (Reta Alemu's Axum obelisks reel) was held back rather than forced into the Lalibela pack, since
     // Axum's obelisks are a distinct, earlier Aksumite-era site -- logged for a separate Axum pack proposal
     // instead. Instagram could not be sourced or verified.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 31, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(131);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(131);
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 33, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(133);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(133);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -91,8 +91,12 @@ describe('development location videos', () => {
     // A 2026-12-23 visual quality review of all 31 Facebook Reels and 3 TikTok videos then found one more
     // issue: 'dev-fb-patmos-drivethruhistory' is landscape (16:9), not native vertical, so it was also marked
     // unsuitable, leaving the patmos pack with no active video until a native-vertical replacement is sourced.
+    // 2 more Facebook Reels were then added for the new Aksum pack and for Nineveh (Task 3, 2026-12-23):
+    // 'dev-fb-aksum-retaalemu' (Reta Alemu, underground burial chambers of the Obelisks of Axum) and
+    // 'dev-fb-nineveh-iraqplaces' (IRAQ Places, a tour at the walls of Nineveh, Mosul), both confirmed
+    // genuine vertical moving footage clearing the secondary engagement tier.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(28);
+    expect(shown.length).toBe(30);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
