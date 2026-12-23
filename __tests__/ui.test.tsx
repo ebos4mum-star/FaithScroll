@@ -40,7 +40,10 @@ function memoryDb(): SqlDb {
   };
 }
 
-const post = POSTS[0];
+// A specific YouTube post, not POSTS[0]: which post leads POSTS shifts whenever dev rows are added or marked
+// unsuitable (as 93 YouTube Shorts were on 2026-12-23), and this suite's assertions need a YouTube post whose
+// biblicalLocation text renders only once on the page (some locations' name repeats in a pack subtitle too).
+const post = POSTS.find((p) => p.id === 'dev-josephs-granaries-short')!;
 const baseProps = () => ({
   post, width: 390, height: 700, mounted: false, active: false, muted: true, liked: false, saved: false, noteCount: 0,
   onMutedChange: jest.fn(), onLike: jest.fn(), onSave: jest.fn(), onComment: jest.fn(), onShare: jest.fn(), onNote: jest.fn(),

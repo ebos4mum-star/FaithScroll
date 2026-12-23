@@ -15,11 +15,15 @@ describe('sample catalog', () => {
   it('the vertical-only video standard withholds the regular (non-Short) YouTube video most of these locations used to have; each still with a post keeps one only via an eligible TikTok or Short', () => {
     const used = new Set(POSTS.map((p) => p.pack.id));
     // 'galilee' and 'bethlehem' still have a post because a TikTok (always vertical) also targets that pack;
-    // 'gethsemane' keeps its YouTube Short. 'cana', 'jordan', 'beatitudes', 'feeding5000' and 'jericho' gained
-    // a genuine YouTube Short each once direct (non-aggregator) discovery found real, relevant footage for them.
+    // 'gethsemane' keeps a non-dev catalog post independent of the dev YouTube library. 'cana', 'jordan',
+    // 'beatitudes', 'feeding5000' and 'jericho' each had only a dev-only YouTube Short, and lost it on
+    // 2026-12-23 when the owner's new 1,000,000 verified-view minimum for YouTube Shorts marked all five
+    // `unsuitable` for falling short (their verified view counts are in the private content repo's YouTube-
+    // review notes); the rows and their teaching content stay in DEV_LOCATION_POSTS for provenance, but none
+    // is eligible for the active feed until a higher-performing, authentic Short replaces it.
     // The remaining required locations currently have no eligible post at all (their Scripture, history and
     // geography remain available directly through LOCATIONS regardless).
-    expect(REQUIRED_PACKS.filter((id) => used.has(id)).sort()).toEqual(['beatitudes', 'bethlehem', 'cana', 'feeding5000', 'galilee', 'gethsemane', 'jericho', 'jordan']);
+    expect(REQUIRED_PACKS.filter((id) => used.has(id)).sort()).toEqual(['bethlehem', 'galilee', 'gethsemane']);
   });
   it('has unique ids', () => expect(new Set(POSTS.map((p) => p.id)).size).toBe(POSTS.length));
 

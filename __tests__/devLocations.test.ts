@@ -79,8 +79,17 @@ describe('development location videos', () => {
     // retellings and a movie clip) were removed 2026-12-23 per the strategic correction toward authentic
     // documentary/educational content only; full record kept in the private content repo. 8 more authentic
     // creator/tourism-board Facebook Reels were added the same day (see the comment above the `rows` entries).
+    // 2026-12-23 YouTube library cleanup: the owner required every existing YouTube Short to clear a new
+    // 1,000,000 verified-view minimum (content/sourcing's YouTube-review notes in the private content repo
+    // record creator, URL, verified view count and keep/remove reasoning for each of the 97). 94 of the 97
+    // existing YouTube Shorts (2 were already `unsuitable` for other reasons) fell short of that floor --
+    // most had only hundreds or a few thousand views -- and are now also marked `unsuitable` with their
+    // verified view count, hidden from the active feed but still present in `rows`/`DEV_LOCATION_POSTS` for
+    // provenance, per the owner's instruction not to delete the historical inventory. Only one YouTube Short,
+    // 'dev-josephs-granaries-short' (History Piece's "Drone Discovery at Pyramid of Khafre," 3.2M verified
+    // views, confirmed native-vertical HD drone footage with no AI-disclosure tag), cleared the new bar.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(123);
+    expect(shown.length).toBe(29);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
