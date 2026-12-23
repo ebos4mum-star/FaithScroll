@@ -8,8 +8,8 @@ import { isVerticalEligible } from '../src/media/classification';
 import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
-  it('has one hundred twenty-five posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(125);
+  it('has one hundred twenty-four posts, real locations only, with official embeds from known providers', () => {
+    expect(DEV_LOCATION_POSTS).toHaveLength(124);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -21,10 +21,13 @@ describe('development location videos', () => {
     // standard (content/sourcing/2026-12-23-authentic-travel-batch-01.md in the private content repo), 5 of
     // them into 4 newly-built LocationPacks (Jerusalem's Old City, Tel Megiddo, Karnak/ancient Thebes, Petra),
     // and a further 3 found by searching destination names directly rather than only Christian/biblical terms.
-    // Instagram could not be sourced or verified.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 25, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(125);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(125);
+    // One of those 3 (the Corinth "This is Ancient" reel) was then removed on closer review: it turned out to
+    // be a still photograph with a Ken Burns pan, not real moving footage, and the actual-footage-only rule
+    // applies regardless of engagement; no qualifying real-footage replacement had cleared the primary
+    // engagement floor as of this count. Instagram could not be sourced or verified.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 24, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(124);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(124);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -70,7 +73,7 @@ describe('development location videos', () => {
     // documentary/educational content only; full record kept in the private content repo. 8 more authentic
     // creator/tourism-board Facebook Reels were added the same day (see the comment above the `rows` entries).
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(117);
+    expect(shown.length).toBe(116);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
