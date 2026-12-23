@@ -11,6 +11,7 @@ import { LOCATIONS } from '../src/data/locations';
 import { TRIVIA } from '../src/data/trivia';
 import { CANONICAL_EVENTS } from '../src/pilgrimage/events';
 import { rankPosts, emptySignals, whyShown } from '../src/reco/engine';
+import { creatorKey } from '../src/community/creator';
 import { buildFacets, postsFor, searchCatalog, bookOf, placeOf } from '../src/discover';
 import { pickJourneyPack, buildJourney, localDate, isComplete, JOURNEY_STEPS } from '../src/daily/journey';
 import { interleaveTrivia } from '../src/daily/trivia';
@@ -176,6 +177,11 @@ describe('recommender', () => {
     const r = rankPosts(POSTS, emptySignals(1e12));
     const bad = r.filter((p, i) => i > 0 && r[i - 1].pack.id === p.pack.id).length;
     expect(bad).toBeLessThanOrEqual(1);
+  });
+  it('avoids same-creator back-to-back when possible (feed variety, 2026-12-23)', () => {
+    const r = rankPosts(POSTS, emptySignals(1e12));
+    const bad = r.filter((p, i) => i > 0 && creatorKey(r[i - 1]) === creatorKey(p)).length;
+    expect(bad).toBe(0);
   });
   it('penalises language mismatch', () => {
     const s = { ...emptySignals(1e12), language: 'es' };

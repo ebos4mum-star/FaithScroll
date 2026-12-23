@@ -71,22 +71,35 @@ export function scorePost(p: Post, s: Signals, aff: Map<string, number>): number
 }
 
 /**
- * Deterministic personalised order. Greedy re-rank so the same location pack is not shown back-to-back
- * (diversity) and with a stable tie-break on the catalog order.
+ * Deterministic personalised order. Greedy re-rank so the same location pack, the same country and the
+ * same creator are each not shown back-to-back (variety), with a stable tie-break on the catalog order.
+ * Constraints relax in order (pack+creator+country, then pack+creator, then pack alone, then none) so the
+ * feed never starves just because, say, every remaining post happens to share a creator.
  */
 export function rankPosts(allPosts: Post[], s: Signals): Post[] {
   const posts = allPosts.filter((p) => !s.dismissed.has(p.id));
   const aff = affinity(allPosts, s);
   const scored = posts.map((p, i) => ({ p, i, sc: scorePost(p, s, aff) }));
   const out: Post[] = [];
-  let last: string | null = null;
+  let hasLast = false;
+  let lastPack = '';
+  let lastCreator = '';
+  let lastCountry = '';
   const pool = [...scored].sort((a, b) => b.sc - a.sc || (a.p.rank ?? 1e9) - (b.p.rank ?? 1e9) || a.i - b.i);
   while (pool.length) {
-    let idx = pool.findIndex((x) => x.p.pack.id !== last);
+    const notPack = (x: (typeof pool)[number]) => !hasLast || x.p.pack.id !== lastPack;
+    const notCreator = (x: (typeof pool)[number]) => !hasLast || creatorKey(x.p) !== lastCreator;
+    const notCountry = (x: (typeof pool)[number]) => !hasLast || (x.p.pack.country ?? '') !== lastCountry;
+    let idx = pool.findIndex((x) => notPack(x) && notCreator(x) && notCountry(x));
+    if (idx < 0) idx = pool.findIndex((x) => notPack(x) && notCreator(x));
+    if (idx < 0) idx = pool.findIndex(notPack);
     if (idx < 0) idx = 0;
     const [x] = pool.splice(idx, 1);
     out.push(x.p);
-    last = x.p.pack.id;
+    hasLast = true;
+    lastPack = x.p.pack.id;
+    lastCreator = creatorKey(x.p);
+    lastCountry = x.p.pack.country ?? '';
   }
   return out;
 }
