@@ -65,7 +65,7 @@ describe('Scripture-to-Experience', () => {
     expect(e.direct.some((d) => e.thematic.some((t) => t.post.id === d.post.id))).toBe(false);
   });
   it('returns empty (not an error) when nothing is connected', () => {
-    const e = experienceFor(POSTS, parseRef('Obadiah 1:3')!);
+    const e = experienceFor(POSTS, parseRef('3 John 1:14')!);
     expect(e.direct).toEqual([]);
     expect(e.background).toEqual([]);
   });

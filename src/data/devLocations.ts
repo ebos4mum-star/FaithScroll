@@ -2864,6 +2864,142 @@ const doubtingThomas: Pack = {
   interestingFacts: ['The Cenacle on Mount Zion is traditionally identified as both the site of the Last Supper and this resurrection appearance to the gathered disciples, though the standing structure today dates from the Crusader period.', 'John is careful to note the doors were locked both times Jesus appeared to the group, underscoring that his resurrected body was not bound by ordinary physical constraints.', '"Doubting Thomas" has become a common English phrase for a habitual skeptic, drawn directly from this single Gospel episode.'],
 };
 
+// 2026-12-23 new LocationPack proposals (see content/sourcing/2026-12-23-authentic-travel-batch-01.md):
+// built to receive authentic international travel Reels that had no matching existing pack. Each
+// distinguishes direct biblical narrative from broader historical-context destinations and marks
+// disputed identifications as disputed, per the strategic correction's "never invent a biblical
+// connection to justify a popular tourist destination" instruction.
+const jerusalemOldCity: Pack = {
+  ...base, id: 'dev-jerusalem-old-city', name: 'Jerusalem\u2019s Old City', country: 'Israel (East Jerusalem)', region: 'Jerusalem', category: 'Places',
+  modernSetting: 'The walled Old City of Jerusalem, divided today into the Christian, Jewish, Muslim and Armenian Quarters, with the Via Dolorosa and ancient stone streets still in daily use',
+  identificationStatus: 'documented', coordinates: { lat: 31.7767, lng: 35.2345 },
+  story: [
+    'Jerusalem sits at the center of the biblical story from Genesis to Revelation. David made it his capital, Solomon built the first Temple on its highest hill, and prophets wept over it and longed for its peace. By the first century, its narrow stone streets carried pilgrims from across the Roman world to the Temple for the great feasts.',
+    'It was into these same streets that Jesus rode on a donkey while crowds spread palm branches and shouted "Hosanna," and through them that he was later led to his trial and crucifixion. Luke records that Jesus himself wept over the city, grieving that it did not recognize "the things that make for peace." Weeks after the resurrection, the Holy Spirit fell on believers gathered in Jerusalem at Pentecost, and the church was born in these same streets.',
+    'Walking the Old City today means stepping over layers of history: Herodian paving stones beneath Ottoman walls, Crusader arches over Byzantine foundations, all within a space smaller than many modern neighborhoods. Four distinct quarters, Christian, Jewish, Muslim and Armenian, share the same walled city, each carrying its own centuries of memory.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Luke 19:41-44 says Jesus wept over Jerusalem as he approached it, grieving that it did not recognize the things that make for peace.' },
+    { basis: 'account', text: 'Matthew 21:8-11 describes crowds spreading palm branches and cloaks on the road as Jesus entered the city, shouting "Hosanna to the Son of David."' },
+    { basis: 'account', text: 'Acts 2:1-4 places the first outpouring of the Holy Spirit at Pentecost in Jerusalem, where the earliest church began.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Archaeologists have uncovered Herodian-period paving stones, stairs and drainage channels beneath the Old City\u2019s later Ottoman-era walls and streets, confirming first-century construction on a massive scale.' },
+    { basis: 'tradition', text: 'The Via Dolorosa, the traditional route of Jesus\u2019s walk to the crucifixion, was fixed by pilgrim custom over many centuries rather than by a single first-century record, and its exact path has shifted more than once in Christian tradition.' },
+  ],
+  spiritual: 'Jerusalem holds both grief and hope together: a city Jesus wept over and the city where the church was born. Walking its streets reminds believers that God\u2019s redemptive story runs through real, physical, ordinary places, not somewhere abstract.',
+  application: ['Pray for the peace of Jerusalem, as the Psalms command, naming specific needs for the city and its people.', 'Notice where your own life carries both sorrow and hope together, the way Jerusalem\u2019s history does, and bring both honestly to God.'],
+  topics: ['Jerusalem', 'Holy Week', 'Pentecost', 'Pilgrimage'], characters: ['Jesus', 'The disciples'], miracles: [], events: ['Triumphal entry', 'Pentecost'],
+  prayerAnchors: ['peace of jerusalem', 'wept over'],
+  scripture: [
+    { reference: 'Luke 19:41-44', summary: 'Jesus weeps over Jerusalem as he approaches the city, grieving that it did not recognize the things that make for peace.' },
+    { reference: 'Matthew 21:8-11', summary: 'Crowds spread palm branches and cloaks as Jesus enters Jerusalem, shouting "Hosanna to the Son of David."' },
+    { reference: 'Acts 2:1-4', summary: 'The Holy Spirit falls on the gathered believers in Jerusalem at Pentecost, and the church is born.' },
+  ],
+  prayer: 'Lord Jesus, you wept over Jerusalem even as you rode toward it in triumph, grieving for a peace the city could not yet see. Teach me to carry both sorrow and hope the way you did. I pray for the peace of Jerusalem, for its people of every quarter, and for the day your kingdom\u2019s peace is known fully in this city and in my own heart. Amen.',
+  reflection: 'Where in your life do sorrow and hope sit side by side, the way they do in Jerusalem\u2019s story?',
+  reflectionQuestions: ['What would it mean to pray for the peace of Jerusalem by name this week, rather than only in general terms?', 'Jesus wept over a city that did not recognize what would bring it peace -- where might you need him to open your own eyes similarly?'],
+  interestingFacts: ['The Old City\u2019s roughly one square kilometer is divided into four quarters: Christian, Jewish, Muslim and Armenian.', 'Herodian-era paving stones have been excavated beneath later Ottoman and Crusader construction throughout the Old City.', 'The Via Dolorosa\u2019s exact route has been revised more than once across Christian history as pilgrim tradition developed.'],
+};
+
+const telMegiddo: Pack = {
+  ...base, id: 'dev-tel-megiddo', name: 'Tel Megiddo', country: 'Israel', region: 'Jezreel Valley, northern Israel', category: 'Archaeological discoveries',
+  modernSetting: 'Tel Megiddo National Park, a UNESCO World Heritage archaeological mound overlooking the Jezreel Valley, with more than twenty layers of ancient settlement excavated in its tell',
+  identificationStatus: 'documented', coordinates: { lat: 32.5853, lng: 35.1828 },
+  story: [
+    'Megiddo sat on the ancient highway linking Egypt to Mesopotamia, making it one of the most fought-over cities in the ancient Near East. Whoever controlled Megiddo controlled trade and troop movement through the Jezreel Valley, and the city changed hands across thousands of years of recorded battles.',
+    'The Bible names Megiddo as one of the cities King Solomon fortified with his chariot forces, and it later became the place where good King Josiah of Judah was killed in battle against Pharaoh Necho of Egypt, a death so devastating that 2 Chronicles says all Judah and Jerusalem mourned him.',
+    'Megiddo\u2019s violent history gave its name to one of the most famous words in the Bible: Revelation pictures the forces of the world gathering for a final battle at a place called "Armageddon," from the Hebrew Har Megiddo, meaning "Mount Megiddo." Today visitors climb the excavated mound and look out over the same valley, where more than twenty layers of ancient cities lie beneath their feet.',
+  ],
+  heritage: [
+    { basis: 'account', text: '1 Kings 9:15 lists Megiddo among the cities King Solomon fortified and garrisoned with chariots and horses.' },
+    { basis: 'account', text: '2 Kings 23:29-30 and 2 Chronicles 35:20-24 record King Josiah\u2019s death in battle at Megiddo against Pharaoh Necho of Egypt, and the mourning that followed across Judah.' },
+    { basis: 'account', text: 'Revelation 16:16 names "Armageddon," from the Hebrew Har Megiddo ("Mount Megiddo"), as the gathering place pictured for a final end-times battle.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Excavations at Tel Megiddo have uncovered more than twenty distinct layers of settlement, massive gate structures, grain silos and an elaborate underground water system cut through solid rock.' },
+    { basis: 'disputed', text: 'Archaeologists continue to debate whether the large six-chambered gate uncovered at Megiddo dates specifically to Solomon\u2019s 10th-century-BC reign or to a later king, since some scholars propose a lower chronology that would place it a century or more afterward.' },
+  ],
+  spiritual: 'Megiddo\u2019s long, violent history, fought over again and again for its strategic value, becomes in Revelation a picture of history\u2019s final reckoning. The same valley that saw Josiah\u2019s death and centuries of war points forward to a day when conflict itself comes to an end under God\u2019s final judgment.',
+  application: ['Consider what "battles" in your own life feel like they repeat without resolution, and bring them to God as the final word rather than carrying them alone.', 'Reflect on Josiah\u2019s reputation as a reforming king cut down in an unexpected battle, and what it means to remain faithful even when life ends in ways that seem to make no sense.'],
+  topics: ['Megiddo', 'Armageddon', 'King Josiah', 'End times'], characters: ['Solomon', 'King Josiah', 'Pharaoh Necho'], miracles: [], events: ['Solomon fortifies Megiddo', 'Josiah\u2019s death in battle', 'Armageddon (Revelation)'],
+  prayerAnchors: ['final word', 'mount megiddo'],
+  scripture: [
+    { reference: '1 Kings 9:15', summary: 'Solomon fortifies Megiddo among the cities built with forced labor.' },
+    { reference: '2 Kings 23:29-30', summary: 'King Josiah of Judah is killed in battle at Megiddo against Pharaoh Necho of Egypt.' },
+    { reference: 'Revelation 16:16', summary: 'The forces of the world are pictured gathering for battle at a place called Armageddon, "Mount Megiddo."' },
+  ],
+  prayer: 'Lord of history, you were present at Megiddo through Solomon\u2019s building and Josiah\u2019s death, and Revelation pictures you as the final word over every battle fought on Mount Megiddo and anywhere else. Let me trust you with the fights in my own life that feel unresolved, believing that you, not any outcome I can see, will have the final word. Amen.',
+  reflection: 'What unresolved "battle" in your life might you entrust to God\u2019s final word rather than your own effort to win it?',
+  reflectionQuestions: ['Josiah was a faithful reforming king who still died in a battle that seemed senseless -- how do you hold faithfulness and suffering together?', 'What does it mean to you that Scripture pictures even history\u2019s final battle as something God, not any army, brings to its end?'],
+  interestingFacts: ['Megiddo sat on the ancient trade and military highway linking Egypt and Mesopotamia, making it one of history\u2019s most fought-over cities.', 'Archaeologists have identified more than twenty distinct layers of ancient settlement at Tel Megiddo, spanning thousands of years.', '"Armageddon" in Revelation 16:16 comes from the Hebrew "Har Megiddo," meaning "Mount Megiddo."'],
+};
+
+const karnakTemple: Pack = {
+  ...base, id: 'dev-karnak-temple-thebes', name: 'Karnak: the Great Temple of Ancient Thebes', country: 'Egypt', region: 'Upper Egypt (Luxor, ancient Thebes)', category: 'Archaeological discoveries',
+  modernSetting: 'Karnak Temple Complex in modern Luxor, Egypt -- the largest religious building complex ever constructed, raised over roughly two thousand years by successive pharaohs chiefly in honor of the god Amun',
+  identificationStatus: 'traditional', coordinates: { lat: 25.7188, lng: 32.6573 },
+  story: [
+    'Karnak was never a single building but a vast temple complex built up, expanded and rebuilt by generation after generation of pharaohs across nearly two thousand years, on the east bank of the Nile at ancient Thebes. Its Hypostyle Hall alone holds 134 massive stone columns, some over twenty meters tall, covered floor to ceiling in carved inscriptions.',
+    'Karnak itself is not named in Scripture, but the city it belonged to was. Hebrew prophets spoke directly about Thebes, which they called "No" or "No-Amon," meaning the city of the god Amun -- the very god Karnak\u2019s temples were built to honor. The prophet Nahum points to Thebes\u2019s fall to the Assyrians as proof that no city, however secure it seemed, stood beyond God\u2019s judgment, and Jeremiah and Ezekiel both name the city among the places God would judge.',
+    'Walking through Karnak\u2019s colonnaded halls today, visitors stand in the physical remains of the very city the prophets singled out by name, even though the temple precinct itself is never mentioned directly. It is a reminder that biblical prophecy often addressed real political powers of its day, not distant or abstract ones.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Nahum 3:8-10 names Thebes ("No") directly, recalling that it fell to invaders despite its defenses of river and rampart, as a warning that Nineveh would face the same judgment.' },
+    { basis: 'account', text: 'Jeremiah 46:25 and Ezekiel 30:14-16 both name "No" or "No Amon" (Thebes) among the Egyptian cities God pronounces judgment over.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Egyptologists identify the biblical "No" or "No-Amon" with ancient Thebes, the city whose religious center was the Karnak temple complex, dedicated to the god Amun whose name the Hebrew title preserves.' },
+    { basis: 'disputed', text: 'Karnak itself, one part of ancient Thebes alongside Luxor Temple and the tombs across the Nile, is not named individually in any biblical text, so while scholars are confident the prophets meant the city of Thebes, it is a broader historical-context connection rather than a direct reference to this specific temple complex.' },
+  ],
+  spiritual: 'Karnak stands as physical proof that the prophets were naming real, powerful places their first hearers would have recognized, not vague symbols. A city built to honor Amun, one of history\u2019s most dominant religious centers, still fell, exactly as the prophets said every merely human power eventually outlasts nothing forever.',
+  application: ['Consider what "Karnak" in your own life, something that looks permanently secure, might need to be held with the same humility the prophets asked of Thebes and Nineveh.', 'Let the scale of Karnak\u2019s ruins remind you that no city, however vast its achievement, outlasts God\u2019s purposes.'],
+  topics: ['Ancient Egypt', 'Thebes', 'Nahum', 'Biblical prophecy against nations'], characters: ['Nahum', 'Jeremiah', 'Ezekiel'], miracles: [], events: ['Thebes\u2019s fall to Assyria'],
+  prayerAnchors: ['outlasts', 'no city'],
+  scripture: [
+    { reference: 'Nahum 3:8-10', summary: 'Nahum points to Thebes\u2019s own fall as proof that no city, however secure, escapes God\u2019s judgment.' },
+    { reference: 'Jeremiah 46:25', summary: 'God pronounces judgment on Amon of Thebes, Pharaoh and Egypt\u2019s other gods and kings.' },
+    { reference: 'Ezekiel 30:14-16', summary: 'Ezekiel names Thebes ("No") among the Egyptian cities that will face devastation.' },
+  ],
+  prayer: 'Lord, Karnak\u2019s columns remind me that even the mightiest city can fall, for no city stands beyond your judgment, however secure it seems. Keep me from putting ultimate trust in anything built by human hands, and let my confidence rest instead in what truly outlasts every empire: your unchanging purposes. Amen.',
+  reflection: 'What in your own life functions like Karnak, impressively built but ultimately not beyond God\u2019s judgment?',
+  reflectionQuestions: ['Nahum pointed to Thebes\u2019s fall as proof no city stands forever -- what does that mean for whatever feels most secure in your own life?', 'How does it change your reading of prophecy to know the places named, like Thebes, were real cities people of that time could have visited, much like Karnak today?'],
+  interestingFacts: ['Karnak\u2019s Hypostyle Hall contains 134 massive columns, some over twenty meters tall, covered in carved inscriptions.', 'The complex was expanded by successive pharaohs over roughly two thousand years, making it one of the largest religious sites ever built.', 'Hebrew prophets referred to Thebes as "No" or "No-Amon" -- "Amon" preserving the name of the god Amun, to whom Karnak\u2019s main temple was dedicated.'],
+};
+
+const petraJordan: Pack = {
+  ...base, id: 'dev-petra-jordan', name: 'Petra: the Rock-Cut City of Edom', country: 'Jordan', region: 'Southern Jordan, ancient Edom', category: 'Archaeological discoveries',
+  modernSetting: 'Petra Archaeological Park near Wadi Musa, Jordan -- a city of tombs and temples carved into rose-colored sandstone cliffs, reached on foot through the narrow gorge of the Siq',
+  identificationStatus: 'disputed', coordinates: { lat: 30.3285, lng: 35.4444 },
+  story: [
+    'Long before Petra\u2019s famous carved facades existed, this region of rugged sandstone canyons in southern Jordan was the territory of Edom, the nation descended from Esau, Jacob\u2019s brother. The Old Testament speaks repeatedly of Edom\u2019s rocky, defensible homeland and of a stronghold called "Sela," the Hebrew word for "rock."',
+    'The city visitors walk through today was built centuries later by the Nabataeans, Arab traders who carved monumental tombs and temples, including the iconic Treasury, directly into the cliff faces starting around the 4th century BC, long after the biblical kingdom of Edom had faded. Many visitors and some scholars have traditionally connected this dramatic rock city with the biblical Sela, though that identification is debated rather than settled.',
+    'Whatever the precise connection to Sela, Petra sits firmly within the wider territory the Bible calls Edom, a people and place that Israel\u2019s prophets addressed repeatedly, sometimes in judgment, always acknowledging their real, rugged homeland carved into the rock.',
+  ],
+  heritage: [
+    { basis: 'account', text: '2 Kings 14:7 records Judah\u2019s King Amaziah capturing "Sela" ("the rock") from Edom and renaming it Joktheel.' },
+    { basis: 'account', text: 'Obadiah\u2019s short prophecy against Edom pictures a people who "live in the clefts of the rock" and say in their pride, "Who can bring me down to the ground?" (Obadiah 1:3)' },
+    { basis: 'account', text: 'Isaiah 16:1 refers to tribute sent "from Sela, across the desert," naming the same rock stronghold in Edom\u2019s territory.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'The monumental city visible at Petra today, including the Treasury and the Monastery, was carved chiefly by the Nabataeans from roughly the 4th century BC onward, centuries after the biblical kingdom of Edom.' },
+    { basis: 'disputed', text: 'Whether biblical Sela refers specifically to the site of Petra or to a different rock stronghold elsewhere in Edom\u2019s territory is debated among scholars, since no inscription at Petra itself confirms the identification, and some researchers argue a nearby site fits the biblical description better.' },
+  ],
+  spiritual: 'Edom\u2019s prophets warned a proud, seemingly unreachable people living among cliffs carved into solid rock that no fortress, however well-defended, puts anyone beyond God\u2019s reach. Petra\u2019s stunning defensibility makes that warning vivid in a way few other places can.',
+  application: ['Where has security, position or achievement tempted you toward the pride Obadiah describes, the sense that nothing could "bring you down"?', 'Let Petra\u2019s layered history, Edomite, Nabataean, Roman, remind you that every human kingdom eventually passes, while God\u2019s purposes endure.'],
+  topics: ['Edom', 'Obadiah', 'Nabataeans', 'Ancient Jordan'], characters: ['King Amaziah'], miracles: [], events: ['Amaziah\u2019s capture of Sela'],
+  prayerAnchors: ['bring me down', 'carved into'],
+  scripture: [
+    { reference: '2 Kings 14:7', summary: 'King Amaziah of Judah captures Sela ("the rock") from Edom and renames it Joktheel.' },
+    { reference: 'Obadiah 1:3', summary: 'Edom\u2019s pride in its rock-cut, seemingly unreachable homeland is challenged as no defense against God\u2019s judgment.' },
+    { reference: 'Isaiah 16:1', summary: 'Tribute is sent "from Sela, across the desert," naming the same Edomite rock stronghold.' },
+  ],
+  prayer: 'Lord, Edom\u2019s pride was "carved into" solid rock, cliffs so defensible its people asked, "Who can bring me down to the ground?" Yet you reached even there. Search out any pride in me that feels carved into stone, impossible to reach, and bring me down gently into humility before you instead. Amen.',
+  reflection: 'Where might God be asking you to come down from an elevated, well-defended sense of security?',
+  reflectionQuestions: ['Obadiah challenges Edom\u2019s confidence that its rock fortress made it untouchable -- what "fortress" of your own might deserve the same challenge?', 'How does learning that Petra\u2019s famous facades postdate the biblical Edom change how you read Scripture\u2019s references to this region?'],
+  interestingFacts: ['Petra\u2019s Treasury facade is carved directly into sandstone cliffs and is reached by walking through the narrow Siq gorge.', 'The Nabataeans, Arab traders who built Petra\u2019s monuments, thrived roughly from the 4th century BC to the 2nd century AD.', 'The Hebrew word "Sela," meaning "rock," is the term the Old Testament uses for a stronghold in Edom\u2019s territory, traditionally but not conclusively linked to Petra.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -2898,13 +3034,20 @@ const rows: Row[] = [
   { id: 'dev-fb-upperroom-lastsupper-room', title: 'Room of the Last Supper, Jerusalem', url: 'https://www.facebook.com/reel/1213103494475398/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: upperRoom },
   { id: 'dev-fb-nazareth-annunciation', title: 'Nazareth, the Church of the Annunciation', url: 'https://www.facebook.com/reel/1194566243230796/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: nazareth },
   { id: 'dev-fb-golgotha-garden-tomb', title: 'The Garden Tomb, Jerusalem', url: 'https://www.facebook.com/reel/1280093517278756/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: golgotha },
-  { id: 'dev-fb-nativity-annie', title: 'The Church of the Nativity, Bethlehem', url: 'https://www.facebook.com/reel/1839398640604188/', creator: 'Annie Israel Diary', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: nativity },
-  { id: 'dev-fb-shepherds-field-jaimashi', title: 'Shepherds\u2019 Field, Bethlehem', url: 'https://www.facebook.com/reel/2097015954281489/', creator: 'Jaimashi Kancha', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: ruthShepherdsField },
+  { id: 'dev-fb-nativity-annie', title: 'The Church of the Nativity, Bethlehem', url: 'https://www.facebook.com/reel/1839398640604188/', creator: 'Annie Israel Diary', profile: 'https://www.facebook.com/profile.php?id=100076593692226', method: OEMBED.facebook, pack: nativity },
+  { id: 'dev-fb-shepherds-field-jaimashi', title: 'Shepherds\u2019 Field, Bethlehem', url: 'https://www.facebook.com/reel/2097015954281489/', creator: 'Jaimashi Kancha', profile: 'https://www.facebook.com/israel.revelationrai', method: OEMBED.facebook, pack: ruthShepherdsField },
   { id: 'dev-fb-gethsemane-olives-detail', title: 'The ancient olive trees of Gethsemane', url: 'https://www.facebook.com/reel/1586091839473059/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: gethsemane },
-  { id: 'dev-fb-ephesus-keilah', title: 'Ephesus, where Paul wrote to the church', url: 'https://www.facebook.com/reel/1464209322131368/', creator: 'Keilah Jude', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: ephesus },
-  { id: 'dev-fb-josephs-granaries-giza', title: 'The Pyramids of Giza, Egypt', url: 'https://www.facebook.com/reel/854422320328260/', creator: 'Travel Egypt with aladdin', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: josephGranaries },
+  { id: 'dev-fb-ephesus-keilah', title: 'Ephesus, where Paul wrote to the church', url: 'https://www.facebook.com/reel/1464209322131368/', creator: 'Keilah Jude', profile: 'https://www.facebook.com/KeilahJude', method: OEMBED.facebook, pack: ephesus },
+  { id: 'dev-fb-josephs-granaries-giza', title: 'The Pyramids of Giza, Egypt', url: 'https://www.facebook.com/reel/854422320328260/', creator: 'Travel Egypt with aladdin', profile: 'https://www.facebook.com/profile.php?id=100063832974059', method: OEMBED.facebook, pack: josephGranaries },
   // 2026-12-23 authentic-travel sourcing batch 2 (see content/sourcing/2026-12-23-authentic-travel-batch-01.md):
   { id: 'dev-fb-capernaum-spirit-holyland', title: 'Capernaum, the Town of Jesus', url: 'https://www.facebook.com/reel/2122025025102503/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: capernaum },
+  // 2026-12-23 authentic-travel sourcing batch 3: new LocationPacks built for 5 previously-pending Reels
+  // (see content/sourcing/2026-12-23-authentic-travel-batch-01.md in the private content repo).
+  { id: 'dev-fb-jerusalem-oldcity-mornings', title: 'Early mornings in Jerusalem\u2019s Old City', url: 'https://www.facebook.com/reel/8844517009006778/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: jerusalemOldCity },
+  { id: 'dev-fb-jerusalem-oldcity-market', title: 'Walking through the Old City of Jerusalem', url: 'https://www.facebook.com/reel/1168881702303891/', creator: 'Visit Israel From Your Home', profile: 'https://www.facebook.com/theAppleOfGodsEyeIsraelLover', method: OEMBED.facebook, pack: jerusalemOldCity },
+  { id: 'dev-fb-tel-megiddo-armageddon', title: 'Tel Megiddo, site of Armageddon', url: 'https://www.facebook.com/reel/2735262033514114/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: telMegiddo },
+  { id: 'dev-fb-karnak-temple-overegypt', title: 'Karnak Temple, ancient Thebes', url: 'https://www.facebook.com/reel/1044349941636682/', creator: 'Over Egypt', profile: 'https://www.facebook.com/overegypt', method: OEMBED.facebook, pack: karnakTemple },
+  { id: 'dev-fb-petra-treasury', title: 'Petra, arriving at the Treasury', url: 'https://www.facebook.com/reel/822241902245310/', creator: 'Petra - Jordan', profile: 'https://www.facebook.com/Petra.Jordan', method: OEMBED.facebook, pack: petraJordan },
   { id: 'dev-cana-wedding-church', title: 'Wedding Church at Cana, Jesus\u2019s first miracle', url: 'https://www.youtube.com/shorts/D4KSR0MQzOg', creator: 'Vlad Vlogs', profile: 'https://www.youtube.com/results?search_query=Vlad+Vlogs', method: OEMBED.youtube, pack: canaPack },
   { id: 'dev-jordan-baptism-short', title: 'The Jordan River, the baptismal site of Jesus', url: 'https://www.youtube.com/shorts/pvWjquvWqlQ', creator: 'kingsmedia tv', profile: 'https://www.youtube.com/results?search_query=kingsmedia+tv', method: OEMBED.youtube, pack: jordanPack },
   { id: 'dev-beatitudes-short', title: 'The Mount of Beatitudes', url: 'https://www.youtube.com/shorts/l9Y7hH_LN2M', creator: 'Liberty Baptist Church of Rock Falls, IL', profile: 'https://www.youtube.com/results?search_query=Liberty+Baptist+Church+Rock+Falls', method: OEMBED.youtube, pack: beatitudesPack },

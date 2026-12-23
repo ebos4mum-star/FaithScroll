@@ -42,8 +42,8 @@ describe('Scripture explorer UI', () => {
     expect(onOpen).toHaveBeenCalled();
   });
   it('has a graceful empty state', async () => {
-    await render(<ScriptureExplorer passage={parseRef('Obadiah 1:3')!} posts={POSTS} onOpenPost={jest.fn()} />);
-    await screen.findByText(/Nothing in the catalog is connected to Obadiah 1:3/);
+    await render(<ScriptureExplorer passage={parseRef('3 John 1:14')!} posts={POSTS} onOpenPost={jest.fn()} />);
+    await screen.findByText(/Nothing in the catalog is connected to 3 John 1:14/);
     expect(screen.queryByText('Direct connections')).toBeNull();
   });
   it('the Scripture panel offers "Experience this Scripture" and opens the explorer in place (two-way navigation)', async () => {
