@@ -3090,6 +3090,15 @@ const rows: Row[] = [
   { id: 'dev-fb-corinth-keilahjude', title: 'Ancient Corinth, Greece', url: 'https://www.facebook.com/reel/1668624661025937/', creator: 'Keilah Jude', profile: 'https://www.facebook.com/KeilahJude', method: OEMBED.facebook, pack: corinth },
   { id: 'dev-fb-patmos-drivethruhistory', title: 'The Cave of Revelation, Patmos', url: 'https://www.facebook.com/reel/596799073411966/', creator: 'Drive Thru History (Dave Stotts)', profile: 'https://www.facebook.com/drivethruhistory', method: OEMBED.facebook, pack: patmos },
   { id: 'dev-fb-malta-stpauls-ruchiranuwan', title: 'St. Paul\u2019s church, Malta', url: 'https://www.facebook.com/reel/1584345532870028/', creator: 'Ruchira Nuwan', profile: 'https://www.facebook.com/of.gods1', method: OEMBED.facebook, pack: maltaShipwreck },
+  // 2026-12-23 batch 7: African Christian heritage and Paul's missionary journeys/Persia sourcing pass,
+  // under standing owner approval for both engagement tiers (content/sourcing/2026-12-23-authentic-travel-batch-01.md).
+  // Note: a qualifying Axum obelisks Reel (Reta Alemu) was found but held back rather than attached to this
+  // Lalibela pack -- Axum's obelisks are a distinct, earlier Aksumite-era site, and forcing it into the
+  // Lalibela pack would be the "inaccurate association" the owner's instructions warn against. Logged for a
+  // separate Axum LocationPack proposal instead.
+  { id: 'dev-fb-philippi-ruins-ferriol', title: 'The Archaeological Site of Philippi', url: 'https://www.facebook.com/reel/669846208806665/', creator: 'Jonathan S. Ferriol', profile: 'https://www.facebook.com/bishopjsf14', method: OEMBED.facebook, pack: philippi },
+  { id: 'dev-fb-persepolis-gateofnations', title: 'Persepolis, the Gate of All Nations', url: 'https://www.facebook.com/reel/1565800468339344/', creator: 'Iran | \u0627\u06cc\u0631\u0627\u0646', profile: 'https://www.facebook.com/Iran', method: OEMBED.facebook, pack: persepolisCyrus },
+  { id: 'dev-fb-thessaloniki-andekora', title: 'Thessaloniki, by the waterfront', url: 'https://www.facebook.com/reel/2951601998540243/', creator: 'Andekora Greece', profile: 'https://www.facebook.com/byandekora', method: OEMBED.facebook, pack: thessalonicaBerea },
   { id: 'dev-cana-wedding-church', title: 'Wedding Church at Cana, Jesus\u2019s first miracle', url: 'https://www.youtube.com/shorts/D4KSR0MQzOg', creator: 'Vlad Vlogs', profile: 'https://www.youtube.com/results?search_query=Vlad+Vlogs', method: OEMBED.youtube, pack: canaPack },
   { id: 'dev-jordan-baptism-short', title: 'The Jordan River, the baptismal site of Jesus', url: 'https://www.youtube.com/shorts/pvWjquvWqlQ', creator: 'kingsmedia tv', profile: 'https://www.youtube.com/results?search_query=kingsmedia+tv', method: OEMBED.youtube, pack: jordanPack },
   { id: 'dev-beatitudes-short', title: 'The Mount of Beatitudes', url: 'https://www.youtube.com/shorts/l9Y7hH_LN2M', creator: 'Liberty Baptist Church of Rock Falls, IL', profile: 'https://www.youtube.com/results?search_query=Liberty+Baptist+Church+Rock+Falls', method: OEMBED.youtube, pack: beatitudesPack },
