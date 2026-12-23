@@ -2891,6 +2891,18 @@ const rows: Row[] = [
   // material (real location footage, archaeologists, historians, tour guides), never movie clips, cinematic
   // reenactments, animated retellings or AI-generated scenes, regardless of engagement. The full removed list
   // and its replacement with authentic content is recorded in content/sourcing/ in the private content repo.
+  // 2026-12-23 authentic-travel sourcing batch 1 (see content/sourcing/2026-12-23-authentic-travel-batch-01.md
+  // in the private content repo for full engagement records): real creator/tourism-board location footage,
+  // verified against the revised engagement floor (>=10,000 likes/reactions, >=100 comments), integrated here
+  // only where it genuinely matches an existing LocationPack.
+  { id: 'dev-fb-upperroom-lastsupper-room', title: 'Room of the Last Supper, Jerusalem', url: 'https://www.facebook.com/reel/1213103494475398/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: upperRoom },
+  { id: 'dev-fb-nazareth-annunciation', title: 'Nazareth, the Church of the Annunciation', url: 'https://www.facebook.com/reel/1194566243230796/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: nazareth },
+  { id: 'dev-fb-golgotha-garden-tomb', title: 'The Garden Tomb, Jerusalem', url: 'https://www.facebook.com/reel/1280093517278756/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: golgotha },
+  { id: 'dev-fb-nativity-annie', title: 'The Church of the Nativity, Bethlehem', url: 'https://www.facebook.com/reel/1839398640604188/', creator: 'Annie Israel Diary', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: nativity },
+  { id: 'dev-fb-shepherds-field-jaimashi', title: 'Shepherds\u2019 Field, Bethlehem', url: 'https://www.facebook.com/reel/2097015954281489/', creator: 'Jaimashi Kancha', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: ruthShepherdsField },
+  { id: 'dev-fb-gethsemane-olives-detail', title: 'The ancient olive trees of Gethsemane', url: 'https://www.facebook.com/reel/1586091839473059/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: gethsemane },
+  { id: 'dev-fb-ephesus-keilah', title: 'Ephesus, where Paul wrote to the church', url: 'https://www.facebook.com/reel/1464209322131368/', creator: 'Keilah Jude', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: ephesus },
+  { id: 'dev-fb-josephs-granaries-giza', title: 'The Pyramids of Giza, Egypt', url: 'https://www.facebook.com/reel/854422320328260/', creator: 'Travel Egypt with aladdin', profile: 'https://www.facebook.com/', method: OEMBED.facebook, pack: josephGranaries },
   { id: 'dev-cana-wedding-church', title: 'Wedding Church at Cana, Jesus\u2019s first miracle', url: 'https://www.youtube.com/shorts/D4KSR0MQzOg', creator: 'Vlad Vlogs', profile: 'https://www.youtube.com/results?search_query=Vlad+Vlogs', method: OEMBED.youtube, pack: canaPack },
   { id: 'dev-jordan-baptism-short', title: 'The Jordan River, the baptismal site of Jesus', url: 'https://www.youtube.com/shorts/pvWjquvWqlQ', creator: 'kingsmedia tv', profile: 'https://www.youtube.com/results?search_query=kingsmedia+tv', method: OEMBED.youtube, pack: jordanPack },
   { id: 'dev-beatitudes-short', title: 'The Mount of Beatitudes', url: 'https://www.youtube.com/shorts/l9Y7hH_LN2M', creator: 'Liberty Baptist Church of Rock Falls, IL', profile: 'https://www.youtube.com/results?search_query=Liberty+Baptist+Church+Rock+Falls', method: OEMBED.youtube, pack: beatitudesPack },

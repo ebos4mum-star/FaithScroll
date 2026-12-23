@@ -8,19 +8,21 @@ import { isVerticalEligible } from '../src/media/classification';
 import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
-  it('has one hundred eight posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(108);
+  it('has one hundred sixteen posts, real locations only, with official embeds from known providers', () => {
+    expect(DEV_LOCATION_POSTS).toHaveLength(116);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
     // method was retired). The 23 Facebook Reels added after the 2026-12-22/23 research session were
     // removed on 2026-12-23: all were dramatized/animated/AI Bible-story retellings or a movie clip, which
     // the 2026-12-23 strategic correction excludes from the active feed in favor of authentic documentary/
-    // educational content; the full record stays in the private content repo. Instagram could not be
-    // sourced or verified.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 8, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(108);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(108);
+    // educational content; the full record stays in the private content repo. 8 more Facebook Reels were
+    // added the same day after a follow-up sourcing pass under the authenticity-first, creator/tourism-board
+    // standard (content/sourcing/2026-12-23-authentic-travel-batch-01.md in the private content repo).
+    // Instagram could not be sourced or verified.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 16, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(116);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(116);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -63,9 +65,10 @@ describe('development location videos', () => {
     // native-app embedding authorization and creator permission resolved before any public distribution. The
     // 23 Facebook Reels sourced after the 2026-12-22/23 research session (dramatized/animated/AI Bible-story
     // retellings and a movie clip) were removed 2026-12-23 per the strategic correction toward authentic
-    // documentary/educational content only; full record kept in the private content repo.
+    // documentary/educational content only; full record kept in the private content repo. 8 more authentic
+    // creator/tourism-board Facebook Reels were added the same day (see the comment above the `rows` entries).
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(100);
+    expect(shown.length).toBe(108);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
