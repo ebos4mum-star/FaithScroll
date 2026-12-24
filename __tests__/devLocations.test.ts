@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(204);
+    expect(DEV_LOCATION_POSTS).toHaveLength(210);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -128,9 +128,16 @@ describe('development location videos', () => {
     // 1 more Facebook Reel built a brand-new LocationPack: Masada (Herod the Great's desert fortress and the
     // Jewish Revolt's last stand, 73/74 AD; tied to Luke 19:41-44's prophecy of Jerusalem's fall and Matthew
     // 2:16's massacre ordered by the same king who built it), 6.6K/303, primary tier.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 104, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(204);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(204);
+    // First YouTube creator-profile exploration this round (not just keyword search): "Walk the Bible"
+    // (@WalktheBible, 27K subscribers, 783 videos), sorted by Popular, added 6 more qualifying (>=2,000-like)
+    // Shorts: a 5th Garden-Tomb-pack video (14K likes), a 6th/7th Nativity-pack video (9.7K and 5.2K likes),
+    // a 2nd Solomon's-Temple-pack video (3.4K likes), a 2nd Triumphal-Entry-pack video (the Golden Gate,
+    // 2.7K likes), and an 8th Gethsemane-pack video (2.2K likes). Several more candidates from the same
+    // channel (Tel Aviv tour, a 2nd Temple Mount video, Sea of Galilee, Holy Sepulchre, Ezekiel's Temple)
+    // were declined for falling below the 2,000-like floor.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 104, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(210);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(210);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -221,9 +228,11 @@ describe('development location videos', () => {
     // 3rd Sea-of-Galilee, 4th Jerusalem's-Old-City-pack videos, from "Spirit of the Holy Land"'s full 280-reel
     // library) bring it to 98. 7 more (2nd Magdala, 2nd Jordan-River, 6th Capernaum, 1st active Cleansing-
     // the-Temple/Western-Wall, 4th Garden-Tomb, 4th Sea-of-Galilee, 5th Jerusalem's-Old-City-pack videos,
-    // same 280-reel library) bring it to 105. 1 more (new Masada pack) brings it to 106.
+    // same 280-reel library) bring it to 105. 1 more (new Masada pack) brings it to 106. 6 more ("Walk the
+    // Bible" YouTube channel: 5th Garden-Tomb, 6th/7th Nativity, 2nd Solomon's-Temple, 2nd Triumphal-Entry,
+    // 8th Gethsemane-pack videos) bring it to 112.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(106);
+    expect(shown.length).toBe(112);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
