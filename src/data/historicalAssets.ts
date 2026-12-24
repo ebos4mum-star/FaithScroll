@@ -597,4 +597,106 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'consensus but rests on archaeological and historical inference, not an inscription naming the event itself.',
     imageAlt: 'Raised stone platform with steps, set within the excavated ruins of a Roman-era public forum.',
   },
+  {
+    id: 'hist-commons-sinaiticus-matthew-6',
+    title: 'Codex Sinaiticus, Matthew 6:4-32',
+    description:
+      'A page of Codex Sinaiticus, one of the two oldest surviving nearly-complete manuscripts of the Christian ' +
+      'Bible (4th century CE), showing a passage from the Sermon on the Mount in the Gospel of Matthew.',
+    category: 'manuscript',
+    period: '4th century CE',
+    institution: 'Wikimedia Commons (Codex Sinaiticus Project / British Library)',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Codex_Sinaiticus_Matthew_6,4-32.JPG',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/be/Codex_Sinaiticus_Matthew_6%2C4-32.JPG',
+    license: 'Public Domain',
+    attribution: 'Codex Sinaiticus (Gregory-Aland no. \u05d0/01), British Library; digitized by the Codex Sinaiticus ' +
+      'Project (codexsinaiticus.org), a collaboration of the British Library, Leipzig University Library, ' +
+      'St. Catherine\u2019s Monastery and the National Library of Russia. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Codex Sinaiticus is one of the most important witnesses to the New Testament text as it existed in the ' +
+      '4th century, discovered at St. Catherine\u2019s Monastery in the Sinai. This page preserves part of the ' +
+      'Sermon on the Mount (Matthew 6), letting users see an actual ancient copy of a passage they may have just read.',
+    relatedScripture: ['Matthew 6:4-32'],
+    uncertainties: 'The manuscript dates to the 4th century, roughly 300 years after the events it describes; it ' +
+      'is a copy of the text, not an eyewitness document, though it is among the earliest substantially complete ones.',
+    imageAlt: 'A page of ancient Greek uncial manuscript text in four narrow columns on aged parchment.',
+  },
+  {
+    id: 'hist-commons-sinaiticus-mark-16',
+    title: 'Codex Sinaiticus, the ending of Mark',
+    description:
+      'A page of Codex Sinaiticus showing the first lines following Mark 16:8, where this 4th-century manuscript ' +
+      'ends the Gospel of Mark -- without the longer resurrection-appearance verses (Mark 16:9-20) familiar from ' +
+      'later Bibles.',
+    category: 'manuscript',
+    period: '4th century CE',
+    institution: 'Wikimedia Commons (Codex Sinaiticus Project / British Library)',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Mark_16_first_lines,_Codex_Sinaiticus.png',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/8b/Mark_16_first_lines%2C_Codex_Sinaiticus.png',
+    license: 'Public Domain',
+    attribution: 'Codex Sinaiticus (Gregory-Aland no. \u05d0/01), British Library; digitized by the Codex Sinaiticus ' +
+      'Project (codex-sinaiticus.net). Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'This page is one of the primary pieces of manuscript evidence textual scholars cite for why most modern ' +
+      'Bible translations footnote Mark 16:9-20 as a likely later addition -- a well-documented, mainstream point ' +
+      'of textual scholarship, not a claim that anything is missing from the Bible or untrustworthy.',
+    relatedScripture: ['Mark 16:1-8'],
+    uncertainties: 'Scholars continue to debate why Mark\u2019s Gospel ends this way in the earliest manuscripts, ' +
+      'and whether an original longer ending was lost; this is an active, respectable area of textual-critical ' +
+      'study, not a settled question either way.',
+    imageAlt: 'A page of ancient Greek uncial manuscript text showing the end of one column and the start of another.',
+  },
+  {
+    id: 'hist-commons-jannaeus-prutah',
+    title: 'Bronze prutah of Alexander Jannaeus',
+    description:
+      'A small bronze prutah coin minted under the Hasmonean ruler Alexander Jannaeus (r. 103-76 BCE), inscribed ' +
+      '"Jonathan the High Priest and the Council of the Jews" with cornucopias and a pomegranate on the reverse.',
+    category: 'coin',
+    period: '103-76 BCE (Hasmonean period)',
+    ancientRegion: 'Judea',
+    institution: 'Wikimedia Commons',
+    creator: 'Itamar Atzmon (photographer); coin from the Itamar Atzmon Collection',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Alexander_Jannaeus_coin.JPG',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/b9/Alexander_Jannaeus_coin.JPG',
+    license: 'CC BY-SA 4.0',
+    attribution: 'Photograph \u00a9 Atzmon, licensed CC BY-SA 4.0. Coin: Itamar Atzmon Collection. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Small bronze prutah coins of exactly this type, minted decades before Jesus\u2019s ministry but still in wide ' +
+      'circulation afterward, are the coin type most commonly identified by numismatists with the "two small ' +
+      'copper coins" (lepta) of the widow\u2019s offering in Mark 12:41-44 and Luke 21:1-4.',
+    relatedScripture: ['Mark 12:41-44', 'Luke 21:1-4'],
+    uncertainties: 'No coin can be tied to that specific event; the identification is with the coin type and ' +
+      'denomination in general circulation in 1st-century Judea, not with the particular coins the widow gave.',
+    imageAlt: 'Close-up photograph of a small, worn bronze coin showing a Hebrew/Greek inscription and cornucopia design.',
+  },
+  {
+    id: 'hist-commons-tiberius-tribute-penny',
+    title: 'Silver denarius of Tiberius ("Tribute Penny")',
+    description:
+      'A Roman silver denarius of Emperor Tiberius (r. 14-37 CE), minted at Lugdunum (Lyon), showing the emperor\u2019s ' +
+      'portrait and a seated female figure often identified as Pax or Livia on the reverse -- recorded by the UK\u2019s ' +
+      'Portable Antiquities Scheme after being found by a member of the public.',
+    category: 'coin',
+    period: '14-37 CE',
+    institution: 'Wikimedia Commons (UK Portable Antiquities Scheme, Buckinghamshire County Museum, FindID 768804)',
+    creator: 'Helen Hyre, Buckinghamshire County Museum (recorder)',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Roman_coin,_denarius_of_Tiberius_Caesar_(a_tribute_penny)_(FindID_768804).jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/d7/Roman_coin%2C_denarius_of_Tiberius_Caesar_%28a_tribute_penny%29_%28FindID_768804%29.jpg',
+    license: 'CC BY 2.0',
+    attribution: 'Buckinghamshire County Museum / Portable Antiquities Scheme, licensed CC BY 2.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'A denarius of Tiberius of this exact type is the coin most commonly identified as the one Jesus asked to be ' +
+      'shown in Matthew 22:15-22, Mark 12:13-17 and Luke 20:20-26, prompting his answer "Render to Caesar the ' +
+      'things that are Caesar\u2019s, and to God the things that are God\u2019s."',
+    relatedScripture: ['Matthew 22:15-22', 'Mark 12:13-17', 'Luke 20:20-26'],
+    uncertainties: 'This individual coin, found in the UK centuries after the event, was obviously never the ' +
+      'specific coin in that exchange; the identification is with the coin type (Tiberius\u2019s denarius) that ' +
+      'would have been in circulation and recognizable as "Caesar\u2019s" at the time.',
+    imageAlt: 'Close-up photograph of a worn silver coin showing a laureate portrait and, on its reverse, a seated female figure.',
+  },
 ];

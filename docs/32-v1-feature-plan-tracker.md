@@ -189,19 +189,43 @@ versions, including jurisdiction-ported variants like "CC BY 3.0 pl", which is r
 CC BY 3.0 with the Polish port noted in the attribution text rather than inventing a new enum value per
 jurisdiction).
 
-Remaining gap: still 0 manuscripts proper (the Old Babylonian cuneiform tablet from Source 1 is classified
-`inscription`, not `manuscript`) and 0 pottery/coins beyond the Nabataean pottery in Source 1. Candidate
-next sources: Smithsonian Open Access (needs a free api.data.gov key — an owner decision point, not
-something to request unilaterally) or further Wikimedia Commons passes for coins, pottery and an actual
-digitized manuscript page (e.g. a public-domain-era biblical manuscript scan).
+### Sourcing progress: 27 of 220 target assets (2026-12-24, second Wikimedia Commons pass — manuscripts + coins)
+Added **4 more items from Wikimedia Commons**, same per-file license-verification method as above:
+- **2 manuscript pages from Codex Sinaiticus** (4th century CE, one of the two oldest nearly-complete
+  biblical manuscripts) — Matthew 6:4-32 (the Sermon on the Mount) and the ending of Mark 16, chosen
+  specifically because that second page is primary textual evidence for why modern translations footnote
+  Mark 16:9-20 as a likely later addition; the `relevance`/`uncertainties` text frames this as mainstream,
+  well-documented textual scholarship, not a claim that anything is "missing" or untrustworthy. Both
+  Public Domain, credited to the Codex Sinaiticus Project (British Library / Leipzig University /
+  St. Catherine's Monastery / National Library of Russia).
+- **2 coins**: a bronze prutah of Alexander Jannaeus (CC BY-SA 4.0, Itamar Atzmon Collection) — the coin
+  type and denomination numismatists most commonly associate with the widow's two lepta in Mark 12:41-44
+  / Luke 21:1-4, with `uncertainties` explicit that no coin can be tied to that specific event, only to
+  the type in general circulation; and a Tiberius silver denarius ("Tribute Penny," CC BY 2.0, recorded
+  by the UK Portable Antiquities Scheme / Buckinghamshire County Museum after a public find) — the coin
+  type linked to the "Render to Caesar" exchange in Matthew 22:15-22 / Mark 12:13-17 / Luke 20:20-26,
+  again with the same honest caveat that this particular coin was never that specific one.
+
+Hit Wikimedia's `cirrussearch-too-busy-error` again partway through (on a "widow's mite" search); waited
+60 seconds rather than retrying immediately, then it cleared on its own.
+
+**0 of these required declining a candidate for rights reasons.** All `originalAssetUrl`s spot-checked
+live (HTTP 200).
+
+Remaining gap: still 0 pottery/coins beyond what's now sourced (2 coins, 3 pottery pieces from Source 1),
+and the `manuscript` category, while no longer empty, has only 2 entries (both from the same single
+source manuscript). Candidate next sources: Smithsonian Open Access (needs a free api.data.gov key — an
+owner decision point, not something to request unilaterally) or further Wikimedia Commons passes for
+Egyptian/Mesopotamian artifacts, additional archaeological photographs, and broader regional coverage
+(Syria, Lebanon, Malta, Cyprus, Sudan — none touched by any source yet).
 
 **Honest status against the plan's own targets:** 23 of 100 photographs (7), 50 artifacts (6), 20
-manuscripts/inscriptions (1), 20 maps (2), 30 archaeological photographs (3), plus 4 items in a
-category (`architecture`) the plan's own target list doesn't enumerate separately (Lalibela, Pergamon
-Altar, Ephesus Library of Celsus) — kept as their own category rather than mis-filed as "artifact" or
-"archaeological-photograph", and noted here for transparency since the plan's five sourcing-target
-categories don't have an exact slot for standing architecture. Reporting this plainly rather than padding
-the total count across categories it doesn't actually cover.
+manuscripts/inscriptions (3: 1 inscription + 2 manuscripts), 20 maps (2), 30 archaeological photographs
+(3), plus 4 items in `architecture` and 2 in `coin` — categories the plan's own five-bucket target list
+doesn't enumerate separately — kept as their own distinct categories rather than mis-filed as "artifact"
+or "archaeological-photograph", and noted here for transparency since the plan's sourcing-target
+categories don't have an exact slot for either. Reporting this plainly rather than padding the total
+count across categories it doesn't actually cover.
 
 Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
 built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,
