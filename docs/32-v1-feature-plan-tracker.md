@@ -413,6 +413,55 @@ item plus this new Antioch item (Antioch itself straddles modern Turkey, so Syri
 Palmyra -- remains unsourced); Greece beyond Corinth and Türkiye beyond Ephesus/Pergamon are untouched
 this pass; Smithsonian Open Access remains an untried owner decision point.
 
+### Sourcing progress: 56 of 220 target assets (2026-12-24, seventh pass — depth for Greece and Türkiye)
+
+Added 7 assets, per the user's "keep going with Greece and Türkiye depth" instruction. All sourced from
+Wikimedia Commons via category-browsing; one attempt at full-text search (for Thessalonica) hit
+`cirrussearch-too-busy-error` again and was abandoned rather than retried, consistent with this session's
+established handling -- Thessalonica itself remains unsourced this pass as a result, an honest gap rather
+than a forced substitute.
+
+Greece (3 new, 2 regions):
+- `hist-commons-areopagus-athens-1850` — the Areopagus (Mars Hill), Athens, an 1850 Library of Congress
+  albumen photograph (Public Domain), cross-linked to `dev-areopagus-athens`. Tied to Acts 17:16-34,
+  Paul's address on the "unknown god."
+- `hist-commons-philippi-ruins` — general ruins at the archaeological site of Philippi, CC0 (Salwa
+  Farwaneh Dameh), cross-linked to `dev-philippi-ancient-site`. Tied to Acts 16:11-40 and Philippians 1:1.
+- `hist-commons-lydia-baptistery-philippi` — the modern memorial baptistery at Philippi's traditional
+  Lydia site, CC BY-SA 3.0 (Berthold Werner), same location pack. Tied to Acts 16:13-15;
+  `uncertainties` flags the baptistery itself as a 20th-century structure, and the river identification
+  as tradition.
+
+Türkiye (4 new regions):
+- `hist-commons-cave-of-the-apocalypse` — the Cave of the Apocalypse, Patmos, Public Domain (Vladimir
+  Boskovic), cross-linked to `dev-patmos-cave`. Tied to Revelation 1:9-11.
+- `hist-commons-laodicea-ancient-city` — ruins of Laodicea on the Lycus, CC BY-SA 4.0 (Gargarapalvin),
+  cross-linked to `dev-laodicea-denizli`. Tied to Revelation 3:14-22 (one of the seven churches).
+- `hist-commons-miletus-theater` — the ancient theater of Miletus, CC BY-SA 4.0 (Tolga Alan), cross-linked
+  to `dev-miletus-ephesian-elders`. Tied to Acts 20:17-38, Paul's farewell to the Ephesian elders.
+- `hist-commons-perge-ancient-city` — ruins of Perge (Perga), CC BY 3.0 (Valeriy Ded, originally
+  Panoramio), cross-linked to `dev-perga-paul-first-journey`. Tied to Acts 13:13-14 and Acts 14:25.
+
+Verification: `npx tsc --noEmit` clean; `npx jest __tests__/historicalAssets.test.ts` 7/7 passing; full
+`npx jest` 63 suites / 1253 tests passing; all 7 new `originalAssetUrl` values spot-checked live (HTTP
+200); category counts re-verified directly against `HISTORICAL_ASSETS` via a disposable Jest count test
+(created, run, console output read, deleted).
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 56 total — 9 photographs, 8 artifacts, 2 inscriptions + 3
+manuscripts (5 combined), 2 maps, 20 archaeological photographs, 6 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 9 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 20 of 30 archaeological photographs. `architecture` (6), `coin`
+(2) and `pottery` (4) remain categories outside the plan's own five-bucket list, kept distinct rather
+than mis-filed.
+
+Remaining gap, honestly: Thessalonica (Acts 17:1-9) is still unsourced -- Commons category browsing
+turned up only early-20th-century/WWI-era photos for it, and full-text search was overloaded again;
+Lystra, Derbe and Troas (visited but not found with a clearly-matching, licensable site photo this pass)
+remain unsourced; Cappadocia (1 Peter 1:1) is untouched; `archaeological-photograph` (20) is now the
+largest single category by a wide margin and could use rebalancing toward `photograph`/`artifact` in a
+future pass; Smithsonian Open Access remains an untried owner decision point.
+
 Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
 built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,
 then implement the experience, then expand incrementally.

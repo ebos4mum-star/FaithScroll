@@ -1315,4 +1315,195 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       "tradition, not a confirmed archaeological identification.",
     imageAlt: 'An old black-and-white photograph of a coastal bay with a small boat near the shore.',
   },
+  {
+    id: 'hist-commons-areopagus-athens-1850',
+    title: 'The Areopagus (Mars Hill), Athens, 1850',
+    description:
+      'An 1850 albumen photographic print by Dimitrios Constantin showing the Areopagus (Mars Hill), the rocky ' +
+      'outcrop below the Acropolis in Athens, with the Temple of Theseus visible beyond it.',
+    category: 'photograph',
+    period: '1850 (photograph); the rock itself is a natural outcrop used for public assembly since antiquity',
+    modernLocation: 'Athens, Greece',
+    ancientRegion: 'Athens, Achaia',
+    institution: 'Wikimedia Commons (Library of Congress)',
+    creator: 'Dimitrios Constantin',
+    collectionUrl:
+      'https://commons.wikimedia.org/wiki/File:Areopagus._Mars_Hill._Temple_of_Theseus_-_D._Constantin._LCCN94513428.jpg',
+    originalAssetUrl:
+      'https://upload.wikimedia.org/wikipedia/commons/f/f3/Areopagus._Mars_Hill._Temple_of_Theseus_-_D._Constantin._LCCN94513428.jpg',
+    license: 'Public Domain',
+    attribution: 'Dimitrios Constantin, 1850. Library of Congress (LCCN 94513428). Public domain.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Acts 17:16-34 records Paul addressing the Areopagus in Athens, including his famous reference to an altar ' +
+      '"to an unknown god." This 1850 photograph shows the actual rock outcrop where such public addresses were ' +
+      'traditionally given, just a few decades before the earliest modern photography of the site.',
+    relatedScripture: ['Acts 17:16-34'],
+    relatedLocationIds: ['dev-areopagus-athens'],
+    uncertainties: 'No structure from the first century survives at this bare rock outcrop; nothing in the ' +
+      'photograph itself can be dated to Paul\u2019s visit, only the natural landform he is recorded as having spoken from.',
+    imageAlt: 'A 19th-century sepia photograph of a rocky hill with scattered rubble and a distant classical temple.',
+  },
+  {
+    id: 'hist-commons-philippi-ruins',
+    title: 'Ruins at the archaeological site of Philippi, Greece',
+    description:
+      'A photograph of partially standing masonry and brick-and-stone construction within the archaeological site ' +
+      'of Philippi, a Roman colony in Macedonia.',
+    category: 'archaeological-photograph',
+    period: 'Roman colony (founded 42 BCE); ruins span Hellenistic through Byzantine periods',
+    modernLocation: 'Filippoi, Kavala regional unit, Greece',
+    ancientRegion: 'Philippi, Macedonia',
+    institution: 'Wikimedia Commons',
+    creator: 'Salwa Farwaneh Dameh',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Ruins_at_the_Archaeological_Site_of_Philippi,_Greece.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/29/Ruins_at_the_Archaeological_Site_of_Philippi%2C_Greece.jpg',
+    license: 'CC0',
+    attribution: 'Photograph by Salwa Farwaneh Dameh, released under CC0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Philippi was the first city in Europe where Paul preached, per Acts 16, resulting in the conversion of ' +
+      'Lydia and, after Paul and Silas\u2019s imprisonment, the Philippian jailer -- events that led to the church Paul ' +
+      'later addressed in the letter to the Philippians.',
+    relatedScripture: ['Acts 16:11-40', 'Philippians 1:1'],
+    relatedLocationIds: ['dev-philippi-ancient-site'],
+    uncertainties: 'This image shows general ruins at the site rather than a structure identifiable with any ' +
+      'specific event in Acts 16.',
+    imageAlt: 'Ruined brick and stone masonry walls at an archaeological excavation site, partially overgrown.',
+  },
+  {
+    id: 'hist-commons-lydia-baptistery-philippi',
+    title: "Lydia's Baptistery, Philippi",
+    description:
+      'A modern baptistery built on the bank of the Gangites (Zygaktis) river near Philippi, at the traditional ' +
+      'site identified with Lydia\u2019s baptism in Acts 16.',
+    category: 'architecture',
+    period: 'Modern memorial structure at a traditional ancient site',
+    modernLocation: 'Lydia, near Filippoi, Kavala regional unit, Greece',
+    ancientRegion: 'Philippi, Macedonia',
+    institution: 'Wikimedia Commons',
+    creator: 'Berthold Werner',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Lydia_Baptistery_BW_2017-10-05_11-37-07.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/Lydia_Baptistery_BW_2017-10-05_11-37-07.jpg',
+    license: 'CC BY-SA 3.0',
+    attribution: 'Photograph \u00a9 Berthold Werner, licensed CC BY-SA 3.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Acts 16:13-15 describes Paul meeting Lydia, "a seller of purple goods," at a place of prayer by a river ' +
+      'outside Philippi, where she and her household were baptized -- traditionally located at this riverbank.',
+    relatedScripture: ['Acts 16:13-15'],
+    relatedLocationIds: ['dev-philippi-ancient-site'],
+    uncertainties: 'The baptistery structure itself is a modern (20th-century) memorial building, not an ancient ' +
+      'structure; the river\u2019s identification as the specific site of Lydia\u2019s baptism is a long-standing local ' +
+      'tradition, not an archaeologically confirmed fact.',
+    imageAlt: 'A small open-air stone baptistery with steps leading down into water, beside a riverbank.',
+  },
+  {
+    id: 'hist-commons-cave-of-the-apocalypse',
+    title: 'Cave of the Apocalypse, Patmos',
+    description:
+      'A photograph of the Cave of the Apocalypse on the Greek island of Patmos, the traditional site where John is ' +
+      'said to have received the visions recorded in the book of Revelation.',
+    category: 'archaeological-photograph',
+    period: 'Traditional 1st-century site; cave shrine developed over subsequent centuries',
+    modernLocation: 'Patmos, Dodecanese, Greece',
+    ancientRegion: 'Patmos',
+    institution: 'Wikimedia Commons',
+    creator: 'Vladimir Boskovic',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Cave_of_the_Apocalypse.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/77/Cave_of_the_Apocalypse.jpg',
+    license: 'Public Domain',
+    attribution: 'Photograph by Vladimir Boskovic, released into the public domain. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Revelation 1:9-11 describes John receiving his visions while on Patmos "on account of the word of God"; ' +
+      'this cave has been venerated since ancient tradition as the specific location of that revelation.',
+    relatedScripture: ['Revelation 1:9-11'],
+    relatedLocationIds: ['dev-patmos-cave'],
+    uncertainties: 'The cave\u2019s identification as the exact site of John\u2019s vision is a venerable church tradition, ' +
+      'not something archaeology can independently confirm; the cave\u2019s interior has also been modified over the ' +
+      'centuries with icons, a chapel and other additions.',
+    imageAlt: 'The dim interior of a rock-cut cave shrine with icons and religious ornaments on the walls.',
+  },
+  {
+    id: 'hist-commons-laodicea-ancient-city',
+    title: 'The ancient city of Laodicea on the Lycus',
+    description:
+      'A photograph of the ruins of Laodicea on the Lycus, a wealthy Roman-period city in the Lycus Valley of ' +
+      'ancient Phrygia, known for its textile industry, banking and a famous medical school.',
+    category: 'archaeological-photograph',
+    period: 'Hellenistic foundation, flourished under Roman rule (1st-3rd centuries CE)',
+    modernLocation: 'Near Denizli, Turkey',
+    ancientRegion: 'Laodicea, Phrygia',
+    institution: 'Wikimedia Commons',
+    creator: 'Gargarapalvin',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Ancient_City_of_Laodicea,_2019_01.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/a1/Ancient_City_of_Laodicea%2C_2019_01.jpg',
+    license: 'CC BY-SA 4.0',
+    attribution: 'Photograph \u00a9 Gargarapalvin, licensed CC BY-SA 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Laodicea is one of the seven churches addressed in Revelation 2-3; Revelation 3:14-22 rebukes the ' +
+      'Laodicean church for being "neither cold nor hot," a message scholars often connect to the city\u2019s known ' +
+      'wealth and its famous eye-salve and textile industries, both referenced in the passage\u2019s imagery.',
+    relatedScripture: ['Revelation 3:14-22'],
+    relatedLocationIds: ['dev-laodicea-denizli'],
+    uncertainties: 'The specific economic details in Revelation 3:14-22 (gold, white clothing, eye salve) are ' +
+      'widely read by scholars as allusions to the city\u2019s actual industries, but this reading is an interpretive ' +
+      'inference, not something the text states outright.',
+    imageAlt: 'Scattered column fragments and foundation stones of an ancient Roman city under an open sky.',
+  },
+  {
+    id: 'hist-commons-miletus-theater',
+    title: 'The ancient theater of Miletus',
+    description:
+      'A photograph of the large ancient theater of Miletus, an Ionian Greek city on the coast of Asia Minor, one ' +
+      'of the best-preserved monumental theaters from antiquity in the region.',
+    category: 'archaeological-photograph',
+    period: 'Hellenistic and Roman-period theater construction',
+    modernLocation: 'Near Didim, Aydın Province, Turkey',
+    ancientRegion: 'Miletus, Ionia',
+    institution: 'Wikimedia Commons',
+    creator: 'Tolga Alan',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Miletos_Antik_Tiyatro.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/78/Miletos_Antik_Tiyatro.jpg',
+    license: 'CC BY-SA 4.0',
+    attribution: 'Photograph \u00a9 Tolga Alan, licensed CC BY-SA 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Acts 20:17-38 describes Paul summoning the elders of the Ephesian church to meet him at Miletus, where he ' +
+      'delivered his farewell address, telling them they would not see his face again -- this theater stood in the ' +
+      'city where that meeting took place.',
+    relatedScripture: ['Acts 20:17-38'],
+    relatedLocationIds: ['dev-miletus-ephesian-elders'],
+    uncertainties: 'Acts does not specify where in Miletus the meeting with the elders occurred; the theater is not ' +
+      'itself named as the meeting place, only a surviving monument of the city where it happened.',
+    imageAlt: 'A large semicircular stone theater with tiered seating, partially ruined, with a tree growing among the stones.',
+  },
+  {
+    id: 'hist-commons-perge-ancient-city',
+    title: 'The ancient city of Perge',
+    description:
+      'A photograph of the ruins of Perge (Perga), a major city of ancient Pamphylia in southern Asia Minor.',
+    category: 'archaeological-photograph',
+    period: 'Hellenistic and Roman-period city',
+    modernLocation: 'Near Antalya, Turkey',
+    ancientRegion: 'Perge, Pamphylia',
+    institution: 'Wikimedia Commons',
+    creator: 'Valeriy Ded',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Antique_city_Perge_-_panoramio_(1).jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/79/Antique_city_Perge_-_panoramio_%281%29.jpg',
+    license: 'CC BY 3.0',
+    attribution: 'Photograph \u00a9 Valeriy Ded, licensed CC BY 3.0. Source: Wikimedia Commons (originally Panoramio).',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Acts 13:13-14 and Acts 14:25 record Paul and his companions passing through Perga twice on their first ' +
+      'missionary journey -- once on the way inland to Pisidian Antioch, and again on the return trip before ' +
+      'sailing from nearby Attalia.',
+    relatedScripture: ['Acts 13:13-14', 'Acts 14:25'],
+    relatedLocationIds: ['dev-perga-paul-first-journey'],
+    uncertainties: 'Acts gives no detail about what Paul did in Perga itself on the outbound leg beyond noting ' +
+      'that John Mark left the group there (Acts 13:13); nothing in this photograph can be tied to that event specifically.',
+    imageAlt: 'Rows of standing stone columns along an ancient paved street, with mountains in the background.',
+  },
 ];
