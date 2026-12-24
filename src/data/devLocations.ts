@@ -1546,6 +1546,65 @@ const shiloh: Pack = {
   interestingFacts: ['Shiloh served as Israel\u2019s central worship site for roughly three centuries, from Joshua\u2019s conquest until Samuel\u2019s early adulthood, before the Temple was built in Jerusalem.', 'Ongoing excavations at Tel Shiloh have uncovered substantial Iron Age remains, including large public buildings consistent with a major ancient cultic site.', 'The prophet Jeremiah, generations after Shiloh\u2019s fall, used its destruction as a direct warning to Jerusalem: God\u2019s presence is not a permanent guarantee regardless of unfaithfulness (Jeremiah 7:12-14).'],
 };
 
+const telDan: Pack = {
+  ...base, id: 'dev-tel-dan', name: 'Tel Dan', country: 'Israel', region: 'Upper Galilee, at the foot of Mount Hermon', modernSetting: 'Tel Dan Nature Reserve, a real spring-fed nature reserve and archaeological site in northern Israel, built around one of the Jordan River\u2019s main sources and the ruins of the ancient city of Dan',
+  story: [
+    'Dan was Israel\u2019s northernmost tribal territory, so recurring throughout the Old Testament as the edge of the phrase "from Dan to Beersheba" describing the whole land\u2019s full extent (Judges 20:1).',
+    'Near Dan, Abram (not yet renamed Abraham) pursued and defeated the coalition of kings who had captured his nephew Lot, rescuing him and recovering the plunder taken from Sodom (Genesis 14:14-16).',
+    'Centuries later, after the kingdom split, King Jeroboam I set up one of two golden calf shrines at Dan specifically to keep the northern tribes from traveling to worship in Jerusalem, an act Scripture treats as a serious act of unfaithfulness (1 Kings 12:28-30).',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Genesis 14:14 records Abram pursuing his nephew Lot\u2019s captors "as far as Dan," rescuing him and recovering the plunder taken from Sodom.' },
+    { basis: 'account', text: '1 Kings 12:28-30 records King Jeroboam I setting up one of two golden calf shrines at Dan, to keep the northern tribes from traveling to worship at the Jerusalem Temple.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Excavations at Tel Dan have uncovered a large Iron Age high place (bamah) and gate complex consistent with the site\u2019s role as a major Israelite religious and administrative center.' },
+    { basis: 'evidence', text: 'The Tel Dan Stele, a 9th-century BC inscribed stone fragment discovered at the site in 1993, contains the phrase "House of David," among the earliest known extra-biblical references to King David.' },
+    { basis: 'disputed', text: 'A minority of scholars have questioned whether the Tel Dan Stele\u2019s fragmentary phrase should be read as "House of David" at all, though this reading is now accepted by most archaeologists and historians.' },
+  ],
+  spiritual: 'Dan carries two very different stories: Abram\u2019s costly, faithful rescue of his nephew, and centuries later, Jeroboam\u2019s golden calves, built at the very same site out of political convenience rather than faithfulness. The same real ground can host both genuine faith in action and its deliberate counterfeit -- a reminder that place does not sanctify what happens there; what we actually do there does.',
+  application: ['Read Genesis 14:14-16 and consider what Abram\u2019s willingness to risk himself for Lot, despite their prior conflict (Genesis 13), suggests about costly loyalty toward family who have wronged you.', 'Read 1 Kings 12:28-30 and consider what it means that Jeroboam\u2019s shrines were built not from unbelief but from political fear of losing the people\u2019s loyalty; where might a similar fear tempt you toward a convenient substitute for real faithfulness?', 'Consider the Tel Dan Stele\u2019s mention of the "House of David" as a reminder that the biblical narrative\u2019s major figures left real, discoverable traces in history outside Scripture itself.'],
+  topics: ['Abraham', 'The divided kingdom', 'Idolatry', 'Archaeology'], characters: ['Abram', 'Lot', 'Jeroboam'], miracles: [], events: ['Abram\u2019s rescue of Lot', 'Jeroboam\u2019s golden calf at Dan'],
+  prayerAnchors: ['as far as dan', 'golden calf'],
+  scripture: [
+    { reference: 'Genesis 14:14-16', summary: 'Abram pursues the kings who captured his nephew Lot "as far as Dan," rescuing him and recovering the plunder.' },
+    { reference: '1 Kings 12:28-30', summary: 'King Jeroboam I sets up a golden calf shrine at Dan to keep the northern tribes from worshiping in Jerusalem.' },
+    { reference: 'Judges 20:1', summary: '"From Dan to Beersheba" is used as shorthand for the whole extent of Israel\u2019s territory.' },
+  ],
+  prayer: 'Lord, at Dan, Abram pursued the kings as far as Dan to rescue his nephew who had wronged him, while generations later Jeroboam built a golden calf shrine at the very same site out of political fear rather than faithfulness. Let me choose costly, faithful loyalty like Abram\u2019s rather than convenient substitutes for real obedience. Let no place, however sacred its history, excuse me from actually doing what faithfulness requires there. Amen.',
+  reflection: 'Where might fear of losing others\u2019 approval or loyalty tempt you toward a convenient substitute for real faithfulness, the way it did Jeroboam?', reflectionQuestions: ['What does Abram\u2019s costly rescue of Lot, despite their earlier conflict, suggest about loyalty toward family who have wronged you?', 'What does it mean that the same real location hosted both genuine faith in action and its deliberate counterfeit?'],
+  interestingFacts: ['Tel Dan sits beside one of the Jordan River\u2019s principal springs, making it one of the greenest, most water-rich sites in the Holy Land.', 'The Tel Dan Stele, discovered at the site in 1993, contains the phrase "House of David," among the earliest known references to King David outside the Bible itself.', 'Excavations have uncovered a large Iron Age high place and gate complex at the site, consistent with Dan\u2019s role as a major ancient Israelite religious center.'],
+};
+
+const magdala: Pack = {
+  ...base, id: 'dev-magdala', name: 'Magdala', country: 'Israel', region: 'Western shore of the Sea of Galilee', modernSetting: 'The Magdala Archaeological Park, an excavated first-century fishing town on the Sea of Galilee\u2019s shore, including a first-century synagogue and a modern pilgrim center',
+  story: [
+    'Magdala was a thriving first-century Jewish fishing town on the shore of the Sea of Galilee, a short walk from Capernaum and Tabgha, identified as the hometown of Mary Magdalene, one of Jesus\u2019s most devoted followers (Luke 8:2, 24:10).',
+    'Luke records that Jesus had healed Mary Magdalene of seven demons, and that she was among a group of women who traveled with Jesus and the Twelve from town to town, helping support his wider ministry out of their own personal means (Luke 8:1-3).',
+    'Mary Magdalene went on to become one of the first witnesses of the resurrection, the first person recorded in all four Gospels as having seen the risen Jesus near the empty tomb and told the other disciples what she had seen (John 20:11-18).',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Luke 8:2 identifies "Mary (called Magdalene)" as a woman Jesus had healed, "from whom seven demons had come out," and who traveled with him afterward.' },
+    { basis: 'account', text: 'John 20:11-18 records Mary Magdalene as the first person to see the risen Jesus and the first to announce the resurrection to the other disciples.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Excavations beginning in 2009 uncovered a first-century synagogue at Magdala -- one of only a handful from this period found in Galilee -- along with a marketplace, ritual baths and harbor structures, confirming the site as a real, thriving first-century Jewish town.' },
+    { basis: 'disputed', text: 'It is debated whether Jesus himself ever personally taught in this specific synagogue building, since no verse directly records a visit by him to Magdala; some scholars propose the site\u2019s significance rests mainly on its identification as Mary Magdalene\u2019s hometown rather than on any recorded visit by Jesus there.' },
+  ],
+  spiritual: 'Mary Magdalene\u2019s story moves from affliction (seven demons) to devoted discipleship to being entrusted, ahead of any of the male apostles, with the first news of the resurrection. Her hometown\u2019s real, excavated synagogue is a tangible reminder that the Gospels\u2019 account of her is rooted in an actual place and an actual first-century Jewish community, not a later legend.',
+  application: ['Read Luke 8:1-3 and consider what it means that women who had been healed by Jesus used their own resources to help support his ministry.', 'Read John 20:11-18 and consider why God chose Mary Magdalene, a woman previously afflicted and not one of the Twelve, as the first witness of the resurrection.', 'Consider what it means for your own past, however afflicted, to not be the final word on what God can entrust you with.'],
+  topics: ['Mary Magdalene', 'The Resurrection', 'Discipleship', 'Archaeology'], characters: ['Mary Magdalene', 'Jesus'], miracles: ['Mary Magdalene\u2019s deliverance from seven demons'], events: ['Mary Magdalene\u2019s witness of the risen Jesus'],
+  prayerAnchors: ['seven demons', 'first person to see the risen jesus'],
+  scripture: [
+    { reference: 'Luke 8:1-3', summary: 'Mary Magdalene, healed of seven demons, travels with Jesus and helps support his ministry.' },
+    { reference: 'John 20:11-18', summary: 'Mary Magdalene becomes the first person to see the risen Jesus and the first to announce the resurrection to the disciples.' },
+    { reference: 'Luke 24:10', summary: 'Mary Magdalene is named among the women who reported the empty tomb to the apostles.' },
+  ],
+  prayer: 'Lord, you healed Mary Magdalene of seven demons, and then made her the first person to see the risen Jesus, entrusted ahead of any of your male apostles. Let my own past, however afflicted, never be the final word on what you can entrust me with. Give me her same devotion, and her same willingness to go and tell others what you have done. Amen.',
+  reflection: 'What does it mean for your own past, however afflicted, to not be the final word on what God can entrust you with?', reflectionQuestions: ['Why might God have chosen Mary Magdalene, previously afflicted and not one of the Twelve, as the first witness of the resurrection?', 'What does it mean that women who had been healed by Jesus used their own resources to help support his ministry?'],
+  interestingFacts: ['Excavations beginning in 2009 uncovered a first-century synagogue at Magdala, one of only a handful from this period found anywhere in Galilee.', 'The site includes a real first-century marketplace, ritual baths and harbor structures, confirming Magdala as a thriving Jewish fishing town in Jesus\u2019s own lifetime.', 'A modern pilgrim center and statue garden at the site, including bronze statues of Jesus and the women who traveled with him, now sits alongside the excavated ancient ruins.'],
+};
+
 const persepolisCyrus: Pack = {
   ...base, id: 'dev-persepolis-cyrus', name: 'Persepolis', country: 'Iran', region: 'Fars Province, near Shiraz', modernSetting: 'The monumental ruins of Persepolis, ceremonial capital of the Achaemenid Persian Empire, in the dynasty founded by Cyrus the Great -- the king named in Scripture as God\u2019s instrument to end the Babylonian exile',
   story: [
@@ -3417,6 +3476,8 @@ const rows: Row[] = [
   { id: 'dev-caesarea-maritima-short', title: 'Caesarea | Shalom Israel Tours', url: 'https://www.youtube.com/shorts/a-ZSccvrV1E', creator: 'Shalom Israel Tours', profile: 'https://www.youtube.com/@ShalomIsraelTours', method: OEMBED.youtube, pack: caesareaMaritima },
   { id: 'dev-caesarea-philippi-banias-short', title: 'Israel Facts: The Banias Spring at the Foot of Mount Hermon', url: 'https://www.youtube.com/shorts/5kqLBFrUVdw', creator: 'Israel Unfiltered Official', profile: 'https://www.youtube.com/@IsraelUnfilteredOfficial', method: OEMBED.youtube, pack: caesareaPhilippi },
   { id: 'dev-fb-caesarea-philippi-holylandspirit', title: 'Caesarea Philippi, where Peter declared Jesus as the Messiah', url: 'https://www.facebook.com/reel/1657681212581922/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: caesareaPhilippi },
+  { id: 'dev-fb-tel-dan-holylandspirit', title: 'Tel Dan, where biblical history meets the springs of the Jordan', url: 'https://www.facebook.com/reel/1107565255329736/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: telDan },
+  { id: 'dev-fb-magdala-holylandspirit', title: 'Visiting the ancient town of Magdala, home of Mary Magdalene', url: 'https://www.facebook.com/reel/2607643416372797/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: magdala },
   { id: 'dev-malta-shipwreck-short', title: 'Where the Apostle Paul Stayed on the Island of Malta!', url: 'https://www.youtube.com/shorts/AtnxQiBl11A', creator: 'Evan Schwaegerle', profile: 'https://www.youtube.com/@EvanSchwaegerle', method: OEMBED.youtube, pack: maltaShipwreck },
   { id: 'dev-pisidian-antioch-short', title: 'Antioch of Pisidia, Historical Landmark in Turkey', url: 'https://www.youtube.com/shorts/7o4NxEEXvCY', creator: 'Portage Learning', profile: 'https://www.youtube.com/@portagelearning', method: OEMBED.youtube, pack: pisidianAntioch },
   { id: 'dev-esther-susa-short', title: 'Apadana Palace of Xerxes (Ahasuerus), Shush/Susa, Iran', url: 'https://www.youtube.com/shorts/UjWmBsg5gRM', creator: 'AYidsTravels', profile: 'https://www.youtube.com/@ayidstravels', method: OEMBED.youtube, pack: estherSusa },
