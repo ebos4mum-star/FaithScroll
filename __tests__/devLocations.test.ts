@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(169);
+    expect(DEV_LOCATION_POSTS).toHaveLength(174);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -77,10 +77,16 @@ describe('development location videos', () => {
     // Capernaum-pack video (the synagogue ruins, 25.3K/261, primary tier), a 2nd Beatitudes-pack video
     // (the hillside gardens overlooking Galilee, 4.4K/81, secondary tier), and the first active video for
     // the Mount-of-Temptation pack (the Judean Wilderness canyons, 2.7K/59, secondary tier) -- all
-    // screenshot-verified as genuine location footage.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 69, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(169);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(169);
+    // screenshot-verified as genuine location footage. 5 more Facebook Reels from the same creator's wider
+    // catalog added: a 3rd Gethsemane-pack video (the ancient olive trees, 28.3K/609, primary tier); the
+    // first active video for the previously video-less Shiloh pack (ancient Shiloh where the Tabernacle
+    // stood, 7.1K/129, primary tier); the first active video for the previously video-less Galilee-Ancient-
+    // Boats pack (the 1st-century Galilee Boat displayed at Ginosar, 1.8K/57, secondary tier); a 2nd Garden-
+    // Tomb video (2.8K/58, secondary tier); and the first active video for the previously video-less
+    // Caesarea Philippi pack (the Banias rock niches, 8.7K/128, primary tier).
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 74, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(174);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(174);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -161,9 +167,10 @@ describe('development location videos', () => {
     // 1 Jerusalem's-Old-City-pack) bring it to 61. 2 more (1 Nativity-pack, 1 Mount-of-Olives-pack) bring it
     // to 63. 2 more (2 Petra-pack) bring it to 65. 2 more (2 Cappadocia-pack) bring it to 67. 1 more
     // (Lalibela-pack) brings it to 68. 3 more (1 Capernaum-pack, 1 Beatitudes-pack, 1 Mount-of-Temptation-
-    // pack) bring it to 71.
+    // pack) bring it to 71. 5 more (1 Gethsemane-pack, 1 Shiloh-pack, 1 Galilee-Ancient-Boats-pack, 1 Garden-
+    // Tomb-pack, 1 Caesarea-Philippi-pack) bring it to 76.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(71);
+    expect(shown.length).toBe(76);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
