@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(176);
+    expect(DEV_LOCATION_POSTS).toHaveLength(181);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -87,9 +87,14 @@ describe('development location videos', () => {
     // the same creator's wider catalog built 2 brand-new LocationPacks: Tel Dan (where Abram rescued Lot
     // "as far as Dan," and Jeroboam later built a golden calf shrine, 2.8K/58, secondary tier) and Magdala
     // (Mary Magdalene's hometown, with its real excavated first-century synagogue, 33.2K/324, primary tier).
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 76, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(176);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(176);
+    // 5 more Facebook Reels from the same creator's wider catalog added: a 2nd Tel-Megiddo-pack video
+    // (1.1K/27, secondary tier), a 2nd Caesarea-Maritima-pack video (1.3K/36, secondary tier), the first
+    // active video for the previously video-less Sea-of-Galilee pack (1.5K/43, secondary tier), a 4th
+    // Capernaum-pack video (2.6K/63, primary tier), and a 3rd Upper-Room/Cenacle-pack video (3 sacred stops
+    // on Mount Zion, 1.4K/30, secondary tier).
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 81, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(181);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(181);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -172,9 +177,10 @@ describe('development location videos', () => {
     // (Lalibela-pack) brings it to 68. 3 more (1 Capernaum-pack, 1 Beatitudes-pack, 1 Mount-of-Temptation-
     // pack) bring it to 71. 5 more (1 Gethsemane-pack, 1 Shiloh-pack, 1 Galilee-Ancient-Boats-pack, 1 Garden-
     // Tomb-pack, 1 Caesarea-Philippi-pack) bring it to 76. 2 more (new Tel Dan pack, new Magdala pack) bring
-    // it to 78.
+    // it to 78. 5 more (1 Tel-Megiddo-pack, 1 Caesarea-Maritima-pack, 1 Sea-of-Galilee-pack, 1 Capernaum-pack,
+    // 1 Upper-Room/Cenacle-pack) bring it to 83.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(78);
+    expect(shown.length).toBe(83);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
