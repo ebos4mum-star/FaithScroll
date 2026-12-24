@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(222);
+    expect(DEV_LOCATION_POSTS).toHaveLength(233);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -167,9 +167,26 @@ describe('development location videos', () => {
     // reel with no clear location tie, two multi-location montage reels (not attributable to a single pack,
     // per the established precedent), and two reused/duplicate "Mount Carmel" reels whose footage (farmland
     // and a passing train) did not clearly depict the named site.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 5 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(222);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(222);
+    // A further scroll of the same creator's Reels tab (2026-12-24, same session) added 11 more, all
+    // screenshot-verified: a 12th Jerusalem's-Old-City-pack video ("The Damascus Gate at evening," 5.2K/119,
+    // primary tier), a 2nd and 3rd Gethsemane-pack video ("Ancient olive groves in the Kidron Valley,"
+    // 25.7K/257, primary; "The Church of All Nations at Gethsemane," 12.9K/317, primary), a 2nd
+    // Mount-Carmel-pack video ("Mount Carmel: cliffs above the coast," 1.68K/54, secondary), an 11th
+    // Nativity-pack video ("Christmas in Manger Square, Bethlehem," 27.8K/533, primary), a 5th
+    // Nazareth-pack video ("An aerial view of a Nazareth hilltop trail," 10.3K/137, primary), a 2nd
+    // Shepherds'-Field-pack video ("Ancient shepherds' fields between Jerusalem and Bethlehem," 70.8K/941,
+    // primary), a 2nd Caesarea-Maritima-pack video ("An aerial view of the Caesarea coast," 3.89K/82,
+    // secondary), a 2nd Jezreel-pack video ("The Jezreel Valley, seen from above Nazareth," 76.3K/1,149,
+    // primary), and a 1st and 2nd Nazareth-Rejection-pack video ("An aerial view of Mount Precipice,
+    // Nazareth," 4.06K/98, secondary; "Walking the trail at Mount Precipice," 7.15K/188, primary). Several
+    // more candidates from the same creator were declined this round: two duplicate Nazareth-dashcam clips,
+    // one decorative/static nativity-ornament photo (not real location footage), two more multi-location
+    // montages, and three further reused/duplicate shots (a second "Golden stones" clip, a second Kidron-
+    // Valley clip near-identical to the one added, and a second generic "Mount Carmel" farmland/train clip).
+    // A Tel Aviv reel was declined as not biblically relevant.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 16 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(233);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(233);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -266,9 +283,12 @@ describe('development location videos', () => {
     // Nativity, 6th/7th Jerusalem's-Old-City-pack videos) bring it to 117. 2 more (same creator: 5th
     // Mount-of-Olives, 8th Jerusalem's-Old-City-pack videos) bring it to 119. 5 more (first Instagram Reels,
     // creator "Sanjit Gurung"/@sanjit_urion: 9th/10th/11th Jerusalem's-Old-City-pack, 4th City-of-David-pack,
-    // 4th Nazareth-pack videos) bring it to 124.
+    // 4th Nazareth-pack videos) bring it to 124. 11 more (same creator, further scroll: 12th
+    // Jerusalem's-Old-City, 2nd/3rd Gethsemane, 2nd Mount-Carmel, 11th Nativity, 5th Nazareth, 2nd
+    // Shepherds'-Field, 2nd Caesarea-Maritima, 2nd Jezreel, 1st/2nd Nazareth-Rejection-pack videos) bring
+    // it to 135.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(124);
+    expect(shown.length).toBe(135);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
