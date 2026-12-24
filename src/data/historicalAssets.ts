@@ -699,4 +699,188 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'would have been in circulation and recognizable as "Caesar\u2019s" at the time.',
     imageAlt: 'Close-up photograph of a worn silver coin showing a laureate portrait and, on its reverse, a seated female figure.',
   },
+  {
+    id: 'hist-commons-philistine-pottery-bowl',
+    title: 'Philistine painted pottery bowl for mixing wine',
+    description:
+      'A painted pottery bowl in the distinctive Philistine style (bichrome ware, often decorated with birds and ' +
+      'geometric bands), dated to the 12th-11th century BCE, held by the Israel Museum, Jerusalem.',
+    category: 'pottery',
+    period: '12th-11th century BCE',
+    ancientRegion: 'Philistia (southern coastal Canaan)',
+    institution: 'Wikimedia Commons (Israel Museum, Jerusalem)',
+    creator: 'Gary Todd (photographer)',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Philistine_Painted_Pottery_Bowl_for_Mixing_Wine,_12th-11th_Century_BC_(42312469995).jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/13/Philistine_Painted_Pottery_Bowl_for_Mixing_Wine%2C_12th-11th_Century_BC_%2842312469995%29.jpg',
+    license: 'CC0',
+    attribution: 'Israel Museum, Jerusalem. Photograph by Gary Todd, released CC0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'The Philistines appear throughout Judges and 1-2 Samuel -- including the Goliath narrative and the capture ' +
+      'and return of the Ark of the Covenant -- and this style of painted pottery is one of the clearest ' +
+      'archaeological markers of their distinct material culture along the biblical coastal plain.',
+    uncertainties: 'This specific bowl is not tied to any named biblical event; it represents the general ' +
+      'Philistine material culture of the period, not an artifact from a particular biblical narrative.',
+    imageAlt: 'A wide, shallow pottery bowl painted with reddish-brown geometric bands and stylized bird motifs.',
+  },
+  {
+    id: 'hist-commons-byblos-ruins',
+    title: 'Ancient ruins of Byblos, Lebanon',
+    description:
+      'Ruins at Byblos (biblical Gebal), a Phoenician port city on the Lebanese coast and one of the oldest ' +
+      'continuously inhabited settlements in the world, occupied from the Neolithic period onward.',
+    category: 'archaeological-photograph',
+    period: 'multi-period site (Neolithic through Roman/Crusader)',
+    modernLocation: 'Jbeil, Lebanon',
+    ancientRegion: 'Phoenicia',
+    institution: 'Wikimedia Commons',
+    creator: 'Vyacheslav Argenberg',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Byblos_ancient_ruins,_old_Phoenician_city_of_Byblos,_Lebanon.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/d5/Byblos_ancient_ruins%2C_old_Phoenician_city_of_Byblos%2C_Lebanon.jpg',
+    license: 'CC BY 4.0',
+    attribution: 'Photograph \u00a9 Vyacheslav Argenberg, licensed CC BY 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Byblos is named as Gebal in Ezekiel 27:9, whose skilled shipbuilders are described helping fit out the ' +
+      'ships of Tyre -- a reminder that Phoenicia\u2019s port cities beyond Tyre and Sidon also appear in the biblical ' +
+      'text, and gave their name (via Greek "biblos," papyrus/book) to the word "Bible" itself.',
+    relatedScripture: ['Ezekiel 27:9'],
+    uncertainties: 'The visible ruins span many periods (Phoenician, Persian, Hellenistic, Roman, Crusader); not ' +
+      'every structure on the site dates to the biblical period.',
+    imageAlt: 'Stone ruins and column fragments scattered across a grassy coastal archaeological site.',
+  },
+  {
+    id: 'hist-commons-tyre-roman-ruins',
+    title: 'Roman ruins at Tyre, Lebanon',
+    description:
+      'Roman-period ruins at the UNESCO World Heritage archaeological site of Al Mina in Tyre, on Lebanon\u2019s ' +
+      'southern coast -- once one of the most important Phoenician port cities in the ancient Mediterranean.',
+    category: 'archaeological-photograph',
+    period: 'Roman period (site occupied from the Phoenician era onward)',
+    modernLocation: 'Sour (Tyre), Lebanon',
+    ancientRegion: 'Phoenicia',
+    institution: 'Wikimedia Commons',
+    creator: 'Oussama Tahmaz',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Tyre_Ruins-Roman_Tomb.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/dd/Tyre_Ruins-Roman_Tomb.jpg',
+    license: 'CC BY-SA 4.0',
+    attribution: 'Photograph \u00a9 Oussama Tahmaz, licensed CC BY-SA 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Tyre is condemned by name in Ezekiel 26-28 and rebuked by Jesus alongside Sidon in Matthew 11:21-22; Jesus ' +
+      'himself traveled to the region of Tyre (Matthew 15:21, Mark 7:24), and Paul stopped there for a week on his ' +
+      'final journey to Jerusalem (Acts 21:3-6).',
+    relatedScripture: ['Ezekiel 26', 'Matthew 11:21-22', 'Matthew 15:21', 'Acts 21:3-6'],
+    relatedLocationIds: ['dev-tyre-syrophoenician-woman'],
+    uncertainties: 'The standing ruins are Roman-period, centuries after the events described above; they ' +
+      'illustrate the site\u2019s long importance rather than depicting the city as it stood in any one biblical era.',
+    imageAlt: 'Weathered stone ruins of a Roman-era tomb structure at an archaeological site near the coast.',
+  },
+  {
+    id: 'hist-commons-paphos-archaeological-park',
+    title: 'Paphos Archaeological Park, Cyprus',
+    description:
+      'Columns and ruins within the Paphos Archaeological Park, a UNESCO World Heritage site on Cyprus\u2019s ' +
+      'southwest coast, encompassing Roman-period villas, an odeon, and the remains of the ancient city.',
+    category: 'archaeological-photograph',
+    period: 'Roman period',
+    modernLocation: 'Paphos, Cyprus',
+    ancientRegion: 'Cyprus',
+    institution: 'Wikimedia Commons',
+    creator: 'Nikodem Nijaki',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Archaeological_Park_Paphos_Cyprus_01.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/75/Archaeological_Park_Paphos_Cyprus_01.jpg',
+    license: 'CC BY-SA 3.0',
+    attribution: 'Photograph \u00a9 Nikodem Nijaki, licensed CC BY-SA 3.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Acts 13:6-12 records Paul and Barnabas confronting the sorcerer Elymas before the Roman proconsul Sergius ' +
+      'Paulus in Paphos -- the proconsul\u2019s residence and the city\u2019s Roman administrative buildings would have ' +
+      'stood in this same part of ancient Paphos.',
+    relatedScripture: ['Acts 13:6-12'],
+    relatedLocationIds: ['dev-paphos-cyprus'],
+    uncertainties: 'No excavated structure here has been specifically identified as the proconsul\u2019s residence ' +
+      'named in Acts 13; the ruins show the city\u2019s Roman character broadly rather than that specific building.',
+    imageAlt: 'Rows of ancient stone columns standing among low excavated walls in an open archaeological park.',
+  },
+  {
+    id: 'hist-commons-st-pauls-bay-malta-1846',
+    title: "St. Paul's Bay, Malta, 1846",
+    description:
+      "An early photograph (calotype) of St. Paul's Bay, Malta, taken in 1846 by pioneering photographer Calvert " +
+      "Jones -- among the earliest surviving photographs of the traditional site of Paul's shipwreck.",
+    category: 'photograph',
+    period: '1846',
+    modernLocation: "St. Paul's Bay, Malta",
+    institution: 'Wikimedia Commons (Bodleian Library, Oxford — Calvert Jones collection)',
+    creator: 'Calvert Jones',
+    collectionUrl: "https://commons.wikimedia.org/wiki/File:Calvert_Jones,_St._Paul%27s_Bay,_Malta_1846_(1).jpg",
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/f3/Calvert_Jones%2C_St._Paul%27s_Bay%2C_Malta_1846_%281%29.jpg',
+    license: 'Public Domain',
+    attribution: 'Calvert Jones, 1846; Bodleian Library, Oxford. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      "Acts 27-28 describes Paul's shipwreck on the way to Rome on an island identified since antiquity as Malta, " +
+      "with St. Paul's Bay as the traditional (though not certain) landing site -- this 1846 photograph shows the " +
+      "bay itself, over a century before modern development, in one of the earliest photographic processes ever used.",
+    relatedScripture: ['Acts 27:39-44', 'Acts 28:1-10'],
+    relatedLocationIds: ['dev-malta-shipwreck'],
+    uncertainties: "The exact shipwreck location is a long-standing tradition, not a confirmed archaeological " +
+      "identification; a few other bays on Malta have also been proposed.",
+    imageAlt: 'A faded sepia-toned 19th-century photograph of a calm coastal bay with low hills in the background.',
+  },
+  {
+    id: 'hist-commons-damascus-bab-sharqi',
+    title: 'Bab Sharqi (the Eastern Gate), Damascus',
+    description:
+      'Bab Sharqi, the Eastern Gate of the Old City of Damascus -- the only one of the city\u2019s old gates to ' +
+      'retain its original Roman structure, standing at the eastern end of the ancient street the Romans called ' +
+      'the Via Recta.',
+    category: 'architecture',
+    period: 'Roman period (gate structure); city continuously inhabited since antiquity',
+    modernLocation: 'Old City of Damascus, Syria',
+    ancientRegion: 'Syria',
+    institution: 'Wikimedia Commons',
+    creator: 'Noor Khayat',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:1_%D8%A8%D8%A7%D8%A8_%D8%B4%D8%B1%D9%82%D9%8A.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/4/47/1_%D8%A8%D8%A7%D8%A8_%D8%B4%D8%B1%D9%82%D9%8A.jpg',
+    license: 'CC BY-SA 3.0',
+    attribution: 'Photograph \u00a9 Noor Khayat, licensed CC BY-SA 3.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'The Via Recta, the Roman-period street running through this gate, is traditionally identified with "the ' +
+      'street called Straight" in Acts 9:11, where Ananias was sent to find the newly blinded Saul of Tarsus ' +
+      'after his vision on the road to Damascus.',
+    relatedScripture: ['Acts 9:1-19'],
+    relatedLocationIds: ['dev-damascus-sauls-conversion'],
+    uncertainties: 'The present gate structure and street layout are Roman-period, and the street\u2019s modern course ' +
+      'follows the ancient Via Recta\u2019s path but has been rebuilt many times since the first century.',
+    imageAlt: 'A stone archway gate with three arched openings set into an old city wall.',
+  },
+  {
+    id: 'hist-commons-meroe-amanitore-pyramid',
+    title: 'Pyramid of Queen Amanitore, Meroe, Sudan',
+    description:
+      'A steep-sided pyramid at Meroe in Sudan, the royal burial site of the ancient Kingdom of Kush, built for ' +
+      'Amanitore, one of several Kushite queens who ruled in their own right and bore the royal title "Candace."',
+    category: 'architecture',
+    period: 'ca. 1st century CE',
+    modernLocation: 'Meroe, River Nile State, Sudan',
+    ancientRegion: 'Kingdom of Kush (biblical Cush)',
+    institution: 'Wikimedia Commons',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Amanitore_pyramid.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/70/Amanitore_pyramid.jpg',
+    license: 'CC BY-SA 3.0',
+    attribution: 'Photograph by Lassi (Hungarian Wikipedia), licensed CC BY-SA 3.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Acts 8:27 describes an Ethiopian court official "of great authority under Candace, queen of the Ethiopians" ' +
+      '-- "Candace" was a royal title (not a personal name) used for a series of real Kushite queens at Meroe, ' +
+      'of whom Amanitore is one of the best-documented; this pyramid is her actual tomb monument.',
+    relatedScripture: ['Acts 8:26-39'],
+    uncertainties: 'Amanitore is not herself named in Acts 8; the connection is that "Candace" was the title used ' +
+      'for queens of this kingdom, and ancient "Ethiopia" in Greek and Roman usage generally meant the Kingdom of ' +
+      'Kush (roughly modern Sudan), not the territory of the modern state of Ethiopia.',
+    imageAlt: 'A steep, narrow stone pyramid with a small offering chapel at its base, standing in desert terrain.',
+  },
 ];

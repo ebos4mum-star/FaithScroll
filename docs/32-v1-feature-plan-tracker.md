@@ -160,8 +160,9 @@ was spot-checked live (HTTP 200). Breakdown:
 **0 of these required declining a candidate for rights reasons either** — every item searched for in this
 collection carried the same "no known restrictions" statement.
 
-### Sourcing progress: 23 of 220 target assets (2026-12-24, Source 3 of 5+ — Wikimedia Commons added)
-Added **7 items from Wikimedia Commons**, each file's own license template and uploader-supplied
+### Sourcing progress: 22 of 220 target assets (2026-12-24, Source 3 of 5+ — Wikimedia Commons added)
+Added **6 items from Wikimedia Commons** (this section originally said "23" and "7 items" — corrected
+below once the discrepancy was caught), each file's own license template and uploader-supplied
 attribution read individually via the Commons API (`commons.wikimedia.org/w/api.php`, `prop=imageinfo`,
 `iiprop=extmetadata`) — never assumed from a search-result list. Hit Wikimedia's `cirrussearch-too-busy`
 transient error twice during searching; handled by waiting and retrying, not by hammering the API.
@@ -189,7 +190,7 @@ versions, including jurisdiction-ported variants like "CC BY 3.0 pl", which is r
 CC BY 3.0 with the Polish port noted in the attribution text rather than inventing a new enum value per
 jurisdiction).
 
-### Sourcing progress: 27 of 220 target assets (2026-12-24, second Wikimedia Commons pass — manuscripts + coins)
+### Sourcing progress: 26 of 220 target assets (2026-12-24, second Wikimedia Commons pass — manuscripts + coins)
 Added **4 more items from Wikimedia Commons**, same per-file license-verification method as above:
 - **2 manuscript pages from Codex Sinaiticus** (4th century CE, one of the two oldest nearly-complete
   biblical manuscripts) — Matthew 6:4-32 (the Sermon on the Mount) and the ending of Mark 16, chosen
@@ -212,20 +213,64 @@ Hit Wikimedia's `cirrussearch-too-busy-error` again partway through (on a "widow
 **0 of these required declining a candidate for rights reasons.** All `originalAssetUrl`s spot-checked
 live (HTTP 200).
 
-Remaining gap: still 0 pottery/coins beyond what's now sourced (2 coins, 3 pottery pieces from Source 1),
-and the `manuscript` category, while no longer empty, has only 2 entries (both from the same single
-source manuscript). Candidate next sources: Smithsonian Open Access (needs a free api.data.gov key — an
-owner decision point, not something to request unilaterally) or further Wikimedia Commons passes for
-Egyptian/Mesopotamian artifacts, additional archaeological photographs, and broader regional coverage
-(Syria, Lebanon, Malta, Cyprus, Sudan — none touched by any source yet).
+**Correction:** the running totals stated above ("23 of 220" after the first Commons pass, "27 of 220"
+after this one) were each one too high — a plain counting error, not a rights or sourcing problem. The
+actual counts, re-verified directly against `HISTORICAL_ASSETS.length` rather than hand-tallied: 22
+after the first Commons pass, 26 after this one. Recorded here rather than silently corrected, since
+the plan asks for honest reporting of the real count.
 
-**Honest status against the plan's own targets:** 23 of 100 photographs (7), 50 artifacts (6), 20
-manuscripts/inscriptions (3: 1 inscription + 2 manuscripts), 20 maps (2), 30 archaeological photographs
-(3), plus 4 items in `architecture` and 2 in `coin` — categories the plan's own five-bucket target list
-doesn't enumerate separately — kept as their own distinct categories rather than mis-filed as "artifact"
-or "archaeological-photograph", and noted here for transparency since the plan's sourcing-target
-categories don't have an exact slot for either. Reporting this plainly rather than padding the total
-count across categories it doesn't actually cover.
+### Sourcing progress: 33 of 220 target assets (2026-12-24, third Wikimedia Commons pass — pottery + 5 new regions)
+Wikimedia's full-text search (`list=search`/`generator=search`, the CirrusSearch backend) returned
+`cirrussearch-too-busy-error` repeatedly during this pass, including after waiting 45s and then 90s —
+this reads as the backend itself being overloaded, not something our own request pacing could fix.
+Rather than keep retrying the same overloaded endpoint, switched to the Commons **category-browsing**
+API (`list=categorymembers`), a different, lighter-weight endpoint that stayed responsive throughout —
+browsing well-established regional/topical categories (e.g. "Byblos (ancient town)", "Pyramids of
+Meroe", "Paphos Archaeological Park") instead of running full-text search queries. Every file's license
+was still read individually via `prop=imageinfo`/`iiprop=extmetadata` exactly as before; only the
+*discovery* method changed, not the rights-verification method.
+
+Added **7 more items**, covering the first **pottery** item and five regions no source had touched yet:
+- A Philistine painted pottery bowl, 12th-11th century BCE (Israel Museum, Jerusalem, via photographer
+  Gary Todd, CC0) — fills the plan's `pottery` category beyond the 3 Nabataean pieces from Source 1;
+  relevance tied to the Philistines' extensive role in Judges/1-2 Samuel.
+- Ancient ruins of **Byblos, Lebanon** (CC BY 4.0) — biblical Gebal (Ezekiel 27:9), one of the world's
+  oldest continuously inhabited settlements and the namesake of the word "Bible" itself.
+- Roman ruins at **Tyre, Lebanon** (CC BY-SA 4.0) — cross-linked to `dev-tyre-syrophoenician-woman`;
+  Ezekiel 26-28, Matthew 11:21-22, Matthew 15:21, Acts 21:3-6.
+- **Paphos Archaeological Park, Cyprus** (CC BY-SA 3.0) — cross-linked to `dev-paphos-cyprus`; Acts
+  13:6-12, Paul and Barnabas before the proconsul Sergius Paulus.
+- **St. Paul's Bay, Malta, 1846** by pioneering photographer Calvert Jones (Public Domain, Bodleian
+  Library collection) — cross-linked to `dev-malta-shipwreck`; one of the earliest surviving
+  photographs of the traditional shipwreck site in Acts 27-28, with the identification itself noted as
+  long-standing tradition rather than a confirmed excavation.
+- **Bab Sharqi (the Eastern Gate), Damascus, Syria** (CC BY-SA 3.0) — cross-linked to
+  `dev-damascus-sauls-conversion`; the only Damascus gate retaining its original Roman structure,
+  standing at the end of the street traditionally identified with "the street called Straight" in Acts
+  9:11.
+- The **pyramid of Queen Amanitore at Meroe, Sudan** (CC BY-SA 3.0) — the Kingdom of Kush is the
+  "Ethiopia" meant by Acts 8:27's "Candace, queen of the Ethiopians" in ancient Greek/Roman usage
+  (distinct from the modern state of Ethiopia); Amanitore held that "Candace" title and this is her own
+  tomb monument, with `uncertainties` explicit that she is not herself named in the text.
+
+**0 of these required declining a candidate for rights reasons.** All `originalAssetUrl`s spot-checked
+live (HTTP 200).
+
+Remaining gap: Syria, Lebanon, Cyprus, Malta and Sudan each now have exactly one asset — a representative
+start, not full coverage. Egyptian coverage is still just the one scarab from Source 1. Candidate next
+sources: Smithsonian Open Access (needs a free api.data.gov key — an owner decision point) or further
+Commons passes (via category-browsing, given the search backend's instability) for Egyptian artifacts,
+Ethiopian/Coptic manuscripts, and additional archaeological photographs generally.
+
+**Honest status against the plan's own targets** (re-verified directly against the data, not hand-tallied):
+33 total — 5 photographs, 5 artifacts, 3 manuscripts/inscriptions (1 inscription + 2 manuscripts), 2
+maps, 7 archaeological photographs, plus 5 in `architecture`, 2 in `coin` and 4 in `pottery` —
+`architecture`, `coin` and `pottery` are categories the plan's own five-bucket target list (100
+photographs / 50 artifacts / 20 manuscripts-inscriptions / 20 maps / 30 archaeological photographs)
+doesn't enumerate separately, kept as their own distinct categories rather than mis-filed, and noted
+here for transparency. Against the plan's own five targets specifically: 5 of 100 photographs, 5 of 50
+artifacts, 3 of 20 manuscripts/inscriptions, 2 of 20 maps, 7 of 30 archaeological photographs. Reporting
+this plainly rather than padding the total count across categories it doesn't actually cover.
 
 Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
 built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,
