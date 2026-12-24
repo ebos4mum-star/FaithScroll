@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(161);
+    expect(DEV_LOCATION_POSTS).toHaveLength(163);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -65,9 +65,11 @@ describe('development location videos', () => {
     // "Visit Israel From Your Home") added a 5th Nativity-pack video (the Grotto of the Nativity's entrance,
     // 2.4K reactions/98 comments, primary tier) and a 3rd Mount-of-Olives-pack video (an overlook of
     // Jerusalem's Old City from the Mount of Olives, 1.9K/61, secondary tier), both screenshot-verified.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 61, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(161);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(161);
+    // 2 more Facebook Reels from "Petra - Jordan" added a 5th and 6th Petra-pack video (rain flooding the
+    // Siq, 12.7K/190, primary tier; and the Siq entrance with tourists, 2.4K/42, secondary tier).
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 63, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(163);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(163);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -146,9 +148,9 @@ describe('development location videos', () => {
     // to 56. 1 more Facebook Reel (2nd Nineveh-pack video, Iraqi cuneiform cliffside) brings it to 57. 1 more
     // (3rd Nineveh-pack video, Nabu statue from Kalhu/Nimrud) brings it to 58. 3 more (2 Nativity-pack,
     // 1 Jerusalem's-Old-City-pack) bring it to 61. 2 more (1 Nativity-pack, 1 Mount-of-Olives-pack) bring it
-    // to 63.
+    // to 63. 2 more (2 Petra-pack) bring it to 65.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(63);
+    expect(shown.length).toBe(65);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
