@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(255);
+    expect(DEV_LOCATION_POSTS).toHaveLength(256);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -214,9 +214,14 @@ describe('development location videos', () => {
     // "Ephesus, Turkiye: the Library of Celsus" -- close-up architectural footage, 39K/249 (primary).
     // A third candidate from Keilah Jude (a talking-head Nativity devotional with no real location
     // footage shown) was declined as not meeting the authentic-footage requirement.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 38 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(255);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(255);
+    // 1 more via hashtag #petrajordan, expanding geographic coverage into Jordan: creator Kelsey in
+    // London (kelseyinlondon, a verified major travel influencer), "POV: you arrive at one of the
+    // seven wonders of the world" -- real footage walking the Siq toward the Treasury, 961K/1,916
+    // (primary, into the existing Petra pack). Two other Petra candidates were declined for falling
+    // below the engagement floor (490/102 and 83/3).
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 39 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(256);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(256);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -320,8 +325,9 @@ describe('development location videos', () => {
     // 1 Shepherds'-Field, 1 Jerusalem's-Old-City, 1 City-of-David, 2 Triumphal-Entry, 1 Samaritan's-Well,
     // 2 Bethany-Lazarus, 1 Feeding-5000, 1 Sea-of-Galilee-pack videos) bring it to 155. 2 more (via
     // #ephesus, creators Keilah Jude and Bery Istanbul Tips, both into the Ephesus pack) bring it to 157.
+    // 1 more (via #petrajordan, creator Kelsey in London, into the Petra pack) brings it to 158.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(157);
+    expect(shown.length).toBe(158);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
