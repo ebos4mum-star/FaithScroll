@@ -160,14 +160,48 @@ was spot-checked live (HTTP 200). Breakdown:
 **0 of these required declining a candidate for rights reasons either** — every item searched for in this
 collection carried the same "no known restrictions" statement.
 
-Remaining gap: still 0 maps and 0 manuscripts proper (the Old Babylonian cuneiform tablet from Source 1 is
-classified `inscription`, not `manuscript`) — Wikimedia Commons is the planned next source for both, plus
-broader geographic coverage (Egypt, Greece, Ethiopia, Asia Minor) that neither source above has touched
-yet beyond Mesopotamia/Levant/Egypt.
+### Sourcing progress: 23 of 220 target assets (2026-12-24, Source 3 of 5+ — Wikimedia Commons added)
+Added **7 items from Wikimedia Commons**, each file's own license template and uploader-supplied
+attribution read individually via the Commons API (`commons.wikimedia.org/w/api.php`, `prop=imageinfo`,
+`iiprop=extmetadata`) — never assumed from a search-result list. Hit Wikimedia's `cirrussearch-too-busy`
+transient error twice during searching; handled by waiting and retrying, not by hammering the API.
+Breakdown:
+- **2 maps** (the plan's first): a 1759 engraved map of the Holy Land and the Twelve Tribes by Tobias
+  Conrad Lotter (Public Domain, via the Library of Congress's own digitized copy), and the 1872–1877
+  Palestine Exploration Fund Survey of Western Palestine key map (Public Domain, David Rumsey collection)
+  — both explicitly described in `uncertainties`/relevance text as historical cartographic reconstructions,
+  not ancient documents or GPS-accurate surveys.
+- 1 Ethiopian rock-hewn church at Lalibela (CC BY 3.0, photographer Radosław Botev) — cross-linked to the
+  existing `dev-lalibela-ethiopia` pack, category `architecture`.
+- The reconstructed Pergamon Altar in Berlin's Pergamon Museum (CC BY-SA 4.0, photographer Hnapel) —
+  cross-linked to `dev-pergamum-bergama`; relevance text explicitly hedges the "Satan's throne"
+  (Revelation 2:12–13) connection as a scholarly proposal, not a settled reading.
+- The Library of Celsus facade at Ephesus (CC BY-SA 3.0, photographer Benh LIEU SONG) — cross-linked to
+  `dev-ephesus-ancient-city`.
+- The Bema (judgment seat) at ancient Corinth (CC BY 3.0, photographer Ploync) — cross-linked to
+  `dev-corinth-ancient-city`; one of the most specifically-identifiable New Testament sites sourced so
+  far (Acts 18:12–17, Paul before Gallio).
 
-**Honest status against the plan's own targets:** 16 of 100 photographs (7), 50 artifacts (6), 20
-manuscripts/inscriptions (1), 20 maps (0), 30 archaeological photographs (2). Reporting this plainly
-rather than padding the total count across categories it doesn't actually cover.
+**0 of these required declining a candidate for rights reasons** — every file's own license template read
+cleanly as CC0/Public Domain/CC BY/CC BY-SA. All `originalAssetUrl`s spot-checked live (HTTP 200).
+`HistoricalAsset.license` gained `'CC BY 3.0'` and `'CC BY-SA 3.0'` (Commons commonly serves older license
+versions, including jurisdiction-ported variants like "CC BY 3.0 pl", which is recorded as standard
+CC BY 3.0 with the Polish port noted in the attribution text rather than inventing a new enum value per
+jurisdiction).
+
+Remaining gap: still 0 manuscripts proper (the Old Babylonian cuneiform tablet from Source 1 is classified
+`inscription`, not `manuscript`) and 0 pottery/coins beyond the Nabataean pottery in Source 1. Candidate
+next sources: Smithsonian Open Access (needs a free api.data.gov key — an owner decision point, not
+something to request unilaterally) or further Wikimedia Commons passes for coins, pottery and an actual
+digitized manuscript page (e.g. a public-domain-era biblical manuscript scan).
+
+**Honest status against the plan's own targets:** 23 of 100 photographs (7), 50 artifacts (6), 20
+manuscripts/inscriptions (1), 20 maps (2), 30 archaeological photographs (3), plus 4 items in a
+category (`architecture`) the plan's own target list doesn't enumerate separately (Lalibela, Pergamon
+Altar, Ephesus Library of Celsus) — kept as their own category rather than mis-filed as "artifact" or
+"archaeological-photograph", and noted here for transparency since the plan's five sourcing-target
+categories don't have an exact slot for standing architecture. Reporting this plainly rather than padding
+the total count across categories it doesn't actually cover.
 
 Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
 built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,

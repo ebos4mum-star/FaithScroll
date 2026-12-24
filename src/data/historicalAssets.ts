@@ -8,12 +8,13 @@ import type { HistoricalAsset } from '../types';
  * image URL, loaded remotely until the asset-optimization pipeline exists (see `optimizedAssetPath` on
  * HistoricalAsset).
  *
- * Sourced so far from the Met Museum's Open Access API (CC0/public domain, no API key required) and the
- * Library of Congress's G. Eric and Edith Matson Photograph Collection (the former American Colony Jerusalem
- * Photo Department; "No known restrictions on publication" per the Library's own rights_advisory field, checked
- * per item, not assumed from the collection's reputation). Not the full 220-asset target from the plan; sourcing
- * continues incrementally -- see docs/32 for running counts and the reason for any shortfall, rather than this
- * list being padded to hit a number.
+ * Sourced so far from the Met Museum's Open Access API (CC0/public domain, no API key required), the Library of
+ * Congress's G. Eric and Edith Matson Photograph Collection (the former American Colony Jerusalem Photo
+ * Department; "No known restrictions on publication" per the Library's own rights_advisory field, checked per
+ * item, not assumed from the collection's reputation), and Wikimedia Commons (each file's own licence template
+ * and uploader-supplied attribution, read via the Commons API, never assumed from a search result list alone).
+ * Not the full 220-asset target from the plan; sourcing continues incrementally -- see docs/32 for running
+ * counts and the reason for any shortfall, rather than this list being padded to hit a number.
  */
 export const HISTORICAL_ASSETS: HistoricalAsset[] = [
   {
@@ -433,5 +434,167 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
     uncertainties: 'Two neighboring sites on opposite banks (Qasr al-Yahud and Al-Maghtas) both claim the tradition; ' +
       'no site is documented as the exact location of the biblical event.',
     imageAlt: 'Black-and-white photograph of a river lined with reeds and trees, with figures standing near the bank.',
+  },
+  {
+    id: 'hist-commons-1759-holy-land-map',
+    title: 'Map: "The Holy Land or Palestine", 1759',
+    description:
+      'An engraved map of the Holy Land by German cartographer Tobias Conrad Lotter, titled (in Latin) to show ' +
+      '"not only the old Kingdoms of Judea and Israel but also the Twelve Tribes," laying the biblical tribal ' +
+      'allotments over the geography as it was understood in the mid-18th century.',
+    category: 'map',
+    period: '1759',
+    ancientRegion: 'Canaan / the Twelve Tribes of Israel',
+    institution: 'Wikimedia Commons',
+    creator: 'Tobias Conrad Lotter',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:1759_map_Holy_Land_and_12_Tribes.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/e/e8/1759_map_Holy_Land_and_12_Tribes.jpg',
+    license: 'Public Domain',
+    attribution: 'Tobias Conrad Lotter, 1759; digitized copy via the Geography and Map Division, Library of Congress, ' +
+      'hosted on Wikimedia Commons. No attribution legally required (public domain); credited here for provenance.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Shows how 18th-century European scholarship pictured the tribal land divisions described in Joshua 13\u201321 -- ' +
+      'useful for Interactive Bible Geography as a historical (not modern-surveyed) visualization of that text, ' +
+      'clearly distinguished from a documented ancient map.',
+    relatedScripture: ['Joshua 13', 'Joshua 21'],
+    uncertainties: 'This is an 18th-century scholarly reconstruction, not an ancient document; exact tribal ' +
+      'boundaries are historically uncertain and debated, and the map reflects Lotter\u2019s era\u2019s best guesses.',
+    imageAlt: 'Antique hand-colored engraved map of the Holy Land divided into labeled tribal territories.',
+  },
+  {
+    id: 'hist-commons-pef-key-map',
+    title: 'Key Map, Survey of Western Palestine, 1872\u20131877',
+    description:
+      'The overview key map from the Palestine Exploration Fund\u2019s Survey of Western Palestine, the first ' +
+      'systematic, scientific topographic survey of the region west of the Jordan, conducted by British Royal ' +
+      'Engineers officers including Claude Conder and Horatio Kitchener.',
+    category: 'map',
+    period: '1872\u20131877',
+    ancientRegion: 'Western Palestine',
+    institution: 'Wikimedia Commons',
+    creator: 'Palestine Exploration Fund',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:PEF_Survey_of_Western_Palestine_Key_Map.png',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/54/PEF_Survey_of_Western_Palestine_Key_Map.png',
+    license: 'Public Domain',
+    attribution: 'Palestine Exploration Fund, 1872\u20131877; David Rumsey Map Collection, hosted on Wikimedia ' +
+      'Commons. No attribution legally required (public domain); credited here for provenance.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'This survey produced the first reliable modern maps of the region\u2019s biblical sites, and its place-name ' +
+      'identifications still underlie much of today\u2019s biblical geography -- directly useful as historical ' +
+      'background for Interactive Bible Geography\u2019s own location identifications.',
+    imageAlt: 'Antique topographic key map of western Palestine divided into labeled survey sheet sections.',
+  },
+  {
+    id: 'hist-commons-lalibela-church-1',
+    title: 'Rock-hewn church, Lalibela, Ethiopia',
+    description:
+      'A photograph of one of the monolithic rock-hewn churches of Lalibela, carved directly down into the bedrock ' +
+      'rather than built up from it, a hallmark of 12th\u201313th-century Ethiopian Orthodox church architecture.',
+    category: 'architecture',
+    period: '12th\u201313th century CE (traditional dating; photograph taken 2012)',
+    modernLocation: 'Lalibela, Ethiopia',
+    ancientRegion: 'Christian Ethiopia (Zagwe dynasty)',
+    institution: 'Wikimedia Commons',
+    creator: 'Rados\u0142aw Botev',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Rock-Hewn_Churches,_Lalibela_Ethiopia_(1).jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/63/Rock-Hewn_Churches%2C_Lalibela_Ethiopia_%281%29.jpg',
+    license: 'CC BY 3.0',
+    attribution: 'Photograph \u00a9 Rados\u0142aw Botev, licensed CC BY 3.0 Poland (a ported version of the standard ' +
+      'license). Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Ethiopia has one of Christianity\u2019s oldest continuous traditions, tracing its own account of first contact ' +
+      'to Acts 8:26\u201339 (the Ethiopian official baptized by Philip). Lalibela\u2019s churches are a cornerstone of ' +
+      'Christianity Around the World\u2019s Ethiopian Orthodox coverage, and of the app\u2019s existing Lalibela reel pack.',
+    relatedScripture: ['Acts 8:26-39'],
+    relatedLocationIds: ['dev-lalibela-ethiopia'],
+    uncertainties: 'The traditional dating and the legend that King Lalibela had the churches carved after a ' +
+      'heavenly vision are church tradition, not independently documented historical fact.',
+    imageAlt: 'A cross-shaped church carved downward into solid red rock, viewed from above its sunken courtyard.',
+  },
+  {
+    id: 'hist-commons-pergamon-altar',
+    title: 'The Pergamon Altar (reconstructed), Pergamon Museum, Berlin',
+    description:
+      'The reconstructed Great Altar of Pergamon, originally built on the acropolis of ancient Pergamon in the 2nd ' +
+      'century BCE and famous for its dramatic frieze depicting the battle of the gods and giants, now reassembled ' +
+      'in Berlin\u2019s Pergamon Museum.',
+    category: 'architecture',
+    period: 'ca. 2nd century BCE (original); museum reconstruction photographed 2011',
+    modernLocation: 'Pergamon Museum, Berlin, Germany (original site: Bergama, T\u00fcrkiye)',
+    ancientRegion: 'Pergamon, Asia Minor',
+    institution: 'Wikimedia Commons',
+    creator: 'Hnapel',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Pergamon_Altar_hnapel_Berlin_2011_01.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/25/Pergamon_Altar_hnapel_Berlin_2011_01.jpg',
+    license: 'CC BY-SA 4.0',
+    attribution: 'Photograph \u00a9 Hnapel, licensed CC BY-SA 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Pergamon is one of the seven churches addressed in Revelation, where Jesus\u2019s message names it the place ' +
+      '"where Satan has his throne" (Revelation 2:12\u201313) -- some scholars connect this to the city\u2019s massive ' +
+      'altar and imperial cult, though this is a scholarly interpretation, not a documented certainty.',
+    relatedScripture: ['Revelation 2:12-13'],
+    relatedLocationIds: ['dev-pergamum-bergama'],
+    uncertainties: 'The identification of the altar (or the city\u2019s imperial cult generally) with "Satan\u2019s ' +
+      'throne" in Revelation 2:13 is a scholarly proposal, not a settled or universally accepted reading; other ' +
+      'identifications have also been proposed.',
+    imageAlt: 'Wide marble staircase and colonnade of a reconstructed ancient Greek altar, displayed indoors in a museum hall.',
+  },
+  {
+    id: 'hist-commons-ephesus-celsus',
+    title: 'The Library of Celsus, Ephesus',
+    description:
+      'The restored facade of the Library of Celsus, a monumental 2nd-century CE building in ancient Ephesus, one ' +
+      'of the best-preserved and most photographed structures from the Roman period in Asia Minor.',
+    category: 'architecture',
+    period: 'completed ca. 117 CE',
+    modernLocation: 'Selçuk, İzmir Province, Türkiye',
+    ancientRegion: 'Ephesus, Asia Minor',
+    institution: 'Wikimedia Commons',
+    creator: 'Benh LIEU SONG',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Ephesus_Celsus_Library_Fa%C3%A7ade.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/84/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg',
+    license: 'CC BY-SA 3.0',
+    attribution: 'Photograph \u00a9 Benh LIEU SONG, licensed CC BY-SA 3.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Ephesus is addressed directly in Revelation 2:1\u20137 as the first of the seven churches, and was the ' +
+      'destination of Paul\u2019s letter to the Ephesians and the setting for Acts 19. The Library of Celsus, built ' +
+      'decades after the New Testament period, still shows the scale and wealth of the city Paul and John both wrote to.',
+    relatedScripture: ['Revelation 2:1-7', 'Acts 19'],
+    relatedLocationIds: ['dev-ephesus-ancient-city'],
+    uncertainties: 'The Library was built around 117 CE, after the New Testament period in Ephesus; it illustrates ' +
+      'the city\u2019s character in the broader era, not a structure the apostles themselves would have seen.',
+    imageAlt: 'Ornate two-story marble library facade with columns and statue niches, partially restored ancient ruins.',
+  },
+  {
+    id: 'hist-commons-corinth-bema',
+    title: 'The Bema (judgment seat) at ancient Corinth',
+    description:
+      'The Bema, a raised public speaker\u2019s platform in the Roman forum of ancient Corinth, identified by ' +
+      'archaeologists as the site where Roman provincial governors would have heard public cases.',
+    category: 'archaeological-photograph',
+    period: 'Roman period (1st century CE site; photographed 2013)',
+    modernLocation: 'Ancient Corinth, Greece',
+    ancientRegion: 'Achaia (Roman province)',
+    institution: 'Wikimedia Commons',
+    creator: 'Ploync',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Ancient_Corinth_-_Bema.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/b6/Ancient_Corinth_-_Bema.jpg',
+    license: 'CC BY 3.0',
+    attribution: 'Photograph \u00a9 Ploync, licensed CC BY 3.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Acts 18:12\u201317 describes Paul being brought before the Roman proconsul Gallio\u2019s judgment seat (bema) in ' +
+      'Corinth; archaeologists identify this very structure in the Corinth forum as that bema, making this one of ' +
+      'the more specific, physically identifiable New Testament sites in the collection.',
+    relatedScripture: ['Acts 18:12-17'],
+    relatedLocationIds: ['dev-corinth-ancient-city'],
+    uncertainties: 'The identification of this specific platform as the bema named in Acts 18 is the scholarly ' +
+      'consensus but rests on archaeological and historical inference, not an inscription naming the event itself.',
+    imageAlt: 'Raised stone platform with steps, set within the excavated ruins of a Roman-era public forum.',
   },
 ];
