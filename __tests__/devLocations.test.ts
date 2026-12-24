@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(166);
+    expect(DEV_LOCATION_POSTS).toHaveLength(169);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -73,9 +73,14 @@ describe('development location videos', () => {
     // labeled "AI content" by Facebook. 1 more Facebook Reel from "Lalibela" added a 2nd Lalibela-pack video
     // (pilgrims in white robes processing into one of the rock-hewn churches for the feast of Saint
     // Lalibela, 5.9K/100, primary tier), screenshot-verified as genuine footage at the real UNESCO site.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 66, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(166);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(166);
+    // 3 more Facebook Reels from "Spirit of the Holy Land"'s Advent Calendar series added a 3rd
+    // Capernaum-pack video (the synagogue ruins, 25.3K/261, primary tier), a 2nd Beatitudes-pack video
+    // (the hillside gardens overlooking Galilee, 4.4K/81, secondary tier), and the first active video for
+    // the Mount-of-Temptation pack (the Judean Wilderness canyons, 2.7K/59, secondary tier) -- all
+    // screenshot-verified as genuine location footage.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 69, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(169);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(169);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -155,9 +160,10 @@ describe('development location videos', () => {
     // (3rd Nineveh-pack video, Nabu statue from Kalhu/Nimrud) brings it to 58. 3 more (2 Nativity-pack,
     // 1 Jerusalem's-Old-City-pack) bring it to 61. 2 more (1 Nativity-pack, 1 Mount-of-Olives-pack) bring it
     // to 63. 2 more (2 Petra-pack) bring it to 65. 2 more (2 Cappadocia-pack) bring it to 67. 1 more
-    // (Lalibela-pack) brings it to 68.
+    // (Lalibela-pack) brings it to 68. 3 more (1 Capernaum-pack, 1 Beatitudes-pack, 1 Mount-of-Temptation-
+    // pack) bring it to 71.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(68);
+    expect(shown.length).toBe(71);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
