@@ -362,6 +362,57 @@ Ephesus/Pergamon remain thin; no site photography yet for Jerusalem, the Jordan 
 specifically (Petra's `dev-` location pack already exists per the grep check but has no historical-asset
 entry yet).
 
+### Sourcing progress: 49 of 220 target assets (2026-12-24, sixth pass — depth for Syria, Lebanon, Cyprus, Malta, Sudan)
+
+Added 5 assets, per the user's "keep going with Syria, Lebanon, Cyprus, Malta, Sudan depth" instruction,
+bringing each of these five regions to 2 assets (previously 1 each, except Lebanon which already had 2).
+All sourced from Wikimedia Commons via category-browsing; full-text search was not attempted this pass
+given its repeated overload on prior passes. Each file's own `extmetadata` was checked individually.
+
+- `hist-commons-salamis-cyprus-ruins` — ruins of ancient Salamis, Cyprus, CC BY-SA 4.0 (Maximosp1980),
+  cross-linked to `dev-salamis-cyprus-first-journey`. Tied to Acts 13:4-5, where Paul and Barnabas first
+  preached on Cyprus.
+- `hist-commons-antioch-matson-street` — a street in the old city of Antioch (Antakya), early 20th
+  century, sourced from the G. Eric and Edith Matson Photograph Collection (Public Domain, via its
+  Commons mirror — the Library of Congress's own site returned a Cloudflare bot challenge when queried
+  directly, so the Commons-hosted copy of this Matson Collection item was used instead rather than
+  attempting to bypass that challenge), cross-linked to `dev-antioch-syria-sent-out`. Tied to Acts 11:26
+  ("the disciples were first called Christians" at Antioch).
+- `hist-commons-meroe-pyramid-field` — a second Meroe, Sudan photograph (the broader pyramid field
+  rather than a single tomb), CC BY-SA 2.0 (Hans Birger Nilsen). Tied to the same Acts 8:27 "Candace"
+  connection as the existing Amanitore pyramid record.
+- `hist-commons-sidon-old-city` — old city of Sidon, Lebanon (a third Lebanon asset, alongside the
+  existing Byblos and Tyre records), CC BY 4.0 (Vyacheslav Argenberg). Tied to Genesis 10:15, Mark
+  7:24-31, Acts 27:3, and Ezekiel's judgment oracles against Sidon.
+- `hist-commons-malta-st-pauls-bay-1900` — a second St. Paul's Bay, Malta photograph, circa 1900 (E.
+  Borg, Public Domain, American University of Beirut's Blatchford Collection), a different era from the
+  existing 1846 Calvert Jones photograph of the same traditional shipwreck site, cross-linked to
+  `dev-malta-shipwreck`.
+
+A new institution naming pattern was needed for the Antioch item: `'Wikimedia Commons (G. Eric and Edith
+Matson Photograph Collection / Library of Congress)'`, parallel to the existing `'Wikimedia Commons (U.S.
+Department of Defense)'`-style parenthetical institution strings used for prior non-LOC-direct, non-Met
+sources this session.
+
+Verification: `npx tsc --noEmit` clean; `npx jest __tests__/historicalAssets.test.ts` 7/7 passing; full
+`npx jest` 63 suites / 1253 tests passing; all 5 new `originalAssetUrl` values spot-checked live (HTTP
+200); category counts re-verified directly against `HISTORICAL_ASSETS` via a disposable Jest count test
+(created, run, console output read, deleted).
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 49 total — 8 photographs, 8 artifacts, 2 inscriptions + 3
+manuscripts (5 combined), 2 maps, 15 archaeological photographs, 5 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 8 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 15 of 30 archaeological photographs. `architecture` (5), `coin`
+(2) and `pottery` (4) remain categories outside the plan's own five-bucket list, kept distinct rather
+than mis-filed.
+
+Remaining gap, honestly: Malta's catacombs/Rabat-area tradition sites (St. Paul's Grotto, St. Paul's
+Catacombs) did not turn up a usable category on Commons this pass; Syria still has only the one Damascus
+item plus this new Antioch item (Antioch itself straddles modern Turkey, so Syria proper -- Aleppo,
+Palmyra -- remains unsourced); Greece beyond Corinth and Türkiye beyond Ephesus/Pergamon are untouched
+this pass; Smithsonian Open Access remains an untried owner decision point.
+
 Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
 built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,
 then implement the experience, then expand incrementally.

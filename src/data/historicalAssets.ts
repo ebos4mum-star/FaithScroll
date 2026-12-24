@@ -1177,4 +1177,142 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'among historians.',
     imageAlt: 'A wide view over low mudbrick ruin mounds and excavated walls under an open sky.',
   },
+  {
+    id: 'hist-commons-salamis-cyprus-ruins',
+    title: 'Ruins of ancient Salamis, Cyprus',
+    description:
+      'A photograph of the ruins of the ancient city and port of Salamis on the eastern coast of Cyprus, a major ' +
+      'classical-period city that flourished from the 5th century BCE into the Roman and early Byzantine periods.',
+    category: 'archaeological-photograph',
+    period: 'Classical through Roman period (5th century BCE \u2013 7th century CE ruins)',
+    modernLocation: 'Famagusta district, Cyprus',
+    ancientRegion: 'Salamis, Cyprus',
+    institution: 'Wikimedia Commons',
+    creator: 'Maximosp1980',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Ancient_Salamis_city.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Ancient_Salamis_city.jpg',
+    license: 'CC BY-SA 4.0',
+    attribution: 'Photograph \u00a9 Maximosp1980, licensed CC BY-SA 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Acts 13:5 records that when Paul and Barnabas arrived in Cyprus on their first missionary journey, "when ' +
+      'they arrived at Salamis, they proclaimed the word of God in the Jewish synagogues" -- this is the actual ' +
+      'city where that preaching took place.',
+    relatedScripture: ['Acts 13:4-5'],
+    relatedLocationIds: ['dev-salamis-cyprus-first-journey'],
+    uncertainties: 'The visible ruins span many centuries and building phases; no specific structure in this ' +
+      'photograph can be tied to the first century synagogue Acts 13 describes, which has not been identified ' +
+      'archaeologically.',
+    imageAlt: 'Scattered stone ruins and column fragments of an ancient city, with the sea visible in the distance.',
+  },
+  {
+    id: 'hist-commons-antioch-matson-street',
+    title: 'Street in the Old City of Antioch (Antakya), early 20th century',
+    description:
+      'A G. Eric and Edith Matson Photograph Collection image of a street in the historic quarter of Antioch ' +
+      '(modern Antakya, Turkey), taken sometime between 1898 and 1946.',
+    category: 'photograph',
+    period: 'between 1898 and 1946 (photograph); city founded ca. 300 BCE',
+    modernLocation: 'Antakya, Hatay Province, Turkey',
+    ancientRegion: 'Antioch on the Orontes, Syria',
+    institution: 'Wikimedia Commons (G. Eric and Edith Matson Photograph Collection / Library of Congress)',
+    creator: 'Matson Collection',
+    collectionUrl:
+      'https://commons.wikimedia.org/wiki/File:Antioch_(Antakiyeh)._Street_in_Mohammedan_(i.e.,_Muslim)_Quarter_LOC_matpc.06167.jpg',
+    originalAssetUrl:
+      'https://upload.wikimedia.org/wikipedia/commons/e/e9/Antioch_%28Antakiyeh%29._Street_in_Mohammedan_%28i.e.%2C_Muslim%29_Quarter_LOC_matpc.06167.jpg',
+    license: 'Public Domain',
+    attribution:
+      'G. Eric and Edith Matson Photograph Collection, Library of Congress (catalog mpc2004006244). Public domain.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Acts 11:26 records that "the disciples were first called Christians" in Antioch, and the city served as the ' +
+      'base for Paul and Barnabas\u2019s missionary journeys (Acts 13:1\u20133). This photograph shows the historic old ' +
+      'city built on the same site, though many centuries after the first-century city described in Acts.',
+    relatedScripture: ['Acts 11:19-26', 'Acts 13:1-3'],
+    relatedLocationIds: ['dev-antioch-syria-sent-out'],
+    uncertainties: 'This early-20th-century photograph shows the Ottoman-era old city; almost nothing of the ' +
+      'first-century city described in Acts survives visibly above ground at this site today.',
+    imageAlt: 'A black-and-white photograph of a narrow unpaved street lined with old stone and plaster buildings.',
+  },
+  {
+    id: 'hist-commons-meroe-pyramid-field',
+    title: 'Pyramid field at Meroe, Sudan',
+    description:
+      'A photograph of several pyramids standing together in the royal necropolis of Meroe, capital of the ancient ' +
+      'Kingdom of Kush, showing the pyramid field more broadly than a single tomb.',
+    category: 'archaeological-photograph',
+    period: 'ca. 3rd century BCE \u2013 4th century CE (Meroitic period)',
+    modernLocation: 'Meroe, River Nile State, Sudan',
+    ancientRegion: 'Kingdom of Kush (biblical Cush)',
+    institution: 'Wikimedia Commons',
+    creator: 'Hans Birger Nilsen',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Among_the_pyramids_(34988567951).jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/f8/Among_the_pyramids_%2834988567951%29.jpg',
+    license: 'CC BY-SA 2.0',
+    attribution: 'Photograph \u00a9 Hans Birger Nilsen, licensed CC BY-SA 2.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Like the Amanitore pyramid already in this collection, this field of royal tombs belongs to the same Kingdom ' +
+      'of Kush whose queens bore the title "Candace" mentioned in Acts 8:27; this image shows the necropolis as a ' +
+      'whole rather than a single monument.',
+    relatedScripture: ['Acts 8:26-39'],
+    uncertainties: 'No individual tomb in this photograph is identified by name in the Museum or photographer\u2019s ' +
+      'own record; it illustrates the scale of the royal necropolis rather than any single named monument.',
+    imageAlt: 'Several steep stone pyramids of varying sizes standing close together on a sandy plain.',
+  },
+  {
+    id: 'hist-commons-sidon-old-city',
+    title: 'Old city of Sidon, Lebanon',
+    description:
+      'A photograph of the old town of Sidon (Saida), an ancient Phoenician port city on the Lebanese coast said ' +
+      'to have been inhabited since roughly 4000 BCE.',
+    category: 'archaeological-photograph',
+    period: 'Ancient Phoenician city, continuously inhabited; photographed 2008',
+    modernLocation: 'Sidon (Saida), Lebanon',
+    ancientRegion: 'Phoenicia (Sidon)',
+    institution: 'Wikimedia Commons',
+    creator: 'Vyacheslav Argenberg',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Old_city,_Sidon,_Lebanon.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/e/e8/Old_city%2C_Sidon%2C_Lebanon.jpg',
+    license: 'CC BY 4.0',
+    attribution: 'Photograph \u00a9 Vyacheslav Argenberg, licensed CC BY 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Sidon is named repeatedly in Scripture: Genesis 10:15 lists it as Canaan\u2019s firstborn city, Mark 7:24-31 ' +
+      'describes Jesus traveling to the region of Tyre and Sidon, and Acts 27:3 records Paul\u2019s ship stopping at ' +
+      'Sidon on the voyage to Rome. Old Testament prophets also pronounced judgment oracles against the city ' +
+      '(e.g. Ezekiel 28:20-23).',
+    relatedScripture: ['Genesis 10:15', 'Mark 7:24-31', 'Acts 27:3', 'Ezekiel 28:20-23'],
+    uncertainties: 'This photograph shows the old town as it stands today, built up over millennia of continuous ' +
+      'habitation; it does not depict any specific biblical-period structure.',
+    imageAlt: 'A coastal old-town skyline of sand-colored buildings along a harbor, with fishing boats in the water.',
+  },
+  {
+    id: 'hist-commons-malta-st-pauls-bay-1900',
+    title: "St. Paul's Bay, Malta, circa 1900",
+    description:
+      "A photograph of St. Paul's Bay, Malta, taken around 1900 by Maltese photographer E. Borg, roughly half a " +
+      "century after the 1846 Calvert Jones photograph already in this collection -- showing the same traditional " +
+      "shipwreck site at a different point in its history.",
+    category: 'photograph',
+    period: 'circa 1900 (photograph)',
+    modernLocation: "St. Paul's Bay, Malta",
+    ancientRegion: 'Melite (ancient Malta)',
+    institution: 'Wikimedia Commons',
+    creator: 'E. Borg',
+    collectionUrl: "https://commons.wikimedia.org/wiki/File:E._Borg_photo,_St._Paul%27s_Bay,_Malta.jpg",
+    originalAssetUrl: "https://upload.wikimedia.org/wikipedia/commons/6/67/E._Borg_photo%2C_St._Paul%27s_Bay%2C_Malta.jpg",
+    license: 'Public Domain',
+    attribution: "E. Borg, circa 1900. American University of Beirut, Jafet Library, Blatchford Collection. Public domain.",
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      "The same traditional (though not certain) landing site for Paul's shipwreck described in Acts 27-28, shown " +
+      "here at a different historical moment from the 1846 photograph already in this collection.",
+    relatedScripture: ['Acts 27:39-44', 'Acts 28:1-10'],
+    relatedLocationIds: ['dev-malta-shipwreck'],
+    uncertainties: "As with the 1846 photograph of the same bay, the exact shipwreck location is a long-standing " +
+      "tradition, not a confirmed archaeological identification.",
+    imageAlt: 'An old black-and-white photograph of a coastal bay with a small boat near the shore.',
+  },
 ];
