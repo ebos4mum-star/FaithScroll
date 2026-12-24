@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(258);
+    expect(DEV_LOCATION_POSTS).toHaveLength(259);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -226,9 +226,12 @@ describe('development location videos', () => {
     // robes, 106K/1,195 (primary); and creator Amhara \u12a0\u121b\u122b (a broader Ethiopian
     // ethnic-culture/advocacy account, not narrowly biblical-heritage-focused -- used for this one
     // post only), a real festival procession in Lalibela, 1,200/29 (secondary).
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 41 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(258);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(258);
+    // 1 more via hashtag #biblicalarchaeology, creator dimitris_tours again: real museum footage of
+    // the 2,100-year-old Great Isaiah Scroll at the Shrine of the Book, 56K/1,085 (primary), into the
+    // existing Qumran/Dead-Sea-Scrolls pack.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 42 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(259);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(259);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -334,9 +337,10 @@ describe('development location videos', () => {
     // #ephesus, creators Keilah Jude and Bery Istanbul Tips, both into the Ephesus pack) bring it to 157.
     // 1 more (via #petrajordan, creator Kelsey in London, into the Petra pack) brings it to 158. 2
     // more (via #lalibela, creators AbayStudio and Amhara \u12a0\u121b\u122b, into the Lalibela pack)
-    // bring it to 160.
+    // bring it to 160. 1 more (via #biblicalarchaeology, creator dimitris_tours, into the Qumran
+    // pack) brings it to 161.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(160);
+    expect(shown.length).toBe(161);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
