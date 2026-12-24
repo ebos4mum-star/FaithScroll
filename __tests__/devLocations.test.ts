@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(215);
+    expect(DEV_LOCATION_POSTS).toHaveLength(217);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -148,10 +148,13 @@ describe('development location videos', () => {
     // secondary tier) -- all screenshot-verified as genuine location footage. The same creator's Chapel-of-
     // the-Ascension reel (332K/6.8K) was already in the catalog (dev-fb-owner-ascension); roughly 20 more of
     // this creator's Christmas/city-generic reels were checked and declined for falling below the engagement
-    // floor.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 109, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(215);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(215);
+    // floor. 2 more Facebook Reels from the same creator (continued scrolling further down the reels tab)
+    // added a 5th Mount-of-Olives-pack video (an aerial view of the Jewish Cemetery on the slope, 5.1K/99,
+    // secondary tier) and an 8th Jerusalem's-Old-City-pack video (an ancient olive tree in Jerusalem,
+    // 5.3K/85, secondary tier), both screenshot-verified as real footage.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(217);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(217);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -245,9 +248,10 @@ describe('development location videos', () => {
     // same 280-reel library) bring it to 105. 1 more (new Masada pack) brings it to 106. 6 more ("Walk the
     // Bible" YouTube channel: 5th Garden-Tomb, 6th/7th Nativity, 2nd Solomon's-Temple, 2nd Triumphal-Entry,
     // 8th Gethsemane-pack videos) bring it to 112. 5 more ("Visit Israel From Your Home": 8th/9th/10th
-    // Nativity, 6th/7th Jerusalem's-Old-City-pack videos) bring it to 117.
+    // Nativity, 6th/7th Jerusalem's-Old-City-pack videos) bring it to 117. 2 more (same creator: 5th
+    // Mount-of-Olives, 8th Jerusalem's-Old-City-pack videos) bring it to 119.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(117);
+    expect(shown.length).toBe(119);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
