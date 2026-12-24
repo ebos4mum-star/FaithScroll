@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(233);
+    expect(DEV_LOCATION_POSTS).toHaveLength(253);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -184,9 +184,31 @@ describe('development location videos', () => {
     // montages, and three further reused/duplicate shots (a second "Golden stones" clip, a second Kidron-
     // Valley clip near-identical to the one added, and a second generic "Mount Carmel" farmland/train clip).
     // A Tel Aviv reel was declined as not biblically relevant.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 16 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(233);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(233);
+    // A second Instagram creator, "dimitris_tours" (370K followers, a verified Christian tour guide in
+    // Jerusalem), was found via hashtag search (#biblicalplaces) and added 20 more, all verified via the
+    // same /reels/<shortcode>/ method: a 3rd/4th/5th Golgotha-pack video (the Anointing Stone, 120K/2,155
+    // primary; the Edicule/Tomb of Jesus, 6.31K/151 primary; the Prison of Christ chapel, 1.95K/58
+    // secondary), a 12th/13th/14th Nativity-pack video (the Grotto interior, 7.03K/113 primary; the grotto
+    // entrance stairway, 30.2K/517 primary; walking Bethlehem's streets, 2.21K/54 secondary), a 6th/7th/8th
+    // Nazareth-pack video (the town's Christmas tree, 37.6K/840 primary; the House of Mary/Basilica of the
+    // Annunciation, 10.3K/164 primary; the Spring of Nazareth/Mary's Well, 5.1K/80 primary; the 1st-century
+    // village excavation, 3.58K/59 secondary -- actually a 9th, see below), a 3rd Shepherds'-Field-pack video
+    // (sheep grazing near Bethlehem, 4.74K/72 secondary -- a duplicate of the same raw footage as a
+    // Sanjit Gurung row was also found and declined in favor of this higher-engagement instance), a 13th
+    // Jerusalem's-Old-City-pack video (a Christmas-tree-lighting event in the city, 3.86K/103 primary), a
+    // 2nd City-of-David-pack video (the newly excavated Pilgrimage Road, 3.93K/62 secondary), a 1st/2nd
+    // Triumphal-Entry-pack video (the sealed Eastern/Golden Gate, 5.23K/110 primary; a bronze monument at
+    // Bethphage, 1.23K/25 secondary), a 1st Samaritan's-Well-pack video (the interior of Jacob's Well,
+    // 21.7K/342 primary), a 1st/2nd Bethany-Lazarus-pack video (the Tomb of Lazarus sign, 29.1K/228 primary;
+    // a courtyard in Bethany, 1.75K/43 secondary), a 1st Feeding-5000-pack video (the Tabgha springs area,
+    // 1.96K/42 secondary), and a 1st Sea-of-Galilee-pack video (a sunset shot captioned "where Jesus walked
+    // on the water," 2.51K/51 secondary). Several more candidates were declined this round: one
+    // multi-location montage, three below the engagement floor, and two declined as thematically redundant
+    // with a higher-engagement video already added from the same creator (a second Christmas-tree-lighting
+    // reel, and a second House-of-Mary reel).
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 36 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(253);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(253);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -286,9 +308,11 @@ describe('development location videos', () => {
     // 4th Nazareth-pack videos) bring it to 124. 11 more (same creator, further scroll: 12th
     // Jerusalem's-Old-City, 2nd/3rd Gethsemane, 2nd Mount-Carmel, 11th Nativity, 5th Nazareth, 2nd
     // Shepherds'-Field, 2nd Caesarea-Maritima, 2nd Jezreel, 1st/2nd Nazareth-Rejection-pack videos) bring
-    // it to 135.
+    // it to 135. 20 more (second Instagram creator "dimitris_tours": 3 Golgotha, 3 Nativity, 4 Nazareth,
+    // 1 Shepherds'-Field, 1 Jerusalem's-Old-City, 1 City-of-David, 2 Triumphal-Entry, 1 Samaritan's-Well,
+    // 2 Bethany-Lazarus, 1 Feeding-5000, 1 Sea-of-Galilee-pack videos) bring it to 155.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(135);
+    expect(shown.length).toBe(155);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
