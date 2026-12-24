@@ -3338,6 +3338,38 @@ const petraJordan: Pack = {
   interestingFacts: ['Petra\u2019s Treasury facade is carved directly into sandstone cliffs and is reached by walking through the narrow Siq gorge.', 'The Nabataeans, Arab traders who built Petra\u2019s monuments, thrived roughly from the 4th century BC to the 2nd century AD.', 'The Hebrew word "Sela," meaning "rock," is the term the Old Testament uses for a stronghold in Edom\u2019s territory, traditionally but not conclusively linked to Petra.'],
 };
 
+const masada: Pack = {
+  ...base, id: 'dev-masada', name: 'Masada: Herod\u2019s Desert Fortress', country: 'Israel', region: 'Judean Desert, near the Dead Sea', category: 'Archaeological discoveries',
+  modernSetting: 'Masada National Park, a flat-topped rock plateau rising above the western shore of the Dead Sea, reached by cable car or the winding Snake Path',
+  identificationStatus: 'documented', coordinates: { lat: 31.3157, lng: 35.3534 },
+  story: [
+    'Herod the Great, the same king who rebuilt the Jerusalem Temple and who the Gospels record ordering the massacre of infants in Bethlehem, built Masada in the first century BC as a fortified desert palace and refuge, carving storerooms, bathhouses and a tiered palace into the edge of a sheer desert cliff above the Dead Sea.',
+    'A century later, during the Jewish Revolt against Rome, a group of Jewish rebels known as the Sicarii seized Masada and held it as their last stronghold after Jerusalem and its Temple had already fallen in 70 AD. The Roman historian Josephus records that Roman legions besieged the plateau for months, building a massive earthen ramp still visible today, until the defenders\u2019 position became hopeless.',
+    'According to Josephus, rather than surrender, the defenders chose mass suicide the night before the Romans breached the walls in 73 or 74 AD. Masada has since become a byword in Jewish memory for the cost of the Temple\u2019s destruction and the end of the revolt that began in the very city Jesus wept over, saying it did not know the things that would bring it peace.',
+  ],
+  heritage: [
+    { basis: 'account', text: 'Luke 19:41-44 records Jesus weeping over Jerusalem and foretelling that Roman armies would one day encircle the city and "not leave one stone on another," a prophecy fulfilled when the Temple fell in 70 AD, the same war whose final chapter played out at Masada.' },
+    { basis: 'account', text: 'Matthew 2:16 records Herod the Great, Masada\u2019s builder, ordering the massacre of young boys in Bethlehem after the magi\u2019s visit, the same ambitious and ruthless king whose fortress still stands above the Dead Sea.' },
+  ],
+  historicalContext: [
+    { basis: 'evidence', text: 'Archaeological excavation at Masada has uncovered Herod\u2019s elaborate tiered northern palace, storerooms, a synagogue, and the Roman siege ramp and camps still visible at the base of the plateau, confirming the site described by the first-century historian Josephus.' },
+    { basis: 'disputed', text: 'Some historians question details of Josephus\u2019s account of the mass suicide itself, since he was not present and relied on the testimony of a small number of survivors; the broader siege and the fortress\u2019s fall to Rome are not in serious dispute.' },
+  ],
+  spiritual: 'Masada stands as the final, grim postscript to the war Jesus foresaw when he wept over Jerusalem, a reminder that the Temple\u2019s destruction he foretold was not an abstract judgment but a real catastrophe whose last act played out on this desert cliff.',
+  application: ['Jesus wept over a city that "did not know the things that make for peace" (Luke 19:42) -- where in your own life might you be missing what truly brings peace until it is too late?', 'Herod built Masada as an insurance policy against losing power; what defenses are you building in your own life instead of trusting God with your security?'],
+  topics: ['Jewish Revolt', 'Herod the Great', 'Jerusalem\u2019s destruction', 'Josephus'], characters: ['Herod the Great'], miracles: [], events: ['The siege and fall of Masada, 73/74 AD'],
+  prayerAnchors: ['make for peace', 'wept over'],
+  scripture: [
+    { reference: 'Luke 19:41-44', summary: 'Jesus weeps over Jerusalem, foretelling that enemies would one day encircle it and leave not one stone on another.' },
+    { reference: 'Matthew 2:16', summary: 'Herod the Great, Masada\u2019s builder, orders the massacre of young boys in Bethlehem.' },
+    { reference: 'Matthew 24:1-2', summary: 'Jesus foretells the Temple\u2019s destruction to his disciples, a prophecy fulfilled in the same war that ended at Masada.' },
+  ],
+  prayer: 'Lord, you wept over a city that did not know what would make for peace, and that war ended on a desert cliff with nothing left but ruins and memory. Teach me to recognize what truly brings peace before it is too late, and to trust you with my security rather than building my own Masada. Amen.',
+  reflection: 'Jesus\u2019s tears over Jerusalem came before its fall, not after -- what warning might you be tempted to dismiss today that deserves your full attention now?',
+  reflectionQuestions: ['Herod built an almost impregnable fortress, yet it fell; what "impregnable" security are you trusting in besides God?', 'How does knowing the Jewish Revolt\u2019s last chapter played out here change how you read Jesus\u2019s prophecy over Jerusalem in Luke 19 and Matthew 24?'],
+  interestingFacts: ['Herod the Great built Masada\u2019s palace complex, carving storerooms, bathhouses and a three-tiered palace into the cliff face in the first century BC.', 'The Roman siege ramp built to breach Masada\u2019s walls during the Jewish Revolt is still visible at the base of the plateau today, one of the best-preserved Roman siege works in the world.', 'Masada was named a UNESCO World Heritage Site in 2001 for its well-preserved Herodian architecture and the completeness of the Roman siege works surrounding it.'],
+};
+
 const rows: Row[] = [
   { id: 'dev-gethsemane-olive-harvest', title: 'Gethsemane: the olive press in autumn', url: 'https://www.youtube.com/shorts/2hyRFNAJ2js', creator: 'Christian Media Center - English', profile: 'https://www.youtube.com/@ChristianMediaCenterEnglish', method: OEMBED.youtube, pack: gethsemane },
   { id: 'dev-mount-of-olives-short', title: 'The Mount of Olives above Jerusalem', url: 'https://www.youtube.com/shorts/0sh42flfjkw', creator: 'Holy Christian Places', profile: 'https://www.youtube.com/@HolyChristianPlaces', method: OEMBED.youtube, pack: mountOfOlives },
@@ -3566,6 +3598,7 @@ const rows: Row[] = [
   { id: 'dev-jordan-elijah-mantle-elisha-short', title: 'The Jordan River 2024 | Israel', url: 'https://www.youtube.com/shorts/4DZz6cWi6TU', creator: 'ByFaith Media', profile: 'https://www.youtube.com/@ByFaithMedia', method: OEMBED.youtube, pack: elijahMantleElisha },
   { id: 'dev-cleansing-the-temple-western-wall-short', title: 'The Holiest Prayer Site in Judaism \ud83e\udd4a The Western Wall, Jerusalem', url: 'https://www.youtube.com/shorts/0oBPSGM2bk4', creator: 'Elijah Tours & Travel', profile: 'https://www.youtube.com/@elijahtourstravel7482', method: OEMBED.youtube, pack: cleansingTemple },
   { id: 'dev-fb-westernwall-world-beneath-plaza', title: 'The world beneath the Western Wall Plaza', url: 'https://www.facebook.com/reel/2518634621972886/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: cleansingTemple },
+  { id: 'dev-fb-masada-pov', title: 'POV: you are finally visiting Masada', url: 'https://www.facebook.com/reel/2466063130571271/', creator: 'Spirit of the Holy Land', profile: 'https://www.facebook.com/HolyLandSpirit', method: OEMBED.facebook, pack: masada },
   { id: 'dev-hezekiah-tunnel-siege-short', title: 'Hezekiah\u2019s Tunnel | Jerusalem', url: 'https://www.youtube.com/shorts/_z28ZuPYDeo', creator: 'Walk the Bible', profile: 'https://www.youtube.com/@WalktheBible', method: OEMBED.youtube, pack: hezekiahTunnel },
   { id: 'dev-triumphal-entry-mount-of-olives-short', title: 'The Mount of Olives, Jerusalem. Walking where Jesus Walked.', url: 'https://www.youtube.com/shorts/1tLgkmrLgcc', creator: 'Laxmi Rai', profile: 'https://www.youtube.com/@LaxmiRai-p8b', method: OEMBED.youtube, pack: triumphalEntry },
   { id: 'dev-doubting-thomas-upper-room-short', title: 'Room of the Last Supper Jerusalem Israel 2025', url: 'https://www.youtube.com/shorts/56bLFBJveFc', creator: 'Marcio Tour Guide Israel', profile: 'https://www.youtube.com/@Marcio.Israel', method: OEMBED.youtube, pack: doubtingThomas },
