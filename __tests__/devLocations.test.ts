@@ -8,8 +8,8 @@ import { isVerticalEligible } from '../src/media/classification';
 import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
-  it('has one hundred forty-eight posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(148);
+  it('has one hundred fifty posts, real locations only, with official embeds from known providers', () => {
+    expect(DEV_LOCATION_POSTS).toHaveLength(150);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -40,9 +40,12 @@ describe('development location videos', () => {
     // creator "Petra - Jordan"), 1 more at Sea of Galilee, 1 new Bethphage/Mount-of-Olives find, and 2 at
     // Bethlehem/Beit Jala (creator "Eastern Christians").
     // and 1 more at a new destination, Abuna Yemata Guh Monastery, Ethiopia (creator "Reta Alemu"; new pack).
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 48, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(148);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(148);
+    // 2 more Facebook Reels (same continued sourcing pass) added 2 further new destinations: Cappadocia,
+    // Turkey (creator "Cappadocia/Turkey"; new pack, tied to 1 Peter 1:1 and the Cappadocian Fathers) and
+    // Valletta, Malta (creator "Visit Malta"; into a new pack alongside the existing St. Paul's Grotto pack).
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 50, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(150);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(150);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -116,8 +119,9 @@ describe('development location videos', () => {
     // dev-jerusalem-walls-nehemiah-short 11K), bringing shown from 37 to 42. 7 more Facebook Reels (Task 5
     // continued, same day) brought it to 49: 3 Petra (1 primary), Sea of Galilee, Bethphage, and 2 at
     // Bethlehem/Beit Jala (1 primary), plus 1 new destination (Abuna Yemata Guh, Ethiopia, primary), to 50.
+    // 2 more new destinations (Cappadocia, Turkey; Valletta, Malta) bring it to 52.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(50);
+    expect(shown.length).toBe(52);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
