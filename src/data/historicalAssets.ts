@@ -1506,4 +1506,89 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'that John Mark left the group there (Acts 13:13); nothing in this photograph can be tied to that event specifically.',
     imageAlt: 'Rows of standing stone columns along an ancient paved street, with mountains in the background.',
   },
+  {
+    id: 'hist-commons-thessaloniki-ancient-agora',
+    title: 'The Ancient Agora of Thessaloniki',
+    description:
+      'A photograph of three standing columns at the Ancient Agora (Roman forum) of Thessaloniki, the public ' +
+      'square and civic center of the Roman-period city.',
+    category: 'archaeological-photograph',
+    period: 'Roman period (excavated forum, built over earlier Hellenistic agora)',
+    modernLocation: 'Thessaloniki, Central Macedonia, Greece',
+    ancientRegion: 'Thessalonica, Macedonia',
+    institution: 'Wikimedia Commons',
+    creator: 'Ymblanter',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Thessaloniki_Agora_three_columns.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/4/45/Thessaloniki_Agora_three_columns.jpg',
+    license: 'CC BY-SA 4.0',
+    attribution: 'Photograph \u00a9 Ymblanter, licensed CC BY-SA 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Acts 17:1-9 describes Paul and Silas preaching in Thessalonica, where a mob seized Jason and other ' +
+      'believers and "dragged them before the city authorities," commonly understood as a hearing before the ' +
+      'city\u2019s politarchs -- officials whose public business would have centered on the civic forum this agora represents.',
+    relatedScripture: ['Acts 17:1-9', '1 Thessalonians 1:1'],
+    relatedLocationIds: ['dev-thessalonica-berea'],
+    uncertainties: 'The specific scene in Acts 17 is not tied by the text to this exact forum, and the excavated ' +
+      'remains visible today are Roman-period construction rather than anything datable precisely to Paul\u2019s visit.',
+    imageAlt: 'Three tall ancient stone columns standing among low excavated ruins in an open archaeological site.',
+  },
+  {
+    id: 'hist-commons-cappadocia-fairy-chimneys',
+    title: 'Fairy chimney rock formations, Cappadocia',
+    description:
+      'A photograph of the distinctive volcanic "fairy chimney" rock formations of Cappadocia in central Anatolia, ' +
+      'the soft volcanic tuff landscape that early Christian communities later carved into dwellings, churches and ' +
+      'underground cities.',
+    category: 'photograph',
+    period: 'Natural volcanic formations (eroded over millennia); region settled since antiquity',
+    modernLocation: 'Göreme, Nevşehir Province, Turkey',
+    ancientRegion: 'Cappadocia',
+    institution: 'Wikimedia Commons',
+    creator: 'Aytazeynep',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Goreme_fairy_chimneys-2.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/6a/Goreme_fairy_chimneys-2.jpg',
+    license: 'CC BY-SA 4.0',
+    attribution: 'Photograph \u00a9 Aytazeynep, licensed CC BY-SA 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      '1 Peter 1:1 addresses "the elect exiles of the dispersion in Pontus, Galatia, Cappadocia, Asia, and ' +
+      'Bithynia," naming Cappadocia directly as home to some of the letter\u2019s first recipients. This landscape is ' +
+      'the actual terrain of that region.',
+    relatedScripture: ['1 Peter 1:1'],
+    relatedLocationIds: ['dev-cappadocia-turkey'],
+    uncertainties: '1 Peter 1:1 names the region broadly without specifying any city or site within it; this ' +
+      'photograph shows the general landscape rather than any location named in the text.',
+    imageAlt: 'Tall cone-shaped sandy rock pillars rising from a valley floor under a clear sky.',
+  },
+  {
+    id: 'hist-commons-goreme-open-air-museum',
+    title: 'Rock-cut dwellings, Göreme Open Air Museum, Cappadocia',
+    description:
+      'A photograph of rock-cut dwellings carved into the soft volcanic tuff at what is now the G\u00f6reme Open Air ' +
+      'Museum, where, per the photographer\u2019s own caption, the earliest monastic activity in Cappadocia is thought ' +
+      'to have begun in the fourth century.',
+    category: 'archaeological-photograph',
+    period: 'Early Christian monastic settlement, from roughly the 4th century CE onward',
+    modernLocation: 'G\u00f6reme, Nev\u015fehir Province, Turkey',
+    ancientRegion: 'Cappadocia',
+    institution: 'Wikimedia Commons',
+    creator: 'Sonse',
+    collectionUrl:
+      'https://commons.wikimedia.org/wiki/File:Goreme_Open_Air_Museum,_G%C3%B6reme_A%C3%A7%C4%B1k_Hava_M%C3%BCzesi_(52398441882).jpg',
+    originalAssetUrl:
+      'https://upload.wikimedia.org/wikipedia/commons/3/3b/Goreme_Open_Air_Museum%2C_G%C3%B6reme_A%C3%A7%C4%B1k_Hava_M%C3%BCzesi_%2852398441882%29.jpg',
+    license: 'CC BY 2.0',
+    attribution: 'Photograph \u00a9 Sonse, licensed CC BY 2.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'While later than the apostolic-era Christians of 1 Peter 1:1, this rock-cut monastic complex is part of the ' +
+      'continuous Christian presence in Cappadocia that followed the community Peter addressed, carved directly ' +
+      'into the region\u2019s distinctive volcanic rock.',
+    relatedScripture: ['1 Peter 1:1'],
+    relatedLocationIds: ['dev-cappadocia-turkey'],
+    uncertainties: 'This monastic complex postdates the New Testament period by roughly three centuries; it ' +
+      'illustrates the region\u2019s later Christian heritage rather than anything from the apostolic era itself.',
+    imageAlt: 'Carved openings and chambers hollowed into pale volcanic rock cliffs, forming dwellings and chapels.',
+  },
 ];

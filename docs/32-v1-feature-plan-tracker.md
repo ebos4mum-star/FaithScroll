@@ -462,6 +462,41 @@ remain unsourced; Cappadocia (1 Peter 1:1) is untouched; `archaeological-photogr
 largest single category by a wide margin and could use rebalancing toward `photograph`/`artifact` in a
 future pass; Smithsonian Open Access remains an untried owner decision point.
 
+### Sourcing progress: 59 of 220 target assets (2026-12-24, eighth pass — Thessalonica and Cappadocia)
+
+Added 3 assets, per the user's "keep going with Thessalonica and Cappadocia" instruction, closing both
+gaps flagged at the end of the previous pass. Full-text search had recovered by this pass (confirmed with
+a working `generator=search` query before using it), so this pass used search again rather than only
+category-browsing; the per-file `extmetadata` rights check was unchanged either way.
+
+- `hist-commons-thessaloniki-ancient-agora` — three standing columns at the Ancient Agora (Roman forum)
+  of Thessaloniki, CC BY-SA 4.0 (Ymblanter), cross-linked to `dev-thessalonica-berea`. Tied to Acts
+  17:1-9 (the mob dragging Jason before the city authorities) and 1 Thessalonians 1:1.
+- `hist-commons-cappadocia-fairy-chimneys` — the volcanic "fairy chimney" landscape of Cappadocia, CC
+  BY-SA 4.0 (Aytazeynep), cross-linked to `dev-cappadocia-turkey`. Tied to 1 Peter 1:1, which names
+  Cappadocia directly among the letter's addressees.
+- `hist-commons-goreme-open-air-museum` — rock-cut dwellings at the Göreme Open Air Museum, CC BY 2.0
+  (Sonse), same location pack. `uncertainties` flags this monastic complex as roughly three centuries
+  later than the apostolic period 1 Peter addresses, included as later Christian heritage in the same region.
+
+Verification: `npx tsc --noEmit` clean; `npx jest __tests__/historicalAssets.test.ts` 7/7 passing; full
+`npx jest` 63 suites / 1253 tests passing; all 3 new `originalAssetUrl` values spot-checked live (HTTP
+200); category counts re-verified directly against `HISTORICAL_ASSETS` via a disposable Jest count test
+(created, run, console output read, deleted).
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 59 total — 10 photographs, 8 artifacts, 2 inscriptions + 3
+manuscripts (5 combined), 2 maps, 22 archaeological photographs, 6 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 10 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 22 of 30 archaeological photographs. `architecture` (6), `coin`
+(2) and `pottery` (4) remain categories outside the plan's own five-bucket list, kept distinct rather
+than mis-filed.
+
+Remaining gap, honestly: Lystra, Derbe and Troas remain unsourced; `archaeological-photograph` (22) is
+now well past its 30-target ceiling's three-quarter mark while `photograph` (10 of 100) and `artifact` (8
+of 50) are far behind their own targets -- a future pass should deliberately favor those two categories
+over more archaeological-photograph entries; Smithsonian Open Access remains an untried owner decision point.
+
 Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
 built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,
 then implement the experience, then expand incrementally.
