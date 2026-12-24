@@ -1,4 +1,4 @@
-import type { AuthorizedVideo, CoverImage, LocationPack, MediaReview, Post, ProviderId, ScriptureLink } from '../types';
+import type { AuthorizedVideo, CoverImage, HistoricalAsset, LocationPack, MediaReview, Post, ProviderId, ScriptureLink } from '../types';
 import { assessDuration } from './duration';
 import { parseRef } from '../scripture/ref';
 import { validatePassage } from '../scripture/license';
@@ -214,4 +214,33 @@ export function buildOwnerPosts(ready: OwnerEntry[], lookup: (id: string) => Loc
       ...(e.scriptureLinks?.length ? { scriptureLinks: e.scriptureLinks.map((l) => ({ reference: l.reference.trim(), relation: l.relation, ...(l.note?.trim() ? { note: l.note.trim() } : {}) })) } : {}),
     };
   });
+}
+
+const APPROVED_LICENSES = new Set(['CC0', 'Public Domain', 'CC BY 4.0', 'CC BY 2.0', 'CC BY-SA 4.0']);
+const HIST_ID = /^hist-[a-z0-9][a-z0-9-]{2,70}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Validates one "Footprints of History" asset (docs/32, Phase 1). Mirrors validatePack's shape (Issue[], one
+ * function per content kind) but checks sourcing/rights fields that have no equivalent in LocationPack: this is
+ * institutional, rights-cleared material, not owner-supplied video, so "is this actually reusable" is itself
+ * part of what must be validated, not assumed.
+ */
+export function validateHistoricalAsset(a: HistoricalAsset, out: Issue[]) {
+  const err = (m: string) => out.push({ entryId: a.id, level: 'error', message: m });
+  const warn = (m: string) => out.push({ entryId: a.id, level: 'warning', message: m });
+  if (!a.id || !HIST_ID.test(a.id)) err('id must look like "hist-<source>-<slug>" (lowercase)');
+  for (const k of ['title', 'description', 'institution', 'collectionUrl', 'originalAssetUrl', 'attribution', 'relevance', 'imageAlt'] as const) {
+    if (!a[k] || !String(a[k]).trim()) err(`${k} is required`);
+  }
+  if (!a.license || !APPROVED_LICENSES.has(a.license)) err(`license must be one of: ${[...APPROVED_LICENSES].join(', ')} (no noncommercial/editorial-only/all-rights-reserved material)`);
+  if (a.license && a.license !== 'CC0' && a.license !== 'Public Domain' && !a.attribution.trim()) err('attribution is required for any CC BY/CC BY-SA license');
+  if (!a.licenseVerifiedOn || !ISO_DATE.test(a.licenseVerifiedOn)) err('licenseVerifiedOn must be an ISO date (YYYY-MM-DD) recording when the rights were actually checked');
+  try { if (a.originalAssetUrl && !/^https:\/\//.test(new URL(a.originalAssetUrl).toString())) err('originalAssetUrl must be https'); } catch { err('originalAssetUrl is not a valid URL'); }
+  try { if (a.collectionUrl) new URL(a.collectionUrl); } catch { err('collectionUrl is not a valid URL'); }
+  if (a.description.trim().length < 40) warn('description is very short for an educational caption');
+  if (a.relevance.trim().length < 30) warn('relevance is very short \u2014 explain why this matters to the biblical story, not just what it is');
+  if (!a.period && !a.uncertainties) warn('no period given and no uncertainty noted \u2014 if the date is genuinely unknown, say so in `uncertainties` rather than leaving it silently blank');
+  if (a.checksum && !a.optimizedAssetPath) err('checksum without optimizedAssetPath makes no sense (nothing for it to check)');
+  if (/\b(definitely|proven|undoubtedly|certainly belonged to|conclusively)\b/i.test(a.relevance)) warn('relevance reads as more certain than historical/archaeological evidence usually allows \u2014 distinguish biblical account, documented fact, archaeological evidence and tradition');
 }

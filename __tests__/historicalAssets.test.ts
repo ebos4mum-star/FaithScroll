@@ -1,0 +1,54 @@
+import { HISTORICAL_ASSETS } from '../src/data/historicalAssets';
+import { validateHistoricalAsset, type Issue } from '../src/content/validate';
+
+describe('Footprints of History assets', () => {
+  it('every asset passes the validator (rights, required metadata, no invented certainty)', () => {
+    const bad: string[] = [];
+    for (const a of HISTORICAL_ASSETS) {
+      const out: Issue[] = [];
+      validateHistoricalAsset(a, out);
+      out.filter((i) => i.level === 'error').forEach((i) => bad.push(`${a.id}: ${i.message}`));
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('has unique, correctly-prefixed ids', () => {
+    expect(new Set(HISTORICAL_ASSETS.map((a) => a.id)).size).toBe(HISTORICAL_ASSETS.length);
+    expect(HISTORICAL_ASSETS.every((a) => a.id.startsWith('hist-'))).toBe(true);
+  });
+
+  it('every asset uses an approved, rights-cleared license, verified on a real date', () => {
+    const approved = new Set(['CC0', 'Public Domain', 'CC BY 4.0', 'CC BY 2.0', 'CC BY-SA 4.0']);
+    for (const a of HISTORICAL_ASSETS) {
+      expect(approved.has(a.license)).toBe(true);
+      expect(a.licenseVerifiedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('every originalAssetUrl and collectionUrl is a real https URL on the stated institution\u2019s own domain', () => {
+    for (const a of HISTORICAL_ASSETS) {
+      expect(a.originalAssetUrl.startsWith('https://')).toBe(true);
+      expect(a.collectionUrl.startsWith('https://')).toBe(true);
+      if (a.institution === 'The Metropolitan Museum of Art') {
+        expect(a.originalAssetUrl).toMatch(/\.metmuseum\.org\//);
+        expect(a.collectionUrl).toMatch(/metmuseum\.org\//);
+      }
+    }
+  });
+
+  it('every relatedLocationIds entry points at a pack id that actually exists in devLocations', () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { DEV_LOCATION_POSTS } = require('../src/data/devLocations');
+    const known = new Set(DEV_LOCATION_POSTS.map((p: { pack: { id: string } }) => p.pack.id));
+    for (const a of HISTORICAL_ASSETS) {
+      for (const id of a.relatedLocationIds ?? []) expect(known.has(id)).toBe(true);
+    }
+  });
+
+  it('does not bundle unoptimized local files yet (no optimizedAssetPath/checksum until the asset pipeline exists)', () => {
+    for (const a of HISTORICAL_ASSETS) {
+      expect(a.optimizedAssetPath).toBeUndefined();
+      expect(a.checksum).toBeUndefined();
+    }
+  });
+});

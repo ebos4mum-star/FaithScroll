@@ -98,9 +98,57 @@ overwritten in Phase 0 — inspection only.
 
 ## Phase 1 — Footprints of History
 
-Status: **not started.** Next concrete step: define the shared historical-asset schema/types
-(`src/types.ts` or a new `src/history/` module) and the content validator for it, mirroring
-`LocationPack`/`validatePack`, before any sourcing begins.
+Status: **in progress.**
+
+### Schema + validator (done)
+- `HistoricalAsset` type added to `src/types.ts`: stable id, title, description, category, period,
+  modern/ancient location, institution, creator, collection URL, accession id, original asset URL,
+  license (closed enum of approved licenses only), attribution, licenseVerifiedOn, relevance, related
+  Scripture/location-pack ids, references, uncertainties, image alt text, and optional
+  `optimizedAssetPath`/`checksum` for once the asset pipeline exists.
+- `validateHistoricalAsset` added to `src/content/validate.ts`, mirroring `validatePack`'s `Issue[]`
+  shape: enforces required fields, an approved license, a real ISO `licenseVerifiedOn` date, https
+  URLs, and flags relevance text that reads more certain than the evidence (same over-certainty check
+  style as `validatePack`).
+- Data file: `src/data/historicalAssets.ts` (`HISTORICAL_ASSETS: HistoricalAsset[]`).
+- Regression tests: `__tests__/historicalAssets.test.ts` — every asset passes the validator, ids are
+  unique and `hist-`-prefixed, licenses are from the approved set with a real verification date, asset/
+  collection URLs are real https URLs on the stated institution's domain, `relatedLocationIds` point at
+  packs that actually exist in `devLocations.ts`, and no `optimizedAssetPath`/`checksum` is set yet
+  (nothing bundled unoptimized before that pipeline exists).
+
+### Sourcing progress: 9 of 220 target assets (2026-12-24, Source 1 of 5+)
+All from **The Metropolitan Museum of Art's Open Access API** (`collectionapi.metmuseum.org`, CC0, no key
+required) — chosen first because it is the fastest to verify (an explicit, binary `isPublicDomain` flag
+per object) and needs no new credentials. Every record's `originalAssetUrl` was spot-checked and resolves
+(HTTP 200, following the Museum's CDN redirect). Breakdown:
+- 4 Assyrian artifacts (3 carved stone reliefs + 1 ivory horse blinker) from Nineveh and Nimrud, ca.
+  883 BCE – 627 BCE — cross-linked to the existing `dev-nineveh-mosul` location pack.
+- 1 Old Babylonian cuneiform tablet (a private letter, Sippar, ca. 1632 BCE) — category `inscription`.
+- 3 Nabataean pottery pieces excavated at or near Petra itself — cross-linked to the existing
+  `dev-petra-jordan` location pack (which already has Instagram/Facebook reel coverage, so Footprints of
+  History and the reel feed now point at the same place from two angles).
+- 1 Egyptian Middle Kingdom scarab (Lisht North) — deliberately hedged in `uncertainties`: illustrates the
+  era/region of the Genesis Joseph narrative without claiming any direct link to him.
+
+**0 of these required declining a candidate for rights reasons** — Met's `isPublicDomain` flag made
+filtering straightforward. Earlier/cheaper categories (photographs, maps, manuscripts proper) are not yet
+covered: Met's collection is overwhelmingly artifacts/art, not 19th-century photographs or historical
+maps. Next sourcing pass should add Library of Congress (American Colony Jerusalem photographs — well
+documented "no known restrictions") for the `photograph`/`archaeological-photograph` categories, and
+Wikimedia Commons for public-domain historical maps, before returning to Met for more artifacts/coins/
+pottery across the plan's other target regions (Egypt, Greece, Ethiopia, etc. — this batch is Mesopotamia/
+Levant/Egypt-heavy only).
+
+**Honest status against the plan's own targets:** 9 of 100 photographs (0), 50 artifacts (6), 20
+manuscripts/inscriptions (1), 20 maps (0), 30 archaeological photographs (0) — i.e. this batch only
+touches the "artifacts" and "manuscripts/inscriptions" sub-targets so far, not photographs, maps or
+archaeological-excavation photographs at all yet. Reporting this plainly rather than padding the total
+count across categories it doesn't actually cover.
+
+Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
+built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,
+then implement the experience, then expand incrementally.
 
 ## Phase 2 — Interactive Bible Geography
 Status: **not started.**

@@ -311,3 +311,61 @@ export interface ProviderAdapter {
    */
   thumbnailUrl?(ref: MediaRef): string | null;
 }
+
+/**
+ * A rights-cleared historical image (photograph, artifact, manuscript, map, archaeological photo) sourced from
+ * an open-access institutional collection for "Footprints of History" (docs/32, Phase 1). One canonical record
+ * per physical item/photograph, referenced (not duplicated) by Interactive Bible Geography, Life in Bible Times,
+ * journeys and Heritage. Every field reflects what the source institution actually publishes: never invent a
+ * missing value -- use `undefined` for "not known" (rendered as "unknown"/"undated" etc. in the UI) rather than
+ * guessing a date, location or attribution.
+ */
+export interface HistoricalAsset {
+  /** Stable id, e.g. "hist-met-1234567". Prefixed by source so two institutions' numeric ids never collide. */
+  id: string;
+  title: string;
+  description: string;
+  /** Broad browse category for Footprints of History. */
+  category: 'photograph' | 'artifact' | 'manuscript' | 'inscription' | 'coin' | 'pottery' | 'map' | 'archaeological-photograph' | 'architecture';
+  /** Historical date/period exactly as the institution states it (e.g. "ca. 700\u2013681 BCE"). Undefined = not dated by the source. */
+  period?: string;
+  /** Present-day country/region, when the source or well-established geography makes this clear. */
+  modernLocation?: string;
+  /** Ancient region/polity, when known (e.g. "Assyria", "Judea", "Roman Egypt"). */
+  ancientRegion?: string;
+  institution: string;
+  /** Named creator/photographer, when the source credits one. Undefined, never "Unknown" as a literal guess. */
+  creator?: string;
+  /** The institution's own public page for this object. */
+  collectionUrl: string;
+  /** The institution's own accession/object number, when published. */
+  accessionId?: string;
+  /** Direct URL to the full-resolution (or highest available) image as published by the institution. */
+  originalAssetUrl: string;
+  /** Exact rights statement as published (e.g. "CC0", "Public Domain", "CC BY 4.0"). Never paraphrased. */
+  license: 'CC0' | 'Public Domain' | 'CC BY 4.0' | 'CC BY 2.0' | 'CC BY-SA 4.0';
+  /** Attribution text required by the license, ready to render verbatim. Empty string only where CC0/PD genuinely requires none. */
+  attribution: string;
+  /** ISO date this record's license was checked against the institution's own current listing. */
+  licenseVerifiedOn: string;
+  /** Why this item matters to the biblical story/history FaithScroll tells. Original text, not copied from the source. */
+  relevance: string;
+  /** Scripture this item illuminates, when applicable. */
+  relatedScripture?: string[];
+  /** LOCATIONS/devLocations pack ids this item relates to, when applicable \u2014 the cross-feature link, not a duplicate record. */
+  relatedLocationIds?: string[];
+  /** Supporting historical/scholarly references beyond the source institution's own page. */
+  references?: string[];
+  /** Documented uncertainty (disputed dating, disputed attribution, disputed identification). Undefined = none noted. */
+  uncertainties?: string;
+  /** Accessibility description of the image's visual content (distinct from `description`'s historical framing). */
+  imageAlt: string;
+  /**
+   * Path to a locally optimized copy of the image, once the asset pipeline (compression/thumbnailing, docs/32
+   * Phase 1 "Performance") has processed it. Undefined during initial sourcing: `originalAssetUrl` is loaded
+   * remotely (lazy, on demand) until then -- never bundled unoptimized, per the plan's performance constraints.
+   */
+  optimizedAssetPath?: string;
+  /** SHA-256 of the optimized file at `optimizedAssetPath`, once it exists. */
+  checksum?: string;
+}
