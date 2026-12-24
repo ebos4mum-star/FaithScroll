@@ -236,6 +236,20 @@ describe('development location videos', () => {
     expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(260);
     expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(260);
   });
+  it('keeps every Instagram video out of the feed (Instagram\u2019s own embed endpoint is down), but preserves every record', () => {
+    // 2026-12-24: Instagram's embed.js generates an iframe pointed at `/reels/{code}/embed/captioned/`. A real,
+    // logged-out Chrome browser navigated straight to that exact URL on Instagram's own domain (no FaithScroll
+    // involved at all) gets Instagram's own "Sorry, this page isn't available" 404 -- confirmed on two different
+    // reels from two different creators -- while the same reel's ordinary permalink loads and plays the video
+    // fine logged-out. So this is Instagram's own embed endpoint being down platform-wide, not a FaithScroll
+    // WebView/origin bug, and (unlike TikTok) there is no alternative official Instagram player endpoint to point
+    // a hosted embed page at instead. All 43 Instagram dev entries are excluded from the feed on this basis; none
+    // were deleted.
+    const ig = DEV_LOCATION_POSTS.filter((p) => p.media.provider === 'instagram');
+    expect(ig).toHaveLength(43);
+    expect(ig.every((p) => typeof p.unsuitable === 'string' && p.unsuitable.length > 0)).toBe(true);
+    expect(ig.every((p) => p.unsuitable!.includes('embed/captioned'))).toBe(true);
+  });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
     for (const p of DEV_LOCATION_POSTS) {
@@ -342,9 +356,14 @@ describe('development location videos', () => {
     // more (via #lalibela, creators AbayStudio and Amhara \u12a0\u121b\u122b, into the Lalibela pack)
     // bring it to 160. 1 more (via #biblicalarchaeology, creator dimitris_tours, into the Qumran
     // pack) brings it to 161. 1 more (via #pergamon, creator arkeolojievreni, into the Pergamum pack)
-    // brings it to 162.
+    // brings it to 162. All 43 Instagram videos among those were then excluded again (2026-12-24): Instagram's
+    // own embed iframe endpoint (`/reels/{code}/embed/captioned/`) was found to return Instagram's own 404 even
+    // from a genuine, logged-out browser on Instagram's own domain -- a platform-wide failure of Instagram's embed,
+    // not a FaithScroll bug -- bringing the active (playable) count down to 162 - 43 = 119. Their records stay in
+    // `rows`/`DEV_LOCATION_POSTS` (preserved, `unsuitable` not deleted).
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(162);
+    expect(shown.length).toBe(119);
+    expect(shown.some((p) => p.media.provider === 'instagram')).toBe(false);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });

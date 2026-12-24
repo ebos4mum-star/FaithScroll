@@ -3697,6 +3697,20 @@ function ref(url: string): MediaRef {
  * YouTube Shorts for the same locations. All TikTok dev entries are excluded from the active feed on this basis
  * until physical-iPhone testing resolves whether this is a Simulator-only limitation or affects real devices too
  * -- do not re-test the same TikTok failures again in the Simulator; that determination needs a physical device.
+ *
+ * INSTAGRAM (2026-12-24): root-caused why every Instagram entry shows "Watch this reel in the app" instead of
+ * playing inline. It is NOT a FaithScroll WebView/origin bug (ruled out directly: navigating a real, logged-out
+ * Chrome browser straight to Instagram's own domain, no app, no referrer tricks, to the exact iframe URL
+ * embed.js itself generates for a Reel -- `https://www.instagram.com/reels/{code}/embed/captioned/` -- returns
+ * Instagram's own "Sorry, this page isn't available" 404, confirmed on two different reels from two different
+ * creators, while the ordinary permalink for the same reel loads and plays fine logged-out). Instagram's embed
+ * iframe endpoint itself is broken/unavailable platform-wide for Reels right now, independent of origin, WebView
+ * or referrer -- the "watch in app" card is embed.js's own documented fallback UI for exactly this failure, not
+ * a FaithScroll error. There is no alternative officially-documented Instagram player endpoint (unlike TikTok's
+ * `/player/v1/`), so the hosted-origin-page fix built for TikTok cannot help here: that fix only ever solved a
+ * missing-origin problem, and Instagram's failure happens even with a genuine origin. All Instagram dev entries
+ * are therefore excluded from the active feed below (every row, not re-stated per id) until Instagram's embed
+ * endpoint is confirmed working again; their records, creators and packs are fully preserved.
  * The dev feed's own "Watched" tracking (src/feed/viewTracker.ts, src/db/library.ts's confirmed_ms column) now
  * requires the provider's own player to have reported a genuine playback status, not mere screen-dwell time, so
  * a post stuck on a provider error card can no longer be marked Watched; Discover's PostRow shows "Viewed"
@@ -3812,6 +3826,21 @@ const UNSUITABLE: Record<string, string> = {
   'dev-fb-patmos-drivethruhistory': 'Quality review, 2026-12-23: confirmed on Facebook\u2019s own player to be landscape (16:9) footage, not native vertical -- it would show letterboxed with black bars in FaithScroll\u2019s vertical feed, which the owner\u2019s quality standards exclude. Hidden pending a native-vertical replacement for Patmos; this leaves the patmos pack with no active video, matching the owner\u2019s instruction that quantity is not the goal.',
 };
 
+/**
+ * Instagram's own embed iframe endpoint is down platform-wide for Reels (see the INSTAGRAM note above) --
+ * independent of any one post, so every Instagram row shares this single reason rather than restating it
+ * per id the way UNSUITABLE does for one-off exclusions.
+ */
+const INSTAGRAM_EMBED_DOWN =
+  'Instagram disabled platform-wide (2026-12-24): confirmed, reproducible failure of Instagram\u2019s own embed ' +
+  'iframe endpoint (`/reels/{code}/embed/captioned/`), independent of FaithScroll -- a real, logged-out browser ' +
+  'navigated directly to Instagram\u2019s own domain gets Instagram\u2019s own "Sorry, this page isn\u2019t available" ' +
+  '404 for this URL, on multiple different reels/creators, while the same reel\u2019s ordinary permalink loads and ' +
+  'plays fine. Not a WebView/origin bug and not fixable the way the TikTok hosted-embed-page fix was: that fix ' +
+  'solved a missing-origin problem, and this failure happens even with a genuine origin. All Instagram videos ' +
+  'stay out of the active feed until Instagram\u2019s own embed endpoint is confirmed working again; not counted ' +
+  'toward the playable milestone. Records, creators and packs are kept, not deleted.';
+
 export const DEV_LOCATION_POSTS: Post[] = rows.map((r, i) => {
   const media = ref(r.url);
   const platform = ({ youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', authorized: 'Photo slideshow' } as const)[media.provider];
@@ -3820,7 +3849,11 @@ export const DEV_LOCATION_POSTS: Post[] = rows.map((r, i) => {
     verification: { status: 'oembed-verified' as const, checkedOn: CHECKED_ON, method: r.method },
     biblicalLocation: r.pack.name, pack: r.pack, devOnly: true, rank: i - 100,
     ...(DURATION_SEC[r.id] ? { durationSec: DURATION_SEC[r.id], durationSource: 'official' as const } : {}),
-    ...(UNSUITABLE[r.id] ? { unsuitable: UNSUITABLE[r.id] } : {}),
+    ...(UNSUITABLE[r.id]
+      ? { unsuitable: UNSUITABLE[r.id] }
+      : media.provider === 'instagram'
+        ? { unsuitable: INSTAGRAM_EMBED_DOWN }
+        : {}),
   };
 });
 
