@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(190);
+    expect(DEV_LOCATION_POSTS).toHaveLength(196);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -103,9 +103,20 @@ describe('development location videos', () => {
     // dev-fb-nativity-annie, so it was not added again.
     // 1 more Facebook Reel from "Lalibela" (211K followers) added a 2nd Kedelit/Gebre-Menfes-Kidus-pack video
     // (a priest with a processional cross inside the cave church, 28.3K/525, primary tier).
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 90, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(190);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(190);
+    // Removing the sourcing ceiling (2026-12-23, "aim for 500, then 1,000+"): deep exploration of "Spirit of
+    // the Holy Land"'s full Reels library (280 reels found, far beyond the previously-confirmed ~150) found
+    // 6 more qualifying, screenshot-verified videos, all primary tier: a 3rd Garden-Tomb-pack video (86.7K/
+    // 1.9K); a 5th and 6th Gethsemane-pack video (391K/4.8K and 377K/3.1K, both different creators' framings
+    // of the same garden) plus a 7th Gethsemane-pack video (a Scripture-quote reel over real footage, 126K/
+    // 914); a 3rd Sea-of-Galilee-pack video (83.2K/1.4K); and a 4th Jerusalem's-Old-City-pack video ("Sending
+    // our love from Jerusalem," the Ophel/Old City walls, 151K/5K). A large multi-location compilation reel
+    // (1.6M/2.6K, "from the Sea of Galilee to the streets of Jerusalem") was declined as not attributable to
+    // a single LocationPack, per the existing "I AM ISRAEL" precedent. Many more candidates from this
+    // creator's 280-reel library remain unexplored; tracked in content/sourcing/2026-12-23-creator-sourcing-
+    // tracker.md in the private content repo for continued sourcing toward the 500/1,000+ target.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 96, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(196);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(196);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -192,9 +203,11 @@ describe('development location videos', () => {
     // 1 Upper-Room/Cenacle-pack) bring it to 83. 1 more (2nd City-of-David-pack video) brings it to 84. 6 more
     // (1 Gethsemane-pack, 1 Sea-of-Galilee-pack, new Qumran pack, 1 City-of-David-pack, 1 Emmaus-pack, 1
     // Caesarea-Maritima-pack) bring it to 90. 1 more (1 Mount-of-Olives-pack) brings it to 91. 1 more (2nd
-    // Kedelit/Gebre-Menfes-Kidus-pack video) brings it to 92.
+    // Kedelit/Gebre-Menfes-Kidus-pack video) brings it to 92. 6 more (3rd Garden-Tomb, 5th/6th/7th Gethsemane,
+    // 3rd Sea-of-Galilee, 4th Jerusalem's-Old-City-pack videos, from "Spirit of the Holy Land"'s full 280-reel
+    // library) bring it to 98.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(92);
+    expect(shown.length).toBe(98);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
