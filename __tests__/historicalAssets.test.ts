@@ -18,7 +18,7 @@ describe('Footprints of History assets', () => {
   });
 
   it('every asset uses an approved, rights-cleared license, verified on a real date', () => {
-    const approved = new Set(['CC0', 'Public Domain', 'CC BY 4.0', 'CC BY 2.0', 'CC BY-SA 4.0']);
+    const approved = new Set(['CC0', 'Public Domain', 'No Known Restrictions', 'CC BY 4.0', 'CC BY 2.0', 'CC BY-SA 4.0']);
     for (const a of HISTORICAL_ASSETS) {
       expect(approved.has(a.license)).toBe(true);
       expect(a.licenseVerifiedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -32,6 +32,10 @@ describe('Footprints of History assets', () => {
       if (a.institution === 'The Metropolitan Museum of Art') {
         expect(a.originalAssetUrl).toMatch(/\.metmuseum\.org\//);
         expect(a.collectionUrl).toMatch(/metmuseum\.org\//);
+      }
+      if (a.institution.startsWith('Library of Congress')) {
+        expect(a.originalAssetUrl).toMatch(/\.loc\.gov\//);
+        expect(a.collectionUrl).toMatch(/loc\.gov\//);
       }
     }
   });

@@ -8,9 +8,12 @@ import type { HistoricalAsset } from '../types';
  * image URL, loaded remotely until the asset-optimization pipeline exists (see `optimizedAssetPath` on
  * HistoricalAsset).
  *
- * This is an initial, representative batch (Met Museum Open Access, CC0/public domain, no API key required),
- * not the full 220-asset target from the plan. Sourcing continues incrementally; see docs/32 for running counts
- * and the reason for any shortfall, rather than this list being padded to hit a number.
+ * Sourced so far from the Met Museum's Open Access API (CC0/public domain, no API key required) and the
+ * Library of Congress's G. Eric and Edith Matson Photograph Collection (the former American Colony Jerusalem
+ * Photo Department; "No known restrictions on publication" per the Library's own rights_advisory field, checked
+ * per item, not assumed from the collection's reputation). Not the full 220-asset target from the plan; sourcing
+ * continues incrementally -- see docs/32 for running counts and the reason for any shortfall, rather than this
+ * list being padded to hit a number.
  */
 export const HISTORICAL_ASSETS: HistoricalAsset[] = [
   {
@@ -241,5 +244,194 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'The historical dating of Joseph\u2019s own lifetime is not settled among scholars, and this specific object has no ' +
       'connection to him; it illustrates the general period and material culture only.',
     imageAlt: 'Small green scarab-shaped seal with hieroglyphic inscriptions on its flat underside.',
+  },
+  {
+    id: 'hist-loc-2019697370',
+    title: 'Jaffa Gate, Jerusalem, ca. 1898\u20131907',
+    description:
+      'A photograph of the Jaffa Gate, the main western entrance through Jerusalem\u2019s Old City walls, taken by the ' +
+      'American Colony Photo Department around the turn of the 20th century -- decades before the gate\u2019s surroundings ' +
+      'were substantially altered by later development.',
+    category: 'photograph',
+    period: 'ca. 1898\u20131907',
+    modernLocation: 'Jerusalem, Israel/Palestinian territories (Old City)',
+    ancientRegion: 'Judea',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019697370/',
+    accessionId: 'LC-DIG-matpc-04930',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/04900/04930v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-04930)',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Jerusalem\u2019s Old City and its gates are the backdrop for countless Gospel and Old Testament events; this early ' +
+      'photograph shows the Jaffa Gate largely as it appeared for centuries before modern Jerusalem grew up around it, ' +
+      'giving a tangible sense of scale and stonework the Gospels themselves do not describe directly.',
+    relatedLocationIds: ['dev-jerusalem-old-city'],
+    uncertainties: 'The gate itself dates to the Ottoman period (1538), not the biblical era; it stands near, not on, ' +
+      'the line of Jerusalem\u2019s ancient walls.',
+    imageAlt: 'Black-and-white photograph of a stone city gate with an arched entrance and nearby buildings, early 20th century.',
+  },
+  {
+    id: 'hist-loc-2019699397',
+    title: 'Nazareth, ca. 1898\u20131946',
+    description:
+      'A general view of Nazareth taken by the American Colony Photo Department or its successor, the Matson Photo ' +
+      'Service, showing the hill town as it looked before later 20th-century expansion.',
+    category: 'photograph',
+    period: 'ca. 1898\u20131946',
+    modernLocation: 'Nazareth, Israel',
+    ancientRegion: 'Galilee',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019699397/',
+    accessionId: 'LC-DIG-matpc-09033',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/09000/09033v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-09033)',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'The Gospels place Jesus\u2019s childhood and early adult years in Nazareth (Luke 2:39\u201340, 4:16). This photograph ' +
+      'shows the town much closer in scale and setting to the small village the Gospels describe than the modern city ' +
+      'that exists there today.',
+    relatedScripture: ['Luke 2:39-40', 'Luke 4:16'],
+    relatedLocationIds: ['dev-nazareth-village'],
+    uncertainties: 'The exact date within the stated range is not recorded, and the photograph does not show any site ' +
+      'independently confirmed as first-century.',
+    imageAlt: 'Black-and-white photograph of a hillside town with stone and plaster buildings terraced up a slope, early 20th century.',
+  },
+  {
+    id: 'hist-loc-2019701634',
+    title: 'Ruins of Capernaum, ca. 1898\u20131946',
+    description:
+      'A photograph of the excavated ruins at Capernaum on the Sea of Galilee\u2019s northwest shore, including the ' +
+      'remains of the ancient synagogue, taken by the American Colony Photo Department or the Matson Photo Service.',
+    category: 'archaeological-photograph',
+    period: 'ca. 1898\u20131946',
+    modernLocation: 'Capernaum, Israel',
+    ancientRegion: 'Galilee',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019701634/',
+    accessionId: 'LC-DIG-matpc-10654',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/10600/10654v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-10654)',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Capernaum is named in the Gospels as the base of Jesus\u2019s Galilean ministry (Matthew 4:13, Mark 1:21). This ' +
+      'early photograph documents the site\u2019s excavated ruins, including synagogue remains, before later restoration ' +
+      'work reshaped much of what visitors see there today.',
+    relatedScripture: ['Matthew 4:13', 'Mark 1:21'],
+    relatedLocationIds: ['dev-capernaum-galilee'],
+    uncertainties: 'The standing synagogue remains visible at Capernaum today are generally dated later (3rd\u20135th ' +
+      'century CE), built over an earlier foundation; scholars debate how much of that earlier structure, if any, ' +
+      'Jesus himself would have known.',
+    imageAlt: 'Black-and-white photograph of ancient carved stone ruins and column fragments at an archaeological site.',
+  },
+  {
+    id: 'hist-loc-2019700382',
+    title: 'Masada, ca. 1898\u20131946',
+    description:
+      'A photograph of Masada, Herod the Great\u2019s clifftop fortress above the Dead Sea, taken by the American Colony ' +
+      'Photo Department or the Matson Photo Service, before the site\u2019s major 20th-century excavations.',
+    category: 'archaeological-photograph',
+    period: 'ca. 1898\u20131946',
+    modernLocation: 'Masada National Park, Israel',
+    ancientRegion: 'Judean Desert',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019700382/',
+    accessionId: 'LC-DIG-matpc-09246',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/09200/09246v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-09246)',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Masada is not named in Scripture but is central to Second Temple Jewish history as Herod the Great\u2019s fortress ' +
+      'and the site of the Jewish rebels\u2019 last stand against Rome (73\u201374 CE, per Josephus) -- directly relevant ' +
+      'historical context for the world the New Testament is set in.',
+    relatedLocationIds: ['dev-masada'],
+    uncertainties: 'The account of the siege and its ending comes from the historian Josephus; archaeology confirms the ' +
+      'siege works and fortress but cannot independently verify every detail of his narrative.',
+    imageAlt: 'Black-and-white photograph of a flat-topped desert mountain rising above an arid valley.',
+  },
+  {
+    id: 'hist-loc-2019697893',
+    title: 'Mound covering ancient Jericho (Tell es-Sultan), ca. 1900\u20131920',
+    description:
+      'A photograph of the ancient tell (mound) covering the ruins of ancient Jericho, now known as Tell es-Sultan, ' +
+      'taken before the major 20th-century excavations that later revealed walls, towers and layers of settlement at the site.',
+    category: 'archaeological-photograph',
+    period: 'ca. 1900\u20131920',
+    modernLocation: 'Tell es-Sultan, near Jericho, West Bank',
+    ancientRegion: 'Jericho',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019697893/',
+    accessionId: 'LC-DIG-matpc-06479',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/06400/06479v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-06479)',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Tell es-Sultan is the site identified with the Jericho of Joshua 6, among the oldest continuously settled places ' +
+      'known and a UNESCO World Heritage Site since 2023. This photograph shows the mound itself before the excavations ' +
+      'that uncovered its ancient fortifications.',
+    relatedScripture: ['Joshua 6'],
+    relatedLocationIds: ['jericho'],
+    uncertainties: 'Archaeologists continue to debate how the site\u2019s excavated destruction layers relate, if at all, ' +
+      'to the conquest narrative in Joshua 6; no structure at the site has been identified with any specific biblical figure.',
+    imageAlt: 'Black-and-white photograph of a low, eroded earthen mound rising from flat desert ground.',
+  },
+  {
+    id: 'hist-loc-2019712632',
+    title: 'Fishing sailboat, Sea of Galilee, October 1945',
+    description:
+      'A photograph of a traditional fishing sailboat on the Sea of Galilee, taken by the Matson Photo Service in ' +
+      'October 1945 -- a scene of the same lake, and largely the same small-scale fishing life, the Gospels describe.',
+    category: 'photograph',
+    period: '1945-10',
+    modernLocation: 'Sea of Galilee, Israel',
+    ancientRegion: 'Galilee',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019712632/',
+    accessionId: 'LC-DIG-matpc-21868',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/21800/21868v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-21868)',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Jesus called his first disciples from among fishermen working this same lake (Matthew 4:18\u201322, Luke 5:1\u201311). ' +
+      'This 1945 photograph, though far later than the first century, shows a style of small sailboat fishing on the ' +
+      'Sea of Galilee that changed little over many centuries, useful for picturing that everyday working world.',
+    relatedScripture: ['Matthew 4:18-22', 'Luke 5:1-11'],
+    relatedLocationIds: ['dev-sea-of-galilee'],
+    uncertainties: 'This photograph is from 1945, not the first century; it illustrates a long-continuing way of life ' +
+      'on the lake, not a documented first-century scene.',
+    imageAlt: 'Black-and-white photograph of a wooden sailboat with a single mast on a calm lake, hills in the distance.',
+  },
+  {
+    id: 'hist-loc-2019697141',
+    title: 'Jordan River, traditional place of the baptism, ca. 1898\u20131946',
+    description:
+      'A photograph of the Jordan River at the site traditionally shown to pilgrims as the place of Jesus\u2019s baptism, ' +
+      'taken by the American Colony Photo Department or the Matson Photo Service.',
+    category: 'photograph',
+    period: 'ca. 1898\u20131946',
+    modernLocation: 'Qasr al-Yahud / Al-Maghtas area, Jordan River, near Jericho',
+    ancientRegion: 'Judea / Perea border (Jordan River)',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019697141/',
+    accessionId: 'LC-DIG-matpc-05914',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/05900/05914v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-05914)',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'John baptized Jesus in the Jordan River (Matthew 3:13\u201317). This photograph shows the river at the traditional ' +
+      'pilgrim site near Jericho, a place still visited today, though the river here is now far narrower than in this ' +
+      'photograph after decades of upstream water diversion.',
+    relatedScripture: ['Matthew 3:13-17'],
+    relatedLocationIds: ['jordan'],
+    uncertainties: 'Two neighboring sites on opposite banks (Qasr al-Yahud and Al-Maghtas) both claim the tradition; ' +
+      'no site is documented as the exact location of the biblical event.',
+    imageAlt: 'Black-and-white photograph of a river lined with reeds and trees, with figures standing near the bank.',
   },
 ];

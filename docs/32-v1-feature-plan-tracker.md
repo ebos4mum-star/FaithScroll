@@ -132,19 +132,42 @@ per object) and needs no new credentials. Every record's `originalAssetUrl` was 
   era/region of the Genesis Joseph narrative without claiming any direct link to him.
 
 **0 of these required declining a candidate for rights reasons** — Met's `isPublicDomain` flag made
-filtering straightforward. Earlier/cheaper categories (photographs, maps, manuscripts proper) are not yet
-covered: Met's collection is overwhelmingly artifacts/art, not 19th-century photographs or historical
-maps. Next sourcing pass should add Library of Congress (American Colony Jerusalem photographs — well
-documented "no known restrictions") for the `photograph`/`archaeological-photograph` categories, and
-Wikimedia Commons for public-domain historical maps, before returning to Met for more artifacts/coins/
-pottery across the plan's other target regions (Egypt, Greece, Ethiopia, etc. — this batch is Mesopotamia/
-Levant/Egypt-heavy only).
+filtering straightforward.
 
-**Honest status against the plan's own targets:** 9 of 100 photographs (0), 50 artifacts (6), 20
-manuscripts/inscriptions (1), 20 maps (0), 30 archaeological photographs (0) — i.e. this batch only
-touches the "artifacts" and "manuscripts/inscriptions" sub-targets so far, not photographs, maps or
-archaeological-excavation photographs at all yet. Reporting this plainly rather than padding the total
-count across categories it doesn't actually cover.
+### Sourcing progress: 16 of 220 target assets (2026-12-24, Source 2 of 5+ — Library of Congress added)
+Added **7 photographs/archaeological photographs** from the **Library of Congress's G. Eric and Edith
+Matson Photograph Collection** (the renamed American Colony Jerusalem Photo Department archive;
+`www.loc.gov/collections/g-eric-and-edith-matson-photographs/`, no API key required). Each item's own
+`rights_advisory` field was individually checked, not assumed from the collection's reputation — all seven
+read exactly "No known restrictions on publication," which is why the schema's `license` union gained a
+new, separately-named `'No Known Restrictions'` value rather than folding it into `'Public Domain'`: the
+Library deliberately does not make public-domain determinations for its holdings, so relabeling its own
+careful wording would misrepresent the rights statement it actually publishes. Every `originalAssetUrl`
+was spot-checked live (HTTP 200). Breakdown:
+- Jaffa Gate, Jerusalem (ca. 1898–1907) — cross-linked to `dev-jerusalem-old-city`.
+- Nazareth (ca. 1898–1946) — cross-linked to `dev-nazareth-village`.
+- Ruins of Capernaum (ca. 1898–1946) — `archaeological-photograph`, cross-linked to `dev-capernaum-galilee`.
+- Masada (ca. 1898–1946) — `archaeological-photograph`, cross-linked to `dev-masada`.
+- The mound covering ancient Jericho/Tell es-Sultan (ca. 1900–1920) — `archaeological-photograph`,
+  cross-linked to the `jericho` pack; uncertainty noted about how the site's excavated layers relate, if
+  at all, to Joshua 6.
+- A fishing sailboat on the Sea of Galilee (October 1945) — cross-linked to `dev-sea-of-galilee`;
+  uncertainty noted that 1945 is far later than the first century, even though the way of life pictured
+  changed little.
+- The Jordan River at the traditional baptism site (ca. 1898–1946) — cross-linked to the `jordan` pack;
+  uncertainty noted that two competing traditional sites exist on opposite banks.
+
+**0 of these required declining a candidate for rights reasons either** — every item searched for in this
+collection carried the same "no known restrictions" statement.
+
+Remaining gap: still 0 maps and 0 manuscripts proper (the Old Babylonian cuneiform tablet from Source 1 is
+classified `inscription`, not `manuscript`) — Wikimedia Commons is the planned next source for both, plus
+broader geographic coverage (Egypt, Greece, Ethiopia, Asia Minor) that neither source above has touched
+yet beyond Mesopotamia/Levant/Egypt.
+
+**Honest status against the plan's own targets:** 16 of 100 photographs (7), 50 artifacts (6), 20
+manuscripts/inscriptions (1), 20 maps (0), 30 archaeological photographs (2). Reporting this plainly
+rather than padding the total count across categories it doesn't actually cover.
 
 Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
 built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,

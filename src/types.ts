@@ -342,8 +342,13 @@ export interface HistoricalAsset {
   accessionId?: string;
   /** Direct URL to the full-resolution (or highest available) image as published by the institution. */
   originalAssetUrl: string;
-  /** Exact rights statement as published (e.g. "CC0", "Public Domain", "CC BY 4.0"). Never paraphrased. */
-  license: 'CC0' | 'Public Domain' | 'CC BY 4.0' | 'CC BY 2.0' | 'CC BY-SA 4.0';
+  /**
+   * Exact rights statement as published (e.g. "CC0", "Public Domain", "CC BY 4.0"). Never paraphrased --
+   * "No Known Restrictions" is its own value (not folded into "Public Domain") because that is the Library of
+   * Congress's own deliberately-worded statement: it means LOC found no evidence of a restriction, not that it
+   * has made a public-domain determination (LOC does not do the latter for material in its collections).
+   */
+  license: 'CC0' | 'Public Domain' | 'No Known Restrictions' | 'CC BY 4.0' | 'CC BY 2.0' | 'CC BY-SA 4.0';
   /** Attribution text required by the license, ready to render verbatim. Empty string only where CC0/PD genuinely requires none. */
   attribution: string;
   /** ISO date this record's license was checked against the institution's own current listing. */
