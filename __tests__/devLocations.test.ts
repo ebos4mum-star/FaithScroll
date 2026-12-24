@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(253);
+    expect(DEV_LOCATION_POSTS).toHaveLength(255);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -206,9 +206,17 @@ describe('development location videos', () => {
     // multi-location montage, three below the engagement floor, and two declined as thematically redundant
     // with a higher-engagement video already added from the same creator (a second Christmas-tree-lighting
     // reel, and a second House-of-Mary reel).
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 36 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(253);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(253);
+    // 2 more via hashtag #ephesus, both into the existing Ephesus pack: creator Keilah Jude
+    // (keilahjude, a verified YA author posting Christian content, 24.8K followers), "Hello from
+    // Ephesus (Yes! The place in the Bible)" -- walking toward the Library of Celsus, 109K/1,982
+    // (primary, her single Holy-Land-travel post among otherwise book/lifestyle content); and creator
+    // Bery Istanbul Tips (beryistanbultips, a verified Turkiye travel influencer, 75.3K followers),
+    // "Ephesus, Turkiye: the Library of Celsus" -- close-up architectural footage, 39K/249 (primary).
+    // A third candidate from Keilah Jude (a talking-head Nativity devotional with no real location
+    // footage shown) was declined as not meeting the authentic-footage requirement.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 38 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(255);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(255);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -310,9 +318,10 @@ describe('development location videos', () => {
     // Shepherds'-Field, 2nd Caesarea-Maritima, 2nd Jezreel, 1st/2nd Nazareth-Rejection-pack videos) bring
     // it to 135. 20 more (second Instagram creator "dimitris_tours": 3 Golgotha, 3 Nativity, 4 Nazareth,
     // 1 Shepherds'-Field, 1 Jerusalem's-Old-City, 1 City-of-David, 2 Triumphal-Entry, 1 Samaritan's-Well,
-    // 2 Bethany-Lazarus, 1 Feeding-5000, 1 Sea-of-Galilee-pack videos) bring it to 155.
+    // 2 Bethany-Lazarus, 1 Feeding-5000, 1 Sea-of-Galilee-pack videos) bring it to 155. 2 more (via
+    // #ephesus, creators Keilah Jude and Bery Istanbul Tips, both into the Ephesus pack) bring it to 157.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(155);
+    expect(shown.length).toBe(157);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
