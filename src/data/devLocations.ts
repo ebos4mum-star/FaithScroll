@@ -3329,6 +3329,7 @@ const rows: Row[] = [
   // 2026-12-23 batch 5: owner-approved integration of 1 primary-tier find (new Lalibela pack) and
   // 3 secondary-tier candidates, per content/sourcing/2026-12-23-authentic-travel-batch-01.md.
   { id: 'dev-fb-lalibela-jessmelu', title: 'The rock-hewn churches of Lalibela, Ethiopia', url: 'https://www.facebook.com/reel/3549173755233945/', creator: 'Jess Melu', profile: 'https://www.facebook.com/jessmelu1', method: OEMBED.facebook, pack: lalibelaEthiopia },
+  { id: 'dev-fb-lalibela-feast-procession', title: 'Celebrating the feast of Saint Lalibela', url: 'https://www.facebook.com/reel/1514461117485324/', creator: 'Lalibela', profile: 'https://www.facebook.com/St.lalibela', method: OEMBED.facebook, pack: lalibelaEthiopia },
   { id: 'dev-fb-aksum-retaalemu', title: 'The underground burial chambers of the Obelisks of Axum', url: 'https://www.facebook.com/reel/1229176922161770/', creator: 'Reta Alemu', profile: 'https://www.facebook.com/retaalemutesfaye', method: OEMBED.facebook, pack: aksumEthiopia },
   { id: 'dev-fb-corinth-keilahjude', title: 'Ancient Corinth, Greece', url: 'https://www.facebook.com/reel/1668624661025937/', creator: 'Keilah Jude', profile: 'https://www.facebook.com/KeilahJude', method: OEMBED.facebook, pack: corinth },
   { id: 'dev-fb-patmos-drivethruhistory', title: 'The Cave of Revelation, Patmos', url: 'https://www.facebook.com/reel/596799073411966/', creator: 'Drive Thru History (Dave Stotts)', profile: 'https://www.facebook.com/drivethruhistory', method: OEMBED.facebook, pack: patmos },
