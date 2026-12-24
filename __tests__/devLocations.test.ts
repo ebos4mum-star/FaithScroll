@@ -8,8 +8,8 @@ import { isVerticalEligible } from '../src/media/classification';
 import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
-  it('has one hundred fifty-two posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(152);
+  it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
+    expect(DEV_LOCATION_POSTS).toHaveLength(153);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -45,10 +45,11 @@ describe('development location videos', () => {
     // Valletta, Malta (creator "Visit Malta"; into a new pack alongside the existing St. Paul's Grotto pack).
     // 1 more Facebook Reel (same pass) added the Grand Egyptian Museum (creator "Travel Egypt Vibes"; new
     // pack tied to Joseph's rise to power and the unnamed pharaoh of Exodus 1). 1 more Facebook Reel added
-    // Meteora, Greece (creator "Meteora / Kalabaka / Greece"; new pack tied to Christian monastic tradition).
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 52, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(152);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(152);
+    // Meteora, Greece (creator "Meteora / Kalabaka / Greece"; new pack tied to Christian monastic tradition),
+    // plus a 2nd Meteora Reel (same creator, a different monastery) for pack diversity.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 53, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(153);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(153);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -122,9 +123,10 @@ describe('development location videos', () => {
     // dev-jerusalem-walls-nehemiah-short 11K), bringing shown from 37 to 42. 7 more Facebook Reels (Task 5
     // continued, same day) brought it to 49: 3 Petra (1 primary), Sea of Galilee, Bethphage, and 2 at
     // Bethlehem/Beit Jala (1 primary), plus 1 new destination (Abuna Yemata Guh, Ethiopia, primary), to 50.
-    // 4 more new destinations (Cappadocia; Valletta; Grand Egyptian Museum; Meteora) bring it to 54.
+    // 4 more new destinations (Cappadocia; Valletta; Grand Egyptian Museum; Meteora) plus 1 more Meteora Reel
+    // bring it to 55.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(54);
+    expect(shown.length).toBe(55);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
