@@ -883,4 +883,159 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Kush (roughly modern Sudan), not the territory of the modern state of Ethiopia.',
     imageAlt: 'A steep, narrow stone pyramid with a small offering chapel at its base, standing in desert terrain.',
   },
+  {
+    id: 'hist-met-544876',
+    title: 'Shabti of Seniu',
+    description:
+      'A glazed steatite shabti figure inscribed for a man named Seniu, made to magically perform labor for its ' +
+      'owner in the afterlife -- a standard element of Egyptian elite burial practice from the New Kingdom onward.',
+    category: 'artifact',
+    period: 'ca. 1525\u20131425 BCE (New Kingdom, early Dynasty 18)',
+    ancientRegion: 'Upper Egypt, Thebes',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/544876',
+    accessionId: '19.3.206',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/eg/original/DT10853.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Rogers Fund, 1919 (acc. 19.3.206). Released under the ' +
+      'Museum\u2019s Open Access policy (CC0).',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'This shabti dates to the early New Kingdom, the broad historical period in which the biblical narrative ' +
+      'of Israel\u2019s sojourn and eventual Exodus from Egypt is traditionally set by one common chronology -- ' +
+      'useful as everyday material culture from that general era, not evidence for any specific biblical figure.',
+    uncertainties: 'Seniu is not mentioned in the Bible; there is no connection between this specific object and ' +
+      'any biblical person or event beyond illustrating the period\u2019s funerary customs.',
+    imageAlt: 'A small, mummiform figurine with painted hieroglyphic inscriptions covering its body.',
+  },
+  {
+    id: 'hist-met-544748',
+    title: 'Statue of a scribe with a baboon',
+    description:
+      'A granodiorite statue of a seated Egyptian scribe, shown with a baboon (sacred to the god Thoth, patron of ' +
+      'writing) perched beside him -- scribes held significant administrative and social status in ancient Egypt.',
+    category: 'artifact',
+    period: 'ca. 1300\u20131080 BCE (New Kingdom, Ramesside Period, Dynasty 19\u201320)',
+    ancientRegion: 'Egypt',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/544748',
+    accessionId: '29.2.16',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/eg/original/DP240477.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Rogers Fund, 1929 (acc. 29.2.16). Released under the ' +
+      'Museum\u2019s Open Access policy (CC0).',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Scribal administration is relevant background for Genesis 41\u201347, where Joseph rises to oversee Egypt\u2019s ' +
+      'grain administration under Pharaoh -- this statue illustrates the kind of educated administrative class ' +
+      'that made that kind of role possible in Egyptian society, without depicting Joseph himself.',
+    uncertainties: 'The scribe shown is unnamed and unrelated to Joseph or any other biblical figure; this dates ' +
+      'later than most traditional datings of Joseph\u2019s era and illustrates the role generally, not a specific person.',
+    imageAlt: 'A dark stone statue of a seated man in scribal pose with a small baboon figure beside him.',
+  },
+  {
+    id: 'hist-met-553673',
+    title: 'Book of the Dead papyrus with Chapters 100 and 129',
+    description:
+      'An illustrated papyrus manuscript from the Egyptian Book of the Dead, containing funerary spells intended ' +
+      'to guide and protect the deceased in the afterlife.',
+    category: 'manuscript',
+    period: '664\u201330 BCE (Late Period\u2013Ptolemaic Period)',
+    ancientRegion: 'Southern Upper Egypt',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/553673',
+    accessionId: '24.2.18',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/eg/original/DP244339.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Rogers Fund, 1924 (acc. 24.2.18). Released under the ' +
+      'Museum\u2019s Open Access policy (CC0).',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Illustrates ancient Egyptian religious belief and scribal/manuscript culture generally -- useful ' +
+      'background for Life in Bible Times topics on Egyptian religion and burial customs, contrasted with ' +
+      'Israelite practice.',
+    uncertainties: 'This papyrus dates many centuries after any traditional dating of the Exodus narrative; it ' +
+      'illustrates later Egyptian religious culture, not the religious practice of Egypt at the time of Joseph ' +
+      'or Moses specifically.',
+    imageAlt: 'A long horizontal papyrus scroll fragment covered in painted hieroglyphic text and small figures.',
+  },
+  {
+    id: 'hist-met-327283',
+    title: 'Old Babylonian cylinder seal',
+    description:
+      'A small hematite cylinder seal from the Old Babylonian period, carved so that rolling it across wet clay ' +
+      'produced a continuous image -- used to mark ownership and authenticate documents and goods.',
+    category: 'artifact',
+    period: 'ca. 18th\u201317th century BCE (Old Babylonian)',
+    ancientRegion: 'Mesopotamia',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/327283',
+    accessionId: '1987.96.5',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/DP-12499-010.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Gift of Martin and Sarah Cherkasky, 1987 (acc. 1987.96.5). ' +
+      'Released under the Museum\u2019s Open Access policy (CC0).',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'The Old Babylonian period overlaps with the era many scholars traditionally associate with the patriarchal ' +
+      'narratives (Abraham, Isaac, Jacob); this seal illustrates the kind of everyday administrative and legal ' +
+      'technology in use in Mesopotamia during roughly that broad historical window.',
+    uncertainties: 'This seal has no connection to any named biblical figure; the patriarchal narratives\u2019 ' +
+      'precise historical dating remains debated among scholars, and this object illustrates the general period\u2019s ' +
+      'material culture, not a specific event.',
+    imageAlt: 'A small cylindrical stone seal next to its rolled-out clay impression showing carved figures.',
+  },
+  {
+    id: 'hist-met-327048',
+    title: 'Kudurru fragment with a mushhushshu dragon',
+    description:
+      'The top fragment of a Babylonian kudurru (boundary stone), carved with a mushhushshu dragon and divine ' +
+      'symbols -- the mushhushshu was the sacred creature of the god Marduk, chief god of Babylon.',
+    category: 'inscription',
+    period: 'ca. 1156\u20131025 BCE (Second Dynasty of Isin)',
+    ancientRegion: 'Mesopotamia',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/327048',
+    accessionId: '1985.45',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/DP360675.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Rogers Fund, 1985 (acc. 1985.45). Released under the ' +
+      'Museum\u2019s Open Access policy (CC0).',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Marduk\u2019s mushhushshu dragon is the same creature later depicted on Nebuchadnezzar II\u2019s Ishtar Gate in ' +
+      'Babylon; this earlier kudurru shows the same religious symbolism centuries before the Babylon of the exile ' +
+      'narratives in 2 Kings and Daniel, illustrating the deep roots of Babylonian state religion.',
+    relatedLocationIds: ['dev-babylon-ruins'],
+    uncertainties: 'This object predates the Neo-Babylonian empire of Nebuchadnezzar II by several centuries; it ' +
+      'illustrates continuity of Babylonian religious symbolism rather than depicting the Babylon of the exile period directly.',
+    imageAlt: 'A carved stone fragment showing a stylized horned dragon figure and small symbolic emblems.',
+  },
+  {
+    id: 'hist-commons-ishtar-gate-lion',
+    title: 'Lion relief from the Ishtar Gate of Babylon',
+    description:
+      'A glazed-brick lion relief from the Ishtar Gate of Babylon, reconstructed using original excavated bricks ' +
+      'and now displayed in Berlin\u2019s Pergamon Museum -- the gate was built under King Nebuchadnezzar II around 575 BCE.',
+    category: 'archaeological-photograph',
+    period: 'ca. 575 BCE (original); photographed in the modern museum reconstruction',
+    modernLocation: 'Pergamon Museum, Berlin, Germany (original site: Babylon, Iraq)',
+    ancientRegion: 'Babylon, Mesopotamia',
+    institution: 'Wikimedia Commons',
+    creator: 'Mary Harrsch',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:A_lion_on_the_Ishtar_Gate_of_Babylon_reconstructed_with_original_bricks_at_the_Pergamon_Museum_in_Berlin_575_BCE_(3)_(32577951406).jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/07/A_lion_on_the_Ishtar_Gate_of_Babylon_reconstructed_with_original_bricks_at_the_Pergamon_Museum_in_Berlin_575_BCE_%283%29_%2832577951406%29.jpg',
+    license: 'CC BY 2.0',
+    attribution: 'Photograph \u00a9 Mary Harrsch, licensed CC BY 2.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'King Nebuchadnezzar II, who built this gate, is the Babylonian king who conquered Jerusalem and carried ' +
+      'Judah into exile (2 Kings 24\u201325), and whose court is the setting for the book of Daniel -- this relief ' +
+      'is authentic material from his actual building program in Babylon.',
+    relatedScripture: ['2 Kings 24-25', 'Daniel 1-4'],
+    relatedLocationIds: ['dev-babylon-ruins'],
+    uncertainties: 'The reconstruction in Berlin combines excavated original bricks with some modern replacement ' +
+      'material to complete the structure; it is not the gate standing untouched exactly as it did in antiquity.',
+    imageAlt: 'A glazed blue-and-gold brick relief of a striding lion, part of a museum wall reconstruction.',
+  },
 ];

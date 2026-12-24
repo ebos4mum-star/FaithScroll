@@ -272,6 +272,47 @@ here for transparency. Against the plan's own five targets specifically: 5 of 10
 artifacts, 3 of 20 manuscripts/inscriptions, 2 of 20 maps, 7 of 30 archaeological photographs. Reporting
 this plainly rather than padding the total count across categories it doesn't actually cover.
 
+### Sourcing progress: 39 of 220 target assets (2026-12-24, fourth pass — Egypt + Mesopotamia depth)
+Added **6 more items**: 5 from the Met Museum's Open Access API (same method as Source 1 — `isPublicDomain`
+checked per object, never assumed) and 1 more from Wikimedia Commons (category-browsing, same as the
+third pass):
+- **Egypt (3 new, all CC0 via Met):** a shabti of a man named Seniu (New Kingdom, early Dynasty 18,
+  ca. 1525-1425 BCE) — general funerary-culture material from the broad period some chronologies place
+  the Exodus narrative in, explicitly *not* tied to any named biblical figure; a granodiorite statue of
+  a scribe with a baboon (Ramesside Period) — background for the kind of administrative class that made
+  Joseph's role in Genesis 41-47 plausible, again explicitly not a depiction of Joseph; and a Book of the
+  Dead papyrus (Late Period-Ptolemaic, 664-30 BCE) — fills `manuscript` further, with `uncertainties`
+  flagging that it postdates any traditional Exodus dating by centuries.
+- **Mesopotamia (2 new, both CC0 via Met):** an Old Babylonian hematite cylinder seal (18th-17th century
+  BCE) — everyday administrative/legal technology from roughly the period many scholars associate with
+  the patriarchal narratives, again with an explicit no-named-connection caveat; and the top fragment of
+  a Babylonian kudurru (boundary stone) carved with a mushhushshu dragon, the sacred creature of Marduk
+  (ca. 1156-1025 BCE) — cross-linked to `dev-babylon-ruins`, framed as showing the deep roots of the same
+  Babylonian state religion later depicted on Nebuchadnezzar II's Ishtar Gate, not as an exile-period object itself.
+- **1 more Mesopotamia item (Commons):** a glazed-brick lion relief from the actual Ishtar Gate of
+  Babylon, reconstructed with original excavated bricks at Berlin's Pergamon Museum (CC BY 2.0,
+  photographer Mary Harrsch) — cross-linked to `dev-babylon-ruins`; Nebuchadnezzar II, who built the
+  gate, is the king named in 2 Kings 24-25 who exiled Judah, and whose court is the setting for Daniel.
+
+**0 of these required declining a candidate for rights reasons.** All `originalAssetUrl`s (Met and
+Commons) spot-checked live (HTTP 200).
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 39 total — 5 photographs, 8 artifacts, 2 inscriptions +
+3 manuscripts (5 combined), 2 maps, 8 archaeological photographs, 5 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 5 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 8 of 30 archaeological photographs. `architecture` (5), `coin`
+(2) and `pottery` (4) remain categories outside the plan's own five-bucket list, kept distinct rather
+than mis-filed, and called out here for transparency rather than folded into the total to make it look
+larger against the plan's own targets.
+
+Remaining gap: Smithsonian Open Access (needs a free api.data.gov key — an owner decision point) remains
+untried; Syria/Lebanon/Cyprus/Malta/Sudan still have only one asset each; coverage of Greece beyond
+Corinth, and of Türkiye beyond Ephesus/Pergamon, is still thin. Candidate next step: another Commons or
+Met pass for additional Egyptian/Mesopotamian photographs (site photography — pyramids, the Nile, Ur,
+Nineveh beyond the existing reliefs) rather than only artifacts, to balance the collection's mix of
+categories.
+
 Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
 built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,
 then implement the experience, then expand incrementally.
