@@ -497,6 +497,47 @@ now well past its 30-target ceiling's three-quarter mark while `photograph` (10 
 of 50) are far behind their own targets -- a future pass should deliberately favor those two categories
 over more archaeological-photograph entries; Smithsonian Open Access remains an untried owner decision point.
 
+### Sourcing progress: 60 of 220 target assets (2026-12-24, ninth pass — Lystra, Derbe, Troas)
+
+Per the user's "keep going with Lystra, Derbe and Troas" instruction, only **1 of these 3** named sites
+could actually be sourced with an authentic photograph -- reported honestly rather than padded or
+substituted with something weaker:
+
+- `hist-commons-alexandria-troas-road` — a road through the ruins of Alexandria Troas, CC BY 4.0
+  (Raicem), cross-linked to `dev-troas-eutychus-macedonian-call`. Tied to Acts 16:8-10 (the Macedonian
+  call) and Acts 20:7-12 (Eutychus).
+- **Lystra**: Commons category browsing found only 19th-century zoological-print scans miscategorized
+  under "Lystra" (an unrelated genus name) and full-text search (`cirrussearch-too-busy-error` on one
+  attempt, successful on a retry) returned only scanned 19th-century travel books (PDFs), no modern
+  photographs of the actual site (an unexcavated mound near the Turkish village of Hatunsaray). Left
+  unsourced.
+- **Derbe**: the only Commons image specific to the site, `File:DAVIS(1879) p329 SITE OF DERBE...jpg`,
+  was inspected directly (downloaded and viewed) and confirmed to be a hand-colored 19th-century
+  chromolithograph illustration from an 1879 travel book -- an artist's rendering, not a photograph.
+  Consistent with the plan's no-fabrication standard for this collection (authentic material, not
+  illustrations standing in for real photographic documentation), it was excluded. Left unsourced.
+
+Both Lystra and Derbe are essentially unexcavated archaeological mounds with no standing visible ruins,
+which is almost certainly why no photographer has documented either on Commons; this is a genuine
+sourcing dead end for these two specific sites via this institution, not a search-effort problem.
+
+Verification: `npx tsc --noEmit` clean; `npx jest __tests__/historicalAssets.test.ts` 7/7 passing; full
+`npx jest` 63 suites / 1253 tests passing; the 1 new `originalAssetUrl` spot-checked live (HTTP 200);
+category counts re-verified directly against `HISTORICAL_ASSETS` via a disposable Jest count test
+(created, run, console output read, deleted).
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 60 total — 10 photographs, 8 artifacts, 2 inscriptions + 3
+manuscripts (5 combined), 2 maps, 23 archaeological photographs, 6 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 10 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 23 of 30 archaeological photographs.
+
+Remaining gap, honestly: Lystra and Derbe have no known authentic photographic asset available through
+this institution (see above); `archaeological-photograph` (23 of 30) is nearly at its plan target while
+`photograph` (10 of 100) and `artifact` (8 of 50) remain far behind -- the next pass should deliberately
+favor those two categories, for example via the Met's Open Access API (CC0 artifacts) rather than more
+Commons site photography; Smithsonian Open Access remains an untried owner decision point.
+
 Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
 built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,
 then implement the experience, then expand incrementally.

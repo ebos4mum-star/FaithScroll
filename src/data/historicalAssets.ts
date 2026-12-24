@@ -1591,4 +1591,31 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'illustrates the region\u2019s later Christian heritage rather than anything from the apostolic era itself.',
     imageAlt: 'Carved openings and chambers hollowed into pale volcanic rock cliffs, forming dwellings and chapels.',
   },
+  {
+    id: 'hist-commons-alexandria-troas-road',
+    title: 'A road through the ruins of Alexandria Troas',
+    description:
+      'A photograph of a road running through the archaeological ruins of Alexandria Troas, a major Roman port ' +
+      'city on the northwestern coast of Asia Minor, near the site of ancient Troy.',
+    category: 'archaeological-photograph',
+    period: 'Hellenistic foundation, major Roman-period port city',
+    modernLocation: 'Dalyan, Çanakkale Province, Turkey',
+    ancientRegion: 'Alexandria Troas',
+    institution: 'Wikimedia Commons',
+    creator: 'Raicem',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:A_Road_in_Alexandria_Troas.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/e/ef/A_Road_in_Alexandria_Troas.jpg',
+    license: 'CC BY 4.0',
+    attribution: 'Photograph \u00a9 Raicem, licensed CC BY 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Troas is mentioned repeatedly in Acts: Paul received the "Macedonian call" vision there (Acts 16:8-10), ' +
+      'later raised Eutychus from a fall during an all-night sermon there (Acts 20:7-12), and passed through the ' +
+      'city on other journeys (2 Corinthians 2:12, 2 Timothy 4:13). This photograph shows the ruins of the actual city.',
+    relatedScripture: ['Acts 16:8-10', 'Acts 20:7-12', '2 Corinthians 2:12', '2 Timothy 4:13'],
+    relatedLocationIds: ['dev-troas-eutychus-macedonian-call'],
+    uncertainties: 'No specific building in this photograph can be tied to any of the particular events named in ' +
+      'Acts; the city\u2019s standing ruins are largely unexcavated Roman-period construction.',
+    imageAlt: 'A dirt road running between scattered ancient ruins and scrubby vegetation.',
+  },
 ];
