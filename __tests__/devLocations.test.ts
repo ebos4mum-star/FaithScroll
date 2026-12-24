@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(188);
+    expect(DEV_LOCATION_POSTS).toHaveLength(189);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -97,10 +97,13 @@ describe('development location videos', () => {
     // Sea-of-Galilee-pack video (an aerial drone shot, 2.6K/142, secondary tier), a new Qumran pack (the
     // story of the Dead Sea Scrolls, 2.4K/96, secondary tier), a 3rd City-of-David-pack video ("3000 years of
     // history," 13.6K/192, primary tier), a 2nd Emmaus-pack video (1.3K/38, secondary tier), and a 3rd
-    // Caesarea-Maritima-pack video (1.1K/45, secondary tier).
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 88, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(188);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(188);
+    // Caesarea-Maritima-pack video (1.1K/45, secondary tier). 1 more Facebook Reel from a new creator,
+    // "Annie Israel Diary," added a 4th Mount-of-Olives-pack video (153K/2.7K, primary tier); her other
+    // high-view Nativity reel (1839398640604188) turned out to already be in the catalog as
+    // dev-fb-nativity-annie, so it was not added again.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 89, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(189);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(189);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -186,9 +189,9 @@ describe('development location videos', () => {
     // it to 78. 5 more (1 Tel-Megiddo-pack, 1 Caesarea-Maritima-pack, 1 Sea-of-Galilee-pack, 1 Capernaum-pack,
     // 1 Upper-Room/Cenacle-pack) bring it to 83. 1 more (2nd City-of-David-pack video) brings it to 84. 6 more
     // (1 Gethsemane-pack, 1 Sea-of-Galilee-pack, new Qumran pack, 1 City-of-David-pack, 1 Emmaus-pack, 1
-    // Caesarea-Maritima-pack) bring it to 90.
+    // Caesarea-Maritima-pack) bring it to 90. 1 more (1 Mount-of-Olives-pack) brings it to 91.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(90);
+    expect(shown.length).toBe(91);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
