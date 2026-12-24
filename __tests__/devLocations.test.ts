@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(256);
+    expect(DEV_LOCATION_POSTS).toHaveLength(258);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -219,9 +219,16 @@ describe('development location videos', () => {
     // seven wonders of the world" -- real footage walking the Siq toward the Treasury, 961K/1,916
     // (primary, into the existing Petra pack). Two other Petra candidates were declined for falling
     // below the engagement floor (490/102 and 83/3).
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 39 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(256);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(256);
+    // 2 more via hashtag #lalibela, into the existing Lalibela (Ethiopia) pack: creator AbayStudio (a
+    // general Atlanta-based photography/videography studio, not a dedicated Holy Land or Ethiopia
+    // travel creator -- a single viral outlier), stunning aerial drone footage of a real candlelit
+    // festival at Bete Giyorgis (the rock-hewn Church of St. George), thousands of pilgrims in white
+    // robes, 106K/1,195 (primary); and creator Amhara \u12a0\u121b\u122b (a broader Ethiopian
+    // ethnic-culture/advocacy account, not narrowly biblical-heritage-focused -- used for this one
+    // post only), a real festival procession in Lalibela, 1,200/29 (secondary).
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 41 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(258);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(258);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -325,9 +332,11 @@ describe('development location videos', () => {
     // 1 Shepherds'-Field, 1 Jerusalem's-Old-City, 1 City-of-David, 2 Triumphal-Entry, 1 Samaritan's-Well,
     // 2 Bethany-Lazarus, 1 Feeding-5000, 1 Sea-of-Galilee-pack videos) bring it to 155. 2 more (via
     // #ephesus, creators Keilah Jude and Bery Istanbul Tips, both into the Ephesus pack) bring it to 157.
-    // 1 more (via #petrajordan, creator Kelsey in London, into the Petra pack) brings it to 158.
+    // 1 more (via #petrajordan, creator Kelsey in London, into the Petra pack) brings it to 158. 2
+    // more (via #lalibela, creators AbayStudio and Amhara \u12a0\u121b\u122b, into the Lalibela pack)
+    // bring it to 160.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(158);
+    expect(shown.length).toBe(160);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
