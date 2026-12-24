@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(153);
+    expect(DEV_LOCATION_POSTS).toHaveLength(154);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -46,10 +46,14 @@ describe('development location videos', () => {
     // 1 more Facebook Reel (same pass) added the Grand Egyptian Museum (creator "Travel Egypt Vibes"; new
     // pack tied to Joseph's rise to power and the unnamed pharaoh of Exodus 1). 1 more Facebook Reel added
     // Meteora, Greece (creator "Meteora / Kalabaka / Greece"; new pack tied to Christian monastic tradition),
-    // plus a 2nd Meteora Reel (same creator, a different monastery) for pack diversity.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 53, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(153);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(153);
+    // plus a 2nd Meteora Reel (same creator, a different monastery) for pack diversity. 1 more Facebook Reel
+    // added a new destination: Kedelit Abune Gebre Menfes Kidus, an ancient flood-damaged cave church in
+    // Ethiopia's Wollo highlands (creator "Lalibela"/St.lalibela; new pack, 39.9K reactions/722 comments,
+    // primary tier; real footage of a monk/clergy member inside the flood-damaged cave church, screenshot-
+    // verified).
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 54, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(154);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(154);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -124,9 +128,10 @@ describe('development location videos', () => {
     // continued, same day) brought it to 49: 3 Petra (1 primary), Sea of Galilee, Bethphage, and 2 at
     // Bethlehem/Beit Jala (1 primary), plus 1 new destination (Abuna Yemata Guh, Ethiopia, primary), to 50.
     // 4 more new destinations (Cappadocia; Valletta; Grand Egyptian Museum; Meteora) plus 1 more Meteora Reel
-    // bring it to 55.
+    // bring it to 55. 1 more new destination (Kedelit Abune Gebre Menfes Kidus, Ethiopia, primary) brings it
+    // to 56.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(55);
+    expect(shown.length).toBe(56);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
