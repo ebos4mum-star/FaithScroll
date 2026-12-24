@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(159);
+    expect(DEV_LOCATION_POSTS).toHaveLength(161);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -61,10 +61,13 @@ describe('development location videos', () => {
     // Church of the Nativity, 1.1K reactions/26 comments, secondary tier); a 4th Nativity-pack video (a
     // walk into Bethlehem's Old City, "where Christmas began", 5.4K/127, primary tier); and a 3rd
     // Jerusalem's-Old-City-pack video (the Christmas tree lighting near Jaffa Gate, 26.7K/651, primary
-    // tier) -- all screenshot-verified as genuine location footage.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 59, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(159);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(159);
+    // tier) -- all screenshot-verified as genuine location footage. 2 more Facebook Reels (same creator
+    // "Visit Israel From Your Home") added a 5th Nativity-pack video (the Grotto of the Nativity's entrance,
+    // 2.4K reactions/98 comments, primary tier) and a 3rd Mount-of-Olives-pack video (an overlook of
+    // Jerusalem's Old City from the Mount of Olives, 1.9K/61, secondary tier), both screenshot-verified.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 61, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(161);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(161);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -142,9 +145,10 @@ describe('development location videos', () => {
     // bring it to 55. 1 more new destination (Kedelit Abune Gebre Menfes Kidus, Ethiopia, primary) brings it
     // to 56. 1 more Facebook Reel (2nd Nineveh-pack video, Iraqi cuneiform cliffside) brings it to 57. 1 more
     // (3rd Nineveh-pack video, Nabu statue from Kalhu/Nimrud) brings it to 58. 3 more (2 Nativity-pack,
-    // 1 Jerusalem's-Old-City-pack) bring it to 61.
+    // 1 Jerusalem's-Old-City-pack) bring it to 61. 2 more (1 Nativity-pack, 1 Mount-of-Olives-pack) bring it
+    // to 63.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(61);
+    expect(shown.length).toBe(63);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
