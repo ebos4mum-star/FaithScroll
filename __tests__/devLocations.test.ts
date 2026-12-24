@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(181);
+    expect(DEV_LOCATION_POSTS).toHaveLength(182);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -91,10 +91,11 @@ describe('development location videos', () => {
     // (1.1K/27, secondary tier), a 2nd Caesarea-Maritima-pack video (1.3K/36, secondary tier), the first
     // active video for the previously video-less Sea-of-Galilee pack (1.5K/43, secondary tier), a 4th
     // Capernaum-pack video (2.6K/63, primary tier), and a 3rd Upper-Room/Cenacle-pack video (3 sacred stops
-    // on Mount Zion, 1.4K/30, secondary tier).
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 81, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(181);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(181);
+    // on Mount Zion, 1.4K/30, secondary tier). 1 more Facebook Reel added a 2nd City-of-David-pack video (the
+    // newly-opened ancient Pilgrimage Road excavation, 1.1K/42, secondary tier).
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 97, tiktok: 3, facebook: 82, instagram: 0 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(182);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(182);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -178,9 +179,9 @@ describe('development location videos', () => {
     // pack) bring it to 71. 5 more (1 Gethsemane-pack, 1 Shiloh-pack, 1 Galilee-Ancient-Boats-pack, 1 Garden-
     // Tomb-pack, 1 Caesarea-Philippi-pack) bring it to 76. 2 more (new Tel Dan pack, new Magdala pack) bring
     // it to 78. 5 more (1 Tel-Megiddo-pack, 1 Caesarea-Maritima-pack, 1 Sea-of-Galilee-pack, 1 Capernaum-pack,
-    // 1 Upper-Room/Cenacle-pack) bring it to 83.
+    // 1 Upper-Room/Cenacle-pack) bring it to 83. 1 more (2nd City-of-David-pack video) brings it to 84.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(83);
+    expect(shown.length).toBe(84);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
