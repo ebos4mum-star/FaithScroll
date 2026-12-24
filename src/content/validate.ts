@@ -216,7 +216,7 @@ export function buildOwnerPosts(ready: OwnerEntry[], lookup: (id: string) => Loc
   });
 }
 
-const APPROVED_LICENSES = new Set(['CC0', 'Public Domain', 'No Known Restrictions', 'CC BY 4.0', 'CC BY 3.0', 'CC BY 2.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0']);
+const APPROVED_LICENSES = new Set(['CC0', 'Public Domain', 'No Known Restrictions', 'CC BY 4.0', 'CC BY 3.0', 'CC BY 2.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0', 'CC BY-SA 2.0']);
 const HIST_ID = /^hist-[a-z0-9][a-z0-9-]{2,70}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 

@@ -313,6 +313,55 @@ Met pass for additional Egyptian/Mesopotamian photographs (site photography — 
 Nineveh beyond the existing reliefs) rather than only artifacts, to balance the collection's mix of
 categories.
 
+### Sourcing progress: 44 of 220 target assets (2026-12-24, fifth pass — site photography for Egypt and Mesopotamia)
+
+Added 5 authentic site photographs, per the user's "add site photography next" instruction, specifically
+to balance the artifact-heavy mix from the previous pass. All sourced from Wikimedia Commons via the
+category-browsing endpoint (`list=categorymembers`), since full-text search (`cirrussearch-too-busy-error`)
+was again overloaded on this pass's first attempt; the per-file rights check via each file's own
+`extmetadata` was unchanged.
+
+- `hist-commons-giza-pyramids` — the Pyramids of Giza with the Sphinx, CC BY-SA 2.0 (Ricardo Liberato),
+  cross-linked to `dev-great-pyramids-giza`. Background setting for Egypt in Genesis/Exodus; the pyramids
+  themselves are not mentioned in any biblical text.
+- `hist-commons-nile-river-valley` — NASA Earth Observatory satellite photo of the Nile valley and delta,
+  Public Domain (U.S. government work). Tied to Exodus 2 (Moses in the basket) and Exodus 7 (the first
+  plague); explicitly flagged as a modern satellite image, not an ancient depiction.
+- `hist-commons-ur-ziggurat` — the Great Ziggurat of Ur, Public Domain (U.S. DoD photo), cross-linked to
+  `dev-ur-of-the-chaldeans`. Tied to Genesis 11:31's "Ur of the Chaldeans"; `uncertainties` notes the
+  structure is substantially restored (ancient and modern) and postdates most scholarly estimates for
+  Abraham's lifetime.
+- `hist-commons-nineveh-adad-gate` — the Adad Gate of Nineveh, CC BY-SA 3.0 (Fredarch), cross-linked to
+  `dev-nineveh-mosul`. Tied to Jonah 1:2/3:3 and 2 Kings 19:36; `uncertainties` notes the visible upper
+  gate is a 20th-century reconstruction, later damaged during the 2010s occupation of Mosul.
+- `hist-commons-babylon-hilltop-view` — a hilltop view over the ruins of Babylon, Public Domain (U.S.
+  military photo, Multi-National Force – Iraq), cross-linked to `dev-babylon-ruins`. Tied to 2 Kings
+  24-25 and Daniel 1-4; `uncertainties` notes the "Hanging Gardens" mentioned in the original caption are
+  a disputed Greek tradition, not confirmed at this site archaeologically.
+
+Schema change: added `'CC BY-SA 2.0'` to the `HistoricalAsset.license` union (Commons also serves this
+older license version), mirrored in `src/content/validate.ts`'s `APPROVED_LICENSES` and the test file's
+local `approved` set — the same pattern used for the earlier `'CC BY 3.0'`/`'CC BY-SA 3.0'` additions.
+
+Verification: `npx tsc --noEmit` clean; `npx jest __tests__/historicalAssets.test.ts` 7/7 passing; full
+`npx jest` 63 suites / 1253 tests passing; all 5 new `originalAssetUrl` values spot-checked live (HTTP
+200); category counts re-verified directly against `HISTORICAL_ASSETS` via a disposable Jest count test
+(created, run, console output read, deleted) rather than hand-tallied.
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 44 total — 6 photographs, 8 artifacts, 2 inscriptions +
+3 manuscripts (5 combined), 2 maps, 12 archaeological photographs, 5 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 6 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 12 of 30 archaeological photographs. `architecture` (5), `coin`
+(2) and `pottery` (4) remain categories outside the plan's own five-bucket list, kept distinct rather
+than mis-filed.
+
+Remaining gap: Smithsonian Open Access still untried (owner decision point for the api.data.gov key);
+Syria/Lebanon/Cyprus/Malta/Sudan still have only one asset each; Greece beyond Corinth and Türkiye beyond
+Ephesus/Pergamon remain thin; no site photography yet for Jerusalem, the Jordan River, Sinai, or Petra
+specifically (Petra's `dev-` location pack already exists per the grep check but has no historical-asset
+entry yet).
+
 Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
 built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,
 then implement the experience, then expand incrementally.

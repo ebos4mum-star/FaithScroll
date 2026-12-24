@@ -1038,4 +1038,143 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'material to complete the structure; it is not the gate standing untouched exactly as it did in antiquity.',
     imageAlt: 'A glazed blue-and-gold brick relief of a striding lion, part of a museum wall reconstruction.',
   },
+  {
+    id: 'hist-commons-giza-pyramids',
+    title: 'The Pyramids of Giza',
+    description:
+      'A wide photograph showing all three main pyramids of the Giza plateau together, with the Great Sphinx in the ' +
+      'foreground -- the monumental built landscape of ancient Egypt that dominated the Nile valley for the entire ' +
+      'span of Old and Middle Kingdom history, long before and after any biblical connection to Egypt.',
+    category: 'archaeological-photograph',
+    period: 'Old Kingdom monuments (ca. 2600\u20132500 BCE); photographed in 2006',
+    modernLocation: 'Giza, Egypt',
+    ancientRegion: 'Egypt',
+    institution: 'Wikimedia Commons',
+    creator: 'Ricardo Liberato',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/af/All_Gizah_Pyramids.jpg',
+    license: 'CC BY-SA 2.0',
+    attribution: 'Photograph \u00a9 Ricardo Liberato, licensed CC BY-SA 2.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Genesis 12, 37\u201350 and Exodus describe long periods of Israelite presence in Egypt, from Abraham\u2019s ' +
+      'visit to Joseph\u2019s rise and the eventual Exodus. These pyramids, already well over a thousand years old by ' +
+      'the time of Abraham, were part of the Egyptian landscape every biblical account of Egypt takes for granted, ' +
+      'though none of the biblical narratives mention them directly.',
+    relatedScripture: ['Genesis 12', 'Genesis 37-50', 'Exodus 1'],
+    relatedLocationIds: ['dev-great-pyramids-giza'],
+    uncertainties: 'No biblical text refers to the pyramids themselves; their relevance here is as background ' +
+      'setting for Egypt, not as a biblical site in their own right.',
+    imageAlt: 'A wide desert photograph of the three Giza pyramids with the Sphinx in the foreground.',
+  },
+  {
+    id: 'hist-commons-nile-river-valley',
+    title: 'The Nile River Valley and Delta (satellite view)',
+    description:
+      'A NASA Earth Observatory satellite image showing the Nile River\u2019s course through Egypt and its delta at ' +
+      'the Mediterranean -- the river whose annual flood made settled life, and the biblical narrative of Egypt as a ' +
+      'place of refuge and famine relief, possible.',
+    category: 'photograph',
+    period: 'Modern (imaged 2012); depicts the unchanged course of the ancient Nile',
+    modernLocation: 'Egypt',
+    ancientRegion: 'Egypt',
+    institution: 'Wikimedia Commons (NASA Earth Observatory)',
+    creator: 'NASA Earth Observatory / Suomi NPP',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:The_Nile_River_Valley_and_Delta.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/3c/The_Nile_River_Valley_and_Delta.jpg',
+    license: 'Public Domain',
+    attribution: 'NASA Earth Observatory / Suomi NPP. U.S. government work, public domain.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'The Nile is the setting for Moses being placed in a basket among its reeds (Exodus 2:1\u20136), for the first ' +
+      'plague turning its water to blood (Exodus 7:14\u201325), and for the fertility that made Egypt a destination for ' +
+      'Abraham (Genesis 12:10) and Jacob\u2019s family (Genesis 46) during famine.',
+    relatedScripture: ['Exodus 2:1-6', 'Exodus 7:14-25', 'Genesis 12:10', 'Genesis 46'],
+    uncertainties: 'This is a modern satellite photograph, not an ancient depiction; it shows the river\u2019s unchanged ' +
+      'geography, not any specific biblical event.',
+    imageAlt: 'A satellite photograph of the Nile River as a bright green ribbon through the Egyptian desert, fanning out into its delta.',
+  },
+  {
+    id: 'hist-commons-ur-ziggurat',
+    title: 'The Great Ziggurat of Ur',
+    description:
+      'A photograph of the restored Great Ziggurat of Ur, a massive stepped temple tower built by King Ur-Nammu around ' +
+      '2100 BCE in the Sumerian city of Ur, in southern Iraq.',
+    category: 'archaeological-photograph',
+    period: 'ca. 2100 BCE (Ur III period); photographed 2007',
+    modernLocation: 'Dhi Qar Governorate, Iraq (ancient Ur, near Nasiriyah)',
+    ancientRegion: 'Ur of the Chaldeans, Sumer',
+    institution: 'Wikimedia Commons (U.S. Department of Defense)',
+    creator: 'Cherie A. Thurlby, U.S. Department of Defense',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Great_Ziggurat_of_Ur.JPG',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/9/95/Great_Ziggurat_of_Ur.JPG',
+    license: 'Public Domain',
+    attribution: 'U.S. Department of Defense photo by Cherie A. Thurlby. U.S. government work, public domain.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'Genesis 11:31 names "Ur of the Chaldeans" as the city Abram\u2019s family left before settling in Haran and ' +
+      'eventually journeying to Canaan. This ziggurat, built only a few centuries before the traditional patriarchal ' +
+      'period, was already a dominant feature of Ur\u2019s skyline and religious life.',
+    relatedScripture: ['Genesis 11:31', 'Genesis 15:7', 'Nehemiah 9:7'],
+    relatedLocationIds: ['dev-ur-of-the-chaldeans'],
+    uncertainties: 'The ziggurat visible today has been substantially restored (first under Nabonidus in the 6th ' +
+      'century BCE, then more extensively in the 20th century); it is not the untouched original structure, and its ' +
+      'construction postdates most scholarly estimates for Abraham\u2019s lifetime by several centuries.',
+    imageAlt: 'A large stepped mudbrick temple tower with a monumental staircase, rising from a flat desert plain.',
+  },
+  {
+    id: 'hist-commons-nineveh-adad-gate',
+    title: 'The Adad Gate of Nineveh',
+    description:
+      'A view of the reconstructed Adad Gate, one of the fortified gates of ancient Nineveh, capital of the Assyrian ' +
+      'Empire, seen from outside the city wall.',
+    category: 'archaeological-photograph',
+    period: 'Neo-Assyrian city wall (gate reconstructed in the 20th century); photographed 1990',
+    modernLocation: 'Mosul, Iraq (ancient Nineveh)',
+    ancientRegion: 'Assyria (Nineveh)',
+    institution: 'Wikimedia Commons',
+    creator: 'Fredarch',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Adad_gate_exterior_entrance_north3.JPG',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/07/Adad_gate_exterior_entrance_north3.JPG',
+    license: 'CC BY-SA 3.0',
+    attribution: 'Photograph \u00a9 Fredarch, licensed CC BY-SA 3.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'The book of Jonah is set in Nineveh, "that great city" (Jonah 1:2, 3:3), and 2 Kings 19:36 records Sennacherib ' +
+      'returning to Nineveh after his failed siege of Jerusalem. This gate was part of the fortified wall circuit that ' +
+      'defined the city those texts describe.',
+    relatedScripture: ['Jonah 1:2', 'Jonah 3:3', '2 Kings 19:36'],
+    relatedLocationIds: ['dev-nineveh-mosul'],
+    uncertainties: 'The upper portion of the gate visible in this photograph is a 20th-century reconstruction on the ' +
+      'original excavated foundations, per the photographer\u2019s own caption; much of the reconstruction was later ' +
+      'damaged or destroyed during the occupation of Mosul in the 2010s.',
+    imageAlt: 'A large reconstructed mudbrick gate structure with a tall rounded archway, set into a long city wall.',
+  },
+  {
+    id: 'hist-commons-babylon-hilltop-view',
+    title: 'Hilltop view of the ancient city of Babylon',
+    description:
+      'A photograph looking over the ruins of ancient Babylon, the city where, per the Museum\u2019s own caption, King ' +
+      'Nebuchadnezzar II built his Hanging Gardens, one of the traditional Seven Wonders of the World.',
+    category: 'archaeological-photograph',
+    period: 'Neo-Babylonian city (ca. 6th century BCE); photographed 2009',
+    modernLocation: 'Babil Governorate, Iraq (near Hillah)',
+    ancientRegion: 'Babylon, Mesopotamia',
+    institution: 'Wikimedia Commons (Multi-National Force \u2013 Iraq)',
+    creator: 'Maj. Mike Feeney, Multi-National Force \u2013 Iraq',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Ancient_City_of_Babylon.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/6f/Ancient_City_of_Babylon.jpg',
+    license: 'Public Domain',
+    attribution: 'U.S. military photo by Maj. Mike Feeney, Multi-National Force \u2013 Iraq. U.S. government work, public domain.',
+    licenseVerifiedOn: '2026-12-24',
+    relevance:
+      'This is a general view of the ruin field of the city from which King Nebuchadnezzar II ruled when he conquered ' +
+      'Jerusalem and carried Judah into exile (2 Kings 24\u201325), and whose court is the setting of the book of Daniel.',
+    relatedScripture: ['2 Kings 24-25', 'Daniel 1-4', 'Jeremiah 52'],
+    relatedLocationIds: ['dev-babylon-ruins'],
+    uncertainties: 'The "Hanging Gardens" mentioned in the original caption are a tradition reported by later Greek ' +
+      'writers, not confirmed archaeologically at Babylon itself; their existence and exact location remain disputed ' +
+      'among historians.',
+    imageAlt: 'A wide view over low mudbrick ruin mounds and excavated walls under an open sky.',
+  },
 ];
