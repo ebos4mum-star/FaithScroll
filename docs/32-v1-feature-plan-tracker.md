@@ -1,0 +1,132 @@
+# FaithScroll V1 Master Implementation Plan — Tracker
+
+Owner-approved scope (full plan pasted into session on 2026-12-24): 4 new features, 3 enhancements to
+existing features, implemented one phase at a time, committed and pushed after each phase, with a final
+delivery report after Phase 8. TestFlight feedback is explicitly deferred until after Phase 8.
+
+**This file is the persistent checkpoint.** Update it after every meaningful step, not just at phase
+boundaries, so progress survives a context reset.
+
+## Approved scope
+
+1. Footprints of History (new)
+2. Interactive Bible Geography (new)
+3. Life in Bible Times (new)
+4. Spiritual Time Capsule (new)
+5. Walk Through the Bible (enhance existing journeys)
+6. Christianity Around the World (expand existing Heritage)
+7. Personal Spiritual Companion (enhance existing For Your Heart)
+
+## Phase 0 — Baseline and architecture inspection (2026-12-24)
+
+### Repo state at start
+- Branch: `claude/beautiful-einstein-hetdn8` (correct, authorized working branch; not `main`).
+- Working tree: clean, nothing uncommitted.
+- Last commit before Phase 0: `919c4ee` (Instagram exclusion fix).
+- Baseline `tsc --noEmit`: 0 errors.
+- Baseline `jest`: 62 suites / 1246 tests, all passing.
+
+### Existing architecture inventory (for reuse, not duplication)
+
+**Navigation** (`App.tsx`): bottom tab bar (`src/ui/FloatingTabBar.tsx`) has exactly 3 tabs today —
+`home`, `bible`, `daily` (labelled Home / Bible / Daily Faith). Discover, Saved and Settings are reached
+*from* Home, not separate bottom tabs. The plan's instruction "maintain the existing three-tab
+navigation... do not add another bottom navigation tab" is honored by keeping this exact structure —
+new features attach inside Home/Discover, Bible, or Daily Faith, never as a 4th bottom tab.
+
+**Content/location packs**: `src/types.ts` `LocationPack`; base packs in `src/data/locations.ts` (10),
+further packs + 260 dev reel rows in `src/data/devLocations.ts`; validated by `src/content/validate.ts`
+(`validatePack`); assembled into `POSTS` in `src/data/devContent.ts`. This is the existing "canonical
+historical/location record" system Phase 1-2 should extend, not replace.
+
+**Biblical journeys ("Walk Through the Bible")**: `src/pilgrimage/` — `journeys.ts` (`JOURNEYS`,
+12 published journeys today: footsteps-of-jesus, moses-and-the-exodus, journey-of-abraham,
+pauls-missionary-journeys, kingdom-of-david, seven-churches-of-revelation, women-of-the-bible,
+journey-of-joseph, miracles-of-jesus, genesis-to-revelation, bibles-big-story, parables-of-jesus),
+`progress.ts` (user progress/resume), `curriculum.ts`/`curriculumEvents.ts`, `WalkThrough.tsx` (UI).
+Note: the plan names "Daniel and the exile" as an example journey to enhance; it does not exist yet and
+would be a new journey, not an enhancement — flagged for confirmation when Phase 4 is reached, since the
+phase instructions also say "do not create a second journey system" / prefer existing journey names.
+
+**Heritage**: not a standalone module — lives inside `DiscoverScreen.tsx` and the shared classification/
+recommendation code (`src/media/classification.ts`, `src/reco/engine.ts`). Phase 5 expands this existing
+surface.
+
+**For Your Heart**: `src/heart/` — `topics.ts` (42 topics today, matches the plan's count exactly),
+`cards.ts`/`draftCards.ts`, `HeartScreens.tsx`, `state.ts`, `search.ts`, `shareCard.tsx`. Phase 6 enhances
+this directly.
+
+**Bible reader**: `src/scripture/` — `bible.ts`, `BibleBooks.tsx`, `BibleHub.tsx`, `BibleScreen.tsx`,
+`ScriptureScroll.tsx`. Phase 2 must integrate with this without touching canonical text, translations,
+highlighting, bookmarks or notes.
+
+**Prayer/notes/private records**: `src/prayer/` (`store.ts`, `contracts.ts`, `PrayerCard.tsx`),
+`src/notes/` (`NoteEditor.tsx`, `backup.ts`, `snapshot.ts`), `src/db/` (`schema.ts`, `repository.ts`,
+`driver.ts`/`driver.web.ts` — the storage layer Phase 7's Spiritual Time Capsule should reuse, per "do
+not introduce a new cloud database").
+
+**Passport/achievements/streaks**: `src/daily/streak.ts`, `src/pilgrimage/progress.ts`/`journeys.ts`,
+referenced from `ProfileScreen.tsx`. Phase 4 reuses this rather than building a second system.
+
+**Entitlements/subscriptions**: referenced across `src/tipping/index.ts`, `ProfileScreen.tsx`,
+`SupportScreen.tsx`, `src/types.ts`. Pricing/products are not to change (Monthly $4.99, Annual $19.99,
+Lifetime $29.99) — confirmed present, not yet deeply inspected; will be re-checked before Phase 6/11
+touches any entitlement logic.
+
+**Content pipeline/production isolation**: `src/content/validate.ts`, `scripts/verify-production-bundle.mjs`,
+`scripts/build-web.mjs`, `devOnly`/`unsuitable` flags on `Post` (`src/types.ts`) — the existing gate that
+keeps dev-only and excluded content (260 stored reels, 43 excluded Instagram, 3 excluded TikTok dev rows)
+out of any production bundle. New historical assets and Phase 1-7 content must go through the same kind
+of gate, not a new one.
+
+### Explicitly preserved, confirmed present and untouched by Phase 0
+Bible reader and all translations, offline Bible, notes/bookmarks/highlight colors, all 260 stored reel
+records (119 currently active per the 2026-12-24 Instagram-exclusion commit), the 43 excluded Instagram
+and 3 excluded TikTok records, Facebook/YouTube implementations, the pending TikTok hosted-player work,
+journeys and progress, passport/achievements, Daily Faith, encouragement cards, all 42 For Your Heart
+topics, private prayers/reflections, subscription products/entitlements, backup/restore, production
+isolation/content gates, accessibility/localization infrastructure. Nothing was reset, deleted or
+overwritten in Phase 0 — inspection only.
+
+### Decisions/clarifications to flag to the owner (not blocking, logged for later phases)
+- "Daniel and the exile" (Phase 4 example journey) does not exist yet; building it would be new content,
+  not an enhancement to an existing journey. Will confirm scope when Phase 4 is reached.
+- Phase 1's "220 verified historical assets" sourcing target requires real, rights-cleared sourcing work
+  per asset (title, dates, license verification, attribution) — this is the single largest, slowest piece
+  of the whole plan and will be worked incrementally and reported honestly (actual count + reasons for any
+  shortfall), per the plan's own instruction not to fabricate missing content or metadata.
+
+## Phase 1 — Footprints of History
+
+Status: **not started.** Next concrete step: define the shared historical-asset schema/types
+(`src/types.ts` or a new `src/history/` module) and the content validator for it, mirroring
+`LocationPack`/`validatePack`, before any sourcing begins.
+
+## Phase 2 — Interactive Bible Geography
+Status: **not started.**
+
+## Phase 3 — Life in Bible Times
+Status: **not started.**
+
+## Phase 4 — Walk Through the Bible (enhance)
+Status: **not started.**
+
+## Phase 5 — Christianity Around the World (expand Heritage)
+Status: **not started.**
+
+## Phase 6 — Personal Spiritual Companion (enhance For Your Heart)
+Status: **not started.**
+
+## Phase 7 — Spiritual Time Capsule
+Status: **not started.**
+
+## Phase 8 — Cross-feature integration, regression, final review
+Status: **not started.**
+
+## Commit checkpoints
+- `919c4ee` — (pre-existing) Instagram exclusion fix; baseline for this plan.
+- Phase 0 tracker commit — this file.
+
+## Known limitations / external blockers (carried over, unrelated to this plan)
+- TikTok hosted-embed preview deploy still blocked on Cloudflare account access (see prior session notes);
+  not part of this plan's critical path, tracked separately.
