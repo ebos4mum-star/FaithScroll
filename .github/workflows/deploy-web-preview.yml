@@ -1,0 +1,46 @@
+# Builds the FaithScroll web app and uploads it to an ISOLATED preview deployment of the existing Cloudflare
+# Pages project faithscroll-app -- never the `main` branch, so this never touches the live production site or
+# its custom domain. Used to test new static assets (e.g. the native TikTok embed page under public/embed/)
+# before they are ever deployed to production. Same secret/variables as deploy-web.yml.
+name: Deploy web app (preview)
+on:
+  workflow_dispatch:
+    inputs:
+      preview_branch:
+        description: Preview branch name (becomes part of the preview URL; never "main")
+        required: true
+        default: tiktok-embed-preview
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Refuse to use "main" as the preview branch
+        run: |
+          if [ "${{ inputs.preview_branch }}" = "main" ]; then
+            echo "::error::preview_branch must not be 'main' -- that is the live production deployment."
+            exit 1
+          fi
+      - name: Build
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://omytcclzlksuoyilmhhg.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_CATALOG_URL: https://faithscroll-catalog.pages.dev/
+          SUPABASE_HOST: omytcclzlksuoyilmhhg.supabase.co
+          CATALOG_HOST: faithscroll-catalog.pages.dev
+          SITE_ORIGIN: https://faithscroll-app.pages.dev
+        run: |
+          set -euo pipefail
+          [ -n "${{ vars.CATALOG_PUBLIC_KEY }}" ] || { echo "::error::Set the CATALOG_PUBLIC_KEY variable first (from the Create signing key run)."; exit 1; }
+          export EXPO_PUBLIC_CATALOG_PUBLIC_KEYS="k1:${{ vars.CATALOG_PUBLIC_KEY }}"
+          npm run web:build
+      - name: Upload to Cloudflare Pages (preview deployment, not production)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: f58064db2d0880e17cf5dc5b95a52a36
+        run: npx --yes wrangler@4 pages deploy dist-web --project-name faithscroll-app --branch "${{ inputs.preview_branch }}"

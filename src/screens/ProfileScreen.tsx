@@ -13,6 +13,7 @@ import { session } from '../state/session';
 import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
+import { FLOATING_TAB_BAR_CLEARANCE } from '../ui/FloatingTabBar';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Alert } from '../ui/alert';
@@ -294,6 +295,8 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
         <Pressable onPress={() => setTaps((n) => n + 1)} accessibilityRole="text" accessibilityLabel={`FaithScroll version ${APP_VERSION}`}><Text style={st.menuD}>FaithScroll {APP_VERSION}</Text></Pressable>
         {(__DEV__ || taps >= 5) && <Button label="Open playback probe & diagnostics" kind="ghost" onPress={() => setDev(true)} />}
       </Section>
+      {/* So the last row isn't left under the floating tab bar's capsule (see FLOATING_TAB_BAR_CLEARANCE). */}
+      <View style={{ height: FLOATING_TAB_BAR_CLEARANCE }} />
     </Sub>
   );
 }

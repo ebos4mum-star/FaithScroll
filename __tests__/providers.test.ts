@@ -49,13 +49,15 @@ describe('embed sources', () => {
     expect(src.html).toContain('youtube-nocookie.com');
     expect(src.html).toContain('playsinline');
   });
-  it('TikTok: uses documented player/v1 with attribution params on', () => {
+  it('TikTok: points the WebView at the hosted embed page, not inline HTML', () => {
     const ref = parseMediaUrl('https://www.tiktok.com/@a/video/7161876003571191083')!;
-    const html = providers.tiktok.buildSource(ref, { autoplay: false, muted: true, loop: true }).html!;
-    expect(html).toContain('https://www.tiktok.com/player/v1/7161876003571191083?');
-    expect(html).toContain('music_info=1');
-    expect(html).toContain('description=1');
-    expect(html).toContain('loop=1');
+    const source = providers.tiktok.buildSource(ref, { autoplay: false, muted: true, loop: true });
+    expect(source.html).toBeUndefined();
+    expect(source.uri).toMatch(/^https:\/\//);
+    expect(source.baseUrl).toBe(source.uri!.split('/embed/')[0]);
+    expect(source.uri).toContain('/embed/tiktok?');
+    expect(source.uri).toContain('id=7161876003571191083');
+    expect(source.uri).toContain('loop=1');
   });
   it('Instagram: documented blockquote + embed.js, attribute-escaped', () => {
     const ref = parseMediaUrl('https://www.instagram.com/reel/Cabc123XYZ/')!;
