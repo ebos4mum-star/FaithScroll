@@ -9,7 +9,7 @@ import library from '../content/library/packs.json';
 
 describe('development location videos', () => {
   it('has one hundred fifty-three posts, real locations only, with official embeds from known providers', () => {
-    expect(DEV_LOCATION_POSTS).toHaveLength(217);
+    expect(DEV_LOCATION_POSTS).toHaveLength(222);
     const by = (p: string) => DEV_LOCATION_POSTS.filter((x) => x.media.provider === p).length;
     // Honest platform mix actually delivered (docs/24, plus 5 owner-supplied Facebook Reels added after
     // Priority-1 playback testing, plus 93 directly-discovered YouTube Shorts added after the aggregator
@@ -152,9 +152,24 @@ describe('development location videos', () => {
     // added a 5th Mount-of-Olives-pack video (an aerial view of the Jewish Cemetery on the slope, 5.1K/99,
     // secondary tier) and an 8th Jerusalem's-Old-City-pack video (an ancient olive tree in Jerusalem,
     // 5.3K/85, secondary tier), both screenshot-verified as real footage.
-    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 0 });
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(217);
-    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(217);
+    // Instagram sourcing resumed 2026-12-24 via the owner's own authenticated research account (not the
+    // logged-out login-wall-bypass method abandoned above): 5 Instagram Reels from creator "Sanjit Gurung"
+    // (@sanjit_urion, 113K followers, dedicated Holy Land travel account) were added after discovering that
+    // Instagram's reel-overlay/grid view only previews a ~13-comment sample regardless of the true total --
+    // the standalone /reels/<shortcode>/ page shows the real like/comment/share/save counts, and must be used
+    // for all Instagram engagement verification going forward. Added: a 9th Jerusalem's-Old-City-pack video
+    // ("Jerusalem, Eternal Capital of Israel," 322K/4,855, primary tier), a 10th ("Old City Jerusalem by the
+    // Damascus Gate," 26.7K/17.7K, primary tier), an 11th ("Golden stones and timeless history in Jerusalem,"
+    // 1,321/56, secondary tier), a 4th City-of-David-pack video ("Temple Mount overlooking the City of
+    // David," 20.7K/1,260, primary tier), and a 4th Nazareth-pack video ("Nazareth, the humble hometown of
+    // Jesus," 4,172/104, primary tier) -- all screenshot-verified as genuine footage. Several more candidates
+    // from the same creator were declined: one below the engagement floor, one generic aerial-agriculture
+    // reel with no clear location tie, two multi-location montage reels (not attributable to a single pack,
+    // per the established precedent), and two reused/duplicate "Mount Carmel" reels whose footage (farmland
+    // and a passing train) did not clearly depict the named site.
+    expect({ youtube: by('youtube'), tiktok: by('tiktok'), facebook: by('facebook'), instagram: by('instagram') }).toEqual({ youtube: 103, tiktok: 3, facebook: 111, instagram: 5 });
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.id)).size).toBe(222);
+    expect(new Set(DEV_LOCATION_POSTS.map((p) => p.media.id)).size).toBe(222);
   });
   it('every pack passes the dashboard validator and carries location, country, facts, reflection and prayer', () => {
     const bad: string[] = [];
@@ -249,9 +264,11 @@ describe('development location videos', () => {
     // Bible" YouTube channel: 5th Garden-Tomb, 6th/7th Nativity, 2nd Solomon's-Temple, 2nd Triumphal-Entry,
     // 8th Gethsemane-pack videos) bring it to 112. 5 more ("Visit Israel From Your Home": 8th/9th/10th
     // Nativity, 6th/7th Jerusalem's-Old-City-pack videos) bring it to 117. 2 more (same creator: 5th
-    // Mount-of-Olives, 8th Jerusalem's-Old-City-pack videos) bring it to 119.
+    // Mount-of-Olives, 8th Jerusalem's-Old-City-pack videos) bring it to 119. 5 more (first Instagram Reels,
+    // creator "Sanjit Gurung"/@sanjit_urion: 9th/10th/11th Jerusalem's-Old-City-pack, 4th City-of-David-pack,
+    // 4th Nazareth-pack videos) bring it to 124.
     const shown = DEV_LOCATION_POSTS.filter((p) => !p.unsuitable && isVerticalEligible(p.media));
-    expect(shown.length).toBe(119);
+    expect(shown.length).toBe(124);
     expect(POSTS.slice(0, shown.length).map((p) => p.id)).toEqual(shown.map((p) => p.id));
   });
   it('preserves the 44 existing teaching packs', () => { expect((library as unknown[]).length).toBe(44); });
