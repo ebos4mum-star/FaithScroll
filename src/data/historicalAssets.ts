@@ -40,7 +40,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'same reign; this relief, carved for Sennacherib\u2019s own palace, shows the siege tactics Assyria used throughout ' +
       'that campaign, even though it does not depict Jerusalem or Lachish by name.',
     relatedScripture: ['2 Kings 18', '2 Kings 19', 'Isaiah 36', 'Isaiah 37'],
-    relatedLocationIds: ['dev-nineveh-mosul'],
+    relatedLocationIds: ['nineveh'],
     uncertainties: 'The specific city under siege is not identified by the surviving fragment or the Museum\u2019s own record.',
     imageAlt: 'Carved stone relief fragment showing armored Assyrian soldiers attacking a walled city with a battering ram.',
   },
@@ -66,7 +66,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'kingdom of Israel after the fall of Samaria (2 Kings 17:6, 23). This relief, carved for an Assyrian royal palace, ' +
       'shows that same practice in the Assyrians\u2019 own imagery, though it does not depict Israelite captives specifically.',
     relatedScripture: ['2 Kings 17'],
-    relatedLocationIds: ['dev-nineveh-mosul'],
+    relatedLocationIds: ['nineveh'],
     uncertainties: 'The identity and origin of the captives shown is not recorded by the Museum; Assyria deported many ' +
       'different conquered peoples, not only Israel.',
     imageAlt: 'Carved stone relief showing an armored soldier leading a line of bound captives through water.',
@@ -93,7 +93,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Shows the scale and confidence of the Assyrian Empire a century before it conquered the northern kingdom of ' +
       'Israel (2 Kings 17) and besieged Judah under Sennacherib (2 Kings 18\u201319) -- useful background for how Assyria ' +
       'grew into the power the prophets Jonah, Amos, Hosea and Isaiah all had to reckon with.',
-    relatedLocationIds: ['dev-nineveh-mosul'],
+    relatedLocationIds: ['nineveh'],
     imageAlt: 'Carved stone relief panel with Assyrian figures and cuneiform inscription bands.',
   },
   {
@@ -117,7 +117,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'A small, everyday illustration of how interconnected the biblical world\u2019s empires were -- Egyptian artistic ' +
       'style turning up on an Assyrian royal horse\u2019s harness is the same world of trade and cultural exchange the ' +
       'Bible\u2019s own narratives move through.',
-    relatedLocationIds: ['dev-nineveh-mosul'],
+    relatedLocationIds: ['nineveh'],
     imageAlt: 'Small carved ivory plaque showing a seated winged sphinx wearing an Egyptian-style crown.',
   },
   {
@@ -169,7 +169,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'The Nabataean kingdom, centered at Petra, is the kingdom of King Aretas named in 2 Corinthians 11:32 -- this bowl ' +
       'is everyday material culture from the Nabataeans\u2019 own heartland near Petra, in the same era Paul describes.',
     relatedScripture: ['2 Corinthians 11:32'],
-    relatedLocationIds: ['dev-petra-jordan'],
+    relatedLocationIds: ['petra'],
     imageAlt: 'Shallow ceramic bowl with reddish-brown painted geometric decoration on a cream background.',
   },
   {
@@ -193,7 +193,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'An ordinary household object -- light for a home -- excavated at Petra itself, the Nabataean capital named in ' +
       'connection with King Aretas in 2 Corinthians 11:32, grounding that one verse in real daily life.',
     relatedScripture: ['2 Corinthians 11:32'],
-    relatedLocationIds: ['dev-petra-jordan'],
+    relatedLocationIds: ['petra'],
     imageAlt: 'Small terracotta oil lamp, rounded with a spout for the wick.',
   },
   {
@@ -216,7 +216,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'A small, personal object -- probably for perfume or oil -- from the same excavated Nabataean capital named in ' +
       '2 Corinthians 11:32, showing the texture of everyday life behind that one Scripture reference.',
     relatedScripture: ['2 Corinthians 11:32'],
-    relatedLocationIds: ['dev-petra-jordan'],
+    relatedLocationIds: ['petra'],
     imageAlt: 'Small ribbed ceramic juglet with a narrow neck.',
   },
   {
@@ -268,7 +268,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Jerusalem\u2019s Old City and its gates are the backdrop for countless Gospel and Old Testament events; this early ' +
       'photograph shows the Jaffa Gate largely as it appeared for centuries before modern Jerusalem grew up around it, ' +
       'giving a tangible sense of scale and stonework the Gospels themselves do not describe directly.',
-    relatedLocationIds: ['dev-jerusalem-old-city'],
+    relatedLocationIds: ['jerusalem'],
     uncertainties: 'The gate itself dates to the Ottoman period (1538), not the biblical era; it stands near, not on, ' +
       'the line of Jerusalem\u2019s ancient walls.',
     imageAlt: 'Black-and-white photograph of a stone city gate with an arched entrance and nearby buildings, early 20th century.',
@@ -295,7 +295,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'shows the town much closer in scale and setting to the small village the Gospels describe than the modern city ' +
       'that exists there today.',
     relatedScripture: ['Luke 2:39-40', 'Luke 4:16'],
-    relatedLocationIds: ['dev-nazareth-village'],
+    relatedLocationIds: ['nazareth'],
     uncertainties: 'The exact date within the stated range is not recorded, and the photograph does not show any site ' +
       'independently confirmed as first-century.',
     imageAlt: 'Black-and-white photograph of a hillside town with stone and plaster buildings terraced up a slope, early 20th century.',
@@ -322,7 +322,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'early photograph documents the site\u2019s excavated ruins, including synagogue remains, before later restoration ' +
       'work reshaped much of what visitors see there today.',
     relatedScripture: ['Matthew 4:13', 'Mark 1:21'],
-    relatedLocationIds: ['dev-capernaum-galilee'],
+    relatedLocationIds: ['capernaum'],
     uncertainties: 'The standing synagogue remains visible at Capernaum today are generally dated later (3rd\u20135th ' +
       'century CE), built over an earlier foundation; scholars debate how much of that earlier structure, if any, ' +
       'Jesus himself would have known.',
@@ -349,7 +349,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Masada is not named in Scripture but is central to Second Temple Jewish history as Herod the Great\u2019s fortress ' +
       'and the site of the Jewish rebels\u2019 last stand against Rome (73\u201374 CE, per Josephus) -- directly relevant ' +
       'historical context for the world the New Testament is set in.',
-    relatedLocationIds: ['dev-masada'],
+    relatedLocationIds: ['masada'],
     uncertainties: 'The account of the siege and its ending comes from the historian Josephus; archaeology confirms the ' +
       'siege works and fortress but cannot independently verify every detail of his narrative.',
     imageAlt: 'Black-and-white photograph of a flat-topped desert mountain rising above an arid valley.',
@@ -403,7 +403,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'This 1945 photograph, though far later than the first century, shows a style of small sailboat fishing on the ' +
       'Sea of Galilee that changed little over many centuries, useful for picturing that everyday working world.',
     relatedScripture: ['Matthew 4:18-22', 'Luke 5:1-11'],
-    relatedLocationIds: ['dev-sea-of-galilee'],
+    relatedLocationIds: ['galilee'],
     uncertainties: 'This photograph is from 1945, not the first century; it illustrates a long-continuing way of life ' +
       'on the lake, not a documented first-century scene.',
     imageAlt: 'Black-and-white photograph of a wooden sailboat with a single mast on a calm lake, hills in the distance.',
@@ -509,7 +509,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'to Acts 8:26\u201339 (the Ethiopian official baptized by Philip). Lalibela\u2019s churches are a cornerstone of ' +
       'Christianity Around the World\u2019s Ethiopian Orthodox coverage, and of the app\u2019s existing Lalibela reel pack.',
     relatedScripture: ['Acts 8:26-39'],
-    relatedLocationIds: ['dev-lalibela-ethiopia'],
+    relatedLocationIds: ['lalibela'],
     uncertainties: 'The traditional dating and the legend that King Lalibela had the churches carved after a ' +
       'heavenly vision are church tradition, not independently documented historical fact.',
     imageAlt: 'A cross-shaped church carved downward into solid red rock, viewed from above its sunken courtyard.',
@@ -537,7 +537,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       '"where Satan has his throne" (Revelation 2:12\u201313) -- some scholars connect this to the city\u2019s massive ' +
       'altar and imperial cult, though this is a scholarly interpretation, not a documented certainty.',
     relatedScripture: ['Revelation 2:12-13'],
-    relatedLocationIds: ['dev-pergamum-bergama'],
+    relatedLocationIds: ['pergamon'],
     uncertainties: 'The identification of the altar (or the city\u2019s imperial cult generally) with "Satan\u2019s ' +
       'throne" in Revelation 2:13 is a scholarly proposal, not a settled or universally accepted reading; other ' +
       'identifications have also been proposed.',
@@ -565,7 +565,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'destination of Paul\u2019s letter to the Ephesians and the setting for Acts 19. The Library of Celsus, built ' +
       'decades after the New Testament period, still shows the scale and wealth of the city Paul and John both wrote to.',
     relatedScripture: ['Revelation 2:1-7', 'Acts 19'],
-    relatedLocationIds: ['dev-ephesus-ancient-city'],
+    relatedLocationIds: ['ephesus'],
     uncertainties: 'The Library was built around 117 CE, after the New Testament period in Ephesus; it illustrates ' +
       'the city\u2019s character in the broader era, not a structure the apostles themselves would have seen.',
     imageAlt: 'Ornate two-story marble library facade with columns and statue niches, partially restored ancient ruins.',
@@ -592,7 +592,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Corinth; archaeologists identify this very structure in the Corinth forum as that bema, making this one of ' +
       'the more specific, physically identifiable New Testament sites in the collection.',
     relatedScripture: ['Acts 18:12-17'],
-    relatedLocationIds: ['dev-corinth-ancient-city'],
+    relatedLocationIds: ['corinth'],
     uncertainties: 'The identification of this specific platform as the bema named in Acts 18 is the scholarly ' +
       'consensus but rests on archaeological and historical inference, not an inscription naming the event itself.',
     imageAlt: 'Raised stone platform with steps, set within the excavated ruins of a Roman-era public forum.',
@@ -771,7 +771,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'himself traveled to the region of Tyre (Matthew 15:21, Mark 7:24), and Paul stopped there for a week on his ' +
       'final journey to Jerusalem (Acts 21:3-6).',
     relatedScripture: ['Ezekiel 26', 'Matthew 11:21-22', 'Matthew 15:21', 'Acts 21:3-6'],
-    relatedLocationIds: ['dev-tyre-syrophoenician-woman'],
+    relatedLocationIds: ['tyre'],
     uncertainties: 'The standing ruins are Roman-period, centuries after the events described above; they ' +
       'illustrate the site\u2019s long importance rather than depicting the city as it stood in any one biblical era.',
     imageAlt: 'Weathered stone ruins of a Roman-era tomb structure at an archaeological site near the coast.',
@@ -798,7 +798,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Paulus in Paphos -- the proconsul\u2019s residence and the city\u2019s Roman administrative buildings would have ' +
       'stood in this same part of ancient Paphos.',
     relatedScripture: ['Acts 13:6-12'],
-    relatedLocationIds: ['dev-paphos-cyprus'],
+    relatedLocationIds: ['paphos'],
     uncertainties: 'No excavated structure here has been specifically identified as the proconsul\u2019s residence ' +
       'named in Acts 13; the ruins show the city\u2019s Roman character broadly rather than that specific building.',
     imageAlt: 'Rows of ancient stone columns standing among low excavated walls in an open archaeological park.',
@@ -824,7 +824,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       "with St. Paul's Bay as the traditional (though not certain) landing site -- this 1846 photograph shows the " +
       "bay itself, over a century before modern development, in one of the earliest photographic processes ever used.",
     relatedScripture: ['Acts 27:39-44', 'Acts 28:1-10'],
-    relatedLocationIds: ['dev-malta-shipwreck'],
+    relatedLocationIds: ['malta'],
     uncertainties: "The exact shipwreck location is a long-standing tradition, not a confirmed archaeological " +
       "identification; a few other bays on Malta have also been proposed.",
     imageAlt: 'A faded sepia-toned 19th-century photograph of a calm coastal bay with low hills in the background.',
@@ -852,7 +852,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'street called Straight" in Acts 9:11, where Ananias was sent to find the newly blinded Saul of Tarsus ' +
       'after his vision on the road to Damascus.',
     relatedScripture: ['Acts 9:1-19'],
-    relatedLocationIds: ['dev-damascus-sauls-conversion'],
+    relatedLocationIds: ['damascus'],
     uncertainties: 'The present gate structure and street layout are Roman-period, and the street\u2019s modern course ' +
       'follows the ancient Via Recta\u2019s path but has been rebuilt many times since the first century.',
     imageAlt: 'A stone archway gate with three arched openings set into an old city wall.',
@@ -1006,7 +1006,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Marduk\u2019s mushhushshu dragon is the same creature later depicted on Nebuchadnezzar II\u2019s Ishtar Gate in ' +
       'Babylon; this earlier kudurru shows the same religious symbolism centuries before the Babylon of the exile ' +
       'narratives in 2 Kings and Daniel, illustrating the deep roots of Babylonian state religion.',
-    relatedLocationIds: ['dev-babylon-ruins'],
+    relatedLocationIds: ['babylon'],
     uncertainties: 'This object predates the Neo-Babylonian empire of Nebuchadnezzar II by several centuries; it ' +
       'illustrates continuity of Babylonian religious symbolism rather than depicting the Babylon of the exile period directly.',
     imageAlt: 'A carved stone fragment showing a stylized horned dragon figure and small symbolic emblems.',
@@ -1033,7 +1033,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Judah into exile (2 Kings 24\u201325), and whose court is the setting for the book of Daniel -- this relief ' +
       'is authentic material from his actual building program in Babylon.',
     relatedScripture: ['2 Kings 24-25', 'Daniel 1-4'],
-    relatedLocationIds: ['dev-babylon-ruins'],
+    relatedLocationIds: ['babylon'],
     uncertainties: 'The reconstruction in Berlin combines excavated original bricks with some modern replacement ' +
       'material to complete the structure; it is not the gate standing untouched exactly as it did in antiquity.',
     imageAlt: 'A glazed blue-and-gold brick relief of a striding lion, part of a museum wall reconstruction.',
@@ -1062,7 +1062,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'the time of Abraham, were part of the Egyptian landscape every biblical account of Egypt takes for granted, ' +
       'though none of the biblical narratives mention them directly.',
     relatedScripture: ['Genesis 12', 'Genesis 37-50', 'Exodus 1'],
-    relatedLocationIds: ['dev-great-pyramids-giza'],
+    relatedLocationIds: ['giza'],
     uncertainties: 'No biblical text refers to the pyramids themselves; their relevance here is as background ' +
       'setting for Egypt, not as a biblical site in their own right.',
     imageAlt: 'A wide desert photograph of the three Giza pyramids with the Sphinx in the foreground.',
@@ -1116,7 +1116,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'eventually journeying to Canaan. This ziggurat, built only a few centuries before the traditional patriarchal ' +
       'period, was already a dominant feature of Ur\u2019s skyline and religious life.',
     relatedScripture: ['Genesis 11:31', 'Genesis 15:7', 'Nehemiah 9:7'],
-    relatedLocationIds: ['dev-ur-of-the-chaldeans'],
+    relatedLocationIds: ['ur'],
     uncertainties: 'The ziggurat visible today has been substantially restored (first under Nabonidus in the 6th ' +
       'century BCE, then more extensively in the 20th century); it is not the untouched original structure, and its ' +
       'construction postdates most scholarly estimates for Abraham\u2019s lifetime by several centuries.',
@@ -1144,7 +1144,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'returning to Nineveh after his failed siege of Jerusalem. This gate was part of the fortified wall circuit that ' +
       'defined the city those texts describe.',
     relatedScripture: ['Jonah 1:2', 'Jonah 3:3', '2 Kings 19:36'],
-    relatedLocationIds: ['dev-nineveh-mosul'],
+    relatedLocationIds: ['nineveh'],
     uncertainties: 'The upper portion of the gate visible in this photograph is a 20th-century reconstruction on the ' +
       'original excavated foundations, per the photographer\u2019s own caption; much of the reconstruction was later ' +
       'damaged or destroyed during the occupation of Mosul in the 2010s.',
@@ -1171,7 +1171,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'This is a general view of the ruin field of the city from which King Nebuchadnezzar II ruled when he conquered ' +
       'Jerusalem and carried Judah into exile (2 Kings 24\u201325), and whose court is the setting of the book of Daniel.',
     relatedScripture: ['2 Kings 24-25', 'Daniel 1-4', 'Jeremiah 52'],
-    relatedLocationIds: ['dev-babylon-ruins'],
+    relatedLocationIds: ['babylon'],
     uncertainties: 'The "Hanging Gardens" mentioned in the original caption are a tradition reported by later Greek ' +
       'writers, not confirmed archaeologically at Babylon itself; their existence and exact location remain disputed ' +
       'among historians.',
@@ -1199,7 +1199,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'they arrived at Salamis, they proclaimed the word of God in the Jewish synagogues" -- this is the actual ' +
       'city where that preaching took place.',
     relatedScripture: ['Acts 13:4-5'],
-    relatedLocationIds: ['dev-salamis-cyprus-first-journey'],
+    relatedLocationIds: ['salamis-cyprus'],
     uncertainties: 'The visible ruins span many centuries and building phases; no specific structure in this ' +
       'photograph can be tied to the first century synagogue Acts 13 describes, which has not been identified ' +
       'archaeologically.',
@@ -1230,7 +1230,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'base for Paul and Barnabas\u2019s missionary journeys (Acts 13:1\u20133). This photograph shows the historic old ' +
       'city built on the same site, though many centuries after the first-century city described in Acts.',
     relatedScripture: ['Acts 11:19-26', 'Acts 13:1-3'],
-    relatedLocationIds: ['dev-antioch-syria-sent-out'],
+    relatedLocationIds: ['antioch-syria'],
     uncertainties: 'This early-20th-century photograph shows the Ottoman-era old city; almost nothing of the ' +
       'first-century city described in Acts survives visibly above ground at this site today.',
     imageAlt: 'A black-and-white photograph of a narrow unpaved street lined with old stone and plaster buildings.',
@@ -1310,7 +1310,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       "The same traditional (though not certain) landing site for Paul's shipwreck described in Acts 27-28, shown " +
       "here at a different historical moment from the 1846 photograph already in this collection.",
     relatedScripture: ['Acts 27:39-44', 'Acts 28:1-10'],
-    relatedLocationIds: ['dev-malta-shipwreck'],
+    relatedLocationIds: ['malta'],
     uncertainties: "As with the 1846 photograph of the same bay, the exact shipwreck location is a long-standing " +
       "tradition, not a confirmed archaeological identification.",
     imageAlt: 'An old black-and-white photograph of a coastal bay with a small boat near the shore.',
@@ -1339,7 +1339,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       '"to an unknown god." This 1850 photograph shows the actual rock outcrop where such public addresses were ' +
       'traditionally given, just a few decades before the earliest modern photography of the site.',
     relatedScripture: ['Acts 17:16-34'],
-    relatedLocationIds: ['dev-areopagus-athens'],
+    relatedLocationIds: ['athens'],
     uncertainties: 'No structure from the first century survives at this bare rock outcrop; nothing in the ' +
       'photograph itself can be dated to Paul\u2019s visit, only the natural landform he is recorded as having spoken from.',
     imageAlt: 'A 19th-century sepia photograph of a rocky hill with scattered rubble and a distant classical temple.',
@@ -1366,7 +1366,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Lydia and, after Paul and Silas\u2019s imprisonment, the Philippian jailer -- events that led to the church Paul ' +
       'later addressed in the letter to the Philippians.',
     relatedScripture: ['Acts 16:11-40', 'Philippians 1:1'],
-    relatedLocationIds: ['dev-philippi-ancient-site'],
+    relatedLocationIds: ['philippi'],
     uncertainties: 'This image shows general ruins at the site rather than a structure identifiable with any ' +
       'specific event in Acts 16.',
     imageAlt: 'Ruined brick and stone masonry walls at an archaeological excavation site, partially overgrown.',
@@ -1392,7 +1392,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Acts 16:13-15 describes Paul meeting Lydia, "a seller of purple goods," at a place of prayer by a river ' +
       'outside Philippi, where she and her household were baptized -- traditionally located at this riverbank.',
     relatedScripture: ['Acts 16:13-15'],
-    relatedLocationIds: ['dev-philippi-ancient-site'],
+    relatedLocationIds: ['philippi'],
     uncertainties: 'The baptistery structure itself is a modern (20th-century) memorial building, not an ancient ' +
       'structure; the river\u2019s identification as the specific site of Lydia\u2019s baptism is a long-standing local ' +
       'tradition, not an archaeologically confirmed fact.',
@@ -1419,7 +1419,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Revelation 1:9-11 describes John receiving his visions while on Patmos "on account of the word of God"; ' +
       'this cave has been venerated since ancient tradition as the specific location of that revelation.',
     relatedScripture: ['Revelation 1:9-11'],
-    relatedLocationIds: ['dev-patmos-cave'],
+    relatedLocationIds: ['patmos'],
     uncertainties: 'The cave\u2019s identification as the exact site of John\u2019s vision is a venerable church tradition, ' +
       'not something archaeology can independently confirm; the cave\u2019s interior has also been modified over the ' +
       'centuries with icons, a chapel and other additions.',
@@ -1447,7 +1447,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Laodicean church for being "neither cold nor hot," a message scholars often connect to the city\u2019s known ' +
       'wealth and its famous eye-salve and textile industries, both referenced in the passage\u2019s imagery.',
     relatedScripture: ['Revelation 3:14-22'],
-    relatedLocationIds: ['dev-laodicea-denizli'],
+    relatedLocationIds: ['laodicea'],
     uncertainties: 'The specific economic details in Revelation 3:14-22 (gold, white clothing, eye salve) are ' +
       'widely read by scholars as allusions to the city\u2019s actual industries, but this reading is an interpretive ' +
       'inference, not something the text states outright.',
@@ -1475,7 +1475,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'delivered his farewell address, telling them they would not see his face again -- this theater stood in the ' +
       'city where that meeting took place.',
     relatedScripture: ['Acts 20:17-38'],
-    relatedLocationIds: ['dev-miletus-ephesian-elders'],
+    relatedLocationIds: ['miletus'],
     uncertainties: 'Acts does not specify where in Miletus the meeting with the elders occurred; the theater is not ' +
       'itself named as the meeting place, only a surviving monument of the city where it happened.',
     imageAlt: 'A large semicircular stone theater with tiered seating, partially ruined, with a tree growing among the stones.',
@@ -1501,7 +1501,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'missionary journey -- once on the way inland to Pisidian Antioch, and again on the return trip before ' +
       'sailing from nearby Attalia.',
     relatedScripture: ['Acts 13:13-14', 'Acts 14:25'],
-    relatedLocationIds: ['dev-perga-paul-first-journey'],
+    relatedLocationIds: ['perge'],
     uncertainties: 'Acts gives no detail about what Paul did in Perga itself on the outbound leg beyond noting ' +
       'that John Mark left the group there (Acts 13:13); nothing in this photograph can be tied to that event specifically.',
     imageAlt: 'Rows of standing stone columns along an ancient paved street, with mountains in the background.',
@@ -1528,7 +1528,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'believers and "dragged them before the city authorities," commonly understood as a hearing before the ' +
       'city\u2019s politarchs -- officials whose public business would have centered on the civic forum this agora represents.',
     relatedScripture: ['Acts 17:1-9', '1 Thessalonians 1:1'],
-    relatedLocationIds: ['dev-thessalonica-berea'],
+    relatedLocationIds: ['thessalonica'],
     uncertainties: 'The specific scene in Acts 17 is not tied by the text to this exact forum, and the excavated ' +
       'remains visible today are Roman-period construction rather than anything datable precisely to Paul\u2019s visit.',
     imageAlt: 'Three tall ancient stone columns standing among low excavated ruins in an open archaeological site.',
@@ -1556,7 +1556,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Bithynia," naming Cappadocia directly as home to some of the letter\u2019s first recipients. This landscape is ' +
       'the actual terrain of that region.',
     relatedScripture: ['1 Peter 1:1'],
-    relatedLocationIds: ['dev-cappadocia-turkey'],
+    relatedLocationIds: ['cappadocia'],
     uncertainties: '1 Peter 1:1 names the region broadly without specifying any city or site within it; this ' +
       'photograph shows the general landscape rather than any location named in the text.',
     imageAlt: 'Tall cone-shaped sandy rock pillars rising from a valley floor under a clear sky.',
@@ -1586,7 +1586,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'continuous Christian presence in Cappadocia that followed the community Peter addressed, carved directly ' +
       'into the region\u2019s distinctive volcanic rock.',
     relatedScripture: ['1 Peter 1:1'],
-    relatedLocationIds: ['dev-cappadocia-turkey'],
+    relatedLocationIds: ['cappadocia'],
     uncertainties: 'This monastic complex postdates the New Testament period by roughly three centuries; it ' +
       'illustrates the region\u2019s later Christian heritage rather than anything from the apostolic era itself.',
     imageAlt: 'Carved openings and chambers hollowed into pale volcanic rock cliffs, forming dwellings and chapels.',
@@ -1613,7 +1613,7 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'later raised Eutychus from a fall during an all-night sermon there (Acts 20:7-12), and passed through the ' +
       'city on other journeys (2 Corinthians 2:12, 2 Timothy 4:13). This photograph shows the ruins of the actual city.',
     relatedScripture: ['Acts 16:8-10', 'Acts 20:7-12', '2 Corinthians 2:12', '2 Timothy 4:13'],
-    relatedLocationIds: ['dev-troas-eutychus-macedonian-call'],
+    relatedLocationIds: ['troas'],
     uncertainties: 'No specific building in this photograph can be tied to any of the particular events named in ' +
       'Acts; the city\u2019s standing ruins are largely unexcavated Roman-period construction.',
     imageAlt: 'A dirt road running between scattered ancient ruins and scrubby vegetation.',

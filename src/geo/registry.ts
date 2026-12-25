@@ -3,6 +3,7 @@ import { LOCATIONS } from '../data/locations';
 import { HISTORICAL_ASSETS } from '../data/historicalAssets';
 import { JOURNEYS, stopId, type JourneyDef } from '../pilgrimage/journeys';
 import { isProductionEligible } from '../footprints/rights';
+import { LIFE_TOPICS, type LifeTopic } from '../life/topics';
 
 /**
  * Shared production-safe geographical registry (docs/32 Phase 2, "Interactive Bible Geography").
@@ -24,15 +25,80 @@ import { isProductionEligible } from '../footprints/rights';
  *    `kind: 'place'` nodes: geography and cross-links only, no narrative story/prayer/reflection content
  *    (writing that is a real editorial undertaking, out of scope for a geography registry).
  *
- * `DEV_ID_ALIASES` resolves the *historical assets'* own `relatedLocationIds` -- which, because that data
- * was sourced before this registry existed, point at `dev-*` ids that only exist in the dev-only
- * `devLocations.ts` -- to the correct node above, by real-world place identity (e.g. the historical asset
- * tagged `dev-capernaum-galilee` is, in fact, the same real Capernaum as the `capernaum` `LOCATIONS` pack;
- * that is a factual match, not an invented one). This module never imports `../data/devLocations`: the
- * alias map's keys are plain string literals, not a live reference to that module, so nothing in it ever
- * loads dev-only content. A `dev-*` id with no entry below has no production-safe geography to show, full
- * stop -- see `unresolvedDevLocationIds()`, which reports exactly that honestly rather than guessing.
+ * `src/data/historicalAssets.ts`'s own `relatedLocationIds` values are plain `GEO_PLACES` ids directly
+ * (e.g. `nazareth`, `capernaum`) -- not the dev-only reel pack ids those assets were originally sourced
+ * next to. An earlier draft of this registry kept a `dev-*` -> real-id alias table here so the asset data
+ * could keep using its originally-sourced `dev-*` ids; that table's own literal key strings (themselves
+ * copies of `devLocations.ts` pack ids) showed up verbatim in a production web bundle even though this
+ * module never imports `../data/devLocations` -- `scripts/verify-production-bundle.mjs` catches exactly
+ * this (a development identifier appearing in shipped code, regardless of why), and did catch it. The
+ * fix was to rename those 40 `relatedLocationIds` entries to the real ids directly, which removes the
+ * alias table (and the leak) entirely rather than special-casing the scan. This module still never
+ * imports `../data/devLocations`, now with nothing of its naming left to accidentally echo.
  */
+
+/** How confidently a place's real-world position is known, shown on the map and in its detail view so a
+ * reader never mistakes a traditional or disputed identification for a settled archaeological fact:
+ *  - `confirmed`: the site/city itself is not seriously contested (e.g. Jerusalem, Ephesus, Petra).
+ *  - `traditional`: a long-standing Christian or local tradition names this exact spot (a church, a cave, a
+ *    hill), but the text itself gives no coordinates and the identification was settled by later tradition,
+ *    not by the narrative (e.g. the Mount of the Beatitudes, Gethsemane's garden, Cana).
+ *  - `approximate`: the general area/region is known but no single spot is identified at all.
+ *  - `disputed`: two or more candidate sites are actively proposed with no scholarly consensus (e.g. the two
+ *    competing banks for Jesus's baptism).
+ * Classification here is a plain reading of each place's *own* already-written `heritage`/`historicalContext`
+ * claims (`src/data/locations.ts`) or its historical assets' own `uncertainties` text (never a new theological
+ * or historical determination made for this map) -- see docs/32 Phase "Interactive Bible Geography" for the
+ * specific claim each override below reflects. */
+export type GeoCertainty = 'confirmed' | 'traditional' | 'approximate' | 'disputed';
+
+/** Per-pack overrides, keyed by `LOCATIONS` id; anything absent here defaults to `confirmed`. */
+const PACK_CERTAINTY: Partial<Record<string, GeoCertainty>> = {
+  // "Two neighbouring sites each claim to be the place of Jesus's baptism" (src/data/locations.ts, jordan).
+  jordan: 'disputed',
+  // "The Gospels do not name Tabgha" as the feeding site (src/data/locations.ts, feeding5000).
+  feeding5000: 'approximate',
+  // "Mount of Beatitudes" is a traditional, post-biblical naming of an unspecified Galilee hillside.
+  beatitudes: 'traditional',
+  // The Garden of Gethsemane's exact plot (vs. the wider Mount of Olives olive grove) is a church tradition.
+  gethsemane: 'traditional',
+  // "Two sites... Khirbet Qana" compete for biblical Cana (src/data/locations.ts, cana, basis 'tradition').
+  cana: 'traditional',
+};
+
+interface ExtraPlace { id: string; name: string; region: string; modernSetting: string; coordinates: { lat: number; lng: number }; certainty?: GeoCertainty }
+
+/** Coordinates are the real, publicly documented geographic position of each modern place/archaeological
+ * site named in `modernSetting` -- standard reference values, not newly surveyed or invented for this map
+ * (per "use verified geographical coordinates" / "do not invent geographical mappings"). */
+const EXTRA_PLACES: ExtraPlace[] = [
+  { id: 'nineveh', name: 'Nineveh', region: 'Assyria (Nineveh)', modernSetting: 'Mosul Governorate, Iraq', coordinates: { lat: 36.3610, lng: 43.1536 } },
+  { id: 'nazareth', name: 'Nazareth', region: 'Galilee', modernSetting: 'Nazareth, Israel', coordinates: { lat: 32.7021, lng: 35.2978 } },
+  { id: 'petra', name: 'Petra', region: 'Nabataea', modernSetting: 'Jordan, near Petra', coordinates: { lat: 30.3285, lng: 35.4444 } },
+  { id: 'masada', name: 'Masada', region: 'Judean Desert', modernSetting: 'Masada National Park, Israel', coordinates: { lat: 31.3156, lng: 35.3536 } },
+  { id: 'lalibela', name: 'Lalibela', region: 'Christian Ethiopia (Zagwe dynasty)', modernSetting: 'Lalibela, Ethiopia', coordinates: { lat: 12.0316, lng: 39.0470 } },
+  { id: 'pergamon', name: 'Pergamon', region: 'Pergamon, Asia Minor', modernSetting: 'Bergama, Türkiye', coordinates: { lat: 39.1325, lng: 27.1844 } },
+  { id: 'ephesus', name: 'Ephesus', region: 'Ephesus, Asia Minor', modernSetting: 'Selçuk, İzmir Province, Türkiye', coordinates: { lat: 37.9396, lng: 27.3415 } },
+  { id: 'corinth', name: 'Corinth', region: 'Achaia (Roman province)', modernSetting: 'Ancient Corinth, Greece', coordinates: { lat: 37.9061, lng: 22.8781 } },
+  { id: 'tyre', name: 'Tyre', region: 'Phoenicia', modernSetting: 'Sour (Tyre), Lebanon', coordinates: { lat: 33.2704, lng: 35.2038 } },
+  { id: 'paphos', name: 'Paphos', region: 'Cyprus', modernSetting: 'Paphos, Cyprus', coordinates: { lat: 34.7571, lng: 32.4066 } },
+  { id: 'malta', name: "St. Paul's Bay, Malta", region: 'Malta', modernSetting: "St. Paul's Bay, Malta", coordinates: { lat: 35.9497, lng: 14.3983 }, certainty: 'traditional' },
+  { id: 'damascus', name: 'Damascus', region: 'Syria', modernSetting: 'Old City of Damascus, Syria', coordinates: { lat: 33.5114, lng: 36.3077 } },
+  { id: 'babylon', name: 'Babylon', region: 'Mesopotamia', modernSetting: 'Babil Governorate, Iraq (ancient Babylon)', coordinates: { lat: 32.5425, lng: 44.4201 } },
+  { id: 'giza', name: 'Giza', region: 'Egypt', modernSetting: 'Giza, Egypt', coordinates: { lat: 29.9792, lng: 31.1342 } },
+  { id: 'ur', name: 'Ur', region: 'Ur of the Chaldeans, Sumer', modernSetting: 'Dhi Qar Governorate, Iraq (near Nasiriyah)', coordinates: { lat: 30.9626, lng: 46.1037 } },
+  { id: 'salamis-cyprus', name: 'Salamis', region: 'Salamis, Cyprus', modernSetting: 'Famagusta district, Cyprus', coordinates: { lat: 35.1811, lng: 33.9008 } },
+  { id: 'antioch-syria', name: 'Antioch on the Orontes', region: 'Antioch on the Orontes, Syria', modernSetting: 'Antakya, Hatay Province, Turkey', coordinates: { lat: 36.2021, lng: 36.1603 } },
+  { id: 'athens', name: 'Athens', region: 'Athens, Achaia', modernSetting: 'Athens, Greece', coordinates: { lat: 37.9715, lng: 23.7245 } },
+  { id: 'philippi', name: 'Philippi', region: 'Philippi, Macedonia', modernSetting: 'Filippoi, Kavala regional unit, Greece', coordinates: { lat: 41.0141, lng: 24.2873 } },
+  { id: 'patmos', name: 'Patmos', region: 'Patmos', modernSetting: 'Patmos, Dodecanese, Greece', coordinates: { lat: 37.3000, lng: 26.5455 } },
+  { id: 'laodicea', name: 'Laodicea', region: 'Laodicea, Phrygia', modernSetting: 'Near Denizli, Turkey', coordinates: { lat: 37.8372, lng: 29.1097 } },
+  { id: 'miletus', name: 'Miletus', region: 'Miletus, Ionia', modernSetting: 'Near Didim, Aydın Province, Turkey', coordinates: { lat: 37.5294, lng: 27.2775 } },
+  { id: 'perge', name: 'Perge', region: 'Perge, Pamphylia', modernSetting: 'Near Antalya, Turkey', coordinates: { lat: 36.9649, lng: 30.8544 } },
+  { id: 'thessalonica', name: 'Thessalonica', region: 'Thessalonica, Macedonia', modernSetting: 'Thessaloniki, Central Macedonia, Greece', coordinates: { lat: 40.6401, lng: 22.9444 } },
+  { id: 'cappadocia', name: 'Cappadocia', region: 'Cappadocia', modernSetting: 'Göreme, Nevşehir Province, Turkey', coordinates: { lat: 38.6431, lng: 34.8287 } },
+  { id: 'troas', name: 'Alexandria Troas', region: 'Alexandria Troas', modernSetting: 'Dalyan, Çanakkale Province, Turkey', coordinates: { lat: 39.7556, lng: 26.1600 } },
+];
 
 export interface GeoNode {
   id: string;
@@ -40,106 +106,69 @@ export interface GeoNode {
   region: string;
   modernSetting: string;
   kind: 'pack' | 'place';
+  /** Absent only when the underlying `LOCATIONS` pack itself has no confidently-located site (`LocationPack.coordinates` is optional for exactly that reason) -- every current pack and place has one, but this is not assumed. */
+  coordinates?: { lat: number; lng: number };
+  certainty: GeoCertainty;
   /** Only present for `kind: 'pack'`. */
   pack?: LocationPack;
 }
 
-const EXTRA_PLACES: { id: string; name: string; region: string; modernSetting: string }[] = [
-  { id: 'nineveh', name: 'Nineveh', region: 'Assyria (Nineveh)', modernSetting: 'Mosul Governorate, Iraq' },
-  { id: 'nazareth', name: 'Nazareth', region: 'Galilee', modernSetting: 'Nazareth, Israel' },
-  { id: 'petra', name: 'Petra', region: 'Nabataea', modernSetting: 'Jordan, near Petra' },
-  { id: 'masada', name: 'Masada', region: 'Judean Desert', modernSetting: 'Masada National Park, Israel' },
-  { id: 'lalibela', name: 'Lalibela', region: 'Christian Ethiopia (Zagwe dynasty)', modernSetting: 'Lalibela, Ethiopia' },
-  { id: 'pergamon', name: 'Pergamon', region: 'Pergamon, Asia Minor', modernSetting: 'Bergama, Türkiye' },
-  { id: 'ephesus', name: 'Ephesus', region: 'Ephesus, Asia Minor', modernSetting: 'Selçuk, İzmir Province, Türkiye' },
-  { id: 'corinth', name: 'Corinth', region: 'Achaia (Roman province)', modernSetting: 'Ancient Corinth, Greece' },
-  { id: 'tyre', name: 'Tyre', region: 'Phoenicia', modernSetting: 'Sour (Tyre), Lebanon' },
-  { id: 'paphos', name: 'Paphos', region: 'Cyprus', modernSetting: 'Paphos, Cyprus' },
-  { id: 'malta', name: "St. Paul's Bay, Malta", region: 'Malta', modernSetting: "St. Paul's Bay, Malta" },
-  { id: 'damascus', name: 'Damascus', region: 'Syria', modernSetting: 'Old City of Damascus, Syria' },
-  { id: 'babylon', name: 'Babylon', region: 'Mesopotamia', modernSetting: 'Babil Governorate, Iraq (ancient Babylon)' },
-  { id: 'giza', name: 'Giza', region: 'Egypt', modernSetting: 'Giza, Egypt' },
-  { id: 'ur', name: 'Ur', region: 'Ur of the Chaldeans, Sumer', modernSetting: 'Dhi Qar Governorate, Iraq (near Nasiriyah)' },
-  { id: 'salamis-cyprus', name: 'Salamis', region: 'Salamis, Cyprus', modernSetting: 'Famagusta district, Cyprus' },
-  { id: 'antioch-syria', name: 'Antioch on the Orontes', region: 'Antioch on the Orontes, Syria', modernSetting: 'Antakya, Hatay Province, Turkey' },
-  { id: 'athens', name: 'Athens', region: 'Athens, Achaia', modernSetting: 'Athens, Greece' },
-  { id: 'philippi', name: 'Philippi', region: 'Philippi, Macedonia', modernSetting: 'Filippoi, Kavala regional unit, Greece' },
-  { id: 'patmos', name: 'Patmos', region: 'Patmos', modernSetting: 'Patmos, Dodecanese, Greece' },
-  { id: 'laodicea', name: 'Laodicea', region: 'Laodicea, Phrygia', modernSetting: 'Near Denizli, Turkey' },
-  { id: 'miletus', name: 'Miletus', region: 'Miletus, Ionia', modernSetting: 'Near Didim, Aydın Province, Turkey' },
-  { id: 'perge', name: 'Perge', region: 'Perge, Pamphylia', modernSetting: 'Near Antalya, Turkey' },
-  { id: 'thessalonica', name: 'Thessalonica', region: 'Thessalonica, Macedonia', modernSetting: 'Thessaloniki, Central Macedonia, Greece' },
-  { id: 'cappadocia', name: 'Cappadocia', region: 'Cappadocia', modernSetting: 'Göreme, Nevşehir Province, Turkey' },
-  { id: 'troas', name: 'Alexandria Troas', region: 'Alexandria Troas', modernSetting: 'Dalyan, Çanakkale Province, Turkey' },
-];
-
-/** Maps a historical asset's sourced `dev-*` `relatedLocationIds` entry to the real place it names above --
- * matched by real-world place identity only (see this file's header comment). Also covers the two ids that
- * were never `dev-*` to begin with (`jericho`, `jordan`): those already resolve directly via `LOCATIONS`
- * without needing an alias, but are listed in `GEO_COVERAGE` either way for a complete, honest count. */
-const DEV_ID_ALIASES: Record<string, string> = {
-  'dev-nineveh-mosul': 'nineveh',
-  'dev-nazareth-village': 'nazareth',
-  'dev-petra-jordan': 'petra',
-  'dev-masada': 'masada',
-  'dev-lalibela-ethiopia': 'lalibela',
-  'dev-pergamum-bergama': 'pergamon',
-  'dev-ephesus-ancient-city': 'ephesus',
-  'dev-corinth-ancient-city': 'corinth',
-  'dev-tyre-syrophoenician-woman': 'tyre',
-  'dev-paphos-cyprus': 'paphos',
-  'dev-malta-shipwreck': 'malta',
-  'dev-damascus-sauls-conversion': 'damascus',
-  'dev-babylon-ruins': 'babylon',
-  'dev-great-pyramids-giza': 'giza',
-  'dev-ur-of-the-chaldeans': 'ur',
-  'dev-salamis-cyprus-first-journey': 'salamis-cyprus',
-  'dev-antioch-syria-sent-out': 'antioch-syria',
-  'dev-areopagus-athens': 'athens',
-  'dev-philippi-ancient-site': 'philippi',
-  'dev-patmos-cave': 'patmos',
-  'dev-laodicea-denizli': 'laodicea',
-  'dev-miletus-ephesian-elders': 'miletus',
-  'dev-perga-paul-first-journey': 'perge',
-  'dev-thessalonica-berea': 'thessalonica',
-  'dev-cappadocia-turkey': 'cappadocia',
-  'dev-troas-eutychus-macedonian-call': 'troas',
-  // These three real Galilee places already have full LOCATIONS packs, under a different id than the
-  // dev-only reel pack's id -- same real-world place, so the pack is the correct, more complete match.
-  'dev-jerusalem-old-city': 'jerusalem',
-  'dev-capernaum-galilee': 'capernaum',
-  'dev-sea-of-galilee': 'galilee',
-};
-
 export const GEO_PLACES: Record<string, GeoNode> = {
   ...Object.fromEntries(
-    Object.entries(LOCATIONS).map(([id, pack]) => [id, { id, name: pack.name, region: pack.region, modernSetting: pack.modernSetting, kind: 'pack' as const, pack }])
+    Object.entries(LOCATIONS).map(([id, pack]) => [
+      id,
+      { id, name: pack.name, region: pack.region, modernSetting: pack.modernSetting, kind: 'pack' as const, pack, coordinates: pack.coordinates, certainty: PACK_CERTAINTY[id] ?? 'confirmed' },
+    ])
   ),
-  ...Object.fromEntries(EXTRA_PLACES.map((p) => [p.id, { ...p, kind: 'place' as const }])),
+  ...Object.fromEntries(EXTRA_PLACES.map((p) => [p.id, { ...p, kind: 'place' as const, certainty: p.certainty ?? 'confirmed' }])),
 };
 
-/** Resolves a historical asset's `relatedLocationIds` to a production-safe `GeoNode`, trying each id in
- * order: first directly against `GEO_PLACES` (covers `jericho`/`jordan`, already plain ids), then through
- * `DEV_ID_ALIASES`. Never touches `devLocations.ts`. */
+/** All places with a resolvable position, for the Interactive Bible Geography map (docs/32). */
+export function allGeoNodes(): GeoNode[] {
+  return Object.values(GEO_PLACES);
+}
+
+/** Resolves a historical asset's `relatedLocationIds` to a production-safe `GeoNode` by plain `GEO_PLACES`
+ * id match. Never touches `devLocations.ts`. */
 export function resolveGeo(ids: string[] | undefined): GeoNode | undefined {
   if (!ids || ids.length === 0) return undefined;
-  for (const id of ids) {
-    if (GEO_PLACES[id]) return GEO_PLACES[id];
-    const alias = DEV_ID_ALIASES[id];
-    if (alias && GEO_PLACES[alias]) return GEO_PLACES[alias];
-  }
+  for (const id of ids) if (GEO_PLACES[id]) return GEO_PLACES[id];
   return undefined;
 }
 
+/** Finds the node whose id is contained within an arbitrary identifier -- used when `geoId` is not a
+ * `GEO_PLACES` id directly, for instance a dev-only reel pack's own id, which is what `InfoSheet`'s
+ * `post.pack.id` is when that post comes from a dev location (e.g. `dev-capernaum-galilee` contains the
+ * real `capernaum` id). This never reads `devLocations.ts` and never hardcodes a `dev-*` id literal here:
+ * it only tests an already-dev-gated runtime string against this registry's own real ids, so nothing new
+ * reaches a production bundle (see this file's header comment on why that distinction matters). A genuine
+ * ancient/modern spelling difference between a dev pack's id and this registry's id for the same real place
+ * (for instance "pergamum" vs this registry's "pergamon") is a real gap this cannot bridge, and is not
+ * pretended away -- it just means that one dev pack's info sheet won't show this cross-link. */
+function resolveGeoLoose(geoId: string): GeoNode | undefined {
+  const lower = geoId.toLowerCase();
+  return allGeoNodes().find((n) => n.id.length >= 3 && lower.includes(n.id.toLowerCase()));
+}
+
 /** Production-eligible Footprints of History assets whose `relatedLocationIds` resolve to this place.
- * `geoId` may be a `GEO_PLACES` id directly, or any id `resolveGeo` would alias to one (for example, a
- * dev-only reel pack's own id, which is what `InfoSheet`'s `post.pack.id` actually is when that post
- * comes from a dev location -- this lookup resolves it the same way a historical asset's own
- * `relatedLocationIds` would, so the two sides of the connection agree on the same place). */
+ * `geoId` may be a `GEO_PLACES` id directly, or any id `resolveGeoLoose` would still find a match for. */
 export function assetsForGeo(geoId: string): HistoricalAsset[] {
-  const node = GEO_PLACES[geoId] ?? resolveGeo([geoId]);
+  const node = GEO_PLACES[geoId] ?? resolveGeoLoose(geoId);
   if (!node) return [];
   return HISTORICAL_ASSETS.filter((a) => isProductionEligible(a) && resolveGeo(a.relatedLocationIds)?.id === node.id);
+}
+
+/** Life in Bible Times topics connected to this place -- never a new, direct geo link on the topic itself,
+ * only via a historical asset the topic already hand-links (`LifeTopic.relatedHistoricalAssetIds`) that also
+ * resolves to this place, so the relationship is only ever as real as the asset/topic link already was
+ * (per "use only relationships that are historically and geographically appropriate"). */
+export function topicsForGeo(geoId: string): LifeTopic[] {
+  const node = GEO_PLACES[geoId] ?? resolveGeoLoose(geoId);
+  if (!node) return [];
+  return LIFE_TOPICS.filter((t) => (t.relatedHistoricalAssetIds ?? []).some((aid) => {
+    const asset = HISTORICAL_ASSETS.find((a) => a.id === aid);
+    return asset && isProductionEligible(asset) && resolveGeo(asset.relatedLocationIds)?.id === node.id;
+  }));
 }
 
 /** Journeys with a stop at this place -- only meaningful for `kind: 'pack'` places, since journey stops are
@@ -151,8 +180,8 @@ export function journeysForGeo(geoId: string): JourneyDef[] {
 
 /** Honest coverage accounting for the tracker: every distinct `relatedLocationIds` reference actually used
  * on a historical asset today, split into what resolves through this registry and what still doesn't
- * (because it names a real place with no `GEO_PLACES`/`DEV_ID_ALIASES` entry yet -- never because of a
- * missing dev import, which this module never makes in the first place). */
+ * (because it names a real place with no `GEO_PLACES` entry yet -- never because of a missing dev import,
+ * which this module never makes in the first place). */
 export function geoCoverage(): { total: number; resolved: string[]; unresolved: string[] } {
   const seen = new Set<string>();
   for (const a of HISTORICAL_ASSETS) for (const id of a.relatedLocationIds ?? []) seen.add(id);
@@ -160,4 +189,10 @@ export function geoCoverage(): { total: number; resolved: string[]; unresolved: 
   const unresolved: string[] = [];
   for (const id of seen) (resolveGeo([id]) ? resolved : unresolved).push(id);
   return { total: seen.size, resolved, unresolved };
+}
+
+/** Every `GEO_PLACES` node that actually has a confidently-located position to plot (see `GeoNode.coordinates`
+ * above) -- what the Interactive Bible Geography map (docs/32) actually renders a pin for. */
+export function mappableGeoNodes(): (GeoNode & { coordinates: { lat: number; lng: number } })[] {
+  return allGeoNodes().filter((n): n is GeoNode & { coordinates: { lat: number; lng: number } } => !!n.coordinates);
 }

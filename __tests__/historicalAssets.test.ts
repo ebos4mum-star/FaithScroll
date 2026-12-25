@@ -52,12 +52,14 @@ describe('Footprints of History assets', () => {
     }
   });
 
-  it('every relatedLocationIds entry points at a pack id that actually exists in devLocations', () => {
+  it('every relatedLocationIds entry is a real, production-safe geo registry id, never a dev-only pack id (a production-bundle leak this exact shape caused was found and fixed -- see docs/32)', () => {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { DEV_LOCATION_POSTS } = require('../src/data/devLocations');
-    const known = new Set(DEV_LOCATION_POSTS.map((p: { pack: { id: string } }) => p.pack.id));
+    const { GEO_PLACES } = require('../src/geo/registry');
     for (const a of HISTORICAL_ASSETS) {
-      for (const id of a.relatedLocationIds ?? []) expect(known.has(id)).toBe(true);
+      for (const id of a.relatedLocationIds ?? []) {
+        expect(id.startsWith('dev-')).toBe(false);
+        expect(GEO_PLACES[id]).toBeDefined();
+      }
     }
   });
 

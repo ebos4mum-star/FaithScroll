@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { HistoricalAsset } from '../types';
 import { HISTORICAL_ASSETS } from '../data/historicalAssets';
 import { colors, lazyStyles, radius, space, type } from '../theme';
@@ -43,63 +43,77 @@ export function FootprintsHome({ onBack, onOpenScripture }: { onBack: () => void
 
   const showingAll = !category && !region;
 
+  const header = (
+    <>
+      <ScreenTitle title="Footprints of History" subtitle="Authentic photographs, artifacts, manuscripts and maps behind the biblical story" />
+      <Section title="Featured">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md }}>
+          {featured.map((a) => (
+            <Pressable key={a.id} onPress={() => setOpen(a)} accessibilityRole="button" accessibilityLabel={a.title} style={{ width: 200 }}>
+              <AssetImage uri={a.originalAssetUrl} alt={a.imageAlt} height={130} />
+              <Text style={st.featuredTitle} numberOfLines={2}>{a.title}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      </Section>
+
+      <Section title="Browse by category">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: space.lg }}>
+          <Pill label={`All (${eligible.length})`} on={!category} onPress={() => setCategory(null)} />
+          {CATEGORY_ORDER.filter((c) => counts[c] > 0).map((c) => (
+            <Pill key={c} label={`${CATEGORY_LABEL[c]} (${counts[c]})`} on={category === c} onPress={() => setCategory(category === c ? null : c)} />
+          ))}
+        </ScrollView>
+      </Section>
+
+      <Section title="Browse by region">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: space.lg }}>
+          {regions.map(({ region: r, assets }) => (
+            <Pill key={r} label={`${r} (${assets.length})`} on={region === r} onPress={() => setRegion(region === r ? null : r)} />
+          ))}
+        </ScrollView>
+      </Section>
+
+      <Section title={showingAll ? 'All items' : `${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`}>
+        <></>
+      </Section>
+    </>
+  );
+
   return (
     <View style={{ flex: 1 }}>
       <BackBar label="Discover" onPress={onBack} />
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} testID="footprints-home">
-        <ScreenTitle title="Footprints of History" subtitle="Authentic photographs, artifacts, manuscripts and maps behind the biblical story" />
-
-        {eligible.length === 0 ? (
+      {eligible.length === 0 ? (
+        <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} testID="footprints-home">
+          <ScreenTitle title="Footprints of History" subtitle="Authentic photographs, artifacts, manuscripts and maps behind the biblical story" />
           <StateCard icon="history" title="Nothing here yet" text="New historical material arrives with catalog updates." />
-        ) : (
-          <>
-            <Section title="Featured">
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md }}>
-                {featured.map((a) => (
-                  <Pressable key={a.id} onPress={() => setOpen(a)} accessibilityRole="button" accessibilityLabel={a.title} style={{ width: 200 }}>
-                    <AssetImage uri={a.originalAssetUrl} alt={a.imageAlt} height={130} />
-                    <Text style={st.featuredTitle} numberOfLines={2}>{a.title}</Text>
-                  </Pressable>
-                ))}
-              </ScrollView>
-            </Section>
-
-            <Section title="Browse by category">
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: space.lg }}>
-                <Pill label={`All (${eligible.length})`} on={!category} onPress={() => setCategory(null)} />
-                {CATEGORY_ORDER.filter((c) => counts[c] > 0).map((c) => (
-                  <Pill key={c} label={`${CATEGORY_LABEL[c]} (${counts[c]})`} on={category === c} onPress={() => setCategory(category === c ? null : c)} />
-                ))}
-              </ScrollView>
-            </Section>
-
-            <Section title="Browse by region">
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: space.lg }}>
-                {regions.map(({ region: r, assets }) => (
-                  <Pill key={r} label={`${r} (${assets.length})`} on={region === r} onPress={() => setRegion(region === r ? null : r)} />
-                ))}
-              </ScrollView>
-            </Section>
-
-            <Section title={showingAll ? 'All items' : `${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`}>
-              <View style={st.grid}>
-                {filtered.map((a) => (
-                  <View key={a.id} style={{ width: `${100 / cols}%`, padding: space.xs }}>
-                    <Pressable onPress={() => setOpen(a)} accessibilityRole="button" accessibilityLabel={a.title}>
-                      <AssetImage uri={a.originalAssetUrl} alt={a.imageAlt} height={cols >= 3 ? 130 : 116} />
-                      <Eyebrow tone="dim">{CATEGORY_LABEL[a.category]}</Eyebrow>
-                      <Text style={st.gridTitle} numberOfLines={2}>{a.title}</Text>
-                    </Pressable>
-                  </View>
-                ))}
-              </View>
-              {!filtered.length && <StateCard icon="history" title="Nothing in this filter yet" text="Try a different category or region." />}
-            </Section>
-
-            <Card><Text style={st.note}>{SOURCING_PROGRESS_NOTE}</Text></Card>
-          </>
-        )}
-      </ScrollView>
+        </ScrollView>
+      ) : (
+        // A real windowed list (not every asset mapped into the tree up front): only the rows near the
+        // viewport are rendered, which matters once sourcing grows this collection well past today's 60
+        // assets toward the plan's 220-asset goal. `key={cols}` forces a clean remount when the column
+        // count itself changes (FlatList's own requirement for changing numColumns at runtime).
+        <FlatList
+          key={cols}
+          testID="footprints-home"
+          data={filtered}
+          numColumns={cols}
+          keyExtractor={(a) => a.id}
+          contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }}
+          ListHeaderComponent={header}
+          ListEmptyComponent={<StateCard icon="history" title="Nothing in this filter yet" text="Try a different category or region." />}
+          ListFooterComponent={<Card style={{ marginTop: space.md }}><Text style={st.note}>{SOURCING_PROGRESS_NOTE}</Text></Card>}
+          renderItem={({ item: a }) => (
+            <View style={{ width: `${100 / cols}%`, padding: space.xs }}>
+              <Pressable onPress={() => setOpen(a)} accessibilityRole="button" accessibilityLabel={a.title}>
+                <AssetImage uri={a.originalAssetUrl} alt={a.imageAlt} height={cols >= 3 ? 130 : 116} />
+                <Eyebrow tone="dim">{CATEGORY_LABEL[a.category]}</Eyebrow>
+                <Text style={st.gridTitle} numberOfLines={2}>{a.title}</Text>
+              </Pressable>
+            </View>
+          )}
+        />
+      )}
 
       <BottomSheet visible={!!open} onClose={() => setOpen(null)} title={open?.title ?? ''} tall>
         {open && <AssetDetail asset={open} onOpenScripture={(ref) => { setOpen(null); onOpenScripture?.(ref); }} />}

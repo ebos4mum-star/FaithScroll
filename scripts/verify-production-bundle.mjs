@@ -15,7 +15,7 @@ if (!existsSync(dir)) { console.error(`verify: no such build directory ${dir}`);
 const tmp = join(root, 'admin', '.build');
 mkdirSync(tmp, { recursive: true });
 const outfile = join(tmp, 'dev-markers.mjs');
-await build({ stdin: { contents: "export * from '../../src/data/devContent'; export { default as ENTRIES } from '../../content/entries.json'; export { DRAFT_CARDS } from '../../src/heart/draftCards';", resolveDir: tmp, loader: 'ts' }, outfile, bundle: true, platform: 'node', format: 'esm', target: 'node20', logLevel: 'error', loader: { '.json': 'json' }, absWorkingDir: root, define: { __DEV__: 'true' } });
+await build({ stdin: { contents: "export * from '../../src/data/devContent'; export { default as ENTRIES } from '../../content/entries.json'; export { DRAFT_CARDS } from '../../src/heart/draftCards'; export { HISTORICAL_ASSETS } from '../../src/data/historicalAssets';", resolveDir: tmp, loader: 'ts' }, outfile, bundle: true, platform: 'node', format: 'esm', target: 'node20', logLevel: 'error', loader: { '.json': 'json' }, absWorkingDir: root, define: { __DEV__: 'true' } });
 const dev = await import(pathToFileURL(outfile).href + '?t=' + Date.now());
 rmSync(outfile, { force: true });
 
@@ -54,6 +54,17 @@ if (existsSync(bibleDir)) {
   }
 }
 for (const m of [...markers]) if (bibleText.includes(m)) markers.delete(m);
+
+// A post title that is also independently already present, verbatim, in `src/data/historicalAssets.ts`'s own
+// `modernLocation`/`ancientRegion`/`title` fields (already-shipped, production-only content with zero dependency
+// on any dev module -- it is authored from the sourcing institution's own catalog record, see that file's own
+// sourcing notes) is not a useful marker either, for the same reason the Bible-text filter above exists: that
+// text is already in every production build regardless, because it is itself true and independently sourced,
+// not because dev content leaked through. A found leak of genuinely dev-only material does not also happen to
+// be verbatim historical-asset metadata, so this does not weaken the check against anything actually dev-only.
+let assetText = '';
+for (const a of dev.HISTORICAL_ASSETS) assetText += `${a.modernLocation}\n${a.ancientRegion}\n${a.title}\n`;
+for (const m of [...markers]) if (assetText.includes(m)) markers.delete(m);
 
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = walk(dir);

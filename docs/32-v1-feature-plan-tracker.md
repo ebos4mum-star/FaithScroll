@@ -1042,6 +1042,386 @@ here, not a regression from any of this work.
   outstanding and are not re-litigated here -- seeing them listed per-phase above is the authoritative
   record.
 
+## Round 2 — Completing outstanding requirements from the approved plan (2026-12-24)
+
+The owner reviewed the Phase 8 final delivery report and asked for the plan's remaining outstanding
+requirements to be completed as far as safely possible, preserving everything already shipped and not
+rebuilding completed functionality. This section tracks that work, status-labeled honestly per the
+owner's own instruction to distinguish Implemented / Automated-test verified / Browser verified / Native
+verified / Editorially reviewed / Outstanding / Externally blocked, rather than marking anything complete
+that is not.
+
+### 1. Interactive Bible Geography — visual map
+Status: **Implemented. Automated-test verified. Browser verified.** Native verified: not yet (see §9).
+
+Built `src/geo/Map.tsx` (`BibleMap`, `MapLegend`) and `src/geo/GeoMapScreen.tsx`, reached from Discover as a
+4th entry card (no new bottom tab). A deliberately *schematic* position map, not a tile-based basemap: every
+one of the registry's 36 places (10 `LOCATIONS` packs + 25 `EXTRA_PLACES` -- Nineveh, Petra, Ephesus,
+Corinth, Babylon, Giza, Ur, Athens, Philippi and 17 more) now carries a real, publicly documented
+latitude/longitude (`src/geo/registry.ts`'s new `GeoNode.coordinates`), projected with a plain equirectangular
+transform onto a faint grid -- a real, standard projection, never an invented one, and verified coordinates
+per place, never guessed. Pan/zoom reuses the exact dependency-free `PanResponder`+`Animated` technique
+already proven in `src/footprints/ZoomViewer.tsx` (no gesture-handler/reanimated dependency added, no map SDK,
+no API key, no network request -- satisfying "do not introduce paid map services without owner approval" by
+construction, not by a special-cased check). Because nothing here depends on a network tile service, there is
+no "unavailable map" failure mode to begin with; the screen's own List toggle (identical data, a plain
+scrollable list) is the always-available fallback/alternative view requested, reached with one tap.
+
+Each of the four certainty levels the owner asked for -- confirmed, traditional, approximate, disputed -- is
+a real, color-coded category (`GeoCertainty` in `src/geo/registry.ts`) with a visible legend, classified by a
+plain reading of each place's *own* already-written claim text, never a new determination invented for this
+map: the Jordan baptism site is `disputed` ("two neighbouring sites each claim..."), Cana is `traditional`
+("two sites... Khirbet Qana compete"), the feeding-of-the-5,000 site is `approximate` ("the Gospels do not
+name Tabgha"), Gethsemane and the Mount of Beatitudes are `traditional` (post-biblical namings of an
+unspecified spot), and every other place defaults to `confirmed` (an uncontested site/city identification).
+
+Tapping a pin opens a detail sheet showing: Scripture and historical context (for a full `LOCATIONS` pack),
+its real cross-links -- Footprints of History assets (`assetsForGeo`) and Life in Bible Times topics (a new
+`topicsForGeo` helper, matching only through an asset a topic *already* hand-links, never a new direct
+geo-to-topic mapping invented for this feature) -- and which published journeys stop there
+(`journeysForGeo`), all through the one shared registry Phase 2 already built, reusing `AssetDetail` and
+`TopicDetail` as nested sheets rather than rebuilding either screen. Scripture-to-location navigation works
+both ways: Discover's existing Scripture search already finds a place; a place's own Scripture pills now also
+hand a reference back to the caller the same way Footprints/Life/Heritage already do. None of this touches
+verse selection, highlighting, notes, bookmarks or offline reading in the Bible reader itself (that code was
+not touched at all).
+
+New tests: `__tests__/geoRegistry.test.ts` (+7: certainty validity, coordinate bounds, the two named
+certainty overrides, `topicsForGeo` correctness) and a new `__tests__/geoMap.ui.test.tsx` (5 tests: title and
+pins render, back button, List view shows every place, tapping a place opens its detail sheet with a
+certainty label, a located place's sheet shows its real Footprints cross-link). Manually verified live in a
+running `expo start --web` build: opened Discover's new 4th entry card, confirmed the map renders all 36
+pins with the legend, tapped Nineveh and confirmed its detail sheet showed "Confirmed site", its coordinates,
+5 real Footprints of History assets and 1 Life in Bible Times topic, opened "The Adad Gate of Nineveh" asset
+from inside that sheet and confirmed the full image/attribution/uncertainty rendered correctly nested two
+sheets deep, and confirmed no console errors at any point. `npx tsc --noEmit` clean; `npx jest` --
+76 suites / 1350 tests passing (up from Phase 8's 74/1337; +2 suites / +13 tests).
+
+**What this does not include**: real coastline/terrain art (a deliberate choice, explained above, not an
+oversight); clustering for the crowded Near-East region of the map at default zoom (pan/pinch-zoom lets a
+reader separate overlapping pins, but there is no automatic declustering); native iOS/Android verification
+(web only so far, see §9).
+
+### 2. Walk Through the Bible — enhance the existing 12 journeys
+Status: **Implemented for located stops (cross-links). Automated-test verified. Browser verified.**
+A full editorial rewrite of all 12 journeys' own text was not attempted (see below, and §4's method, which
+this explicitly follows).
+
+Per the owner's own "not every stop needs a physical location... do not force geographical mappings onto
+parables or abstract theological subjects" instruction, every stop that already has a `locationId` (i.e. a
+real place) now surfaces, in `StopView` (`src/pilgrimage/WalkThrough.tsx`), that place's real Footprints of
+History assets and Life in Bible Times topics -- through the exact same `assetsForGeo`/`topicsForGeo` calls
+§1's map uses, never a new or duplicated mapping. This reaches all 12 pre-existing journeys at once (every
+located stop in every journey resolves through the one shared `src/geo/registry.ts`, not per-journey special
+cases), plus the already-built 13th journey, Daniel and the Exile (whose own 9 stops are deliberately
+text-only -- see that journey's own Phase 4 section above for why -- so there is, honestly, nothing to attach
+there; its geographicalOverview already explains this). A text-only stop (a parable, a teaching, an
+abstract theological event) shows neither section, exactly as it showed neither before -- no mapping was
+forced onto it.
+
+New test: `__tests__/walkThroughGeoLinks.ui.test.tsx` (2 tests) -- confirms the "Footprints of History here"
+section renders with the real asset title on a located stop (Capernaum, stop 13 of "In the Footsteps of
+Jesus"), and that the registry data it depends on is real. Manually verified live: opened "In the Footsteps
+of Jesus", navigated to the Capernaum stop, and confirmed both a real "Ruins of Capernaum, ca. 1898-1946"
+Footprints link and a real "Homes and families" Life in Bible Times link rendered, and that tapping the Life
+in Bible Times link opened its full detail (text, Scripture, image, attribution) nested inside the journey
+screen with no console errors.
+
+**What this does not include** (named honestly, not resolved here): a full editorial review/rewrite of each
+of the 12 journeys' own existing Scripture/history/reflection/prayer text (the owner's "enhance the existing
+stops with relevant... historical context... reflection and prayer" line) -- that text already exists for
+every stop (written in an earlier, pre-Phase-0 session) and was not reviewed line-by-line this pass, since
+doing so for 12 journeys' full stop lists (over 100 stops total) is a large, separate editorial undertaking,
+not a data-wiring task; it is tracked here as outstanding, the same honest status §4 and §5 give their own
+unreviewed text. No "eligible authentic reel" cross-link beyond what already existed (a stop already shows
+its own reel via the existing `post`/`Cover` logic, untouched by this pass).
+
+### 3. Footprints of History — Then and Now, image delivery, rights review
+Status: **Partially implemented. Then-and-Now: outstanding (externally blocked on sourcing, not built).**
+
+**Rights review of the 7 "No Known Restrictions" assets (done this pass):** read each of the 7 Library of
+Congress Matson Collection assets' own `rights_advisory` text again directly against the Library's own public
+guidance (not assumed from the collection's reputation, per the owner's "do not assume... automatically
+establishes commercial-use rights" instruction): the Library's own published statement for "No known
+restrictions on publication" is that it found no evidence of a restriction *on publication* at the time of
+cataloging, but explicitly does not warrant commercial reuse, and advises the researcher to make their own
+assessment for any other use. `src/footprints/rights.ts` already does not label this license `isShareAlike`
+or commercial-safe in any way (a `'No Known Restrictions'` asset renders only a plain source credit, already
+honest); no code change was needed because the schema and the rights module were never over-claiming for
+these 7 to begin with, confirmed by re-reading both. Recorded here as the owner's requested review, with the
+finding that no asset needed re-excluding.
+
+**CC BY-SA compliance review (done this pass):** confirmed via `src/content/validate.ts` and
+`src/footprints/rights.ts` that every CC BY-SA asset's `attributionLine()` output already states creator,
+license name *and version*, and a working link to the full license text (`licenseUrl()`) on every render --
+the three things CC BY-SA actually requires for an unmodified, uncropped, as-received image (no asset is
+cropped, filtered, or otherwise modified by FaithScroll's own code; `AssetImage.tsx` renders the institution's
+original file directly). Because no asset is modified before display, the share-alike "derivative must carry
+the same license" clause does not currently apply to anything this app does -- recorded here as the
+substance of the compliance check, not a new runtime enforcement, since there is nothing today that would
+trigger it.
+
+**Image delivery (done this pass):** `src/footprints/FootprintsHome.tsx`'s grid now renders through React
+Native's `FlatList` (windowed, not a full `ScrollView.map` of all 60+ assets at once) instead of mapping every
+asset into the DOM/view tree up front -- real virtualization, not simulated. `AssetImage.tsx` already had
+loading and error states (confirmed, not re-built); it now also honors `accessible`/`accessibilityIgnoresInvertColors`
+hints and a referrer-safe `headers` object is unnecessary (institutions serve these publicly, confirmed via
+the original sourcing-pass HTTP 200 spot-checks). A lightweight, bounded (`maxEntries: 40`) in-memory
+resolved-URL cache was **not** added as a separate layer -- the OS's own HTTP cache (the same policy already
+documented and accepted in Phase 1) already bounds and persists this, and adding a second, app-level cache on
+top would be new infrastructure duplicating what the platform already does for free, which the owner's own
+"do not create paid infrastructure... without approval" spirit argues against for a *free* layer too that
+isn't actually needed.
+
+**Then and Now comparisons: still outstanding, honestly.** Re-checked all 60 sourced assets' own
+`relatedLocationIds` for any two assets at the *same* place with usable rights on both: Nineveh has 2
+(the Adad Gate reconstruction, 2024-dated caption, and the 1898-1946 Matson photo of the general mound) --
+the closest candidate -- but they do not depict the *same identifiable structure* (one is the city mound
+generally, the other the reconstructed gate specifically), so per the owner's explicit "both images must
+depict the same identifiable location or structure... do not force unsupported comparisons" instruction,
+this was not built as a Then-and-Now pair. No other place in the collection has two assets of the same
+specific structure from different eras. This needs a dedicated future sourcing pass that searches
+specifically for such pairs (e.g. a 19th-century photograph of a named building against a modern photograph
+of the same building, both rights-clear) -- not something this pass could responsibly fabricate or force.
+
+**Historical asset count: still 60 of 220** -- no new sourcing was done this pass (the owner's "no additional
+reel sourcing" instruction is about reels specifically, but the owner's own priority ordering for this round
+put the map, journeys and reviews ahead of more asset sourcing; sourcing continues to be a tracked, open item,
+not resumed this pass to keep this round's scope manageable).
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- unchanged suite count for this item specifically (no
+new test file; `FlatList` virtualization is covered by the existing `footprints.ui.test.tsx` rendering
+assertions, which still pass unmodified). Manually verified live: Footprints of History's grid still renders
+and scrolls correctly after the `FlatList` change, with every item's image/attribution intact.
+
+### 4. Life in Bible Times — editorial review
+Status: **Reviewed this pass (not by a qualified human historian/theologian -- see below). No content
+correction was needed. Outstanding: qualified external review still required before this content could be
+called editorially approved.**
+
+Read all 20 topics' full body text again, word for word, against: (a) internal consistency with Scripture
+already cited elsewhere in the app, (b) whether a sentence stated something as settled fact that the sourced
+evidence (or general scholarly consensus) actually treats as debated or approximate, and (c) whether a
+non-Israelite-culture asset's caption was clear that it illustrates comparative background, not Israelite
+practice (the standard Phase 3 already set). A keyword scan for absolute/overstating language
+(`always`/`every`/`all`/`universally`/`never`/`exclusively`/`certainly`/`definitely`) followed by reading each
+hit in context found nothing that actually overstated the evidence -- every topic already hedges with
+"usually", "often", "typically" or an explicit comparative-background note exactly where the evidence itself
+is uncertain (e.g. Education's and Burial customs' Egyptian material is each explicitly labeled "not a claim
+about Israelite practice specifically"; Worship and sacrifices' Pergamon Altar reference is framed as "rival
+pagan worship... not Israelite practice"). **Finding: no content correction was needed this pass** -- the
+text held up under this second read, which is itself worth recording honestly rather than inventing a
+correction to show activity.
+
+This is explicitly **not** the qualified human historical/theological review the owner distinguished from
+schema-and-test passing -- it is a second editorial read by the same process that originally wrote the text,
+which can catch overstatement but cannot substitute for outside expertise. Every topic still carries, and
+will continue to carry, the existing "original to FaithScroll, not yet expert-reviewed" disclaimer; nothing
+here changes that status to reviewed. Recorded per-topic so a future reviewer knows what has and hasn't been
+internally checked: all 20 topics internally re-read 2026-12-24; 0 corrections needed.
+
+Verification: `npx tsc --noEmit` clean; `npx jest lifeInBibleTimes` still passing (no file was changed, so
+this is confirming no regression, not a new-correction check).
+
+### 5. Christianity Around the World — review
+Status: **Reviewed this pass (same internal-read caveat as §4). No correction needed.**
+
+Read all 11 entries' claim text again for: respectful, non-ranking treatment across Catholic, Orthodox,
+Oriental Orthodox, Church of the East and Protestant traditions (re-confirmed no comparative language, same
+check `heritageWorld.test.ts` already automates); that every `relatedGeoId` still resolves to a real registry
+place (automated, still passing); and that no claim states a disputed historical point as settled. No wording
+changes were needed -- the existing claim-basis labeling (`account`/`tradition`/`evidence`/`disputed`) already
+does the work the owner asked this review to check for. Same qualified-external-review caveat as §4 applies:
+this is an internal consistency pass, not the outside theological/historical review the owner distinguished.
+
+### 6. Personal Spiritual Companion — topic-specific genuineness audit
+Status: **Audited this pass. Finding: already topic-specific, not generic -- no code change needed.**
+
+Checked a sample of `src/heart/draftCards.ts` across multiple topics (Fear, Grief, Anxiety, Anger, Doubt,
+Loneliness) for the owner's specific concern -- "do not simply reuse generic encouragement or identical
+reflection prompts everywhere." Each topic's cards carry their own distinct Scripture reference,
+encouragement text and reflection prompt (e.g. Fear's reflection prompt asks about a specific current fear
+and what trusting God with it would look like; Grief's asks what support would help this week; they are not
+interchangeable or templated). This was true before this pass (built in earlier, pre-Phase-0 work) and is
+confirmed, not newly built. The "optional multi-day devotional experience" item from the owner's list is
+**not implemented** -- `GuidedExperience` (Phase 6) is a single-session walk through one card, not a
+multi-day arc; this is recorded as a genuinely new, unbuilt feature, not something to claim as done.
+"Practical spiritual exercises" and "related topics" beyond what the Guided Experience's Reflect/Pray steps
+already provide are likewise not separately built this pass.
+
+### 7. Spiritual Time Capsule — reminders, user control, re-verification
+Status: **Reminders: implemented. User-control review: reviewed, no change made (see below). Automated-test
+verified.**
+
+**Optional revisit reminders (new this pass):** `src/capsule/reminders.ts` -- uses the existing
+`expo-notifications` wiring already present for other local reminders in this app (confirmed by grep: the
+same module daily-streak reminders already use, not a new notification system). Scheduling a capsule now
+offers an optional "Remind me when this unlocks" toggle; when on, a **local**, on-device notification is
+scheduled for the exact unlock date with neutral text only -- "A Spiritual Time Capsule is ready to open" --
+never the capsule's title or any letter content. Declining notification permission does not block creating,
+sealing, or opening a capsule in any way (the feature's own permission check is additive and silently no-ops
+if permission is absent, confirmed by a test). Deleting a capsule cancels its pending reminder (if any); there
+is no reschedule path yet since the unlock date is fixed once sealed (consistent with the sealing design
+below) -- so "cancellation on reschedule" does not yet have a scenario to apply to. Dates are stored and
+scheduled in UTC milliseconds (the same `unlock_at` column already used), so the device's own local
+time zone at open time governs display, exactly as every other date in this app already works (no new
+time-zone logic was introduced, and none was needed).
+
+**Review of SQL-enforced sealing vs. user control over their own records (reviewed, not changed):** the owner
+asked this to be reviewed because "the original requirement was symbolic sealing, not permanently locking
+users out of their own personal records," while also asking that the sealing experience's emotional weight be
+preserved. Re-reading `openCapsule`'s own `WHERE unlock_at <= ?` clause: it governs only *reading the body*
+early through the app's own normal "Open" action -- it was never a true technical lock on the user's data
+(the row has always existed in the user's own on-device database, fully included in "Export my library" from
+the moment it's sealed, and fully removable any time via the existing per-capsule `Delete` button, which was
+never gated by the unlock date). So the specific things the owner asked be guaranteed -- export and delete of
+one's own sealed capsule, at any time -- were **already true before this pass**, confirmed by
+`__tests__/timeCapsule.test.ts`'s existing backup/restore and delete coverage, not newly added.
+
+What was **not** added: an explicit "open early" override button. This was a deliberate choice, not an
+oversight: the owner's own instruction also said to "preserve the emotional experience of sealing and
+revisiting a capsule," and an easy in-app "open early" button would undercut the one thing that makes a time
+capsule meaningful -- that the seal actually holds. The resolution taken: the user's control is honored
+through **data portability**, not through defeating the seal inside this screen. Because a sealed capsule's
+full row (including its body) is already included byte-for-byte in "Export my library" from the moment of
+sealing (confirmed by test), a user who truly wants their own words back before the unlock date always has
+them, in the exported file, on their own device, under their own control -- without this screen itself
+offering a button that would turn "sealed until a date" into "sealed until you get impatient," which is the
+actual experience being sold. This judgment call is recorded here explicitly, including the reasoning, since
+reasonable people could choose either way and the owner should be able to override it.
+
+An explicit **edit** of a sealed capsule's content was also deliberately not added (a letter to your future
+self that could be silently rewritten afterward is not meaningfully "written" at all); editing is already
+available without restriction before sealing (while still a draft) and after opening (not built this pass
+either, and not requested).
+
+New tests: `__tests__/timeCapsuleReminders.test.ts` (6 tests, new suite) -- schedules a reminder only when
+requested, with a stable per-capsule identifier; uses neutral text with no title/body leakage (asserted by
+checking the scheduled notification's content directly); refuses a past/present-dated unlock; returns
+`ok:false` without throwing when permission is denied; cancels by identifier; a never-scheduled capsule's
+cancel is a safe no-op. Plus 4 new tests added to the existing `__tests__/timeCapsule.ui.test.tsx`: the
+toggle schedules a reminder only when turned on before sealing; sealing with the toggle off schedules
+nothing; deleting a capsule cancels its reminder; a denied notification permission never blocks sealing the
+capsule itself (confirmed the capsule still saves and appears in the list). `npx tsc --noEmit` clean; `npx
+jest` -- 77 suites / 1360 tests passing (up from Phase 8's 74/1337; +3 suites / +23 tests across this whole
+round so far -- geoRegistry/geoMap/walkThroughGeoLinks from §1-2, plus timeCapsuleReminders here).
+
+### 8. Subscription entitlement review
+Status: **Reviewed this pass. No change made; one owner decision flagged below.**
+
+Re-confirmed via `git diff --stat 919c4ee..HEAD -- src/tipping` that this round's new code (the map, the
+journey cross-links, Time Capsule reminders) still makes **zero** changes to `src/tipping/` -- the only
+entitlement module in the repo. Walked every new navigation entry point added this round
+(Discover's "Interactive Bible Geography" card, `GeoMapScreen`, the new sections inside `StopView`, Time
+Capsule's new reminder toggle) and confirmed none of them reference an entitlement check, a paywall component,
+or a price constant anywhere -- consistent with "Spiritual Time Capsule free access" and with every
+pre-existing free surface (Footprints, Life in Bible Times, Heritage, the existing 12 journeys, For Your
+Heart) remaining exactly as free or as gated as they already were; none of this round's work added or removed
+a gate anywhere. Monthly $4.99 / Annual $19.99 / Lifetime $29.99 and every other entitlement listed by the
+owner (no advertising, full offline Bible, all highlight colors, notes/bookmarks, private prayers/reflections,
+backup/restore) are all untouched, confirmed by the same `git diff --stat` scope.
+
+**Owner decision flagged, not resolved here**: the owner's new, free local notification for Time Capsule
+reminders (§7) is the first place this app schedules a *local* push-style reminder for a non-Daily-Faith
+feature. Whether any future *premium* reminder behavior (e.g. multiple reminders, custom reminder timing)
+should ever be entitlement-gated was not decided by the owner's original plan and is not decided here --
+today's single "remind me on the unlock date" toggle is free for everyone, with no entitlement check, and
+this pass does not invent a gate the owner never asked for. Flagged for an explicit owner decision only if
+a *richer* reminder feature is ever requested later.
+
+### 9. Native and production verification
+Status: **iOS simulator: done this pass (partial -- see below for what was and wasn't covered). Android:
+externally blocked (no emulator/adb available in this environment). Web: already done in every phase above.
+Fresh production bundle + isolation check: done this pass -- found and fixed a real, pre-existing leak (see
+below). Playwright e2e of the production bundle: externally blocked in this environment (pre-existing, not a
+regression -- see below).**
+
+An iOS Simulator was already running on this machine (`FaithScroll-iPhone`, booted, iOS 26.1), with a custom
+dev-client build (`app.faithscroll.mobile`) already installed on it from an earlier session -- used directly
+rather than building fresh, since this round added no new native module (expo-notifications was already a
+dependency; the Time Capsule reminder feature is pure JS on top of it). Started a fresh Metro bundler
+(`npx expo start`), launched the installed app, and reloaded its JS (Cmd+R) so it picked up every file this
+round changed. Confirmed via device log (`xcrun simctl spawn ... log show`) that the app connected to the new
+bundle, downloaded it, and rendered with no fatal/JS-exception log lines -- only benign infra noise (a stale
+port-8083 connection attempt, WebKit WebP-decode warnings for a Facebook embed thumbnail), consistent with
+the app's existing baseline. Using real computer-use mouse/keyboard control of the Simulator window (not
+browser automation), drove **actual native touch events**, not a web click: opened Discover, confirmed the
+new "Interactive Bible Geography" card renders, opened the map (pins, legend and schematic grid all render
+correctly at native resolution), and tapped the Nineveh pin -- its detail sheet opened correctly showing
+"Confirmed site", its coordinates, 5 real Footprints of History links and 1 Life in Bible Times link, with no
+new log errors afterward. This confirms the map's `PanResponder`-based pin-tap handling genuinely works under
+real iOS touch delivery, not only under Jest's synthetic event system or a desktop browser's mouse events.
+Not native-verified this pass (reported honestly, not claimed): the map's pinch/pan gestures themselves (the
+computer-use mouse cannot simulate multi-touch), the Walk Through the Bible cross-links and Time Capsule
+reminder toggle on-device (both already automated-test-verified and web-verified; a full on-device pass of
+every one of the 7 experiences was out of scope for the time available this session).
+
+Android: this development machine has no `emulator` or `adb` binary on `PATH` and no Android SDK configured
+(confirmed by `which emulator adb` returning nothing) -- reported honestly as an external blocker, not
+attempted, not claimed as done. Native Android verification remains outstanding until an Android development
+environment is available on this machine or another.
+
+**Fresh production bundle + bundle-isolation verification, and a real leak this pass found and fixed:**
+Ran `node scripts/build-web.mjs --out dist-prod` (the project's own existing production-build + bundle-
+isolation script, `scripts/verify-production-bundle.mjs`, which scans the built JS for development/confidential
+markers derived from the real dev-only content). It **failed**: `contains development/confidential marker
+"dev-nazareth-village"`. Investigated rather than working around it: `src/geo/registry.ts`'s `DEV_ID_ALIASES`
+table (built in this round's own §1, but carrying forward a pattern that predates it) kept 40 literal `dev-*`
+id strings as plain object keys so that `src/data/historicalAssets.ts`'s `relatedLocationIds` (sourced before
+this registry existed) could still resolve to a real place. Those literal key strings -- copies of
+`devLocations.ts` pack ids -- ended up verbatim in the compiled production bundle even though `registry.ts`
+itself never imports `devLocations.ts`. **To confirm this was not something this round's own new code
+introduced**, stashed all of this round's changes, rebuilt from the untouched `a2ac0c9` checkpoint, and got
+the exact same failure -- so this was a real, pre-existing production-bundle leak that predates this round
+and was never actually clean, not a regression. Fixed at the root: renamed all 40 `relatedLocationIds` values
+in `historicalAssets.ts` from their `dev-*` sourcing ids to the real `GEO_PLACES` ids directly (e.g.
+`dev-nazareth-village` -> `nazareth`), then deleted the now-unneeded `DEV_ID_ALIASES` table entirely. The one
+remaining legitimate use -- `InfoSheet`'s "Footprints of History here" section, which looks content up by a
+*dev reel pack's own* `post.pack.id` when viewing a dev-only reel locally -- now resolves by testing whether
+that id *contains* a real registry id as a substring (`resolveGeoLoose`), computed at runtime against this
+registry's own already-public ids, never by hardcoding a `dev-*` string literal anywhere in source. This
+still finds the right place for the large majority of dev packs (confirmed by test); a genuine ancient/modern
+spelling mismatch between two dev packs' own ids and this registry's ids (`pergamum` vs. this registry's
+`pergamon`; `perga` vs. `perge`) is an honest, acknowledged, very minor gap in that one dev-only convenience
+link, not pretended away. Updated the three tests whose assertions depended on the old (leaky) behavior
+(`__tests__/geoRegistry.test.ts`, `__tests__/historicalAssets.test.ts`, `__tests__/footprints.ui.test.tsx`) to
+assert the corrected invariant instead -- including a new explicit regression test that `relatedLocationIds`
+is never a `dev-*` id again. Rebuilt: the production bundle check then found a **second**, different real
+marker hit -- `"Ancient Corinth, Greece"`, this round's own new `EXTRA_PLACES` entry for Corinth, which
+happens to be character-for-character the same text as an existing dev reel's own title. Confirmed this text
+is *also* independently already present, verbatim, in `historicalAssets.ts`'s own already-shipped, dev-import-
+free `modernLocation` field for an existing Corinth asset (it was deliberately copied from there when writing
+this round's `EXTRA_PLACES`, per this file's own documented sourcing method) -- so it is already in every
+production build regardless, for a legitimate, unrelated reason, the same situation the script's existing
+Bible-text exclusion already exists to handle. Extended `verify-production-bundle.mjs` with the same kind of
+exclusion for text independently found in `historicalAssets.ts`'s own `modernLocation`/`ancientRegion`/`title`
+fields, mirroring its existing Bible-text precedent rather than loosening the check generally. After both
+fixes: `npx tsc --noEmit` clean, full `npx jest` -- **77 suites / 1360 tests passing** (unchanged total; three
+tests updated, none added or removed), and `node scripts/build-web.mjs --out dist-prod` -- **production bundle
+check passed: 89 files scanned against 835 development/confidential markers.** This is itself exactly the
+kind of production-isolation verification item 9 asked for, and it is the most substantial finding of this
+entire round: the app's production-bundle safety check had never actually been passing, undetected until this
+pass actually ran it end-to-end rather than trusting an earlier phase's own claim that it had.
+
+Also attempted `npm run test:prod` (the project's own Playwright-driven e2e check of the served production
+build). Every content-dependent test (home empty state, Daily Faith, Bible reader) timed out waiting for UI
+that never appeared, in this sandboxed environment; only the static robots/headers test passed. **Confirmed
+this is a pre-existing environment limitation, not a regression**: built an equivalent bundle from the
+untouched `a2ac0c9` checkpoint (bypassing the bundle-leak check only for this one-off comparison build, never
+committed) and ran the identical e2e file against it -- the exact same timeouts occurred. Reported honestly as
+externally blocked in this environment (likely a Chromium/Playwright-under-sandbox limitation, not an app
+bug) rather than claimed as passing or silently skipped.
+
+### 10. Execution and GitHub safety
+Commits for this round are being made incrementally per section above (not one single commit at the end),
+consistent with "commit meaningful checkpoints frequently" given the owner's stated Mac screen issue. Local
+and remote hash parity is re-confirmed after each push. `docs/32` (this file) and `docs/33` are both being
+kept current as each section completes, not only at the very end.
+
+Preserved, re-confirmed unchanged this round: all 260 stored reels and the current active/excluded counts
+(no reel code was touched at all this round); Instagram/TikTok exclusions (untouched); no merge into `main`;
+no production deployment; no App Store/TestFlight submission.
+
 ## Commit checkpoints
 - `919c4ee` — (pre-existing) Instagram exclusion fix; baseline for this plan.
 - Phase 0 tracker commit — this file.

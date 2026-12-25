@@ -9,6 +9,7 @@ jest.setTimeout(30000);
 import { FootprintsHome } from '../src/footprints/FootprintsHome';
 import { AssetDetail } from '../src/footprints/AssetDetail';
 import { HISTORICAL_ASSETS } from '../src/data/historicalAssets';
+import { LOCATIONS } from '../src/data/locations';
 
 describe('Footprints of History: landing screen', () => {
   it('renders without crashing and shows the collection title, a featured item and category filters', async () => {
@@ -46,11 +47,11 @@ describe('Footprints of History: asset detail', () => {
     }
   });
 
-  it('shows a "related location" block, resolved through the Phase 2 shared geo registry, for an asset whose relatedLocationIds only reference a dev-only id', async () => {
-    const devOnly = HISTORICAL_ASSETS.find((a) => a.relatedLocationIds?.length && a.relatedLocationIds.every((id) => id.startsWith('dev-')));
-    expect(devOnly).toBeDefined();
-    await render(<AssetDetail asset={devOnly!} />);
-    expect(await screen.findByText(devOnly!.title)).toBeTruthy();
+  it('shows a "related location" block, resolved through the Phase 2 shared geo registry, for an asset whose relatedLocationIds reference a real geo registry place with no full LOCATIONS pack (an EXTRA_PLACES-only id)', async () => {
+    const extraPlaceOnly = HISTORICAL_ASSETS.find((a) => a.relatedLocationIds?.length && !(a.relatedLocationIds[0] in LOCATIONS));
+    expect(extraPlaceOnly).toBeDefined();
+    await render(<AssetDetail asset={extraPlaceOnly!} />);
+    expect(await screen.findByText(extraPlaceOnly!.title)).toBeTruthy();
     expect(await screen.findByText('Related location')).toBeTruthy();
   });
 

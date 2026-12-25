@@ -11,6 +11,18 @@ import type { SqlDb } from '../src/db/types';
 import type { Stores } from '../src/db/open';
 import { POSTS } from '../src/data/posts';
 import { CapsuleHome } from '../src/capsule/CapsuleScreens';
+import type { CapsuleReminderAdapter } from '../src/capsule/reminders';
+import { Alert } from '../src/ui/alert';
+
+function fakeReminderAdapter(granted = true): CapsuleReminderAdapter & { scheduled: string[]; cancelled: string[] } {
+  const scheduled: string[] = []; const cancelled: string[] = [];
+  return {
+    scheduled, cancelled,
+    async requestPermission() { return granted; },
+    async scheduleAt(_date, _title, _body, identifier) { scheduled.push(identifier); },
+    async cancel(identifier) { cancelled.push(identifier); },
+  };
+}
 
 function memoryDb(raw = new DatabaseSync(':memory:')): SqlDb {
   return {
@@ -32,7 +44,7 @@ async function freshStores(): Promise<Stores> {
 async function tick() { await new Promise((r) => setTimeout(r, 0)); }
 // Lets any state update still in flight from the previous test (e.g. a reload() promise resolving late)
 // settle before the next test's render, so RNTL's automatic unmount never races a pending setState.
-afterEach(async () => { await tick(); await tick(); });
+afterEach(async () => { await tick(); await tick(); jest.restoreAllMocks(); });
 
 describe('CapsuleHome (docs/32 Phase 7, manual-UI regression)', () => {
   it('shows the empty state, then composes and seals a new capsule', async () => {
@@ -107,5 +119,74 @@ describe('CapsuleHome (docs/32 Phase 7, manual-UI regression)', () => {
     fireEvent.press(await screen.findByText('Future letter'));
     expect(await screen.findByText(/Sealed until/)).toBeTruthy();
     expect(screen.queryByText('SECRET CONTENT')).toBeNull();
+  });
+
+  it('schedules a reminder only when the optional toggle is turned on before sealing', async () => {
+    const stores = await freshStores();
+    const adapter = fakeReminderAdapter();
+    await render(<CapsuleHome stores={stores} reminderAdapter={adapter} />);
+    fireEvent.press(screen.getByLabelText('Write a new time capsule'));
+    await tick();
+    fireEvent.changeText(await screen.findByLabelText('Time capsule title'), 'With a reminder');
+    await tick();
+    fireEvent.changeText(screen.getByLabelText('Time capsule letter'), 'Remind me please.');
+    await tick();
+    fireEvent.press(screen.getByLabelText('1 month'));
+    await tick();
+    fireEvent.press(screen.getByLabelText('Remind me when this unlocks'));
+    await tick();
+    fireEvent.press(screen.getByLabelText('Seal this time capsule'));
+    await tick();
+    expect(adapter.scheduled.length).toBe(1);
+  });
+
+  it('never schedules a reminder when the toggle is left off', async () => {
+    const stores = await freshStores();
+    const adapter = fakeReminderAdapter();
+    await render(<CapsuleHome stores={stores} reminderAdapter={adapter} />);
+    fireEvent.press(screen.getByLabelText('Write a new time capsule'));
+    await tick();
+    fireEvent.changeText(await screen.findByLabelText('Time capsule title'), 'No reminder');
+    await tick();
+    fireEvent.changeText(screen.getByLabelText('Time capsule letter'), 'No reminder please.');
+    await tick();
+    fireEvent.press(screen.getByLabelText('1 month'));
+    await tick();
+    fireEvent.press(screen.getByLabelText('Seal this time capsule'));
+    await tick();
+    expect(adapter.scheduled.length).toBe(0);
+  });
+
+  it('cancels a capsule\'s reminder when it is deleted', async () => {
+    const stores = await freshStores();
+    const adapter = fakeReminderAdapter();
+    await stores.library.importCapsules([{ uid: 'to-delete', title: 'Delete me', body: 'bye', scriptureRef: null, unlockAt: Date.now() + 1000 * 60 * 60 * 24 * 30, createdAt: Date.now(), openedAt: null }]);
+    jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => void buttons?.find((b) => b.text === 'Delete')?.onPress?.());
+    await render(<CapsuleHome stores={stores} reminderAdapter={adapter} />);
+    fireEvent.press(await screen.findByText('Delete me'));
+    await tick();
+    fireEvent.press(screen.getByLabelText('Delete'));
+    await tick();
+    expect(adapter.cancelled).toContain('faithscroll.reminder.capsule.to-delete');
+  });
+
+  it('a denied notification permission never blocks sealing the capsule itself', async () => {
+    const stores = await freshStores();
+    const adapter = fakeReminderAdapter(false);
+    await render(<CapsuleHome stores={stores} reminderAdapter={adapter} />);
+    fireEvent.press(screen.getByLabelText('Write a new time capsule'));
+    await tick();
+    fireEvent.changeText(await screen.findByLabelText('Time capsule title'), 'Still works');
+    await tick();
+    fireEvent.changeText(screen.getByLabelText('Time capsule letter'), 'Sealed anyway.');
+    await tick();
+    fireEvent.press(screen.getByLabelText('1 month'));
+    await tick();
+    fireEvent.press(screen.getByLabelText('Remind me when this unlocks'));
+    await tick();
+    fireEvent.press(screen.getByLabelText('Seal this time capsule'));
+    await tick();
+    expect(await screen.findByText('Still works')).toBeTruthy();
+    expect(adapter.scheduled.length).toBe(0);
   });
 });

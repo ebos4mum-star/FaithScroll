@@ -10,11 +10,16 @@ import { JOURNEYS, PUBLISHED_JOURNEYS, journeyById, journeysForEvent, journeySto
 import { completeStop, computeAchievements, journeyCompletion, loadPilgrimage, startJourney, type PilgrimageState } from './progress';
 import { eventById } from './events';
 import { ClaimBlock, Para, PrayerBlock, PubSection, ScriptureEntry } from '../feed/Publication';
-import { Button, Card, Cover, Empty, Pill } from '../ui/kit';
+import { BottomSheet, Button, Card, Cover, Empty, Pill } from '../ui/kit';
 import { usableCoverImage } from '../content/coverImage';
 import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { NoteSheet } from '../notes/NoteSheet';
+import { assetsForGeo, topicsForGeo } from '../geo/registry';
+import { AssetDetail } from '../footprints/AssetDetail';
+import { TopicDetail } from '../life/TopicDetail';
+import type { HistoricalAsset } from '../types';
+import type { LifeTopic } from '../life/topics';
 
 const STATUS_LABEL = { documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain' } as const;
 const STATUS_NOTE = {
@@ -146,6 +151,8 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
   const journey = journeyById(journeyId);
   const [state, setState] = useState<PilgrimageState | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [openAsset, setOpenAsset] = useState<HistoricalAsset | null>(null);
+  const [openTopic, setOpenTopic] = useState<LifeTopic | null>(null);
   useEffect(() => { loadPilgrimage(stores.repo).then(setState).catch(() => {}); }, [stores]);
   if (!journey) return <Empty text="This journey could not be opened." />;
   const stop = journey.stops[stopIndex];
@@ -170,6 +177,10 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
     : (event?.scriptureRefs.map((reference, i) => ({ reference, summary: i === 0 ? event.summary ?? '' : '' })) ?? []);
   const title = event && event.id !== stop.locationId ? event.title : pack?.name ?? event?.title ?? 'This lesson';
   const primaryRef = scripture[0]?.reference ?? event?.scriptureRefs[0];
+  // Cross-feature connections (docs/32 "enhance existing journeys"): resolved through the one shared geo
+  // registry a located stop's own pack id already is a key into -- never a new, invented mapping per stop.
+  const geoAssets = pack ? assetsForGeo(pack.id) : [];
+  const geoTopics = pack ? topicsForGeo(pack.id) : [];
   return (
     <View>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${journey.title}`} style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>{journey.title}</Text></Pressable>
@@ -208,6 +219,24 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
           {otherJourneys.length > 0 && <Text style={s.fine}>Also part of: {otherJourneys.map((j) => j.title).join(', ')}.</Text>}
         </PubSection>
       )}
+      {geoAssets.length > 0 && (
+        <PubSection title="Footprints of History here">
+          {geoAssets.map((a) => (
+            <Pressable key={a.id} onPress={() => setOpenAsset(a)} accessibilityRole="button" accessibilityLabel={`Open historical asset: ${a.title}`} style={s.crossLinkRow}>
+              <Icon name="pin" size={14} color={colors.gold} /><Text style={s.crossLinkText}>{a.title}</Text>
+            </Pressable>
+          ))}
+        </PubSection>
+      )}
+      {geoTopics.length > 0 && (
+        <PubSection title="Life in Bible Times here">
+          {geoTopics.map((t) => (
+            <Pressable key={t.id} onPress={() => setOpenTopic(t)} accessibilityRole="button" accessibilityLabel={`Open Life in Bible Times topic: ${t.title}`} style={s.crossLinkRow}>
+              <Icon name={t.icon} size={14} color={colors.gold} /><Text style={s.crossLinkText}>{t.title}</Text>
+            </Pressable>
+          ))}
+        </PubSection>
+      )}
       {(pack?.reflection || (!pack && event?.reflection)) && <PubSection title="Reflect"><Para italic>{pack?.reflection ?? event?.reflection}</Para></PubSection>}
       {pack && (
         <PubSection title="Remember">
@@ -223,6 +252,12 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
       {noteOpen && primaryRef && (
         <NoteSheet post={null} passage={{ reference: primaryRef, post }} repo={stores.repo} onClose={() => setNoteOpen(false)} onChanged={() => {}} />
       )}
+      <BottomSheet visible={!!openAsset} onClose={() => setOpenAsset(null)} title={openAsset?.title ?? ''} tall>
+        {openAsset && <AssetDetail asset={openAsset} />}
+      </BottomSheet>
+      <BottomSheet visible={!!openTopic} onClose={() => setOpenTopic(null)} title={openTopic?.title ?? ''} tall>
+        {openTopic && <TopicDetail topic={openTopic} />}
+      </BottomSheet>
       <View style={s.stopActions}>
         {!done && <Button label="Complete stop" onPress={() => void complete()} />}
         {done && !isLast && <Button label="Next destination ›" onPress={() => onChangeStop(stopIndex + 1)} />}
@@ -314,6 +349,8 @@ const s = lazyStyles(() => StyleSheet.create({
   modernName: { color: colors.textDim, fontSize: type.small, fontStyle: 'italic' },
   mapLink: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
   mapLinkText: { color: colors.gold, fontWeight: '700', fontSize: type.small },
+  crossLinkRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingVertical: space.xs },
+  crossLinkText: { color: colors.text, fontSize: type.small, textDecorationLine: 'underline' },
   statusNote: { color: colors.textFaint, fontSize: type.caption, lineHeight: 17 },
   bullet: { flexDirection: 'row', gap: space.md, marginBottom: space.md, alignItems: 'flex-start' },
   bulletText: { flex: 1, color: colors.text, fontSize: type.body, lineHeight: 21 },

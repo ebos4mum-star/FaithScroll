@@ -7,6 +7,7 @@ import { Alert } from '../ui/alert';
 import { Button, Card, Empty, Pill } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, radius, space, type } from '../theme';
+import { cancelCapsuleReminder, expoCapsuleReminderAdapter, scheduleCapsuleReminder, type CapsuleReminderAdapter } from './reminders';
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Owner-approved presets (docs/32 Phase 7): a simple duration picker, not a full date picker -- kept free, no
@@ -20,18 +21,18 @@ type CapsuleView = 'list' | 'compose' | { detail: string };
 /** Spiritual Time Capsule (docs/32 Phase 7): write a private letter to your future self today, sealed until a
  * chosen date. Free for everyone -- this screen never checks an entitlement. Reuses the same on-device
  * storage as every other personal-library feature; nothing here is ever sent anywhere. */
-export function CapsuleHome({ stores, onOpenScripture }: { stores: Stores; onOpenScripture?: (ref: string) => void }) {
+export function CapsuleHome({ stores, onOpenScripture, reminderAdapter }: { stores: Stores; onOpenScripture?: (ref: string) => void; reminderAdapter?: CapsuleReminderAdapter }) {
   const [view, setView] = useState<CapsuleView>('list');
   const [list, setList] = useState<TimeCapsuleEntry[]>([]);
   const [loaded, setLoaded] = useState(false);
   const reload = React.useCallback(() => { stores.library.listCapsules().then((l) => { setList(l); setLoaded(true); }).catch(() => setLoaded(true)); }, [stores]);
   React.useEffect(reload, [reload]);
 
-  if (view === 'compose') return <CapsuleCompose stores={stores} onDone={() => { reload(); setView('list'); }} onCancel={() => setView('list')} />;
+  if (view === 'compose') return <CapsuleCompose stores={stores} reminderAdapter={reminderAdapter} onDone={() => { reload(); setView('list'); }} onCancel={() => setView('list')} />;
   if (typeof view === 'object') {
     const entry = list.find((e) => e.uid === view.detail);
     if (!entry) { setView('list'); return null; }
-    return <CapsuleDetail stores={stores} entry={entry} onOpenScripture={onOpenScripture} onChanged={reload} back={() => setView('list')} />;
+    return <CapsuleDetail stores={stores} entry={entry} reminderAdapter={reminderAdapter} onOpenScripture={onOpenScripture} onChanged={reload} back={() => setView('list')} />;
   }
 
   const now = Date.now();
@@ -74,11 +75,12 @@ function Group({ title, entries, onOpen }: { title: string; entries: TimeCapsule
   );
 }
 
-function CapsuleCompose({ stores, onDone, onCancel }: { stores: Stores; onDone: () => void; onCancel: () => void }) {
+function CapsuleCompose({ stores, reminderAdapter, onDone, onCancel }: { stores: Stores; reminderAdapter?: CapsuleReminderAdapter; onDone: () => void; onCancel: () => void }) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [scriptureRef, setScriptureRef] = useState('');
   const [presetMs, setPresetMs] = useState<number | null>(null);
+  const [remind, setRemind] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const refValid = !scriptureRef.trim() || !!parseRef(scriptureRef.trim());
   const save = async () => {
@@ -86,7 +88,11 @@ function CapsuleCompose({ stores, onDone, onCancel }: { stores: Stores; onDone: 
     if (!presetMs) { setErr('Choose when this should unlock.'); return; }
     if (!refValid) { setErr('That does not look like a Scripture reference (e.g. "John 3:16").'); return; }
     try {
-      await stores.library.createCapsule({ title, body, scriptureRef: scriptureRef.trim() || null, unlockAt: Date.now() + presetMs });
+      const unlockAt = Date.now() + presetMs;
+      const entry = await stores.library.createCapsule({ title, body, scriptureRef: scriptureRef.trim() || null, unlockAt });
+      // Reminders are purely additive and never block sealing: a denied permission or scheduling failure
+      // here is swallowed, not surfaced as an error, since the capsule itself already saved successfully.
+      if (remind) await scheduleCapsuleReminder(reminderAdapter ?? expoCapsuleReminderAdapter(), entry.uid, unlockAt).catch(() => ({ ok: false }));
       onDone();
     } catch (e) { setErr((e as Error).message); }
   };
@@ -100,6 +106,10 @@ function CapsuleCompose({ stores, onDone, onCancel }: { stores: Stores; onDone: 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         {PRESETS.map(([label, ms]) => <Pill key={label} label={label} on={presetMs === ms} onPress={() => setPresetMs(ms)} />)}
       </View>
+      <Pressable onPress={() => setRemind((r) => !r)} accessibilityRole="button" accessibilityLabel="Remind me when this unlocks" accessibilityState={{ checked: remind }} style={s.reminderRow}>
+        <Icon name={remind ? 'check' : 'hourglass'} size={16} color={remind ? colors.gold : colors.textFaint} />
+        <Text style={s.reminderText}>Remind me when this unlocks (optional)</Text>
+      </Pressable>
       {err && <Text style={s.err} accessibilityLiveRegion="polite">{err}</Text>}
       <View style={{ flexDirection: 'row', marginTop: space.md }}>
         <Button label="Seal this time capsule" disabled={!title.trim() || !body.trim()} onPress={() => void save()} />
@@ -109,10 +119,14 @@ function CapsuleCompose({ stores, onDone, onCancel }: { stores: Stores; onDone: 
   );
 }
 
-function CapsuleDetail({ stores, entry, onOpenScripture, onChanged, back }: { stores: Stores; entry: TimeCapsuleEntry; onOpenScripture?: (ref: string) => void; onChanged: () => void; back: () => void }) {
+function CapsuleDetail({ stores, entry, reminderAdapter, onOpenScripture, onChanged, back }: { stores: Stores; entry: TimeCapsuleEntry; reminderAdapter?: CapsuleReminderAdapter; onOpenScripture?: (ref: string) => void; onChanged: () => void; back: () => void }) {
   const canOpen = entry.unlockAt <= Date.now();
   const open = async () => { await stores.library.openCapsule(entry.uid); onChanged(); };
-  const del = () => Alert.alert('Delete this time capsule?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await stores.library.deleteCapsule(entry.uid); onChanged(); back(); } }]);
+  const del = () => Alert.alert('Delete this time capsule?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => {
+    await stores.library.deleteCapsule(entry.uid);
+    await cancelCapsuleReminder(reminderAdapter ?? expoCapsuleReminderAdapter(), entry.uid).catch(() => {});
+    onChanged(); back();
+  } }]);
   return (
     <View>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to Time Capsule" style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space.md }}>
@@ -160,4 +174,6 @@ const s = lazyStyles(() => StyleSheet.create({
   body: { color: colors.text, fontSize: type.body, lineHeight: 22, marginVertical: space.sm },
   scriptureBtn: { flexDirection: 'row', alignItems: 'center' },
   scriptureT: { color: colors.textDim, fontSize: type.small, marginLeft: space.xs },
+  reminderRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.sm },
+  reminderText: { color: colors.textDim, fontSize: type.small },
 }));
