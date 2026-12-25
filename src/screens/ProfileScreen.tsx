@@ -306,11 +306,11 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const exportAll = async () => {
-    const [notes, reflections, sp, st_, daily, mine, timeCapsule] = await Promise.all([stores.repo.exportNotes(), stores.library.listReflections(), stores.library.savedPrayers(), stores.repo.getUserStates(), stores.library.listDays(1000), stores.wall.myRequests(), stores.library.listCapsules()]);
+    const [notes, reflections, sp, st_, daily, mine, timeCapsule, multiDay] = await Promise.all([stores.repo.exportNotes(), stores.library.listReflections(), stores.library.savedPrayers(), stores.repo.getUserStates(), stores.library.listDays(1000), stores.wall.myRequests(), stores.library.listCapsules(), stores.library.listMultiDay()]);
     const rs = await loadReaderState(stores.repo);
     const pilgrimage = await loadPilgrimage(stores.repo);
     const heart = await loadHeart(stores.repo);
-    const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine, bible: { highlights: rs.highlights, bookmarks: rs.bookmarks }, pilgrimage, heart, timeCapsule });
+    const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine, bible: { highlights: rs.highlights, bookmarks: rs.bookmarks }, pilgrimage, heart, timeCapsule, multiDay });
     // PR-13: delivered as a real file (share sheet / download), so size is no longer a truncation risk. Text sharing is only the fallback.
     const how = await shareText('FaithScroll library backup', json, 'faithscroll-library.json');
     setExportMsg(how === 'text' ? 'File sharing is unavailable here, so the backup was shared as text. Very long text can be cut off by some apps; use Restore on a spare copy to confirm it is complete.' : how === 'failed' ? 'Could not export. Nothing was changed.' : how === 'download' ? 'Backup downloaded.' : null);
@@ -323,6 +323,7 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
       const d = await stores.library.importDays(lib.daily);
       const m = await stores.wall.importMine(lib.myPrayerRequests);
       const tc = lib.timeCapsule ? await stores.library.importCapsules(lib.timeCapsule) : 0;
+      if (lib.multiDay) await stores.library.importMultiDay(lib.multiDay);
       for (const id of lib.savedPrayers) await stores.library.savePrayer(id);
       for (const id of lib.savedPosts) await stores.repo.setUserState(id, { saved: true });
       if (lib.bible) { // merge: restored marks never remove the ones already here

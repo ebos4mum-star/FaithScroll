@@ -1,6 +1,6 @@
 import type { NoteRecord } from '../notes/types';
 import { buildBackup, parseBackup, BackupError } from '../notes/backup';
-import type { ReflectionRecord, DayProgress, TimeCapsuleEntry } from '../db/library';
+import type { ReflectionRecord, DayProgress, TimeCapsuleEntry, MultiDayProgress } from '../db/library';
 import type { PrayerRequest } from '../prayer/contracts';
 import { cleanBookmarks, cleanHighlights, type Bookmark, type Hue } from '../scripture/readerState';
 import { cleanPilgrimageState, type PilgrimageState } from '../pilgrimage/progress';
@@ -24,6 +24,8 @@ export interface Library {
   heart?: HeartState;
   /** Spiritual Time Capsule entries. Optional so older backups still restore. */
   timeCapsule?: TimeCapsuleEntry[];
+  /** For Your Heart multi-day spiritual experience progress. Optional so older backups still restore. */
+  multiDay?: MultiDayProgress[];
 }
 
 /** One JSON file with everything personal. Viewing history is deliberately excluded (it is private browsing data). */
@@ -53,5 +55,8 @@ export function parseLibraryBackup(text: string): Library {
   const timeCapsule = arr<Partial<TimeCapsuleEntry>>(d.timeCapsule)
     .filter((c) => typeof c.uid === 'string' && typeof c.title === 'string' && typeof c.body === 'string' && c.body.trim() && typeof c.unlockAt === 'number')
     .map((c) => ({ uid: c.uid!, title: c.title!.slice(0, 200), body: c.body!.slice(0, 20000), scriptureRef: typeof c.scriptureRef === 'string' ? c.scriptureRef : null, unlockAt: Number(c.unlockAt), createdAt: Number(c.createdAt) || 0, openedAt: typeof c.openedAt === 'number' ? c.openedAt : null, openedEarly: c.openedEarly === true }));
-  return { notes, reflections, daily, myPrayerRequests: mine, savedPrayers: strs(d.savedPrayers), savedPosts: strs(d.savedPosts), bible: { highlights: cleanHighlights((d.bible as { highlights?: unknown } | undefined)?.highlights), bookmarks: cleanBookmarks((d.bible as { bookmarks?: unknown } | undefined)?.bookmarks) }, pilgrimage: cleanPilgrimageState(d.pilgrimage), heart: cleanHeartState(d.heart), timeCapsule };
+  const multiDay = arr<Partial<MultiDayProgress>>(d.multiDay)
+    .filter((m) => typeof m.topicId === 'string')
+    .map((m) => ({ topicId: m.topicId!, startedAt: Number(m.startedAt) || 0, completedDays: arr<unknown>(m.completedDays).filter((x): x is number => typeof x === 'number'), lastActivityAt: Number(m.lastActivityAt) || 0 }));
+  return { notes, reflections, daily, myPrayerRequests: mine, savedPrayers: strs(d.savedPrayers), savedPosts: strs(d.savedPosts), bible: { highlights: cleanHighlights((d.bible as { highlights?: unknown } | undefined)?.highlights), bookmarks: cleanBookmarks((d.bible as { bookmarks?: unknown } | undefined)?.bookmarks) }, pilgrimage: cleanPilgrimageState(d.pilgrimage), heart: cleanHeartState(d.heart), timeCapsule, multiDay };
 }

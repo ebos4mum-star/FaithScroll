@@ -2,7 +2,7 @@ import type { SqlDb } from './types';
 
 /** Bump when catalog content changes; content tables are rebuilt, user tables are preserved. */
 export const CONTENT_VERSION = 7; // 7: bundled posts now persist a native authorized video (video_json), alongside slides. 6: location packs carry country + interestingFacts; devOnly posts. 4: bundled posts now persist scriptureLinks (PR-01), so existing installs must reseed
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 /** Changes whenever the shipped catalog (incl. owner entries) changes, so edits to content/entries.json reseed. */
 export function contentKey(seed: unknown): string {
@@ -199,6 +199,18 @@ CREATE INDEX IF NOT EXISTS idx_capsule_unlock ON time_capsule_entries(unlock_at)
 // `opened_at`/`unlock_at` semantics change.
 const V10 = `ALTER TABLE time_capsule_entries ADD COLUMN opened_early INTEGER NOT NULL DEFAULT 0;`;
 
+// v11 (Round 3): optional multi-day spiritual experiences across For Your Heart's 42 topics (src/heart/
+// multiDay.ts). A day is just one of a topic's existing cardsForTopic() cards in order -- no new editorial
+// content, only sequencing and progress over what already exists. A new, additive table only.
+const V11 = `
+CREATE TABLE IF NOT EXISTS heart_multiday_progress (
+  topic_id TEXT PRIMARY KEY,
+  started_at INTEGER NOT NULL,
+  completed_days_json TEXT NOT NULL DEFAULT '[]',
+  last_activity_at INTEGER NOT NULL
+);
+`;
+
 /** Thrown when the database was written by a newer app build; opening it with this build could corrupt it. */
 export class SchemaTooNewError extends Error { constructor(readonly found: number) { super(`Database schema ${found} is newer than this app supports (${SCHEMA_VERSION}).`); this.name = 'SchemaTooNewError'; } }
 
@@ -303,6 +315,17 @@ export async function migrate(db: SqlDb): Promise<void> {
     await db.execAsync('BEGIN');
     try {
       await db.execAsync(V10);
+      await db.execAsync('PRAGMA user_version = 10');
+      await db.execAsync('COMMIT');
+    } catch (e) {
+      await db.execAsync('ROLLBACK');
+      throw e;
+    }
+  }
+  if (from < 11) {
+    await db.execAsync('BEGIN');
+    try {
+      await db.execAsync(V11);
       await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
       await db.execAsync('COMMIT');
     } catch (e) {

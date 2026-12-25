@@ -1653,3 +1653,45 @@ exactly that override, exercised directly rather than re-litigated.
 
 Verification: `npx tsc --noEmit` clean; `npx jest` 77/77 suites, 1367/1367 tests passing (full suite, not
 just the touched files).
+
+### Priority 3, part 2 — Optional multi-day spiritual experiences across the 42 For Your Heart topics
+Status: **Implemented and verified.** This is the item the §6 audit earlier this round had explicitly
+recorded as "not implemented... a genuinely new, unbuilt feature" — now built.
+
+Design decision, stated honestly rather than assumed: a "day" is simply one of a topic's own existing
+`cardsForTopic()` cards, taken in their existing order. No new editorial content was written for this --
+only sequencing and progress over content that already exists and is already subject to the same human
+review gate as every other card (`isCardApproved`). Progression is self-paced (no calendar-day gating): the
+owner's original wording was "optional," and gating it to one real day at a time would have been a new
+restriction nobody asked for. A topic needs at least 2 live cards to offer a "journey" at all; a topic with
+0 or 1 (including, today, every production topic, until a reviewer approves a card) correctly offers none.
+
+- `src/db/schema.ts`: schema v10 → v11, a new, additive `heart_multiday_progress` table (`topic_id` primary
+  key, `started_at`, `completed_days_json`, `last_activity_at`). No existing table touched.
+- `src/db/library.ts`: `MultiDayProgress` type plus `startMultiDay`, `getMultiDay`, `completeMultiDayDay`
+  (dedupes and sorts days, creates the row on first use), `resetMultiDay`, `listMultiDay`, `importMultiDay`
+  (merge-only -- an incoming row can only add completed days, never remove or overwrite local progress).
+- `src/heart/multiDay.ts` (new): `multiDayDays(topicId)` builds a topic's days from its live cards;
+  `hasMultiDayJourney`, `nextUnstartedDay`, `isMultiDayComplete` are small, honest helpers with no
+  fabrication path (an unknown or empty topic always yields zero days, never a placeholder).
+- `src/heart/HeartScreens.tsx`: new `MultiDayJourney` component -- an overview of a topic's days (locked /
+  next-up / complete), reusing the *exact same* `GuidedExperience` component already used everywhere else in
+  For Your Heart for each day's card (no duplicated single-card UI). `GuidedExperience` gained one new
+  optional prop, `onFinished`, called right after a prayer is saved and the moment is recorded -- used here
+  to advance the day; every other existing caller is unaffected since the prop is optional. `TopicLanding`
+  gained a `onMultiDay` prop and a "Begin an N-day journey" button, shown only when `hasMultiDayJourney` is
+  true.
+- `src/screens/DailyFaithScreen.tsx`: new `'journey'` `HeartView` state wiring `MultiDayJourney` into the
+  existing For Your Heart navigation, alongside `'topic'`, `'deck'` and `'guided'`.
+- `src/library/backup.ts` + `src/screens/ProfileScreen.tsx`: multi-day progress is included in Export/Restore
+  (merge-only, same as everything else personal) via `Library.multiDay`.
+- `src/db/repository.ts`: added `heart_multiday_progress` to `PERSONAL_TABLES` so "Delete everything" actually
+  clears it -- caught by re-reading the erase-all path while wiring backup/restore, not by a failing test.
+- Tests: `__tests__/multiDay.test.ts` (9 tests: the helper module's honesty on an unknown/empty topic, and
+  the full `LibraryStore` surface -- create, complete, dedupe, reset, merge-import, list);
+  `__tests__/multiDayJourney.ui.test.tsx` (4 tests, exercising the real UI end-to-end: Day 1 unlocked only,
+  completing Day 1 through the actual `GuidedExperience` prayer flow unlocks Day 2 and is recorded in the
+  database, a locked day does not respond to a press, and the back button works).
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1380/1380 tests passing (full suite);
+`node scripts/verify-production-bundle.mjs` passed (89 files, 835 markers).

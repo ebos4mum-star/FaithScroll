@@ -8,6 +8,10 @@ export interface DayProgress { date: string; packId: string; steps: Record<strin
  * is set only once, the first time it is actually opened -- either naturally (on or after unlockAt) or, since
  * Round 3, through the user's own explicit early-open action (see `openCapsuleEarly`), never silently. */
 export interface TimeCapsuleEntry { uid: string; title: string; body: string; scriptureRef: string | null; unlockAt: number; createdAt: number; openedAt: number | null; openedEarly: boolean }
+/** Optional multi-day spiritual experience progress for a For Your Heart topic (Round 3). A "day" is just one of
+ * that topic's own cardsForTopic() cards in sequence -- no separate content, only progress over what already
+ * exists. `completedDays` holds 0-based day indices; self-paced, never date-gated. */
+export interface MultiDayProgress { topicId: string; startedAt: number; completedDays: number[]; lastActivityAt: number }
 
 /** Local-only personal library data: viewing history, trivia, saved prayers, reflections, Daily Faith progress. */
 export class LibraryStore {
@@ -172,10 +176,50 @@ export class LibraryStore {
     }
     return n;
   }
+
+  // ---- Multi-day spiritual experiences (For Your Heart, Round 3; free, on-device only) ----
+  async getMultiDay(topicId: string): Promise<MultiDayProgress | null> {
+    const r = await this.db.getFirstAsync<{ topic_id: string; started_at: number; completed_days_json: string; last_activity_at: number }>('SELECT * FROM heart_multiday_progress WHERE topic_id = ?', [topicId]);
+    return r ? toMultiDay(r) : null;
+  }
+  async startMultiDay(topicId: string, now = Date.now()): Promise<MultiDayProgress> {
+    await this.db.runAsync('INSERT OR IGNORE INTO heart_multiday_progress (topic_id, started_at, completed_days_json, last_activity_at) VALUES (?,?,?,?)', [topicId, now, '[]', now]);
+    return (await this.getMultiDay(topicId))!;
+  }
+  /** Marks one day complete (0-based index), creating the progress row if this is the first day started. Replay-safe: completing the same day twice just dedupes. */
+  async completeMultiDayDay(topicId: string, dayIndex: number, now = Date.now()): Promise<MultiDayProgress> {
+    const existing = (await this.getMultiDay(topicId)) ?? (await this.startMultiDay(topicId, now));
+    const days = [...new Set([...existing.completedDays, dayIndex])].sort((a, b) => a - b);
+    await this.db.runAsync('UPDATE heart_multiday_progress SET completed_days_json = ?, last_activity_at = ? WHERE topic_id = ?', [JSON.stringify(days), now, topicId]);
+    return { ...existing, completedDays: days, lastActivityAt: now };
+  }
+  async resetMultiDay(topicId: string): Promise<void> {
+    await this.db.runAsync('DELETE FROM heart_multiday_progress WHERE topic_id = ?', [topicId]);
+  }
+  async listMultiDay(): Promise<MultiDayProgress[]> {
+    const rows = await this.db.getAllAsync<{ topic_id: string; started_at: number; completed_days_json: string; last_activity_at: number }>('SELECT * FROM heart_multiday_progress');
+    return rows.map(toMultiDay);
+  }
+  /** Merge by topicId: an incoming row only ever extends a local one's completed days, never replaces or shrinks it. */
+  async importMultiDay(list: MultiDayProgress[]): Promise<number> {
+    let n = 0;
+    for (const m of list) {
+      const cur = await this.getMultiDay(m.topicId);
+      if (!cur) { await this.db.runAsync('INSERT INTO heart_multiday_progress (topic_id, started_at, completed_days_json, last_activity_at) VALUES (?,?,?,?)', [m.topicId, m.startedAt, JSON.stringify(m.completedDays), m.lastActivityAt]); n++; }
+      else {
+        const merged = [...new Set([...cur.completedDays, ...m.completedDays])].sort((a, b) => a - b);
+        if (merged.length !== cur.completedDays.length) { await this.db.runAsync('UPDATE heart_multiday_progress SET completed_days_json = ?, last_activity_at = ? WHERE topic_id = ?', [JSON.stringify(merged), Math.max(cur.lastActivityAt, m.lastActivityAt), m.topicId]); n++; }
+      }
+    }
+    return n;
+  }
 }
 
 function toCapsule(r: { uid: string; title: string; body: string; scripture_ref: string | null; unlock_at: number; created_at: number; opened_at: number | null; opened_early: number }): TimeCapsuleEntry {
   return { uid: r.uid, title: r.title, body: r.body, scriptureRef: r.scripture_ref, unlockAt: r.unlock_at, createdAt: r.created_at, openedAt: r.opened_at, openedEarly: !!r.opened_early };
+}
+function toMultiDay(r: { topic_id: string; started_at: number; completed_days_json: string; last_activity_at: number }): MultiDayProgress {
+  return { topicId: r.topic_id, startedAt: r.started_at, completedDays: JSON.parse(r.completed_days_json), lastActivityAt: r.last_activity_at };
 }
 
 function toDay(r: { date: string; pack_id: string; steps_json: string; started_at: number; completed_at: number | null }): DayProgress {

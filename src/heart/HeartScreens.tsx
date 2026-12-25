@@ -13,7 +13,8 @@ import { TOPICS, CATEGORIES, topicById, DEFAULT_FEATURED, type Topic } from './t
 import { cardsForTopic, cardById, CARDS, customizableTopics, type EncouragementCard } from './cards';
 import { searchTopics } from './search';
 import { loadHeart, featuredTopics, isSaved, toggleFavoriteTopic, toggleSavedCard, recordOpened, finishMoment, setFeaturedTopics, clearEncouragementHistory, clearSavedEncouragement, heartReflectionPackId, type HeartState, type SavedEncouragement } from './state';
-import type { ReflectionRecord } from '../db/library';
+import type { ReflectionRecord, MultiDayProgress } from '../db/library';
+import { multiDayDays, hasMultiDayJourney, nextUnstartedDay, isMultiDayComplete } from './multiDay';
 import { journeyById } from '../pilgrimage/journeys';
 import { localDate, hash } from '../daily/journey';
 import { session } from '../state/session';
@@ -202,7 +203,7 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
 }
 
 /** §8 — the topic landing screen. */
-export function TopicLanding({ stores, posts, topicId, onBegin, onGuided, onOpenTopic, back }: { stores: Stores; posts: Post[]; topicId: string; onBegin: (cardId?: string) => void; onGuided?: (cardId?: string) => void; onOpenTopic: (id: string) => void; back: () => void }) {
+export function TopicLanding({ stores, posts, topicId, onBegin, onGuided, onMultiDay, onOpenTopic, back }: { stores: Stores; posts: Post[]; topicId: string; onBegin: (cardId?: string) => void; onGuided?: (cardId?: string) => void; onMultiDay?: () => void; onOpenTopic: (id: string) => void; back: () => void }) {
   const t = topicById(topicId);
   const [state, setState] = useState<HeartState | null>(null);
   useEffect(() => { let alive = true; loadHeart(stores.repo).then((h) => alive && setState(h)).catch(() => {}); return () => { alive = false; }; }, [stores]);
@@ -226,6 +227,7 @@ export function TopicLanding({ stores, posts, topicId, onBegin, onGuided, onOpen
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
           {cards.length > 0 && <Button label={resumeCardId ? 'Continue Reading' : 'Begin My Moment'} onPress={() => onBegin(resumeCardId ?? undefined)} />}
           {cards.length > 0 && onGuided && <Button label="Guided experience" kind="ghost" onPress={() => onGuided(resumeCardId ?? undefined)} />}
+          {onMultiDay && hasMultiDayJourney(topicId) && <Button label={`Begin a ${cards.length}-day journey`} kind="ghost" onPress={onMultiDay} />}
           <Button label={fav ? 'Saved to favorites' : 'Save Topic'} kind="ghost" onPress={toggleFav} />
         </View>
         {t.relatedTopicIds.length > 0 && (
@@ -440,8 +442,11 @@ export const GUIDED_STEP_LABEL: Record<GuidedStep, string> = { scripture: 'Scrip
  * anywhere else, never shown to any AI model. This screen contains no chatbot and calls no AI service of
  * any kind.
  */
-export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, back }: {
+export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, back, onFinished }: {
   stores: Stores; topicId: string; startCardId?: string; onReadChapter: (reference: string) => void; back: () => void;
+  /** Called right after a prayer is saved and the moment is recorded finished. Optional -- only a multi-day
+   * journey (src/heart/MultiDayJourney via this same component) needs to know when to advance a day. */
+  onFinished?: () => void;
 }) {
   const t = topicById(topicId);
   const cards = cardsForTopic(topicId);
@@ -463,6 +468,7 @@ export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, 
     const category = prayerCategoryFor(topicId);
     await stores.wall.create({ body: prayerText.trim(), category: (PRAYER_CATEGORIES as readonly string[]).includes(category) ? category : 'Other', anonymous: false });
     await finishMoment(stores, topicId, card.id);
+    onFinished?.();
     flash('Saved to My Prayers. Take this Scripture with you today.');
   };
 
@@ -511,6 +517,84 @@ export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, 
       </ScrollView>
       {msg && <View style={s.toast} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
     </View>
+  );
+}
+
+/**
+ * Optional multi-day spiritual experience (Round 3 — see src/heart/multiDay.ts). An overview of a topic's
+ * existing cards as numbered days, with self-paced progress stored in heart_multiday_progress; tapping an
+ * unlocked day opens the same GuidedExperience used everywhere else in For Your Heart, for that day's card.
+ * No new editorial content -- only sequencing and progress over cards that already exist.
+ */
+export function MultiDayJourney({ stores, topicId, onReadChapter, back }: {
+  stores: Stores; topicId: string; onReadChapter: (reference: string) => void; back: () => void;
+}) {
+  const t = topicById(topicId);
+  const days = useMemo(() => multiDayDays(topicId), [topicId]);
+  const [progress, setProgress] = useState<MultiDayProgress | null>(null);
+  const [activeDay, setActiveDay] = useState<number | null>(null);
+  const refresh = () => void stores.library.getMultiDay(topicId).then(setProgress);
+  useEffect(() => { refresh(); }, [stores, topicId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!t) return <Empty text="That topic could not be found." />;
+  if (days.length === 0) return <Empty text="This journey is being prepared." />;
+
+  if (activeDay !== null) {
+    const day = days[activeDay];
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <GuidedExperience
+          stores={stores} topicId={topicId} startCardId={day.card.id}
+          onReadChapter={onReadChapter}
+          onFinished={() => { void stores.library.completeMultiDayDay(topicId, day.index).then((p) => { setProgress(p); setActiveDay(null); }); }}
+          back={() => setActiveDay(null)}
+        />
+      </View>
+    );
+  }
+
+  const done = new Set(progress?.completedDays ?? []);
+  const next = nextUnstartedDay(days, progress);
+  const complete = isMultiDayComplete(days, progress);
+
+  return (
+    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+      <View style={s.landing}>
+        <TopicBadge icon={t.icon} topicId={t.id} size={72} />
+        <Text style={s.landingTitle}>{t.title}</Text>
+        <Text style={s.landingBody}>
+          {complete
+            ? `You have completed all ${days.length} days of this journey. Revisit any day below whenever you like.`
+            : `A ${days.length}-day journey through ${t.title.toLowerCase()}, one step at a time, at your own pace. Come back whenever you are ready for the next day.`}
+        </Text>
+      </View>
+      <Section title={`${done.size} of ${days.length} days complete`}>
+        {days.map((d) => {
+          const isDone = done.has(d.index);
+          const isNext = !isDone && next?.index === d.index;
+          const locked = !isDone && !isNext;
+          return (
+            <Pressable
+              key={d.card.id}
+              disabled={locked}
+              onPress={() => setActiveDay(d.index)}
+              accessibilityRole="button"
+              accessibilityLabel={`Day ${d.index + 1}: ${d.card.title}`}
+              style={[s.collapsible, { flexDirection: 'row', alignItems: 'center', opacity: locked ? 0.45 : 1 }]}
+            >
+              <Icon name={isDone ? 'check' : locked ? 'hourglass' : 'next'} size={18} color={isDone ? colors.gold : colors.textFaint} />
+              <View style={{ marginLeft: space.md, flex: 1 }}>
+                <Text style={s.collapsibleTitle}>DAY {d.index + 1}</Text>
+                <Text style={[s.collapsibleBody, { fontStyle: 'normal' }]}>{d.card.title}</Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </Section>
+      <View style={{ padding: space.lg }}>
+        <Button label="Back" kind="ghost" onPress={back} />
+      </View>
+    </ScrollView>
   );
 }
 
