@@ -1695,3 +1695,27 @@ restriction nobody asked for. A topic needs at least 2 live cards to offer a "jo
 
 Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1380/1380 tests passing (full suite);
 `node scripts/verify-production-bundle.mjs` passed (89 files, 835 markers).
+
+### Priority 3, part 3 — Subscription entitlement review (re-check against this round's new work)
+Status: **Reviewed. No change needed; no new gate added or removed.**
+
+Per the owner's "review all features against our previously approved free and Plus subscription structure;
+do not change subscription prices or invent new restrictions without approval" instruction, re-confirmed via
+`git diff 844ba40..HEAD --stat -- src/tipping` that this round's new code -- the 10 new historical assets,
+image-loading optimization, Time Capsule early-opening, and the new multi-day spiritual experience -- makes
+**zero** changes to `src/tipping/`, the repo's one entitlement module. `src/capsule/CapsuleScreens.tsx` and
+`src/heart/multiDay.ts`/`MultiDayJourney` were grepped directly for any entitlement/paywall reference; the
+only hit is `CapsuleScreens.tsx`'s own pre-existing comment reaffirming it is free for everyone, not an
+actual check. Monthly $4.99 / Annual $19.99 / Lifetime $29.99 and every entitlement the owner previously
+approved are untouched; no price was changed and no new restriction was invented.
+
+### Priority 3, part 4 — Journeys and user progress preserved; "enhance the original 12" re-confirmed
+Status: **Preservation re-verified this round. Further editorial enhancement beyond what Round 2 already
+did (geo cross-links) remains the same open, honestly-recorded item -- not attempted again this round.**
+
+Counted `JOURNEYS` directly (13 journeys -- the original 12 plus one added in earlier work -- totalling
+**703 stops**, unchanged) to confirm this round's schema migrations (v9 -> v11) and Footprints/Time Capsule/
+multi-day work touched nothing in `src/pilgrimage/`. No journey data, stop, or saved user progress was
+altered. A full editorial text rewrite of the 12 original journeys was already identified in Round 2 as a
+large, separate undertaking and recorded as not done; this round did not revisit that scope, consistent with
+not claiming untested/unattempted work as complete.
