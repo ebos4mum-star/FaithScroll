@@ -542,6 +542,77 @@ Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc
 built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,
 then implement the experience, then expand incrementally.
 
+### User-facing interface built (2026-12-24, first UI pass)
+Per the owner's "CONTINUE IMPLEMENTATION" direction (stop sourcing-only cycles; build the actual
+interface now; 220 remains a goal, not a prerequisite for other features), the first working version of
+Footprints of History now exists end to end, reached from Discover (no new bottom tab — the existing
+Home/Bible/Daily Faith navigation is untouched). New module, `src/footprints/`:
+- `rights.ts` — the production-safety gate. `isProductionEligible()` checks a (currently empty)
+  `EXCLUDED_FROM_PRODUCTION` map, so any future asset whose commercial-reuse rights turn out to be
+  uncertain can be held back from the live collection without deleting its research record. `licenseUrl`,
+  `requiresAttribution`, `isShareAlike` and `attributionLine` implement the CC BY / CC BY-SA attribution
+  and share-alike compliance the plan calls for (license version + URL, creator attribution, all surfaced
+  on every asset shown, not just the ones that legally require it).
+- `relatedLocation.ts` — the dev/production isolation boundary. All 42 assets whose `relatedLocationIds`
+  are populated point only at `dev-*` ids that exist solely in `devLocations.ts` (a dev-only module a
+  production build never loads, and which doesn't even export a lookup table). This module resolves a
+  related-location id **only** against `LOCATIONS` from `src/data/locations.ts` (the 10 production-safe
+  base packs) and never imports `devLocations` at all — so a `dev-*` reference simply never resolves,
+  in any build, dev or production, and the "related location" UI element is omitted rather than ever
+  reaching into dev-only content. `__tests__/footprints.test.ts` statically asserts no file under
+  `src/footprints/` imports `devLocations`, and that this module's resolution behavior matches.
+- `categories.ts` — category/region browsing helpers (`CATEGORY_ORDER`/`CATEGORY_LABEL`/`CATEGORY_ICON`
+  covering all 9 categories actually present in the data, not just the plan's 5 named buckets, so
+  architecture/coin/pottery keep their own identity; `countByCategory`, `byRegion`).
+- `AssetImage.tsx` — remote-image loading straight from the institution's own URL (no FaithScroll-run
+  proxy/CDN exists, so this is honest hotlinking, same policy `Slideshow.tsx` already uses), with a real
+  loading skeleton, a real error state ("Image unavailable"), and the OS's own bounded HTTP cache doing
+  caching (no custom cache layer added). `AttributionLine` for the required credit text.
+- `ZoomViewer.tsx` — full-screen pinch-to-zoom and pan, built on React Native's own `PanResponder` +
+  `Animated` (no `react-native-gesture-handler`/`reanimated` dependency exists in this app, and none was
+  added — consistent with not introducing new infrastructure beyond what's needed).
+- `AssetDetail.tsx` — full detail view: image (tap for full-screen zoom), period/location, description,
+  "Why this matters" (the asset's `relevance`), "What's uncertain" (only shown when the asset actually
+  has `uncertainties` text — nothing is fabricated to fill the section), related-Scripture pills (wired to
+  open the existing Scripture reader), a related-location card (shown only when `resolveRelatedLocation`
+  actually resolves one — so far, never, for the reason above), and the institution/source link.
+- `FootprintsHome.tsx` — landing page: a featured strip, category chips, region chips, and a responsive
+  grid of all production-eligible assets (currently all 60), each opening `AssetDetail` in a bottom sheet.
+- Wired into `src/screens/DiscoverScreen.tsx` as a new local toggle (`footprints` state), following the
+  screen's own existing `passage` overlay pattern — a single entry card near the top of Discover, shown
+  only on its default (not searching, not viewing a passage) view.
+- Then-and-Now comparisons: **not built this pass.** None of the 60 sourced assets are currently a
+  matched pair of a historical and modern photo of the same precise spot with usable rights on both —
+  per the plan's own instruction not to fabricate comparisons to satisfy the checklist, this is left for a
+  future sourcing pass that specifically looks for such pairs, rather than forced now.
+- Regression tests: `__tests__/footprints.test.ts` (12 tests — rights/license helpers, the dev-location
+  isolation boundary including a static-import check, category/region grouping) and
+  `__tests__/footprints.ui.test.tsx` (5 tests — landing screen renders with correct item counts, back
+  button, opening an item's detail by tap; detail view shows relevance/attribution/Scripture for an asset
+  that has them, and confirms no "Related location" block renders for an asset whose only location
+  references are dev-only).
+- **Manually verified in a real running build**, not just automated tests: ran `npx expo start --web` and
+  drove the actual app in a browser — confirmed the existing 3-tab nav (Home/Bible/Daily Faith) is
+  unchanged, the Footprints entry card appears on Discover, category and region filters correctly narrow
+  the grid with live counts, an asset detail opens with its real image/attribution/description/"why this
+  matters"/uncertainties/Scripture pills/source link, tapping a related-Scripture pill correctly opens
+  that passage in the existing Bible reader (closing Footprints first), and the full-screen pinch-zoom
+  viewer opens, shows the image and attribution, and closes correctly. No console errors during the
+  session. `npx tsc --noEmit` clean; `npx jest` — 65 suites / 1270 tests passing (up from the Phase 0
+  baseline of 63/1253, i.e. +2 new suites / +17 new tests, zero regressions).
+
+### Owner decisions from "CONTINUE IMPLEMENTATION" (2026-12-24), recorded for later phases
+- Phase 4: **"Daniel and the Exile" is approved as journey #13** — to be built via the existing journey
+  system when Phase 4 is reached; not yet implemented.
+- Phase 6 (Life in Bible Times): all 20 named topics are pre-approved, no further owner decision needed
+  when that phase starts.
+- Smithsonian API key: optional, never blocking; do not create external accounts/credentials unless
+  genuinely necessary.
+- Execution order for the remaining phases is fixed by the owner's own Section 12: Interactive Bible
+  Geography, then Life in Bible Times, then enhance journeys (incl. Daniel), then expand Heritage, then
+  enhance For Your Heart, then Spiritual Time Capsule, then Phase 8 integration/regression/final report —
+  continuing incremental asset sourcing alongside, without it ever being the only work in a session.
+
 ## Phase 2 — Interactive Bible Geography
 Status: **not started.**
 

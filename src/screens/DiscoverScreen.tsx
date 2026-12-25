@@ -17,18 +17,21 @@ import { NoteSheet } from '../notes/NoteSheet';
 import type { Repository } from '../db/repository';
 import { withoutHeld } from '../catalog/holds';
 import { useCommunity } from '../community/context';
+import { FootprintsHome } from '../footprints/FootprintsHome';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
 export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active = true, onOpenJourney }: { onOpenPost: (postId: string) => void; initial?: { reference: string; nonce: number } | null; onInitialConsumed?: () => void; active?: boolean; onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
   const [passage, setPassage] = useState<Passage | null>(() => (initial ? parseRef(initial.reference) : null));
   const [noteFor, setNoteFor] = useState<{ reference: string; post?: Post | null } | null>(null);
+  const [footprints, setFootprints] = useState(false);
   const { community } = useCommunity();
   const [repo, setRepo] = useState<Repository | null>(null);
   useEffect(() => { getStores().then((s) => setRepo(s.repo)).catch(() => {}); }, []);
   // Audit PR-02: the request is applied once and then cleared, so it can never replay over the person's own searching.
   useEffect(() => { if (initial) { const p = parseRef(initial.reference); if (p) setPassage(p); onInitialConsumed?.(); } }, [initial?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   useBackHandler(active && !!passage, () => setPassage(null));
+  useBackHandler(active && footprints && !passage, () => setFootprints(false));
   const [posts, setPosts] = useState<Post[]>(POSTS);
   const [kind, setKind] = useState<FacetKind>('location');
   const [value, setValue] = useState<string | null>(null);
@@ -57,6 +60,10 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   const cols = width >= 1000 ? 4 : width >= 640 ? 3 : 2;
   const stories = useMemo(() => [...new Map(posts.map((p) => [p.pack.id, p])).values()], [posts]);
 
+  if (footprints) {
+    return <FootprintsHome onBack={() => setFootprints(false)} onOpenScripture={(ref) => { setFootprints(false); const p = parseRef(ref); if (p) setPassage(p); }} />;
+  }
+
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
@@ -65,6 +72,17 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
           <Icon name="search" size={18} color={colors.textDim} />
           <TextInput value={q} onChangeText={(t) => { setQ(t); setValue(null); }} placeholder="Search places, people, Scripture, topics…" placeholderTextColor={colors.textFaint} style={st.search} accessibilityLabel="Search Discover" autoCorrect={false} />
         </View>
+
+        {!passage && !q.trim() && (
+          <Pressable onPress={() => setFootprints(true)} accessibilityRole="button" accessibilityLabel="Open Footprints of History: authentic photographs, artifacts, manuscripts and maps" style={st.footprintsCta}>
+            <Icon name="history" size={20} color={colors.onGold} />
+            <View style={{ flex: 1 }}>
+              <Text style={st.footprintsCtaTitle}>Footprints of History</Text>
+              <Text style={st.footprintsCtaBody}>Authentic photographs, artifacts, manuscripts and maps</Text>
+            </View>
+            <Icon name="next" size={18} color={colors.onGold} />
+          </Pressable>
+        )}
 
         {passage ? (
           <ScriptureExplorer passage={passage} posts={posts} onOpenPost={onOpenPost} onPassage={setPassage} onNote={(p) => setNoteFor({ reference: formatRef(p) })} onBack={() => setPassage(null)} />
@@ -161,6 +179,9 @@ function PostRow({ post, onPress, watched, viewedOnly }: { post: Post; onPress: 
 
 const st = lazyStyles(() => StyleSheet.create({
   storyCta: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.gold, borderRadius: radius.pill, minHeight: 48, paddingHorizontal: space.lg, marginVertical: space.sm },
+  footprintsCta: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.gold, borderRadius: radius.lg, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.md, marginBottom: space.lg },
+  footprintsCtaTitle: { color: colors.onGold, fontWeight: '700', fontSize: type.body },
+  footprintsCtaBody: { color: colors.onGold, fontSize: type.caption, marginTop: 2, opacity: 0.85 },
   storyCtaText: { flex: 1, color: colors.onGold, fontWeight: '700', fontSize: type.body },
   searchWrap: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.lg, marginBottom: space.md },
   search: { flex: 1, color: colors.text, paddingVertical: space.md, fontSize: type.bodyLg, minHeight: 48, outlineStyle: 'none' } as object,

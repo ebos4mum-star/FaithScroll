@@ -1,0 +1,101 @@
+import fs from 'fs';
+import path from 'path';
+import { HISTORICAL_ASSETS } from '../src/data/historicalAssets';
+import { attributionLine, EXCLUDED_FROM_PRODUCTION, isProductionEligible, isShareAlike, licenseUrl, requiresAttribution } from '../src/footprints/rights';
+import { resolveRelatedLocation, unresolvableRelatedLocationIds } from '../src/footprints/relatedLocation';
+import { LOCATIONS } from '../src/data/locations';
+import { byRegion, CATEGORY_ORDER, countByCategory } from '../src/footprints/categories';
+
+describe('Footprints of History: rights/safety layer', () => {
+  it('every sourced asset is production-eligible today (no exclusions recorded)', () => {
+    expect(Object.keys(EXCLUDED_FROM_PRODUCTION)).toHaveLength(0);
+    for (const a of HISTORICAL_ASSETS) expect(isProductionEligible(a)).toBe(true);
+  });
+
+  it('CC0/Public Domain/No Known Restrictions never require attribution; every CC BY/BY-SA license does', () => {
+    expect(requiresAttribution('CC0')).toBe(false);
+    expect(requiresAttribution('Public Domain')).toBe(false);
+    expect(requiresAttribution('No Known Restrictions')).toBe(false);
+    for (const l of ['CC BY 4.0', 'CC BY 3.0', 'CC BY 2.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0', 'CC BY-SA 2.0'] as const) {
+      expect(requiresAttribution(l)).toBe(true);
+    }
+  });
+
+  it('only the ShareAlike family is flagged share-alike', () => {
+    expect(isShareAlike('CC BY-SA 4.0')).toBe(true);
+    expect(isShareAlike('CC BY-SA 3.0')).toBe(true);
+    expect(isShareAlike('CC BY-SA 2.0')).toBe(true);
+    expect(isShareAlike('CC BY 4.0')).toBe(false);
+    expect(isShareAlike('CC0')).toBe(false);
+  });
+
+  it('every CC license maps to a real, matching creativecommons.org URL; PD/CC0/No Known Restrictions have none', () => {
+    expect(licenseUrl('CC BY-SA 4.0')).toBe('https://creativecommons.org/licenses/by-sa/4.0/');
+    expect(licenseUrl('CC BY 2.0')).toBe('https://creativecommons.org/licenses/by/2.0/');
+    expect(licenseUrl('CC0')).toBe('https://creativecommons.org/publicdomain/zero/1.0/');
+    expect(licenseUrl('Public Domain')).toBeUndefined();
+    expect(licenseUrl('No Known Restrictions')).toBeUndefined();
+  });
+
+  it('attributionLine always returns non-empty text and a real https link, for every sourced asset', () => {
+    for (const a of HISTORICAL_ASSETS) {
+      const { text, href } = attributionLine(a);
+      expect(text.length).toBeGreaterThan(0);
+      expect(href.startsWith('https://')).toBe(true);
+    }
+  });
+});
+
+describe('Footprints of History: related-location production-isolation boundary', () => {
+  it('resolves only ids present in the production-safe LOCATIONS map, never a dev-* id', () => {
+    expect(resolveRelatedLocation(['dev-nineveh-mosul'])).toBeUndefined();
+    expect(resolveRelatedLocation(undefined)).toBeUndefined();
+    expect(resolveRelatedLocation([])).toBeUndefined();
+    const firstRealId = Object.keys(LOCATIONS)[0];
+    expect(resolveRelatedLocation([firstRealId])).toBe(LOCATIONS[firstRealId]);
+  });
+
+  it('every dev-* relatedLocationIds reference in the real data is, as expected, unresolvable (never shown in any build)', () => {
+    const unresolved = unresolvableRelatedLocationIds(HISTORICAL_ASSETS);
+    expect(unresolved.length).toBeGreaterThan(0);
+    for (const id of unresolved) expect(LOCATIONS[id]).toBeUndefined();
+  });
+
+  it('relatedLocation.ts has no actual import statement pulling in devLocations -- the real enforcement, not just a runtime check', () => {
+    const src = fs.readFileSync(path.join(__dirname, '../src/footprints/relatedLocation.ts'), 'utf8');
+    expect(src).not.toMatch(/(?:^|\n)\s*import .*devLocations/);
+    expect(src).not.toMatch(/require\(.*devLocations/);
+  });
+
+  it('no file under src/footprints has an import statement pulling in devLocations, directly or indirectly by filename', () => {
+    const dir = path.join(__dirname, '../src/footprints');
+    for (const file of fs.readdirSync(dir)) {
+      if (!file.endsWith('.ts') && !file.endsWith('.tsx')) continue;
+      const src = fs.readFileSync(path.join(dir, file), 'utf8');
+      expect(src).not.toMatch(/(?:^|\n)\s*import .*devLocations/);
+      expect(src).not.toMatch(/require\(.*devLocations/);
+    }
+  });
+});
+
+describe('Footprints of History: category/region browsing', () => {
+  it('CATEGORY_ORDER covers every category value actually present in the data', () => {
+    const present = new Set(HISTORICAL_ASSETS.map((a) => a.category));
+    for (const c of present) expect(CATEGORY_ORDER).toContain(c);
+  });
+
+  it('countByCategory sums to the total asset count', () => {
+    const counts = countByCategory(HISTORICAL_ASSETS);
+    const sum = Object.values(counts).reduce((a, b) => a + b, 0);
+    expect(sum).toBe(HISTORICAL_ASSETS.length);
+  });
+
+  it('byRegion sums to the total asset count and groups unspecified regions together', () => {
+    const groups = byRegion(HISTORICAL_ASSETS);
+    const sum = groups.reduce((a, g) => a + g.assets.length, 0);
+    expect(sum).toBe(HISTORICAL_ASSETS.length);
+    const withoutRegion = HISTORICAL_ASSETS.filter((a) => !a.ancientRegion).length;
+    const bucket = groups.find((g) => g.region === 'Unspecified region');
+    expect(bucket?.assets.length ?? 0).toBe(withoutRegion);
+  });
+});
