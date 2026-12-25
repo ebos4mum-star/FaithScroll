@@ -570,3 +570,53 @@ Status: **not started.**
 ## Known limitations / external blockers (carried over, unrelated to this plan)
 - TikTok hosted-embed preview deploy still blocked on Cloudflare account access (see prior session notes);
   not part of this plan's critical path, tracked separately.
+
+## Handoff checkpoint (2026-12-24) — exact resume point for the next session
+
+Written during an urgent GitHub-backup pass, triggered by the owner's Mac having screen issues. Both
+repositories were confirmed fully committed and pushed before this checkpoint was written; this section
+exists so a session on a different machine can resume with zero ambiguity, not because any work was lost.
+
+**Where things stand right now:**
+- Phase 0 (baseline) and Phase 1 (Footprints of History sourcing) are in progress. Phases 2-8 have not
+  been started at all — see each phase's own "Status: not started" line above.
+- Footprints of History: **60 of 220 target assets sourced** (10 photographs, 8 artifacts, 2 inscriptions
+  + 3 manuscripts, 2 maps, 23 archaeological photographs, plus 6 architecture / 2 coins / 4 pottery outside
+  the plan's five named buckets). All 60 individually rights-verified; zero AI-generated or fabricated
+  assets; one candidate (an 1879 book illustration of Derbe) was found, inspected, and deliberately
+  excluded for not being an authentic photograph.
+- **Zero product UI exists for Footprints of History yet** — `HISTORICAL_ASSETS` is referenced only by its
+  own type, its validator, and its own data file; no screen, component or navigation path reaches it. This
+  is expected at this stage (the plan's own order is source-first, build-second), not a bug.
+- Two named sites (Lystra, Derbe) have no available authentic photograph on Wikimedia Commons and were
+  left unsourced rather than forced — see the ninth sourcing-progress entry above for why.
+- The "Daniel and the exile" journey-scope question (flagged in Phase 0) is still open and needs an owner
+  answer before Phase 4 starts.
+
+**To resume on another Mac:**
+1. Clone `ebos4mum-star/FaithScroll` (public) and check out branch `claude/beautiful-einstein-hetdn8` —
+   do not create a new branch or work on `main`.
+2. If also resuming content sourcing research, clone `ebos4mum-star/FaithScroll-content` (private) and
+   check out `main`.
+3. `npm install` (reads `package.json` + `package-lock.json`, both tracked).
+4. Copy the tracked, public-only `.env` at the repo root as-is — it holds exactly four public values
+   (`EXPO_PUBLIC_CATALOG_URL`, `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS`, `EXPO_PUBLIC_SUPABASE_URL`,
+   `EXPO_PUBLIC_SUPABASE_ANON_KEY`) and is itself git-tracked and guarded by
+   `__tests__/publicRepoGuard.test.ts`; no other environment variable is required to run the app, its
+   tests, or its web build. The private Supabase service-role key and the Cloudflare catalog-signing
+   private key are **not** in this repository on any machine — they live only as encrypted Cloudflare
+   Pages secrets, per `docs/28-private-content-and-signed-catalog.md`.
+5. Run `npx tsc --noEmit` and `npx jest` to confirm a clean baseline before changing anything (expected:
+   0 type errors, 63 suites / 1253 tests passing, as of commit `41845db`).
+6. Read this tracker file in full before continuing — it is the single source of truth for what has and
+   has not been done, kept more current than any chat summary.
+7. Continue Footprints of History sourcing (toward 220), or, at the owner's direction, begin building its
+   product UI even before 220 is reached, since 220 is a sourcing target, not a hard gate.
+8. Local-only files that exist on this Mac but are **not** and should **not** be git-backed (build
+   artifacts, correctly gitignored): `build/FaithScroll.xcarchive`, `build/ipa/FaithScroll.ipa` (dated
+   2026-12-20, four days stale relative to this checkpoint), `dist-prod/`, `dist-web/`, `ios/Pods*`,
+   `node_modules/`, `.expo/`. None of these are source of truth for anything — they are regenerable from
+   the tracked source — but the signed `.ipa` specifically has no other copy, so if the owner wants that
+   exact build preserved, it needs a separate, manual, non-git backup (e.g. copied to cloud storage) —
+   this was not done as part of this checkpoint, since it is a large binary build artifact, not project
+   source, and the instruction was to back up the repositories, not to add new tracked binaries.
