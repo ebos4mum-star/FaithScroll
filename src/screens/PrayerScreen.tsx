@@ -5,6 +5,7 @@ import { getStores } from '../db/open';
 import type { LocalPrayerWall } from '../prayer/store';
 import { PRAYER_CATEGORIES, sourceLabel, type PrayerFilter, type PrayerRequest } from '../prayer/contracts';
 import { Banner, Button, Card, Page, Pill, ScreenTitle, StateCard, Skeleton } from '../ui/kit';
+import { usePinnedNav } from '../nav/scrollNav';
 import { ActionRow, PrayAction, PrayerCard, QuietAction, Quote } from '../prayer/PrayerCard';
 import { Column } from '../feed/Publication';
 import { useCommunity } from '../community/context';
@@ -107,6 +108,11 @@ function LocalList() {
   const [cat, setCat] = useState<string>(PRAYER_CATEGORIES[0]);
   const [enc, setEnc] = useState<{ id: string; text: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  // "Active prayer entry" keeps the nav visible the whole time the compose card is open -- not just the instant
+  // the text field itself has focus (the keyboard-driven lock already covers that moment on every screen) --
+  // while the rest of Prayer (the Wall, Answered Prayers, and this own list before/after composing) keeps the
+  // retractable nav a reading/discovery experience gets.
+  usePinnedNav(composing || enc !== null);
 
   const reload = useCallback(async (w: LocalPrayerWall | null, f: PrayerFilter) => {
     if (!w) return;

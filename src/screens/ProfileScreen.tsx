@@ -13,7 +13,6 @@ import { session } from '../state/session';
 import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
-import { FLOATING_TAB_BAR_CLEARANCE } from '../ui/FloatingTabBar';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Alert } from '../ui/alert';
@@ -78,17 +77,17 @@ export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPraye
   const [posts, setPosts] = useState<Post[]>(POSTS);
   useEffect(() => { getStores().then(async (s) => { setStores(s); setPosts(await s.repo.loadPosts()); }).catch(() => {}); }, []);
 
-  if (view === 'notifications') return <Sub title="Notifications" back={() => { setView('menu');  }}><NotificationsScreen onOpenPrayerWall={onOpenPrayerWall} onOpenPost={onOpenPost} onChanged={() => void community.unreadCount().then(setUnread).catch(() => {})} /></Sub>;
-  if (view === 'guidelines') return <Sub title="Community guidelines" back={() => setView('menu')}><GuidelinesScreen /></Sub>;
-  if (view === 'safety' || view === 'privacy' || view === 'terms' || view === 'contact') return <Sub title={LEGAL_DOCS[view].title} back={() => setView('menu')}><LegalScreen doc={view} /></Sub>;
-  if (view === 'about') return <Sub title="About this version" back={() => setView('menu')}><AboutScreen onReplayOnboarding={onReplayOnboarding ? () => { onReplayOnboarding(); onClose(); } : undefined} /></Sub>;
-  if (view === 'support') return <Sub title="Support FaithScroll" back={() => setView('menu')}><SupportScreen /></Sub>;
-  if (view === 'account') return <Sub title="Community settings" back={() => setView('menu')}><AccountScreen onOpenPrayerWall={onOpenPrayerWall} /></Sub>;
+  if (view === 'notifications') return <Sub title="Notifications" back={() => { setView('menu');  }} pinned><NotificationsScreen onOpenPrayerWall={onOpenPrayerWall} onOpenPost={onOpenPost} onChanged={() => void community.unreadCount().then(setUnread).catch(() => {})} /></Sub>;
+  if (view === 'guidelines') return <Sub title="Community guidelines" back={() => setView('menu')} pinned><GuidelinesScreen /></Sub>;
+  if (view === 'safety' || view === 'privacy' || view === 'terms' || view === 'contact') return <Sub title={LEGAL_DOCS[view].title} back={() => setView('menu')} pinned><LegalScreen doc={view} /></Sub>;
+  if (view === 'about') return <Sub title="About this version" back={() => setView('menu')} pinned><AboutScreen onReplayOnboarding={onReplayOnboarding ? () => { onReplayOnboarding(); onClose(); } : undefined} /></Sub>;
+  if (view === 'support') return <Sub title="Support FaithScroll" back={() => setView('menu')} pinned><SupportScreen /></Sub>;
+  if (view === 'account') return <Sub title="Community settings" back={() => setView('menu')} pinned><AccountScreen onOpenPrayerWall={onOpenPrayerWall} /></Sub>;
   if (view === 'menu') {
     return (
       <View style={{ flex: 1 }}>
       <BackBar label="Home" onPress={onClose} />
-      <Page>
+      <Page pinned>
         <Column>
         <ScreenTitle title="Settings" subtitle="Private by design" />
         <View style={st.private} accessibilityLabel="Private by design">
@@ -127,13 +126,17 @@ export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPraye
   return <Data stores={stores} back={back} />;
 }
 
-function Sub({ title, back, children, flush }: { title: string; back: () => void; children: React.ReactNode; flush?: boolean }) {
+/** `pinned`: this sub-page is itself part of Settings (its own menu root, "Community settings", notifications,
+ *  legal docs, about, support) and should never collapse the nav -- as opposed to a reading/discovery sub-page
+ *  reached from elsewhere (Walk Through the Bible, Passport, Achievements, the Time Capsule), which keeps the
+ *  retractable nav `Page` gives it by default. */
+function Sub({ title, back, children, flush, pinned = false }: { title: string; back: () => void; children: React.ReactNode; flush?: boolean; pinned?: boolean }) {
   const ctx = useContext(SubCtx);
   if (ctx.bare) return <View>{children}</View>;
   return (
     <View style={{ flex: 1 }}>
       <BackBar label={ctx.label} onPress={back} />
-      {flush ? children : <Page><Column><ScreenTitle title={title} />{children}</Column></Page>}
+      {flush ? children : <Page pinned={pinned}><Column><ScreenTitle title={title} />{children}</Column></Page>}
     </View>
   );
 }
@@ -187,7 +190,7 @@ function SavedPrayers({ stores, posts, onOpenPost, back }: { stores: Stores; pos
 function History({ stores, posts, onOpenPost, back }: { stores: Stores; posts: Post[]; onOpenPost: (id: string) => void; back: () => void }) {
   const [list, reload, loadErr] = useLoad(() => stores.library.listHistory(), [] as ViewRecord[]);
   return (
-    <Sub title="Viewing history" back={back}>
+    <Sub title="Viewing history" back={back} pinned>
       {loadErr}
       <Text style={st.menuD}>Only on this device. It shapes your suggestions and is never sent anywhere.</Text>
       {!!list.length && <Button label="Clear viewing history" kind="danger" onPress={() => Alert.alert('Clear history?', 'Suggestions will start fresh.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Clear', style: 'destructive', onPress: async () => { await stores.library.clearHistory(); reload(); } }])} />}
@@ -261,13 +264,13 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
   useEffect(() => { loadPrefs(stores.repo).then(setPrefs).catch(() => {}); }, [stores]);
   const update = async (patch: Partial<Prefs>) => { setPrefs((p) => ({ ...p, ...patch })); await savePrefs(stores.repo, patch); onPrefsChanged(); };
   if (dev) return (
-    <Sub title="Developer tools" back={() => setDev(false)} flush>
+    <Sub title="Developer tools" back={() => setDev(false)} flush pinned>
       <DiagnosticsPanel />
       <ProbeScreen muted={muted} onMutedChange={onMutedChange} />
     </Sub>
   );
   return (
-    <Sub title="Settings" back={back}>
+    <Sub title="Settings" back={back} pinned>
       <Section title="Appearance">
         <View style={st.wrap}>
           {([['system', 'System', 'settings'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']] as const).map(([v, l, ic]) => <Pill key={v} icon={ic} label={l} on={prefs.appearance === v} onPress={() => update({ appearance: v })} />)}
@@ -296,8 +299,6 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
         <Pressable onPress={() => setTaps((n) => n + 1)} accessibilityRole="text" accessibilityLabel={`FaithScroll version ${APP_VERSION}`}><Text style={st.menuD}>FaithScroll {APP_VERSION}</Text></Pressable>
         {(__DEV__ || taps >= 5) && <Button label="Open playback probe & diagnostics" kind="ghost" onPress={() => setDev(true)} />}
       </Section>
-      {/* So the last row isn't left under the floating tab bar's capsule (see FLOATING_TAB_BAR_CLEARANCE). */}
-      <View style={{ height: FLOATING_TAB_BAR_CLEARANCE }} />
     </Sub>
   );
 }
@@ -355,7 +356,7 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
     } },
   ]);
   return (
-    <Sub title="Export & restore" back={back}>
+    <Sub title="Export & restore" back={back} pinned>
       <Text style={st.menuD}>One JSON file with your notes, reflections, saved posts and prayers, Daily Faith progress, time capsules and your own prayer requests. Viewing history is not included. Nothing is uploaded: you choose where it goes.</Text>
       <Button label="Export my library" onPress={exportAll} />
       {exportMsg && <Text style={st.menuD} accessibilityLiveRegion="polite">{exportMsg}</Text>}

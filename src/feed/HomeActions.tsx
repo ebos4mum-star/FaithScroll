@@ -32,7 +32,12 @@ export function HomeActions({ onDiscover, onSaved, onSettings, mode, onToggleMod
   const collapseTranslateY = navCollapseV.interpolate({ inputRange: [0, 1], outputRange: [0, -headerH] });
   const collapseOpacity = navCollapseV.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   return (
-    <Animated.View style={[st.wrap, { opacity: collapseOpacity, transform: [{ translateY: collapseTranslateY }] }]} pointerEvents={navHidden ? 'none' : 'box-none'}>
+    <Animated.View
+      style={[st.wrap, { opacity: collapseOpacity, transform: [{ translateY: collapseTranslateY }] }]}
+      pointerEvents={navHidden ? 'none' : 'box-none'}
+      accessibilityElementsHidden={navHidden}
+      importantForAccessibility={navHidden ? 'no-hide-descendants' : 'yes'}
+    >
       <Scrim from="top" height={TOP_BAR_H + LABEL_AREA_H + 28} />
       <View style={st.row} pointerEvents="box-none">
         <View style={[st.side, st.sideLeft]} pointerEvents="box-none">{btn('discover', 'Discover', 'Discover', onDiscover)}</View>

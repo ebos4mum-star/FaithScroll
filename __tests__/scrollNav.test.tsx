@@ -1,17 +1,19 @@
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { navCollapse, resetNavScrollTracking, showNav, useCollapsibleNavScroll, useNavChrome } from '../src/nav/scrollNav';
+import { navCollapse, resetNavScrollTracking, showNav, useCollapsibleNavScroll, useNavChrome, usePinnedNav } from '../src/nav/scrollNav';
 
 let mockReducedMotion = false;
 jest.mock('../src/ui/motion', () => ({ useReducedMotion: () => mockReducedMotion }));
 jest.useFakeTimers();
 
 /** Drives a real ScrollView's onScroll, same as a production screen would, and surfaces `useNavChrome`'s
- * `hidden` flag as plain text so the test can read it without reaching into the Animated.Value internals. */
-function Harness() {
+ * `hidden` flag as plain text so the test can read it without reaching into the Animated.Value internals.
+ * `pinned`, when given, mirrors how `Page`/Settings/active prayer entry call `usePinnedNav`. */
+function Harness({ pinned }: { pinned?: boolean } = {}) {
   const navScroll = useCollapsibleNavScroll();
   const { hidden } = useNavChrome();
+  usePinnedNav(!!pinned);
   return (
     <ScrollView testID="scroller" onScroll={navScroll.onScroll} scrollEventThrottle={navScroll.scrollEventThrottle}>
       <Text>{hidden ? 'nav-hidden' : 'nav-shown'}</Text>
@@ -90,5 +92,50 @@ describe('scroll-aware collapsible navigation (docs/32 design modernization: "in
   it('exposes one shared Animated.Value so a header and the floating tab bar, mounted in different parts of the tree, always move together', () => {
     expect(navCollapse).toBeTruthy();
     expect(typeof navCollapse.interpolate).toBe('function');
+  });
+
+  describe('the pinned-screen policy (Settings, active prayer entry, note/reflection editing)', () => {
+    it('a pinned screen ignores scroll past the threshold entirely -- not merely resistant to it', async () => {
+      await render(<Harness pinned />);
+      await scrollTo(10);
+      await scrollTo(600); // far past TOGGLE_DISTANCE, and past SPIKE_IGNORE too
+      expect(screen.getByText('nav-shown')).toBeTruthy();
+    });
+
+    it('unpinning (the screen is no longer a pinned one) lets ordinary scroll-driven collapsing resume', async () => {
+      const r = await render(<Harness pinned />);
+      await scrollTo(10);
+      await scrollTo(600);
+      expect(screen.getByText('nav-shown')).toBeTruthy();
+      await act(async () => { r.rerender(<Harness pinned={false} />); });
+      resetNavScrollTracking();
+      await scrollTo(10);
+      await scrollTo(60);
+      expect(screen.getByText('nav-hidden')).toBeTruthy();
+    });
+
+    it('is reference-counted: unmounting one of two pinned screens leaves the nav pinned by the other', async () => {
+      function SecondPin() { usePinnedNav(true); return null; }
+      function DoublePinned({ secondMounted }: { secondMounted: boolean }) {
+        const navScroll = useCollapsibleNavScroll();
+        const { hidden } = useNavChrome();
+        usePinnedNav(true);
+        return (
+          <ScrollView testID="scroller" onScroll={navScroll.onScroll} scrollEventThrottle={navScroll.scrollEventThrottle}>
+            <Text>{hidden ? 'nav-hidden' : 'nav-shown'}</Text>
+            {secondMounted && <SecondPin />}
+          </ScrollView>
+        );
+      }
+      const r = await render(<DoublePinned secondMounted />);
+      await scrollTo(10);
+      await scrollTo(600);
+      expect(screen.getByText('nav-shown')).toBeTruthy();
+      await act(async () => { r.rerender(<DoublePinned secondMounted={false} />); }); // unmounts the second pin only
+      resetNavScrollTracking();
+      await scrollTo(10);
+      await scrollTo(600);
+      expect(screen.getByText('nav-shown')).toBeTruthy(); // still pinned by the first
+    });
   });
 });

@@ -1,7 +1,9 @@
 import React, { memo, useCallback, useContext, useState } from 'react';
 import { openExternal } from '../web/openExternal';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { useNavChrome } from '../nav/scrollNav';
+import { capsuleClearance } from '../ui/FloatingTabBar';
 import type { Post } from '../types';
 import { EmbedPlayer, type PlayerMetric } from '../media/EmbedPlayer';
 import type { PlayerStatus } from '../media/playerState';
@@ -83,6 +85,13 @@ function PostPageImpl(p: Props) {
   // page still renders standalone, insets defaulting to zero, wherever it is used or tested without one.
   const insets = useContext(SafeAreaInsetsContext);
   const bottomSafeEdge = PLAYER_SAFE_EDGE + (insets?.bottom ?? 0);
+  // Content collision fix: the story info + "Note / Heritage / Scripture / Prayer" toolbar below it used to sit
+  // at a fixed height that put it directly behind the floating tab bar's capsule. Shifted up by the capsule's
+  // own clearance while the nav is shown, and let down by the same amount the moment it collapses -- "allow
+  // content to occupy the reclaimed space" applies here exactly as it does to the scrollable pages.
+  const { value: navCollapseV } = useNavChrome();
+  const navClearance = capsuleClearance(insets?.bottom ?? 0, 10);
+  const bottomWrapShift = navCollapseV.interpolate({ inputRange: [0, 1], outputRange: [-navClearance, 0] });
   const [status, setStatus] = useState<PlayerStatus>('idle');
   const [expanded, setExpanded] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
@@ -125,7 +134,7 @@ function PostPageImpl(p: Props) {
       </View>
 
       {/* Floating story information + the four distinctive FaithScroll actions, over the lower-left of the video. */}
-      <View style={[styles.bottomWrap, { width: p.width, bottom: bottomSafeEdge }]} pointerEvents="box-none">
+      <Animated.View style={[styles.bottomWrap, { width: p.width, bottom: bottomSafeEdge, transform: [{ translateY: bottomWrapShift }] }]} pointerEvents="box-none">
         <Scrim from="bottom" height={280} />
         <View style={styles.bottomContent} pointerEvents="box-none">
           <View style={styles.attrRow} pointerEvents="box-none">
@@ -174,7 +183,7 @@ function PostPageImpl(p: Props) {
             <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
           </View>
         )}
-      </View>
+      </Animated.View>
     </View>
   );
 }

@@ -565,6 +565,27 @@ be exercised with this environment's drag-only automation tool) in `docs/32`'s o
 Verification: `npx tsc --noEmit` clean; `npx jest` 80/80 suites, 1391/1391 tests passing; production bundle
 check clean (89 files, 835 markers).
 
+## 9. Navigator visual refinement (Step 2 of the collapsible-nav work)
+A follow-up visual review of the work in section 8 (owner-requested screenshots across Home/Bible/Daily
+Faith/Settings, expanded/retracted, light/dark) surfaced four issues, each fixed within the navigator itself
+only, per the owner's instruction not to redesign Home or any other experience in this step: (1) the glass was
+raised toward the "real contrast carried by the capsule, not just the content on it" end of translucent --
+border and shadow both pulled back to a hairline/soft touch; (2) the selected-tab accent is now scheme-split
+(forest green in light mode, warm gold in dark); (3) three separate content-collision fixes -- Home's Reel
+toolbar now animates with the capsule's own collapse state, `Page`'s bottom padding is now computed from the
+capsule's real on-device footprint rather than a flat constant, and Settings no longer collapses at all; (4) a
+real accessibility gap was found and fixed -- a hidden capsule/header blocked touches but was still reachable
+by a screen reader, now excluded via `accessibilityElementsHidden`/`importantForAccessibility`. A new
+reference-counted "pinned screen" policy (`usePinnedNav`) was added so Settings (all of it) and active prayer
+composition hold the nav shown outright, while Daily Faith's own browsing and every reading/discovery screen
+keep the retractable nav. Full detail, including the honestly-recorded VoiceOver-gesture-testing gap and the
+Reel-feed paging-swipe gap (attempted again with three gesture techniques, still not reproducible in this
+environment), in `docs/32`'s "Priority 4, part 8".
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 80/80 suites, 1394/1394 tests passing (3 new); production
+bundle check clean (89 files, 835 markers); a short screen recording and 14 before/after screenshots across
+both appearance modes were sent to the owner for visual review.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. This report marks the Round 3
 stopping point; no further phase was started.

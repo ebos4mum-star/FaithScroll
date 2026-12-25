@@ -2084,3 +2084,104 @@ ahead of the upcoming complete app-wide design modernization phase the owner nam
 owner's own note that "the visual presentation of these journeys will also be enhanced during the upcoming
 complete app-wide design modernization phase" -- the behavior is real and shipped; the broader visual
 modernization pass itself remains a separate, not-yet-started phase.
+
+### Priority 4, part 8 — Navigator visual refinement (Step 2 of the collapsible-nav work)
+
+Status: **Done.** After Step 1 (above) was accepted, the owner asked for a visual review (screenshots across
+Home/Bible/Daily Faith/Settings, expanded/retracted, light/dark), which surfaced four concrete issues -- all
+four are now fixed, scoped strictly to the navigator itself, per the owner's own instruction not to redesign
+Home or any other experience beyond what the navigator issues required.
+
+**1. Glass appearance** (`src/ui/FloatingTabBar.tsx`): the capsule's glass alpha was raised (light 0.78→0.90,
+dark 0.55→0.74; Reduce Transparency 0.96→0.97) so a busy Reel's own quick-action row and plain body text no
+longer read legibly through it, while it is still genuinely translucent, not a flat opaque bar. The border
+dropped from a 1.25px gold ring at up to 0.5 alpha to a 0.75px hairline at up to 0.22 alpha, and the shadow
+from `opacity 0.16 / radius 10 / elevation 6` to `0.08 / 6 / 3` -- ornament reduced, the glass's own contrast
+now carries legibility instead.
+
+**2. Icons and active tab**: icon size (22px), weight (2/2.3 stroke) and label typography are unchanged and
+already consistent. The selected-tab accent is now scheme-split as asked -- forest green in light mode,
+warm gold in dark mode (previously gold in both) -- with the soft rounded highlight pill behind it switched
+to the colour the accent is *not* (gold pill in light mode, forest pill in dark mode), so neither washes the
+other out. Home/Bible/Daily Faith and the 60px capsule height are both unchanged.
+
+**3. Content collision** -- three separate fixes, one per screen named:
+   - **Home's Reel toolbar** ("Note / Heritage / Scripture / Prayer", `src/feed/PostPage.tsx`): previously
+     anchored at a fixed height that put it directly behind the capsule. Now reads the same shared nav-collapse
+     value the capsule itself reads and shifts up by the capsule's own clearance while the nav is shown,
+     settling back down by the same amount the instant the nav collapses -- "allow content to occupy the
+     reclaimed space" applies to this floating overlay exactly as it already did to a scrolling page.
+   - **Daily Faith's step strip and "Explore All Topics" link**: not actually a fixed-position collision --
+     `Page`'s scrollable bottom padding was simply too small (`space.xxl`, 32px) to let the last item clear the
+     capsule's real footprint (~90-100px depending on the device's safe-area inset). `Page` now computes its own
+     bottom padding from `capsuleClearance(insets.bottom)` (new export, `src/ui/FloatingTabBar.tsx`), the same
+     formula the capsule uses for its own position, so this applies to every screen `Page` backs, not only Daily
+     Faith. A duplicate manual spacer that one Settings sub-page had added by hand for the same problem
+     (`FLOATING_TAB_BAR_CLEARANCE`) was removed now that `Page` handles it for every screen.
+   - **Settings' last rows**: fixed by the policy change below (pinned screens never collapse, and now get the
+     same accurate bottom padding), not by a separate collision fix.
+   No permanent empty gap was introduced: the capsule itself is still `position: absolute` and reserves no
+   layout space; the only change is a scrollable page's own bottom padding, and a floating overlay's own
+   position, both of which only matter while their content is actually that long.
+
+**4. Accessibility** (`src/ui/FloatingTabBar.tsx`, `src/feed/HomeActions.tsx`): `pointerEvents: 'none'` on a
+hidden capsule/header blocks touches but does not, by itself, remove it from the accessibility tree --
+confirmed by code review and absent from either file before this change. Both now also set
+`accessibilityElementsHidden` (iOS) and `importantForAccessibility="no-hide-descendants"` (the RN
+cross-platform equivalent, also read on Android) whenever `navHidden` is true, flipped at the same moment as
+`pointerEvents`, from the same `useNavChrome()` hook. **Honestly not verified**: live VoiceOver gesture
+testing was not performed -- VoiceOver changes iOS's own touch semantics (single-tap highlights rather than
+activates), which this session's computer-use mouse-click automation cannot reproduce, the same category of
+gap already recorded for the Reel feed's paging gesture and the Interactive Geography map's pan gesture
+earlier this session. What *was* verified: the props compile and type-check against React Native's own
+`AccessibilityProps` types, and `npx jest` continues to pass with no accessibility-related test regressions.
+
+**5. Screen-level navigation-visibility policy** (`src/nav/scrollNav.ts`, new `usePinnedNav(pinned)` hook): a
+reference-counted pin, not a per-screen boolean copied around -- more than one pinned screen can be mounted at
+once (a settings sub-page pushed on the settings root), and the nav stays forced shown until every one of them
+has unmounted, not just the most recently mounted. `reportScrollY` (the scroll-hysteresis function) now returns
+immediately whenever `pinCount > 0`, the same pattern already used for the keyboard lock. Applied:
+   - **`Page`** (`src/ui/kit.tsx`) gained a `pinned` prop (default false); when true it skips wiring `onScroll`
+     to the collapse logic at all, rather than relying on the policy elsewhere.
+   - **Settings, in full** (`src/screens/ProfileScreen.tsx`): the Settings menu root, Appearance & preferences
+     (and its hidden Developer tools sub-page), Export & restore, Viewing history, Community settings,
+     Notifications, Community guidelines, every legal doc (Privacy/Help & safety/Terms/Contact), and About --
+     every one of Settings' own sub-pages is now pinned, not only its root. `Sub` (the shared wrapper most of
+     these use) gained the same `pinned` prop, threaded straight to its own `Page`. Walk Through the Bible,
+     Passport, Achievements and the Spiritual Time Capsule -- reading/discovery sub-pages reached from
+     elsewhere, not part of Settings -- were deliberately left unpinned, keeping the retractable nav the owner
+     asked discovery experiences to keep.
+   - **Active prayer entry** (`src/screens/PrayerScreen.tsx`): rather than pinning the whole Prayer tab (which
+     would have made Prayer Wall/Answered Prayers browsing non-retractable, the opposite of what was asked),
+     `usePinnedNav(composing || encouraging)` is called directly in `LocalList`, holding the nav shown for
+     exactly as long as the private-prayer compose card or an encouragement reply box is open -- "active" entry,
+     not the screen generally. Browsing My Prayers/Prayer Wall/Answered Prayers keeps the retractable nav.
+   - **Daily Faith's own "Today"/"Journey" browsing** (`src/screens/DailyFaithScreen.tsx`): deliberately left
+     unpinned, exactly as asked ("retain retractable navigation during normal browsing") -- its own text entry
+     (the daily reminder time field, "What is weighing on your heart") is already covered by the pre-existing,
+     unrelated keyboard-focus lock in `scrollNav.ts`, which forces the nav shown for as long as any field on any
+     screen is actually focused, regardless of whether that screen is pinned.
+
+New tests (`__tests__/scrollNav.test.tsx`, 3 added, 11 total in the file): a pinned screen ignores scroll past
+the threshold entirely, not merely resisting it; unpinning (the screen stops being pinned, e.g. a prop flips or
+it unmounts) lets ordinary collapsing resume; the pin is reference-counted, so unmounting one of two pinned
+screens leaves the nav pinned by the other.
+
+**On-device verification** (iOS Simulator, `FaithScroll-iPhone`, both Light and Dark, real touch-drag
+gestures): confirmed via screenshots and a short screen recording that the glass is markedly more legible over
+both the Reel's quick-action row and Bible body text in both schemes, while still visibly translucent; that
+Home's toolbar now sits with clear separation above the capsule, collapsing down into the reclaimed space
+exactly as the capsule itself does; that Daily Faith's last item and Settings' last row both clear the capsule
+with room to spare; that Settings (the full menu, Appearance & preferences including its long interests list,
+and the bottom of its longest sub-page) never collapses no matter how far it is scrolled; and that opening the
+private-prayer composer holds the nav shown through a scroll that would otherwise have collapsed it, while
+cancelling it and scrolling the Prayer Wall afterward behaves like an ordinary reading/discovery screen again.
+The Reel feed's own paging swipe was attempted again this round with three different gesture techniques
+(a single click-drag, a trackpad-style scroll, and a manual multi-step mouse-down/move/move/up sequence meant
+to carry real velocity) -- none advanced the pager, the same honestly-recorded tool limitation as before; the
+capsule's own behavior there is unchanged and already verified via the Bible reader, which uses a genuine
+continuous `ScrollView` and has worked reliably with this environment's drag gesture all session.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 80/80 suites, 1394/1394 tests passing (3 new tests added);
+production bundle rebuilt and `node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835
+markers).

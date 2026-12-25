@@ -1,7 +1,9 @@
 import { useReducedMotion } from './motion';
-import { useCollapsibleNavScroll } from '../nav/scrollNav';
+import { useCollapsibleNavScroll, usePinnedNav } from '../nav/scrollNav';
+import { capsuleClearance } from './FloatingTabBar';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './Icon';
 import { colors, getScheme, lazyStyles, serif, radius, space, stage, type } from '../theme';
 
@@ -64,12 +66,29 @@ export function Section({ title, children }: { title: string; children: React.Re
     </View>
   );
 }
-export function Page({ children }: { children: React.ReactNode }) {
+/** `pinned`: this page is Settings, active prayer entry, note editing or another screen that should never
+ *  collapse the floating nav, regardless of how its content scrolls -- not merely resistant to collapsing
+ *  (the way reading/discovery screens already are via hysteresis), excluded from the policy outright. Default
+ *  false: `Page` otherwise backs most of the app's reading/discovery sub-screens (Walk Through the Bible,
+ *  Passport, Achievements, Daily Faith's own "Today"/"Journey" browsing), where retractable nav is wanted. */
+export function Page({ children, pinned = false }: { children: React.ReactNode; pinned?: boolean }) {
   // Shared scroll-aware nav collapse (design requirement, "inspired by the X iOS app"): `Page` backs most of the
-  // app's own scrollable sub-screens (Walk Through the Bible, Passport, Achievements, Settings, Daily Faith,
-  // Prayer and more), so wiring it here once reaches all of them without each screen repeating the plumbing.
+  // app's own scrollable sub-screens, so wiring it here once reaches all of them without each screen repeating
+  // the plumbing. A pinned page skips the scroll wiring entirely rather than relying on the policy elsewhere.
   const navScroll = useCollapsibleNavScroll();
-  return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled" onScroll={navScroll.onScroll} scrollEventThrottle={navScroll.scrollEventThrottle}>{children}</ScrollView>;
+  usePinnedNav(pinned);
+  const insets = useSafeAreaInsets();
+  return (
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ padding: space.lg, paddingBottom: capsuleClearance(insets.bottom) }}
+      keyboardShouldPersistTaps="handled"
+      onScroll={pinned ? undefined : navScroll.onScroll}
+      scrollEventThrottle={pinned ? undefined : navScroll.scrollEventThrottle}
+    >
+      {children}
+    </ScrollView>
+  );
 }
 /** Small-caps label above a heading. One style everywhere (replaces ad-hoc uppercase text). */
 export function Eyebrow({ children, tone = 'gold' }: { children: React.ReactNode; tone?: 'gold' | 'olive' | 'dim' }) {

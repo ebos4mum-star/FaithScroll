@@ -84,15 +84,23 @@ export function FloatingTabBar({ items, selected, onSelect }: { items: FloatingT
   }, [barWidth, selected, selectedIndex, reduceMotion, highlightX, items.length]);
 
   // Reduce Transparency raises the glass toward opaque without changing the capsule's shape, size or
-  // position. Otherwise the glass stays genuinely translucent: the fix here is contrast of the CONTENT on
-  // top of it, never making the capsule itself more solid than before.
-  const glassAlpha = reduceTransparency ? 0.96 : dark ? 0.55 : 0.78;
-  const washAlpha = reduceTransparency ? 0.08 : dark ? 0.32 : 0.14;
-  // The selected-tab highlight is a neutral forest tint, not another gold -- a gold pill under gold text/icon
-  // would wash the selected title out exactly the way the approved screenshot flagged. Kept low enough that
-  // it reads as a soft indicator, never competing with the (fully opaque) selected label sitting on it.
-  const highlightAlpha = reduceTransparency ? 0.1 : dark ? 0.35 : 0.16;
-  const borderAlpha = dark ? 0.5 : 0.35;
+  // position. Otherwise the glass stays genuinely translucent -- but raised further than the first pass of
+  // this capsule (0.55/0.78): screenshots over both a busy Reel's own quick-action row and plain body text
+  // showed captions and underlying content visually colliding through it. This keeps a real glass read (still
+  // see-through, still not a flat opaque bar) while making the capsule itself, not just the content on it,
+  // the thing doing most of the contrast work.
+  const glassAlpha = reduceTransparency ? 0.97 : dark ? 0.74 : 0.9;
+  const washAlpha = reduceTransparency ? 0.08 : dark ? 0.4 : 0.22;
+  // The selected-tab highlight is a soft neutral tint behind the (fully opaque) selected label/icon, never
+  // the same hue as the selected accent itself -- a gold pill under gold text would wash the title out.
+  const highlightAlpha = reduceTransparency ? 0.1 : dark ? 0.3 : 0.14;
+  // A hairline now, not a visible ring: elegance over ornament -- the glass's own contrast carries legibility,
+  // the border only keeps the capsule's edge from dissolving into very similar backgrounds.
+  const borderAlpha = dark ? 0.22 : 0.16;
+  // Light mode's selected accent is forest green (reads as a deliberate, calm "ink" against the warm cream
+  // glass); dark mode keeps the warm gold it already used (gold is the higher-contrast choice against the
+  // near-black glass -- forest green there would read closer to the background than the inactive grey text).
+  const selectedAccent = dark ? GOLD : FOREST;
 
   const styles = StyleSheet.create({
     bar: {
@@ -106,13 +114,13 @@ export function FloatingTabBar({ items, selected, onSelect }: { items: FloatingT
       borderRadius: ITEM_HEIGHT / 2,
       overflow: 'hidden',
       backgroundColor: withAlpha(dark ? '#1A1915' : '#FBF7EF', glassAlpha),
-      borderWidth: 1.25,
+      borderWidth: 0.75,
       borderColor: withAlpha(GOLD, borderAlpha),
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.16,
-      shadowRadius: 10,
-      elevation: 6,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 3,
     },
     wash: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: withAlpha(FOREST, washAlpha) },
     sheen: { position: 'absolute', left: 0, right: 0, top: 0, height: ITEM_HEIGHT * 0.4, backgroundColor: 'rgba(255,255,255,0.08)' },
@@ -122,7 +130,10 @@ export function FloatingTabBar({ items, selected, onSelect }: { items: FloatingT
       bottom: space.xs,
       marginLeft: space.xs,
       borderRadius: (ITEM_HEIGHT - space.xs * 2) / 2,
-      backgroundColor: withAlpha(FOREST, highlightAlpha),
+      // Light mode's selected accent is forest green, so its highlight pill stays the neutral gold tint it
+      // already was; dark mode's selected accent is gold, so its pill switches to a neutral forest tint --
+      // in both schemes the pill is the colour the selected icon/label is NOT, so neither washes the other out.
+      backgroundColor: withAlpha(dark ? GOLD : FOREST, highlightAlpha),
     },
   });
 
@@ -133,6 +144,12 @@ export function FloatingTabBar({ items, selected, onSelect }: { items: FloatingT
       // Fully hidden (not just faded) only once the retract is complete, so a mid-animation tap can't land on
       // a capsule that looks gone but is still technically on screen.
       pointerEvents={navHidden ? 'none' : 'auto'}
+      // A hidden capsule must not be reachable by swipe navigation either, not only by touch: without this, a
+      // screen reader could still land focus on "Home"/"Bible"/"Daily Faith" while they are invisible and
+      // untappable, which reads as a broken control. iOS reads `accessibilityElementsHidden`; Android (and RN's
+      // cross-platform fallback) reads `importantForAccessibility`, so both are set together.
+      accessibilityElementsHidden={navHidden}
+      importantForAccessibility={navHidden ? 'no-hide-descendants' : 'yes'}
       style={[styles.bar, { opacity: collapseOpacity, transform: [{ translateY: collapseTranslateY }] }]}
     >
       <View pointerEvents="none" style={styles.wash} />
@@ -143,14 +160,14 @@ export function FloatingTabBar({ items, selected, onSelect }: { items: FloatingT
       {items.map((t) => {
         const on = t.id === selected;
         return (
-          <TabItem key={t.id} label={t.label} a11yLabel={t.a11yLabel ?? t.label} icon={t.icon} isSelected={on} badge={t.badge} reduceMotion={reduceMotion} onPress={() => onSelect(t.id)} />
+          <TabItem key={t.id} label={t.label} a11yLabel={t.a11yLabel ?? t.label} icon={t.icon} isSelected={on} badge={t.badge} reduceMotion={reduceMotion} selectedColor={selectedAccent} onPress={() => onSelect(t.id)} />
         );
       })}
     </Animated.View>
   );
 }
 
-function TabItem({ label, a11yLabel, icon, isSelected, badge, reduceMotion, onPress }: { label: string; a11yLabel: string; icon: IconName; isSelected: boolean; badge?: boolean; reduceMotion: boolean; onPress: () => void }) {
+function TabItem({ label, a11yLabel, icon, isSelected, badge, reduceMotion, selectedColor, onPress }: { label: string; a11yLabel: string; icon: IconName; isSelected: boolean; badge?: boolean; reduceMotion: boolean; selectedColor: string; onPress: () => void }) {
   const progress = useRef(new Animated.Value(isSelected ? 1 : 0)).current;
   const settled = useRef(isSelected);
 
@@ -166,7 +183,7 @@ function TabItem({ label, a11yLabel, icon, isSelected, badge, reduceMotion, onPr
   // Scale is the only animated property left: selection is read from this, plus colour and weight below --
   // never from opacity. Titles and icons are always fully opaque, active or not.
   const iconScale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] });
-  const color = isSelected ? colors.gold : colors.text;
+  const color = isSelected ? selectedColor : colors.text;
 
   return (
     <Pressable
@@ -210,3 +227,12 @@ const itemStyles = StyleSheet.create({
 
 /** Exported so a host that must clear the capsule (e.g. a floating notice) can compute its own offset. */
 export const FLOATING_TAB_BAR_CLEARANCE = MIN_FLOAT_GAP + ITEM_HEIGHT + space.sm;
+
+/** The capsule's actual floating footprint on this device (its real safe-area-aware bottom offset, the same
+ * formula the capsule itself uses, plus its own height and a little breathing room above it) -- more accurate
+ * than the fixed `FLOATING_TAB_BAR_CLEARANCE` above on a device whose bottom inset is larger than `FLOAT_GAP`
+ * accounts for. Used wherever a screen's own content must be guaranteed clear of the capsule: the last row of
+ * a long scrollable page, or a Reel's bottom action toolbar that would otherwise sit directly behind it. */
+export function capsuleClearance(insetBottom: number, breathingRoom: number = space.lg): number {
+  return Math.max(MIN_FLOAT_GAP, insetBottom + FLOAT_GAP) + ITEM_HEIGHT + breathingRoom;
+}

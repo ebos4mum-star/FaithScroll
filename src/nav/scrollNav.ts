@@ -33,6 +33,13 @@ let lastY = 0;
 /** While true (a form/text input is focused), scroll-driven collapsing is suspended and the nav is held
  * shown -- "keep essential controls accessible during reading, editing and form interactions." */
 let keyboardLock = false;
+/** Count, not a boolean: more than one pinned screen can be mounted at once (e.g. a settings sub-page pushed
+ * on top of the settings root), and the nav must stay forced shown until every one of them has unmounted, not
+ * just the most recent. This is the app-wide "screen-level policy" for which screens may collapse their
+ * navigation at all -- Settings, active prayer entry, note editing and other form/reflection interactions
+ * call `usePinnedNav()` and are excluded outright, rather than merely resisting collapse via the scroll
+ * hysteresis the way ordinary reading/discovery screens do. */
+let pinCount = 0;
 
 /** Plain listeners for the `collapsed` boolean, separate from `navCollapse` itself: an `Animated.Value`
  * driven with `useNativeDriver: true` (needed for a smooth 60fps collapse) updates on the native thread, so
@@ -65,7 +72,7 @@ export function resetNavScrollTracking(): void {
 }
 
 function reportScrollY(y: number, reduceMotion: boolean): void {
-  if (keyboardLock) return;
+  if (keyboardLock || pinCount > 0) return;
   if (y <= TOP_ZONE) { accum = 0; lastY = y; animateTo(false, reduceMotion); return; }
   const dy = y - lastY;
   lastY = y;
@@ -95,6 +102,19 @@ export function useCollapsibleNavScroll() {
     },
     scrollEventThrottle: 16,
   };
+}
+
+/** For a screen that must never collapse the nav regardless of scrolling -- Settings, active prayer entry,
+ * note/reflection editing. While mounted with `pinned` true, forces the nav shown and blocks any scroll on
+ * this or any other currently-mounted screen from collapsing it; unpinning (prop flips false, or the screen
+ * unmounts) only releases the nav once no other pinned screen remains mounted. */
+export function usePinnedNav(pinned: boolean): void {
+  useEffect(() => {
+    if (!pinned) return undefined;
+    pinCount++;
+    showNav();
+    return () => { pinCount = Math.max(0, pinCount - 1); };
+  }, [pinned]);
 }
 
 /** For a header or the bottom tab bar: the shared animated value to interpolate, plus a plain boolean for
