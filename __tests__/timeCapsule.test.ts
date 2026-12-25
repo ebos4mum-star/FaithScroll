@@ -47,6 +47,33 @@ describe('Spiritual Time Capsule (docs/32 Phase 7)', () => {
     expect(second.openedAt).toBe(now + 10); // unchanged (coalesce)
   });
 
+  it('openCapsuleEarly opens a still-sealed capsule and records that it was opened early (Round 3)', async () => {
+    const lib = await freshLibrary();
+    const now = 1_700_000_000_000;
+    const entry = await lib.createCapsule({ title: 'To myself next year', body: 'Remember this season.', unlockAt: now + 365 * DAY }, now);
+    await lib.openCapsuleEarly(entry.uid, now + DAY);
+    const got = (await lib.listCapsules())[0];
+    expect(got.openedAt).toBe(now + DAY);
+    expect(got.openedEarly).toBe(true);
+    expect(got.unlockAt).toBe(now + 365 * DAY); // the original seal date is preserved, not rewritten
+  });
+
+  it('openCapsuleEarly never re-dates or un-sets openedEarly on replay, and a normal on-time open is never marked early', async () => {
+    const lib = await freshLibrary();
+    const now = 1_700_000_000_000;
+    const early = await lib.createCapsule({ title: 'A', body: 'a', unlockAt: now + 365 * DAY }, now);
+    await lib.openCapsuleEarly(early.uid, now + DAY);
+    await lib.openCapsuleEarly(early.uid, now + 10 * DAY); // replay later
+    const gotEarly = (await lib.listCapsules()).find((c) => c.uid === early.uid)!;
+    expect(gotEarly.openedAt).toBe(now + DAY); // unchanged (coalesce)
+    expect(gotEarly.openedEarly).toBe(true);
+
+    const onTime = await lib.createCapsule({ title: 'B', body: 'b', unlockAt: now + 10 }, now);
+    await lib.openCapsule(onTime.uid, now + 10);
+    const gotOnTime = (await lib.listCapsules()).find((c) => c.uid === onTime.uid)!;
+    expect(gotOnTime.openedEarly).toBe(false);
+  });
+
   it('rejects an empty body, an empty title, and a past or present unlock date', async () => {
     const lib = await freshLibrary();
     const now = 1_700_000_000_000;
@@ -69,7 +96,7 @@ describe('Spiritual Time Capsule (docs/32 Phase 7)', () => {
     const local = await lib.createCapsule({ title: 'Local', body: 'Mine already.', unlockAt: now + DAY }, now);
     const incoming = [
       { ...local, body: 'A restored copy should not replace the local one.' },
-      { uid: 'brand-new', title: 'Restored', body: 'From a backup.', scriptureRef: null, unlockAt: now + DAY, createdAt: now, openedAt: null },
+      { uid: 'brand-new', title: 'Restored', body: 'From a backup.', scriptureRef: null, unlockAt: now + DAY, createdAt: now, openedAt: null, openedEarly: false },
     ];
     const n = await lib.importCapsules(incoming);
     expect(n).toBe(1); // only the genuinely new one

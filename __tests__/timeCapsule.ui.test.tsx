@@ -101,7 +101,7 @@ describe('CapsuleHome (docs/32 Phase 7, manual-UI regression)', () => {
 
   it('keeps a sealed capsule unreadable until its unlock date, then reveals it once ready', async () => {
     const stores = await freshStores();
-    await stores.library.importCapsules([{ uid: 'ready-1', title: 'Already due', body: 'Open me now.', scriptureRef: null, unlockAt: Date.now() - 1000, createdAt: Date.now() - 100_000, openedAt: null }]);
+    await stores.library.importCapsules([{ uid: 'ready-1', title: 'Already due', body: 'Open me now.', scriptureRef: null, unlockAt: Date.now() - 1000, createdAt: Date.now() - 100_000, openedAt: null, openedEarly: false }]);
 
     await render(<CapsuleHome stores={stores} />);
     fireEvent.press(await screen.findByText('Already due'));
@@ -114,11 +114,40 @@ describe('CapsuleHome (docs/32 Phase 7, manual-UI regression)', () => {
 
   it('keeps a not-yet-due capsule from showing its content at all', async () => {
     const stores = await freshStores();
-    await stores.library.importCapsules([{ uid: 'sealed-1', title: 'Future letter', body: 'SECRET CONTENT', scriptureRef: null, unlockAt: Date.now() + 1000 * 60 * 60 * 24 * 30, createdAt: Date.now(), openedAt: null }]);
+    await stores.library.importCapsules([{ uid: 'sealed-1', title: 'Future letter', body: 'SECRET CONTENT', scriptureRef: null, unlockAt: Date.now() + 1000 * 60 * 60 * 24 * 30, createdAt: Date.now(), openedAt: null, openedEarly: false }]);
     await render(<CapsuleHome stores={stores} />);
     fireEvent.press(await screen.findByText('Future letter'));
     expect(await screen.findByText(/Sealed until/)).toBeTruthy();
     expect(screen.queryByText('SECRET CONTENT')).toBeNull();
+  });
+
+  it('declining the "Open early" confirmation keeps a sealed capsule sealed (Round 3)', async () => {
+    const stores = await freshStores();
+    await stores.library.importCapsules([{ uid: 'sealed-decline', title: 'Future letter', body: 'SECRET CONTENT', scriptureRef: null, unlockAt: Date.now() + 1000 * 60 * 60 * 24 * 30, createdAt: Date.now(), openedAt: null, openedEarly: false }]);
+    jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => void buttons?.find((b) => b.text === 'Keep it sealed')?.onPress?.());
+    await render(<CapsuleHome stores={stores} reminderAdapter={fakeReminderAdapter()} />);
+    fireEvent.press(await screen.findByText('Future letter'));
+    await screen.findByText(/Sealed until/);
+    fireEvent.press(screen.getByLabelText('Open early…'));
+    await tick();
+    expect(screen.queryByText('SECRET CONTENT')).toBeNull();
+    expect((await stores.library.listCapsules())[0].openedAt).toBeNull();
+  });
+
+  it('confirming "Open early" reveals a still-sealed capsule\'s content and records it was opened early (Round 3)', async () => {
+    const stores = await freshStores();
+    await stores.library.importCapsules([{ uid: 'sealed-confirm', title: 'Future letter', body: 'SECRET CONTENT', scriptureRef: null, unlockAt: Date.now() + 1000 * 60 * 60 * 24 * 30, createdAt: Date.now(), openedAt: null, openedEarly: false }]);
+    jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => void buttons?.find((b) => b.text === 'Open early')?.onPress?.());
+    await render(<CapsuleHome stores={stores} reminderAdapter={fakeReminderAdapter()} />);
+    fireEvent.press(await screen.findByText('Future letter'));
+    await screen.findByText(/Sealed until/);
+    fireEvent.press(screen.getByLabelText('Open early…'));
+    await tick();
+    expect(await screen.findByText('SECRET CONTENT')).toBeTruthy();
+    expect(await screen.findByText(/opened early on/i)).toBeTruthy();
+    const got = (await stores.library.listCapsules())[0];
+    expect(got.openedAt).not.toBeNull();
+    expect(got.openedEarly).toBe(true);
   });
 
   it('schedules a reminder only when the optional toggle is turned on before sealing', async () => {
@@ -160,7 +189,7 @@ describe('CapsuleHome (docs/32 Phase 7, manual-UI regression)', () => {
   it('cancels a capsule\'s reminder when it is deleted', async () => {
     const stores = await freshStores();
     const adapter = fakeReminderAdapter();
-    await stores.library.importCapsules([{ uid: 'to-delete', title: 'Delete me', body: 'bye', scriptureRef: null, unlockAt: Date.now() + 1000 * 60 * 60 * 24 * 30, createdAt: Date.now(), openedAt: null }]);
+    await stores.library.importCapsules([{ uid: 'to-delete', title: 'Delete me', body: 'bye', scriptureRef: null, unlockAt: Date.now() + 1000 * 60 * 60 * 24 * 30, createdAt: Date.now(), openedAt: null, openedEarly: false }]);
     jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => void buttons?.find((b) => b.text === 'Delete')?.onPress?.());
     await render(<CapsuleHome stores={stores} reminderAdapter={adapter} />);
     fireEvent.press(await screen.findByText('Delete me'));

@@ -1609,3 +1609,47 @@ authenticity to meet a quota" instruction for this round.
 Verification: `npx tsc --noEmit` clean; `npx jest` 77/77 suites, 1363/1363 tests passing (3 new: thumbnail
 URL rewrite correctness, a non-Met URL left unchanged, and every Met asset's rewritten URL spot-checked
 against the live data, not just a fixture).
+
+### Priority 3, part 1 — Spiritual Time Capsule: early opening with a confirmation dialog
+Status: **Implemented and verified.**
+
+Round 2 had deliberately declined to add an "open early" button, reasoning that the data-export workaround
+was enough and that sealing should keep its emotional weight — but explicitly noted "the owner should be
+able to override it." This round's instruction ("Add early opening... with a confirmation dialog") is
+exactly that override, exercised directly rather than re-litigated.
+
+- `src/db/schema.ts`: schema v9 → v10, adding `time_capsule_entries.opened_early INTEGER NOT NULL DEFAULT 0`
+  (additive, nullable-default column only; no existing table or row semantics touched). Also fixed a latent,
+  pre-existing bug found while writing this migration: the old `from < 9` block set
+  `PRAGMA user_version = ${SCHEMA_VERSION}` (a template literal reading the *current* constant, not the
+  literal value 9) — harmless only because `SCHEMA_VERSION` still equaled 9 at the time it was written, but
+  would have silently mis-set the version the next time `SCHEMA_VERSION` was bumped without that block being
+  touched. Fixed by hard-coding `PRAGMA user_version = 9` there, and giving the new `from < 10` block its own
+  correct `${SCHEMA_VERSION}` reference.
+- `src/db/library.ts`: `TimeCapsuleEntry` gained `openedEarly: boolean`. New method
+  `openCapsuleEarly(uid, now)` opens a still-sealed capsule immediately, `coalesce`d against any existing
+  `opened_at` so replaying it is a safe no-op, and only this path ever sets `opened_early = 1` — a normal
+  on-time `openCapsule` never does, so a capsule's real history (opened on time vs. opened early) is kept
+  honest rather than collapsed into one bit. The original `unlock_at` is never rewritten.
+- `src/library/backup.ts`: restore mapping updated for the new field.
+- `src/capsule/CapsuleScreens.tsx`: `CapsuleDetail` gained an "Open early…" button on a still-sealed
+  capsule, behind an `Alert.alert` confirmation ("Keep it sealed" / "Open early", the latter styled
+  destructive) naming exactly what happens and that it cannot be undone. The opened view honestly discloses
+  early-opening (`"opened early on X (originally sealed until Y)"`) rather than showing it identically to an
+  on-time open. Caught and fixed two real bugs while building this: (1) `CapsuleHome`'s sealed/ready/opened
+  list filters were independent, so a capsule opened early (now possible to have `openedAt` set while
+  `unlockAt` is still future) would have appeared in both "Still sealed" and "Opened" at once — fixed by
+  adding `&& !e.openedAt` guards; (2) the detail screen's own render ternary checked `!canOpen` before
+  checking `entry.openedAt`, so an early-opened capsule (still not naturally due) fell into the sealed
+  branch instead of showing its content — fixed by checking `!canOpen && !entry.openedAt` together. This
+  second bug was caught by a new UI test, not by inspection, before it ever reached a device.
+- Tests: 2 new unit tests (`__tests__/timeCapsule.test.ts`) for `openCapsuleEarly`'s happy path and its
+  replay-safety; 2 new UI tests (`__tests__/timeCapsule.ui.test.tsx`) exercising the actual confirmation
+  dialog end-to-end (decline keeps it sealed; confirm reveals the content and records `openedEarly: true`).
+  Existing fixtures in both files and in `backup.ts` updated for the new required field.
+- Also fixed two pre-existing tests (`__tests__/notes.test.ts`, `__tests__/phase2.test.ts`) that hard-coded
+  `user_version` as the literal `9` instead of importing `SCHEMA_VERSION` — these would otherwise have
+  failed on every future schema bump, not just this one; they now assert against the constant.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 77/77 suites, 1367/1367 tests passing (full suite, not
+just the touched files).

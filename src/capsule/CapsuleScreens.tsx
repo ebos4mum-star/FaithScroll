@@ -36,7 +36,10 @@ export function CapsuleHome({ stores, onOpenScripture, reminderAdapter }: { stor
   }
 
   const now = Date.now();
-  const sealed = list.filter((e) => e.unlockAt > now);
+  // `!e.openedAt` guards "Still sealed" and "Ready to open" so a capsule opened early (openedAt set while
+  // unlockAt is still in the future, possible only since the Round 3 early-open path) is never shown in
+  // both its original group and "Opened" at once.
+  const sealed = list.filter((e) => e.unlockAt > now && !e.openedAt);
   const ready = list.filter((e) => e.unlockAt <= now && !e.openedAt);
   const opened = list.filter((e) => e.openedAt);
 
@@ -122,6 +125,18 @@ function CapsuleCompose({ stores, reminderAdapter, onDone, onCancel }: { stores:
 function CapsuleDetail({ stores, entry, reminderAdapter, onOpenScripture, onChanged, back }: { stores: Stores; entry: TimeCapsuleEntry; reminderAdapter?: CapsuleReminderAdapter; onOpenScripture?: (ref: string) => void; onChanged: () => void; back: () => void }) {
   const canOpen = entry.unlockAt <= Date.now();
   const open = async () => { await stores.library.openCapsule(entry.uid); onChanged(); };
+  const openEarly = () => Alert.alert(
+    'Open this time capsule now?',
+    `It is still sealed until ${fmt(entry.unlockAt)}. Opening it early cannot be undone -- this capsule will be marked as opened early, and the seal will not hold for it again.`,
+    [
+      { text: 'Keep it sealed', style: 'cancel' },
+      { text: 'Open early', style: 'destructive', onPress: async () => {
+        await stores.library.openCapsuleEarly(entry.uid);
+        await cancelCapsuleReminder(reminderAdapter ?? expoCapsuleReminderAdapter(), entry.uid).catch(() => {});
+        onChanged();
+      } },
+    ],
+  );
   const del = () => Alert.alert('Delete this time capsule?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => {
     await stores.library.deleteCapsule(entry.uid);
     await cancelCapsuleReminder(reminderAdapter ?? expoCapsuleReminderAdapter(), entry.uid).catch(() => {});
@@ -134,10 +149,11 @@ function CapsuleDetail({ stores, entry, reminderAdapter, onOpenScripture, onChan
       </Pressable>
       <Card>
         <Text style={s.rowTitle}>{entry.title}</Text>
-        {!canOpen ? (
+        {!canOpen && !entry.openedAt ? (
           <>
             <Icon name="hourglass" size={28} color={colors.textFaint} />
-            <Text style={s.rowSub}>Sealed until {fmt(entry.unlockAt)}. Not even you can read it before then -- that is the whole point of a time capsule.</Text>
+            <Text style={s.rowSub}>Sealed until {fmt(entry.unlockAt)}. It is meant to stay closed until then -- but it is your own letter, so you can choose to open it early if you need to.</Text>
+            <Button label="Open early…" kind="ghost" onPress={openEarly} />
           </>
         ) : !entry.openedAt ? (
           <>
@@ -146,7 +162,9 @@ function CapsuleDetail({ stores, entry, reminderAdapter, onOpenScripture, onChan
           </>
         ) : (
           <>
-            <Text style={s.rowSub}>Written {fmt(entry.createdAt)} · opened {fmt(entry.openedAt)}</Text>
+            <Text style={s.rowSub}>
+              Written {fmt(entry.createdAt)} · {entry.openedEarly ? `opened early on ${fmt(entry.openedAt)} (originally sealed until ${fmt(entry.unlockAt)})` : `opened ${fmt(entry.openedAt)}`}
+            </Text>
             <Text style={s.body}>{entry.body}</Text>
             {entry.scriptureRef && (
               <Pressable onPress={() => onOpenScripture?.(entry.scriptureRef!)} accessibilityRole="button" style={s.scriptureBtn}>

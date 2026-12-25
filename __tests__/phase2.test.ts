@@ -1,5 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { DatabaseSync } = require('node:sqlite');
+import { SCHEMA_VERSION } from '../src/db/schema';
 import { Repository } from '../src/db/repository';
 import { LibraryStore } from '../src/db/library';
 import { LocalPrayerWall } from '../src/prayer/store';
@@ -78,7 +79,7 @@ describe('schema v3 + stores', () => {
   it('migrates a v2 database to v3 preserving notes tables', async () => {
     const { db, repo } = await setup();
     const v = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-    expect(v!.user_version).toBe(9);
+    expect(v!.user_version).toBe(SCHEMA_VERSION);
     await repo.init(POSTS); // idempotent
   });
   it('records views, history order and clear', async () => {

@@ -1,7 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { DatabaseSync } = require('node:sqlite');
 import { Repository } from '../src/db/repository';
-import { migrate } from '../src/db/schema';
+import { migrate, SCHEMA_VERSION } from '../src/db/schema';
 import type { SqlDb } from '../src/db/types';
 import { parseMediaUrl } from '../src/media/registry';
 import { LOCATIONS } from '../src/data/locations';
@@ -236,7 +236,7 @@ describe('My Bible Notes (SQLite)', () => {
       expect((await repo.listComments('cana')).map((c) => c.body)).toEqual(['old comment']);
       const n = await repo.createNote(snapshotFromPost(post('cana')), 'works after migration');
       expect((await repo.getNote(n.uid))!.body).toBe('works after migration');
-      expect((await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))!.user_version).toBe(9);
+      expect((await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))!.user_version).toBe(SCHEMA_VERSION);
     });
   });
 });
