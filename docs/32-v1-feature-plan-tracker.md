@@ -1510,3 +1510,102 @@ esbuild-bundled inspection script (not committed — scratch tooling only) plus 
 
 See `docs/33-v1-final-delivery-report.md` for the full section-by-section account against all 9 of the
 owner's requested report areas.
+
+## Round 3 — Onboarding redesign, Footprints sourcing, journeys/experiences, verification (2026-12-25)
+
+The owner accepted the Round 2 delivery report and gave four priorities: (1) redesign onboarding with
+authentic photographs, (2) continue Footprints of History sourcing toward 220, (3) complete the existing 12
+journeys, 42 topic experiences, and a Spiritual Time Capsule early-opening option, (4) native verification
+and the production Playwright failure. Proceeding independently through all four, documenting honestly as
+each piece lands rather than batching one report at the end.
+
+### Priority 1 — Onboarding redesign (done this round)
+
+`src/onboarding/OnboardingFlow.tsx`'s four photos (Jerusalem, Sea of Galilee, an open Bible, Gethsemane) were
+replaced with authentic, individually rights-checked photographs (replacing the earlier AI-generated
+illustrations), each disclosed in `src/onboarding/imageCredits.ts`. Two real bugs were found and fixed:
+
+1. **White/dark gap above and below onboarding**: `App.tsx`'s `SafeAreaView` was reserving top/bottom insets
+   a second time on top of `OnboardingFlow.tsx`'s own inset handling, showing the app's normal theme
+   background as a mismatched band at the status bar and home indicator. Fixed by restricting that
+   `SafeAreaView`'s `edges` to `['left', 'right']` only for the onboarding route and giving it the
+   onboarding art's own dark background color as a fallback.
+2. **Photos rendering as a flat, textureless gradient on-device** (not a caching bug, despite days of
+   investigation ruling out Metro, `NSURLCache`, app-process restart, URL renaming, and even a full
+   simulator reboot — see this session's own debugging trail for the elimination process): temporary
+   `onLoad`/`onError` instrumentation confirmed the images were loading and decoding correctly throughout,
+   with the correct file hash. The actual cause was photo composition: each crop placed its real subject
+   (the Dome of the Rock, the Sea of Galilee's shoreline, the Psalm 22 text) too low in frame, inside the
+   bottom gradient overlay's increasingly opaque zone (55–100% down, reaching full opacity by the bottom).
+   Recropped Jerusalem, Galilee, and the Bible photos so their subjects sit in the overlay's clear-to-light
+   zone instead. The photo-credit line was also moved off a bottom-anchored position (found, on-device, to
+   collide with the slogan text whenever a slide's description wrapped to two lines) to a fixed position
+   below the brand lockup.
+
+The official slogan "You never walk alone." is preserved on the final slide. All four final screens were
+captured on-device (`xcrun simctl io ... screenshot`, full native resolution) and sent to the owner for
+visual review, and copied to `~/Desktop/FaithScroll-onboarding-review/` for durable, offline access.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 77/77 suites, 1360/1360 tests passing. Committed and
+pushed as `b33c575`.
+
+### Priority 2 — Footprints of History: sourcing pass 10 (in progress, 70 of 220)
+
+**New assets this pass: 10** (60 → 70), sourced directly from the Met Museum's Open Access API
+(`collectionapi.metmuseum.org`, now on `v1.1/search` — the `v1` search endpoint used by earlier passes was
+retired 2026-10-01) and Wikimedia Commons, each individually checked (`isPublicDomain`/license metadata read
+from the live API response, not assumed) and its image URL spot-verified with a live HTTP request
+(`curl -L -I`) before being recorded — this caught one transcription mistake (a guessed-from-memory image
+filename for the Jaffa Gate photograph that 404'd) before it shipped, corrected by re-reading the API
+response directly rather than retyping it.
+
+- **4 artifacts excavated at Tel Lachish** (`hist-met-323111` bronze spearhead, `hist-met-323116` scarab
+  seal, `hist-met-323120` Canaanite jug, `hist-met-323163` Israelite pillar figurine) — Lachish was Judah's
+  second city after Jerusalem and the site of Sennacherib's siege (2 Kings 18–19); these are genuine finds
+  from that tell (Gift of Harris D. and H. Dunscombe Colt, 1934), spanning from the Canaanite period through
+  the Iron Age II kingdom of Judah itself.
+- **1 Dead Sea Scroll storage jar and lid from Qumran, Cave 1Q** (`hist-met-325659`) — the exact type of
+  vessel the Dead Sea Scrolls were found in; a direct physical link to how Second Temple-period scripture
+  copies survived to their 1947 rediscovery.
+- **1 glazed Achaemenid palace brick from Susa** (`hist-met-324036`) — from the actual palace complex that is
+  the setting of the entire book of Esther and of Nehemiah's service there.
+- **2 historical photographs**: Jerusalem's Jaffa Gate, 1860s (`hist-met-679879`, Louis de Clercq), and the
+  spring traditionally identified as Elisha's Fountain near Jericho, 1857 (`hist-met-260960`, Francis Frith —
+  one of the first photographers to work in the Holy Land).
+- **1 Roman coin**: a gold aureus of Vespasian, 70 CE (`hist-met-547922`) — minted the same year his son
+  Titus destroyed Jerusalem's Second Temple; `uncertainties` honestly notes this is not confirmed to be one
+  of the specific "Judaea Capta" commemorative types, only a coin of that exact year.
+- **1 inscription**: a photograph of a replica of the Siloam Inscription (`hist-commons-siloam-inscription-
+  replica`, Wikimedia Commons, PD-self) — `uncertainties` is explicit that this is a replica, not the
+  original (held in Istanbul, not Jerusalem).
+
+**New production-safe places added to the shared geo registry** (`src/geo/registry.ts` `EXTRA_PLACES`, so
+these new assets' `relatedLocationIds` resolve for the Interactive Bible Geography map and the "related
+location" feature, same as every existing place): `lachish` and `qumran`, both with standard reference
+coordinates for their modern archaeological sites. The Jaffa Gate, Elisha's Fountain, Susa brick, and
+Vespasian coin entries reuse existing ids (`jerusalem`, `jericho`) or have no confident single-point modern
+site to map (Susa/the Vespasian coin's mint) and were left unmapped rather than forcing a coordinate.
+
+**Then-and-Now pairs: still none, honestly** — re-checked for any two assets (old and new) depicting the
+*same identifiable structure*; none of this pass's new assets pair with an existing one or each other this
+way. This remains a dedicated future sourcing need, not something forced this pass.
+
+**Image loading/caching optimization (done this pass, scoped deliberately small):** `AssetImage.tsx` now
+sets `cache: 'force-cache'` on iOS (`Image`'s `source.cache`; no Android equivalent exists in React Native,
+so this is a no-op there, not a gap) — safe because these institutional URLs are stable, unversioned object
+pages. A new `listThumbnailUrl()` helper rewrites a Met Museum `original` image URL to that same institution's
+own lighter-weight `web-large` derivative (verified live for every Met asset currently in the data, not
+assumed from a documented convention) and is now used in `FootprintsHome.tsx`'s featured strip and browse
+grid, where a tile can never show full resolution anyway; `AssetDetail.tsx`/`ZoomViewer.tsx` still load the
+full `originalAssetUrl` for the detail/zoom views, where full resolution matters. No new custom cache layer
+was added on top of the OS's own HTTP cache — Phase 1's reasoning for relying on the platform cache instead
+of building a second one still holds, and still applies here.
+
+**Historical asset count: 70 of 220.** Sourcing continues to be the honest bottleneck the plan itself
+anticipated ("requires real, rights-cleared sourcing work... not something that can be shortcut") — each
+pass trades breadth for individually verified accuracy, by design, per the owner's explicit "never compromise
+authenticity to meet a quota" instruction for this round.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 77/77 suites, 1363/1363 tests passing (3 new: thumbnail
+URL rewrite correctness, a non-Met URL left unchanged, and every Met asset's rewritten URL spot-checked
+against the live data, not just a fixture).

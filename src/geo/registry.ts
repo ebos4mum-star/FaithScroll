@@ -73,6 +73,8 @@ interface ExtraPlace { id: string; name: string; region: string; modernSetting: 
  * (per "use verified geographical coordinates" / "do not invent geographical mappings"). */
 const EXTRA_PLACES: ExtraPlace[] = [
   { id: 'nineveh', name: 'Nineveh', region: 'Assyria (Nineveh)', modernSetting: 'Mosul Governorate, Iraq', coordinates: { lat: 36.3610, lng: 43.1536 } },
+  { id: 'lachish', name: 'Lachish', region: 'Judah (Shephelah)', modernSetting: 'Tel Lachish, Israel (Tell ed-Duweir)', coordinates: { lat: 31.5642, lng: 34.8486 } },
+  { id: 'qumran', name: 'Qumran', region: 'Judean Desert, near the Dead Sea', modernSetting: 'West Bank (Dead Sea shore)', coordinates: { lat: 31.7415, lng: 35.4597 } },
   { id: 'nazareth', name: 'Nazareth', region: 'Galilee', modernSetting: 'Nazareth, Israel', coordinates: { lat: 32.7021, lng: 35.2978 } },
   { id: 'petra', name: 'Petra', region: 'Nabataea', modernSetting: 'Jordan, near Petra', coordinates: { lat: 30.3285, lng: 35.4444 } },
   { id: 'masada', name: 'Masada', region: 'Judean Desert', modernSetting: 'Masada National Park, Israel', coordinates: { lat: 31.3156, lng: 35.3536 } },

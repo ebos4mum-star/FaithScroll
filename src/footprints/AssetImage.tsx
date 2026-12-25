@@ -1,8 +1,25 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { colors, lazyStyles, radius, space, type } from '../theme';
 import { Skeleton } from '../ui/kit';
 import { Icon } from '../ui/Icon';
+
+/**
+ * For a thumbnail-sized placement (a grid tile, a featured strip card), prefer the institution's own
+ * lighter-weight derivative of the same image over its full original -- real byte savings for a size the
+ * screen cannot show the full resolution of anyway, not a FaithScroll-run resize/CDN (same "never
+ * downloaded, re-hosted or copied" policy `AssetImage`'s own doc comment above describes). Today this
+ * covers only the Met Museum, whose `images.metmuseum.org` URLs always publish a same-image `web-large`
+ * derivative alongside `original` at a predictable, verified path (checked against the live asset URLs
+ * sourced in docs/32's Footprints passes, not assumed from documentation). Any other institution's URL is
+ * returned unchanged -- never guessed at or rewritten into a path that might not exist.
+ */
+export function listThumbnailUrl(originalAssetUrl: string): string {
+  if (originalAssetUrl.startsWith('https://images.metmuseum.org/') && originalAssetUrl.includes('/original/')) {
+    return originalAssetUrl.replace('/original/', '/web-large/');
+  }
+  return originalAssetUrl;
+}
 
 /**
  * Loads a historical asset's image straight from the institution's own URL (`originalAssetUrl`) --
@@ -25,8 +42,12 @@ export function AssetImage({ uri, alt, height, rounded = true }: { uri: string; 
   return (
     <View style={[{ height, backgroundColor: colors.surfaceHi, overflow: 'hidden' }, rounded && { borderRadius: radius.lg }]}>
       {state !== 'error' && (
+        // `cache: 'force-cache'` (iOS-only; RN's Android Image has no equivalent `source.cache`) tells
+        // NSURLCache to serve an already-cached response without a revalidation round-trip -- safe here
+        // because these institutional archive URLs are stable, unversioned object pages, not content that
+        // changes under the same URL.
         <Image
-          source={{ uri }}
+          source={{ uri, ...(Platform.OS === 'ios' ? { cache: 'force-cache' as const } : null) }}
           accessibilityLabel={alt}
           accessible
           resizeMode="cover"

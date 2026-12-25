@@ -4,7 +4,7 @@ import type { HistoricalAsset } from '../types';
 import { HISTORICAL_ASSETS } from '../data/historicalAssets';
 import { colors, lazyStyles, radius, space, type } from '../theme';
 import { BackBar, BottomSheet, Card, Eyebrow, Pill, ScreenTitle, Section, StateCard } from '../ui/kit';
-import { AssetImage } from './AssetImage';
+import { AssetImage, listThumbnailUrl } from './AssetImage';
 import { AssetDetail } from './AssetDetail';
 import { isProductionEligible } from './rights';
 import { CATEGORY_LABEL, CATEGORY_ORDER, byRegion, countByCategory, type FootprintsCategory } from './categories';
@@ -50,7 +50,7 @@ export function FootprintsHome({ onBack, onOpenScripture }: { onBack: () => void
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md }}>
           {featured.map((a) => (
             <Pressable key={a.id} onPress={() => setOpen(a)} accessibilityRole="button" accessibilityLabel={a.title} style={{ width: 200 }}>
-              <AssetImage uri={a.originalAssetUrl} alt={a.imageAlt} height={130} />
+              <AssetImage uri={listThumbnailUrl(a.originalAssetUrl)} alt={a.imageAlt} height={130} />
               <Text style={st.featuredTitle} numberOfLines={2}>{a.title}</Text>
             </Pressable>
           ))}
@@ -106,7 +106,7 @@ export function FootprintsHome({ onBack, onOpenScripture }: { onBack: () => void
           renderItem={({ item: a }) => (
             <View style={{ width: `${100 / cols}%`, padding: space.xs }}>
               <Pressable onPress={() => setOpen(a)} accessibilityRole="button" accessibilityLabel={a.title}>
-                <AssetImage uri={a.originalAssetUrl} alt={a.imageAlt} height={cols >= 3 ? 130 : 116} />
+                <AssetImage uri={listThumbnailUrl(a.originalAssetUrl)} alt={a.imageAlt} height={cols >= 3 ? 130 : 116} />
                 <Eyebrow tone="dim">{CATEGORY_LABEL[a.category]}</Eyebrow>
                 <Text style={st.gridTitle} numberOfLines={2}>{a.title}</Text>
               </Pressable>

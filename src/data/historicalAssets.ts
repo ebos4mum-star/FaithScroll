@@ -1618,4 +1618,280 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'Acts; the city\u2019s standing ruins are largely unexcavated Roman-period construction.',
     imageAlt: 'A dirt road running between scattered ancient ruins and scrubby vegetation.',
   },
+  {
+    id: 'hist-met-323111',
+    title: 'Bronze spearhead from Lachish',
+    description:
+      'A cast bronze spearhead excavated at Tel Lachish (ancient Lachish, Tell ed-Duweir), one of the most ' +
+      'important fortified cities of the kingdom of Judah, dating to the Middle Bronze Age -- many centuries ' +
+      'before the city\u2019s best-known biblical episode, Sennacherib\u2019s siege.',
+    category: 'artifact',
+    period: 'ca. 1780\u20131580 BCE (Middle Bronze Age IIB\u2013C)',
+    modernLocation: 'Tel Lachish, Israel (Tell ed-Duweir)',
+    ancientRegion: 'Lachish, Judah (Shephelah)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/323111',
+    accessionId: '34.126.1',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/DP-37921-001.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Gift of Harris D. and H. Dunscombe Colt, 1934 (34.126.1)',
+    licenseVerifiedOn: '2026-12-25',
+    relevance:
+      'Lachish was the second most important city in the kingdom of Judah after Jerusalem (2 Chronicles 11:9), the ' +
+      'site of Sennacherib\u2019s famous siege (2 Kings 18\u201319, 2 Chronicles 32, Isaiah 36\u201337), and is named in ' +
+      'the Lachish Letters found there. This spearhead predates that siege by nearly a thousand years but comes ' +
+      'from the same tell, documenting its long occupation.',
+    relatedScripture: ['2 Kings 18', '2 Kings 19', '2 Chronicles 32', 'Isaiah 36', 'Isaiah 37'],
+    relatedLocationIds: ['lachish'],
+    uncertainties: 'This object is roughly a millennium older than the Iron Age city Sennacherib besieged; it shows ' +
+      'the site\u2019s long history rather than anything from the siege period itself.',
+    imageAlt: 'A slender bronze spearhead with a long tapering blade and a hollow socket for a wooden shaft.',
+  },
+  {
+    id: 'hist-met-323116',
+    title: 'Scarab seal from Lachish',
+    description:
+      'A steatite scarab seal excavated at Tel Lachish, carved in the Egyptian-influenced style common across ' +
+      'the Levant during the Second Intermediate Period, when Canaanite city-states like Lachish had close trade ' +
+      'and cultural contact with Egypt.',
+    category: 'artifact',
+    period: 'ca. 1700\u20131560 BCE (Second Intermediate Period / Middle Bronze Age)',
+    modernLocation: 'Tel Lachish, Israel (Tell ed-Duweir)',
+    ancientRegion: 'Lachish, Judah (Shephelah)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/323116',
+    accessionId: '34.126.6',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/ss34_126_6.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Gift of Harris D. and H. Dunscombe Colt, 1934 (34.126.6)',
+    licenseVerifiedOn: '2026-12-25',
+    relevance:
+      'A small, personal object from Lachish centuries before the city became the fortified Judahite stronghold of ' +
+      '2 Kings 18\u201319 -- it shows the Egyptian cultural influence present in Canaan long before Israel\u2019s own ' +
+      'history there, the same backdrop against which the Exodus narrative is set.',
+    relatedLocationIds: ['lachish'],
+    uncertainties: 'Predates the Israelite period at Lachish; included for the site\u2019s continuity rather than any ' +
+      'direct biblical episode.',
+    imageAlt: 'A small oval steatite seal carved with a scarab beetle on one face and incised symbols on the base.',
+  },
+  {
+    id: 'hist-met-323120',
+    title: 'Canaanite jug from Lachish',
+    description:
+      'A ceramic jug excavated at Tel Lachish, made by Canaanite potters during the Middle Bronze Age, before the ' +
+      'Israelite conquest narrated in Joshua and the city\u2019s later role as a Judahite fortress.',
+    category: 'pottery',
+    period: 'ca. 1780\u20131580 BCE (Middle Bronze Age IIB\u2013C)',
+    modernLocation: 'Tel Lachish, Israel (Tell ed-Duweir)',
+    ancientRegion: 'Lachish, Judah (Shephelah)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/323120',
+    accessionId: '34.126.10',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/me34_126_10.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Gift of Harris D. and H. Dunscombe Colt, 1934 (34.126.10)',
+    licenseVerifiedOn: '2026-12-25',
+    relevance:
+      'Joshua 10 names the king of Lachish among the five Amorite kings defeated at Gibeon and records the city\u2019s ' +
+      'own capture (Joshua 10:31\u201332). This jug, made by the Canaanite city\u2019s own potters, is an everyday object ' +
+      'from the civilization the book of Joshua describes Israel displacing.',
+    relatedScripture: ['Joshua 10:31', 'Joshua 10:32'],
+    relatedLocationIds: ['lachish'],
+    imageAlt: 'A ceramic jug with a rounded body, narrow neck and single handle, in a buff-colored clay.',
+  },
+  {
+    id: 'hist-met-323163',
+    title: 'Israelite female figurine from Lachish',
+    description:
+      'A ceramic figurine of a nude female figure, a type commonly called a "pillar figurine," excavated at Tel ' +
+      'Lachish and dated to the Iron Age II -- the same period as the Judahite kingdom Sennacherib besieged in ' +
+      '701 BCE. Figurines of this kind are among the most common small finds at Judahite sites of this era.',
+    category: 'artifact',
+    period: 'ca. 8th\u20137th century BCE (Iron Age II)',
+    modernLocation: 'Tel Lachish, Israel (Tell ed-Duweir)',
+    ancientRegion: 'Lachish, Judah (Shephelah)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/323163',
+    accessionId: '34.126.53',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/DP-42289-001.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Gift of Harris D. and H. Dunscombe Colt, 1934 (34.126.53)',
+    licenseVerifiedOn: '2026-12-25',
+    relevance:
+      'Dated to the very period of the Judahite kingdom described in 2 Kings 18\u201319, this figurine is exactly the ' +
+      'kind of household object archaeologists have found widely across Judah from Sennacherib\u2019s time -- physical ' +
+      'evidence of everyday religious practice that the biblical prophets repeatedly condemned (e.g. Jeremiah 7:18, ' +
+      '44:17\u201319).',
+    relatedScripture: ['2 Kings 18', '2 Kings 19', 'Jeremiah 7:18', 'Jeremiah 44:17'],
+    relatedLocationIds: ['lachish'],
+    uncertainties: 'The Met\u2019s own record does not identify which deity or cult this figurine type represents; ' +
+      'scholars debate this broader question for Judahite pillar figurines generally.',
+    imageAlt: 'A small handmade ceramic figurine of a standing nude female form with a pinched, bird-like face.',
+  },
+  {
+    id: 'hist-met-325659',
+    title: 'Dead Sea Scroll storage jar and lid from Qumran',
+    description:
+      'A tall ceramic jar with its lid, of the distinctive cylindrical type used to store scrolls in the caves at ' +
+      'Qumran above the Dead Sea -- the same kind of vessel in which the Dead Sea Scrolls themselves, including ' +
+      'the great Isaiah Scroll, were found protected for nearly two thousand years.',
+    category: 'pottery',
+    period: 'ca. 2nd century BCE',
+    modernLocation: 'West Bank (Dead Sea shore)',
+    ancientRegion: 'Qumran, Cave 1Q',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/325659',
+    accessionId: '64.26a, b',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/DP-15732-019.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Gift of Hashemite Kingdom of Jordan, 1964 (64.26a, b)',
+    licenseVerifiedOn: '2026-12-25',
+    relevance:
+      'This is the exact type of jar in which the Dead Sea Scrolls -- the oldest known manuscripts of the Hebrew ' +
+      'Bible, discovered beginning in 1947 -- were stored in the Qumran caves. It is a direct physical link to how ' +
+      'scripture copied in the Second Temple period survived to be rediscovered in the twentieth century.',
+    relatedLocationIds: ['qumran'],
+    uncertainties: 'This specific jar is not documented as having itself contained a now-identified scroll; it ' +
+      'represents the storage type generally, from Cave 1Q where the first scrolls were found.',
+    imageAlt: 'A tall cylindrical ceramic jar with a rounded shoulder, narrow neck, and a separate bowl-shaped lid.',
+  },
+  {
+    id: 'hist-met-324036',
+    title: 'Glazed bricks with a palmette motif from the Achaemenid palace at Susa',
+    description:
+      'Glazed ceramic bricks from the Achaemenid royal palace at Susa, decorated with a stylized palmette pattern, ' +
+      'part of the brilliantly colored glazed-brick wall decoration for which the Persian capital was famous in ' +
+      'antiquity.',
+    category: 'artifact',
+    period: 'ca. 6th\u20134th century BCE (Achaemenid)',
+    modernLocation: 'Shush, Khuzestan Province, Iran',
+    ancientRegion: 'Susa (Shushan), Persia',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/324036',
+    accessionId: '48.98.20a\u2013c',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/DP-16934-005.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Rogers Fund, 1948 (48.98.20a\u2013c)',
+    licenseVerifiedOn: '2026-12-25',
+    relevance:
+      'Susa -- "Shushan the palace" -- is the setting of the entire book of Esther (Esther 1:2) and of Nehemiah\u2019s ' +
+      'service as cupbearer to the Achaemenid king (Nehemiah 1:1). These glazed bricks are from the very palace ' +
+      'complex those books describe, built by the Achaemenid kings Esther and Nehemiah both served under.',
+    relatedScripture: ['Esther 1:2', 'Nehemiah 1:1'],
+    uncertainties: 'The Achaemenid palace at Susa was rebuilt and expanded by several kings across this date range; ' +
+      'these particular bricks cannot be tied to one specific king\u2019s reign or building phase.',
+    imageAlt: 'Three glazed ceramic bricks in cream, blue and gold tones, fitted together to show part of a stylized palmette (palm-leaf) design.',
+  },
+  {
+    id: 'hist-met-679879',
+    title: 'Jerusalem\u2019s Jaffa Gate, 1860s',
+    description:
+      'An early photograph of Jaffa Gate (Bab-el-Khalil, "Gate of the Friend," named for Abraham, "friend of God") ' +
+      'in Jerusalem\u2019s Old City walls, the main western entrance to the city and the start of the road toward ' +
+      'both Jaffa and Hebron.',
+    category: 'photograph',
+    period: '1860s (photograph); gate built 1538 under Suleiman the Magnificent',
+    modernLocation: 'Old City, Jerusalem',
+    ancientRegion: 'Jerusalem',
+    institution: 'The Metropolitan Museum of Art',
+    creator: 'Louis de Clercq',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/679879',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/ph/original/DP345511.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art',
+    licenseVerifiedOn: '2026-12-25',
+    relevance:
+      'One of the earliest photographs of Jerusalem\u2019s walls and gates, taken only a few decades after the ' +
+      'invention of photography itself -- a direct visual record of the city\u2019s Ottoman-era fortifications, ' +
+      'largely unchanged in outline since the biblical city they still enclose.',
+    relatedLocationIds: ['jerusalem'],
+    uncertainties: 'The present gate dates to the 16th-century Ottoman rebuilding of the walls, not to any ' +
+      'structure standing in the biblical period.',
+    imageAlt: 'A stone city gate with a crenellated tower, photographed in sepia tones, with figures standing near the entrance.',
+  },
+  {
+    id: 'hist-met-260960',
+    title: 'The spring of Jericho, 1857',
+    description:
+      'An early photograph by the pioneering Holy Land photographer Francis Frith of the spring traditionally ' +
+      'identified as "Elisha\u2019s Fountain" (2 Kings 2:19\u201322) near the site of ancient Jericho, one of the oldest ' +
+      'continuously inhabited settlements on earth.',
+    category: 'photograph',
+    period: '1857',
+    modernLocation: 'Jericho, West Bank',
+    ancientRegion: 'Jericho',
+    institution: 'The Metropolitan Museum of Art',
+    creator: 'Francis Frith',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/260960',
+    accessionId: '1973.597.5',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/ph/original/DP116363.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, The Elisha Whittelsey Collection, The Elisha Whittelsey Fund, 1973 (1973.597.5)',
+    licenseVerifiedOn: '2026-12-25',
+    relevance:
+      'In 2 Kings 2:19\u201322, Elisha heals a bad spring at Jericho so the land becomes fruitful; this spring has been ' +
+      'traditionally identified with that miracle since antiquity and still flows today. Francis Frith was one of ' +
+      'the first photographers to work in the Holy Land, making this an early and direct visual record of the site.',
+    relatedScripture: ['2 Kings 2:19', '2 Kings 2:20', '2 Kings 2:21', '2 Kings 2:22'],
+    relatedLocationIds: ['jericho'],
+    uncertainties: 'The identification of this specific spring with Elisha\u2019s miracle is a longstanding local and ' +
+      'pilgrim tradition, not an archaeologically provable fact.',
+    imageAlt: 'A sepia-toned 19th-century photograph of a pool of water fed by a spring, surrounded by rocky, arid terrain.',
+  },
+  {
+    id: 'hist-met-547922',
+    title: 'Gold aureus of Vespasian, 70 CE',
+    description:
+      'A gold Roman aureus coin of the emperor Vespasian, minted in the same year his son Titus led Roman forces ' +
+      'in the siege and destruction of Jerusalem\u2019s Second Temple, the climax of the First Jewish\u2013Roman War ' +
+      'Vespasian himself had commanded before becoming emperor.',
+    category: 'coin',
+    period: 'ca. 70 CE',
+    ancientRegion: 'Roman Empire (minted at Lugdunum, Gaul)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/547922',
+    accessionId: '10.130.1526a',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/eg/original/vs24.2.29-crop.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Gift of Helen Miller Gould, 1910 (10.130.1526a)',
+    licenseVerifiedOn: '2026-12-25',
+    relevance:
+      'Vespasian commanded Rome\u2019s campaign against the Jewish revolt beginning in 66 CE before being proclaimed ' +
+      'emperor in 69 CE; his son Titus completed the siege and destroyed the Second Temple in 70 CE, the very year ' +
+      'this coin was struck (Matthew 24:1\u20132, Luke 21:5\u20136 record Jesus foretelling that destruction).',
+    relatedScripture: ['Matthew 24:1', 'Matthew 24:2', 'Luke 21:5', 'Luke 21:6'],
+    uncertainties: 'The Met\u2019s record does not describe this coin\u2019s reverse design; it is not confirmed to be one ' +
+      'of the specific "Judaea Capta" commemorative types Vespasian and Titus issued, only a coin of Vespasian\u2019s ' +
+      'reign struck in 70 CE.',
+    imageAlt: 'A small gold Roman coin showing the profile portrait of a bearded emperor, with Latin lettering around the rim.',
+  },
+  {
+    id: 'hist-commons-siloam-inscription-replica',
+    title: 'The Siloam Inscription (replica)',
+    description:
+      'A photograph of a replica of the Siloam Inscription, the Hebrew text carved into the wall of Hezekiah\u2019s ' +
+      'Tunnel by the workmen who cut it, describing the moment two teams digging from opposite ends broke through ' +
+      'to meet each other. The original is held by the Istanbul Archaeology Museums.',
+    category: 'inscription',
+    period: 'ca. 701 BCE (reign of Hezekiah)',
+    modernLocation: 'Silwan, East Jerusalem (tunnel); original inscription in Istanbul, Turkey',
+    ancientRegion: 'Jerusalem',
+    institution: 'Wikimedia Commons',
+    creator: 'Wikikati',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Siloam_Inscription_2.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/af/Siloam_Inscription_2.jpg',
+    license: 'Public Domain',
+    attribution: 'Photograph by Wikikati, released to the public domain. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-25',
+    relevance:
+      '2 Kings 20:20 and 2 Chronicles 32:30 record Hezekiah cutting a tunnel to bring water from the Gihon Spring ' +
+      'into Jerusalem in preparation for Sennacherib\u2019s siege (701 BCE). This inscription, carved by the tunnel\u2019s ' +
+      'own workmen, is a rare case of a biblical king\u2019s engineering project confirmed in the builders\u2019 own words; ' +
+      'the tunnel itself can still be walked today.',
+    relatedScripture: ['2 Kings 20:20', '2 Chronicles 32:30'],
+    relatedLocationIds: ['jerusalem'],
+    uncertainties: 'This photograph shows a replica, not the original inscription, which was removed in 1880 and is ' +
+      'now in the Istanbul Archaeology Museums, not in Jerusalem.',
+    imageAlt: 'A cast or replica of an ancient Hebrew inscription, carved in paleo-Hebrew script across a rectangular stone panel.',
+  },
 ];

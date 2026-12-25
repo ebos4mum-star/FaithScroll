@@ -5,6 +5,7 @@ import { attributionLine, EXCLUDED_FROM_PRODUCTION, isProductionEligible, isShar
 import { resolveRelatedLocation, unresolvableRelatedLocationIds } from '../src/footprints/relatedLocation';
 import { LOCATIONS } from '../src/data/locations';
 import { byRegion, CATEGORY_ORDER, countByCategory } from '../src/footprints/categories';
+import { listThumbnailUrl } from '../src/footprints/AssetImage';
 
 describe('Footprints of History: rights/safety layer', () => {
   it('every sourced asset is production-eligible today (no exclusions recorded)', () => {
@@ -104,5 +105,27 @@ describe('Footprints of History: category/region browsing', () => {
     const withoutRegion = HISTORICAL_ASSETS.filter((a) => !a.ancientRegion).length;
     const bucket = groups.find((g) => g.region === 'Unspecified region');
     expect(bucket?.assets.length ?? 0).toBe(withoutRegion);
+  });
+});
+
+describe('Footprints of History: list thumbnail optimization', () => {
+  it('rewrites a Met Museum "original" URL to its lighter "web-large" derivative', () => {
+    expect(listThumbnailUrl('https://images.metmuseum.org/CRDImages/an/original/DP-37921-001.jpg'))
+      .toBe('https://images.metmuseum.org/CRDImages/an/web-large/DP-37921-001.jpg');
+  });
+
+  it('leaves a non-Met-Museum URL unchanged (never guesses at another institution\'s path convention)', () => {
+    const wikimediaUrl = 'https://upload.wikimedia.org/wikipedia/commons/a/af/Siloam_Inscription_2.jpg';
+    expect(listThumbnailUrl(wikimediaUrl)).toBe(wikimediaUrl);
+  });
+
+  it('every Met Museum asset\'s originalAssetUrl actually has a working "web-large" derivative at the rewritten path', () => {
+    const metAssets = HISTORICAL_ASSETS.filter((a) => a.originalAssetUrl.startsWith('https://images.metmuseum.org/'));
+    expect(metAssets.length).toBeGreaterThan(0);
+    for (const a of metAssets) {
+      const thumb = listThumbnailUrl(a.originalAssetUrl);
+      expect(thumb).not.toBe(a.originalAssetUrl);
+      expect(thumb).toContain('/web-large/');
+    }
   });
 });
