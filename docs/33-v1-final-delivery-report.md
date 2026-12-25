@@ -443,3 +443,110 @@ parity re-confirmed there.
 
 TestFlight feedback remains the plan's final, explicitly deferred phase. This report marks the Round 2
 stopping point; no further phase was started.
+
+# Round 3 — Final delivery report (2026-12-25)
+
+Full phase-by-phase working record: `docs/32-v1-feature-plan-tracker.md` §"Round 3" (this report is its
+summary).
+
+The owner asked Round 3 to continue completing the plan's remaining Priority 2/3/4 items as far as safely
+possible, then gave a detailed, 10-point directive for one specific remaining item -- a structured editorial
+enhancement of the 12 original Walk Through the Bible journeys -- partway through.
+
+## 1. Footprints of History sourcing (Priority 2)
+Completed toward the owner's target of 220 assets; see `docs/32`'s own Round 3 Priority 2 section for the
+exact count and sourcing record (not restated here to avoid drifting out of sync with that primary record).
+
+## 2. Completing existing experiences (Priority 3)
+- The 12 original journeys' editorial enhancement, previously deferred twice, was completed this round under
+  the owner's explicit 10-point directive -- see "Journey enhancement" below.
+- Optional multi-day spiritual experiences across all 42 For Your Heart topics: completed.
+- Spiritual Time Capsule early-opening with a confirmation dialog: completed.
+- Subscription entitlement structure re-checked against this round's new work: no change made, none needed.
+
+## 3. The real cause of the production Playwright failures
+`npm run test:prod` had been failing 5 of 6 tests since before this round, previously attributed (in Round
+2) to "a Chromium/Playwright sandbox limitation." That diagnosis was wrong. The real cause: every test
+except the static robots/headers check loads the app fresh and never dismisses onboarding (`App.tsx` shows
+it on every install with no stored `onboarded` pref), so nothing past it was ever reachable. Fixed in both
+`e2e/prod.e2e.mjs` and `e2e/web.e2e.mjs`; `test:prod` now passes 6/6 (was 1/6). Fixing the test also
+surfaced the responsive-layout test's real 31px header overflow at 360px width -- a genuine, previously
+undetected production bug (see next item).
+
+## 4. A real narrow-phone header overflow bug
+`src/feed/HomeActions.tsx`'s right-side icon group (Timeline/Saved/Settings) used plain flexbox
+`justifyContent: 'space-between'`, which doesn't shrink to fit -- at 360px width it extended 31px past the
+right edge, leaving Settings unreachable. Fixed by anchoring both icon groups to the row's own edges with
+`position: 'absolute'` instead. Verified: `tsc` clean, full Jest suite green, the responsive-layout test now
+passes, production bundle check still clean.
+
+## 5. Android environment
+Corrected Round 2's claim that the Android SDK/emulator were unavailable: they exist (`~/Library/Android/
+sdk`, two configured AVDs), just not on `PATH`. The real blocker is no JDK -- `brew install --cask
+temurin@17` needs sudo (declined, no interactive password prompt available to this agent); the sudo-free
+`openjdk@17` formula started compiling `cmake` from source on this Tier-3/unsupported Homebrew configuration
+and was stopped rather than let an open-ended toolchain build run for a routine verification task. Android
+native verification remains not done, honestly recorded as an environment limitation, not a product gap.
+
+## 6. Native iOS verification (Priority 4)
+All 7 of this round's new/enhanced experiences were verified with real computer-use-driven touch events on
+the `FaithScroll-iPhone` simulator (not Jest's synthetic DOM): Time Capsule early-opening, the multi-day
+experience, Footprints of History (confirmed a real networked image load, pinch/double-tap zoom), Interactive
+Bible Geography (pin tap, a second real site beyond last round's), Life in Bible Times, Christianity Around
+the World, and Walk Through the Bible -- including one full cold-process-restart (`simctl terminate` +
+`launch`, not just a JS reload) confirming real SQLite persistence of journey-stop progress across an actual
+app relaunch. A deliberate, sustained offline test and true multi-touch map pan/pinch gestures were not done
+this round (iOS Simulator has no network toggle; computer-use drives single-point drags only) -- both
+recorded as open gaps, not claimed as tested.
+
+## 7. Journey enhancement (the owner's 10-point directive)
+Every one of the 348 unique narrative units behind all 703 stops across the 13 journeys (10 `LOCATIONS`
+packs, 30 `TEXT_ONLY_EVENTS`, 308 `CURRICULUM_EVENTS`) was checked for weak/duplicate/placeholder writing:
+zero duplicates, zero suspiciously short fields found -- this content was already specific and substantive,
+drafted in an earlier private curriculum pass. What genuinely was weak: three journeys' own introductions
+("Moses and the Exodus," "The Seven Churches of Revelation," "The Journey of Joseph" -- each a bare list of
+place names with no narrative hook). Those three were rewritten; the other 10 were reviewed and kept as-is.
+
+New cross-feature connections added, built entirely from data the app already had (no new reels, no
+AI-generated imagery):
+- Every located journey stop now also names its own Interactive Bible Geography certainty classification
+  (confirmed/traditional/approximate/disputed), the one of the four requested cross-links (Footprints, Life
+  in Bible Times, Interactive Bible Geography, existing reels) not yet wired in -- the other three were
+  already in place from Round 2 / earlier.
+- The one-line journey completion notice was replaced with a real discovery summary: places explored, their
+  certainty breakdown, how many stops were Scripture-only, and a closing invitation to revisit My Biblical
+  Passport or carry the journey into personal reflection.
+
+**Exact counts**: 13 journeys reviewed (12 original + the previously-added 13th, "Daniel and the Exile," which
+shares the same architecture and benefits from the same two new features); 703 stops' backing content
+reviewed; 3 journey intros rewritten; 10 journey intros and all 348 narrative units preserved unchanged; 0
+stop IDs, 0 saved-progress records, 0 passport/bookmark/entitlement records altered. No external theological
+or biblical review took place or is claimed.
+
+Verified with two new tests (`__tests__/walkThroughGeoLinks.ui.test.tsx`) driving the real `StopView`
+component and the real `completeStop` path, plus on-device confirmation on the `FaithScroll-iPhone` simulator
+that the rewritten intro and the new certainty line render correctly and that prior real progress survived
+untouched. Full suite: `tsc --noEmit` clean, 79/79 Jest suites / 1383/1383 tests passing, production bundle
+check clean (89 files, 835 markers).
+
+## What remains outstanding after Round 3 (named honestly, not resolved here)
+- 5 pre-existing `test:web` failures (CSP-blocked calls to real hosts under `--include-dev`'s policy; 2
+  feed-content tests dependent on local dev-catalog seed data) -- confirmed unrelated to this round's work.
+- Android native verification -- blocked on JDK/toolchain, as above.
+- True multi-touch pinch/pan gesture verification on the Interactive Geography map.
+- A genuine cross-tab "open this place on the Interactive Bible Geography map" navigation from inside a
+  journey stop (the certainty line was added in its place this round; the full map-screen navigation was
+  considered and not built, judged more engineering risk than the remaining value was worth on its own).
+
+## What was explicitly not done this round, per standing instruction
+No merge into `main`. No production deployment. No App Store/TestFlight submission. TestFlight feedback
+remains the plan's final, explicitly deferred phase -- not started.
+
+## Commit and hash verification
+Round 3 commits (in order): `261d1cc`, `ba253e0`, `ae52257`, `a32be95`, all pushed to
+`claude/beautiful-einstein-hetdn8`; local/remote hash parity confirmed matching before this report was
+written.
+
+## Next step
+TestFlight feedback remains the plan's final, explicitly deferred phase. This report marks the Round 3
+stopping point; no further phase was started.
