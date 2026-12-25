@@ -33,7 +33,7 @@ interface PostRow {
 }
 
 /** Every table that holds something the person created or a preference they chose. Catalog tables are not listed. */
-export const PERSONAL_TABLES = ['user_state', 'local_notes', 'prefs', 'bible_notes', 'view_history', 'trivia_answers', 'saved_prayers', 'reflections', 'daily_progress', 'prayer_requests', 'prayer_prayed', 'prayer_encouragements'] as const;
+export const PERSONAL_TABLES = ['user_state', 'local_notes', 'prefs', 'bible_notes', 'view_history', 'trivia_answers', 'saved_prayers', 'reflections', 'daily_progress', 'prayer_requests', 'prayer_prayed', 'prayer_encouragements', 'time_capsule_entries'] as const;
 
 export class Repository {
   constructor(readonly db: SqlDb) {}

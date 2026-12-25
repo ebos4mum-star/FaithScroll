@@ -4,6 +4,9 @@ import { newUid } from '../notes/snapshot';
 export interface ViewRecord { postId: string; firstViewedAt: number; lastViewedAt: number; viewCount: number; totalMs: number; confirmedMs: number }
 export interface ReflectionRecord { uid: string; kind: 'daily' | 'free'; refDate: string | null; packId: string | null; prompt: string; body: string; createdAt: number; updatedAt: number }
 export interface DayProgress { date: string; packId: string; steps: Record<string, boolean>; startedAt: number; completedAt: number | null }
+/** Spiritual Time Capsule (docs/32 Phase 7): a private letter to your future self, sealed until unlockAt. openedAt
+ * is set only once, the first time it is actually opened on or after unlockAt -- never before. */
+export interface TimeCapsuleEntry { uid: string; title: string; body: string; scriptureRef: string | null; unlockAt: number; createdAt: number; openedAt: number | null }
 
 /** Local-only personal library data: viewing history, trivia, saved prayers, reflections, Daily Faith progress. */
 export class LibraryStore {
@@ -121,6 +124,45 @@ export class LibraryStore {
     }
     return n;
   }
+
+  // ---- Spiritual Time Capsule (free, on-device only; reuses this same db/library, no new storage layer) ----
+  async createCapsule(input: { title: string; body: string; scriptureRef?: string | null; unlockAt: number }, now = Date.now()): Promise<TimeCapsuleEntry> {
+    const title = input.title.trim();
+    const body = input.body.trim();
+    if (!title) throw new Error('Give your time capsule a title.');
+    if (!body) throw new Error('A time capsule cannot be empty.');
+    if (!(input.unlockAt > now)) throw new Error('Choose an unlock date in the future.');
+    const rec: TimeCapsuleEntry = { uid: newUid(), title, body, scriptureRef: input.scriptureRef ?? null, unlockAt: input.unlockAt, createdAt: now, openedAt: null };
+    await this.insertCapsule(rec);
+    return rec;
+  }
+  private async insertCapsule(r: TimeCapsuleEntry): Promise<void> {
+    await this.db.runAsync('INSERT INTO time_capsule_entries (uid, title, body, scripture_ref, unlock_at, created_at, opened_at) VALUES (?,?,?,?,?,?,?)', [r.uid, r.title, r.body, r.scriptureRef, r.unlockAt, r.createdAt, r.openedAt]);
+  }
+  async listCapsules(): Promise<TimeCapsuleEntry[]> {
+    const rows = await this.db.getAllAsync<{ uid: string; title: string; body: string; scripture_ref: string | null; unlock_at: number; created_at: number; opened_at: number | null }>('SELECT * FROM time_capsule_entries ORDER BY unlock_at ASC');
+    return rows.map(toCapsule);
+  }
+  /** Marks a capsule opened -- only takes effect once its unlock date has actually passed, and only the first time (coalesce), so it can never be opened early or re-dated by replaying the call. */
+  async openCapsule(uid: string, now = Date.now()): Promise<void> {
+    await this.db.runAsync('UPDATE time_capsule_entries SET opened_at = coalesce(opened_at, ?) WHERE uid = ? AND unlock_at <= ?', [now, uid, now]);
+  }
+  async deleteCapsule(uid: string): Promise<void> {
+    await this.db.runAsync('DELETE FROM time_capsule_entries WHERE uid = ?', [uid]);
+  }
+  /** Merge by uid; a restored capsule never overwrites a local one that already exists. */
+  async importCapsules(list: TimeCapsuleEntry[]): Promise<number> {
+    let n = 0;
+    for (const r of list) {
+      const cur = await this.db.getFirstAsync<{ uid: string }>('SELECT uid FROM time_capsule_entries WHERE uid = ?', [r.uid]);
+      if (!cur) { await this.insertCapsule(r); n++; }
+    }
+    return n;
+  }
+}
+
+function toCapsule(r: { uid: string; title: string; body: string; scripture_ref: string | null; unlock_at: number; created_at: number; opened_at: number | null }): TimeCapsuleEntry {
+  return { uid: r.uid, title: r.title, body: r.body, scriptureRef: r.scripture_ref, unlockAt: r.unlock_at, createdAt: r.created_at, openedAt: r.opened_at };
 }
 
 function toDay(r: { date: string; pack_id: string; steps_json: string; started_at: number; completed_at: number | null }): DayProgress {

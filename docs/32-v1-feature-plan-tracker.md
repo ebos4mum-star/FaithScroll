@@ -919,7 +919,64 @@ else in this plan); `GuidedExperience` is not yet wired as an entry point from a
 landing screen (e.g. not yet offered directly from Today's featured card).
 
 ## Phase 7 — Spiritual Time Capsule
-Status: **not started.**
+Status: **implemented and verified (2026-12-24).**
+
+A new feature: write a private letter to your future self (title, body, optional Scripture reference) and
+seal it for a chosen future date -- 1 month, 3 months, 6 months, 1 year or 5 years out. Nobody, including the
+person who wrote it, can read the body before that date; the sealed view shows only the title and "Sealed
+until <date>. Not even you can read it before then -- that is the whole point of a time capsule." Once the
+unlock date has passed, "Open now" reveals the letter and its Scripture reference (if any) and marks it
+opened, permanently (an `opened_at` timestamp set once via `coalesce`, so it can never be re-dated by
+replaying the open call, and never fires before `unlock_at`, enforced in the same SQL `WHERE` clause rather
+than trusted to the UI alone).
+
+Kept free, per the plan's own instruction: this screen never checks a subscription entitlement, by
+omission -- there is no paywall code anywhere in `src/capsule/` to remove or bypass.
+
+Reuses existing storage, exactly as instructed, rather than inventing a new layer: one new table
+(`time_capsule_entries`, schema v8 -> v9, `docs/32-v1`'s "non-destructive migrations" honored the same way
+as every prior schema change here -- a new `CREATE TABLE` only, no existing table altered) alongside the
+existing `LibraryStore` (`src/db/library.ts`) that already holds reflections, saved prayers and Daily Faith
+progress. The new `createCapsule`/`listCapsules`/`openCapsule`/`deleteCapsule`/`importCapsules` methods
+mirror the exact shape of the existing `createReflection`/`listReflections`/... methods right next to them.
+Wired into the full on-device "Export my library" / "Restore" backup (`src/library/backup.ts`) the same way
+reflections and daily progress already are, and into `PERSONAL_TABLES` (`src/db/repository.ts`) so "Delete
+all my data on this device" actually erases it too -- both of these were deliberately checked and extended,
+not assumed.
+
+New screen (`src/capsule/CapsuleScreens.tsx`): `CapsuleHome` (list, grouped into "Ready to open", "Still
+sealed", "Opened"), `CapsuleCompose` (title, letter, optional Scripture reference -- validated with the
+same `parseRef` the rest of the app uses, so a mistyped reference is caught before sealing, not silently
+dropped -- and the duration picker), and `CapsuleDetail` (the sealed/ready/opened states described above).
+Reached from Daily Faith -> Journey -> "Your record" as a new "Spiritual Time Capsule" row, alongside
+Personal reflections, Prayer history and Journey history, which this phase otherwise leaves untouched.
+
+Regression tests: `__tests__/timeCapsule.test.ts` (9 tests) -- seals a capsule and confirms `openCapsule`
+does nothing before the unlock date; opens only once the date has passed and never re-dates on a replayed
+call; rejects an empty title, empty body, or a past/present unlock date; carries an optional Scripture
+reference through unchanged; merge-imports by uid without ever overwriting a local copy; deletes outright;
+round-trips through the full library backup/restore format, including that an older backup with no
+`timeCapsule` field at all still restores cleanly; and is present in `PERSONAL_TABLES`.
+`__tests__/timeCapsule.ui.test.tsx` (5 tests, against a real in-memory repository, not a mock) -- empty
+state, then composing and sealing a real capsule end-to-end; refuses to seal without an unlock duration
+chosen; rejects an invalid Scripture reference with a visible message instead of silently dropping it; a
+capsule already past its unlock date shows "ready to open" and reveals its real content once opened; a
+capsule not yet due shows only "Sealed until ..." and never renders its body at all, confirmed by asserting
+the secret text is absent from the DOM, not merely unasserted. `npx tsc --noEmit` clean; `npx jest` -- 74
+suites / 1337 tests passing (up from Phase 6's 72/1323; +2 suites / +14 tests, net of two existing schema
+tests updated for the new schema version).
+
+Manually verified in the running web build: Daily Faith -> Journey -> "Spiritual Time Capsule" showed the
+empty state; composed a real capsule ("To myself next Christmas", a letter, Philippians 1:6, 1 month);
+after sealing it appeared under "Still sealed" as "Sealed until January 23, 2027"; opening it showed only
+the honest sealed message, with no trace of the letter's body or Scripture reference anywhere in the DOM.
+No new console errors (only the pre-existing, unrelated `accessibilityElementsHidden` warning noted since
+Phase 1).
+
+**What this does not include yet**: reminders/notifications for when a capsule becomes ready to open (the
+existing reminder system is reused nowhere here, since the plan did not ask for it); any limit on how many
+capsules can be written (none was asked for, and none is imposed); editorial review (not applicable --
+every word here is the user's own, never editorial content).
 
 ## Phase 8 — Cross-feature integration, regression, final review
 Status: **not started.**

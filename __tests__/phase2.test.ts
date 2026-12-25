@@ -78,7 +78,7 @@ describe('schema v3 + stores', () => {
   it('migrates a v2 database to v3 preserving notes tables', async () => {
     const { db, repo } = await setup();
     const v = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-    expect(v!.user_version).toBe(8);
+    expect(v!.user_version).toBe(9);
     await repo.init(POSTS); // idempotent
   });
   it('records views, history order and clear', async () => {

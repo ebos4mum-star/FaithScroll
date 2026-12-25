@@ -29,6 +29,7 @@ import { CONSENT_PROVIDERS, clearEmbedConsent, hasEmbedConsent, setEmbedConsent,
 import { loadPrefs, savePrefs, interestOptions, LANGUAGES, DEFAULT_PREFS, type Prefs } from '../state/prefs';
 import { buildLibraryBackup, parseLibraryBackup } from '../library/backup';
 import type { DayProgress, ReflectionRecord, ViewRecord } from '../db/library';
+import { CapsuleHome } from '../capsule/CapsuleScreens';
 import { AccountScreen } from './AccountScreen';
 import { AboutScreen } from './AboutScreen';
 import { SupportScreen } from './SupportScreen';
@@ -305,11 +306,11 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const exportAll = async () => {
-    const [notes, reflections, sp, st_, daily, mine] = await Promise.all([stores.repo.exportNotes(), stores.library.listReflections(), stores.library.savedPrayers(), stores.repo.getUserStates(), stores.library.listDays(1000), stores.wall.myRequests()]);
+    const [notes, reflections, sp, st_, daily, mine, timeCapsule] = await Promise.all([stores.repo.exportNotes(), stores.library.listReflections(), stores.library.savedPrayers(), stores.repo.getUserStates(), stores.library.listDays(1000), stores.wall.myRequests(), stores.library.listCapsules()]);
     const rs = await loadReaderState(stores.repo);
     const pilgrimage = await loadPilgrimage(stores.repo);
     const heart = await loadHeart(stores.repo);
-    const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine, bible: { highlights: rs.highlights, bookmarks: rs.bookmarks }, pilgrimage, heart });
+    const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine, bible: { highlights: rs.highlights, bookmarks: rs.bookmarks }, pilgrimage, heart, timeCapsule });
     // PR-13: delivered as a real file (share sheet / download), so size is no longer a truncation risk. Text sharing is only the fallback.
     const how = await shareText('FaithScroll library backup', json, 'faithscroll-library.json');
     setExportMsg(how === 'text' ? 'File sharing is unavailable here, so the backup was shared as text. Very long text can be cut off by some apps; use Restore on a spare copy to confirm it is complete.' : how === 'failed' ? 'Could not export. Nothing was changed.' : how === 'download' ? 'Backup downloaded.' : null);
@@ -321,6 +322,7 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
       const r = await stores.library.importReflections(lib.reflections);
       const d = await stores.library.importDays(lib.daily);
       const m = await stores.wall.importMine(lib.myPrayerRequests);
+      const tc = lib.timeCapsule ? await stores.library.importCapsules(lib.timeCapsule) : 0;
       for (const id of lib.savedPrayers) await stores.library.savePrayer(id);
       for (const id of lib.savedPosts) await stores.repo.setUserState(id, { saved: true });
       if (lib.bible) { // merge: restored marks never remove the ones already here
@@ -336,7 +338,7 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
         const cur = await loadHeart(stores.repo);
         await saveHeart(stores.repo, mergeHeart(cur, lib.heart));
       }
-      setMsg(`Restored ${n.added + n.updated} notes, ${r} reflections, ${d} journeys, ${m} requests.`); setPaste('');
+      setMsg(`Restored ${n.added + n.updated} notes, ${r} reflections, ${d} journeys, ${m} requests, ${tc} time capsules.`); setPaste('');
     } catch (e) { setMsg((e as Error).message); }
   };
   const eraseAll = () => Alert.alert('Delete all your data on this device?', 'This permanently deletes your notes, reflections, saved posts and prayers, Daily Faith progress, your own prayer requests, viewing history, feed position and settings. Export a backup first if you want to keep any of it.', [
@@ -353,7 +355,7 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
   ]);
   return (
     <Sub title="Export & restore" back={back}>
-      <Text style={st.menuD}>One JSON file with your notes, reflections, saved posts and prayers, Daily Faith progress and your own prayer requests. Viewing history is not included. Nothing is uploaded: you choose where it goes.</Text>
+      <Text style={st.menuD}>One JSON file with your notes, reflections, saved posts and prayers, Daily Faith progress, time capsules and your own prayer requests. Viewing history is not included. Nothing is uploaded: you choose where it goes.</Text>
       <Button label="Export my library" onPress={exportAll} />
       {exportMsg && <Text style={st.menuD} accessibilityLiveRegion="polite">{exportMsg}</Text>}
       {Platform.OS !== 'web' && <Section title="Delete my data"><Text style={st.menuD}>Removes everything you have saved in FaithScroll from this device. This cannot be undone.</Text><Button label="Delete all my data on this device" kind="danger" onPress={eraseAll} /></Section>}
@@ -404,7 +406,7 @@ export function SavedScreen({ active = true, onClose, onOpenPost, onOpenEncourag
   );
 }
 
-type JView = 'home' | 'reflections' | 'prayers' | 'history' | 'walkthrough' | 'journey' | 'stop' | 'passport' | 'achievements';
+type JView = 'home' | 'reflections' | 'prayers' | 'history' | 'walkthrough' | 'journey' | 'stop' | 'passport' | 'achievements' | 'capsule';
 /** Daily Faith → Journey: the streak plus your reflections, saved prayers, past journeys, Walk Through the Bible, your passport and achievements. */
 export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, onChanged }: { active?: boolean; onToday: () => void; onOpenPost: (id: string) => void; version?: number; onChanged?: () => void }) {
   const { stores, posts } = useLibrary();
@@ -417,16 +419,16 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
   useEffect(() => { session.pendingJourneyId = null; session.pendingStopId = null; }, []);
   useBackHandler(active && view !== 'home', () => (view === 'stop' ? setView('journey') : setView('home')));
   const [streak, setStreak] = useState({ current: 0, doneToday: false, total: 0 });
-  const [counts, setCounts] = useState({ reflections: 0, prayers: 0, history: 0 });
+  const [counts, setCounts] = useState({ reflections: 0, prayers: 0, history: 0, capsules: 0 });
   const [stamps, setStamps] = useState(0);
   const [continueJourneyId, setContinueJourneyId] = useState<string | null>(null);
   useEffect(() => {
     if (!stores || view !== 'home') return;
     let alive = true;
-    Promise.all([stores.library.listDays(365), stores.library.listReflections(), stores.library.savedPrayers(), loadPilgrimage(stores.repo)]).then(([dy, rf, sp, pil]) => {
+    Promise.all([stores.library.listDays(365), stores.library.listReflections(), stores.library.savedPrayers(), loadPilgrimage(stores.repo), stores.library.listCapsules()]).then(([dy, rf, sp, pil, tc]) => {
       if (!alive) return;
       setStreak(dayStreak(dy, localDate()));
-      setCounts({ reflections: rf.length, prayers: sp.length, history: dy.filter((d) => d.completedAt).length });
+      setCounts({ reflections: rf.length, prayers: sp.length, history: dy.filter((d) => d.completedAt).length, capsules: tc.length });
       setStamps(Object.keys(pil.firstExploredAt).length);
       const inProgress = PUBLISHED_JOURNEYS.find((j) => pil.progress[j.id] && !journeyCompletion(pil, j).finished);
       setContinueJourneyId(inProgress?.id ?? null);
@@ -451,10 +453,12 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
   if (view === 'stop' && stores && journeyId) return <Page><Column><StopView stores={stores} posts={posts} journeyId={journeyId} stopIndex={stopIndex} onOpenPost={onOpenPost} onChangeStop={setStopIndex} onComplete={() => { setBump((n) => n + 1); onChanged?.(); }} back={() => setView('journey')} /></Column></Page>;
   if (view === 'passport' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="My Biblical Passport" back={back}><Passport stores={stores} posts={posts} onOpenPost={onOpenPost} /></Sub></SubCtx.Provider>;
   if (view === 'achievements' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Achievements" back={back}><Achievements stores={stores} /></Sub></SubCtx.Provider>;
+  if (view === 'capsule' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Spiritual Time Capsule" back={back}><CapsuleHome stores={stores} /></Sub></SubCtx.Provider>;
   const rows: [JView, string, string, IconName, number][] = [
     ['reflections', 'Personal reflections', 'Your own words, only on this device', 'reflect', counts.reflections],
     ['prayers', 'Prayer history', 'Prayers you kept and wrote', 'prayer', counts.prayers],
     ['history', 'Journey history', 'Past Five Minutes sessions', 'daily', counts.history],
+    ['capsule', 'Spiritual Time Capsule', 'Write to your future self, sealed until a date you choose', 'hourglass', counts.capsules],
   ];
   return (
     <Page>

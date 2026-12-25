@@ -1,6 +1,6 @@
 import type { NoteRecord } from '../notes/types';
 import { buildBackup, parseBackup, BackupError } from '../notes/backup';
-import type { ReflectionRecord, DayProgress } from '../db/library';
+import type { ReflectionRecord, DayProgress, TimeCapsuleEntry } from '../db/library';
 import type { PrayerRequest } from '../prayer/contracts';
 import { cleanBookmarks, cleanHighlights, type Bookmark, type Hue } from '../scripture/readerState';
 import { cleanPilgrimageState, type PilgrimageState } from '../pilgrimage/progress';
@@ -22,6 +22,8 @@ export interface Library {
   pilgrimage?: PilgrimageState;
   /** For Your Heart: favorite/featured topics, saved encouragement cards and last reading position. Optional so older backups still restore. */
   heart?: HeartState;
+  /** Spiritual Time Capsule entries. Optional so older backups still restore. */
+  timeCapsule?: TimeCapsuleEntry[];
 }
 
 /** One JSON file with everything personal. Viewing history is deliberately excluded (it is private browsing data). */
@@ -48,5 +50,8 @@ export function parseLibraryBackup(text: string): Library {
   const mine = arr<Partial<PrayerRequest>>(d.myPrayerRequests)
     .filter((r) => r.source === 'local-mine' && typeof r.id === 'string' && typeof r.body === 'string')
     .map((r) => ({ id: r.id!, source: 'local-mine' as const, category: String(r.category ?? 'Other'), body: r.body!.slice(0, 1000), authorDisplay: 'You', anonymous: r.anonymous !== false, createdAt: Number(r.createdAt) || 0, status: r.status === 'answered' ? 'answered' as const : 'open' as const, answeredAt: r.answeredAt ? Number(r.answeredAt) : null, answerNote: typeof r.answerNote === 'string' ? r.answerNote : null, prayedByMe: false, prayedCount: null, encouragements: [] }));
-  return { notes, reflections, daily, myPrayerRequests: mine, savedPrayers: strs(d.savedPrayers), savedPosts: strs(d.savedPosts), bible: { highlights: cleanHighlights((d.bible as { highlights?: unknown } | undefined)?.highlights), bookmarks: cleanBookmarks((d.bible as { bookmarks?: unknown } | undefined)?.bookmarks) }, pilgrimage: cleanPilgrimageState(d.pilgrimage), heart: cleanHeartState(d.heart) };
+  const timeCapsule = arr<Partial<TimeCapsuleEntry>>(d.timeCapsule)
+    .filter((c) => typeof c.uid === 'string' && typeof c.title === 'string' && typeof c.body === 'string' && c.body.trim() && typeof c.unlockAt === 'number')
+    .map((c) => ({ uid: c.uid!, title: c.title!.slice(0, 200), body: c.body!.slice(0, 20000), scriptureRef: typeof c.scriptureRef === 'string' ? c.scriptureRef : null, unlockAt: Number(c.unlockAt), createdAt: Number(c.createdAt) || 0, openedAt: typeof c.openedAt === 'number' ? c.openedAt : null }));
+  return { notes, reflections, daily, myPrayerRequests: mine, savedPrayers: strs(d.savedPrayers), savedPosts: strs(d.savedPosts), bible: { highlights: cleanHighlights((d.bible as { highlights?: unknown } | undefined)?.highlights), bookmarks: cleanBookmarks((d.bible as { bookmarks?: unknown } | undefined)?.bookmarks) }, pilgrimage: cleanPilgrimageState(d.pilgrimage), heart: cleanHeartState(d.heart), timeCapsule };
 }
