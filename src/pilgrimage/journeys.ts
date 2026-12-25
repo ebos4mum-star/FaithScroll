@@ -782,6 +782,34 @@ export const JOURNEYS: JourneyDef[] = [
       { eventId: 'parable-sheep-and-goats' },
     ],
   },
+  {
+    // Owner-approved 13th journey (docs/32 Phase 4 §7, decided 2026-12-24): "Daniel and the Exile" as an
+    // additional journey, built entirely from events already integrated elsewhere (every id below also
+    // appears in 'genesis-to-revelation' and/or "The Bible's Big Story" -- see those journeys' own notes
+    // on why that matters: no exclusive content a reviewer would need to approve twice under a different
+    // name, and no competing journey system). Text-only throughout (locationIds: [] on every event), which
+    // is accurate, not a placeholder: Babylon and Susa have no FaithScroll LOCATIONS narrative pack today
+    // (src/data/locations.ts's 10 base packs are all Gospel-era Judea/Galilee sites), so this journey does
+    // not invent an identified modern site or route for any of these events -- it follows Scripture's own
+    // text, with Daniel 1-7's historical setting described only as "documented history", never asserting a
+    // specific excavated location the way a located journey stop would.
+    id: 'daniel-and-the-exile', title: 'Daniel and the Exile',
+    intro: 'Faithfulness in exile: a young man taken captive to Babylon who kept his convictions through the reign of one empire and into the next, framed by the exile that sent him there and the decree that let his people go home.',
+    estMinutes: 30,
+    geographicalOverview: 'Babylon, then Persia (Susa) -- in what is now Iraq and Iran. No specific modern archaeological site is identified for Daniel\u2019s own story here; this journey follows the biblical account\u2019s own text, clearly distinguishing it from the separately documented historical fact of the Babylonian exile and the Persian empire\u2019s rule, rather than claiming to locate Daniel\u2019s own actions at an identified dig site.',
+    published: true,
+    stops: [
+      { eventId: 'fall-of-jerusalem-babylon' },
+      { eventId: 'daniel.resolve' },
+      { eventId: 'nebuchadnezzars-dream' },
+      { eventId: 'fiery-furnace' },
+      { eventId: 'nebuchadnezzars-humbling' },
+      { eventId: 'writing-on-wall' },
+      { eventId: 'daniel.lions-den' },
+      { eventId: 'daniels-son-of-man-vision' },
+      { eventId: 'cyrus-decree-return' },
+    ],
+  },
 ];
 
 /**

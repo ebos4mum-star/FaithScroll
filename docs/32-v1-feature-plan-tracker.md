@@ -757,7 +757,64 @@ of a fabricated image. `npx tsc --noEmit` clean; `npx jest` -- 68 suites / 1293 
 Phase 2's 66/1283; +2 suites / +10 tests).
 
 ## Phase 4 — Walk Through the Bible (enhance)
-Status: **not started.**
+Status: **"Daniel and the Exile" (the owner-approved 13th journey) implemented and verified (2026-12-24).
+Enhancement of the existing 12 journeys not yet started.**
+
+### Daniel and the Exile (13th journey)
+FaithScroll's `src/pilgrimage/journeys.ts` now has 13 `JourneyDef` entries (was 12). The new
+`id: 'daniel-and-the-exile'` is built entirely from events already integrated elsewhere -- every one of
+its 9 stops also appears in `genesis-to-revelation` and/or `bibles-big-story`, so nothing here is
+exclusive content a reviewer would need to approve twice under a different name, and no new journey
+system or lesson-authoring mechanism was built (the existing text-only `JourneyStop { eventId }` pattern,
+already used by Parables of Jesus and large parts of Genesis to Revelation, was reused as-is).
+
+Stops, in Scripture order, framed by the exile itself: The Fall of Jerusalem to Babylon (2 Kings 25:1-21),
+Daniel's Resolve Not to Defile Himself (Daniel 1), Nebuchadnezzar's Dream of the Statue (Daniel 2), the
+Fiery Furnace (Daniel 3), Nebuchadnezzar's Humbling (Daniel 4), the Writing on the Wall (Daniel 5), Daniel
+in the Lions' Den (Daniel 6), Daniel's Vision of the Son of Man (Daniel 7), and Cyrus's Decree and the
+Return (Ezra 1). All nine were already hand-authored, original curriculum events in
+`src/pilgrimage/curriculumEvents.ts` from an earlier pass -- this phase's work was recognizing they were
+not yet assembled into their own dedicated journey, and assembling them, not writing new lesson text.
+
+**Why every stop is text-only (no `locationId`), and why that is honest, not a shortcut**:
+`src/data/locations.ts`'s 10 production-safe `LOCATIONS` packs are all Gospel-era Judea/Galilee sites --
+there is no Babylon, Susa, or exile-era pack to reference. Inventing one, or attaching this journey's
+stops to a real present-day dig site, would have been exactly the "do not invent geographical mappings"
+the owner's own instruction rules out. The journey's `geographicalOverview` says so plainly in-app:
+"Babylon, then Persia (Susa) -- in what is now Iraq and Iran. No specific modern archaeological site is
+identified for Daniel's own story here; this journey follows the biblical account's own text, clearly
+distinguishing it from the separately documented historical fact of the Babylonian exile and the Persian
+empire's rule, rather than claiming to locate Daniel's own actions at an identified dig site."
+
+Like every other journey's content today, these 9 events carry `reviewStatus: 'draft'` (no named
+theological/historical reviewer has signed off yet via `src/content/review.ts`'s `isEventApproved`) --
+this is the same pending-review state as the other 12 journeys' own content, not a special case. The
+journey is visible now only because `DEV_CONTENT_ENABLED` is on in this dev/demo build; in a genuine
+production build with no reviewed content, `PUBLISHED_JOURNEYS` would correctly hide it until reviewed,
+exactly like the rest.
+
+Regression tests: `__tests__/danielJourney.test.ts` (7 tests) -- confirms the journey exists, is
+published, and brings the total to 13; every stop resolves to a real, existing `CanonicalEvent` with real
+Scripture; every stop is `locationIds: []`; every stop id is reused from `genesis-to-revelation` or
+`bibles-big-story`, never exclusive new content; the 9 stops follow Daniel 1-7 in order, framed by the
+fall of Jerusalem and Cyrus's decree; `eventsForJourney` resolves every stop correctly; and the journey
+appears in `PUBLISHED_JOURNEYS` under dev content (matching every other journey's current, pre-review
+state). `npx tsc --noEmit` clean; `npx jest` -- 69 suites / 1300 tests passing (up from Phase 3's
+68/1293; +1 suite / +7 tests).
+
+Manually verified in the running web build: Daily Faith -> Journey -> All journeys now lists "Daniel and
+the Exile" as a 13th card (9 stops, about 30 min) below Parables of Jesus; opened it and confirmed all 9
+stops render in order with their real Scripture references and the in-app geographical disclaimer quoted
+above; opened the first stop ("The Fall of Jerusalem to Babylon") and confirmed Scripture, Historical
+context, Reflect and "Complete stop" all render exactly as they do for any other text-only journey stop.
+No new console errors (only the pre-existing, unrelated `accessibilityElementsHidden` /
+`importantForAccessibility` warning noted since Phase 1).
+
+**What this does not include yet** (carried forward, not started this pass): the "enhance existing 12
+journeys" half of Phase 4's own title (preserving their IDs/progress/Passport data while improving them
+was the instruction -- no existing journey was changed this pass, only a new one added, so there is
+nothing to regress there yet, but the enhancement itself is still outstanding), and any editorial/
+theological review of the new Daniel content (still `reviewStatus: 'draft'`, same as everything else).
 
 ## Phase 5 — Christianity Around the World (expand Heritage)
 Status: **not started.**
