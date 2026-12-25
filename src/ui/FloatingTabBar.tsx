@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './Icon';
 import { colors, getScheme, space, type } from '../theme';
 import { useReducedMotion, useReduceTransparency } from './motion';
+import { useNavChrome } from '../nav/scrollNav';
 
 /**
  * FaithScroll's persistent primary navigation, reproduced from the owner-approved Nadiya floating glass tab
@@ -52,6 +53,12 @@ export function FloatingTabBar({ items, selected, onSelect }: { items: FloatingT
   const reduceMotion = useReducedMotion();
   const reduceTransparency = useReduceTransparency();
   const dark = getScheme() === 'dark';
+  // Scroll-aware collapse (design requirement, "inspired by the X iOS app"): retracts downward and fades as a
+  // screen's own content reports scrolling away, restores the moment that content reports scrolling back.
+  const { value: navCollapse, hidden: navHidden } = useNavChrome();
+  const floatBottom = Math.max(MIN_FLOAT_GAP, insets.bottom + FLOAT_GAP);
+  const collapseTranslateY = navCollapse.interpolate({ inputRange: [0, 1], outputRange: [0, ITEM_HEIGHT + floatBottom + space.lg] });
+  const collapseOpacity = navCollapse.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
 
   const [barWidth, setBarWidth] = useState(0);
   const selectedIndex = Math.max(0, items.findIndex((t) => t.id === selected));
@@ -120,7 +127,14 @@ export function FloatingTabBar({ items, selected, onSelect }: { items: FloatingT
   });
 
   return (
-    <View accessibilityRole="tablist" onLayout={(e: LayoutChangeEvent) => setBarWidth(e.nativeEvent.layout.width)} style={styles.bar}>
+    <Animated.View
+      accessibilityRole="tablist"
+      onLayout={(e: LayoutChangeEvent) => setBarWidth(e.nativeEvent.layout.width)}
+      // Fully hidden (not just faded) only once the retract is complete, so a mid-animation tap can't land on
+      // a capsule that looks gone but is still technically on screen.
+      pointerEvents={navHidden ? 'none' : 'auto'}
+      style={[styles.bar, { opacity: collapseOpacity, transform: [{ translateY: collapseTranslateY }] }]}
+    >
       <View pointerEvents="none" style={styles.wash} />
       <View pointerEvents="none" style={styles.sheen} />
       {barWidth > 0 && (
@@ -132,7 +146,7 @@ export function FloatingTabBar({ items, selected, onSelect }: { items: FloatingT
           <TabItem key={t.id} label={t.label} a11yLabel={t.a11yLabel ?? t.label} icon={t.icon} isSelected={on} badge={t.badge} reduceMotion={reduceMotion} onPress={() => onSelect(t.id)} />
         );
       })}
-    </View>
+    </Animated.View>
   );
 }
 

@@ -38,6 +38,7 @@ import { hasEmbedConsent } from '../media/embedConsent';
 import { loadPosition, savePosition, loadFeedMode, saveFeedMode, SWIPE_HINT_PREF } from './position';
 import { DailyHero } from './DailyEntry';
 import { HomeActions } from './HomeActions';
+import { useCollapsibleNavScroll } from '../nav/scrollNav';
 
 interface ViewToken {
   index?: number | null;
@@ -147,6 +148,7 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
   const repo = useRef<Repository | null>(null);
   const lib = useRef<LibraryStore | null>(null);
   const listRef = useRef<FlatList<FeedItem<Post>>>(null);
+  const navScroll = useCollapsibleNavScroll();
   const tracker = useRef(new ViewTracker({ record: (id, now) => void lib.current?.recordView(id, now).catch(() => {}), dwell: (id, ms) => void lib.current?.addDwell(id, ms).catch(() => {}) })).current;
   const refreshCounts = useCallback(async () => {
     if (repo.current) setNoteCounts(await repo.current.noteCountsByPost());
@@ -411,6 +413,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
           maxToRenderPerBatch={2}
           initialNumToRender={1}
           removeClippedSubviews
+          onScroll={navScroll.onScroll}
+          scrollEventThrottle={navScroll.scrollEventThrottle}
           extraData={{ engagement, following, savedPrayers, activeIndex, muted, appActive, sheetOpen, states, noteCounts, paused }}
           renderItem={({ item: entry, index }) => {
             if (entry.kind === 'trivia') {

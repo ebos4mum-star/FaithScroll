@@ -18,6 +18,7 @@ import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { placesForChapter } from './placesIndex';
 import { LocationPreview } from './LocationPreview';
 import { journeysForEvent } from '../pilgrimage/journeys';
+import { useCollapsibleNavScroll } from '../nav/scrollNav';
 import { ScriptureScroll } from './ScriptureScroll';
 
 const HUE_BG: Record<Hue, string> = { gold: 'rgba(199,166,94,0.38)', olive: 'rgba(120,140,80,0.38)', rose: 'rgba(201,120,120,0.34)', sky: 'rgba(100,150,200,0.34)' };
@@ -133,6 +134,7 @@ function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPr
   const [msg, setMsg] = useState<string | null>(null);
   const [appearance, setAppearance] = useState<Appearance>('system');
   const scroller = useRef<{ scrollTo: (o: { y: number; animated: boolean }) => void } | null>(null);
+  const navScroll = useCollapsibleNavScroll();
   const ys = useRef<Record<number, number>>({});
   const total = findBook(book)?.chapters ?? 1;
 
@@ -210,7 +212,7 @@ function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPr
           </View>
         </View>
       )}
-      <ScrollView ref={scroller as never} contentContainerStyle={{ padding: space.lg, paddingBottom: 150 }}>
+      <ScrollView ref={scroller as never} contentContainerStyle={{ padding: space.lg, paddingBottom: 150 }} onScroll={navScroll.onScroll} scrollEventThrottle={navScroll.scrollEventThrottle}>
         {!ch && !failed && <View><Skeleton height={16} width="95%" /><Skeleton height={16} width="88%" style={{ marginTop: space.md }} /><Skeleton height={16} width="92%" style={{ marginTop: space.md }} /></View>}
         {failed && <Text style={s.fine}>This chapter could not be opened. On the web, a book is saved for offline reading after you read it once while online.</Text>}
         {ch?.title ? <Text style={s.fine}>{ch.title}</Text> : null}

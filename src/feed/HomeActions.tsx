@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '../ui/Icon';
 import { lazyStyles, serif, space, type } from '../theme';
 import { Scrim } from './Scrim';
+import { useNavChrome } from '../nav/scrollNav';
 
 export const TOP_BAR_H = 44;
 const LABEL_AREA_H = 18;
@@ -24,8 +25,14 @@ export function HomeActions({ onDiscover, onSaved, onSettings, mode, onToggleMod
       <Text style={st.caption} numberOfLines={1}>{caption}</Text>
     </Pressable>
   ) : null;
+  // Scroll-aware collapse (design requirement, "inspired by the X iOS app"): retracts upward and fades as the
+  // Reel feed reports scrolling deeper, restores the moment it reports scrolling back the other way.
+  const { value: navCollapseV, hidden: navHidden } = useNavChrome();
+  const headerH = TOP_BAR_H + LABEL_AREA_H + 28;
+  const collapseTranslateY = navCollapseV.interpolate({ inputRange: [0, 1], outputRange: [0, -headerH] });
+  const collapseOpacity = navCollapseV.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   return (
-    <View style={st.wrap} pointerEvents="box-none">
+    <Animated.View style={[st.wrap, { opacity: collapseOpacity, transform: [{ translateY: collapseTranslateY }] }]} pointerEvents={navHidden ? 'none' : 'box-none'}>
       <Scrim from="top" height={TOP_BAR_H + LABEL_AREA_H + 28} />
       <View style={st.row} pointerEvents="box-none">
         <View style={[st.side, st.sideLeft]} pointerEvents="box-none">{btn('discover', 'Discover', 'Discover', onDiscover)}</View>
@@ -38,7 +45,7 @@ export function HomeActions({ onDiscover, onSaved, onSettings, mode, onToggleMod
           {btn('save', 'Saved', 'Saved', onSaved)}{btn('settings', 'Settings', 'Settings', onSettings)}
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

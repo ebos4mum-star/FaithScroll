@@ -27,6 +27,7 @@ import { OnboardingFlow } from './src/onboarding/OnboardingFlow';
 import { BrandSplash } from './src/ui/BrandSplash';
 import { NotificationIntro } from './src/notifications/NotificationIntro';
 import { FloatingTabBar } from './src/ui/FloatingTabBar';
+import { showNav } from './src/nav/scrollNav';
 
 /** Width from which the web build shows a side rail and a centred reel column instead of a phone layout. */
 export const WIDE_BREAKPOINT = 900;
@@ -65,7 +66,9 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   // tab/mute live in `session` so a palette change (which remounts this shell) keeps them, along with the feed position.
   const [tab, setTabState] = useState<Tab>(session.tab);
   const [muted, setMutedState] = useState(session.muted); // autoplay is only permitted muted
-  const setTab = useCallback((t: Tab) => { session.tab = t; setTabState(t); setFocus(null); }, []);
+  // "Restore navigation when switching tabs": a tab collapsed by scrolling in its own content never stays
+  // collapsed in a tab a person just switched to, which has its own fresh scroll position at the top anyway.
+  const setTab = useCallback((t: Tab) => { session.tab = t; setTabState(t); setFocus(null); showNav(); }, []);
   const setMuted = useCallback((m: boolean) => { session.muted = m; setMutedState(m); }, []);
   const [experience, setExperience] = useState<{ reference: string; nonce: number } | null>(() => (boot?.kind === 'scripture' ? { reference: boot.reference, nonce: 1 } : null));
   const [jump, setJump] = useState<{ postId: string; nonce: number } | null>(() => (boot?.kind === 'post' ? { postId: boot.postId, nonce: 1 } : null));

@@ -1,4 +1,5 @@
 import { useReducedMotion } from './motion';
+import { useCollapsibleNavScroll } from '../nav/scrollNav';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon, type IconName } from './Icon';
@@ -64,7 +65,11 @@ export function Section({ title, children }: { title: string; children: React.Re
   );
 }
 export function Page({ children }: { children: React.ReactNode }) {
-  return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
+  // Shared scroll-aware nav collapse (design requirement, "inspired by the X iOS app"): `Page` backs most of the
+  // app's own scrollable sub-screens (Walk Through the Bible, Passport, Achievements, Settings, Daily Faith,
+  // Prayer and more), so wiring it here once reaches all of them without each screen repeating the plumbing.
+  const navScroll = useCollapsibleNavScroll();
+  return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled" onScroll={navScroll.onScroll} scrollEventThrottle={navScroll.scrollEventThrottle}>{children}</ScrollView>;
 }
 /** Small-caps label above a heading. One style everywhere (replaces ad-hoc uppercase text). */
 export function Eyebrow({ children, tone = 'gold' }: { children: React.ReactNode; tone?: 'gold' | 'olive' | 'dim' }) {

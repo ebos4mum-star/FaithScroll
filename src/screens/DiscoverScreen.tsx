@@ -18,6 +18,7 @@ import type { Repository } from '../db/repository';
 import { withoutHeld } from '../catalog/holds';
 import { useCommunity } from '../community/context';
 import { FootprintsHome } from '../footprints/FootprintsHome';
+import { useCollapsibleNavScroll } from '../nav/scrollNav';
 import { AssetDetail } from '../footprints/AssetDetail';
 import type { HistoricalAsset } from '../types';
 import { LifeHome } from '../life/LifeHome';
@@ -35,6 +36,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   const [geoMap, setGeoMap] = useState(false);
   const [openAsset, setOpenAsset] = useState<HistoricalAsset | null>(null);
   const { community } = useCommunity();
+  const navScroll = useCollapsibleNavScroll();
   const [repo, setRepo] = useState<Repository | null>(null);
   useEffect(() => { getStores().then((s) => setRepo(s.repo)).catch(() => {}); }, []);
   // Audit PR-02: the request is applied once and then cleared, so it can never replay over the person's own searching.
@@ -87,7 +89,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled" onScroll={navScroll.onScroll} scrollEventThrottle={navScroll.scrollEventThrottle}>
         <ScreenTitle title="Discover" subtitle="Explore the Bible by place, person, Scripture and theme" />
         <View style={st.searchWrap}>
           <Icon name="search" size={18} color={colors.textDim} />

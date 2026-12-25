@@ -2005,3 +2005,82 @@ summary was not separately exercised on-device this round (Bethlehem is stop 1 o
 reach it would not add meaningfully to the Jest test added above, which already drives the real
 `completeStop` path end-to-end, not a mock, through the same `StopView` component and the same
 `journeys.ts`/`GEO_PLACES` data a device render would use).
+
+### Priority 4, part 7 — App-wide scroll-aware collapsible navigation ("inspired by the X iOS app")
+
+Status: **Done. A reusable shared controller, not duplicated scroll logic; wired into the floating header,
+the floating bottom tab bar, and every scrollable screen it was judged to genuinely apply to; verified with
+both a Jest unit suite and real on-device touch gestures, including rapid direction reversals.**
+
+New module `src/nav/scrollNav.ts`: one shared `Animated.Value` (`navCollapse`, 0 = shown, 1 = collapsed), a
+module-level singleton rather than React context -- the floating bottom tab bar (`App.tsx`) and a screen's
+own floating header (`HomeActions`) are siblings in different parts of the component tree, not parent/child,
+so a scroll inside one screen's content has to drive chrome mounted outside it (the same reason
+`src/state/session.ts` already keeps other cross-screen UI state in a plain singleton rather than props).
+
+- **Hysteresis, not a raw scroll-position threshold**: net scroll in one direction has to exceed 24px before
+  the nav actually toggles, and reversing direction immediately restarts that count -- this is what stops a
+  small hand tremor or a single momentum tick from flickering it, and lets a user restore the nav with a
+  small reverse scroll rather than needing to reach the top (both explicit requirements).
+- **Always shown within 16px of the very start of the content**, regardless of direction, and a single
+  onScroll delta over 140px (an overscroll bounce, or a non-user jump like a programmatic `scrollTo`) is
+  ignored rather than counted toward the hysteresis -- "handle momentum scrolling and overscroll."
+- **Reduce Motion disables the collapsing itself, not just the animation**: with it on, scroll-driven hiding
+  never runs at all and the nav simply stays shown, rather than just snapping instead of animating --
+  motion-triggered chrome changes are exactly what that setting asks this app to avoid.
+- **Hidden controls cannot receive accidental touches**: `pointerEvents` flips to `'none'` the moment the
+  hide/show decision is made (tracked by a small plain-JS listener set, deliberately separate from the
+  native-driven `Animated.Value` itself -- a value animated with `useNativeDriver: true` updates on the
+  native thread, so its own `addListener` callback is not a reliable way to read the current value back on
+  the JS side in every RN environment, Jest's test renderer included), not after waiting for the retract
+  animation to finish, which would leave a window where a half-hidden bar still accepts taps.
+- **Restores on tab switch**: `App.tsx`'s `setTab` calls `showNav()` -- a tab collapsed by scrolling in its
+  own content never stays collapsed in a tab a person just switched to.
+- **Keeps essential controls accessible while a keyboard is open**: a module-level `Keyboard` listener forces
+  the nav shown and holds it (ignoring scroll-driven hiding) for as long as the keyboard stays up, so a
+  focused search/note/form field is never left under a hidden bar.
+- Animation: `Animated.timing`, 220ms, `useNativeDriver: true` on both transform (translateY) and opacity,
+  for a smooth, native-thread-driven collapse that does not block the JS thread mid-scroll.
+
+**Wired into** (the reusable `useCollapsibleNavScroll()`/`useNavChrome()` hooks, not per-screen logic):
+`src/ui/FloatingTabBar.tsx` (the floating glass capsule itself); `src/feed/HomeActions.tsx` (Home's own
+floating header, retracting upward); `src/feed/FeedScreen.tsx`'s Reel FlatList; `src/ui/kit.tsx`'s `Page`
+component, which alone reaches Walk Through the Bible, Passport, Achievements, Settings, Daily Faith, Prayer
+and every other screen built on it, without each repeating the plumbing; `src/screens/DiscoverScreen.tsx`'s
+own ScrollView; `src/scripture/BibleScreen.tsx`'s chapter-reading ScrollView (the Bible tab's real reading
+experience; it already had its own, separate, non-scroll-driven mechanism for hiding the Bible tab's in-tab
+title entirely once "deep" into a chapter -- untouched, and compatible with this addition, which only adds
+the bottom tab bar's own scroll-direction behavior on top of it).
+
+**Deliberately not wired in**: the Home Reel feed's own `pagingEnabled`/`snapToInterval` FlatList was wired
+for completeness (`onScroll` reports to the controller), but could not be exercised with a snap-to-next-reel
+swipe gesture using this environment's computer-use drag tool -- the same tool limitation already recorded
+elsewhere this session for the Interactive Bible Geography map's pan gesture ("the computer-use mouse can
+only drive single-point clicks and drags, not multi-touch/velocity-aware gestures"). On-device verification
+of the collapsing behavior itself was done instead on the Bible reader's genuine continuous `ScrollView`
+(John 1), where drag-based scrolling has worked reliably all session.
+
+Tests: new `__tests__/scrollNav.test.tsx` (8 tests) -- starts shown and a small scroll under the threshold
+does not hide it; a real scroll past the threshold hides it; reversing direction restores it without
+reaching the top; always shown in the top zone; a single large jump is ignored; `showNav()` (tab switch)
+restores it; Reduce Motion disables the collapsing itself; the shared `Animated.Value` is exposed for a
+header and the tab bar to move together. All drive a real `ScrollView`'s `onScroll` through
+`fireEvent.scroll`, not a mocked handler.
+
+**On-device verification** (iOS Simulator, `FaithScroll-iPhone`, real touch-drag gestures, not Jest): opened
+John 1 in the Bible reader; a real scroll down past the threshold collapsed the bottom tab bar completely;
+scrolling back up a small amount (not reaching the top) restored it; tapping where the (hidden) Home tab
+icon would be, with the tab bar genuinely hidden, landed on the chapter text underneath instead (selecting a
+verse and opening its action toolbar) -- confirming the hidden bar does not intercept touches; rapid
+alternating down/up/down drags were done back to back and the bar collapsed and restored correctly each
+time with no stuck or flickering state; switching to the Home tab while the Bible tab's nav was visible
+again (scrolled back up first, since a genuinely hidden bar cannot be tapped) correctly showed both Home's
+header and the bottom tab bar fully restored.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 80/80 suites, 1391/1391 tests passing (8 new tests added);
+production bundle rebuilt and `node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835
+markers) -- confirming this change is production-clean. This requirement is recorded here as delivered now,
+ahead of the upcoming complete app-wide design modernization phase the owner named it as part of, per the
+owner's own note that "the visual presentation of these journeys will also be enhanced during the upcoming
+complete app-wide design modernization phase" -- the behavior is real and shipped; the broader visual
+modernization pass itself remains a separate, not-yet-started phase.
