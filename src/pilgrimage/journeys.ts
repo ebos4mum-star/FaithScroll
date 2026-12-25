@@ -111,7 +111,7 @@ export const JOURNEYS: JourneyDef[] = [
   // `published: true` here means only "demo-ready in this dev build", exactly as the header above states.
   {
     id: 'moses-and-the-exodus', title: 'Moses and the Exodus',
-    intro: 'Egypt, the Red Sea crossing and the wilderness years toward Sinai.', estMinutes: 30,
+    intro: 'A people enslaved for generations, a reluctant leader, and a God who hears: from the Nile to the Red Sea to the mountain where a law and a covenant are given.', estMinutes: 30,
     geographicalOverview: 'Egypt, the Sinai Peninsula and the wilderness between Egypt and Canaan.',
     published: true,
     stops: [
@@ -180,7 +180,7 @@ export const JOURNEYS: JourneyDef[] = [
   },
   {
     id: 'seven-churches-of-revelation', title: 'The Seven Churches of Revelation',
-    intro: 'Ephesus, Smyrna, Pergamum, Thyatira, Sardis, Philadelphia and Laodicea.', estMinutes: 30,
+    intro: 'Seven real cities of Roman Asia Minor, each sent its own letter from the risen Christ — praised, corrected or warned by name, and still read as if written today.', estMinutes: 30,
     geographicalOverview: 'Western Asia Minor (modern western Türkiye).',
     published: true,
     stops: [
@@ -214,7 +214,7 @@ export const JOURNEYS: JourneyDef[] = [
   },
   {
     id: 'journey-of-joseph', title: 'The Journey of Joseph',
-    intro: 'From a Canaanite pit to the courts of Egypt.', estMinutes: 15,
+    intro: 'Sold by his own brothers into slavery, Joseph rises from a pit to Pharaoh\'s court without losing sight of the God who was with him the whole way — a story about betrayal, patience and the long reach of providence.', estMinutes: 15,
     geographicalOverview: 'Canaan to Egypt.',
     published: true,
     stops: [

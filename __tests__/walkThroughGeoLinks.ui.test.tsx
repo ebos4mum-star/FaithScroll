@@ -12,7 +12,10 @@ import type { SqlDb } from '../src/db/types';
 import type { Stores } from '../src/db/open';
 import { POSTS } from '../src/data/posts';
 import { StopView } from '../src/pilgrimage/WalkThrough';
-import { assetsForGeo, topicsForGeo } from '../src/geo/registry';
+import { assetsForGeo, GEO_PLACES, topicsForGeo } from '../src/geo/registry';
+import { CERTAINTY_LABEL } from '../src/geo/Map';
+import { JOURNEYS } from '../src/pilgrimage/journeys';
+import { completeStop } from '../src/pilgrimage/progress';
 
 function memoryDb(raw = new DatabaseSync(':memory:')): SqlDb {
   return {
@@ -51,5 +54,25 @@ describe('Walk Through the Bible: cross-feature links on a located stop', () => 
   it('the shared registry itself connects real assets/topics to a located journey stop (capernaum), confirming the data the UI section depends on', () => {
     expect(assetsForGeo('capernaum').length).toBeGreaterThan(0);
     expect(Array.isArray(topicsForGeo('capernaum'))).toBe(true);
+  });
+
+  it('a located stop also names its real Interactive Bible Geography certainty (docs/32 "enhance existing journeys", item: connections to Interactive Bible Geography)', async () => {
+    const stores = await freshStores();
+    const certainty = GEO_PLACES['capernaum']?.certainty;
+    expect(certainty).toBeTruthy();
+    await render(<StopView stores={stores} posts={POSTS} journeyId="footsteps-of-jesus" stopIndex={13} onOpenPost={() => {}} onChangeStop={() => {}} onComplete={() => {}} back={() => {}} />);
+    expect(await screen.findByText(new RegExp(`Interactive Bible Geography, marked ${CERTAINTY_LABEL[certainty!].toLowerCase()}`))).toBeTruthy();
+  });
+
+  it('completing the last stop of a journey shows a real discovery summary, not a bare one-line notice', async () => {
+    const stores = await freshStores();
+    const journey = JOURNEYS.find((j) => j.id === 'footsteps-of-jesus')!;
+    const lastIndex = journey.stops.length - 1;
+    // Complete every stop up to and including the last one, through the real completeStop path the UI uses.
+    for (const stop of journey.stops) await completeStop(stores, journey.id, stop);
+    await render(<StopView stores={stores} posts={POSTS} journeyId="footsteps-of-jesus" stopIndex={lastIndex} onOpenPost={() => {}} onChangeStop={() => {}} onComplete={() => {}} back={() => {}} />);
+    expect(await screen.findByText(`You have completed every stop in ${journey.title}.`)).toBeTruthy();
+    expect(await screen.findByText(/Along the way you explored \d+ real places?/)).toBeTruthy();
+    expect(await screen.findByText(/Every place and every verse is still here to revisit/)).toBeTruthy();
   });
 });

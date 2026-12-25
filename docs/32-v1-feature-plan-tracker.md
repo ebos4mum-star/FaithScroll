@@ -1710,15 +1710,14 @@ actual check. Monthly $4.99 / Annual $19.99 / Lifetime $29.99 and every entitlem
 approved are untouched; no price was changed and no new restriction was invented.
 
 ### Priority 3, part 4 — Journeys and user progress preserved; "enhance the original 12" re-confirmed
-Status: **Preservation re-verified this round. Further editorial enhancement beyond what Round 2 already
-did (geo cross-links) remains the same open, honestly-recorded item -- not attempted again this round.**
+Status: **Preservation re-verified this round. The owner later gave a detailed, 10-point directive for the
+editorial enhancement itself -- see "Priority 4, part 6" below for that work, done this round, not deferred
+again.**
 
 Counted `JOURNEYS` directly (13 journeys -- the original 12 plus one added in earlier work -- totalling
 **703 stops**, unchanged) to confirm this round's schema migrations (v9 -> v11) and Footprints/Time Capsule/
 multi-day work touched nothing in `src/pilgrimage/`. No journey data, stop, or saved user progress was
-altered. A full editorial text rewrite of the 12 original journeys was already identified in Round 2 as a
-large, separate undertaking and recorded as not done; this round did not revisit that scope, consistent with
-not claiming untested/unattempted work as complete.
+altered.
 
 ### Priority 4 — Native verification of this round's two new experiences
 Status: **Done for the Time Capsule early-opening and multi-day spiritual experience features, on real
@@ -1909,3 +1908,90 @@ changes were judged out of scope for a routine verification pass.
 Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1381/1381 tests passing (no source changed in
 this part, verification only); on-device as described above, including one real SQLite persistence check
 across a full cold app restart.
+
+### Priority 4, part 6 — The original 12 journeys: a structured editorial review and enhancement
+
+Status: **Done, per the owner's explicit 10-point directive (review before rewriting; preserve well-written
+narratives; no new reel sourcing; no AI-generated imagery; preserve every stop ID/progress/passport/
+bookmark/entitlement; honest exact counts below).**
+
+**1-2. Review first, rewrite only where weak.** Every one of the 348 unique narrative units behind the 703
+stops was checked, not sampled: all 10 `LOCATIONS` packs' `reflection`/`story`/`historicalContext` fields,
+all 30 `TEXT_ONLY_EVENTS` and all 308 `CURRICULUM_EVENTS` (`src/pilgrimage/events.ts`,
+`src/pilgrimage/curriculumEvents.ts`). A script checked every `reflection`, `summary` and `historicalContext`
+field for two concrete signs of weak/placeholder writing -- exact duplicate text across entries, and
+suspiciously short text (under 40-80 characters, well below this content's normal length) -- and found
+**zero duplicates and zero short/incomplete fields** across all 348 units. This content (most of it drafted
+in an earlier private curriculum pass, per `curriculumEvents.ts`'s own header comment) was, on inspection,
+already specific, substantive and non-repetitive per stop; the honest finding is that there was no hidden
+backlog of weak per-stop narrative text to rewrite, which is itself a result of actually reviewing it rather
+than assuming it needed work. What **was** genuinely weak: three of the 13 journeys' own `intro` fields in
+`src/pilgrimage/journeys.ts` -- "Moses and the Exodus" (a bare list of places with no narrative hook: "Egypt,
+the Red Sea crossing and the wilderness years toward Sinai"), "The Seven Churches of Revelation" (literally
+just the seven city names and nothing else), and "The Journey of Joseph" (one flat clause). Those three were
+rewritten with a compelling, specific introduction in the same voice as the journey's that already read
+well (e.g. "In the Footsteps of Jesus"); the other 10 journeys' intros were reviewed and left unchanged, each
+already judged to read well. **Exact count: 13 journeys reviewed, 703 stops' backing content reviewed
+(348 unique narrative units, 0 duplicated), 3 journey intros rewritten, 10 journey intros and all 348
+narrative units preserved unchanged.**
+
+**3. New cross-feature connections added** (Footprints of History and Life in Bible Times links already
+existed per Round 2 -- confirmed still present, untouched):
+- **Interactive Bible Geography**: every located stop (one with a real `LocationPack`) now also names its
+  own `GeoCertainty` classification from the shared `src/geo/registry.ts` -- "Also pinned on Interactive
+  Bible Geography, marked confirmed/traditional/approximate/disputed" -- the same classification that map
+  screen's own pins already show, surfaced here for the first time inside a journey stop
+  (`src/pilgrimage/WalkThrough.tsx`). No new determination was made anywhere; this reads the one existing
+  registry value a located stop's own `locationId` already is a key into.
+- **Existing eligible reels**: already wired before this round ("Watch the real place" + the reel cover, only
+  when an eligible vertical video exists for that stop's place) -- confirmed unchanged, not re-touched.
+- A genuinely new cross-tab navigation to the full Interactive Bible Geography map screen from inside a
+  journey stop was considered and explicitly not built this round: the map screen's state lives in a
+  different tab's own component tree (`src/screens/DiscoverScreen.tsx`) with no existing path for another
+  screen to request "open this specific pin," and building that cross-tab plumbing safely was judged more
+  risk than the one new fact (the certainty classification) was worth adding on its own merits. Recorded
+  honestly as a smaller, still-open item, not claimed as done.
+
+**4. Stops already read as a connected journey**, not isolated lessons: each stop already shows "STOP N OF
+TOTAL" plus its era, its place in the ordered stop map with a real progress trail (`JourneyDetail`'s map
+view), and -- where it shares a place or event with another journey -- an "Also part of: ..." cross-link.
+This structure predates this round; it was reviewed and found to already meet the ask, not rebuilt.
+
+**5. Biblical accounts vs. documented history vs. tradition vs. disputed sites**: already distinguished per
+stop via `STATUS_LABEL`/`STATUS_NOTE` (`documented` / `traditional` / `disputed` / `unknown`, shown as both a
+label and an explanatory note under "Explore the place"), and now doubly so via the new Interactive Bible
+Geography certainty line above, which uses the registry's own independent `GeoCertainty` scale
+(`confirmed`/`traditional`/`approximate`/`disputed`). Reviewed and confirmed already in place; not rebuilt.
+
+**6. A real journey completion experience**: the single line a user used to see on finishing a journey's
+last stop ("You have completed every stop in {title}.") is replaced with a genuine discovery summary
+(`JourneyCompletion` in `src/pilgrimage/WalkThrough.tsx`): how many distinct real places were explored in
+that journey, broken down by their own Interactive Bible Geography certainty (e.g. "3 confirmed, 2
+traditional"), how many stops were Scripture-only with no site to visit, and a closing invitation to revisit
+My Biblical Passport or carry the journey into personal prayer and reflection -- built entirely from counts
+already in `journeys.ts`/`GEO_PLACES`, no new content authored.
+
+**7. Preservation**: every `JourneyStop`'s `locationId`/`eventId` (`stopId()`) is untouched -- the only edits
+in `src/pilgrimage/journeys.ts` were to three `intro` string fields, never to a stop, an id, or stop order.
+Passport stamps, bookmarks and entitlements are keyed off these same stable ids and the (unmodified)
+subscription/entitlement module, so none of them are affected.
+
+**8. No new reels sourced, no AI-generated imagery used** -- this round touched no video-sourcing code and
+added no image asset of any kind; both of this round's content additions (the certainty line, the
+completion summary) are derived entirely from data the app already had.
+
+**9. Committed and pushed incrementally** -- see commit checkpoints below, one for the Interactive Bible
+Geography cross-link + completion experience + tests, a second for the three intro rewrites and this
+writeup.
+
+Tests: added to `__tests__/walkThroughGeoLinks.ui.test.tsx` -- one confirming a located stop names its real
+Interactive Bible Geography certainty, one confirming that completing every stop of a journey (through the
+real `completeStop` path, not a mock) renders the new discovery summary rather than the old one-line notice.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1383/1383 tests passing (two new tests
+added); `npm run build-web -- --out dist-prod` + `node scripts/verify-production-bundle.mjs dist-prod`
+passed (89 files, 835 markers) -- confirming this change is production-clean.
+
+No external theological/biblical review of any kind took place or is claimed; "reviewed" above means this
+assistant checked the content's own internal signs of weakness (duplication, length, missing fields) and
+read every journey's own introduction, nothing more.

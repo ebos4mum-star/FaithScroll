@@ -15,7 +15,8 @@ import { usableCoverImage } from '../content/coverImage';
 import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { NoteSheet } from '../notes/NoteSheet';
-import { assetsForGeo, topicsForGeo } from '../geo/registry';
+import { assetsForGeo, GEO_PLACES, topicsForGeo, type GeoCertainty } from '../geo/registry';
+import { CERTAINTY_LABEL } from '../geo/Map';
 import { AssetDetail } from '../footprints/AssetDetail';
 import { TopicDetail } from '../life/TopicDetail';
 import type { HistoricalAsset } from '../types';
@@ -61,6 +62,46 @@ function RememberCheck({ packId }: { packId: string }) {
 // already reviewed and recorded, is still real and worth presenting: see item 4 "withhold... content from Home").
 const stopName = (posts: Post[], locationId: string | undefined) => (locationId ? (posts.find((p) => p.pack.id === locationId)?.pack ?? LOCATIONS[locationId])?.name ?? locationId : undefined);
 const stopPack = (posts: Post[], locationId: string | undefined) => (locationId ? posts.find((p) => p.pack.id === locationId)?.pack ?? LOCATIONS[locationId] ?? null : null);
+
+/** A journey completion summary (item: "meaningful journey completion experiences that summarize what the user
+ * has discovered"): real places visited and their own documented/traditional/disputed classification (never a
+ * new determination -- the same `GEO_PLACES` certainty every located stop's own "Explore the place" section and
+ * the Interactive Bible Geography map already show), plus how many stops were genuine text-only Scripture study
+ * with no real-world site to visit. Counts only -- no new narrative content. */
+function journeyDiscoverySummary(journey: JourneyDef, posts: Post[]) {
+  const places = new Set<string>();
+  const byCertainty: Record<GeoCertainty, number> = { confirmed: 0, traditional: 0, approximate: 0, disputed: 0 };
+  let textOnly = 0;
+  for (const stop of journey.stops) {
+    if (!stop.locationId) { textOnly++; continue; }
+    if (places.has(stop.locationId)) continue;
+    places.add(stop.locationId);
+    const certainty = GEO_PLACES[stop.locationId]?.certainty;
+    if (certainty) byCertainty[certainty]++;
+  }
+  return { placeCount: places.size, byCertainty, textOnly, totalStops: journey.stops.length };
+}
+
+/** Shown once, on a journey's last stop, right after it is completed. */
+function JourneyCompletion({ journey, posts }: { journey: JourneyDef; posts: Post[] }) {
+  const { placeCount, byCertainty, textOnly } = journeyDiscoverySummary(journey, posts);
+  const certaintyParts = (Object.keys(byCertainty) as GeoCertainty[])
+    .filter((c) => byCertainty[c] > 0)
+    .map((c) => `${byCertainty[c]} ${CERTAINTY_LABEL[c].toLowerCase()}`);
+  return (
+    <View style={s.completion}>
+      <Text style={s.completionTitle}>You have completed every stop in {journey.title}.</Text>
+      {placeCount > 0 && (
+        <Text style={s.completionLine}>
+          Along the way you explored {placeCount} real {placeCount === 1 ? 'place' : 'places'}
+          {certaintyParts.length > 0 ? ` (${certaintyParts.join(', ')})` : ''}
+          {textOnly > 0 ? `, plus ${textOnly} Scripture-only ${textOnly === 1 ? 'stop' : 'stops'} with no site to visit` : ''}.
+        </Text>
+      )}
+      <Text style={s.completionLine}>Every place and every verse is still here to revisit — see them all in My Biblical Passport, or carry what stayed with you into your own prayer and reflection.</Text>
+    </View>
+  );
+}
 
 /** "Walk Through the Bible": the published guided journeys, each with its progress and a Continue/Start button. */
 export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; posts: Post[]; onOpenJourney: (id: string) => void }) {
@@ -181,6 +222,7 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
   // registry a located stop's own pack id already is a key into -- never a new, invented mapping per stop.
   const geoAssets = pack ? assetsForGeo(pack.id) : [];
   const geoTopics = pack ? topicsForGeo(pack.id) : [];
+  const geoCertainty = pack ? GEO_PLACES[pack.id]?.certainty : undefined;
   return (
     <View>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${journey.title}`} style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>{journey.title}</Text></Pressable>
@@ -217,6 +259,7 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
             <View key={i} style={s.bullet}><View style={s.dot} /><Text style={s.bulletText}>{a}</Text></View>
           ))}
           {otherJourneys.length > 0 && <Text style={s.fine}>Also part of: {otherJourneys.map((j) => j.title).join(', ')}.</Text>}
+          {geoCertainty && <Text style={s.fine}>Also pinned on Interactive Bible Geography, marked {CERTAINTY_LABEL[geoCertainty].toLowerCase()}.</Text>}
         </PubSection>
       )}
       {geoAssets.length > 0 && (
@@ -261,7 +304,7 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
       <View style={s.stopActions}>
         {!done && <Button label="Complete stop" onPress={() => void complete()} />}
         {done && !isLast && <Button label="Next destination ›" onPress={() => onChangeStop(stopIndex + 1)} />}
-        {done && isLast && <Text style={s.fine}>You have completed every stop in {journey.title}.</Text>}
+        {done && isLast && <JourneyCompletion journey={journey} posts={posts} />}
         {stopIndex > 0 && <Button label="‹ Previous stop" kind="ghost" onPress={() => onChangeStop(stopIndex - 1)} />}
       </View>
     </View>
@@ -361,6 +404,9 @@ const s = lazyStyles(() => StyleSheet.create({
   rememberResult: { color: colors.text, fontWeight: '700', fontSize: type.small, marginTop: space.xs },
   rememberExpl: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginTop: 2 },
   stopActions: { marginTop: space.lg, gap: space.sm, alignItems: 'flex-start' },
+  completion: { gap: space.sm },
+  completionTitle: { color: colors.text, fontWeight: '700', fontSize: type.body },
+  completionLine: { color: colors.textDim, fontSize: type.small, lineHeight: 19 },
   stampGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   stampItem: { width: '31%' },
   group: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
