@@ -711,7 +711,50 @@ round trip between the two features through the one shared registry.
   not added this pass — the existing Bible reader and Discover's Scripture facet are unchanged.
 
 ## Phase 3 — Life in Bible Times
-Status: **not started.**
+Status: **implemented and verified (2026-12-24).**
+
+All 20 owner-approved topics (docs/32 §6) are implemented in `src/life/topics.ts`: each has an original
+one-line summary, 2 short body paragraphs, 2-4 related Scripture references (every one checked to actually
+parse as a real book/chapter/verse via `src/scripture/ref.ts`'s `parseRef`), and, for 12 of the 20, a
+hand-verified link to a genuinely matching Footprints of History asset (never auto-matched by keyword) --
+Assyrian reliefs for Military, Roman/Jewish coins for Money and trade and Roman government, the Jordan
+River photo for Water and wells, the Capernaum ruins photo for Homes and families, and so on. The other 8
+topics (Marriage, Shepherds and livestock, Clothing and jewelry, Childhood, Markets and occupations,
+Festivals and celebrations, Hospitality, Medicine and healing) are honestly text-first, per the owner's
+own "do not delay the whole feature because
+one topic lacks a photo" instruction -- a UI note says so explicitly rather than silently omitting a
+section or forcing an unrelated image in.
+
+Where an asset genuinely depicts a non-Israelite culture (the Egyptian funerary objects used for Burial
+customs; the Egyptian scribe statue for Education), the topic text says so plainly -- shown as comparative
+ancient Near Eastern background, never implied to be Israelite practice.
+
+Reuses the shared historical asset collection (`src/data/historicalAssets.ts` via
+`src/footprints/rights.ts`'s `isProductionEligible`) rather than any new asset pipeline, and the existing
+`AssetImage`/`AttributionLine` components from Footprints of History rather than rebuilding image display.
+New screens: `src/life/LifeHome.tsx` (20-topic grid) and `src/life/TopicDetail.tsx` (body text, Scripture
+pills wired to the existing Bible reader via the same `parseRef`/`setPassage` pattern Footprints of History
+uses, and any linked Footprints assets with full attribution). Wired into Discover with a second entry
+card below Footprints of History's own, same non-tab pattern.
+
+Content carries the same "original to FaithScroll, not yet expert-reviewed" disclaimer already used for
+location packs (`src/feed/Sheets.tsx`'s heritage note) -- shown on every topic, since this is newly written
+educational text, not a reviewed source.
+
+Regression tests: `__tests__/lifeInBibleTimes.test.ts` (5 tests: exactly 20 unique topics, every topic has
+real content and at least one Scripture reference, every Scripture reference actually parses, every linked
+historical-asset id is real and production-eligible, and at least one topic is confirmed to have no asset
+link -- an explicit check that the text-first gap is honest, not silently papered over) and
+`__tests__/lifeInBibleTimes.ui.test.tsx` (5 tests: renders all 20 topics, back button, opening a topic shows
+its real body text and Scripture pills, a topic with a linked asset shows the "Footprints of History"
+section, and tapping a related-Scripture pill correctly hands the reference back to the caller).
+
+Manually verified in the running web build: opened Life in Bible Times from Discover, confirmed all 20
+topics render with icon/title/summary, opened "Money and trade" and confirmed its two linked Roman/Jewish
+coin photographs render with full attribution, opened "Clothing and jewelry" (a text-first topic) and
+confirmed the honest "no authentic historical photograph is matched to this topic yet" note renders instead
+of a fabricated image. `npx tsc --noEmit` clean; `npx jest` -- 68 suites / 1293 tests passing (up from
+Phase 2's 66/1283; +2 suites / +10 tests).
 
 ## Phase 4 — Walk Through the Bible (enhance)
 Status: **not started.**
