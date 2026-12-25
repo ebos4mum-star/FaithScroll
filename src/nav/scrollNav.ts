@@ -16,10 +16,25 @@ import { useReducedMotion } from '../ui/motion';
  */
 export const navCollapse = new Animated.Value(0);
 
+/** The bottom floating capsule's own continuous morph progress (0 = fully expanded, showing all three
+ * destinations; 1 = fully collapsed, shrunk around only the active one). Deliberately a SEPARATE
+ * `Animated.Value` from `navCollapse`, never the other's input or output: the bottom capsule must never fully
+ * disappear (the non-negotiable requirement of the morphing-navigator spec), so it cannot share a value or
+ * state machine with the header's own full show/hide. `navCollapse` keeps driving only the header's retract
+ * (`HomeActions.tsx`); this one drives only `FloatingTabBar.tsx`'s own geometry. Always animated with
+ * `useNativeDriver: false` -- RN's native driver cannot animate layout properties (width, left, right), which
+ * is what this value's consumers interpolate into. */
+export const navMorph = new Animated.Value(0);
+
 /** Net scroll in one direction, in px, before the nav actually toggles -- the hysteresis that stops a small
  * hand tremor or a single momentum tick from flickering it. Direction reversing resets the count immediately,
  * which is what lets a user restore the nav with a small reverse scroll rather than needing to reach the top. */
 const TOGGLE_DISTANCE = 24;
+/** Net scroll, in px, over which the bottom capsule's morph progress travels from 0 to 1. Unlike
+ * `TOGGLE_DISTANCE` above (a threshold that triggers a binary flip), this is a continuous range: every px of
+ * net scroll moves `navMorph` by `1 / MORPH_RANGE` in either direction, so the capsule tracks the user's
+ * finger directly rather than snapping. */
+const MORPH_RANGE = 96;
 /** Always shown within this many px of the very start of the content, regardless of direction. */
 const TOP_ZONE = 16;
 /** A single onScroll delta bigger than this is treated as a bounce/overscroll or a programmatic jump
@@ -30,6 +45,21 @@ const DURATION = 220;
 let collapsed = false;
 let accum = 0;
 let lastY = 0;
+/** 0..MORPH_RANGE, the bottom capsule's own continuous scroll accumulator -- unlike `accum` above (which
+ * resets to 0 the instant direction reverses, because it only needs to detect a threshold crossing), this one
+ * is clamped, not reset, on reversal: scrolling up from a partly-collapsed state must continue the SAME
+ * progress back toward 0, not restart a fresh countdown, which is what lets a reversal mid-collapse reverse
+ * the animation from its current point rather than from the beginning. */
+let morphAccum = 0;
+/** True only once the capsule has fully settled at progress 1 (not merely mid-drag) -- gates the inactive
+ * destinations' accessibility hiding, which must not flicker on/off during a partial, still-reversible drag. */
+let morphCollapsed = false;
+const morphListeners = new Set<(v: boolean) => void>();
+function setMorphCollapsed(v: boolean) {
+  if (morphCollapsed === v) return;
+  morphCollapsed = v;
+  morphListeners.forEach((l) => l(v));
+}
 /** While true (a form/text input is focused), scroll-driven collapsing is suspended and the nav is held
  * shown -- "keep essential controls accessible during reading, editing and form interactions." */
 let keyboardLock = false;
@@ -57,11 +87,45 @@ function animateTo(next: boolean, reduceMotion: boolean) {
   Animated.timing(navCollapse, { toValue: next ? 1 : 0, duration: DURATION, useNativeDriver: true }).start();
 }
 
+function animateMorphTo(target: 0 | 1, reduceMotion: boolean) {
+  morphAccum = target * MORPH_RANGE;
+  setMorphCollapsed(target === 1);
+  if (reduceMotion) { navMorph.setValue(target); return; }
+  Animated.timing(navMorph, { toValue: target, duration: DURATION, useNativeDriver: false }).start();
+}
+
+/** Expands the bottom capsule back to full width without touching the header, without navigating and without
+ * resetting a screen's own scroll position -- used both by `showNav` (tab switch, pin, keyboard) and by
+ * tapping the collapsed capsule itself (section 7 of the morphing-navigator spec). */
+function expandMorph(reduceMotion: boolean) {
+  animateMorphTo(0, reduceMotion);
+}
+
+/** Tapping the collapsed bottom capsule's lone visible (active) destination must expand it back to full width,
+ * revealing the other two, rather than reselecting the already-active tab -- "do not reload the active screen,
+ * do not reset the scroll position." Exported standalone (not only via `showNav`) because this interaction is
+ * about the capsule alone; the header's own retract state is untouched. */
+export function expandMorphNav(): void {
+  expandMorph(false);
+}
+
+/** Read-only snapshot for a tab-press handler to decide whether a tap on the active tab should expand the
+ * capsule instead of reselecting it. */
+export function isMorphCollapsed(): boolean {
+  return morphCollapsed;
+}
+
 /** Forces the nav back to shown and clears the scroll accumulator -- used on tab switch ("restore navigation
  * when switching tabs") and when a text field gains focus. Safe to call with reduce motion on or off. */
 export function showNav(reduceMotion = false): void {
   accum = 0;
   animateTo(false, reduceMotion);
+  // Always instant for the morph, regardless of `reduceMotion`: every current caller (tab switch, a pinned
+  // screen mounting) is a moment the active destination's own index may just have changed, and animating the
+  // capsule open from its last (now stale) collapsed position would visibly snap to the NEW tab's narrow slot
+  // first, then bloom outward -- jarring. An instant reset avoids that; ordinary scroll-driven settling
+  // (`settleMorph`) still animates normally.
+  expandMorph(true);
 }
 
 /** Resets just the scroll bookkeeping (not visibility) -- call when a scroll view's content is replaced under
@@ -73,7 +137,11 @@ export function resetNavScrollTracking(): void {
 
 function reportScrollY(y: number, reduceMotion: boolean): void {
   if (keyboardLock || pinCount > 0) return;
-  if (y <= TOP_ZONE) { accum = 0; lastY = y; animateTo(false, reduceMotion); return; }
+  if (y <= TOP_ZONE) {
+    accum = 0; lastY = y; animateTo(false, reduceMotion);
+    morphAccum = 0; setMorphCollapsed(false); navMorph.setValue(0);
+    return;
+  }
   const dy = y - lastY;
   lastY = y;
   if (Math.abs(dy) > SPIKE_IGNORE) { accum = 0; return; } // overscroll bounce or a non-user jump: not a real swipe
@@ -81,12 +149,31 @@ function reportScrollY(y: number, reduceMotion: boolean): void {
   accum += dy;
   if (accum > TOGGLE_DISTANCE) { animateTo(true, reduceMotion); accum = 0; }
   else if (accum < -TOGGLE_DISTANCE) { animateTo(false, reduceMotion); accum = 0; }
+
+  // The bottom capsule's own progress: driven directly and continuously by the same scroll delta, clamped to
+  // [0, MORPH_RANGE] -- not reset on reversal (unlike `accum` above), so scrolling back up resumes expanding
+  // from wherever the capsule currently is, rather than restarting a countdown from the beginning.
+  morphAccum = Math.max(0, Math.min(MORPH_RANGE, morphAccum + dy));
+  navMorph.setValue(morphAccum / MORPH_RANGE);
+  // A live drag that reaches the clamped boundary IS already stable (scrolling further the same direction
+  // cannot push it past 0 or MORPH_RANGE), so the inactive destinations' accessibility hiding can engage right
+  // away rather than waiting for a separate settle step -- only an in-between value stays "not yet settled."
+  setMorphCollapsed(morphAccum >= MORPH_RANGE);
+}
+
+/** Called when a scroll gesture ends (`onScrollEndDrag`/`onMomentumScrollEnd`) -- settles the capsule's
+ * continuous progress into whichever stable end (fully expanded or fully collapsed) it was closer to, the
+ * "subtle hysteresis" that prevents it from being left stranded at some arbitrary intermediate width. */
+function settleMorph(reduceMotion: boolean): void {
+  if (keyboardLock || pinCount > 0) return;
+  const progress = morphAccum / MORPH_RANGE;
+  animateMorphTo(progress > 0.5 ? 1 : 0, reduceMotion);
 }
 
 if (Platform.OS !== 'web') {
   // A focused text field (search, a form, a note) must never be left under a hidden tab bar/header just
   // because the keyboard's own layout shift reads as a scroll -- show and hold until the keyboard dismisses.
-  Keyboard.addListener('keyboardDidShow', () => { keyboardLock = true; animateTo(false, true); });
+  Keyboard.addListener('keyboardDidShow', () => { keyboardLock = true; animateTo(false, true); expandMorph(true); });
   Keyboard.addListener('keyboardDidHide', () => { keyboardLock = false; });
 }
 
@@ -100,6 +187,11 @@ export function useCollapsibleNavScroll() {
       if (reduceMotion) return;
       reportScrollY(e.nativeEvent.contentOffset.y, false);
     },
+    // Settles the bottom capsule's continuous progress to its nearest stable end once a drag or its momentum
+    // actually stops -- "when scrolling settles, smoothly settle the navigator into an appropriate stable
+    // expanded or collapsed state." Harmless no-ops while Reduce Motion is on (progress never left 0).
+    onScrollEndDrag: () => { if (!reduceMotion) settleMorph(false); },
+    onMomentumScrollEnd: () => { if (!reduceMotion) settleMorph(false); },
     scrollEventThrottle: 16,
   };
 }
@@ -128,4 +220,18 @@ export function useNavChrome(): { value: Animated.Value; hidden: boolean } {
     return () => { collapseListeners.delete(setHidden); };
   }, []);
   return { value: navCollapse, hidden };
+}
+
+/** For the bottom floating capsule (`FloatingTabBar.tsx`) only: the continuous morph progress to interpolate
+ * into width/left/right, plus a plain boolean for whether it has fully settled collapsed -- used to gate the
+ * inactive destinations' `accessibilityElementsHidden`/`importantForAccessibility` so a still-reversible,
+ * partway drag never flickers their accessibility state. */
+export function useNavMorphChrome(): { value: Animated.Value; fullyCollapsed: boolean } {
+  const [fullyCollapsed, setFullyCollapsed] = useState(morphCollapsed);
+  useEffect(() => {
+    setFullyCollapsed(morphCollapsed);
+    morphListeners.add(setFullyCollapsed);
+    return () => { morphListeners.delete(setFullyCollapsed); };
+  }, []);
+  return { value: navMorph, fullyCollapsed };
 }

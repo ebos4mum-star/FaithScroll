@@ -586,6 +586,30 @@ Verification: `npx tsc --noEmit` clean; `npx jest` 80/80 suites, 1394/1394 tests
 bundle check clean (89 files, 835 markers); a short screen recording and 14 before/after screenshots across
 both appearance modes were sent to the owner for visual review.
 
+## 10. FaithScroll Morphing Glass Navigator (replaces section 9's retract behavior for the bottom capsule)
+The owner judged section 9's retract-to-nothing behavior incorrect for the bottom capsule specifically --
+"the entire navigation capsule disappears" -- and asked for a fluid capsule that morphs around the active
+destination instead, which must never disappear itself. The bottom capsule now runs on its own continuous,
+reversible progress value (`navMorph`, always JS-driven since RN's native driver cannot animate the
+width/left/right it interpolates), completely separate from the header's own full retract (`navCollapse`,
+unchanged, still used only by `HomeActions.tsx`) -- exactly the owner's own instruction that one shared value
+must not accidentally hide both controls. The capsule's left/right edges contract toward whichever side the
+active destination sits on (left for Home, centered for Bible, right for Daily Faith) while the inactive
+destinations shrink to zero width and fade in place; tapping the collapsed capsule expands it without
+reselecting the tab, reloading the screen or touching its scroll position; the previously-collapsed
+destinations correctly stop intercepting touches and screen-reader focus only once fully (not partially)
+collapsed, verified directly in a new component-level test. Settings, active prayer entry, Reduce Motion and
+the content-collision fixes from section 9 all continue to work unmodified against the new system. Full
+detail, including a real crash the new architecture surfaced and fixed (nesting a native-driven animation
+under a JS-driven one), in `docs/32`'s "Priority 4, part 9".
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 81/81 suites, 1408/1408 tests passing (13 new, including a
+new `FloatingTabBar.test.tsx`); production bundle check clean (89 files, 835 markers); a short screen recording
+and on-device screenshots across both schemes were sent to the owner. The Reel feed's own paging swipe was
+attempted a fourth time, with a slower multi-step drag built from lower-level mouse primitives -- still not
+reproducible in this environment (no `onScroll` event reaches that FlatList at all under simulated gestures
+here), honestly documented rather than claimed, alongside manual on-device testing instructions.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. This report marks the Round 3
 stopping point; no further phase was started.

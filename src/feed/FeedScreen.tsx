@@ -414,6 +414,8 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
           initialNumToRender={1}
           removeClippedSubviews
           onScroll={navScroll.onScroll}
+          onScrollEndDrag={navScroll.onScrollEndDrag}
+          onMomentumScrollEnd={navScroll.onMomentumScrollEnd}
           scrollEventThrottle={navScroll.scrollEventThrottle}
           extraData={{ engagement, following, savedPrayers, activeIndex, muted, appActive, sheetOpen, states, noteCounts, paused }}
           renderItem={({ item: entry, index }) => {

@@ -2185,3 +2185,110 @@ continuous `ScrollView` and has worked reliably with this environment's drag ges
 Verification: `npx tsc --noEmit` clean; `npx jest` 80/80 suites, 1394/1394 tests passing (3 new tests added);
 production bundle rebuilt and `node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835
 markers).
+
+### Priority 4, part 9 — FaithScroll Morphing Glass Navigator (Step 2 replaced with a morphing capsule)
+
+Status: **Done.** The owner judged the retract-to-nothing behavior from parts 7-8 incorrect ("the entire
+navigation capsule disappears") and asked for a fluid, scroll-responsive capsule that morphs around the active
+destination instead -- the active destination, and the capsule itself, must never fully disappear. This
+replaces the bottom capsule's OWN collapse behavior only; Home's floating header (`HomeActions.tsx`) keeps its
+existing full retract/restore exactly as parts 7-8 built it, per the owner's own instruction that the header
+"may retract... however the bottom navigator's active destination must remain visible even when the top header
+is fully retracted" and that one shared value must not accidentally hide both.
+
+**Architecture** (`src/nav/scrollNav.ts`): a new, separate `navMorph` `Animated.Value` (0 = fully expanded, 1 =
+fully collapsed), always driven with `useNativeDriver: false` -- RN's native driver cannot animate the layout
+properties (`width`, `left`, `right`) this value interpolates into, unlike the header's own `navCollapse`
+(opacity/translateY, native-driven). Progress is continuous and reversible: `reportScrollY`'s existing dy
+(scroll delta) now also accumulates into a second, clamped `[0, MORPH_RANGE]` counter (`morphAccum`,
+`MORPH_RANGE = 96`px) that is never reset on direction reversal (unlike the header's own threshold counter) --
+scrolling back up resumes shrinking the morph progress from wherever it currently is, not from a fresh count,
+which is what lets "an immediate direction reversal mid-collapse reverse the animation from its current
+progress" without a restart. A new `onScrollEndDrag`/`onMomentumScrollEnd` pair (added to `useCollapsibleNavScroll`'s
+return, and wired into all four of its call sites: `Page`, `DiscoverScreen`, `FeedScreen`, `BibleScreen`) settles
+the capsule to its nearer stable end (expanded or collapsed) the moment a drag or its momentum actually stops --
+the "subtle hysteresis" that prevents it being left stranded at an arbitrary intermediate width, without
+resurrecting the old binary 24px-threshold-then-disappear behavior the owner explicitly asked to remove.
+
+**Capsule geometry** (`src/ui/FloatingTabBar.tsx`): the capsule's `left`/`right` insets are driven directly by
+`navMorph`, computed from the active destination's own index so the active item's own on-screen position never
+moves -- an item to its left contributes its whole width to the LEFT inset as progress goes 0->1, an item to
+its right contributes to the RIGHT inset, so the capsule visibly contracts toward whichever side the active
+destination sits on (left for Home, centered for Bible, right for Daily Faith) while every inactive item
+shrinks its own width toward 0 and fades/scales down in place. The algebra is self-consistent by construction
+(documented inline): for any index `i` of `n` items, the active item's absolute screen position stays
+`SIDE_MARGIN + (sum of widths to its left)` regardless of progress, because the capsule's own growing inset
+and the shrinking sibling width cancel out exactly -- verified by the on-device screenshots below, not merely
+asserted. Per-item width is computed from the window's own width (`useWindowDimensions`), not the capsule's own
+(changing) rendered width, which would have created a measurement feedback loop.
+
+**Tapping the collapsed capsule** (section 7 of the spec): tapping the sole visible (active) destination while
+fully collapsed now calls a new `expandMorphNav()` (reopens the capsule, animated) instead of `onSelect` --
+it does not reselect the already-active tab, does not navigate, and does not touch the host screen's own
+scroll position, only this module's own morph progress. Tapping a different, still-partially-visible
+destination continues to select normally. "Fully collapsed" is tracked as a plain boolean
+(`isMorphCollapsed()`/`morphCollapsed`, mirroring the header's own `collapsed` pattern) so this decision and the
+inactive items' accessibility-hiding (below) don't fire during a still-reversible partial drag, only once the
+progress has actually reached (not merely approached) a stable end.
+
+**Accessibility** (section 13): the active destination's own role, label, selected state and hint never change
+with progress -- it is always visible, tappable and identifiable to a screen reader, verified directly (see
+tests below). Inactive destinations get `accessibilityElementsHidden`/`importantForAccessibility="no-hide-descendants"`/
+`pointerEvents="none"` once (and only once) `isMorphCollapsed()` is true, and the always-visible active item
+gains an `accessibilityHint` ("Shows Bible and Daily Faith again") explaining what tapping it now does, since
+its ordinary "select this tab" role no longer applies while it is the capsule's only member.
+
+**Screen-level policy, keyboard, Reduce Motion, content collision**: all unchanged from part 8 and continue to
+work unmodified with the new morph system -- `usePinnedNav`'s pin count still forces `reportScrollY`/`settleMorph`
+to no-op entirely (Settings and active prayer entry stay fully expanded, not merely morphing less), the keyboard
+listener now also expands the morph instantly alongside the header, Reduce Motion's existing early return in
+`useCollapsibleNavScroll` means `reportScrollY` (and so the morph) is never driven at all, and `capsuleClearance`
+is unchanged -- because the capsule's own vertical footprint (height, bottom position) never varies across any
+collapse progress, only its WIDTH does, a scrollable page's bottom padding and the Home Reel toolbar's own
+clearance no longer need to be dynamic at all. `src/feed/PostPage.tsx`'s toolbar shift, which previously
+animated in step with the header's old full-disappear state, was simplified back to a static offset
+(`bottomSafeEdge + navClearance`) for exactly this reason -- there is no longer a "capsule gone" state to
+reclaim space from.
+
+**New tests**: `__tests__/scrollNav.test.tsx` gained a "morphing bottom capsule" describe block (9 new tests,
+30 total in the file): a partial scroll produces a proportional intermediate progress, not a binary flip;
+reversing direction mid-collapse continues the SAME progress rather than restarting; a single large jump
+(overscroll bounce) is ignored exactly as the header's own hysteresis already ignores it; the top zone always
+forces full expansion; settling after a scroll ends snaps to the nearer stable end, in both directions;
+"fully collapsed" only becomes true once progress is actually at a boundary, never mid-drag;
+`expandMorphNav()` reopens smoothly; a pinned screen and Reduce Motion both hold the capsule fully expanded.
+A new `__tests__/FloatingTabBar.test.tsx` (4 tests) renders the real component end to end: the active
+destination's accessibility props never change at any collapse progress (the spec's own explicit non-negotiable
+regression requirement, section 16); inactive destinations are hidden from accessibility/touch only once fully
+(not partially) collapsed; tapping the active tab while fully collapsed expands rather than reselecting;
+tapping a different, still-visible destination still selects normally.
+
+**Fixed during this work**: nesting a native-driven child animation (the per-tab icon-scale animation,
+`useNativeDriver: true`) inside an ancestor Animated.View whose own style is driven by the new, always
+JS-driven `navMorph` crashed with "unable to find node on an unmounted component" in five previously-passing
+`shell.test.tsx` tests (confirmed, via `git stash`, absent before this change). Fixed by making the per-tab
+icon-scale animation JS-driven too (`useNativeDriver: false`), so the whole subtree uses one consistent driver
+-- RN does not support mixing a native-driven animation under a JS-driven ancestor in the same Animated tree.
+
+**On-device verification** (iOS Simulator, `FaithScroll-iPhone`, both Light and Dark): confirmed the capsule
+collapses left-anchored around Home, centered around Bible, and right-anchored around Daily Faith, exactly as
+specified; confirmed tapping the collapsed capsule reopens it with the reading screen's own scroll position and
+content completely undisturbed; confirmed reversing scroll direction mid-collapse restores the capsule without
+needing to reach the top; confirmed Settings stays fully expanded no matter how far it is scrolled; confirmed
+an inactive, now-zero-width destination (Home, while Bible was collapsed-active) does not intercept a tap aimed
+at its old position; confirmed both schemes' selected accent (forest in light, gold in dark) and glass
+legibility hold through the morph. A short screen recording (`morph-demo.mov`) and still screenshots across
+both schemes were sent to the owner for review. The Reel feed's own paging swipe was attempted again, a fourth
+distinct gesture technique this session (a slower, four-step `mouse_move` drag via the lower-level
+`left_mouse_down`/`mouse_move`/`left_mouse_up` primitives rather than a single `left_click_drag`) -- the capsule
+did not even partially morph during this attempt, confirming the simulated gesture produces no `onScroll` event
+at all on this specific FlatList in this environment, the same honestly-recorded limitation as every earlier
+attempt this session (documented per the owner's own instruction: "if the environment cannot perform it,
+document the limitation honestly"). Manual testing instructions for a real device: open Home, swipe up firmly
+on a Reel with a normal one-finger fling gesture; the feed should page to the next Reel and the capsule should
+morph exactly as it does on the Bible reader and Daily Faith, which this environment confirmed directly.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 81/81 suites, 1408/1408 tests passing (13 new: 9 in
+`scrollNav.test.tsx`, 4 in the new `FloatingTabBar.test.tsx`); production bundle rebuilt and
+`node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835 markers); local and remote commit
+hashes verified to match after pushing (below).

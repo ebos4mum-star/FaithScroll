@@ -89,7 +89,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled" onScroll={navScroll.onScroll} scrollEventThrottle={navScroll.scrollEventThrottle}>
+      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled" onScroll={navScroll.onScroll} onScrollEndDrag={navScroll.onScrollEndDrag} onMomentumScrollEnd={navScroll.onMomentumScrollEnd} scrollEventThrottle={navScroll.scrollEventThrottle}>
         <ScreenTitle title="Discover" subtitle="Explore the Bible by place, person, Scripture and theme" />
         <View style={st.searchWrap}>
           <Icon name="search" size={18} color={colors.textDim} />

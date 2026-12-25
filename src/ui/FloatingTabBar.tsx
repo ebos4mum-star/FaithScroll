@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './Icon';
 import { colors, getScheme, space, type } from '../theme';
 import { useReducedMotion, useReduceTransparency } from './motion';
-import { useNavChrome } from '../nav/scrollNav';
+import { expandMorphNav, isMorphCollapsed, useNavMorphChrome } from '../nav/scrollNav';
 
 /**
  * FaithScroll's persistent primary navigation, reproduced from the owner-approved Nadiya floating glass tab
@@ -53,36 +53,27 @@ export function FloatingTabBar({ items, selected, onSelect }: { items: FloatingT
   const reduceMotion = useReducedMotion();
   const reduceTransparency = useReduceTransparency();
   const dark = getScheme() === 'dark';
-  // Scroll-aware collapse (design requirement, "inspired by the X iOS app"): retracts downward and fades as a
-  // screen's own content reports scrolling away, restores the moment that content reports scrolling back.
-  const { value: navCollapse, hidden: navHidden } = useNavChrome();
+  // Morphing capsule (design requirement: a fluid glass capsule that shrinks around the active destination as
+  // a screen's own content reports scrolling away, and restores full width the moment that content reports
+  // scrolling back -- the active destination itself must NEVER disappear, so this is a continuous progress
+  // value, never the header's own full show/hide `navCollapse`). See `src/nav/scrollNav.ts`'s own doc comment
+  // on `navMorph` for why these two values are kept deliberately separate.
+  const { value: morph, fullyCollapsed } = useNavMorphChrome();
+  const { width: windowWidth } = useWindowDimensions();
   const floatBottom = Math.max(MIN_FLOAT_GAP, insets.bottom + FLOAT_GAP);
-  const collapseTranslateY = navCollapse.interpolate({ inputRange: [0, 1], outputRange: [0, ITEM_HEIGHT + floatBottom + space.lg] });
-  const collapseOpacity = navCollapse.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
 
-  const [barWidth, setBarWidth] = useState(0);
   const selectedIndex = Math.max(0, items.findIndex((t) => t.id === selected));
-  const highlightX = useRef(new Animated.Value(0)).current;
-  const measuredOnce = useRef(false);
-  const settledSelected = useRef(selected);
-
-  useEffect(() => {
-    if (barWidth <= 0) return;
-    const itemWidth = barWidth / items.length;
-    const target = selectedIndex * itemWidth;
-    const firstMeasurement = !measuredOnce.current;
-    const selectionChanged = settledSelected.current !== selected;
-    measuredOnce.current = true;
-    settledSelected.current = selected;
-    if (reduceMotion || firstMeasurement || !selectionChanged) {
-      highlightX.setValue(target);
-      return undefined;
-    }
-    const anim = Animated.timing(highlightX, { toValue: target, duration: SELECTION_MS, easing: Easing.out(Easing.quad), useNativeDriver: true });
-    anim.start();
-    return () => anim.stop();
-  }, [barWidth, selected, selectedIndex, reduceMotion, highlightX, items.length]);
-
+  // Measured from the window, not this capsule's own (animated) rendered width: the capsule's width changes AS
+  // it morphs, so measuring itself would create a feedback loop. Every item's "expanded" width is one third of
+  // the capsule's own full-width span regardless of current progress.
+  const fullCapsuleWidth = Math.max(0, windowWidth - SIDE_MARGIN * 2);
+  const itemWidth = items.length > 0 ? fullCapsuleWidth / items.length : 0;
+  // The capsule's left/right boundaries contract toward the active destination's own slot: an item to the
+  // active one's left contributes its full width to the LEFT inset as progress goes 0->1, and a item to its
+  // right contributes to the RIGHT inset -- which is also exactly what keeps the active destination's own
+  // absolute screen position constant throughout (the math cancels out: see docs/32 for the derivation).
+  const leftInsetAnimated = morph.interpolate({ inputRange: [0, 1], outputRange: [SIDE_MARGIN, SIDE_MARGIN + selectedIndex * itemWidth] });
+  const rightInsetAnimated = morph.interpolate({ inputRange: [0, 1], outputRange: [SIDE_MARGIN, SIDE_MARGIN + (items.length - 1 - selectedIndex) * itemWidth] });
   // Reduce Transparency raises the glass toward opaque without changing the capsule's shape, size or
   // position. Otherwise the glass stays genuinely translucent -- but raised further than the first pass of
   // this capsule (0.55/0.78): screenshots over both a busy Reel's own quick-action row and plain body text
@@ -105,9 +96,7 @@ export function FloatingTabBar({ items, selected, onSelect }: { items: FloatingT
   const styles = StyleSheet.create({
     bar: {
       position: 'absolute',
-      left: SIDE_MARGIN,
-      right: SIDE_MARGIN,
-      bottom: Math.max(MIN_FLOAT_GAP, insets.bottom + FLOAT_GAP),
+      bottom: floatBottom,
       flexDirection: 'row',
       alignItems: 'stretch',
       height: ITEM_HEIGHT,
@@ -124,50 +113,55 @@ export function FloatingTabBar({ items, selected, onSelect }: { items: FloatingT
     },
     wash: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: withAlpha(FOREST, washAlpha) },
     sheen: { position: 'absolute', left: 0, right: 0, top: 0, height: ITEM_HEIGHT * 0.4, backgroundColor: 'rgba(255,255,255,0.08)' },
-    highlight: {
-      position: 'absolute',
-      top: space.xs,
-      bottom: space.xs,
-      marginLeft: space.xs,
-      borderRadius: (ITEM_HEIGHT - space.xs * 2) / 2,
-      // Light mode's selected accent is forest green, so its highlight pill stays the neutral gold tint it
-      // already was; dark mode's selected accent is gold, so its pill switches to a neutral forest tint --
-      // in both schemes the pill is the colour the selected icon/label is NOT, so neither washes the other out.
-      backgroundColor: withAlpha(dark ? GOLD : FOREST, highlightAlpha),
-    },
   });
 
   return (
     <Animated.View
       accessibilityRole="tablist"
-      onLayout={(e: LayoutChangeEvent) => setBarWidth(e.nativeEvent.layout.width)}
-      // Fully hidden (not just faded) only once the retract is complete, so a mid-animation tap can't land on
-      // a capsule that looks gone but is still technically on screen.
-      pointerEvents={navHidden ? 'none' : 'auto'}
-      // A hidden capsule must not be reachable by swipe navigation either, not only by touch: without this, a
-      // screen reader could still land focus on "Home"/"Bible"/"Daily Faith" while they are invisible and
-      // untappable, which reads as a broken control. iOS reads `accessibilityElementsHidden`; Android (and RN's
-      // cross-platform fallback) reads `importantForAccessibility`, so both are set together.
-      accessibilityElementsHidden={navHidden}
-      importantForAccessibility={navHidden ? 'no-hide-descendants' : 'yes'}
-      style={[styles.bar, { opacity: collapseOpacity, transform: [{ translateY: collapseTranslateY }] }]}
+      // The capsule itself is NEVER fully hidden or untappable -- only its inactive items individually fade
+      // and shrink away (below). `left`/`right` are layout properties RN's native driver cannot animate, which
+      // is exactly why `navMorph` (unlike `navCollapse`) is always driven with `useNativeDriver: false`.
+      style={[styles.bar, { left: leftInsetAnimated, right: rightInsetAnimated }]}
     >
       <View pointerEvents="none" style={styles.wash} />
       <View pointerEvents="none" style={styles.sheen} />
-      {barWidth > 0 && (
-        <Animated.View pointerEvents="none" style={[styles.highlight, { width: barWidth / items.length, transform: [{ translateX: highlightX }] }]} />
-      )}
       {items.map((t) => {
         const on = t.id === selected;
         return (
-          <TabItem key={t.id} label={t.label} a11yLabel={t.a11yLabel ?? t.label} icon={t.icon} isSelected={on} badge={t.badge} reduceMotion={reduceMotion} selectedColor={selectedAccent} onPress={() => onSelect(t.id)} />
+          <TabItem
+            key={t.id}
+            label={t.label}
+            a11yLabel={t.a11yLabel ?? t.label}
+            icon={t.icon}
+            isSelected={on}
+            badge={t.badge}
+            reduceMotion={reduceMotion}
+            selectedColor={selectedAccent}
+            highlightColor={withAlpha(dark ? GOLD : FOREST, highlightAlpha)}
+            itemWidth={itemWidth}
+            morph={morph}
+            isCollapsedSolo={fullyCollapsed}
+            siblingLabels={items.filter((x) => x.id !== t.id).map((x) => x.label).join(' and ')}
+            onPress={() => {
+              // Tapping the lone visible (active) destination while the capsule is fully collapsed expands it
+              // back to full width instead of reselecting the already-active tab (section 7 of the morphing-
+              // navigator spec) -- it must not reload the screen or reset its scroll position, so only the
+              // capsule's own progress is touched, never `onSelect`.
+              if (on && isMorphCollapsed()) { expandMorphNav(); return; }
+              onSelect(t.id);
+            }}
+          />
         );
       })}
     </Animated.View>
   );
 }
 
-function TabItem({ label, a11yLabel, icon, isSelected, badge, reduceMotion, selectedColor, onPress }: { label: string; a11yLabel: string; icon: IconName; isSelected: boolean; badge?: boolean; reduceMotion: boolean; selectedColor: string; onPress: () => void }) {
+function TabItem({ label, a11yLabel, icon, isSelected, badge, reduceMotion, selectedColor, highlightColor, itemWidth, morph, isCollapsedSolo, siblingLabels, onPress }: {
+  label: string; a11yLabel: string; icon: IconName; isSelected: boolean; badge?: boolean; reduceMotion: boolean;
+  selectedColor: string; highlightColor: string; itemWidth: number; morph: Animated.Value; isCollapsedSolo: boolean;
+  siblingLabels: string; onPress: () => void;
+}) {
   const progress = useRef(new Animated.Value(isSelected ? 1 : 0)).current;
   const settled = useRef(isSelected);
 
@@ -175,41 +169,79 @@ function TabItem({ label, a11yLabel, icon, isSelected, badge, reduceMotion, sele
     if (settled.current === isSelected) return undefined;
     settled.current = isSelected;
     if (reduceMotion) { progress.setValue(isSelected ? 1 : 0); return undefined; }
-    const anim = Animated.timing(progress, { toValue: isSelected ? 1 : 0, duration: SELECTION_MS, easing: Easing.out(Easing.quad), useNativeDriver: true });
+    // Non-native driver, matching `morph`: this animation's own Animated.View now sits nested inside another
+    // one whose style (width/opacity/scale) is driven by `morph`, which is always JS-driven (RN's native
+    // driver cannot animate `width`) -- mixing a native-driven child under a JS-driven ancestor in the same
+    // Animated tree is unsupported and produced a real "unable to find node" crash once the capsule started
+    // nesting Animated.Views this way; one consistent driver through the whole subtree avoids it.
+    const anim = Animated.timing(progress, { toValue: isSelected ? 1 : 0, duration: SELECTION_MS, easing: Easing.out(Easing.quad), useNativeDriver: false });
     anim.start();
     return () => anim.stop();
   }, [isSelected, reduceMotion, progress]);
 
-  // Scale is the only animated property left: selection is read from this, plus colour and weight below --
-  // never from opacity. Titles and icons are always fully opaque, active or not.
+  // Scale is the only (native-driven) animated property for the selection fade-in itself; the active item's
+  // own highlight pill now fades in with it rather than sliding in from elsewhere, since in the collapsed
+  // state there is nowhere else on the bar for a sliding pill to have come from.
   const iconScale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] });
+  const highlightOpacity = progress;
   const color = isSelected ? selectedColor : colors.text;
 
+  // The inactive destinations progressively retract as the capsule collapses around the active one: width
+  // (a layout property, hence `navMorph`'s own non-native driver) shrinks to 0, alongside a fade and a slight
+  // contract-in scale -- "their icons and labels smoothly fade and contract." The active item's own width
+  // never changes: it is the thing the capsule is collapsing AROUND, never collapsing itself.
+  const width = isSelected ? itemWidth : morph.interpolate({ inputRange: [0, 1], outputRange: [itemWidth, 0] });
+  const contentOpacity = isSelected ? 1 : morph.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 0.3, 0] });
+  const contentScale = isSelected ? 1 : morph.interpolate({ inputRange: [0, 1], outputRange: [1, 0.6] });
+  // A fully collapsed, inactive destination is both untappable and invisible to a screen reader -- it is not
+  // merely faded, it genuinely has zero width -- while the active one (always visible) additionally gets a
+  // hint that explains what tapping it now does, since its normal "select this tab" role no longer applies.
+  const hiddenInactive = !isSelected && isCollapsedSolo;
+
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="tab"
-      accessibilityLabel={a11yLabel}
-      accessibilityState={{ selected: isSelected }}
-      hitSlop={4}
-      style={itemStyles.item}
-    >
-      {({ pressed }) => (
-        <View style={[itemStyles.content, pressed && itemStyles.pressed]}>
-          <Animated.View style={{ transform: [{ scale: iconScale }] }}>
-            <Icon name={icon} size={22} color={color} strokeWidth={isSelected ? 2.3 : 2} />
-            {badge && <View style={itemStyles.dot} />}
+    // `width` is an Animated node, which only applies to an Animated-wrapped component -- a plain `Pressable`
+    // would just ignore it. The animated sizing lives on this outer `Animated.View`; the `Pressable` inside
+    // simply fills whatever space it is currently given, so its own hit area always matches what's visible.
+    <Animated.View style={[itemStyles.item, { width }]}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="tab"
+        accessibilityLabel={a11yLabel}
+        accessibilityState={{ selected: isSelected }}
+        accessibilityHint={isSelected && isCollapsedSolo ? `Shows ${siblingLabels} again` : undefined}
+        accessibilityElementsHidden={hiddenInactive}
+        importantForAccessibility={hiddenInactive ? 'no-hide-descendants' : 'yes'}
+        pointerEvents={hiddenInactive ? 'none' : 'auto'}
+        hitSlop={4}
+        style={itemStyles.pressable}
+      >
+        {({ pressed }) => (
+          <Animated.View style={[itemStyles.content, pressed && itemStyles.pressed, { opacity: contentOpacity, transform: [{ scale: contentScale }] }]}>
+            {isSelected && <Animated.View pointerEvents="none" style={[itemStyles.highlight, { backgroundColor: highlightColor, opacity: highlightOpacity }]} />}
+            <Animated.View style={{ transform: [{ scale: iconScale }] }}>
+              <Icon name={icon} size={22} color={color} strokeWidth={isSelected ? 2.3 : 2} />
+              {badge && <View style={itemStyles.dot} />}
+            </Animated.View>
+            <Animated.Text style={[itemStyles.label, { color, fontWeight: isSelected ? '800' : '700' }]} numberOfLines={1}>{label}</Animated.Text>
           </Animated.View>
-          <Animated.Text style={[itemStyles.label, { color, fontWeight: isSelected ? '800' : '700' }]} numberOfLines={1}>{label}</Animated.Text>
-        </View>
-      )}
-    </Pressable>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
 const itemStyles = StyleSheet.create({
-  item: { flex: 1, height: ITEM_HEIGHT, minHeight: 44, alignItems: 'center', justifyContent: 'center', zIndex: 1 },
+  item: { height: ITEM_HEIGHT, minHeight: 44, zIndex: 1, overflow: 'hidden' },
+  pressable: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs, paddingVertical: 2 },
+  highlight: {
+    position: 'absolute',
+    top: space.xs,
+    bottom: space.xs,
+    left: space.xs,
+    right: space.xs,
+    borderRadius: (ITEM_HEIGHT - space.xs * 2) / 2,
+  },
   pressed: { opacity: 0.6, transform: [{ scale: 0.95 }] },
   dot: { position: 'absolute', top: -2, right: -5, width: 7, height: 7, borderRadius: 3.5, backgroundColor: GOLD },
   label: {

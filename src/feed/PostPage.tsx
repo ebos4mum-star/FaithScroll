@@ -2,7 +2,6 @@ import React, { memo, useCallback, useContext, useState } from 'react';
 import { openExternal } from '../web/openExternal';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { useNavChrome } from '../nav/scrollNav';
 import { capsuleClearance } from '../ui/FloatingTabBar';
 import type { Post } from '../types';
 import { EmbedPlayer, type PlayerMetric } from '../media/EmbedPlayer';
@@ -86,12 +85,12 @@ function PostPageImpl(p: Props) {
   const insets = useContext(SafeAreaInsetsContext);
   const bottomSafeEdge = PLAYER_SAFE_EDGE + (insets?.bottom ?? 0);
   // Content collision fix: the story info + "Note / Heritage / Scripture / Prayer" toolbar below it used to sit
-  // at a fixed height that put it directly behind the floating tab bar's capsule. Shifted up by the capsule's
-  // own clearance while the nav is shown, and let down by the same amount the moment it collapses -- "allow
-  // content to occupy the reclaimed space" applies here exactly as it does to the scrollable pages.
-  const { value: navCollapseV } = useNavChrome();
+  // at a fixed height that put it directly behind the floating tab bar's capsule.
+  // The morphing bottom capsule (`src/nav/scrollNav.ts`'s `navMorph`) keeps a constant vertical footprint at
+  // every point of its own collapse -- only its WIDTH changes, never its height or bottom position -- so this
+  // toolbar's own clearance above it is a fixed offset now, not an animated one tied to the capsule appearing
+  // or disappearing (it never does either).
   const navClearance = capsuleClearance(insets?.bottom ?? 0, 10);
-  const bottomWrapShift = navCollapseV.interpolate({ inputRange: [0, 1], outputRange: [-navClearance, 0] });
   const [status, setStatus] = useState<PlayerStatus>('idle');
   const [expanded, setExpanded] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
@@ -134,7 +133,7 @@ function PostPageImpl(p: Props) {
       </View>
 
       {/* Floating story information + the four distinctive FaithScroll actions, over the lower-left of the video. */}
-      <Animated.View style={[styles.bottomWrap, { width: p.width, bottom: bottomSafeEdge, transform: [{ translateY: bottomWrapShift }] }]} pointerEvents="box-none">
+      <Animated.View style={[styles.bottomWrap, { width: p.width, bottom: bottomSafeEdge + navClearance }]} pointerEvents="box-none">
         <Scrim from="bottom" height={280} />
         <View style={styles.bottomContent} pointerEvents="box-none">
           <View style={styles.attrRow} pointerEvents="box-none">

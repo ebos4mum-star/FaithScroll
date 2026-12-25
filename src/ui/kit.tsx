@@ -84,6 +84,8 @@ export function Page({ children, pinned = false }: { children: React.ReactNode; 
       contentContainerStyle={{ padding: space.lg, paddingBottom: capsuleClearance(insets.bottom) }}
       keyboardShouldPersistTaps="handled"
       onScroll={pinned ? undefined : navScroll.onScroll}
+      onScrollEndDrag={pinned ? undefined : navScroll.onScrollEndDrag}
+      onMomentumScrollEnd={pinned ? undefined : navScroll.onMomentumScrollEnd}
       scrollEventThrottle={pinned ? undefined : navScroll.scrollEventThrottle}
     >
       {children}

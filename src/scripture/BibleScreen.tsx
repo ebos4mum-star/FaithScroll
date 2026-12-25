@@ -212,7 +212,7 @@ function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPr
           </View>
         </View>
       )}
-      <ScrollView ref={scroller as never} contentContainerStyle={{ padding: space.lg, paddingBottom: 150 }} onScroll={navScroll.onScroll} scrollEventThrottle={navScroll.scrollEventThrottle}>
+      <ScrollView ref={scroller as never} contentContainerStyle={{ padding: space.lg, paddingBottom: 150 }} onScroll={navScroll.onScroll} onScrollEndDrag={navScroll.onScrollEndDrag} onMomentumScrollEnd={navScroll.onMomentumScrollEnd} scrollEventThrottle={navScroll.scrollEventThrottle}>
         {!ch && !failed && <View><Skeleton height={16} width="95%" /><Skeleton height={16} width="88%" style={{ marginTop: space.md }} /><Skeleton height={16} width="92%" style={{ marginTop: space.md }} /></View>}
         {failed && <Text style={s.fine}>This chapter could not be opened. On the web, a book is saved for offline reading after you read it once while online.</Text>}
         {ch?.title ? <Text style={s.fine}>{ch.title}</Text> : null}
