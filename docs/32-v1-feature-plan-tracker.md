@@ -1850,3 +1850,62 @@ than let a toolchain compile run indefinitely, since the task asked for a routin
 open-ended environment-provisioning project. Real Android native verification remains not done this round,
 honestly: the emulator and AVDs being present is new information worth recording, but a working JDK and a
 full native prebuild+Gradle build are still required and were not completed.
+
+### Priority 4, part 5 — Native iOS verification of the remaining five experiences
+
+Status: **Done for the five experiences not yet touched on-device this round** (Footprints of History,
+Interactive Bible Geography, Life in Bible Times, Christianity Around the World, Walk Through the Bible --
+the other two, Time Capsule and multi-day, were already covered in part 1). Used the same already-running
+`FaithScroll-iPhone` simulator and dev-client build, reloaded JS first to pick up the Priority 4 part 3 fix.
+
+**Footprints of History**: opened a real artifact entry (an Assyrian relief); confirmed the real-world image
+(hosted on the Met Museum's own servers, not bundled) loads over genuine network -- device log showed actual
+CFNetwork requests completing with HTTP 200 and the image rendering about a second later once a multi-
+megabyte download finished. Opened the full-screen image viewer ("Pinch to zoom - double-tap to reset") and
+confirmed double-tap-to-zoom actually zooms the real image in and out.
+
+**Interactive Bible Geography**: confirmed the schematic map renders its 38 pins; a tap near a pin opened a
+second real site (Damascus, beyond the Nineveh pin already verified last round), including a genuine
+Footprints-of-History cross-link that navigated to "Bab Sharqi (the Eastern Gate), Damascus" with its own
+real photo and Scripture tie-in (Acts 9:11), and Back correctly unwound the navigation stack one screen at a
+time. Confirmed the List view toggle (an accessible, non-map alternative covering all 38 places). **Not
+verified this pass**: true pinch/two-finger pan gestures -- the computer-use mouse can only drive single-
+point clicks and drags, not multi-touch, so the map's real pinch-zoom and drag-to-pan handlers were exercised
+functionally through Round 2's PanResponder pin-tap check and this round's List view, not through an actual
+two-finger gesture. This remains an honest, unresolved gap in on-device coverage, not a claim of non-
+functioning gestures.
+
+**Life in Bible Times**: opened "Marriage and weddings" (one of 20 topics); confirmed the full educational
+text renders, its "Related Scripture" chips (Matthew 1:18-19, Matthew 25:1-13, John 2:1-11) are real
+cross-links -- tapped John 2:1-11 and landed in the actual Bible reader showing the full passage text, not a
+placeholder -- and confirmed the honest "no authentic historical photograph matched yet... text-first, not
+delayed waiting for one" disclosure renders for a topic with no photo yet.
+
+**Christianity Around the World**: confirmed the region filter chips (Middle East (2), Europe (3), Africa,
+Asia, Americas) actually filter the list; opened "Middle East" and confirmed it lists Antioch and Damascus
+with century labels, plus the same "this collection grows over time... text-first, not delayed" honesty note
+seen elsewhere.
+
+**Walk Through the Bible**: resumed the in-progress "Moses and the Exodus" journey from Daily Faith -> Journey
+(the "Continue: Moses and the Exodus" quick-resume card); opened the current stop ("Moses Flees to Midian"),
+confirmed its full Scripture (Exodus 2:11-22) and a real cross-referenced passage (Acts 7:23-29) both render,
+confirmed drag-scrolling through the stop's Historical context and Reflect sections works, and completed the
+stop via the real "Complete stop" button. **Did a full cold process restart** (`simctl terminate` + `launch`,
+not just a JS reload) and confirmed on relaunch that "Moses Flees to Midian" correctly shows "Completed" and
+"The Burning Bush: Moses Is Called" is now "Current" -- real SQLite persistence of journey stop progress
+across an actual app relaunch, the same standard applied to Time Capsule and multi-day progress in part 1.
+(This advances real progress on the shared dev simulator's one journey-in-progress, left as-is afterward --
+unlike the throwaway Time Capsule test entry in part 1, there is no reset affordance for journey progress in
+the UI, and advancing it is itself the verification, not incidental test litter to clean up.)
+
+**Offline**: a genuine (not deliberately triggered) brief network hiccup was observed on first launch after
+the cold restart -- the app showed its own honest offline messaging ("Faith goes beyond connection... but
+your Bible, your notes... are still here for you", with "Read the Bible" and "Try again" actions) rather than
+an error or a blank screen, then recovered on its own once the network settled a moment later. A deliberate,
+sustained offline test (toggling the simulator fully offline for an extended check) was not done this pass --
+iOS Simulator has no built-in Wi-Fi/cellular toggle the way an Android emulator does, and host-level network
+changes were judged out of scope for a routine verification pass.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1381/1381 tests passing (no source changed in
+this part, verification only); on-device as described above, including one real SQLite persistence check
+across a full cold app restart.
