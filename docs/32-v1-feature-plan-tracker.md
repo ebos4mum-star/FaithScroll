@@ -979,7 +979,68 @@ capsules can be written (none was asked for, and none is imposed); editorial rev
 every word here is the user's own, never editorial content).
 
 ## Phase 8 — Cross-feature integration, regression, final review
-Status: **not started.**
+Status: **complete (2026-12-24). Stopping here, per the plan: TestFlight feedback is deferred.**
+
+### Cross-feature integration check
+- **Navigation**: `App.tsx`'s bottom tab bar is still exactly 3 tabs (`home`, `bible`, `daily`) across all
+  7 phases -- confirmed by reading `App.tsx` and `src/ui/FloatingTabBar.tsx` directly, not assumed. Every
+  new feature (Footprints, Interactive Bible Geography's geo registry, Life in Bible Times, Christianity
+  Around the World) attaches from Home/Discover, exactly as the plan required; Spiritual Time Capsule and
+  the Guided Experience attach inside Daily Faith's existing Journey/For Your Heart surfaces; no 4th tab
+  was ever added.
+- **Shared geo registry** (`src/geo/registry.ts`, built in Phase 2): confirmed still the single source
+  every later phase links through -- Footprints' own asset detail screens, Heritage's `relatedGeoId` links
+  (Antioch, Damascus, Philippi, Corinth, Lalibela), and the pre-existing Walk Through the Bible journeys
+  all resolve through the same `resolveGeo`/`assetsForGeo`, with no second, competing mapping ever
+  introduced -- honoring "do not invent geographical mappings" through to the end of the plan.
+- **Claim-basis system** (`account`/`tradition`/`evidence`/`disputed`/`application`): confirmed used
+  identically by location packs' existing heritage tab and by Phase 5's new Heritage module -- one system,
+  not two.
+- **Editorial-honesty pattern**: confirmed every new content surface this plan added (Footprints captions,
+  Life in Bible Times, Christianity Around the World, the Daniel journey, For Your Heart's existing 42
+  topics) carries the same "original to FaithScroll, not yet expert-reviewed" disclaimer or the same
+  `reviewStatus`/`isPackReviewed`/`isEventApproved` gating already used elsewhere -- no feature invented a
+  second, inconsistent review convention.
+- **Entitlements/subscriptions**: `git diff --stat` across every commit this plan produced shows zero
+  changes to `src/tipping/` (the only subscription/entitlement module in the repo) -- confirmed directly,
+  not assumed. No new feature added or checked a paywall; Spiritual Time Capsule in particular was kept
+  free by never referencing an entitlement at all.
+- **Production isolation**: `DEV_CONTENT_ENABLED` / `isProductionEligible` continue to gate Footprints
+  assets exactly as before; nothing in this plan altered that gate or bypassed it for new content.
+- **Guided Experience vs. the existing free-scroll deck**: confirmed `EncouragementDeck` is byte-for-byte
+  unmodified apart from the one extracted `prayerCategoryFor` helper (a pure refactor, covered by the
+  existing heart tests, which still pass); `GuidedExperience` is a fully separate, opt-in path.
+
+### Full regression
+- `npx tsc --noEmit`: clean, 0 errors.
+- `npx jest`: **74 suites / 1337 tests passing** -- up from Phase 0's baseline of 62 suites / 1246 tests
+  (+12 suites / +91 tests added across Phases 1-7), with zero regressions in any pre-existing suite.
+- Two pre-existing schema-version assertions (`__tests__/notes.test.ts`, `__tests__/phase2.test.ts`) were
+  updated from `8` to `9` to track Phase 7's schema bump -- a necessary, expected update, not a weakened
+  test (the migration path itself, v1 through v9, is still exercised and asserted end-to-end).
+
+### Manual, user-facing verification (summary; each phase's own section above has the full narrative)
+Every phase in this plan was verified live in a running `expo start --web` build, not only by its
+automated tests: Footprints' asset browser and zoom viewer; the geo registry's cross-links from Footprints
+into Walk Through the Bible; Life in Bible Times' 20 topics; the new "Daniel and the Exile" journey's 9
+stops; Christianity Around the World's 5 regions and 11 entries, including a real Footprints photograph
+rendering inside a Heritage entry; For Your Heart's Guided Experience end-to-end (Scripture ->
+Encouragement -> Reflect -> Pray -> a prayer that actually appears in My Prayers); and Spiritual Time
+Capsule end-to-end (composing, sealing, and confirming the sealed view hides its content entirely). The
+same three pre-existing, unrelated console warnings (`accessibilityElementsHidden`,
+`importantForAccessibility`, `transform-origin`) were seen at every check and are confirmed, once more
+here, not a regression from any of this work.
+
+### What remains explicitly out of scope, by the plan's own instruction
+- TestFlight feedback: the plan's final product-refinement phase, explicitly deferred until after this
+  report. **Not started, and this session stops here rather than starting it.**
+- No production deployment, no merge into `main`, no App Store/TestFlight submission, no DNS/Cloudflare
+  change -- none of these were done, asked for, or approached.
+- Outstanding items already named honestly in each phase's own section above (e.g. Footprints' remaining
+  historical-asset sourcing, Then-and-Now comparisons, native iOS/Android device testing, fresh production
+  bundle verification; editorial review of all new educational/journey content) remain genuinely
+  outstanding and are not re-litigated here -- seeing them listed per-phase above is the authoritative
+  record.
 
 ## Commit checkpoints
 - `919c4ee` — (pre-existing) Instagram exclusion fix; baseline for this plan.
