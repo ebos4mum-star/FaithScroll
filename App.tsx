@@ -157,7 +157,11 @@ function Shell({ scheme, onAppearance }: { scheme: 'light' | 'dark'; onAppearanc
   if (onboarding !== 'done') {
     if (onboarding === 'checking') return <BrandSplash />;
     return (
-      <SafeAreaView style={styles.root} edges={['top', 'left', 'right', 'bottom']}>
+      // Onboarding paints its own full-bleed photographic background edge to edge (OnboardingFlow.tsx handles
+      // its own top/bottom inset padding for Skip and the button stack) -- unlike every other screen, it must
+      // NOT reserve top/bottom insets with the app's normal theme background here, or that background shows
+      // through as a mismatched band above and below the dark onboarding art at the status bar/home-indicator.
+      <SafeAreaView style={[styles.root, { backgroundColor: '#17251D' }]} edges={['left', 'right']}>
         <StatusBar barStyle="light-content" />
         <OnboardingFlow onDone={finishOnboarding} />
       </SafeAreaView>
