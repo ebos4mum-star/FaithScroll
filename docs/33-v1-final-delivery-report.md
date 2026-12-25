@@ -547,6 +547,24 @@ Round 3 commits (in order): `261d1cc`, `ba253e0`, `ae52257`, `a32be95`, all push
 `claude/beautiful-einstein-hetdn8`; local/remote hash parity confirmed matching before this report was
 written.
 
+## 8. App-wide scroll-aware collapsible navigation ("inspired by the X iOS app")
+Added after the journey enhancement, as an additional app-wide design requirement the owner asked to be
+delivered now rather than only described for the later design-modernization phase. A reusable shared
+controller (`src/nav/scrollNav.ts`) -- one hysteresis-based scroll-direction detector driving a single shared
+`Animated.Value` -- collapses the floating header and the floating bottom tab bar together as a screen's
+content scrolls deeper, and restores them together the moment the user reverses direction, without needing
+to reach the top. Handles overscroll/momentum spikes, disables itself under Reduce Motion, flips
+`pointerEvents` off the instant it is hidden so a hidden bar cannot take an accidental touch, restores on
+tab switch, and stays shown while a keyboard is focused. Wired into the floating tab bar, Home's own floating
+header, the Home Reel feed, the shared `Page` component (reaching Walk Through the Bible, Passport,
+Achievements, Settings, Daily Faith, Prayer and more at once), Discover, and the Bible chapter reader.
+Verified with 8 new Jest tests and on-device on the iOS Simulator, including rapid scroll-direction
+reversals; full detail and the one honestly-recorded gap (the Reel feed's own paging swipe gesture could not
+be exercised with this environment's drag-only automation tool) in `docs/32`'s own "Priority 4, part 7".
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 80/80 suites, 1391/1391 tests passing; production bundle
+check clean (89 files, 835 markers).
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. This report marks the Round 3
 stopping point; no further phase was started.
