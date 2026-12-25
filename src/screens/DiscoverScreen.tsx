@@ -6,7 +6,7 @@ import { getStores } from '../db/open';
 import { POSTS } from '../data/posts';
 import { buildFacets, postsFor, searchCatalog, FACET_LABEL, FACET_ORDER, type FacetKind } from '../discover';
 import { usableCoverImage } from '../content/coverImage';
-import { Button, Card, Cover, Eyebrow, Pill, ScreenTitle, Section, StateCard, k } from '../ui/kit';
+import { BottomSheet, Button, Card, Cover, Eyebrow, Pill, ScreenTitle, Section, StateCard, k } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, serif, radius, space, type } from '../theme';
 import { InfoSheet, type SheetKind } from '../feed/Sheets';
@@ -18,6 +18,8 @@ import type { Repository } from '../db/repository';
 import { withoutHeld } from '../catalog/holds';
 import { useCommunity } from '../community/context';
 import { FootprintsHome } from '../footprints/FootprintsHome';
+import { AssetDetail } from '../footprints/AssetDetail';
+import type { HistoricalAsset } from '../types';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
@@ -25,6 +27,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   const [passage, setPassage] = useState<Passage | null>(() => (initial ? parseRef(initial.reference) : null));
   const [noteFor, setNoteFor] = useState<{ reference: string; post?: Post | null } | null>(null);
   const [footprints, setFootprints] = useState(false);
+  const [openAsset, setOpenAsset] = useState<HistoricalAsset | null>(null);
   const { community } = useCommunity();
   const [repo, setRepo] = useState<Repository | null>(null);
   useEffect(() => { getStores().then((s) => setRepo(s.repo)).catch(() => {}); }, []);
@@ -156,7 +159,10 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
         )}
       </ScrollView>
       <NoteSheet post={null} passage={noteFor} repo={repo} onClose={() => setNoteFor(null)} onChanged={() => {}} />
-      <InfoSheet allPosts={posts} onOpenPost={onOpenPost} onPassageNote={(reference, post) => { setSheet(null); setNoteFor({ reference, post }); }} post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kd) => setSheet((s) => (s ? { ...s, kind: kd } : s))} onNote={() => { const id = sheet?.post.id; setSheet(null); if (id) onOpenPost(id); }} onOpenJourney={onOpenJourney} />
+      <InfoSheet allPosts={posts} onOpenPost={onOpenPost} onPassageNote={(reference, post) => { setSheet(null); setNoteFor({ reference, post }); }} post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kd) => setSheet((s) => (s ? { ...s, kind: kd } : s))} onNote={() => { const id = sheet?.post.id; setSheet(null); if (id) onOpenPost(id); }} onOpenJourney={onOpenJourney} onOpenHistoricalAsset={(a) => setOpenAsset(a)} />
+      <BottomSheet visible={!!openAsset} onClose={() => setOpenAsset(null)} title={openAsset?.title ?? ''} tall>
+        {openAsset && <AssetDetail asset={openAsset} onOpenScripture={(ref) => { setOpenAsset(null); setSheet(null); const p = parseRef(ref); if (p) setPassage(p); }} />}
+      </BottomSheet>
     </View>
   );
 }

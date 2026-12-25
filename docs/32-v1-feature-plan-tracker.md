@@ -613,8 +613,102 @@ Home/Bible/Daily Faith navigation is untouched). New module, `src/footprints/`:
   enhance For Your Heart, then Spiritual Time Capsule, then Phase 8 integration/regression/final report —
   continuing incremental asset sourcing alongside, without it ever being the only work in a session.
 
+### Phase 1 status (2026-12-24): core experience implemented; outstanding items carried forward
+Footprints of History's core user-facing experience is implemented, wired in, and verified in a running
+build (landing page, category/region browsing, asset detail with Scripture and related-location links,
+full-screen pinch-zoom viewer). The following remain open, tracked honestly rather than marked done:
+- **Remaining historical asset sourcing** — 60 of the 220-asset goal; continues incrementally, not
+  blocking other phases (per the owner's own "220 remains a goal, not a prerequisite" instruction).
+- **Authentic Then-and-Now comparisons** — not built; no sourced pair of historical + modern photos of
+  the same precise spot with usable rights on both exists yet. Needs a sourcing pass that looks
+  specifically for such pairs, not fabricated to satisfy the checklist.
+- **Production-safe historical location links** — the 42 asset-location relationships (31 distinct
+  `dev-*`/plain ids) are now resolved via the Phase 2 shared geo registry (`src/geo/registry.ts`); see
+  that phase's own section below. Carried here only as a pointer, not a duplicate status.
+- **Related journey integration** — Footprints assets are not yet cross-linked into Walk Through the
+  Bible journey stops (only the reverse: a location's heritage sheet can link out to its Footprints
+  assets). A journey stop surfacing "see Footprints of History for this place" is a reasonable Phase 4
+  follow-up, not done today.
+- **Optimized image delivery** — images load directly from each institution's own URL (hotlinking, with
+  loading/error states and the OS's own bounded HTTP cache); no FaithScroll-run thumbnail/CDN pipeline
+  exists, and `HistoricalAsset.optimizedAssetPath` remains unset on every record, as designed, until one
+  does. Building that pipeline is new production infrastructure and needs owner approval first.
+- **Verification of uncertain reuse rights** — every sourced asset's license was checked at sourcing
+  time and all 60 currently pass `isProductionEligible()` (`EXCLUDED_FROM_PRODUCTION` is empty); the gate
+  exists specifically so a future re-review that turns up a genuinely uncertain case can exclude it from
+  the production-eligible collection without deleting its research record, per the owner's own
+  instruction. No asset has needed that yet.
+- **Native iOS and Android testing** — verified so far only in a running web build (`expo start --web`)
+  via actual browser interaction, not automated tests alone. The iOS/Android native builds have not been
+  launched in a simulator/device for this feature; `tsc`/`jest` pass, but that is not the same claim.
+- **Fresh production bundle verification** — not run this pass; the existing dev-mode web verification
+  does not by itself confirm a production bundle (`EXPO_PUBLIC_DEV_CONTENT` unset, dev content gated out)
+  renders the same experience correctly end to end.
+
 ## Phase 2 — Interactive Bible Geography
-Status: **not started.**
+Status: **core shared registry implemented; full interactive map UI not attempted this pass (see below).**
+
+A full "interactive map" experience (actual map tiles/pins) is explicitly **not** built in this pass: it
+would need a paid map service or new infrastructure, which the plan's own Phase 2 instruction says not to
+introduce without owner approval, and inventing a custom map renderer from scratch for one feature would
+be new scope well beyond what was asked. What Phase 2 asks for more specifically — and what this pass
+delivers — is the **shared production-safe geographical registry** connecting Scripture, biblical
+locations, Footprints of History, journeys and Heritage, plus resolving the 42 previously-unresolved
+historical-asset location relationships. Geography browsing today is list/card-based (the existing
+Discover "Locations" facet, enriched with the new cross-links below), not a visual map.
+
+### Shared geo registry (`src/geo/registry.ts`)
+One registry every feature resolves "what place is this" from, built entirely from already production-safe
+sources:
+- The 10 base `LOCATIONS` packs, wrapped as `kind: 'pack'` nodes (full narrative experience available).
+- 25 new `EXTRA_PLACES` entries (`kind: 'place'`: geography + cross-links only, no narrative pack) for real
+  places that have Footprints of History coverage but no `LOCATIONS` pack yet — Nineveh, Nazareth, Petra,
+  Masada, Lalibela, Pergamon, Ephesus, Corinth, Tyre, Paphos, Malta (St. Paul's Bay), Damascus, Babylon,
+  Giza, Ur, Salamis, Antioch-on-the-Orontes, Athens, Philippi, Patmos, Laodicea, Miletus, Perge,
+  Thessalonica, Cappadocia, Alexandria Troas. Every field on each one is the exact `ancientRegion`/
+  `modernLocation` text already recorded on that place's historical assets at sourcing time (from the
+  sourcing institution's own catalog record) — nothing newly researched or invented for this registry, per
+  the owner's explicit "do not invent geographical mappings" instruction.
+- `DEV_ID_ALIASES`: maps each `dev-*` id historical assets happen to reference (sourced before this
+  registry existed) to the correct node above, by real-world place identity only (e.g. `dev-capernaum-
+  galilee` is, factually, the same real Capernaum as the `capernaum` `LOCATIONS` pack — a verified match,
+  not an invented one). This map holds plain string keys; the module never imports `../data/devLocations`.
+- `resolveGeo`, `assetsForGeo` (reverse lookup: a place's production-eligible Footprints assets, resolving
+  either a clean geo id or a raw dev-pack id the same way), `journeysForGeo` (a place's published journey
+  stops), `geoCoverage` (honest resolved/unresolved accounting).
+
+### The 42 unresolved historical-location relationships: resolved
+`geoCoverage()` confirms all 31 distinct ids (42 asset-relationship instances) historical assets reference
+now resolve to a production-safe place — 0 unresolved. `src/footprints/relatedLocation.ts` now delegates
+to this registry (same public API, so Footprints of History needed no rebuild), and both
+`__tests__/footprints.test.ts` and the new `__tests__/geoRegistry.test.ts` (12 tests) were updated/added to
+assert this, including a static-source-scan that neither file imports `devLocations.ts`.
+
+### Cross-feature connection made visible
+A location's existing Heritage/"Read the story" info sheet (`src/feed/Sheets.tsx`'s `InfoSheet`, 'heritage'
+tab) now shows a **"Footprints of History here"** section listing that place's related, production-eligible
+historical assets (via the new `onOpenHistoricalAsset` callback), opening the existing `AssetDetail` sheet
+from Footprints of History. Wired in `src/screens/DiscoverScreen.tsx` (Discover's own heritage sheet).
+**Not yet wired in `src/feed/FeedScreen.tsx`** (the Home-tab reel feed's own heritage sheet) — the prop is
+optional and the section simply doesn't render there today; left as a known follow-up rather than a risky
+edit to that screen's existing video-player logic under this pass's time budget.
+Manually verified in the running web build: opened Capernaum's heritage sheet from Discover, confirmed the
+new "Footprints of History here" section lists "Ruins of Capernaum, ca. 1898–1946", tapped it, confirmed
+the Footprints asset detail opens with full metadata, and confirmed its own "Related location" section
+correctly shows "Capernaum, Galilee" resolved to the real `LOCATIONS` pack (not a dev id) — a working
+round trip between the two features through the one shared registry.
+
+### Verification
+`npx tsc --noEmit` clean. `npx jest` — 66 suites / 1283 tests passing (up from Phase 1's 65/1270; +1 suite
+/ +13 tests). Manually driven in `expo start --web`, not just automated tests, as above.
+
+### What Phase 2 does not include (honest scope note)
+- No visual/pin map UI, and no map SDK/API dependency added — see the explanation above.
+- No journey-stop → Footprints cross-link yet (carried forward, see Phase 1's outstanding items above).
+- No native iOS/Android verification this pass (web build only).
+- Scripture → location → Footprints is connected (Scripture pills already existed on Footprints assets;
+  places now link to Footprints); a reverse "this Scripture passage has these real places" browse view was
+  not added this pass — the existing Bible reader and Discover's Scripture facet are unchanged.
 
 ## Phase 3 — Life in Bible Times
 Status: **not started.**

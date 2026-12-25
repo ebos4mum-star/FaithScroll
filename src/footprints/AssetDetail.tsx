@@ -62,8 +62,8 @@ export function AssetDetail({ asset, onOpenScripture, onOpenJourney }: { asset: 
         <View style={st.block}>
           <Text style={st.blockTitle}>Related location</Text>
           <Pressable
-            onPress={onOpenJourney ? () => onOpenJourney(location.id) : undefined}
-            disabled={!onOpenJourney}
+            onPress={onOpenJourney && location.kind === 'pack' ? () => onOpenJourney(location.id) : undefined}
+            disabled={!onOpenJourney || location.kind !== 'pack'}
             accessibilityRole="button"
             accessibilityLabel={`${location.name}, ${location.region}`}
             style={st.locationRow}
@@ -71,9 +71,9 @@ export function AssetDetail({ asset, onOpenScripture, onOpenJourney }: { asset: 
             <Icon name="pin" size={16} color={colors.gold} />
             <View style={{ flex: 1 }}>
               <Text style={st.locationName}>{location.name}</Text>
-              <Text style={st.locationMeta}>{location.region}</Text>
+              <Text style={st.locationMeta}>{location.region}{location.kind === 'place' ? ' · ' + location.modernSetting : ''}</Text>
             </View>
-            {onOpenJourney && <Icon name="next" size={16} color={colors.textDim} />}
+            {onOpenJourney && location.kind === 'pack' && <Icon name="next" size={16} color={colors.textDim} />}
           </Pressable>
         </View>
       )}

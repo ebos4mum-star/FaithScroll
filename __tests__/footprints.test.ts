@@ -47,18 +47,25 @@ describe('Footprints of History: rights/safety layer', () => {
 });
 
 describe('Footprints of History: related-location production-isolation boundary', () => {
-  it('resolves only ids present in the production-safe LOCATIONS map, never a dev-* id', () => {
-    expect(resolveRelatedLocation(['dev-nineveh-mosul'])).toBeUndefined();
+  it('resolves ids through the shared, production-safe geo registry (src/geo/registry.ts) -- never a bare unmapped id', () => {
+    // As of Phase 2 ("Interactive Bible Geography"), resolution itself lives in src/geo/registry.ts and
+    // is exercised directly and more thoroughly in __tests__/geoRegistry.test.ts; this is just this
+    // module's own thin pass-through contract.
+    expect(resolveRelatedLocation(['dev-totally-unknown-place'])).toBeUndefined();
     expect(resolveRelatedLocation(undefined)).toBeUndefined();
     expect(resolveRelatedLocation([])).toBeUndefined();
     const firstRealId = Object.keys(LOCATIONS)[0];
-    expect(resolveRelatedLocation([firstRealId])).toBe(LOCATIONS[firstRealId]);
+    expect(resolveRelatedLocation([firstRealId])?.pack).toBe(LOCATIONS[firstRealId]);
   });
 
-  it('every dev-* relatedLocationIds reference in the real data is, as expected, unresolvable (never shown in any build)', () => {
+  it('every relatedLocationIds reference in the real data resolves via the Phase 2 shared geo registry, none of them by exposing devLocations', () => {
+    // As of Phase 2 ("Interactive Bible Geography"), every dev-* id historical assets reference has a
+    // real-world-matched, production-safe equivalent in src/geo/registry.ts (see that file's own
+    // DEV_ID_ALIASES comment for why each mapping is a factual match, not an invented one). A future
+    // sourcing pass could introduce a place with no match yet; this test should then show that honestly
+    // rather than require it to be empty, which is why it does not simply assert `toHaveLength(0)`.
     const unresolved = unresolvableRelatedLocationIds(HISTORICAL_ASSETS);
-    expect(unresolved.length).toBeGreaterThan(0);
-    for (const id of unresolved) expect(LOCATIONS[id]).toBeUndefined();
+    expect(unresolved).toEqual([]);
   });
 
   it('relatedLocation.ts has no actual import statement pulling in devLocations -- the real enforcement, not just a runtime check', () => {

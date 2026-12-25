@@ -46,11 +46,19 @@ describe('Footprints of History: asset detail', () => {
     }
   });
 
-  it('shows no "related location" block for an asset whose relatedLocationIds only reference dev-only packs', async () => {
+  it('shows a "related location" block, resolved through the Phase 2 shared geo registry, for an asset whose relatedLocationIds only reference a dev-only id', async () => {
     const devOnly = HISTORICAL_ASSETS.find((a) => a.relatedLocationIds?.length && a.relatedLocationIds.every((id) => id.startsWith('dev-')));
     expect(devOnly).toBeDefined();
     await render(<AssetDetail asset={devOnly!} />);
     expect(await screen.findByText(devOnly!.title)).toBeTruthy();
+    expect(await screen.findByText('Related location')).toBeTruthy();
+  });
+
+  it('shows no "related location" block for an asset with no relatedLocationIds at all', async () => {
+    const none = HISTORICAL_ASSETS.find((a) => !a.relatedLocationIds?.length);
+    expect(none).toBeDefined();
+    await render(<AssetDetail asset={none!} />);
+    expect(await screen.findByText(none!.title)).toBeTruthy();
     expect(screen.queryByText('Related location')).toBeNull();
   });
 });

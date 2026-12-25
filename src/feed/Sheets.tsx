@@ -14,6 +14,8 @@ import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
 import { LOCATIONS } from '../data/locations';
 import { journeysForEvent } from '../pilgrimage/journeys';
+import { assetsForGeo } from '../geo/registry';
+import type { HistoricalAsset } from '../types';
 
 const STATUS_LABEL: Record<NonNullable<LocationPack['identificationStatus']>, string> = {
   documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain',
@@ -53,7 +55,7 @@ function useOwnPrayerSave(packId: string | null, enabled: boolean) {
   return { saved, toggle };
 }
 
-export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer, allPosts, onOpenPost, onPassageNote, onOpenJourney }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void; allPosts?: Post[]; onOpenPost?: (id: string) => void; onPassageNote?: (reference: string, post: Post) => void; /** §12 "Part of a Journey": opens Walk Through the Bible on the specific event this location/Reel belongs to. */ onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
+export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = false, onTogglePrayer, allPosts, onOpenPost, onPassageNote, onOpenJourney, onOpenHistoricalAsset }: { post: Post | null; kind: SheetKind; onClose: () => void; onKind: (k: SheetKind) => void; onNote: () => void; prayerSaved?: boolean; onTogglePrayer?: () => void; allPosts?: Post[]; onOpenPost?: (id: string) => void; onPassageNote?: (reference: string, post: Post) => void; /** §12 "Part of a Journey": opens Walk Through the Bible on the specific event this location/Reel belongs to. */ onOpenJourney?: (journeyId: string, eventId?: string) => void; /** Phase 2 "Interactive Bible Geography": opens a Footprints of History asset tied to this place via the shared geo registry (src/geo/registry.ts). Omitted = the section simply doesn't render. */ onOpenHistoricalAsset?: (asset: HistoricalAsset) => void }) {
   const [exploring, setExploring] = useState<Passage | null>(null);
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => { scroller.current?.scrollTo({ y: 0, animated: false }); }, [kind, post?.id]);
@@ -128,6 +130,15 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                     <View style={s.relatedRow}>
                       {p.relatedLocationIds.map((id) => { const name = LOCATIONS[id]?.name; return name ? <View key={id} style={s.relatedChip}><Text style={s.relatedText}>{name}</Text></View> : null; })}
                     </View>
+                  </PubSection>
+                )}
+                {onOpenHistoricalAsset && assetsForGeo(p.id).length > 0 && (
+                  <PubSection title="Footprints of History here">
+                    {assetsForGeo(p.id).map((a) => (
+                      <Pressable key={a.id} onPress={() => onOpenHistoricalAsset(a)} accessibilityRole="button" accessibilityLabel={`View ${a.title}`} style={s.journeyRow}>
+                        <Icon name="history" size={14} color={colors.gold} /><Text style={s.journeyText}>{a.title}</Text>
+                      </Pressable>
+                    ))}
                   </PubSection>
                 )}
                 {onOpenJourney && journeysForEvent(p.id).length > 0 && (
