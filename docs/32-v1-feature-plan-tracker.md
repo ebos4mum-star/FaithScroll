@@ -870,7 +870,53 @@ Footprints links); any editorial/theological review of the new claims text (same
 state as every other new feature this plan has added).
 
 ## Phase 6 — Personal Spiritual Companion (enhance For Your Heart)
-Status: **not started.**
+Status: **implemented and verified (2026-12-24).**
+
+Confirmed first, not rebuilt: all 42 owner-approved topics already exist (`src/heart/topics.ts`), and every
+one already has at least one draft encouragement card (`src/heart/draftCards.ts`) -- content coverage was
+already complete; nothing needed sourcing here. What this phase actually added was the plan's "guided
+experiences" item, which did not exist yet in any form.
+
+New `GuidedExperience` component (`src/heart/HeartScreens.tsx`): an alternate, opt-in, step-by-step walk
+through one encouragement card -- Scripture, then Encouragement, then (only when the card has one) a
+private Reflect step, then Pray -- with a progress rail and Previous/Next controls, deliberately mirroring
+Daily Faith's own existing "Five Minutes with God" step rail (`src/daily/journey.ts` JOURNEY_STEPS) rather
+than inventing a new interaction pattern. Purely additive: the existing free-scrolling `EncouragementDeck`
+("Begin My Moment") is completely untouched and remains the default experience; a new "Guided experience"
+button on the topic landing screen (`TopicLanding`, only shown when a topic has cards) opens this as a
+second, equally valid path through the same card data. New `HeartView` state (`'guided'`) added to
+`DailyFaithScreen.tsx`'s existing view switch, same pattern as `'deck'`.
+
+The Reflect step reuses the exact same private, on-device reflection store `HeartReflection` already uses
+(`stores.library.createReflection`/`updateReflection`, kind `'free'`, visible in Profile → Personal
+reflections) -- not a new store. The Pray step reuses the exact same on-device-only prayer wall
+(`stores.wall.create`, via a small shared `prayerCategoryFor` helper extracted from the one place that
+logic previously lived inline in `EncouragementDeck`, so both paths share one definition instead of two).
+Nothing in this screen calls any AI service, and no reflection or prayer text is ever sent anywhere beyond
+these existing on-device stores -- satisfying both "no AI chatbot" and "no external AI transmission of
+private reflections" by construction, not by a special-cased check.
+
+Regression tests: `__tests__/guidedExperience.ui.test.tsx` (6 tests, using a real in-memory `Repository`/
+`LibraryStore`/`LocalPrayerWall`, not a mock) -- renders starting on the Scripture step; back button; Next
+walks through every step up to Pray and shows the real encouragement text on the Encouragement step; a card
+with a reflection prompt gets a real Reflect step between Encouragement and Pray; saving a prayer on the
+Pray step writes it into the real prayer wall privately; and tapping "Full chapter" on the Scripture step
+calls back with the card's own reference. `npx tsc --noEmit` clean; `npx jest` -- 72 suites / 1323 tests
+passing (up from Phase 5's 71/1317; +1 suite / +6 tests).
+
+Manually verified in the running web build: opened "Fear" from Daily Faith → Today, saw the new "Guided
+experience" button alongside "Begin My Moment" and "Save Topic"; opened it and walked all 4 real steps
+(Scripture quote with "Full chapter" link; the card's actual encouragement text; its reflection prompt with
+a writable, saveable text box; its own prayer text, pre-filled and editable) through to "Save prayer and
+finish"; confirmed the toast "Saved to My Prayers. Take this Scripture with you today." and a genuine
+1-day streak increment; then confirmed in Daily Faith → Prayer → My Prayers that the prayer actually saved,
+marked "Only on this device · Not shared." No new console errors (only the pre-existing, unrelated
+`accessibilityElementsHidden` warning noted since Phase 1).
+
+**What this does not include yet**: an editorial review pass over the 42 topics' existing draft cards
+(unchanged by this phase -- still `reviewStatus`/`review` absent, same pending-review state as everything
+else in this plan); `GuidedExperience` is not yet wired as an entry point from anywhere but the topic
+landing screen (e.g. not yet offered directly from Today's featured card).
 
 ## Phase 7 — Spiritual Time Capsule
 Status: **not started.**

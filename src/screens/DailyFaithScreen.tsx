@@ -20,10 +20,10 @@ import { FadeIn, haptic } from '../ui/motion';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 import { PUBLISHED_JOURNEYS, journeyById } from '../pilgrimage/journeys';
 import { journeyCompletion, loadPilgrimage } from '../pilgrimage/progress';
-import { FeaturedHeart, ExploreTopics, TopicLanding, EncouragementDeck } from '../heart/HeartScreens';
+import { FeaturedHeart, ExploreTopics, TopicLanding, EncouragementDeck, GuidedExperience } from '../heart/HeartScreens';
 import { session } from '../state/session';
 
-type HeartView = 'none' | 'explore' | 'topic' | 'deck';
+type HeartView = 'none' | 'explore' | 'topic' | 'deck' | 'guided';
 
 export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onChanged, onOpenScripture, onOpenPrayer, onOpenJourney, onDiscover, onReturnToSaved }: { active: boolean; muted: boolean; onMutedChange: (m: boolean) => void; onOpenPost: (id: string) => void; onChanged: () => void; onOpenScripture?: (reference: string) => void; onOpenPrayer?: () => void; onOpenJourney?: (journeyId: string) => void; onDiscover?: () => void; onReturnToSaved?: () => void }) {
   const { community } = useCommunity();
@@ -130,7 +130,16 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
 
   if (heartView !== 'none' && !stores) return <Empty text="Opening your library…" />;
   if (heartView === 'explore' && stores) return <Page><BackBar label="Today" onPress={() => setHeartView('none')} /><ExploreTopics stores={stores} onOpenTopic={(id) => { setHeartTopicId(id); setHeartStartCardId(undefined); setHeartView('topic'); }} back={() => setHeartView('none')} /></Page>;
-  if (heartView === 'topic' && stores && heartTopicId) return <Page><BackBar label="For Your Heart" onPress={() => setHeartView('explore')} /><TopicLanding stores={stores} posts={posts} topicId={heartTopicId} onBegin={(cardId) => { setHeartStartCardId(cardId); setHeartView('deck'); }} onOpenTopic={(id) => openHeartTopic(id)} back={() => setHeartView('explore')} /></Page>;
+  if (heartView === 'topic' && stores && heartTopicId) return <Page><BackBar label="For Your Heart" onPress={() => setHeartView('explore')} /><TopicLanding stores={stores} posts={posts} topicId={heartTopicId} onBegin={(cardId) => { setHeartStartCardId(cardId); setHeartView('deck'); }} onGuided={(cardId) => { setHeartStartCardId(cardId); setHeartView('guided'); }} onOpenTopic={(id) => openHeartTopic(id)} back={() => setHeartView('explore')} /></Page>;
+  if (heartView === 'guided' && stores && heartTopicId) return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <GuidedExperience
+        stores={stores} topicId={heartTopicId} startCardId={heartStartCardId}
+        onReadChapter={(ref) => onOpenScripture?.(ref)}
+        back={() => setHeartView('topic')}
+      />
+    </View>
+  );
   if (heartView === 'deck' && stores && heartTopicId) return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <EncouragementDeck

@@ -55,6 +55,10 @@ const ROTATING_SUBS = [
 /** Deterministic per-local-day pick (not UTC epoch days), so it turns over at local midnight like every other Daily Faith pick. */
 const dayIndex = (mod: number, salt = '') => hash(localDate() + salt) % mod;
 
+/** Best-fit guess for a topic's prayer category (My Prayers), shared by EncouragementDeck and GuidedExperience
+ * -- the person can change it later from My Prayers like any other request. */
+const prayerCategoryFor = (topicId: string): string => ({ grief: 'Grief', healing: 'Healing', peace: 'Peace', gratitude: 'Gratitude', family: 'Family', marriage: 'Family', wisdom: 'Guidance', decisions: 'Guidance', uncertainty: 'Guidance' } as Record<string, string>)[topicId] ?? 'Other';
+
 /** Deterministic pick of one approved card per local calendar day, so "today's encouragement" is the same all day and for everyone who opens it today, without a server. */
 export function todaysCard(): EncouragementCard | null {
   if (CARDS.length === 0) return null;
@@ -198,7 +202,7 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
 }
 
 /** §8 — the topic landing screen. */
-export function TopicLanding({ stores, posts, topicId, onBegin, onOpenTopic, back }: { stores: Stores; posts: Post[]; topicId: string; onBegin: (cardId?: string) => void; onOpenTopic: (id: string) => void; back: () => void }) {
+export function TopicLanding({ stores, posts, topicId, onBegin, onGuided, onOpenTopic, back }: { stores: Stores; posts: Post[]; topicId: string; onBegin: (cardId?: string) => void; onGuided?: (cardId?: string) => void; onOpenTopic: (id: string) => void; back: () => void }) {
   const t = topicById(topicId);
   const [state, setState] = useState<HeartState | null>(null);
   useEffect(() => { let alive = true; loadHeart(stores.repo).then((h) => alive && setState(h)).catch(() => {}); return () => { alive = false; }; }, [stores]);
@@ -221,6 +225,7 @@ export function TopicLanding({ stores, posts, topicId, onBegin, onOpenTopic, bac
         <Text style={s.landingCount}>{cards.length} {cards.length === 1 ? 'card' : 'cards'} available</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
           {cards.length > 0 && <Button label={resumeCardId ? 'Continue Reading' : 'Begin My Moment'} onPress={() => onBegin(resumeCardId ?? undefined)} />}
+          {cards.length > 0 && onGuided && <Button label="Guided experience" kind="ghost" onPress={() => onGuided(resumeCardId ?? undefined)} />}
           <Button label={fav ? 'Saved to favorites' : 'Save Topic'} kind="ghost" onPress={toggleFav} />
         </View>
         {t.relatedTopicIds.length > 0 && (
@@ -304,7 +309,7 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
   };
   // Reuses the existing private prayer list (src/prayer) rather than a second prayer system; the category is a best-fit guess
   // the person can change later from "My Prayers" like any other request.
-  const prayerCategory = ({ grief: 'Grief', healing: 'Healing', peace: 'Peace', gratitude: 'Gratitude', family: 'Family', marriage: 'Family', wisdom: 'Guidance', decisions: 'Guidance', uncertainty: 'Guidance' } as Record<string, string>)[topicId] ?? 'Other';
+  const prayerCategory = prayerCategoryFor(topicId);
   const savePrayer = async () => {
     if (!prayerText.trim()) return;
     await stores.wall.create({ body: prayerText.trim(), category: (PRAYER_CATEGORIES as readonly string[]).includes(prayerCategory) ? prayerCategory : 'Other', anonymous: false });
@@ -414,6 +419,97 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
       </ScrollView>
       {msg && <View style={s.toast} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
       <NoteSheet post={null} passage={noteOpen ? { reference: noteOpen } : null} repo={stores.repo} onClose={() => setNoteOpen(null)} onChanged={() => {}} />
+    </View>
+  );
+}
+
+export type GuidedStep = 'scripture' | 'encourage' | 'reflect' | 'pray';
+export const GUIDED_STEP_LABEL: Record<GuidedStep, string> = { scripture: 'Scripture', encourage: 'Encouragement', reflect: 'Reflect', pray: 'Pray' };
+
+/**
+ * Phase 6 (docs/32 Personal Spiritual Companion): a guided, step-by-step walk through one encouragement
+ * card -- Scripture, then encouragement, then (only when the card has one) a private reflection prompt,
+ * then prayer -- mirroring Daily Faith's own Five Minutes with God step rail (src/daily/journey.ts
+ * JOURNEY_STEPS), the app's one other established "guided experience" pattern, rather than inventing a new
+ * one. Purely additive: the existing free-scrolling EncouragementDeck above is untouched and still the
+ * default "Begin My Moment" experience -- this is an alternate, opt-in way through the same card data for
+ * anyone who wants one deliberate step at a time instead of a long scrolling page.
+ *
+ * Every private reflection and prayer written here is saved exactly where Daily Faith's own already stores
+ * them (on-device library reflections / My Prayers via HeartReflection and stores.wall below) -- never sent
+ * anywhere else, never shown to any AI model. This screen contains no chatbot and calls no AI service of
+ * any kind.
+ */
+export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, back }: {
+  stores: Stores; topicId: string; startCardId?: string; onReadChapter: (reference: string) => void; back: () => void;
+}) {
+  const t = topicById(topicId);
+  const cards = cardsForTopic(topicId);
+  const card = useMemo(() => cards.find((c) => c.id === startCardId) ?? cards[0], [cards, startCardId]);
+  const steps = useMemo<GuidedStep[]>(() => ['scripture', 'encourage', ...(card?.reflection ? (['reflect'] as const) : []), 'pray'], [card]);
+  const [step, setStep] = useState<GuidedStep>('scripture');
+  const [prayerText, setPrayerText] = useState('');
+  const [msg, setMsg] = useState<string | null>(null);
+  const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 1800); };
+
+  useEffect(() => { if (card) void recordOpened(stores.repo, topicId, card.id); }, [card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setStep('scripture'); setPrayerText(card?.prayer ?? ''); }, [card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!t || !card) return <Empty text="This topic has no cards yet." />;
+
+  const idx = steps.indexOf(step);
+  const savePrayer = async () => {
+    if (!prayerText.trim()) return;
+    const category = prayerCategoryFor(topicId);
+    await stores.wall.create({ body: prayerText.trim(), category: (PRAYER_CATEGORIES as readonly string[]).includes(category) ? category : 'Other', anonymous: false });
+    await finishMoment(stores, topicId, card.id);
+    flash('Saved to My Prayers. Take this Scripture with you today.');
+  };
+
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={s.deckBar}>
+        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${t.title}`} style={s.deckBarBtn}><Icon name="back" size={20} color={colors.text} /></Pressable>
+        <Text style={s.deckBarTitle} numberOfLines={1}>{t.title} · Guided</Text>
+        <View style={s.deckBarBtn} />
+      </View>
+      <View style={s.progressRail}>{steps.map((st_, i) => <View key={st_} style={[s.progressDot, i === idx && s.progressDotOn]} />)}</View>
+      <ScrollView key={step} contentContainerStyle={s.deckCard} showsVerticalScrollIndicator={false}>
+        <Text style={s.deckTopicLabel}>{GUIDED_STEP_LABEL[step].toUpperCase()} · {idx + 1}/{steps.length}</Text>
+        <Text style={s.deckTitle}>{card.title}</Text>
+
+        {step === 'scripture' && (
+          <>
+            <ScriptureQuote reference={card.scriptureRef} />
+            <Text style={s.deckRef}>{card.scriptureRef} · {WEB_ATTRIBUTION}</Text>
+            <Pressable onPress={() => onReadChapter(card.scriptureRef)} accessibilityRole="button" style={s.deckAct}><Icon name="scripture" size={18} color={colors.textDim} /><Text style={s.deckActT}>Full chapter</Text></Pressable>
+          </>
+        )}
+
+        {step === 'encourage' && (
+          <>
+            <Text style={s.deckBody}>{card.encouragement}</Text>
+            {card.context && <Collapsible title="Biblical context" text={card.context} />}
+          </>
+        )}
+
+        {step === 'reflect' && card.reflection && <HeartReflection stores={stores} topicId={topicId} card={card} />}
+
+        {step === 'pray' && (
+          <View style={s.prayerComposer}>
+            {card.prayer && <Text style={[s.deckBody, { fontStyle: 'italic' }]}>{card.prayer}</Text>}
+            <Text style={s.featuredPickerHint}>Write your own prayer, or keep the one above. Saved privately to My Prayers, on this device.</Text>
+            <TextInput value={prayerText} onChangeText={setPrayerText} multiline maxLength={1000} placeholder="Lord, help me…" placeholderTextColor={colors.textFaint} style={s.prayerInput} accessibilityLabel="Your prayer" />
+            <Button label="Save prayer and finish" onPress={() => void savePrayer()} disabled={!prayerText.trim()} />
+          </View>
+        )}
+
+        <View style={s.deckNav}>
+          <Pressable onPress={() => setStep(steps[idx - 1])} disabled={idx === 0} accessibilityRole="button" accessibilityLabel="Previous step" style={[s.deckNavBtn, idx === 0 && { opacity: 0.3 }]}><Icon name="back" size={16} color={colors.text} /><Text style={s.deckNavT}>Previous</Text></Pressable>
+          {idx < steps.length - 1 && <Pressable onPress={() => setStep(steps[idx + 1])} accessibilityRole="button" accessibilityLabel="Next step" style={s.deckNavBtn}><Text style={s.deckNavT}>Next</Text><Icon name="next" size={16} color={colors.text} /></Pressable>}
+        </View>
+      </ScrollView>
+      {msg && <View style={s.toast} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
     </View>
   );
 }
