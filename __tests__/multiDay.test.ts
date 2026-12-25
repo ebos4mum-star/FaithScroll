@@ -4,7 +4,7 @@ import { Repository } from '../src/db/repository';
 import { LibraryStore } from '../src/db/library';
 import type { SqlDb } from '../src/db/types';
 import { POSTS } from '../src/data/posts';
-import { multiDayDays, hasMultiDayJourney, nextUnstartedDay, isMultiDayComplete } from '../src/heart/multiDay';
+import { multiDayDays, hasMultiDayJourney, nextUnstartedDay, isMultiDayComplete, article } from '../src/heart/multiDay';
 
 function memoryDb(raw = new DatabaseSync(':memory:')): SqlDb {
   return {
@@ -39,6 +39,15 @@ describe('multiDay helper (src/heart/multiDay.ts, Round 3)', () => {
 
   it('an empty days list is never reported complete, even with no progress row', () => {
     expect(isMultiDayComplete([], null)).toBe(false);
+  });
+
+  it('article() picks "A"/"An" by how the number is actually spoken', () => {
+    expect(article(5)).toBe('A'); // "five"
+    expect(article(8)).toBe('An'); // "eight"
+    expect(article(10)).toBe('A'); // "ten"
+    expect(article(11)).toBe('An'); // "eleven"
+    expect(article(18)).toBe('An'); // "eighteen"
+    expect(article(20)).toBe('A'); // "twenty"
   });
 });
 

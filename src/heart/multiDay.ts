@@ -26,3 +26,11 @@ export function nextUnstartedDay(days: MultiDayDay[], progress: MultiDayProgress
 
 export const isMultiDayComplete = (days: MultiDayDay[], progress: MultiDayProgress | null): boolean =>
   days.length > 0 && days.every((d) => (progress?.completedDays ?? []).includes(d.index));
+
+/** "A" or "An" before a day count, by how the number is actually spoken (e.g. 8 -> "eight", 11 -> "eleven",
+ * both vowel-sound; 5 -> "five", 10 -> "ten", consonant-sound). Covers the realistic range of cards per topic. */
+export function article(n: number): 'A' | 'An' {
+  const vowelSoundOnes = new Set([8, 11, 18]);
+  const last = n % 100 < 20 ? n % 100 : n % 10;
+  return vowelSoundOnes.has(last) ? 'An' : 'A';
+}

@@ -14,7 +14,7 @@ import { cardsForTopic, cardById, CARDS, customizableTopics, type EncouragementC
 import { searchTopics } from './search';
 import { loadHeart, featuredTopics, isSaved, toggleFavoriteTopic, toggleSavedCard, recordOpened, finishMoment, setFeaturedTopics, clearEncouragementHistory, clearSavedEncouragement, heartReflectionPackId, type HeartState, type SavedEncouragement } from './state';
 import type { ReflectionRecord, MultiDayProgress } from '../db/library';
-import { multiDayDays, hasMultiDayJourney, nextUnstartedDay, isMultiDayComplete } from './multiDay';
+import { multiDayDays, hasMultiDayJourney, nextUnstartedDay, isMultiDayComplete, article } from './multiDay';
 import { journeyById } from '../pilgrimage/journeys';
 import { localDate, hash } from '../daily/journey';
 import { session } from '../state/session';
@@ -227,7 +227,7 @@ export function TopicLanding({ stores, posts, topicId, onBegin, onGuided, onMult
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
           {cards.length > 0 && <Button label={resumeCardId ? 'Continue Reading' : 'Begin My Moment'} onPress={() => onBegin(resumeCardId ?? undefined)} />}
           {cards.length > 0 && onGuided && <Button label="Guided experience" kind="ghost" onPress={() => onGuided(resumeCardId ?? undefined)} />}
-          {onMultiDay && hasMultiDayJourney(topicId) && <Button label={`Begin a ${cards.length}-day journey`} kind="ghost" onPress={onMultiDay} />}
+          {onMultiDay && hasMultiDayJourney(topicId) && <Button label={`Begin your ${cards.length}-day journey`} kind="ghost" onPress={onMultiDay} />}
           <Button label={fav ? 'Saved to favorites' : 'Save Topic'} kind="ghost" onPress={toggleFav} />
         </View>
         {t.relatedTopicIds.length > 0 && (
@@ -565,7 +565,7 @@ export function MultiDayJourney({ stores, topicId, onReadChapter, back }: {
         <Text style={s.landingBody}>
           {complete
             ? `You have completed all ${days.length} days of this journey. Revisit any day below whenever you like.`
-            : `A ${days.length}-day journey through ${t.title.toLowerCase()}, one step at a time, at your own pace. Come back whenever you are ready for the next day.`}
+            : `${article(days.length)} ${days.length}-day journey through ${t.title.toLowerCase()}, one step at a time, at your own pace. Come back whenever you are ready for the next day.`}
         </Text>
       </View>
       <Section title={`${done.size} of ${days.length} days complete`}>

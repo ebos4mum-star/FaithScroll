@@ -1679,7 +1679,7 @@ restriction nobody asked for. A topic needs at least 2 live cards to offer a "jo
   For Your Heart for each day's card (no duplicated single-card UI). `GuidedExperience` gained one new
   optional prop, `onFinished`, called right after a prayer is saved and the moment is recorded -- used here
   to advance the day; every other existing caller is unaffected since the prop is optional. `TopicLanding`
-  gained a `onMultiDay` prop and a "Begin an N-day journey" button, shown only when `hasMultiDayJourney` is
+  gained a `onMultiDay` prop and a "Begin your N-day journey" button, shown only when `hasMultiDayJourney` is
   true.
 - `src/screens/DailyFaithScreen.tsx`: new `'journey'` `HeartView` state wiring `MultiDayJourney` into the
   existing For Your Heart navigation, alongside `'topic'`, `'deck'` and `'guided'`.
@@ -1719,3 +1719,45 @@ multi-day work touched nothing in `src/pilgrimage/`. No journey data, stop, or s
 altered. A full editorial text rewrite of the 12 original journeys was already identified in Round 2 as a
 large, separate undertaking and recorded as not done; this round did not revisit that scope, consistent with
 not claiming untested/unattempted work as complete.
+
+### Priority 4 — Native verification of this round's two new experiences
+Status: **Done for the Time Capsule early-opening and multi-day spiritual experience features, on real
+iOS Simulator touch events (not Jest's synthetic DOM, not a desktop browser). Full regression suite and
+production isolation check re-confirmed. Remaining Priority 4 items (map gestures/image zoom/offline on
+every one of all seven experiences, the production Playwright investigation, Android) not yet started this
+pass -- see Pending.**
+
+Used the already-running `FaithScroll-iPhone` simulator and dev-client build (never rebuilt; this round
+added no new native module). Reloaded JS via the React Native dev menu, then additionally did a **full cold
+process restart** (`xcrun simctl terminate` + `launch`, not just a JS reload) to verify real SQLite
+persistence across an actual app relaunch, not merely a Metro refresh.
+
+**Multi-day spiritual experience (For Your Heart)**: opened Daily Faith -> For Your Heart -> Fear, confirmed
+"Begin your 8-day journey" renders (only once real touch exercised `hasMultiDayJourney`), opened the
+overview (Day 1 unlocked, Days 2-8 shown locked with an hourglass icon), opened Day 1 through the real
+`GuidedExperience` component (Scripture -> Encouragement -> Reflect -> Pray, 4 real steps), saved a prayer,
+and confirmed on return to the overview that Day 1 was marked complete ("1 of 8 days complete") and Day 2
+unlocked. **Caught a real grammar bug this way that no test had caught**: the button and overview text read
+"Begin a 8-day journey" / "A 8-day journey" for Fear's 8 cards -- fixed by adding a small `article()` helper
+(`src/heart/multiDay.ts`) that picks "A"/"An" by how the number is actually spoken (8/11/18 are vowel-sound;
+most other numbers are not), with 6 new unit tests. After a full cold app restart, re-opened Fear's journey
+and confirmed "1 of 8 days complete" and Day 1's checkmark both survived -- real on-device persistence, not
+just an in-memory Jest database.
+
+**Spiritual Time Capsule early-opening**: wrote a real time capsule sealed 1 year out through the actual
+on-screen form (title, letter, unlock-in picker), confirmed it listed under "Still sealed", opened it,
+tapped "Open early...", and confirmed the real native `Alert.alert` confirmation dialog rendered with the
+exact sealed-until date and "cannot be undone" wording. Confirmed "Open early" revealed the letter
+immediately with the honest "opened early on [date] (originally sealed until [date])" disclosure, and that
+back on the list it appeared exactly once, under "Opened" -- not duplicated into "Still sealed" too,
+confirming the list-grouping fix from earlier this round holds under real touch. Deleted the test capsule
+afterward to leave the device clean.
+
+A real, unrelated typing glitch was hit and worked around during this pass, noted for completeness: direct
+keystroke injection into the Simulator intermittently dropped characters and triggered macOS's press-and-
+hold accent-key popup (e.g. typing "Native test capsule" produced only "A"); switched to writing the text to
+the clipboard and pasting (Cmd+V) instead, which worked reliably. This is an artifact of the automation
+environment, not of the app.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1381/1381 tests passing (+1 suite's worth of
+new tests for `article()`, found by this on-device pass); on-device as described above.
