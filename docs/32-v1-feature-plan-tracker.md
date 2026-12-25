@@ -1995,3 +1995,13 @@ passed (89 files, 835 markers) -- confirming this change is production-clean.
 No external theological/biblical review of any kind took place or is claimed; "reviewed" above means this
 assistant checked the content's own internal signs of weakness (duplication, length, missing fields) and
 read every journey's own introduction, nothing more.
+
+**On-device confirmation**: reloaded the real dev-client build on the `FaithScroll-iPhone` simulator and
+opened "Moses and the Exodus" (confirming this round's rewritten intro renders correctly, and that the prior
+real SQLite progress -- "Burning Bush: Moses Is Called" marked Current -- survived untouched) and "In the
+Footsteps of Jesus" → Bethlehem, where "Also pinned on Interactive Bible Geography, marked confirmed site."
+rendered exactly as written, in its real place under "Explore the place." The new `JourneyCompletion`
+summary was not separately exercised on-device this round (Bethlehem is stop 1 of 41; completing all 41 to
+reach it would not add meaningfully to the Jest test added above, which already drives the real
+`completeStop` path end-to-end, not a mock, through the same `StopView` component and the same
+`journeys.ts`/`GEO_PLACES` data a device render would use).
