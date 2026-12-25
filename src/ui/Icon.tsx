@@ -11,6 +11,7 @@ import Compass from 'lucide-react-native/icons/compass';
 import Download from 'lucide-react-native/icons/download';
 import ExternalLink from 'lucide-react-native/icons/external-link';
 import GraduationCap from 'lucide-react-native/icons/graduation-cap';
+import Globe from 'lucide-react-native/icons/globe';
 import HandHeart from 'lucide-react-native/icons/hand-heart';
 import HandHelping from 'lucide-react-native/icons/hand-helping';
 import Heart from 'lucide-react-native/icons/heart';
@@ -145,6 +146,7 @@ const MAP = {
   umbrella: Umbrella,
   mountain: Mountain,
   link2: Link2,
+  globe: Globe,
 } as const;
 export type IconName = keyof typeof MAP;
 

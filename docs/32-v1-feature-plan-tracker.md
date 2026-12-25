@@ -817,7 +817,57 @@ nothing to regress there yet, but the enhancement itself is still outstanding), 
 theological review of the new Daniel content (still `reviewStatus: 'draft'`, same as everything else).
 
 ## Phase 5 — Christianity Around the World (expand Heritage)
-Status: **not started.**
+Status: **implemented and verified (2026-12-24).**
+
+New `src/heritage/` module, reached from Discover (a third entry card, below Footprints of History and
+Life in Bible Times -- same non-tab pattern, no new bottom tab). `src/heritage/regions.ts` defines the
+five owner-named regions exactly (Middle East, Europe, Africa, Asia, Americas); `src/heritage/sites.ts`
+holds 11 `HeritageSite` entries across all five (2-3 per region), each with a `claims: Claim[]` using the
+*same* basis system (`account`/`tradition`/`evidence`/`disputed`/`application`) and the *same* `ClaimBlock`
+renderer (`src/feed/Publication.tsx`) `LocationPack.heritage` already uses for its own heritage tab -- no
+new claim-basis system invented, and no ranking of one Christian tradition's own account above another's
+(docs/32's own "no denominational bias" instruction): Catholic, Orthodox, Oriental Orthodox, Church of the
+East and Protestant history are each described as what is documented or held as that tradition's own
+account, never compared or ranked.
+
+Where a real place already has sourced Footprints of History coverage (Antioch, Damascus, Philippi,
+Corinth, Lalibela/Ethiopia), the entry links to it via `relatedGeoId` and Phase 2's existing `assetsForGeo`
+reverse lookup -- the exact same cross-feature connection already wired into `src/feed/Sheets.tsx`'s
+heritage sheet, reused here rather than rebuilt. Where no real place/photograph exists yet (both Asia
+entries -- the St. Thomas Christians of India and the Church of the East in China/the Xi'an Stele -- both
+Americas entries, Nicaea, and Alexandria, Egypt), the entry is honestly text-first, with the same "no
+authentic historical photograph is matched... yet" note Phase 3 established, never a fabricated geo
+mapping to force a Footprints link that doesn't genuinely exist (per "do not invent geographical
+mappings").
+
+New shared UI: a `globe` icon was added to `src/ui/Icon.tsx`'s shared icon set (lucide-react-native already
+ships one; no new icon dependency).
+
+Regression tests: `__tests__/heritageWorld.test.ts` (9 tests) -- exactly the 5 owner-named regions; every
+site belongs to a real region; all 5 regions have at least one entry (not narrowed to only the regions
+with sourced assets); every claim has a real basis and text; every Scripture reference parses; every
+`relatedGeoId` is a real, resolvable registry place, never invented; sites with a geo link actually resolve
+to a real Footprints asset; Asia and Americas entries are confirmed text-only (no invented geo mapping);
+and a loaded-language check confirms no claim uses comparative/ranking language across traditions.
+`__tests__/heritageWorld.ui.test.tsx` (8 tests) -- landing screen renders all 5 regions and all 11 entries,
+back button, region filter narrows the list correctly, opening an entry shows era/summary/claim text, a
+geo-linked entry (Philippi) shows its real Footprints assets, a text-only entry shows the honest no-photo
+note, and tapping a related-Scripture pill correctly hands the reference back to the caller. `npx tsc
+--noEmit` clean; `npx jest` -- 71 suites / 1317 tests passing (up from Phase 4's 69/1300; +2 suites / +17
+tests).
+
+Manually verified in the running web build: opened "Christianity Around the World" from Discover, saw all
+5 region cards and all 11 entries in the default list; filtered to Asia and confirmed only its 2 entries
+showed; opened Philippi and confirmed both its claims (with "Biblical account"/"Historical evidence"
+badges), its two Scripture pills, and both its real Footprints of History photographs (the Philippi ruins
+and Lydia's Baptistery) rendered with attribution; opened "China and the Church of the East" (a text-only
+Asia entry) and confirmed the honest no-photograph note rendered instead of a fabricated image. No new
+console errors (only the pre-existing, unrelated `accessibilityElementsHidden` warning noted since Phase 1).
+
+**What this does not include yet**: broader regional coverage beyond these 11 entries (more sourcing is
+needed before, e.g., North Africa/Carthage or additional Middle Eastern sites could get their own
+Footprints links); any editorial/theological review of the new claims text (same draft/pending-review
+state as every other new feature this plan has added).
 
 ## Phase 6 — Personal Spiritual Companion (enhance For Your Heart)
 Status: **not started.**

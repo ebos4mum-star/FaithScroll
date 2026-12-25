@@ -21,6 +21,7 @@ import { FootprintsHome } from '../footprints/FootprintsHome';
 import { AssetDetail } from '../footprints/AssetDetail';
 import type { HistoricalAsset } from '../types';
 import { LifeHome } from '../life/LifeHome';
+import { HeritageHome } from '../heritage/HeritageHome';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
@@ -29,6 +30,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   const [noteFor, setNoteFor] = useState<{ reference: string; post?: Post | null } | null>(null);
   const [footprints, setFootprints] = useState(false);
   const [lifeTimes, setLifeTimes] = useState(false);
+  const [heritageWorld, setHeritageWorld] = useState(false);
   const [openAsset, setOpenAsset] = useState<HistoricalAsset | null>(null);
   const { community } = useCommunity();
   const [repo, setRepo] = useState<Repository | null>(null);
@@ -38,6 +40,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   useBackHandler(active && !!passage, () => setPassage(null));
   useBackHandler(active && footprints && !passage, () => setFootprints(false));
   useBackHandler(active && lifeTimes && !passage, () => setLifeTimes(false));
+  useBackHandler(active && heritageWorld && !passage, () => setHeritageWorld(false));
   const [posts, setPosts] = useState<Post[]>(POSTS);
   const [kind, setKind] = useState<FacetKind>('location');
   const [value, setValue] = useState<string | null>(null);
@@ -72,6 +75,9 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   if (lifeTimes) {
     return <LifeHome onBack={() => setLifeTimes(false)} onOpenScripture={(ref) => { setLifeTimes(false); const p = parseRef(ref); if (p) setPassage(p); }} />;
   }
+  if (heritageWorld) {
+    return <HeritageHome onBack={() => setHeritageWorld(false)} onOpenScripture={(ref) => { setHeritageWorld(false); const p = parseRef(ref); if (p) setPassage(p); }} />;
+  }
 
   return (
     <View style={{ flex: 1 }}>
@@ -99,6 +105,17 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
             <View style={{ flex: 1 }}>
               <Text style={st.lifeCtaTitle}>Life in Bible Times</Text>
               <Text style={st.lifeCtaBody}>Marriage, food, work, worship and 16 more everyday topics</Text>
+            </View>
+            <Icon name="next" size={18} color={colors.gold} />
+          </Pressable>
+        )}
+
+        {!passage && !q.trim() && (
+          <Pressable onPress={() => setHeritageWorld(true)} accessibilityRole="button" accessibilityLabel="Open Christianity Around the World" style={st.heritageCta}>
+            <Icon name="globe" size={20} color={colors.gold} />
+            <View style={{ flex: 1 }}>
+              <Text style={st.heritageCtaTitle}>Christianity Around the World</Text>
+              <Text style={st.heritageCtaBody}>How the church spread across Africa, Asia, Europe and the Americas</Text>
             </View>
             <Icon name="next" size={18} color={colors.gold} />
           </Pressable>
@@ -208,6 +225,9 @@ const st = lazyStyles(() => StyleSheet.create({
   lifeCta: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surfaceHi, borderRadius: radius.lg, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.md, marginBottom: space.lg },
   lifeCtaTitle: { color: colors.text, fontWeight: '700', fontSize: type.body },
   lifeCtaBody: { color: colors.textDim, fontSize: type.caption, marginTop: 2 },
+  heritageCta: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surfaceHi, borderRadius: radius.lg, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.md, marginBottom: space.lg },
+  heritageCtaTitle: { color: colors.text, fontWeight: '700', fontSize: type.body },
+  heritageCtaBody: { color: colors.textDim, fontSize: type.caption, marginTop: 2 },
   storyCtaText: { flex: 1, color: colors.onGold, fontWeight: '700', fontSize: type.body },
   searchWrap: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.lg, marginBottom: space.md },
   search: { flex: 1, color: colors.text, paddingVertical: space.md, fontSize: type.bodyLg, minHeight: 48, outlineStyle: 'none' } as object,
