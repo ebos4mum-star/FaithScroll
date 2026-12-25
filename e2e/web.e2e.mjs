@@ -38,8 +38,15 @@ const test = async (name, fn) => {
   catch (e) { results.push([name, 'FAIL ' + e.message]); }
   await ctx.close();
 };
-// Home is the feed itself: there is no welcome screen to skip. This only waits for the tab bar and asserts nothing sits in front of the feed.
-const skipOnboarding = async (page) => { await page.getByRole('tab', { name: 'Home' }).waitFor(); assert.equal(await page.getByText('Skip for now').count(), 0, 'no welcome screen before the feed'); await page.waitForTimeout(500); };
+// First launch always shows onboarding (App.tsx: `onboarding !== 'done'`) before the feed or any tab exists.
+// A fresh Playwright context has no stored "onboarded" pref, so it must be dismissed before the tab bar appears.
+// Idempotent: once onboarding is dismissed and persisted, a later goto/reload in the same context goes straight
+// to the feed and shows no "Skip onboarding" button at all -- so a second call here is a safe no-op, not a hang.
+const skipOnboarding = async (page) => {
+  try { await page.getByLabel('Skip onboarding').click({ timeout: 8000 }); } catch { /* already onboarded */ }
+  await page.getByRole('tab', { name: 'Home' }).waitFor({ timeout: 20000 });
+  await page.waitForTimeout(500);
+};
 
 // Discover, Saved and Settings open from small icons on Home; the bottom bar has three tabs.
 const openFromHome = async (page, name) => { await page.getByRole('tab', { name: 'Home' }).click(); await page.waitForTimeout(300); await page.getByRole('button', { name, exact: true }).first().click(); };
@@ -193,10 +200,11 @@ await test('shared-browser privacy: "Clear data" erases the library, tokens, cac
   await openFromHome(page, 'Settings'); await page.getByLabel('Privacy').first().click();
   await page.getByLabel('Clear FaithScroll data from this browser').click();
   await page.locator('#fs-dialog button').last().click();
-  await page.getByRole('tab', { name: 'Home' }).waitFor({ timeout: 10000 });
+  // The wipe deletes the IndexedDB library, which holds the "onboarded" pref too -- this is genuinely a clean
+  // first run, so onboarding shows again before the feed does (unlike every other reload in this suite).
+  await skipOnboarding(page);
   await page.waitForTimeout(1500);
   const left = await page.evaluate(async () => ({ ls: Object.keys(localStorage), ss: Object.keys(sessionStorage), caches: await caches.keys(), dbs: (await indexedDB.databases?.())?.map((d) => d.name) ?? [] }));
-  // The feed opens again straight after the wipe and may note its first position; everything the person had (sign-in, consent, library) is gone.
   assert.deepEqual(left.ls.filter((k) => /^fs\.|faithscroll/.test(k) && k !== 'faithscroll.feedPost.v1'), []);
   assert.deepEqual(left.ss, []);
 });
@@ -222,7 +230,7 @@ await test('Clear data does not bring deleted choices back when the page is left
   await openFromHome(page, 'Settings'); await page.getByLabel('Privacy').first().click();
   await page.getByLabel('Clear FaithScroll data from this browser').click();
   await page.locator('#fs-dialog button').last().click();
-  await page.getByRole('tab', { name: 'Home' }).waitFor({ timeout: 10000 });
+  await skipOnboarding(page);
   await page.waitForTimeout(1500);
   await page.reload(); await skipOnboarding(page); await page.waitForTimeout(800);
   const consent = await page.evaluate(() => localStorage.getItem('faithscroll.embedConsent.v1'));
@@ -261,7 +269,7 @@ await test('Settings list screens open in a browser (confirmation dialogs are in
   await test('responsive layouts: phone, tablet and desktop all keep navigation and content on screen with no horizontal scroll', async (page) => {
     for (const [w, h] of [[360, 740], [820, 1180], [1440, 900]]) {
       await page.setViewportSize({ width: w, height: h });
-      await page.goto(url); await page.waitForTimeout(700);
+      await page.goto(url); await skipOnboarding(page); await page.waitForTimeout(700);
       assert.ok(await page.getByRole('tab', { name: 'Bible' }).isVisible(), `nav visible at ${w}`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(overflow <= 1, `no horizontal overflow at ${w} (got ${overflow})`);

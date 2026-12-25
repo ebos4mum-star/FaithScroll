@@ -1761,3 +1761,92 @@ environment, not of the app.
 
 Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1381/1381 tests passing (+1 suite's worth of
 new tests for `article()`, found by this on-device pass); on-device as described above.
+
+### Priority 4, part 2 — The production Playwright failures: found the real cause, not a sandbox limitation
+
+Status: **Done. The prior round's write-up (see "### 9" above / the Round 2 section) attributed every
+`npm run test:prod` failure to "a Chromium/Playwright-under-sandbox limitation" after confirming the same
+timeouts occurred against an untouched old checkpoint too. That confirmation was correct, but the diagnosis
+of *why* was wrong. The real cause: `e2e/prod.e2e.mjs` never dismisses the onboarding screen first, so every
+test that waits for Home-tab content (`'New stories are on their way'`, the Bible tab, Daily Faith, etc.)
+was waiting forever behind a screen it never tried to get past. This has been true since onboarding was
+first added (Phase 1/2, well before the Round 2 checkpoint it was compared against) -- so the old-checkpoint
+comparison correctly found "the same bug," just not what the bug was.**
+
+Confirmed by hand: wrote a throwaway script (`scripts/debug-prod-e2e-scratch.mjs`, not committed/removed
+after use) that served `dist-prod` in headless Chromium and dumped the page's text. First run: only the
+onboarding carousel ("Walk where faith began." / "Skip" / "Continue") -- never the feed, exactly as a fresh
+install would show it. Second run: clicked "Skip onboarding" first, then "New stories are on their way"
+appeared immediately. That is the entire bug.
+
+Fixed `e2e/prod.e2e.mjs`: added a `dismissOnboarding` helper (clicks "Skip onboarding") and called it right
+after every `page.goto(url)` that needs to reach app content (not the static robots/headers test, which
+reads page `<head>` tags that exist before onboarding renders). Result: **all 6 production e2e tests now
+pass**, including the empty-state, Daily Faith, whole-Bible-read, and Bible-reader-persistence tests that
+had never actually run end-to-end before.
+
+Checked `e2e/web.e2e.mjs` too, since it shares the same shape of bug: its own `skipOnboarding` helper had a
+stale comment ("Home is the feed itself: there is no welcome screen to skip") left over from before
+onboarding existed, and just waited for the Home tab without ever dismissing anything -- meaning the entire
+dev-build web e2e suite (`npm run test:web`) had *also* been failing outright, not just the production one.
+Fixed the helper to actually click "Skip onboarding" (made idempotent -- a second call in the same browser
+context, e.g. after a reload where onboarding is already dismissed and persisted, is a safe no-op rather than
+a hang, since several tests reload mid-test); fixed the two "Clear data" tests, whose own comments ("the feed
+opens again straight after the wipe") were also wrong for the same reason -- clearing data deletes the
+IndexedDB-backed `prefs` table, including the `onboarded` flag, so a real "clean first run" correctly shows
+onboarding again, and the tests now dismiss it rather than asserting a jump straight to Home; and added the
+missing dismiss call to the one responsive-layout test that still lacked it.
+
+Re-running `test:web` after those fixes surfaced one genuine, previously-hidden layout bug (see Priority 4,
+part 3) and five pre-existing, unrelated failures that are **not from this round's work and not fixed here**
+-- recorded honestly rather than silently worked around: `catalog_held`/`post_engagement`/manifest.json
+network calls to the real Supabase/catalog hosts are blocked by the app's own CSP (`connect-src 'self'`) when
+running the `--include-dev` build against this sandboxed loopback origin, and three feed-content tests
+(Heritage facts panel, the journey/prayer flow, the Facebook/YouTube pairing) depend on the local dev
+catalog's sample content/seed, which this environment does not have populated the way the test expects. All
+five are dev-build-only and orthogonal to the onboarding bug; none of them affect `npm run test:prod`, which
+is now fully green.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1381/1381 tests passing; `npm run test:prod`
+**6/6 passing** (was 1/6); `node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835
+markers) -- re-confirmed clean after these e2e-only changes, which touched no production source file.
+
+### Priority 4, part 3 — A real, previously-undetected layout bug found by fixing the test, not by looking for one
+
+Status: **Done.** Once `test:web`'s responsive-layout test could actually reach the feed (see part 2), it
+found a genuine overflow: at a 360px-wide viewport (a common Android width), the Home header's Settings icon
+rendered with its right edge at x=391 -- 31px past the screen edge, unreachable without a horizontal scroll
+the app does not otherwise have. Root cause (`src/feed/HomeActions.tsx`): the right-hand icon group (Timeline
+toggle + Saved + Settings, 3 icons x 52px plus 2x16px gaps = 188px) was laid out with plain flexbox
+`justifyContent: 'space-between'` inside a row sized to the viewport width minus margins -- flexbox does not
+shrink that group to fit, so on a narrow phone it simply extended past the row's own right edge and off
+screen. Not introduced this round (the file is untouched since before Round 1) and not caught earlier because
+this was the first time the responsive-layout test actually ran past onboarding.
+
+Fixed by anchoring the left and right icon groups with `position: 'absolute'` to the row's own left/right
+edges instead of flexbox space-between (so the right group's width can never push past the row boundary it is
+anchored to, regardless of how many icons it holds), centering the brand wordmark with `justifyContent:
+'center'` on the one remaining flex child, and trimming the icon gap from `space.lg` (16) to `space.sm` (8)
+for extra margin. Icons keep their existing 52px touch columns and `hitSlop`; nothing about tap targets or
+captions changed.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1381/1381 tests passing; re-ran `test:web`
+after rebuilding `dist-web` -- the responsive-layout test (360/820/1440px) now passes with zero horizontal
+overflow at every width; re-ran `test:prod` (still 6/6) and `verify-production-bundle.mjs dist-prod` (still
+clean) to confirm this change didn't touch anything production-sensitive.
+
+### Priority 4, part 4 — Android: SDK and emulator actually exist, but can't be exercised in this environment
+
+Status: **Partially corrects Round 2's finding.** Round 2 reported "no `emulator`/`adb` on this machine." That
+was true of `which emulator adb` (not on `PATH`), but incomplete: `~/Library/Android/sdk` exists with a real
+`emulator` and `platform-tools/adb` binary, and two AVDs are already configured (`Pixel_7`, `Pixel_7_Review`)
+-- someone set this up intentionally at some point. However, actually running FaithScroll on it needs a native
+Android build (`npx expo prebuild --platform android` then a Gradle build), and this machine has **no JDK
+installed at all** (`java -version`: "Unable to locate a Java Runtime"), and no `android/` folder yet (this is
+a bare Expo project, never prebuilt for Android). Attempted `brew install openjdk@17`; it required compiling
+`cmake` from source as a transitive dependency (this Mac is an unsupported/Tier-3 Homebrew configuration with
+no prebuilt bottles), which was still running after several minutes with no end in sight -- stopped it rather
+than let a toolchain compile run indefinitely, since the task asked for a routine verification pass, not an
+open-ended environment-provisioning project. Real Android native verification remains not done this round,
+honestly: the emulator and AVDs being present is new information worth recording, but a working JDK and a
+full native prebuild+Gradle build are still required and were not completed.

@@ -28,9 +28,12 @@ export function HomeActions({ onDiscover, onSaved, onSettings, mode, onToggleMod
     <View style={st.wrap} pointerEvents="box-none">
       <Scrim from="top" height={TOP_BAR_H + LABEL_AREA_H + 28} />
       <View style={st.row} pointerEvents="box-none">
-        <View style={st.side} pointerEvents="box-none">{btn('discover', 'Discover', 'Discover', onDiscover)}</View>
+        <View style={[st.side, st.sideLeft]} pointerEvents="box-none">{btn('discover', 'Discover', 'Discover', onDiscover)}</View>
         <Text style={st.brand} accessibilityRole="header">FaithScroll</Text>
-        <View style={st.side} pointerEvents="box-none">
+        {/* Anchored to the row's own right edge (not laid out by flex space-between) so that on a narrow phone --
+            e.g. 360px wide, where three icons plus their gaps add up to more than the space left of centre --
+            Settings stays reachable on screen instead of spilling past the right edge, unclipped and untappable. */}
+        <View style={[st.side, st.sideRight]} pointerEvents="box-none">
           {onToggleMode && btn('route', 'Timeline', mode === 'chronological' ? 'Chronological order: on' : 'Chronological order: off', onToggleMode, mode === 'chronological')}
           {btn('save', 'Saved', 'Saved', onSaved)}{btn('settings', 'Settings', 'Settings', onSettings)}
         </View>
@@ -41,8 +44,10 @@ export function HomeActions({ onDiscover, onSaved, onSettings, mode, onToggleMod
 
 const st = lazyStyles(() => StyleSheet.create({
   wrap: { position: 'absolute', top: 0, left: 0, right: 0, height: TOP_BAR_H + LABEL_AREA_H + 28, zIndex: 6 },
-  row: { position: 'absolute', top: 6, left: 10, right: 10, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', height: TOP_BAR_H - 6 + LABEL_AREA_H },
-  side: { flexDirection: 'row', gap: space.lg, minWidth: 68 },
+  row: { position: 'absolute', top: 6, left: 10, right: 10, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', height: TOP_BAR_H - 6 + LABEL_AREA_H },
+  side: { flexDirection: 'row', gap: space.sm, position: 'absolute', top: 0 },
+  sideLeft: { left: 0 },
+  sideRight: { right: 0 },
   brand: { color: '#FFFFFF', fontFamily: serif, fontSize: type.small, letterSpacing: 2.6, fontWeight: '700', textTransform: 'uppercase', marginTop: space.sm, ...TEXT_SHADOW },
   btnCol: { alignItems: 'center', width: 52 },
   btn: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', ...ICON_SHADOW },

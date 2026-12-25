@@ -21,11 +21,16 @@ const test = async (name, fn) => {
   catch (e) { results.push([name, 'FAIL ' + (process.env.DEBUG_E2E ? e.stack : e.message)]); }
   await ctx.close();
 };
+// First launch always shows onboarding (App.tsx: `onboarding !== 'done'`) before the feed or any tab exists --
+// true on web exactly as on native, and true in production exactly as in dev. A fresh Playwright context has
+// no stored "onboarded" pref, so every test here must dismiss it first or nothing past it is ever reachable.
+const dismissOnboarding = async (page) => { await page.getByLabel('Skip onboarding').click({ timeout: 20000 }); };
 
 await test('production home shows the empty state, never a sample video', async (page) => {
   const hits = [];
   page.on('request', (r) => { if (/youtube|ytimg|tiktok|facebook|instagram/.test(new URL(r.url()).hostname)) hits.push(r.url()); });
   await page.goto(url);
+  await dismissOnboarding(page);
   await page.getByText('New stories are on their way').waitFor({ timeout: 20000 });
   assert.ok(await page.getByRole('button', { name: 'Check again' }).isVisible());
   assert.equal(await page.getByText('Play video').count(), 0);
@@ -36,6 +41,7 @@ await test('production home shows the empty state, never a sample video', async 
 
 await test('every other area opens without sample content and without errors', async (page) => {
   await page.goto(url);
+  await dismissOnboarding(page);
   await page.getByText('New stories are on their way').waitFor({ timeout: 20000 });
   for (const tab of ['Discover', 'Saved', 'Settings', 'Bible', 'Daily Faith', 'Prayer', 'Journey']) {
     if (['Discover', 'Saved', 'Settings'].includes(tab)) { await page.getByRole('tab', { name: 'Home' }).click(); await page.getByRole('button', { name: tab, exact: true }).first().click(); }
@@ -50,6 +56,7 @@ await test('every other area opens without sample content and without errors', a
 
 await test('Daily Faith works with an empty catalog: a reading, five steps, a saved reflection, and it is still there after a reload', async (page) => {
   await page.goto(url);
+  await dismissOnboarding(page);
   await page.getByRole('tab', { name: /^Daily Faith/ }).click();
   await page.getByText('Five Minutes with God').first().waitFor({ timeout: 20000 });
   await page.getByText(/World English Bible \(WEB\), public domain/).first().waitFor({ timeout: 20000 });
@@ -72,6 +79,7 @@ await test('Daily Faith works with an empty catalog: a reading, five steps, a sa
 
 await test('the whole Bible reads from the first launch with no story published', async (page) => {
   await page.goto(url);
+  await dismissOnboarding(page);
   await page.getByRole('button', { name: 'Discover', exact: true }).first().click();
   await page.getByRole('tab', { name: 'Scripture' }).click();
   await page.getByRole('button', { name: 'Read Psalms' }).click();
@@ -82,6 +90,7 @@ await test('the whole Bible reads from the first launch with no story published'
 
 await test('Bible reader: search, highlight, bookmark and continue reading all persist across a reload, with no story published', async (page) => {
   await page.goto(url);
+  await dismissOnboarding(page);
   await page.getByRole('tab', { name: 'Bible' }).click();
   await page.getByLabel('Search the Bible').fill('valley of the shadow');
   await page.getByText('Psalms 23:4').first().waitFor({ timeout: 30000 });
