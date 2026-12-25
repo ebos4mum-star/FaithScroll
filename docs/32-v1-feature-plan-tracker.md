@@ -1479,3 +1479,34 @@ exists so a session on a different machine can resume with zero ambiguity, not b
    exact build preserved, it needs a separate, manual, non-git backup (e.g. copied to cloud storage) —
    this was not done as part of this checkpoint, since it is a large binary build artifact, not project
    source, and the instruction was to back up the repositories, not to add new tracked binaries.
+
+## Round 2 final delivery report (2026-12-25)
+
+The owner asked for a complete requirement-by-requirement account of what Round 2 actually delivered, with
+both this file and `docs/33-v1-final-delivery-report.md` updated, nothing unverified classified as verified,
+and nothing partial classified as complete. `docs/33` now carries that full account (this section is a
+pointer, not a duplicate, so the two files do not drift). All figures below were re-measured directly from
+the live code on 2026-12-25 (not carried over from memory of Round 2's own narrative above), via a one-off
+esbuild-bundled inspection script (not committed — scratch tooling only) plus `npx tsc --noEmit` and
+`npx jest`, immediately before writing this section:
+
+- `GEO_PLACES` registry: **36** places (confirmed: `allGeoNodes()` and `mappableGeoNodes()` both return 36;
+  `geoCoverage()` reports 31/31 of `HISTORICAL_ASSETS`' own real geo references resolved, 0 unresolved).
+- `JOURNEYS`: **13** entries (12 original + Daniel and the Exile), **703 total stops** across all 13
+  (footsteps-of-jesus 41, moses-and-the-exodus 30, journey-of-abraham 14, pauls-missionary-journeys 21,
+  kingdom-of-david 21, seven-churches-of-revelation 7, women-of-the-bible 30, journey-of-joseph 14,
+  miracles-of-jesus 30, genesis-to-revelation 366, bibles-big-story 90, parables-of-jesus 30, daniel-and-
+  the-exile 9).
+- `HISTORICAL_ASSETS`: **60** (unchanged from Round 1 — no sourcing resumed this round, by design), of
+  which **42** carry at least one `relatedLocationIds` entry.
+- `LIFE_TOPICS`: **20**. `HERITAGE_REGIONS`: **5**. `HERITAGE_SITES` (Christianity Around the World
+  entries): **11**. For Your Heart `TOPICS`: **42**, backed by **210** `DRAFT_CARDS`.
+- Tests: `npx tsc --noEmit` clean; `npx jest` — **77 suites / 1360 tests passing**, re-run and confirmed
+  immediately before this report was written (not assumed from the earlier Round 2 narrative).
+- Local HEAD and `origin/claude/beautiful-einstein-hetdn8` HEAD both confirmed identical at
+  `b1c79257f31572eda6ef50a04dd611ea90958878` before this section was written (the commit already pushed
+  for Round 2's code changes); see the end of `docs/33` for the final hash check after this documentation
+  commit lands.
+
+See `docs/33-v1-final-delivery-report.md` for the full section-by-section account against all 9 of the
+owner's requested report areas.
