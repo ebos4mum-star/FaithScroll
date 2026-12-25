@@ -31,7 +31,10 @@ function Harness({ selected = 'home', onSelect = () => {} }: { selected?: string
   );
 }
 
-const scrollTo = async (y: number) => act(async () => { fireEvent.scroll(screen.getByTestId('scroller'), { nativeEvent: { contentOffset: { y } } }); await jest.advanceTimersByTimeAsync(300); });
+// A quick scroll, advancing fake timers only slightly -- well under the bottom capsule's inactivity-expand
+// delay (300ms) -- so several calls in a row simulate one continuous gesture rather than each one individually
+// triggering the capsule's own re-expand before the next assertion runs.
+const scrollTo = async (y: number) => act(async () => { fireEvent.scroll(screen.getByTestId('scroller'), { nativeEvent: { contentOffset: { y } } }); await jest.advanceTimersByTimeAsync(20); });
 
 describe('FloatingTabBar (docs/32: "FaithScroll Morphing Glass Navigator")', () => {
   beforeEach(() => {

@@ -34,9 +34,6 @@ function Harness({ pinned }: { pinned?: boolean } = {}) {
 // A scroll past the hysteresis threshold starts an Animated.timing transition (220ms); advancing fake timers
 // past that settles it before the assertion, the same as waiting for the real animation to finish on a device.
 const scrollTo = async (y: number) => act(async () => { fireEvent.scroll(screen.getByTestId('scroller'), { nativeEvent: { contentOffset: { y } } }); await jest.advanceTimersByTimeAsync(300); });
-/** Simulates a drag or its momentum actually stopping -- the moment that settles the bottom capsule's
- * continuous morph progress to its nearest stable end. */
-const endScroll = async () => act(async () => { fireEvent(screen.getByTestId('scroller'), 'scrollEndDrag', { nativeEvent: {} }); await jest.advanceTimersByTimeAsync(300); });
 const morphPct = () => Number(String(screen.getByTestId('morph').props.children).replace('morph-', ''));
 
 describe('scroll-aware collapsible navigation (docs/32 design modernization: "inspired by the X iOS app")', () => {
@@ -153,89 +150,147 @@ describe('scroll-aware collapsible navigation (docs/32 design modernization: "in
     });
   });
 
-  describe('the morphing bottom capsule\'s continuous progress (docs/32: "FaithScroll Morphing Glass Navigator")', () => {
-    it('a scroll partway through the morph range produces an intermediate progress, not a binary flip', async () => {
+  describe('the morphing bottom capsule\'s activity-based progress (docs/32: "bidirectional navigator collapse" correction)', () => {
+    // A quick scroll, advancing fake timers only slightly -- well under INACTIVITY_MS (300ms) -- so several in
+    // a row simulate one continuous gesture rather than each individually triggering the inactivity expand.
+    const scrollActivity = async (y: number) => act(async () => { fireEvent.scroll(screen.getByTestId('scroller'), { nativeEvent: { contentOffset: { y } } }); await jest.advanceTimersByTimeAsync(20); });
+    // Past INACTIVITY_MS and the subsequent 220ms expand animation, with margin -- simulates scrolling having
+    // genuinely stopped.
+    const waitForExpand = async () => act(async () => { await jest.advanceTimersByTimeAsync(600); });
+
+    it('scrolling DOWN collapses the navigator', async () => {
       await render(<Harness />);
-      await scrollTo(10);
-      await scrollTo(58); // +48 net, exactly half of MORPH_RANGE (96)
-      expect(morphPct()).toBe(50);
+      await scrollActivity(10);
+      await scrollActivity(70); // +60, downward
+      expect(morphPct()).toBeGreaterThan(0);
     });
 
-    it('reversing direction mid-collapse continues the SAME progress back toward 0, not a fresh restart', async () => {
+    it('scrolling UP also collapses the navigator -- direction does not determine expand vs. collapse', async () => {
       await render(<Harness />);
-      await scrollTo(10);
-      await scrollTo(70); // +60 net -> 60/96 = 62.5%, rounds to 63
-      expect(morphPct()).toBe(63);
-      await scrollTo(50); // -20 -> net 40/96 = 41.7%, continuing down from 63%, never passing through 0
-      expect(morphPct()).toBe(42);
+      await scrollActivity(500);
+      await scrollActivity(430); // -70, upward
+      expect(morphPct()).toBeGreaterThan(0);
     });
 
-    it('a single large jump (overscroll bounce or a programmatic scrollTo) does not move the morph either', async () => {
+    it('reversing direction mid-collapse keeps it collapsing further, never flickers it back open', async () => {
       await render(<Harness />);
-      await scrollTo(10);
-      await scrollTo(500);
+      await scrollActivity(10);
+      await scrollActivity(60); // +50 down
+      const afterDown = morphPct();
+      expect(afterDown).toBeGreaterThan(0);
+      await scrollActivity(20); // -40 up: direction reversed, but still collapsing
+      expect(morphPct()).toBeGreaterThan(afterDown);
+    });
+
+    it('rapidly alternating up and down only ever collapses further, never expands mid-gesture', async () => {
+      await render(<Harness />);
+      await scrollActivity(50);
+      let last = morphPct();
+      for (const y of [80, 40, 90, 30, 100, 20]) {
+        await scrollActivity(y);
+        const now = morphPct();
+        expect(now).toBeGreaterThanOrEqual(last);
+        last = now;
+      }
+    });
+
+    it('continuing to scroll keeps it collapsed, and it reaches fully collapsed with enough net activity', async () => {
+      await render(<Harness />);
+      await scrollActivity(10);
+      await scrollActivity(70); // +60
+      await scrollActivity(130); // +60 more (still well past the top zone): enough net activity to fully collapse
+      expect(morphPct()).toBe(100);
+      expect(isMorphCollapsed()).toBe(true);
+    });
+
+    it('a single large jump (overscroll bounce or a programmatic scrollTo) does not move the morph', async () => {
+      await render(<Harness />);
+      await scrollActivity(10);
+      await scrollActivity(500);
       expect(morphPct()).toBe(0);
     });
 
     it('is always fully expanded within the top zone, regardless of direction', async () => {
       await render(<Harness />);
-      await scrollTo(10);
-      await scrollTo(70);
+      await scrollActivity(10);
+      await scrollActivity(70);
       expect(morphPct()).toBeGreaterThan(0);
-      await scrollTo(5);
+      await scrollActivity(5);
       expect(morphPct()).toBe(0);
     });
 
-    it('settling after a scroll ends snaps to the nearer stable end -- past the midpoint settles fully collapsed', async () => {
+    it('stopping mid-content (not just after momentum) smoothly expands once scrolling has been inactive', async () => {
       await render(<Harness />);
-      await scrollTo(10);
-      await scrollTo(70); // 63%, past the midpoint
-      await endScroll();
-      expect(morphPct()).toBe(100);
-      expect(isMorphCollapsed()).toBe(true);
-    });
-
-    it('settling after a scroll ends snaps to the nearer stable end -- short of the midpoint settles fully expanded', async () => {
-      await render(<Harness />);
-      await scrollTo(10);
-      await scrollTo(40); // +30 net -> 31%, short of the midpoint
-      await endScroll();
+      await scrollActivity(10);
+      await scrollActivity(70);
+      expect(morphPct()).toBeGreaterThan(0);
+      await waitForExpand();
       expect(morphPct()).toBe(0);
       expect(isMorphCollapsed()).toBe(false);
     });
 
-    it('"fully collapsed" only becomes true once settled, never during a still-reversible partial drag', async () => {
+    it('resuming scrolling during expansion cancels it and reverses smoothly from its current progress, not from 0', async () => {
       await render(<Harness />);
-      await scrollTo(10);
-      await scrollTo(70); // 63%, well short of 100, not yet settled
+      await scrollActivity(10);
+      await scrollActivity(106); // fully collapsed
+      expect(morphPct()).toBe(100);
+      // Let the inactivity timer fire and the expand animation begin, but not finish.
+      await act(async () => { await jest.advanceTimersByTimeAsync(320); });
+      const midExpand = morphPct();
+      expect(midExpand).toBeLessThan(100); // the expand has genuinely started
+      expect(midExpand).toBeGreaterThan(0); // but has not finished
+      // Scrolling resumes: this must cancel the in-flight expand and continue collapsing from HERE, not from 0.
+      await scrollActivity(130); // +24
+      expect(morphPct()).toBeGreaterThan(midExpand);
+    });
+
+    it('"fully collapsed" only becomes true once progress actually reaches the boundary', async () => {
+      await render(<Harness />);
+      await scrollActivity(10);
+      await scrollActivity(70); // well short of fully collapsed
       expect(isMorphCollapsed()).toBe(false);
-      await scrollTo(106); // net 96/96 -> 100%, the capsule itself (not merely the settle step) can reach 100 directly
+      await scrollActivity(130); // +60 more
       expect(morphPct()).toBe(100);
       expect(isMorphCollapsed()).toBe(true);
     });
 
-    it('expandMorphNav() smoothly reopens the capsule, e.g. a tap on the collapsed capsule, without needing a scroll', async () => {
+    it('expandMorphNav() (tapping the collapsed capsule) reopens it smoothly without needing a scroll', async () => {
       await render(<Harness />);
-      await scrollTo(10);
-      await scrollTo(106);
+      await scrollActivity(10);
+      await scrollActivity(70);
+      await scrollActivity(130);
       expect(morphPct()).toBe(100);
       await act(async () => { expandMorphNav(); await jest.advanceTimersByTimeAsync(300); });
       expect(morphPct()).toBe(0);
       expect(isMorphCollapsed()).toBe(false);
     });
 
+    it('a manual expand ignores residual momentum scroll events for a brief grace period, then resumes normally', async () => {
+      await render(<Harness />);
+      await scrollActivity(10);
+      await scrollActivity(70);
+      await scrollActivity(130);
+      await act(async () => { expandMorphNav(); await jest.advanceTimersByTimeAsync(300); });
+      expect(morphPct()).toBe(0);
+      await scrollActivity(150); // a residual momentum event, immediately after the tap
+      expect(morphPct()).toBe(0); // ignored -- did not re-collapse the capsule the user just asked to see
+      await act(async () => { await jest.advanceTimersByTimeAsync(450); }); // past the grace period
+      await scrollActivity(220);
+      expect(morphPct()).toBeGreaterThan(0); // a genuinely new scroll, after the grace period, works normally
+    });
+
     it('a pinned screen (Settings, active prayer entry) holds the capsule fully expanded regardless of scrolling', async () => {
       await render(<Harness pinned />);
-      await scrollTo(10);
-      await scrollTo(600);
+      await scrollActivity(10);
+      await scrollActivity(600);
       expect(morphPct()).toBe(0);
     });
 
     it('Reduce Motion keeps the capsule fully expanded rather than morphing it', async () => {
       mockReducedMotion = true;
       await render(<Harness />);
-      await scrollTo(10);
-      await scrollTo(600);
+      await scrollActivity(10);
+      await scrollActivity(600);
       expect(morphPct()).toBe(0);
     });
   });

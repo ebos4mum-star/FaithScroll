@@ -610,6 +610,32 @@ attempted a fourth time, with a slower multi-step drag built from lower-level mo
 reproducible in this environment (no `onScroll` event reaches that FlatList at all under simulated gestures
 here), honestly documented rather than claimed, alongside manual on-device testing instructions.
 
+## 11. Bidirectional navigator collapse (correction to section 10)
+The owner judged section 10's shipped behavior incorrect: the capsule collapsed only on a downward scroll and
+expanded on an upward one, so scroll *direction* decided its state -- the owner's correction: "scroll direction
+must NOT determine whether the navigator expands or collapses. Scrolling activity determines its state." This
+refactors section 10's own `scrollNav.ts` controller (not a new one): both scroll directions, and any rapid
+alternation between them, now only ever collapse the capsule further, never flicker it back open, by tracking
+scroll magnitude (`Math.abs(dy)`) instead of signed, direction-sensitive accumulation. Expansion is no longer
+tied to a scroll-end/settle event at all -- it is purely inactivity-based, via a `setTimeout`-driven
+`scheduleExpand()` (300ms, the owner's own suggested value) armed on every real scroll event and cancelled the
+instant another one arrives; if a scroll resumes while the capsule is already mid-expand, the in-flight
+animation is stopped and collapsing continues smoothly from wherever it had actually reached, never from a
+restart. A manual tap-to-expand now also opens a brief (400ms) grace window so a few trailing momentum events
+from the gesture already in flight before the tap cannot immediately re-collapse the capsule the user just
+asked to see. The glass appearance, capsule geometry, active-destination anchoring, the header's own
+independent retract system, Reduce Motion, safe areas, screen-level pin policy and the keyboard lock are all
+unchanged. Full detail, including the exact mechanism and every test rewritten, in `docs/32`'s "Priority 4,
+part 10".
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 81/81 suites, 1412/1412 tests passing (the morph describe
+block grew from 9 to 16 tests); production bundle rebuilt fresh and the isolation check passed (89 files, 835
+markers); a short screen recording demonstrating both directions independently, plus rapid alternation and
+stop-to-expand, was sent to the owner. The Home Reel feed's own paging swipe remains unverifiable by simulated
+gesture in this environment, unchanged from section 10 -- not re-attempted here since nothing about this
+correction touches that pre-existing limitation.
+
 ## Next step
-TestFlight feedback remains the plan's final, explicitly deferred phase. This report marks the Round 3
-stopping point; no further phase was started.
+TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign was explicitly
+deferred by the owner's own closing instruction on this correction and was not started. This report marks the
+Round 3 stopping point; no further phase was started.

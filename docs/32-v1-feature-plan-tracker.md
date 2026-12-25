@@ -2292,3 +2292,104 @@ Verification: `npx tsc --noEmit` clean; `npx jest` 81/81 suites, 1408/1408 tests
 `scrollNav.test.tsx`, 4 in the new `FloatingTabBar.test.tsx`); production bundle rebuilt and
 `node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835 markers); local and remote commit
 hashes verified to match after pushing (below).
+
+### Priority 4, part 10 — Bidirectional navigator collapse (correction to part 9)
+
+Status: **Done.** The owner judged part 9's shipped behavior incorrect: the capsule collapsed only when
+scrolling down and expanded when scrolling up, i.e. scroll *direction* decided its state. The owner's
+correction: "scroll direction must NOT determine whether the navigator expands or collapses. Scrolling
+activity determines its state" -- both directions must collapse it, reversing direction mid-gesture must keep
+it collapsing (never flicker open), and the ONLY way it re-expands is a short period (~300ms) of genuine
+inactivity, cancelable the instant scrolling resumes in either direction. This is a refactor of part 9's own
+`scrollNav.ts` controller, not a new one, and preserves everything part 9 built except the specific
+direction/threshold-based rule it asked to replace: the glass appearance, capsule geometry, active-destination
+anchoring, `FloatingTabBar.tsx`'s rendering, the header's own independent `navCollapse` retract system, the
+native/JS-driver-mixing fix, `usePinnedNav`, Reduce Motion, safe areas and the keyboard lock are all untouched.
+
+**What changed, and why** (`src/nav/scrollNav.ts`): the old `morphAccum` was a *signed, direction-sensitive*
+accumulator -- scrolling down added to it, scrolling up subtracted, so reversing direction literally drove
+progress back toward 0 (expanded). The fix replaces this with magnitude-only tracking: every real scroll
+event now moves the capsule toward collapsed by `Math.abs(dy) / MORPH_RANGE` regardless of sign, so both
+directions -- and any alternation between them -- can only ever push it further toward collapsed, never back
+toward expanded. A permanent module-level `navMorph.addListener` mirrors the animated value's own current
+number into a plain `currentMorph` variable (safe because `navMorph` is always JS-driven), so this magnitude
+delta can be added to wherever the capsule actually is, including mid-animation.
+
+Expansion is no longer threshold-based ("settle to the nearer stable end on scroll-end") at all -- it is now
+purely inactivity-based. A new `scheduleExpand()` arms a `setTimeout` (`INACTIVITY_MS = 300`, the owner's own
+suggested starting value) every time a real scroll event is processed, cleared and re-armed on every
+subsequent one; if it ever fires uninterrupted, it calls the existing `expandMorph()` to animate smoothly back
+to 0. `cancelPendingExpand()` -- called at the start of every real scroll event, before the new collapse delta
+is applied -- stops both the pending timer AND, if the capsule was already mid-expand when scrolling resumed,
+the in-flight `Animated.timing` itself via `.stop()`. Since `Animated.Value.stop()` leaves the value at
+wherever the animation had actually reached (not at 0 or at its target), and `currentMorph` mirrors that same
+value via the listener, a scroll that interrupts an in-progress expand resumes collapsing from exactly that
+point -- "reverse the animation smoothly from its current progress," not a restart, and not a visible jump.
+`onScrollEndDrag`/`onMomentumScrollEnd` no longer run the old nearest-stable-end settle logic; they now just
+call `scheduleExpand()` too, as a harmless safety net alongside the one already armed by `onScroll` itself, in
+case a platform ever fails to deliver one final `onScroll` after the gesture truly stops.
+
+**Manual expansion, section 5's new nuance**: tapping the collapsed capsule (`expandMorphNav()`) already
+expanded it in part 9; the owner's correction adds "allow the user to select another destination without the
+capsule immediately collapsing because of residual momentum events." A new `manualExpandUntil` (epoch ms, a
+400ms grace window) is set the instant `expandMorphNav()` runs; `reportScrollY` ignores any scroll activity
+until that window elapses (while still recording `lastY` so the very next genuine scroll afterward computes a
+correct, non-spurious delta rather than one huge jump). This is deliberately short -- long enough to absorb a
+few trailing momentum-deceleration scroll events from the gesture already in flight before the tap, short
+enough that a user's own next real scroll (not just a second tap on a different destination, which calls
+`showNav()` immediately regardless) still collapses the capsule normally afterward. `showNav()` (tab switch,
+a pinned screen mounting) now also clears this grace window, so stale state from a tap on one screen cannot
+leak into a freshly switched-to tab.
+
+The top-zone override (always fully expanded within `TOP_ZONE` (16px) of the very start of the content) is
+unchanged -- it is a *position*, not a *direction*, rule, so it does not conflict with "direction must not
+decide expand vs. collapse," and the owner's correction never asked to remove it.
+
+**Tests rewritten** (`__tests__/scrollNav.test.tsx`'s "morphing bottom capsule" describe block, now titled for
+the new model): the old direction/threshold-based tests (reversal resuming toward 0, settling to the nearer
+stable end) directly encoded the behavior being corrected and were replaced, not merely extended, with 16 new
+tests: scrolling down collapses it; scrolling up *also* collapses it; reversing direction mid-collapse keeps
+collapsing further, never flickers back; rapid alternation only ever moves toward collapsed, checked across
+six alternating deltas in one gesture; continuing to scroll with enough net activity reaches fully collapsed
+regardless of direction mix; a single large jump (overscroll/programmatic) is still ignored; the top zone
+still always forces full expansion; stopping scrolling mid-content (not only after momentum) smoothly expands
+once genuinely inactive; resuming scrolling during an in-progress expand cancels it and continues collapsing
+from its current (not its starting) progress -- asserted numerically, not just as a boolean; "fully collapsed"
+only becomes true once progress actually reaches the boundary; `expandMorphNav()` still reopens it smoothly
+without a scroll; a new test for the manual-expand grace window (a residual scroll immediately after a tap is
+ignored, a genuine scroll after the grace period is not); the pinned-screen and Reduce-Motion cases are
+unchanged. A quick-scroll test helper (`scrollActivity`, ~20ms fake-timer advance per event) was introduced
+alongside the existing `scrollTo` (300ms advance, still used by the header-only tests above in the same file)
+specifically because the new inactivity timer means a 300ms advance after every single scroll would trigger
+the re-expand before the very next assertion -- the two helpers are not interchangeable and are used for
+deliberately different purposes within the same file. `showNav()` was also found to need an explicit
+`manualExpandUntil = 0` reset for test isolation (real `Date.now()`, mirrored faithfully by Jest's modern fake
+timers, otherwise could leak a still-future grace window from one test into the next).
+
+`__tests__/FloatingTabBar.test.tsx`'s own `scrollTo` helper's advance was reduced from 300ms to 20ms for the
+same reason (its existing assertions about progressive/full collapse were being defeated by the capsule
+auto-expanding mid-test before they ran); no assertions in that file needed to change otherwise, since none of
+them depended on the specific direction-based mechanics being corrected.
+
+**On-device verification** (iOS Simulator, `FaithScroll-iPhone`): on the Bible reader (Philippians 1,
+a genuine `ScrollView`), confirmed scrolling down collapses the capsule to a centered "Bible" pill; confirmed
+scrolling back up *while still mid-content* (away from the top zone, to isolate this from the pre-existing
+top-zone-always-expands override) keeps it collapsed rather than reopening it; confirmed continuing to scroll
+down, then rapidly alternating drag direction several times in a row, never flickered it open mid-gesture;
+confirmed stopping and waiting lets it smoothly re-expand; confirmed scrolling down again, waiting briefly
+(less than the 300ms inactivity delay) so the expand animation had just begun, then resuming a scroll kept it
+collapsed rather than snapping back open or restarting from 0; confirmed tapping the collapsed capsule
+reopens it with the reading position completely undisturbed. Repeated the core scroll-down/scroll-up-stays-
+collapsed/anchoring check on the Daily Faith screen (right-anchored capsule) with the same result. A short
+screen recording (`bidirectional-demo.mov`) demonstrating both directions independently, plus the rapid-
+alternation and stop-to-expand behavior, was sent to the owner for review. The Home Reel feed's own paging
+swipe remains unverifiable by simulated gesture in this environment (the same pre-existing, already-documented
+limitation from part 9 and earlier in this session -- not re-attempted again here since nothing about this
+correction changes that gesture-delivery limitation).
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 81/81 suites, 1412/1412 tests passing (4 net new: the
+morph describe block grew from 9 to 16 tests, 7 net added, offset by no removals elsewhere; totals above
+reflect the actual counted run); production bundle rebuilt fresh (`node scripts/build-web.mjs --out dist-prod`)
+and `node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835 markers); local and remote
+commit hashes verified to match after pushing (below). The Home redesign was explicitly deferred by the
+owner's own closing instruction and was not started.

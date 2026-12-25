@@ -30,10 +30,12 @@ export const navMorph = new Animated.Value(0);
  * hand tremor or a single momentum tick from flickering it. Direction reversing resets the count immediately,
  * which is what lets a user restore the nav with a small reverse scroll rather than needing to reach the top. */
 const TOGGLE_DISTANCE = 24;
-/** Net scroll, in px, over which the bottom capsule's morph progress travels from 0 to 1. Unlike
- * `TOGGLE_DISTANCE` above (a threshold that triggers a binary flip), this is a continuous range: every px of
- * net scroll moves `navMorph` by `1 / MORPH_RANGE` in either direction, so the capsule tracks the user's
- * finger directly rather than snapping. */
+/** Net scroll magnitude, in px, over which the bottom capsule's morph progress travels from 0 to 1. Unlike
+ * `TOGGLE_DISTANCE` above (a threshold that triggers a binary flip), this is a continuous range -- but unlike
+ * the first pass of this capsule, it is driven by the ABSOLUTE value of each scroll delta, not its signed
+ * direction (design correction: "scroll direction must not determine whether the navigator expands or
+ * collapses -- scrolling activity determines its state"), so scrolling up and scrolling down both collapse it,
+ * and alternating rapidly between them can only ever collapse it further, never flicker it back open. */
 const MORPH_RANGE = 96;
 /** Always shown within this many px of the very start of the content, regardless of direction. */
 const TOP_ZONE = 16;
@@ -41,16 +43,19 @@ const TOP_ZONE = 16;
  * (e.g. `scrollTo`), not a real swipe, and is ignored rather than counted toward the hysteresis. */
 const SPIKE_IGNORE = 140;
 const DURATION = 220;
+/** How long scrolling must have stopped before the capsule smoothly re-expands (design correction, section 2:
+ * "use a short inactivity delay, initially around 300ms"). Reset on every real scroll event, so continuous or
+ * momentum scrolling -- any activity at all -- keeps deferring it indefinitely. */
+const INACTIVITY_MS = 300;
+/** After a manual tap-to-expand (`expandMorphNav`), residual momentum events from the gesture that was already
+ * in flight before the tap must not immediately re-collapse the capsule the user just asked to see (design
+ * correction, section 5). Scrolling is ignored for this long afterward; a genuinely new scroll starts normally
+ * once it elapses. */
+const MANUAL_EXPAND_GRACE_MS = 400;
 
 let collapsed = false;
 let accum = 0;
 let lastY = 0;
-/** 0..MORPH_RANGE, the bottom capsule's own continuous scroll accumulator -- unlike `accum` above (which
- * resets to 0 the instant direction reverses, because it only needs to detect a threshold crossing), this one
- * is clamped, not reset, on reversal: scrolling up from a partly-collapsed state must continue the SAME
- * progress back toward 0, not restart a fresh countdown, which is what lets a reversal mid-collapse reverse
- * the animation from its current point rather than from the beginning. */
-let morphAccum = 0;
 /** True only once the capsule has fully settled at progress 1 (not merely mid-drag) -- gates the inactive
  * destinations' accessibility hiding, which must not flicker on/off during a partial, still-reversible drag. */
 let morphCollapsed = false;
@@ -60,6 +65,20 @@ function setMorphCollapsed(v: boolean) {
   morphCollapsed = v;
   morphListeners.forEach((l) => l(v));
 }
+/** `navMorph`'s own current numeric value, mirrored here via a permanent listener (registered once below, at
+ * module scope, independent of any component) rather than read from a private internal: `navMorph` is always
+ * JS-driven (`useNativeDriver: false`), so its `addListener` callback reliably fires on every update, whether
+ * from a direct `.setValue()` (live scroll tracking) or a running `Animated.timing` (the inactivity expand). */
+let currentMorph = 0;
+navMorph.addListener(({ value }) => { currentMorph = value; });
+/** The pending (or in-flight) inactivity-triggered expand, so a resumed scroll can cancel it outright --
+ * "cancel any pending expansion immediately when scrolling resumes" -- and so the next collapse resumes
+ * tracking from wherever the capsule actually is if it was stopped mid-expand, not from a stale value. */
+let expandTimer: ReturnType<typeof setTimeout> | null = null;
+let expandAnim: Animated.CompositeAnimation | null = null;
+/** Epoch ms until which scroll-driven collapsing is suspended after a manual tap-to-expand -- see
+ * `MANUAL_EXPAND_GRACE_MS`. */
+let manualExpandUntil = 0;
 /** While true (a form/text input is focused), scroll-driven collapsing is suspended and the nav is held
  * shown -- "keep essential controls accessible during reading, editing and form interactions." */
 let keyboardLock = false;
@@ -87,25 +106,46 @@ function animateTo(next: boolean, reduceMotion: boolean) {
   Animated.timing(navCollapse, { toValue: next ? 1 : 0, duration: DURATION, useNativeDriver: true }).start();
 }
 
-function animateMorphTo(target: 0 | 1, reduceMotion: boolean) {
-  morphAccum = target * MORPH_RANGE;
-  setMorphCollapsed(target === 1);
-  if (reduceMotion) { navMorph.setValue(target); return; }
-  Animated.timing(navMorph, { toValue: target, duration: DURATION, useNativeDriver: false }).start();
+/** Cancels a pending or in-flight inactivity-triggered expand outright -- "cancel any pending expansion
+ * immediately when scrolling resumes" (design correction, section 2). Stopping a running `Animated.timing`
+ * leaves `navMorph` (and so `currentMorph`, via the listener above) at wherever it had animated to so far, not
+ * at its target, so a scroll that resumes mid-expand correctly continues collapsing from that same point
+ * rather than jumping. */
+function cancelPendingExpand(): void {
+  if (expandTimer) { clearTimeout(expandTimer); expandTimer = null; }
+  if (expandAnim) { expandAnim.stop(); expandAnim = null; }
 }
 
-/** Expands the bottom capsule back to full width without touching the header, without navigating and without
- * resetting a screen's own scroll position -- used both by `showNav` (tab switch, pin, keyboard) and by
- * tapping the collapsed capsule itself (section 7 of the morphing-navigator spec). */
 function expandMorph(reduceMotion: boolean) {
-  animateMorphTo(0, reduceMotion);
+  cancelPendingExpand();
+  setMorphCollapsed(false);
+  if (reduceMotion) { navMorph.setValue(0); return; }
+  const anim = Animated.timing(navMorph, { toValue: 0, duration: DURATION, useNativeDriver: false });
+  expandAnim = anim;
+  anim.start(() => { if (expandAnim === anim) expandAnim = null; });
+}
+
+/** Schedules the capsule to smoothly re-expand once scrolling has been inactive for `INACTIVITY_MS` -- the
+ * ONLY way the capsule expands under the design correction (never direction, only activity/inactivity).
+ * Replaces any previously pending expand, which is exactly "resets the count" every time real scroll activity
+ * is seen. */
+function scheduleExpand(reduceMotion: boolean): void {
+  if (expandTimer) clearTimeout(expandTimer);
+  expandTimer = setTimeout(() => {
+    expandTimer = null;
+    if (keyboardLock || pinCount > 0) return;
+    expandMorph(reduceMotion);
+  }, INACTIVITY_MS);
 }
 
 /** Tapping the collapsed bottom capsule's lone visible (active) destination must expand it back to full width,
  * revealing the other two, rather than reselecting the already-active tab -- "do not reload the active screen,
  * do not reset the scroll position." Exported standalone (not only via `showNav`) because this interaction is
- * about the capsule alone; the header's own retract state is untouched. */
+ * about the capsule alone; the header's own retract state is untouched. Also opens a brief grace window (see
+ * `MANUAL_EXPAND_GRACE_MS`) so trailing momentum events from the gesture already in flight before the tap
+ * cannot immediately re-collapse the capsule the user just asked to see. */
 export function expandMorphNav(): void {
+  manualExpandUntil = Date.now() + MANUAL_EXPAND_GRACE_MS;
   expandMorph(false);
 }
 
@@ -119,12 +159,13 @@ export function isMorphCollapsed(): boolean {
  * when switching tabs") and when a text field gains focus. Safe to call with reduce motion on or off. */
 export function showNav(reduceMotion = false): void {
   accum = 0;
+  manualExpandUntil = 0;
   animateTo(false, reduceMotion);
   // Always instant for the morph, regardless of `reduceMotion`: every current caller (tab switch, a pinned
   // screen mounting) is a moment the active destination's own index may just have changed, and animating the
   // capsule open from its last (now stale) collapsed position would visibly snap to the NEW tab's narrow slot
-  // first, then bloom outward -- jarring. An instant reset avoids that; ordinary scroll-driven settling
-  // (`settleMorph`) still animates normally.
+  // first, then bloom outward -- jarring. An instant reset avoids that; the ordinary inactivity-triggered
+  // expand (`scheduleExpand`) still animates normally. `expandMorph` itself cancels any pending one.
   expandMorph(true);
 }
 
@@ -139,35 +180,29 @@ function reportScrollY(y: number, reduceMotion: boolean): void {
   if (keyboardLock || pinCount > 0) return;
   if (y <= TOP_ZONE) {
     accum = 0; lastY = y; animateTo(false, reduceMotion);
-    morphAccum = 0; setMorphCollapsed(false); navMorph.setValue(0);
+    cancelPendingExpand(); setMorphCollapsed(false); navMorph.setValue(0);
     return;
   }
   const dy = y - lastY;
   lastY = y;
   if (Math.abs(dy) > SPIKE_IGNORE) { accum = 0; return; } // overscroll bounce or a non-user jump: not a real swipe
+  if (Date.now() < manualExpandUntil) return; // residual momentum right after a manual tap-to-expand: ignored
   if ((dy > 0 && accum < 0) || (dy < 0 && accum > 0)) accum = 0; // direction reversed: hysteresis restarts
   accum += dy;
   if (accum > TOGGLE_DISTANCE) { animateTo(true, reduceMotion); accum = 0; }
   else if (accum < -TOGGLE_DISTANCE) { animateTo(false, reduceMotion); accum = 0; }
 
-  // The bottom capsule's own progress: driven directly and continuously by the same scroll delta, clamped to
-  // [0, MORPH_RANGE] -- not reset on reversal (unlike `accum` above), so scrolling back up resumes expanding
-  // from wherever the capsule currently is, rather than restarting a countdown from the beginning.
-  morphAccum = Math.max(0, Math.min(MORPH_RANGE, morphAccum + dy));
-  navMorph.setValue(morphAccum / MORPH_RANGE);
-  // A live drag that reaches the clamped boundary IS already stable (scrolling further the same direction
-  // cannot push it past 0 or MORPH_RANGE), so the inactive destinations' accessibility hiding can engage right
-  // away rather than waiting for a separate settle step -- only an in-between value stays "not yet settled."
-  setMorphCollapsed(morphAccum >= MORPH_RANGE);
-}
-
-/** Called when a scroll gesture ends (`onScrollEndDrag`/`onMomentumScrollEnd`) -- settles the capsule's
- * continuous progress into whichever stable end (fully expanded or fully collapsed) it was closer to, the
- * "subtle hysteresis" that prevents it from being left stranded at some arbitrary intermediate width. */
-function settleMorph(reduceMotion: boolean): void {
-  if (keyboardLock || pinCount > 0) return;
-  const progress = morphAccum / MORPH_RANGE;
-  animateMorphTo(progress > 0.5 ? 1 : 0, reduceMotion);
+  // The bottom capsule's own progress: driven by the MAGNITUDE of scroll activity, not its direction (design
+  // correction -- "use the magnitude of scroll movement, rather than its positive or negative direction").
+  // Any real scroll, either way, only ever pushes this toward fully collapsed; it is cancelled by `scheduleExpand`
+  // below the instant activity stops, never by scrolling the other way.
+  cancelPendingExpand();
+  navMorph.setValue(Math.min(1, currentMorph + Math.abs(dy) / MORPH_RANGE));
+  // The clamped boundary IS already stable (further scroll activity cannot push it past 1), so the inactive
+  // destinations' accessibility hiding can engage right away rather than waiting for a separate settle step --
+  // only an in-between value stays "not yet settled."
+  setMorphCollapsed(currentMorph >= 1);
+  scheduleExpand(reduceMotion);
 }
 
 if (Platform.OS !== 'web') {
@@ -187,11 +222,12 @@ export function useCollapsibleNavScroll() {
       if (reduceMotion) return;
       reportScrollY(e.nativeEvent.contentOffset.y, false);
     },
-    // Settles the bottom capsule's continuous progress to its nearest stable end once a drag or its momentum
-    // actually stops -- "when scrolling settles, smoothly settle the navigator into an appropriate stable
-    // expanded or collapsed state." Harmless no-ops while Reduce Motion is on (progress never left 0).
-    onScrollEndDrag: () => { if (!reduceMotion) settleMorph(false); },
-    onMomentumScrollEnd: () => { if (!reduceMotion) settleMorph(false); },
+    // A safety net alongside the inactivity timer `onScroll` already schedules on every real scroll event: if
+    // this fires with no further `onScroll` behind it (the gesture is already at rest), the timer is already
+    // running and this is a no-op; if the platform ever fails to deliver a final `onScroll`, this still gets
+    // the expand scheduled. Harmless while Reduce Motion is on (progress never left 0, nothing to expand).
+    onScrollEndDrag: () => { if (!reduceMotion) scheduleExpand(false); },
+    onMomentumScrollEnd: () => { if (!reduceMotion) scheduleExpand(false); },
     scrollEventThrottle: 16,
   };
 }
