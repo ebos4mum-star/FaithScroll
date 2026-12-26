@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
 import { POSTS } from '../data/posts';
@@ -16,7 +16,7 @@ import { BackBar, Button, Card, Empty, Eyebrow, Page, ScreenTitle, Section, Skel
 import { Icon } from '../ui/Icon';
 import { PassageReader } from '../scripture/PassageReader';
 import { Column, Para, PrayerBlock, PubSection, ReflectionPanel } from '../feed/Publication';
-import { FadeIn, haptic } from '../ui/motion';
+import { FadeIn, PressableScale, haptic, useReducedMotion } from '../ui/motion';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 import { PUBLISHED_JOURNEYS, journeyById } from '../pilgrimage/journeys';
 import { journeyCompletion, loadPilgrimage } from '../pilgrimage/progress';
@@ -179,28 +179,42 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const niceDate = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  const phase: RitualPhase = hour < 11 ? 'morning' : hour < 18 ? 'day' : 'evening';
 
   return (
     <Page>
       <Column>
-      <View style={st.welcome}>
-        <Eyebrow>Five Minutes with God</Eyebrow>
-        <Text style={st.greet} accessibilityRole="header">{doneCount === 0 ? greeting : done ? 'Thank you for this time' : 'Welcome back'}</Text>
-        <Text style={st.date}>{niceDate}</Text>
+      <FadeIn k={`${doneCount}${done}`} style={st.welcome}>
+        <View style={st.welcomeRow}>
+          <RitualBadge phase={phase} />
+          <View style={{ flex: 1 }}>
+            <Eyebrow>Five Minutes with God</Eyebrow>
+            <Text style={st.greet} accessibilityRole="header">{doneCount === 0 ? greeting : done ? 'Thank you for this time' : 'Welcome back'}</Text>
+            <Text style={st.date}>{niceDate}</Text>
+          </View>
+          {done && <FadeIn k="seal" delay={150}><View style={st.seal}><Icon name="check" size={18} color={colors.onGold} /></View></FadeIn>}
+        </View>
         <Text style={st.sub}>{done ? `You finished today’s journey: ${p ? p.name : journey.scripture.reference}. ${streakText} Return whenever you can; missing a day never loses anything.` : `Five quiet minutes with ${p ? p.name : journey.scripture.reference}. Scripture, a short watch, a teaching, a prayer and one question to carry with you.`}</Text>
-      </View>
+        {streak.current > 0 && (
+          <View style={st.streakChip}>
+            <Icon name="sparkle" size={13} color={colors.gold} />
+            <Text style={st.streakChipT}>{streak.current} {streak.current === 1 ? 'day' : 'days'} in a row</Text>
+          </View>
+        )}
+      </FadeIn>
+      <RitualProgress doneCount={doneCount} total={JOURNEY_STEPS.length} />
       {stores && <FeaturedHeart stores={stores} onOpenTopic={(id) => openHeartTopic(id)} onExploreAll={() => setHeartView('explore')} />}
       <View style={st.rail} accessibilityRole="tablist">
         {JOURNEY_STEPS.map((s, i) => {
           const on = step === s; const isDone = !!day.steps[s];
           return (
-            <Pressable key={s} onPress={() => setStep(s)} accessibilityRole="tab" accessibilityLabel={isDone ? `${labels[s]}, done` : labels[s]} accessibilityState={{ selected: on }} aria-selected={on} style={st.railItem} hitSlop={4}>
+            <PressableScale key={s} onPress={() => setStep(s)} accessibilityRole="tab" accessibilityLabel={isDone ? `${labels[s]}, done` : labels[s]} accessibilityState={{ selected: on }} aria-selected={on} style={st.railItem} hitSlop={4} haptic={null}>
               <View style={[st.bar, (isDone || on) && { backgroundColor: isDone ? colors.olive : colors.gold }]} />
               <View style={st.railLabelRow}>
-                {isDone ? <Icon name="check" size={12} color={colors.olive} /> : <Text style={[st.railNum, on && { color: colors.gold }]}>{i + 1}</Text>}
+                {isDone ? <FadeIn k="done" duration={220} rise={3}><Icon name="check" size={12} color={colors.olive} /></FadeIn> : <Text style={[st.railNum, on && { color: colors.gold }]}>{i + 1}</Text>}
                 <Text style={[st.railLabel, on && { color: colors.text, fontWeight: '700' }]} numberOfLines={1}>{labels[s]}</Text>
               </View>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>
@@ -297,10 +311,10 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
       </FadeIn>
 
       {continueJourneyId && onOpenJourney && (
-        <Pressable onPress={() => onOpenJourney(continueJourneyId)} accessibilityRole="button" style={st.continueJourney}>
+        <PressableScale onPress={() => onOpenJourney(continueJourneyId)} accessibilityRole="button" style={st.continueJourney} haptic={null}>
           <Text style={st.continueJourneyT}>Continue Your Journey: {journeyById(continueJourneyId)?.title}</Text>
           <Icon name="next" size={16} color={colors.gold} />
-        </Pressable>
+        </PressableScale>
       )}
 
       {Platform.OS !== 'web' ? <Section title="Daily reminder (optional)">
@@ -319,14 +333,16 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
 
       <Section title="Previous journeys">
         {history.filter((h) => h.date !== today).length === 0 && <StateCard icon="daily" title="Every journey begins somewhere." text="Your past journeys and reflections will appear here as you complete them." />}
-        {history.filter((h) => h.date !== today).map((h) => {
+        {history.filter((h) => h.date !== today).map((h, i) => {
           const r = reflections.find((x) => x.refDate === h.date);
           return (
-            <Card key={h.date}>
-              <Text style={st.h}>{h.date} · {journeyName(h.packId)}</Text>
-              <Text style={st.note}>{h.completedAt ? 'Completed' : `${Object.values(h.steps).filter(Boolean).length}/5 steps`}</Text>
-              {r ? <Text style={st.body}>“{r.body}”</Text> : null}
-            </Card>
+            <FadeIn key={h.date} delay={Math.min(i, 6) * 40}>
+              <Card>
+                <Text style={st.h}>{h.date} · {journeyName(h.packId)}</Text>
+                <Text style={st.note}>{h.completedAt ? 'Completed' : `${Object.values(h.steps).filter(Boolean).length}/5 steps`}</Text>
+                {r ? <Text style={st.body}>“{r.body}”</Text> : null}
+              </Card>
+            </FadeIn>
           );
         })}
       </Section>
@@ -335,9 +351,48 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
   );
 }
 
+type RitualPhase = 'morning' | 'day' | 'evening';
+const RITUAL_PHASE: Record<RitualPhase, { icon: 'daily' | 'sun' | 'moon'; bg: string; fg: string }> = {
+  morning: { icon: 'daily', bg: colors.oliveSoft, fg: colors.olive },
+  day: { icon: 'sun', bg: colors.bannerBg, fg: colors.gold },
+  evening: { icon: 'moon', bg: colors.sky, fg: colors.dawn },
+};
+/** Morning/day/evening ambient treatment (§ "Morning and evening visual treatments"): a quiet tonal badge, not a literal sunrise illustration. */
+function RitualBadge({ phase }: { phase: RitualPhase }) {
+  const { icon, bg, fg } = RITUAL_PHASE[phase];
+  return (
+    <FadeIn k={phase} style={[st.ritualBadge, { backgroundColor: bg }]}>
+      <Icon name={icon} size={22} color={fg} />
+    </FadeIn>
+  );
+}
+
+/** Animated "actual progress" (§ requirement): the ritual's own progress bar, distinct from the step rail's per-tab bars. */
+function RitualProgress({ doneCount, total }: { doneCount: number; total: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    const frac = total > 0 ? doneCount / total : 0;
+    if (reduced) { v.setValue(frac); return; }
+    Animated.timing(v, { toValue: frac, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [doneCount, total, reduced, v]);
+  return (
+    <View style={st.progressTrack} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: doneCount }}>
+      <Animated.View style={[st.progressFill, { width: v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
+    </View>
+  );
+}
+
 const st = lazyStyles(() => StyleSheet.create({
   steps: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  welcome: { marginTop: space.md, marginBottom: space.xl },
+  welcome: { marginTop: space.md, marginBottom: space.lg },
+  welcomeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  ritualBadge: { width: 48, height: 48, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  seal: { width: 32, height: 32, borderRadius: radius.pill, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
+  streakChip: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', backgroundColor: colors.bannerBg, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, marginTop: space.md },
+  streakChipT: { color: colors.gold, fontSize: type.small, fontWeight: '700' },
+  progressTrack: { height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: 'hidden', marginBottom: space.xl },
+  progressFill: { height: 4, borderRadius: 2, backgroundColor: colors.gold },
   greet: { color: colors.text, fontFamily: serif, fontSize: type.display, lineHeight: 38, fontWeight: '600', letterSpacing: -0.3, marginTop: space.xs },
   date: { color: colors.olive, fontSize: type.small, fontWeight: '600', marginTop: space.xs },
   sub: { color: colors.textDim, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 25, marginTop: space.sm },
