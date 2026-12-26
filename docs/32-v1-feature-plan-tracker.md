@@ -3462,3 +3462,109 @@ confirmed matching `origin` after push.
 **Known limitations**: none carried forward from this specific item -- the action tray now has the morphing
 expand/collapse the brief asked for. Per the owner's instruction, this follow-up stops here -- Round 3 still
 awaits separate approval.
+
+## Animation 2.0 -- Rounds 3-5: Daily Faith, For Your Heart, Spiritual Companion, Biblical Journeys, Footprints
+## of History, Life in Bible Times
+
+Per the owner's "ANIMATION 2.0 -- ACCELERATED COMPLETION" brief, all six remaining Animation 2.0 experiences
+were implemented in one continuous session without pausing for intermediate approval, using three parallel
+implementation passes on strictly non-overlapping files (Daily Faith + For Your Heart; Spiritual Companion +
+Biblical Journeys; Footprints of History + Life in Bible Times), each briefed with the same hard engineering
+rules established in Rounds 1-2 (native-driver constraints, the `Animated.event`/listener composition rule,
+no new dependencies, `design.test.ts`'s literal-number regex, no fabricated progress, a shared
+`useAppIsActive()` AppState hook to pause ambient loops when backgrounded, peaceful stationary reading/prayer),
+then verified together as one combined change.
+
+**Daily Faith** (`src/screens/DailyFaithScreen.tsx`):
+- `RitualBadge` now layers a small abstract SVG motif behind the existing tonal icon per time-of-day phase --
+  thin rays (morning), a soft two-circle warm wash (afternoon), a crescent-and-stars motif (evening/night,
+  denser at night) -- a one-shot entrance only, no new ambient loop.
+- `WelcomeFlourish`: a static, low-opacity decorative botanical flourish on the welcome card, `pointerEvents=
+  "none"`, never over the greeting text.
+- `RitualProgress` now renders real per-step tick marks at their fractional positions and plays a one-shot
+  highlight pulse only when `doneCount` genuinely increases versus the previous render (tracked via ref) --
+  never fabricated, never replayed on an unrelated re-render.
+- `CompletionSeal`: a spring pop-in plus a one-shot ray-burst when a day's ritual is first found complete,
+  guarded by a module-level set so it never replays for an already-completed day within the session; instant
+  under Reduce Motion.
+- Verified: no new loop runs behind the passage reader or any text input; the step stage's existing single
+  fade-in entrance per step is unchanged, keeping reading and prayer peaceful.
+
+**For Your Heart** (`src/heart/TopicArt.tsx`, `src/heart/HeartScreens.tsx`):
+- `AnimatedTopicArt`: one reusable animation family -- a one-shot fade+scale draw-in on mount, plus a
+  continuous slow breathing pulse whose period/amplitude is nudged per topic via a hash of the topic id so a
+  grid of badges doesn't pulse in lockstep -- now used by `TopicBadge` for all 42 existing topic illustrations
+  from one place, gated on `!reducedMotion && appActive`.
+- `TopicLanding` now staggers its badge, title, category/intro, body, action buttons and related-topics reveal
+  as a coordinated topic-opening transition.
+- `DeckCardReveal`: a direction-aware fade+translateX+scale entrance wrapping each `EncouragementDeck` card,
+  tracking Previous/Next direction from the existing navigation function.
+- `AnimatedProgressRail`/`AnimatedProgressDot`: shared animated progress dots (width and color interpolation)
+  now used by both `EncouragementDeck` and `GuidedExperience` instead of each doing an instant style swap.
+- `usePopOnTrue`/`SavedIconPop`: a spring pop on the existing save-state icon, firing only on the false-to-true
+  "gained" transition, reusing the same spring idiom as Bible Scroll's bookmark ribbon and hue dot.
+
+**Spiritual Companion + Biblical Journeys** (`JourneyTab` in `src/screens/ProfileScreen.tsx`,
+`src/pilgrimage/WalkThrough.tsx`):
+- `SpiritualPath`: an SVG winding-path backdrop that lights up waypoints by the real streak count, using the
+  same continuous-interpolation morphing pattern as the floating tab bar and the new Bible Scroll action tray.
+- `useCountUp`/`MilestoneTile`: real milestone counts animate with a count-up and a spring-pop only when the
+  underlying count actually changes.
+- `FadeIn`-wrapped sub-view transitions inside `JourneyTab`.
+- `StopMarkerRow` in `WalkThrough.tsx`: the connector/dot now fades color based on each stop's real done
+  state, with a `PressableScale` + spring-pop on stops newly marked done; confirmed no duplication of the
+  journey's existing `CelebrationSeal`/`NewStampReveal`/`JourneyCompletion`/`PassportCoverReveal`/
+  `CurrentStopPulse`/`AchievementReveal` components, and Passport behavior otherwise unchanged.
+- One self-caught regression during the `StopMarkerRow` extraction (an accessibility label losing its
+  "stop N of total" context) was fixed before this work was reported done, by passing a precomputed
+  `a11yLabel` prop.
+
+**Footprints of History + Life in Bible Times** (`src/footprints/FootprintsHome.tsx`,
+`src/footprints/AssetDetail.tsx`, `src/footprints/AssetImage.tsx`, `src/footprints/ZoomViewer.tsx`,
+`src/life/LifeHome.tsx`, `src/life/TopicDetail.tsx`):
+- `FeaturedCard` press-lift and a re-entrance key on collection switches, for an elegant collection
+  transition.
+- `AssetDetail`'s `expand` spring plus a staggered three-group reveal (image/attribution, metadata, body),
+  preserving the existing image zoom (`ZoomViewer`) and source attribution untouched.
+- `TopicCard`'s icon pop and `TopicDetail`'s two-stage fade entrance for Life in Bible Times, keeping the
+  actual educational reading content itself stationary; the "no authentic historical photograph is matched to
+  this topic yet" disclosure and the "has not yet had expert historical or theological review" notice are both
+  unchanged and still rendered.
+- `src/footprints/categories.ts`, `src/footprints/relatedLocation.ts`, `src/footprints/rights.ts`,
+  `src/data/historicalAssets.ts`, and `src/life/topics.ts` (pure data/content files) were explicitly left
+  untouched.
+
+No new dependency was introduced anywhere across these three passes. No `design.test.ts` violation was found
+in this round (each pass used `radius.pill` or a named local pixel constant for new decorative shapes rather
+than a raw literal).
+
+**Verification**: `npx tsc --noEmit` clean project-wide (confirmed after all three passes landed; a transient
+JSX-balance error in `src/heart/HeartScreens.tsx`, flagged by one pass mid-flight while another was still
+editing that same file, was gone once all edits landed and rechecked). Full `npx jest`: 82/82 suites,
+1414/1414 tests passing, unchanged from the Round 2 baseline. Production bundle isolation check passed (89
+files scanned against 835 development/confidential markers, unchanged). On-device (iOS Simulator,
+`FaithScroll-iPhone`, iOS 26.1) verification covered all six experiences: Daily Faith's phase badge, welcome
+flourish, streak chip and topic grid; the For Your Heart topic-opening stagger and encouragement deck; the
+Spiritual Companion journey tab (streak, continue-journey and all-journeys entry points, milestones heading);
+Biblical Journeys' stop list with real current/completed marker states and a stop detail open correctly with
+Scripture intact; Footprints of History's featured cards and an asset detail sheet opening with image area,
+attribution and body text intact; Life in Bible Times' topic grid and a topic detail opening with its
+historical-accuracy disclosures intact. Light and Dark appearance both confirmed (the in-app theme toggle, not
+the OS setting, controls FaithScroll's own appearance). Reduce Motion confirmed via the simulator's
+accessibility defaults and an app restart: topic badges and other new one-shot entrances appear instantly and
+completely rather than fading/staggering in. The Metro dev log's stable crash-regression counter ("Object is
+not a function") stayed flat at 549 across every interaction in this entire verification pass -- zero new
+errors. Screenshots are at `docs/animation2-round3to5-screenshots/`. One git checkpoint (`48cd6b2`) on
+`claude/beautiful-einstein-hetdn8`, pushed, hash confirmed matching `origin`.
+
+**Known limitations**: background scrolling/dragging through the on-device simulator session was not
+available for part of this verification pass (full-screen control was requested but the user was away), so a
+few deeper scroll-dependent interactions (e.g. scrolling fully through a long `EncouragementDeck` card to its
+Next/Previous buttons, or through a long Biblical Journeys stop list) were verified by tap-based navigation and
+code review rather than by a live scroll gesture; the underlying jest suites for these files do exercise the
+scroll-dependent code paths. No functional regression is expected from this testing-tool limitation alone.
+
+With this, all six Animation 2.0 experiences named in the owner's brief (Onboarding, Bible Reels, Discover,
+Bible Scroll, Daily Faith, For Your Heart, Spiritual Companion, Biblical Journeys, Footprints of History, Life
+in Bible Times) are complete, pending the owner's review. Per the brief, this work has not merged to main,
+deployed, or been submitted to TestFlight.

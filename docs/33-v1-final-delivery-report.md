@@ -1283,10 +1283,61 @@ confirmed matching `origin` after push.
 **Limitations carried forward**: none specific to this item -- the action tray now has the morphing
 expand/collapse the brief asked for.
 
+## Animation 2.0 -- Rounds 3-5: Daily Faith, For Your Heart, Spiritual Companion, Biblical Journeys,
+## Footprints of History, Life in Bible Times
+
+Per the owner's "ANIMATION 2.0 -- ACCELERATED COMPLETION" brief, all six remaining experiences were completed
+in one continuous session, using three parallel implementation passes on non-overlapping files, verified
+together afterward. Full technical detail, file-by-file, is in `docs/32-v1-feature-plan-tracker.md`'s matching
+section; this is the condensed summary.
+
+**Implemented animations by experience**:
+- **Daily Faith**: time-of-day SVG motifs behind the ritual badge (morning/afternoon/evening/night), a static
+  decorative welcome flourish, real per-step progress tick marks with a pulse only on genuine progress, and a
+  spring + ray-burst completion seal on first-true daily completion (guarded against replay).
+- **For Your Heart**: a single reusable fade+scale+breathing animation family now covers all 42 existing topic
+  illustrations; a coordinated staggered reveal on topic opening; direction-aware card-stack transitions for
+  the encouragement deck; shared animated progress dots for the deck and the guided experience; a spring pop
+  on the existing save-state icon limited to the "gained" transition.
+- **Spiritual Companion**: an SVG winding spiritual-path backdrop lighting up by real streak count, count-up
+  and spring-pop milestone tiles driven by real counts, coordinated fade transitions between sub-views.
+- **Biblical Journeys**: stop markers whose connector/dot color now fades based on each stop's real done
+  state, with a spring-pop on newly completed stops; all of the journey's existing celebration, stamp-reveal,
+  completion, passport-cover and achievement animations preserved and not duplicated.
+- **Footprints of History**: featured-card press-lift, a re-entrance key on collection switches, and a
+  staggered expand/reveal for the asset detail view, with image zoom and source attribution untouched.
+- **Life in Bible Times**: topic-card icon pop and a two-stage fade entrance for topic detail, with the actual
+  educational reading content and its historical-accuracy disclosures kept exactly as before.
+
+**Bugs discovered and fixed**: one accessibility-label regression during a mid-implementation component
+extraction (a stop marker losing its "stop N of total" context), self-caught and fixed before being reported
+done, by passing a precomputed label prop instead of re-deriving it. One transient TypeScript/JSX error in
+`src/heart/HeartScreens.tsx`, flagged by one parallel pass while another pass was still mid-edit on that same
+file, resolved on its own once all three passes had landed and was reconfirmed absent by a fresh project-wide
+typecheck before anything was committed.
+
+**Verification results**: `npx tsc --noEmit` clean project-wide; full `npx jest` 82/82 suites, 1414/1414 tests
+passing, unchanged from the Round 2 baseline; production bundle isolation check passed (89 files, 835 markers,
+unchanged); on-device verification (iOS Simulator) across all six experiences, confirming correct rendering
+and navigation, Light and Dark appearance (via the app's own in-app theme toggle), Reduce Motion (new one-shot
+entrances appear instantly and completely instead of animating), and zero new entries in the project's
+crash-regression log signal across the entire pass. Screenshots are at
+`docs/animation2-round3to5-screenshots/`.
+
+**Outstanding limitations**: background-mode simulator control did not support live scroll/drag gestures for
+part of this verification pass (full-screen control was requested but unavailable), so a handful of
+scroll-dependent interactions were confirmed via tap-based navigation and the existing targeted jest
+coverage rather than a live scroll gesture; no functional regression is expected from this testing-tool
+limitation. No new dependency was introduced in any of the three passes.
+
+**Git commit hashes**: `48cd6b2` (Rounds 3-5, all six experiences, on `claude/beautiful-einstein-hetdn8`),
+following the Round 2 follow-up's `eaac4e1`. Pushed; local and remote hashes confirmed matching.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of the header fix. The modernization roadmap's eight original batches, plus
-Animation 2.0 Round 1 (Onboarding + Bible Reels), Round 2 (Discover + Bible Scroll), and the Round 2 follow-up
-(the morphing Bible Scroll action tray), are now complete, pending the owner's review, before Round 3 begins.
-The owner's instruction for this follow-up explicitly said to stop here and wait for approval before Round 3,
-and this phase has not merged to main, deployed, or submitted to TestFlight.
+cancelled by the owner in favor of the header fix. The modernization roadmap's eight original batches, plus all
+of Animation 2.0 -- Round 1 (Onboarding + Bible Reels), Round 2 (Discover + Bible Scroll), the Round 2
+follow-up (the morphing Bible Scroll action tray), and Rounds 3-5 (Daily Faith, For Your Heart, Spiritual
+Companion, Biblical Journeys, Footprints of History, Life in Bible Times) -- are now complete, pending the
+owner's review. Per the owner's explicit instruction, this work has not merged to main, deployed, or been
+submitted to TestFlight.
