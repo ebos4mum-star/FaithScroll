@@ -2995,3 +2995,101 @@ never get a photographic hero -- only the gradient fallback -- same pre-existing
 batches, not something this batch's animation work could or should paper over. The `measureLayout` fix changes
 how the timeline measures itself but not its visible behavior -- the dots still turn gold at the same scroll
 position as before.
+
+#### Batch 7: Time Capsule + Personal Library (advanced animated UI/UX modernization)
+The owner's brief asked for a step beyond Batch 6's per-screen motion identity: "we are moving beyond simply
+animating interface elements -- we are creating animated experiences," targeting the two experiences least
+developed visually (Spiritual Time Capsule, the Saved screen), built with coordinated multi-stage sequences,
+gesture-driven interaction and distinctive artwork rather than another gradient-hero-plus-FadeIn pass. No new
+animation dependency was installed: `node_modules` and `package.json` were checked first and confirmed only
+`react-native-svg` (already used elsewhere) is present; everything in this batch is React Native's own
+`Animated` API, `PanResponder`, and `LayoutAnimation` (the same precedent already set by `src/footprints/
+ZoomViewer.tsx`), evaluated as sufficient for the brief's required quality without asking for Reanimated/Skia/
+Lottie approval.
+
+**Batch 7a: Time Capsule** (`src/capsule/CapsuleArt.tsx` new, `src/capsule/CapsuleScreens.tsx` rewritten):
+landing is now a gesture-tiltable SVG envelope (`PanResponder`-driven `rotateX`/`rotateY` with a spring
+return-to-rest on release) over a paused-when-backgrounded starfield, each capsule given a stable, distinctive
+accent color from the app's existing highlight-hue vocabulary (`gold`/`olive`/`rose`/`sky`, not a new color
+system) via a deterministic hash of its uid. Two genuinely new, real 8-stage sequences replace the instant
+list-to-detail swap the brief called out: `SealSequence` (letter lifts off the writing surface, folds via a
+perspective + `rotateX` hinge approximation, slides into the envelope, the flap closes, a wax seal + stamp
+press in, a brief time-travel light flash, settles into the collection) and the mirrored `OpenSequence` (focus,
+seal crack, flap opens, letter emerges and unfolds, settles into the peaceful reading surface). Both have an
+always-present "Skip this animation" control and a hard failsafe timeout, so an overlay can never trap the
+user regardless of what the Animated callback chain does. Stored capsules now fan/stack into collapsible
+groups (`LayoutAnimation`) with a pulsing gold halo on anything ready to open. Critically, `createCapsule` /
+`openCapsule` / `openCapsuleEarly` are awaited and the record is durably saved **before** either sequence ever
+starts playing, so a failure in the decorative layer can never lose or corrupt a written letter -- proven, not
+just asserted: a real crash was triggered and fixed in `OpenSequence` mid-session (next paragraph) without any
+data loss, because the capsule had already been marked opened in SQLite before the animation code ran.
+
+**Real bug found and fixed live on-device, not caught by `tsc` or Jest**: `OpenSequence`'s final focus
+transform passed a raw `Animated.Value` directly as `rotateY` (`{ scale }, { rotateY }` where `rotateY` was
+never interpolated to a string), which React Native's "New Architecture" rejects at runtime with `Transform
+with key of "rotateY" must be a string: {"rotateY":-18}` -- a hard red-screen crash, reproduced by actually
+opening a capsule in the iOS Simulator (TypeScript's loose `Animated.Value | string` transform typing let it
+compile clean). Fixed by interpolating the numeric value to a `deg` string
+(`rotateY.interpolate({ inputRange: [-18, 0], outputRange: ['-18deg', '0deg'] })`) like every other rotate
+transform in the same file already did. Re-verified: opening now completes its full 8-stage sequence with no
+crash, in both Light and Dark, via both "Open now" and "Open early."
+
+**Batch 7b: Personal Library** (`src/library/LibraryArt.tsx` new, `SavedScreen` in `src/screens/
+ProfileScreen.tsx` rewritten): the Saved screen (reached from the bookmark on Home) now opens on an illustrated
+bookshelf -- three distinctly colored, distinctly illustrated collection-cover tiles (Saved Stories, Saved
+Prayers, For Your Heart) with real saved-item counts and a layered "card stack" peek behind any collection
+holding more than one item -- instead of a row of segmented pills. Opening a collection plays a fade/lift/scale
+transition (`CollectionOpen`) approximating a shared-element reveal; going back returns to the shelf through
+the same back-stack (`useBackHandler`) the rest of the app already uses, not a second navigation system. Three
+new decorative empty-state illustrations (a quiet bookshelf with a few twinkling highlights, a softly swaying
+bookmark ribbon, a pulsing heart glow) replace the previous icon-only `StateCard`, each reduced-motion-safe (a
+still tilt/opacity instead of the sway/pulse). Removing a saved prayer now animates the list out via
+`LayoutAnimation` instead of disappearing instantly. All underlying data and storage (saved posts, saved
+prayers, saved encouragement cards, and the Bible reader's own bookmarks/highlights, For Your Heart's own saved
+list) are untouched -- this batch only redesigns how the Saved screen is browsed, per the brief's explicit "do
+not create duplicate storage systems" and "do not redesign... other completed experiences" constraints. (Saved
+Scripture bookmarks, highlights and Notes have no dedicated list screen outside the Bible reader itself today;
+building new ones was judged out of scope for an "animated UI/UX modernization" phase and is named here as a
+limitation, not folded in as a new feature.)
+
+**Real bug found and fixed live on-device**: the collection-cover colors (gold/olive/application accents) were
+read out of the theme's `colors` proxy into a plain object once, at module import time, instead of inside a
+function or `lazyStyles` factory. `colors` is a live proxy that re-reads the current palette on every property
+access specifically so the whole app re-themes when Light/Dark changes; capturing its values into a static
+object literal freezes them to whichever scheme was active when the module first loaded. The practical effect,
+confirmed live on-device: after switching to Light mode, the Personal Library's collection tiles kept
+rendering with Dark mode's colors (a dark olive tile with low-contrast text) instead of Light mode's pale
+cream. Fixed by moving the color lookup into a small function (`kindStyle(kind)`) called at render time instead
+of a module-level constant. Re-verified: switching Light/Dark now correctly re-colors the tiles immediately.
+
+**Verification**: `npx tsc --noEmit` clean. `npx jest` -- 82/82 suites, 1414/1414 tests passing (one existing
+shell test updated for the bookshelf's new tile accessibility labels, replacing the removed segmented-pill
+labels it asserted on; the Time Capsule UI test's four Seal/Open-triggering cases were updated to press the
+new, always-present "Skip this animation" control before asserting on post-sequence state, since a sealing or
+opening sequence now sits between the user's action and the final state for roughly 1.5-2.5 seconds).
+Production bundle rebuilt fresh after each checkpoint and the isolation check passed both times (89 files
+scanned against 835 development/confidential markers). On-device, iOS Simulator (`FaithScroll-iPhone`, iOS
+26.1), confirmed beyond code review: Time Capsule's floating/tiltable envelope hero; writing and sealing a new
+capsule through to the full `SealSequence` and its "Skip" control; the stored collection correctly moving a
+freshly-sealed capsule into "Still sealed" with its real unlock date; a capsule becoming "Ready to open" with
+its gold halo once its stored `unlockAt` is in the past (set directly via SQLite for a fast, reliable test
+rather than waiting on wall-clock time); the full `OpenSequence` via both "Open now" and "Open early" (the
+latter's confirm-dialog wording and "opened early... originally sealed until..." label both intact); Reduce
+Motion's static "Sealed."/brief-caption fallback for sealing. Personal Library: the bookshelf with live `0
+saved`/`N saved` counts, each of the three empty-state illustrations, saving a real post and a real prayer from
+Home and seeing them appear with correct content and counts in their collections, removing a saved prayer and
+watching it animate out to the correct empty state, Reduce Motion's static illustration fallback, and the
+Light/Dark re-theming fix above. All test data created for verification (a scratch capsule, a saved post, a
+saved prayer) was deleted from the simulator's on-device SQLite database afterward so the delivered state
+reflects nothing but the owner's own data. Light and Dark screenshots for both experiences are at
+`docs/batch7-screenshots/`. Two git checkpoints were made, one per experience, per the established batch
+workflow: `1ef3f98` (Time Capsule) and `507ea2d` (Personal Library), both on `claude/beautiful-einstein-hetdn8`.
+
+**Known limitations, carried forward rather than silently dropped**: React Native has no CSS-style
+`transform-origin`, so the Time Capsule's flap-close/open and paper-fold/unfold hinge is a double-`translateY`
+compensation around a `rotateX` (shift the pivot edge to origin, rotate, shift back) rather than a true
+pivot-point transform -- a disclosed approximation, not a true hinge, and the first place a future Skia/
+Reanimated-backed rewrite would improve on if that dependency is ever approved. Saved Scripture bookmarks,
+highlights and Notes remain reachable only from inside the Bible reader itself, same as before this batch;
+Personal Library's new bookshelf identity covers the three collections that already had a dedicated list
+screen (Saved Stories, Saved Prayers, For Your Heart) and does not invent new list screens for the others.

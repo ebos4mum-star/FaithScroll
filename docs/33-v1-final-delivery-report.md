@@ -998,8 +998,71 @@ Asia and the Americas regions in Christianity Around the World still have no ent
 they never get a photographic hero -- a pre-existing data gap, not something this batch's animation work could
 or should paper over.
 
+## 22. Remaining app design modernization, Batch 7: Time Capsule + Personal Library (advanced animated UI/UX)
+The owner's brief asked for a step beyond Batch 6's per-screen motion identity: coordinated, multi-stage
+**animated experiences**, not just animated interface elements, targeting the two experiences with the least
+visual development -- the Spiritual Time Capsule and the Saved screen. No new animation dependency was
+installed (checked `node_modules`/`package.json` first: only `react-native-svg` is present); everything here is
+React Native's own `Animated` API, `PanResponder` and `LayoutAnimation`, the same precedent already set by
+`src/footprints/ZoomViewer.tsx`.
+
+**Time Capsule** (`src/capsule/CapsuleArt.tsx` new, `CapsuleScreens.tsx` rewritten): a gesture-tiltable SVG
+envelope hero over a background-paused starfield; each capsule given a stable, distinctive accent color from
+the app's existing hue vocabulary (no new color system); and two genuinely new 8-stage sequences -- `SealSequence`
+(letter lift, fold, slide into the envelope, flap close, wax seal + stamp, a brief time-travel light flash,
+settle) and the mirrored `OpenSequence` -- each with an always-present "Skip" control and a hard failsafe
+timeout so neither can ever trap the user. Stored capsules fan into collapsible groups with a gold halo on
+anything ready to open. The letter is durably saved to SQLite **before** either sequence plays, so a failure in
+the decorative layer can never lose a written letter -- proven, not just asserted, by the bug below.
+
+**A real crash was found and fixed live on-device, not caught by `tsc` or Jest**: `OpenSequence` passed a raw,
+un-interpolated `Animated.Value` as a `rotateY` transform, which RN's New Architecture rejects at runtime
+(`Transform with key of "rotateY" must be a string`) -- reproduced by actually opening a capsule in the iOS
+Simulator; TypeScript's loose transform typing let it compile clean. Because the capsule had already been
+marked opened in SQLite before the crash, no data was lost. Fixed by interpolating the value to a `deg` string
+like every other rotate transform in the file already did; re-verified the full sequence now completes with no
+crash, Light and Dark, via both "Open now" and "Open early."
+
+**Personal Library** (`src/library/LibraryArt.tsx` new, `SavedScreen` rewritten): the Saved screen now opens on
+an illustrated bookshelf -- three distinctly colored, distinctly illustrated collection tiles (Saved Stories,
+Saved Prayers, For Your Heart) with real counts and a card-stack "peek" for any collection holding more than
+one item -- instead of a row of segmented pills. Opening a collection plays a fade/lift/scale transition back
+through the app's existing back-stack, not a new navigation system. Three new decorative, reduced-motion-safe
+empty-state illustrations (a quiet bookshelf, a swaying bookmark ribbon, a pulsing heart glow) replace the
+previous icon-only empty state, and removing a saved prayer now animates out via `LayoutAnimation`. All
+underlying storage (saved posts, saved prayers, saved encouragement cards, the Bible reader's own bookmarks/
+highlights) is untouched.
+
+**A second real bug was found and fixed live on-device**: the collection tiles' colors were read from the
+theme's live `colors` proxy into a plain object once, at import time, instead of at render time -- freezing
+them to whichever scheme was active on first load. Confirmed on-device: switching to Light mode left the tiles
+rendering in Dark mode's low-contrast colors. Fixed by moving the lookup into a function called at render time;
+re-verified Light/Dark now re-colors the tiles correctly and immediately.
+
+**Verification**: `npx tsc --noEmit` clean; `npx jest` 82/82 suites, 1414/1414 tests passing (one shell test
+updated for the bookshelf's new tile labels; the Time Capsule UI test's four Seal/Open cases updated to press
+the new "Skip" control, since a sequence now sits between the action and the final state). Production isolation
+check passed after both checkpoints (89 files, 835 markers, unchanged). Live on-device verification (iOS
+Simulator, Light + Dark) covered: the tiltable envelope hero; writing and sealing a capsule through the full
+`SealSequence` and its Skip control; the stored collection correctly showing "Still sealed" with the real
+unlock date, then "Ready to open" with its gold halo once the stored unlock time had passed (set via direct
+SQLite edit for a fast, reliable test rather than waiting on wall-clock time); the full `OpenSequence` via both
+"Open now" and "Open early"; Reduce Motion's static fallback for both sequences; the Personal Library bookshelf
+with live counts; all three empty-state illustrations; a real saved post and saved prayer appearing correctly
+in their collections; animated removal; and the Light/Dark re-theming fix above. All verification test data was
+deleted from the simulator's on-device database afterward. Light and Dark screenshots for both experiences are
+at `docs/batch7-screenshots/`. Two git checkpoints were made: `1ef3f98` (Time Capsule) and `507ea2d` (Personal
+Library), both on `claude/beautiful-einstein-hetdn8`, hashes confirmed matching `origin`.
+
+**Limitations carried forward**: React Native has no `transform-origin`, so the Time Capsule's flap/paper-fold
+hinge is a disclosed double-`translateY` compensation around a `rotateX`, not a true pivot-point transform --
+the first thing a future, separately-approved Skia/Reanimated rewrite would improve on. Saved Scripture
+bookmarks, highlights and Notes remain reachable only from inside the Bible reader, same as before this batch;
+Personal Library's bookshelf covers the three collections that already had a dedicated list screen and does
+not invent new ones for the others.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of the header fix. The modernization roadmap's Batch 6 (Christianity Around the
-World + Passport and Achievements) is now complete, pending the owner's review, before any further batch begins.
-The owner's Batch 6 brief explicitly said to stop here and not deploy or submit to TestFlight.
+cancelled by the owner in favor of the header fix. The modernization roadmap's Batch 7 (Time Capsule + Personal
+Library) is now complete, pending the owner's review, before any further batch begins. The owner's Batch 7
+brief explicitly said to stop here and wait for approval before Batch 8.
