@@ -3397,3 +3397,68 @@ with local and remote hashes confirmed matching after each push.
 **Known limitations, carried forward rather than silently dropped**: the action tray's own expand/collapse
 animation (brief §2E) was read narrowly, as described above -- a candidate for a future round if the owner
 wants a genuinely collapsing tray. Per the brief, this round stops here -- Round 3 awaits separate approval.
+
+## Animation 2.0 -- Round 2 follow-up: morphing Bible Scroll action tray
+
+With Round 2 accepted, the owner asked for the one deliberately lighter-touch item it disclosed --
+the action tray's own expand/collapse -- completed before Round 3, with an explicit design direction: a
+continuous morphing transition (inspired by the morphing bottom navigator, `FloatingTabBar.tsx`) rather than a
+plain show/hide of a button row. Same branch, checkpoint `3907a21`.
+
+**`ActionTray`** (`src/scripture/ScriptureScroll.tsx`), replacing the previous always-expanded `actionsTray`
+row: one continuous `Animated.Value` (`morph`, 0..1, always `useNativeDriver: false` throughout its whole
+subtree -- the same reason `navMorph` is, since width and corner radius are layout properties the native driver
+cannot animate, and FloatingTabBar's own doc comment already documents the "unable to find node" crash class
+that mixing a native-driven child under a JS-driven ancestor produces) drives every part of the transition from
+a single source of truth:
+- **Compact state**: a small circular control (44pt, matching the app's existing touch-target sizing) showing
+  only an ellipsis icon, with a small colored dot -- the existing active-state indicator this brief asked for
+  -- appearing only when the verse already has a bookmark or a highlight, so a reader can tell at a glance
+  without expanding.
+- **Expansion**: the container's width (compact circle -> measured full tray width, via `onLayout` on the
+  inner content row rather than a guessed formula -- Round 2's own "measure, don't guess" lesson from the
+  Discover carousel's width bug) and corner radius (full circle -> `radius.lg` rounded rectangle) both
+  interpolate from `morph`; the ellipsis cross-fades (with a small rotation) into a close icon, which is the
+  same control, now relabelled, that collapses the tray; every existing action -- the four highlight-color
+  dots, bookmark, note, share, Copy -- reveals in its own staggered slice of the same `morph` range (opacity +
+  slide + scale), so they "emerge sequentially" purely as a function of one value rather than a scripted
+  sequence of separate animations.
+- **Collapse**: simply animating the same `morph` value back toward 0 -- every item's reveal reverses
+  symmetrically for free, and `Animated.spring`/`.timing` already retarget from a value's current position (not
+  its start) when called again before the previous call finishes, so rapid repeated taps interrupt and reverse
+  correctly with no extra bookkeeping.
+- **No auto-collapse timer exists anywhere in this component** -- selecting a highlight color or opening the
+  note sheet (`NoteSheet`) can never be interrupted by the tray closing on its own, satisfying the brief's
+  explicit "do not automatically collapse... while actively selecting a highlight color or editing a note"
+  without needing any special-case logic to suppress one.
+- **Reduce Motion**: `morph.setValue(...)` instantly instead of animating, so every state (expanded,
+  collapsed, highlight sweep, bookmark ribbon) is still immediately reachable and fully functional, with the
+  same accessibility hiding (`accessibilityElementsHidden`/`importantForAccessibility`/`pointerEvents` on the
+  collapsed inner row) in both motion modes.
+- Every existing action's real behavior -- bookmark persistence, highlight color/sweep (untouched from Round
+  2), note editing, share, copy -- is unchanged; `ActionTray` only wraps the existing `HueDot` and action
+  `PressableScale`s in the new morphing container, it does not alter what any of them do.
+
+No new dependency; the same `react-native-svg`/`Animated` architecture Round 2 established. One `design.test.ts`
+literal-number violation was caught (`borderRadius: 4` on the new active-state dot) and fixed by introducing a
+named `TRAY_HINT_SIZE` constant instead of a bare literal, then reconfirmed passing.
+
+**Verification**: `npx tsc --noEmit` clean; `npx jest design.test` and the full suite both passing -- 82/82
+suites, 1414/1414 tests, unchanged from before this change. Production bundle rebuilt and the isolation check
+passed (89 files scanned against 835 development/confidential markers, unchanged). On-device, iOS Simulator
+(`FaithScroll-iPhone`, iOS 26.1), confirmed beyond code review: expand and collapse both working correctly;
+five rapid alternating taps (interrupting the spring mid-flight in both directions) settling cleanly on the
+correct final state with no visual glitch; every existing action exercised from inside the expanded tray
+(all four highlight colors, bookmark on/off with its ribbon and haptic-backed toast, opening and closing the
+real Note sheet without the tray auto-collapsing); verse scrolling in both directions, including four rapid
+scrolls in a row, with the tray present and not interfering with the vertical gesture; chapter content
+otherwise unaffected; Reduce Motion (tray expands/collapses instantly, highlight and bookmark still animate
+instantly, text fully readable throughout); Light and Dark appearances (contrast and shadow read correctly in
+both). The Metro dev log's "Object is not a function" counter, the project's own stable crash-regression
+signal since Round 2, stayed flat at 549 across all of the above -- zero new errors. Screenshots are at
+`docs/animation2-round2b-screenshots/`. One git checkpoint on `claude/beautiful-einstein-hetdn8`, hash
+confirmed matching `origin` after push.
+
+**Known limitations**: none carried forward from this specific item -- the action tray now has the morphing
+expand/collapse the brief asked for. Per the owner's instruction, this follow-up stops here -- Round 3 still
+awaits separate approval.

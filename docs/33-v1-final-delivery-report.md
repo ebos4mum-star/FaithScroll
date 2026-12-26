@@ -1244,10 +1244,49 @@ the animated selection indicator was built, but the tray itself was not restruct
 since its existing always-visible layout already satisfies "preserve all supported actions" and "no permanent
 overlays" without the gesture risk a collapsing tray would introduce; a candidate for a future round.
 
+## Animation 2.0 -- Round 2 follow-up: morphing Bible Scroll action tray
+
+With Round 2 accepted, the owner asked for this one disclosed item -- the action tray's expand/collapse --
+completed before Round 3, with an explicit design direction: a continuous morphing transition between compact
+and expanded states (inspired by the app's own morphing bottom navigator), not a plain show/hide of a button
+row. Same branch, checkpoint `3907a21`.
+
+**`ActionTray`** (`src/scripture/ScriptureScroll.tsx`): a small circular compact control (showing only an
+ellipsis icon, plus a small colored dot when the verse already has a bookmark or highlight) expands into a
+rounded-rectangle tray on tap -- its width and corner radius, the icon's ellipsis-to-close cross-fade, and
+every action's own staggered reveal (opacity, slide and scale) all driven by one continuous progress value, the
+same technique the morphing bottom navigator already uses. Collapsing simply animates that value back toward
+zero, which reverses every action's reveal automatically and supports rapid, repeatedly-interrupted taps
+without any extra bookkeeping, since React Native's own spring/timing animations already retarget from a
+value's current position when restarted before finishing. There is no auto-collapse timer anywhere in the
+component, so selecting a highlight color or opening the real note editor can never be interrupted by the tray
+closing on its own. Reduce Motion makes every one of these state changes instant rather than animated, with the
+same accessibility hiding of off-screen actions in both modes. Every existing action's real behavior --
+bookmark persistence, the highlight color sweep built in Round 2, notes, share, copy -- is unchanged; the new
+tray only wraps these in a morphing container.
+
+No new dependency. One `design.test.ts` literal-number violation (a raw `borderRadius: 4` on the new
+active-state dot) was caught and fixed with a named constant, then reconfirmed passing.
+
+**Verification**: `npx tsc --noEmit` clean; full `npx jest` 82/82 suites, 1414/1414 tests passing, unchanged;
+production isolation check passed (89 files, 835 markers, unchanged). On-device (iOS Simulator) verification
+covered: expand and collapse; five rapid alternating taps interrupting the spring mid-animation in both
+directions, settling cleanly with no visual glitch; every existing action exercised from inside the expanded
+tray, including opening and closing the real note editor without the tray auto-collapsing; verse scrolling in
+both directions with the tray present and not interfering with the vertical gesture; Light and Dark
+appearances; Reduce Motion (instant expand/collapse and highlight/bookmark animation, text fully readable
+throughout). The Metro dev log's stable crash-regression counter (the project's own signal since Round 2's
+native-driven-scroll-event bug) stayed flat across all of the above testing -- zero new errors. Screenshots are
+at `docs/animation2-round2b-screenshots/`. One git checkpoint on `claude/beautiful-einstein-hetdn8`, hash
+confirmed matching `origin` after push.
+
+**Limitations carried forward**: none specific to this item -- the action tray now has the morphing
+expand/collapse the brief asked for.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
 cancelled by the owner in favor of the header fix. The modernization roadmap's eight original batches, plus
-Animation 2.0 Round 1 (Onboarding + Bible Reels) and Round 2 (Discover + Bible Scroll), are now complete,
-pending the owner's review, before any further round begins. The owner's brief for Round 2 explicitly said to
-stop after Round 2 and wait for approval before Round 3, and this phase has not merged to main, deployed, or
-submitted to TestFlight.
+Animation 2.0 Round 1 (Onboarding + Bible Reels), Round 2 (Discover + Bible Scroll), and the Round 2 follow-up
+(the morphing Bible Scroll action tray), are now complete, pending the owner's review, before Round 3 begins.
+The owner's instruction for this follow-up explicitly said to stop here and wait for approval before Round 3,
+and this phase has not merged to main, deployed, or submitted to TestFlight.

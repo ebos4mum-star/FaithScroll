@@ -78,6 +78,98 @@ function HueDot({ hue, active, reduced, onPress, n }: { hue: Hue; active: boolea
   );
 }
 
+const TRAY_H = 44;
+const TRAY_HINT_SIZE = 8;
+/** Per-item stagger window within the tray's single `morph` progress (0..1): item `i` starts revealing at
+ *  `i * TRAY_STAGGER` and finishes `TRAY_ITEM_SPAN` later, so the actions "emerge sequentially" purely as a
+ *  function of one continuous value -- collapsing is simply animating the same value back to 0, which
+ *  reverses every item's reveal symmetrically and supports mid-animation interruption for free (Animated's own
+ *  `.spring()`/`.timing()` already retarget from the value's current position, not its start, when called
+ *  again before the previous call finishes). */
+const TRAY_STAGGER = 0.09;
+const TRAY_ITEM_SPAN = 0.38;
+function trayItemStyle(morph: Animated.Value, i: number) {
+  const start = Math.min(0.92, i * TRAY_STAGGER);
+  const end = Math.min(1, start + TRAY_ITEM_SPAN);
+  return {
+    opacity: morph.interpolate({ inputRange: [start, end], outputRange: [0, 1], extrapolate: 'clamp' }),
+    transform: [
+      { translateX: morph.interpolate({ inputRange: [start, end], outputRange: [-18, 0], extrapolate: 'clamp' }) },
+      { scale: morph.interpolate({ inputRange: [start, end], outputRange: [0.5, 1], extrapolate: 'clamp' }) },
+    ],
+  };
+}
+
+/**
+ * A premium morphing floating action tray (follow-up brief after Round 2's acceptance), the same continuous-
+ * interpolation approach as the morphing bottom navigator (`FloatingTabBar.tsx`'s own `morph` value): one
+ * `Animated.Value` drives the container's width and corner radius, the toggle control's icon cross-fade, and
+ * every action's own staggered reveal, all under a single JS-driven subtree throughout (`useNativeDriver:
+ * false` everywhere here, consistent with `morph`/`navMorph`'s own documented reason -- width and borderRadius
+ * are layout properties the native driver cannot animate, and mixing a native-driven child under a JS-driven
+ * ancestor in one Animated tree is the exact "unable to find node" crash class `FloatingTabBar.tsx` already
+ * documents avoiding). Compact: a small circular control showing only the ellipsis icon (plus a small active-
+ * state dot if this verse already has a bookmark or highlight). Expanded: the same container widens into a
+ * rounded-rectangle tray, the ellipsis cross-fades into a close icon, and every existing action reveals in
+ * sequence. There is no separate auto-collapse timer anywhere in this component, so selecting a highlight
+ * color or opening the note sheet can never be interrupted by the tray closing on its own.
+ */
+function ActionTray({ n, hue, bookmarked, reduced, onHue, onBookmark, onNote, onShare, onCopy }: {
+  n: number; hue: Hue | undefined; bookmarked: boolean; reduced: boolean;
+  onHue: (h: Hue | null) => void; onBookmark: () => void; onNote: () => void; onShare: () => void; onCopy: () => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const morph = useRef(new Animated.Value(0)).current;
+  const [contentW, setContentW] = useState(0);
+  const toggle = () => {
+    const next = !expanded;
+    setExpanded(next);
+    if (reduced) { morph.setValue(next ? 1 : 0); return; }
+    Animated.spring(morph, { toValue: next ? 1 : 0, useNativeDriver: false, friction: 10, tension: 80 }).start();
+  };
+  // `contentW` is the inner row's own measured intrinsic width (via `onLayout`, not a guessed formula --
+  // Round 2's own "measure, don't guess" lesson from the Discover carousel's width bug) with a sane fallback
+  // for the first render before that layout pass has landed.
+  const containerWidth = morph.interpolate({ inputRange: [0, 1], outputRange: [TRAY_H, TRAY_H + (contentW || 220) + space.sm] });
+  const containerRadius = morph.interpolate({ inputRange: [0, 1], outputRange: [TRAY_H / 2, radius.lg] });
+  const toggleRotate = morph.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] });
+  const ellipsisOpacity = morph.interpolate({ inputRange: [0, 0.35], outputRange: [1, 0], extrapolate: 'clamp' });
+  const closeOpacity = morph.interpolate({ inputRange: [0.65, 1], outputRange: [0, 1], extrapolate: 'clamp' });
+  const hintColor = hue ? HUE_DOT[hue] : colors.gold;
+  const showHint = !expanded && (bookmarked || !!hue);
+
+  const items: { key: string; style: ReturnType<typeof trayItemStyle>; node: React.ReactNode }[] = [
+    ...HUES.map((h, i) => ({ key: h, style: trayItemStyle(morph, i), node: <HueDot hue={h} n={n} active={hue === h} reduced={reduced} onPress={() => onHue(hue === h ? null : h)} /> })),
+    { key: 'bookmark', style: trayItemStyle(morph, 4), node: <PressableScale onPress={onBookmark} accessibilityRole="button" accessibilityLabel={bookmarked ? `Remove bookmark, verse ${n}` : `Bookmark verse ${n}`} style={s.act} haptic="tap"><Icon name="save" size={18} color={bookmarked ? colors.gold : colors.textDim} filled={bookmarked} /></PressableScale> },
+    { key: 'note', style: trayItemStyle(morph, 5), node: <PressableScale onPress={onNote} accessibilityRole="button" accessibilityLabel={`Write a note on verse ${n}`} style={s.act} haptic="tap"><Icon name="note" size={18} color={colors.textDim} /></PressableScale> },
+    { key: 'share', style: trayItemStyle(morph, 6), node: <PressableScale onPress={onShare} accessibilityRole="button" accessibilityLabel={`Share verse ${n}`} style={s.act} haptic="tap"><Icon name="share" size={18} color={colors.textDim} /></PressableScale> },
+    { key: 'copy', style: trayItemStyle(morph, 7), node: <PressableScale onPress={onCopy} accessibilityRole="button" accessibilityLabel={`Copy verse ${n}`} style={s.act} haptic="tap"><Text style={s.actT}>Copy</Text></PressableScale> },
+  ];
+
+  return (
+    <Animated.View style={[s.trayContainer, { width: containerWidth, height: TRAY_H, borderRadius: containerRadius }]}>
+      <PressableScale onPress={toggle} accessibilityRole="button" accessibilityLabel={expanded ? `Collapse verse ${n} actions` : `Show verse ${n} actions`} style={s.trayToggle} haptic="tap">
+        <Animated.View style={[s.trayToggleIcon, { opacity: ellipsisOpacity, transform: [{ rotate: toggleRotate }] }]}>
+          <Icon name="more" size={20} color={colors.text} />
+        </Animated.View>
+        <Animated.View style={{ opacity: closeOpacity, transform: [{ rotate: toggleRotate }] }}>
+          <Icon name="close" size={20} color={colors.text} />
+        </Animated.View>
+        {showHint && <View pointerEvents="none" style={[s.trayHint, { backgroundColor: hintColor }]} />}
+      </PressableScale>
+      <View
+        style={s.trayInner}
+        onLayout={(e) => setContentW(e.nativeEvent.layout.width)}
+        accessibilityElementsHidden={!expanded}
+        importantForAccessibility={expanded ? 'yes' : 'no-hide-descendants'}
+        pointerEvents={expanded ? 'auto' : 'none'}
+      >
+        {items.map((it) => <Animated.View key={it.key} style={it.style}>{it.node}</Animated.View>)}
+      </View>
+    </Animated.View>
+  );
+}
+
 /** One verse's full card: scroll-linked page motion (`useCardMotion`), a bookmark ribbon, animated highlight
  *  dots and a color-sweep when a highlight is applied or changed. Kept as its own component (rather than an
  *  inline `renderItem` closure) specifically so these can use hooks safely -- each list cell gets a stable
@@ -119,13 +211,7 @@ function VerseCard({ v, book, chapter, total, height, index, scrollY, reduced, h
         </View>
         {places.map((m) => <LocationPreview key={m.post.pack.id} match={m} onWatch={() => onWatch(m.post.id)} />)}
       </View>
-      <View style={s.actionsTray}>
-        {HUES.map((h) => <HueDot key={h} hue={h} n={v.n} active={hue === h} reduced={reduced} onPress={() => onHue(hue === h ? null : h)} />)}
-        <PressableScale onPress={onBookmark} accessibilityRole="button" accessibilityLabel={bookmarked ? `Remove bookmark, verse ${v.n}` : `Bookmark verse ${v.n}`} style={s.act} haptic="tap"><Icon name="save" size={18} color={bookmarked ? colors.gold : colors.textDim} filled={bookmarked} /></PressableScale>
-        <PressableScale onPress={onNote} accessibilityRole="button" accessibilityLabel={`Write a note on verse ${v.n}`} style={s.act} haptic="tap"><Icon name="note" size={18} color={colors.textDim} /></PressableScale>
-        <PressableScale onPress={onShare} accessibilityRole="button" accessibilityLabel={`Share verse ${v.n}`} style={s.act} haptic="tap"><Icon name="share" size={18} color={colors.textDim} /></PressableScale>
-        <PressableScale onPress={onCopy} accessibilityRole="button" accessibilityLabel={`Copy verse ${v.n}`} style={s.act} haptic="tap"><Text style={s.actT}>Copy</Text></PressableScale>
-      </View>
+      <ActionTray n={v.n} hue={hue} bookmarked={bookmarked} reduced={reduced} onHue={onHue} onBookmark={onBookmark} onNote={onNote} onShare={onShare} onCopy={onCopy} />
       <Pill label="Read the full chapter" onPress={onSwitchMode} a11y="Read the full chapter around this verse" />
       {isLast && (
         <View style={s.pager}>
@@ -261,7 +347,15 @@ const s = lazyStyles(() => StyleSheet.create({
   verseText: { color: colors.text, fontFamily: serif, fontSize: 27, lineHeight: 37, marginTop: space.lg },
   highlightSweep: { position: 'absolute', top: space.lg, left: 0, right: 0, bottom: 0, borderRadius: radius.sm },
   ribbon: { position: 'absolute', top: space.lg, right: -space.xs, width: 26, height: 34, backgroundColor: colors.gold, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  actionsTray: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm, backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.sm, marginTop: space.lg, marginBottom: space.md, alignSelf: 'flex-start' },
+  trayContainer: {
+    flexDirection: 'row', alignItems: 'center', overflow: 'hidden', backgroundColor: colors.surfaceHi,
+    marginTop: space.lg, marginBottom: space.md, alignSelf: 'flex-start',
+    shadowColor: '#000000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 6, elevation: 3,
+  },
+  trayToggle: { width: TRAY_H, height: TRAY_H, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  trayToggleIcon: { position: 'absolute' },
+  trayHint: { position: 'absolute', top: 6, right: 6, width: TRAY_HINT_SIZE, height: TRAY_HINT_SIZE, borderRadius: TRAY_HINT_SIZE / 2 },
+  trayInner: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingRight: space.md },
   dot: { width: 28, height: 28, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   dotFill: { position: 'absolute', top: 4, left: 4, right: 4, bottom: 4, borderRadius: radius.sm },
   dotRing: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.md, borderWidth: 3, borderColor: colors.text },
