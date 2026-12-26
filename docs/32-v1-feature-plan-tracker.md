@@ -2919,3 +2919,79 @@ a genuine hit-testing issue worth a closer look) -- forcing the app to relaunch 
 a working tap coordinate. This is pre-existing `ZoomViewer` code, untouched by this batch, so it is reported as
 a limitation rather than treated as a regression, but it is worth a follow-up look since it would affect a real
 user's close-button tap too, not just automation.
+
+#### Batch 6: Christianity Around the World + Passport and Achievements (distinctive motion identity)
+The owner accepted the read-only animation/UX audit (only Biblical Journeys, Interactive Bible Geography and
+the Morphing Navigator had genuinely bespoke per-screen motion; everything else, including Batch 5's own
+Footprints/Life, used the same gradient-hero + staggered-FadeIn + PressableScale formula) and gave an explicit
+design correction: major experiences should each have their own meaningful motion identity, not the repeated
+formula, while shared primitives stay useful where they fit.
+
+**Batch 6a: Christianity Around the World** (`src/heritage/HeritageHome.tsx`, `src/heritage/SiteDetail.tsx`):
+the per-region hero photograph now cross-fades (340ms) when a region is selected, instead of swapping instantly;
+the region carousel's selected card springs to a slight "focus pop" scale; and opening a site's detail sheet now
+plays a smooth image-expansion reveal (fade + scale from 0.92 to 1) for its hero photograph, satisfying the
+brief's "smooth image expansion" and "animated regional discovery" asks with the app's own existing historical
+photographs -- no new content. While instrumenting the scroll-driven chronological timeline's ink-reveal rail
+(pre-existing from Batch 5, unchanged in intent), a live red LogBox warning was found and fixed: RN's "New
+Architecture" `measureLayout` now requires its first argument to be an actual `ReactNativeElement` ref, not the
+legacy numeric tag `ScrollView.getInnerViewNode()` returns -- the fix wraps the ScrollView's content in one
+explicit `<View ref={scrollContentRef}>` and measures each timeline node against that ref instead. All of this
+is skipped under Reduce Motion (static final-state values, no animation).
+
+**Batch 6b: Passport and Achievements** (`src/pilgrimage/WalkThrough.tsx`, `src/pilgrimage/progress.ts`,
+`src/ui/Icon.tsx`): three new, real (not merely suggestive) animations, satisfying the brief's "implement
+meaningful animations... not static illustrations suggesting movement" instruction. (1) `NewStampReveal`: a
+stamp-slam (spring, overshoot rotation settling to 0deg) plus an ink-blot reveal, shown inline in `StopView`
+only the first time a stop with a real `locationId` is completed and that location has never been stamped
+before (gated on `firstExploredAt` not already containing that id before `completeStop` runs) -- never shown
+for a re-completion, and never shown for a stop with no real-world location. (2) `PassportCoverReveal`: opening
+"My Biblical Passport" now plays a cover-opening flip (rotateY, 620ms) before the stamp grid and progress bar
+fade in underneath, rather than showing the grid instantly. (3) `AchievementReveal`: an achievement's row shows
+a spring pop-in badge and a "NEW" tag the first time it is seen after being earned, then never again -- tracked
+by a new, purely additive `pilgrimage.achievementsSeen` pref (`loadSeenAchievements`/`markAchievementsSeen` in
+`progress.ts`), which only remembers which already-earned achievement ids have been shown; it is never
+consulted by `computeAchievements` itself, so it cannot change what counts as earned, award anything early, or
+fabricate an achievement. All real existing achievement rules, stable ids, and stamped-location records are
+unchanged and fully preserved.
+
+**Reduce Motion regression found and fixed during this batch's own verification** (not a pre-existing issue --
+introduced by this batch's new code, caught before commit): `PassportCoverReveal`, `AchievementReveal`, and
+6a's `SiteDetail` `ImageReveal` each computed their `Animated.Value`'s *initial* value from `useReducedMotion()`,
+but that hook always returns `false` on its very first render (it resolves the real OS Reduce Motion setting
+asynchronously, then updates). When the real value resolved to `true` *after* mount, each component's own
+`useEffect` saw `reduced === true` and simply `return`-ed early, intending to skip the animation -- but it
+never reconciled the value to its finished state either. The practical effect, confirmed live on-device with
+Reduce Motion enabled in iOS Simulator Settings: `PassportCoverReveal`'s cover stayed permanently stuck over
+the passport content (the stamp grid and progress bar never appeared, indefinitely), and `AchievementReveal`'s
+badge stayed stuck at its pre-animation scale/rotation. Fixed by having each of the three effects explicitly
+snap its `Animated.Value` to the finished value (`setValue(1)`) before returning when `reduced` is true, so the
+asynchronous-detection race can no longer leave anything stuck mid-animation. Re-verified live on-device after
+the fix: Reduce Motion enabled, app reloaded, Passport now shows its full content immediately with no stuck
+cover; Achievements renders correctly with no stuck badge.
+
+**Verification**: `npx tsc --noEmit` clean. `npx jest` -- 82/82 suites, 1414/1414 tests passing (no test
+changes needed; this is purely additive UI). Production bundle rebuilt fresh and the isolation check passed (89
+files scanned against 835 development/confidential markers, unchanged). On-device, iOS Simulator
+(`FaithScroll-iPhone`, iOS 26.1): confirmed the Europe region's hero cross-fade and 3-stop timeline (Philippi,
+Corinth, Nicaea) with no `measureLayout` warning after the fix (previously a visible red LogBox banner);
+confirmed Philippi's site-detail image-expansion hero and its Related Scripture pill correctly closing the
+sheet and opening Acts 16:11-15 in the Scripture reader. For the stamp reveal: completed several real,
+confirmed-new location stops (verified via direct on-device SQLite query against `pilgrimage.state`'s
+`firstExploredAt`, not just the UI) before finally catching `NewStampReveal` on-screen for the Jordan River
+stop in "In the Footsteps of Jesus" (the first several attempts raced the animation's ~2s auto-dismiss against
+manual tool round-trip latency and simply missed the window -- not a functional bug, confirmed once a tighter
+timing attempt succeeded). Confirmed `PassportCoverReveal`'s flip-then-reveal and the live, animated progress
+bar (5 of 11 locations, matching the newly-stamped Jordan River). Confirmed `AchievementReveal`'s "NEW" spring
+pop-in for "First Steps" on first visit after it was earned, and confirmed it correctly does **not** show
+"NEW" on a second visit (the seen-tracking persists correctly). Repeated the Reduce Motion checks above.
+Light and Dark screenshots for both experiences (list, timeline, site detail, passport, achievements, the
+caught stamp reveal, and the Reduce-Motion-fixed passport) are at `docs/batch6-screenshots/`. Two git
+checkpoints were made, one per experience, per the established batch workflow.
+
+**Known limitations, carried forward rather than silently dropped**: Asia and the Americas regions in
+Christianity Around the World still have no entries with a `relatedGeoId` (`src/heritage/sites.ts`), so they
+never get a photographic hero -- only the gradient fallback -- same pre-existing data gap named in earlier
+batches, not something this batch's animation work could or should paper over. The `measureLayout` fix changes
+how the timeline measures itself but not its visible behavior -- the dots still turn gold at the same scroll
+position as before.

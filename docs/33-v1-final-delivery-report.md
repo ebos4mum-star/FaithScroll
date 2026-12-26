@@ -958,7 +958,48 @@ Batch 4); separately, `ZoomViewer`'s close button did not reliably respond to th
 simulator taps -- pre-existing code, untouched by this batch, flagged as worth a closer look since it is not yet
 clear whether this is purely a tooling quirk or a real hit-testing edge case.
 
+## 21. Remaining app design modernization, Batch 6: Christianity Around the World + Passport and Achievements
+The owner accepted a read-only animation/UX audit across all 14 experiences and gave an explicit design
+correction: only Biblical Journeys, Interactive Bible Geography and the Morphing Navigator had genuinely bespoke
+per-screen motion -- everything else, including Batch 5's own work, used the same gradient-hero +
+staggered-FadeIn + PressableScale formula. Major experiences should each have their own motion identity.
+
+**Christianity Around the World** (`HeritageHome.tsx`, `SiteDetail.tsx`): a per-region hero photo cross-fade, a
+spring "focus pop" on the selected region card, and a smooth image-expansion reveal for each site's hero photo
+in its detail sheet -- all using the app's existing historical photographs, no new content. Along the way, a
+live RN "New Architecture" `measureLayout` warning was found and fixed in the chronological timeline (it now
+measures against an explicit `View` ref instead of the ScrollView's legacy numeric inner-view tag).
+
+**Passport and Achievements** (`WalkThrough.tsx`, `progress.ts`, `Icon.tsx`): a stamp-slam + ink-reveal animation
+plays only the first time a real location is newly stamped (never on a re-completion, never for a stop with no
+real-world location); opening "My Biblical Passport" now plays a cover-opening flip before its stamp grid and
+progress bar fade in; and an achievement shows a spring pop-in "NEW" badge the first time it is seen after being
+earned, tracked by a new, purely additive `pilgrimage.achievementsSeen` pref that cannot change what counts as
+earned or award anything not already earned by real progress. All existing achievement rules, stable ids and
+stamped-location records are fully preserved.
+
+**A Reduce Motion bug introduced by this batch's own new code was found and fixed before commit, not a
+pre-existing issue**: three of the new components computed their animation's initial value from
+`useReducedMotion()`, which always returns `false` on first render and only resolves the real OS setting
+asynchronously afterward. When it resolved to `true` after mount, each component's effect returned early
+without ever reconciling its value to the finished state -- confirmed live on-device, this left the passport
+cover stuck permanently over the stamp grid, and the achievement badge stuck at its pre-animation scale.
+Fixed by snapping each value to its finished state when Reduce Motion is detected, and re-verified live
+on-device that Passport and Achievements both now render correctly and immediately with Reduce Motion on.
+
+**Verification**: `npx tsc --noEmit` clean; `npx jest` 82/82 suites, 1414/1414 tests passing; production
+isolation check passed unchanged (89 files, 835 markers). Live on-device verification included catching the
+`NewStampReveal` animation itself on-screen for a genuinely new stamp (confirmed via direct SQLite query against
+`pilgrimage.state`, not just the UI) after several earlier attempts raced its ~2s auto-dismiss against manual
+tool latency and missed the window -- not a functional bug, resolved once a tighter-timing attempt succeeded.
+Light and Dark screenshots for both experiences, plus the caught stamp reveal and the Reduce-Motion fix, are at
+`docs/batch6-screenshots/`. Two git checkpoints were made, one per experience. **Limitations carried forward**:
+Asia and the Americas regions in Christianity Around the World still have no entries with a `relatedGeoId`, so
+they never get a photographic hero -- a pre-existing data gap, not something this batch's animation work could
+or should paper over.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of the header fix. The modernization roadmap's Batch 5 (Footprints of History +
-Life in Bible Times) is now complete, pending the owner's review, before any further batch begins.
+cancelled by the owner in favor of the header fix. The modernization roadmap's Batch 6 (Christianity Around the
+World + Passport and Achievements) is now complete, pending the owner's review, before any further batch begins.
+The owner's Batch 6 brief explicitly said to stop here and not deploy or submit to TestFlight.
