@@ -857,7 +857,53 @@ result; the same underlying storage path was instead confirmed using already-exi
 appearance was restored to Light (its starting state) afterward. Two git checkpoints were made, one per
 experience.
 
+## 18. Remaining app design modernization, Batch 4: Biblical Journeys + Interactive Bible Geography
+The owner approved Batch 3 and gave the Batch 4 brief: a substantial visual modernization -- "not just animated
+buttons" -- of two flagship, Gen Z/young-adult-facing experiences: all 13 Walk Through the Bible journeys (704
+stops by exact count) and Interactive Bible Geography. Both are generic, data-driven UI layers over the one
+canonical location/event library, so modernizing the shared components modernizes every journey and every stop
+at once; no journey content, stop order, stable id, stored progress, geography coordinate or certainty
+classification was touched.
+
+**Biblical Journeys** (`src/pilgrimage/WalkThrough.tsx`): `JourneyList` cards now show a cinematic cover (a
+located stop's own rights-cleared photo, or `Cover`'s existing clearly-decorative tonal art for a text-only
+journey) with a progress bar and staggered entrance. `JourneyDetail` gained a cinematic intro cover, an overall
+progress bar, and the stop map restyled into a gentle winding trail (a cosmetic per-row offset, no animation
+cost) with a single shared pulsing ring on the current stop -- the "not a verified historical route" disclaimer
+is unchanged. `StopView` cross-fades on stop change and shows a stop's identification status as a colored,
+iconed marker badge using the same color/icon language Interactive Bible Geography's own map uses. Journey
+completion gained a one-time gold seal animation; Passport stamps gained a small gold "sealed" mark; Passport
+and Achievements gained a staggered entrance. No AI-generated imagery and no invented route or location: real
+photography and real, already-verified certainty classifications only.
+
+**Interactive Bible Geography** (`src/geo/GeoMapScreen.tsx`, `src/geo/Map.tsx`): the landing screen gained a
+gradient welcome hero (reusing the Personal Spiritual Companion's own technique) and a staggered entrance; the
+lede now explicitly states that Scripture-only events with no real-world site are not pinned (no coordinates to
+plot honestly) and points to Walk Through the Bible instead. The four certainty categories each gained their own
+icon alongside their existing color, shown in the legend, the list and the now-colored detail-sheet badge.
+Tapping a map pin now gives it a brief gold selection pop and a lasting ring; pan, pinch-zoom and double-tap-to-
+reset, and the underlying dependency-free schematic-plot technique (no tile service, no API key, no network
+request), are unchanged.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing. Production bundle
+rebuilt fresh and the isolation check passed (89 files, 835 markers, unchanged). `src/geo/Map.tsx` is shared by
+both experiences, so its diff was split by hunk into two commits (the certainty color export and the new
+certainty-icon map first, for Biblical Journeys' own stop marker; the pin-selection animation, legend icons and
+`GeoMapScreen.tsx` changes second), re-verifying `tsc`/`jest` clean at each step, the same approach used for
+Batch 3's shared file. On-device, iOS Simulator, both the app's own Light and Dark appearance: opened a journey
+from its new cinematic card and confirmed the progress bar and meta; opened the journey detail and confirmed the
+winding stop path and current-stop pulse ring; opened a stop and confirmed its colored marker badge and the
+matching "Also pinned on Interactive Bible Geography" cross-link; completed the stop and confirmed the
+Companion hero's "locations explored" count updated afterward, confirming persistence; opened Interactive Bible
+Geography and confirmed the gradient hero, lede, and Map/List toggle; tapped a pin and confirmed both the
+colored, iconed detail sheet and the pin's own lasting selection ring on the map; confirmed the List view's
+certainty icons and staggered rows. Map pinch/zoom and an OS-level Reduce Motion toggle were verified by code
+review (every animation in both files checks the shared `useReducedMotion()` primitive, the same convention as
+every prior batch) rather than by on-device gesture/toggle, which this session's simulator-automation path does
+not reliably reach -- named explicitly rather than left unstated. The in-app appearance was restored to Light
+afterward. Two git checkpoints were made, one per experience.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of the header fix. The modernization roadmap continues with Batch 4 (Biblical
-Journeys + Interactive Bible Geography) next, pending the owner's review of this completed Batch 3.
+cancelled by the owner in favor of the header fix. The modernization roadmap's Batch 4 (Biblical Journeys +
+Interactive Bible Geography) is now complete, pending the owner's review, before any further batch begins.
