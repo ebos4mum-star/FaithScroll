@@ -4,8 +4,11 @@ import type { HistoricalAsset } from '../types';
 import { HISTORICAL_ASSETS } from '../data/historicalAssets';
 import { isProductionEligible, attributionLine } from '../footprints/rights';
 import { AssetImage, AttributionLine } from '../footprints/AssetImage';
-import { colors, lazyStyles, space, type } from '../theme';
+import { CATEGORY_ICON } from '../footprints/categories';
+import { colors, lazyStyles, radius, space, type } from '../theme';
 import { Pill } from '../ui/kit';
+import { Icon } from '../ui/Icon';
+import { FadeIn } from '../ui/motion';
 import type { LifeTopic } from './topics';
 
 function assetsFor(topic: LifeTopic): HistoricalAsset[] {
@@ -17,7 +20,11 @@ function assetsFor(topic: LifeTopic): HistoricalAsset[] {
 export function TopicDetail({ topic, onOpenScripture }: { topic: LifeTopic; onOpenScripture?: (reference: string) => void }) {
   const assets = assetsFor(topic);
   return (
+    <FadeIn k={topic.id}>
     <ScrollView contentContainerStyle={{ paddingBottom: space.xl }}>
+      <View style={st.header}>
+        <View style={st.iconWrap}><Icon name={topic.icon} size={22} color={colors.gold} /></View>
+      </View>
       <Text style={st.summary}>{topic.summary}</Text>
       {topic.body.map((para, i) => <Text key={i} style={st.para}>{para}</Text>)}
 
@@ -35,12 +42,12 @@ export function TopicDetail({ topic, onOpenScripture }: { topic: LifeTopic; onOp
       {assets.length > 0 && (
         <View style={st.block}>
           <Text style={st.blockTitle}>Footprints of History</Text>
-          {assets.map((a) => (
-            <View key={a.id} style={st.assetCard}>
+          {assets.map((a, i) => (
+            <FadeIn key={a.id} delay={i * 40} style={st.assetCard}>
               <AssetImage uri={a.originalAssetUrl} alt={a.imageAlt} height={150} />
-              <Text style={st.assetTitle}>{a.title}</Text>
+              <View style={st.assetEyebrowRow}><Icon name={CATEGORY_ICON[a.category]} size={11} color={colors.textDim} /><Text style={st.assetTitle}>{a.title}</Text></View>
               <AttributionLine text={attributionLine(a).text} />
-            </View>
+            </FadeIn>
           ))}
         </View>
       )}
@@ -52,17 +59,21 @@ export function TopicDetail({ topic, onOpenScripture }: { topic: LifeTopic; onOp
 
       <Text style={st.disclaimer}>Educational text is original to FaithScroll and has not yet had expert historical or theological review.</Text>
     </ScrollView>
+    </FadeIn>
   );
 }
 
 const st = lazyStyles(() => StyleSheet.create({
+  header: { flexDirection: 'row', marginBottom: space.sm },
+  iconWrap: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
   summary: { color: colors.textDim, fontSize: type.body, fontStyle: 'italic', marginBottom: space.md },
   para: { color: colors.text, fontSize: type.body, lineHeight: 23, marginBottom: space.md },
   block: { marginTop: space.lg },
   blockTitle: { color: colors.gold, fontSize: type.caption, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginBottom: space.xs },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap' },
   assetCard: { marginBottom: space.md },
-  assetTitle: { color: colors.text, fontWeight: '600', fontSize: type.small, marginTop: space.xs },
+  assetEyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.xs },
+  assetTitle: { color: colors.text, fontWeight: '600', fontSize: type.small },
   note: { color: colors.textDim, fontSize: type.small, marginTop: space.lg, fontStyle: 'italic' },
   disclaimer: { color: colors.textFaint, fontSize: type.caption, marginTop: space.lg, lineHeight: 16 },
 }));
