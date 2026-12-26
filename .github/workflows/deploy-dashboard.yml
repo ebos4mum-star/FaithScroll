@@ -1,0 +1,22 @@
+# Deploys the phone content dashboard (static files, no secrets inside) to its own PRIVATE Cloudflare Pages project.
+# Protect that project with Cloudflare Access (free) so only you can open it; see docs/22.
+# Secret: CLOUDFLARE_API_TOKEN (Pages: Edit). Project: faithscroll-dashboard (https://faithscroll-dashboard.pages.dev/).
+name: Deploy dashboard
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run dashboard:build
+      - name: Upload to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: f58064db2d0880e17cf5dc5b95a52a36
+        run: npx --yes wrangler@4 pages deploy dist-dashboard --project-name faithscroll-dashboard --branch main

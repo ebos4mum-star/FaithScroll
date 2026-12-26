@@ -3,17 +3,37 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo/metro-runtime": "^58.0.19",
+    "@noble/curves": "^1.9.7",
+    "@supabase/supabase-js": "^2.120.0",
     "expo": "~58.1.3",
+    "expo-crypto": "~58.0.9",
+    "expo-file-system": "~58.0.18",
+    "expo-network": "~58.0.6",
+    "expo-notifications": "^58.1.11",
+    "expo-secure-store": "~58.0.4",
+    "expo-sharing": "~58.0.24",
+    "expo-splash-screen": "~58.0.15",
     "expo-sqlite": "^58.0.19",
     "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "expo-video": "~58.0.14",
+    "lucide-react-native": "^1.91.0",
     "react": "19.3.0",
+    "react-dom": "^19.3.0",
     "react-native": "0.88.2",
-    "react-native-webview": "^14.0.1"
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "^15.16.0",
+    "react-native-web": "^0.21.4",
+    "react-native-webview": "^14.0.1",
+    "sql.js": "^1.17.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "esbuild": "^0.28.2",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
     "react-test-renderer": "^19.3.0",
@@ -21,17 +41,39 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "test": "jest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "content:add": "node scripts/content.mjs add",
+    "content:list": "node scripts/content.mjs list",
+    "content:check": "jest __tests__/content.test.ts",
+    "admin": "node scripts/admin.mjs",
+    "catalog:build": "node scripts/admin.mjs catalog",
+    "web:build": "node scripts/build-web.mjs",
+    "test:prod": "node scripts/build-web.mjs --out dist-prod && node e2e/prod.e2e.mjs dist-prod",
+    "test:web": "node scripts/build-web.mjs --include-dev --out dist-web && node e2e/web.e2e.mjs dist-web",
+    "catalog:rollback": "node scripts/admin.mjs catalog rollback",
+    "preview:build": "node scripts/build-preview.mjs",
+    "verify:supabase": "node scripts/verify-supabase.mjs",
+    "dashboard:build": "node scripts/build-dashboard.mjs",
+    "sources:check": "node scripts/source-check.mjs",
+    "reel:produce": "node scripts/produce-reel.mjs"
   },
   "private": true,
   "jest": {
     "preset": "jest-expo",
     "testMatch": [
       "<rootDir>/__tests__/**/*.test.ts?(x)"
+    ],
+    "moduleNameMapper": {
+      "^lucide-react-native/icons/(.*)$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js"
+    },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|@noble))",
+      "/node_modules/react-native-reanimated/plugin/",
+      "/node_modules/@react-native/babel-preset/"
     ]
   }
 }

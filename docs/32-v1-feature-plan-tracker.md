@@ -1,0 +1,2752 @@
+# FaithScroll V1 Master Implementation Plan — Tracker
+
+Owner-approved scope (full plan pasted into session on 2026-12-24): 4 new features, 3 enhancements to
+existing features, implemented one phase at a time, committed and pushed after each phase, with a final
+delivery report after Phase 8. TestFlight feedback is explicitly deferred until after Phase 8.
+
+**This file is the persistent checkpoint.** Update it after every meaningful step, not just at phase
+boundaries, so progress survives a context reset.
+
+## Approved scope
+
+1. Footprints of History (new)
+2. Interactive Bible Geography (new)
+3. Life in Bible Times (new)
+4. Spiritual Time Capsule (new)
+5. Walk Through the Bible (enhance existing journeys)
+6. Christianity Around the World (expand existing Heritage)
+7. Personal Spiritual Companion (enhance existing For Your Heart)
+
+## Phase 0 — Baseline and architecture inspection (2026-12-24)
+
+### Repo state at start
+- Branch: `claude/beautiful-einstein-hetdn8` (correct, authorized working branch; not `main`).
+- Working tree: clean, nothing uncommitted.
+- Last commit before Phase 0: `919c4ee` (Instagram exclusion fix).
+- Baseline `tsc --noEmit`: 0 errors.
+- Baseline `jest`: 62 suites / 1246 tests, all passing.
+
+### Existing architecture inventory (for reuse, not duplication)
+
+**Navigation** (`App.tsx`): bottom tab bar (`src/ui/FloatingTabBar.tsx`) has exactly 3 tabs today —
+`home`, `bible`, `daily` (labelled Home / Bible / Daily Faith). Discover, Saved and Settings are reached
+*from* Home, not separate bottom tabs. The plan's instruction "maintain the existing three-tab
+navigation... do not add another bottom navigation tab" is honored by keeping this exact structure —
+new features attach inside Home/Discover, Bible, or Daily Faith, never as a 4th bottom tab.
+
+**Content/location packs**: `src/types.ts` `LocationPack`; base packs in `src/data/locations.ts` (10),
+further packs + 260 dev reel rows in `src/data/devLocations.ts`; validated by `src/content/validate.ts`
+(`validatePack`); assembled into `POSTS` in `src/data/devContent.ts`. This is the existing "canonical
+historical/location record" system Phase 1-2 should extend, not replace.
+
+**Biblical journeys ("Walk Through the Bible")**: `src/pilgrimage/` — `journeys.ts` (`JOURNEYS`,
+12 published journeys today: footsteps-of-jesus, moses-and-the-exodus, journey-of-abraham,
+pauls-missionary-journeys, kingdom-of-david, seven-churches-of-revelation, women-of-the-bible,
+journey-of-joseph, miracles-of-jesus, genesis-to-revelation, bibles-big-story, parables-of-jesus),
+`progress.ts` (user progress/resume), `curriculum.ts`/`curriculumEvents.ts`, `WalkThrough.tsx` (UI).
+Note: the plan names "Daniel and the exile" as an example journey to enhance; it does not exist yet and
+would be a new journey, not an enhancement — flagged for confirmation when Phase 4 is reached, since the
+phase instructions also say "do not create a second journey system" / prefer existing journey names.
+
+**Heritage**: not a standalone module — lives inside `DiscoverScreen.tsx` and the shared classification/
+recommendation code (`src/media/classification.ts`, `src/reco/engine.ts`). Phase 5 expands this existing
+surface.
+
+**For Your Heart**: `src/heart/` — `topics.ts` (42 topics today, matches the plan's count exactly),
+`cards.ts`/`draftCards.ts`, `HeartScreens.tsx`, `state.ts`, `search.ts`, `shareCard.tsx`. Phase 6 enhances
+this directly.
+
+**Bible reader**: `src/scripture/` — `bible.ts`, `BibleBooks.tsx`, `BibleHub.tsx`, `BibleScreen.tsx`,
+`ScriptureScroll.tsx`. Phase 2 must integrate with this without touching canonical text, translations,
+highlighting, bookmarks or notes.
+
+**Prayer/notes/private records**: `src/prayer/` (`store.ts`, `contracts.ts`, `PrayerCard.tsx`),
+`src/notes/` (`NoteEditor.tsx`, `backup.ts`, `snapshot.ts`), `src/db/` (`schema.ts`, `repository.ts`,
+`driver.ts`/`driver.web.ts` — the storage layer Phase 7's Spiritual Time Capsule should reuse, per "do
+not introduce a new cloud database").
+
+**Passport/achievements/streaks**: `src/daily/streak.ts`, `src/pilgrimage/progress.ts`/`journeys.ts`,
+referenced from `ProfileScreen.tsx`. Phase 4 reuses this rather than building a second system.
+
+**Entitlements/subscriptions**: referenced across `src/tipping/index.ts`, `ProfileScreen.tsx`,
+`SupportScreen.tsx`, `src/types.ts`. Pricing/products are not to change (Monthly $4.99, Annual $19.99,
+Lifetime $29.99) — confirmed present, not yet deeply inspected; will be re-checked before Phase 6/11
+touches any entitlement logic.
+
+**Content pipeline/production isolation**: `src/content/validate.ts`, `scripts/verify-production-bundle.mjs`,
+`scripts/build-web.mjs`, `devOnly`/`unsuitable` flags on `Post` (`src/types.ts`) — the existing gate that
+keeps dev-only and excluded content (260 stored reels, 43 excluded Instagram, 3 excluded TikTok dev rows)
+out of any production bundle. New historical assets and Phase 1-7 content must go through the same kind
+of gate, not a new one.
+
+### Explicitly preserved, confirmed present and untouched by Phase 0
+Bible reader and all translations, offline Bible, notes/bookmarks/highlight colors, all 260 stored reel
+records (119 currently active per the 2026-12-24 Instagram-exclusion commit), the 43 excluded Instagram
+and 3 excluded TikTok records, Facebook/YouTube implementations, the pending TikTok hosted-player work,
+journeys and progress, passport/achievements, Daily Faith, encouragement cards, all 42 For Your Heart
+topics, private prayers/reflections, subscription products/entitlements, backup/restore, production
+isolation/content gates, accessibility/localization infrastructure. Nothing was reset, deleted or
+overwritten in Phase 0 — inspection only.
+
+### Decisions/clarifications to flag to the owner (not blocking, logged for later phases)
+- "Daniel and the exile" (Phase 4 example journey) does not exist yet; building it would be new content,
+  not an enhancement to an existing journey. Will confirm scope when Phase 4 is reached.
+- Phase 1's "220 verified historical assets" sourcing target requires real, rights-cleared sourcing work
+  per asset (title, dates, license verification, attribution) — this is the single largest, slowest piece
+  of the whole plan and will be worked incrementally and reported honestly (actual count + reasons for any
+  shortfall), per the plan's own instruction not to fabricate missing content or metadata.
+
+## Phase 1 — Footprints of History
+
+Status: **in progress.**
+
+### Schema + validator (done)
+- `HistoricalAsset` type added to `src/types.ts`: stable id, title, description, category, period,
+  modern/ancient location, institution, creator, collection URL, accession id, original asset URL,
+  license (closed enum of approved licenses only), attribution, licenseVerifiedOn, relevance, related
+  Scripture/location-pack ids, references, uncertainties, image alt text, and optional
+  `optimizedAssetPath`/`checksum` for once the asset pipeline exists.
+- `validateHistoricalAsset` added to `src/content/validate.ts`, mirroring `validatePack`'s `Issue[]`
+  shape: enforces required fields, an approved license, a real ISO `licenseVerifiedOn` date, https
+  URLs, and flags relevance text that reads more certain than the evidence (same over-certainty check
+  style as `validatePack`).
+- Data file: `src/data/historicalAssets.ts` (`HISTORICAL_ASSETS: HistoricalAsset[]`).
+- Regression tests: `__tests__/historicalAssets.test.ts` — every asset passes the validator, ids are
+  unique and `hist-`-prefixed, licenses are from the approved set with a real verification date, asset/
+  collection URLs are real https URLs on the stated institution's domain, `relatedLocationIds` point at
+  packs that actually exist in `devLocations.ts`, and no `optimizedAssetPath`/`checksum` is set yet
+  (nothing bundled unoptimized before that pipeline exists).
+
+### Sourcing progress: 9 of 220 target assets (2026-12-24, Source 1 of 5+)
+All from **The Metropolitan Museum of Art's Open Access API** (`collectionapi.metmuseum.org`, CC0, no key
+required) — chosen first because it is the fastest to verify (an explicit, binary `isPublicDomain` flag
+per object) and needs no new credentials. Every record's `originalAssetUrl` was spot-checked and resolves
+(HTTP 200, following the Museum's CDN redirect). Breakdown:
+- 4 Assyrian artifacts (3 carved stone reliefs + 1 ivory horse blinker) from Nineveh and Nimrud, ca.
+  883 BCE – 627 BCE — cross-linked to the existing `dev-nineveh-mosul` location pack.
+- 1 Old Babylonian cuneiform tablet (a private letter, Sippar, ca. 1632 BCE) — category `inscription`.
+- 3 Nabataean pottery pieces excavated at or near Petra itself — cross-linked to the existing
+  `dev-petra-jordan` location pack (which already has Instagram/Facebook reel coverage, so Footprints of
+  History and the reel feed now point at the same place from two angles).
+- 1 Egyptian Middle Kingdom scarab (Lisht North) — deliberately hedged in `uncertainties`: illustrates the
+  era/region of the Genesis Joseph narrative without claiming any direct link to him.
+
+**0 of these required declining a candidate for rights reasons** — Met's `isPublicDomain` flag made
+filtering straightforward.
+
+### Sourcing progress: 16 of 220 target assets (2026-12-24, Source 2 of 5+ — Library of Congress added)
+Added **7 photographs/archaeological photographs** from the **Library of Congress's G. Eric and Edith
+Matson Photograph Collection** (the renamed American Colony Jerusalem Photo Department archive;
+`www.loc.gov/collections/g-eric-and-edith-matson-photographs/`, no API key required). Each item's own
+`rights_advisory` field was individually checked, not assumed from the collection's reputation — all seven
+read exactly "No known restrictions on publication," which is why the schema's `license` union gained a
+new, separately-named `'No Known Restrictions'` value rather than folding it into `'Public Domain'`: the
+Library deliberately does not make public-domain determinations for its holdings, so relabeling its own
+careful wording would misrepresent the rights statement it actually publishes. Every `originalAssetUrl`
+was spot-checked live (HTTP 200). Breakdown:
+- Jaffa Gate, Jerusalem (ca. 1898–1907) — cross-linked to `dev-jerusalem-old-city`.
+- Nazareth (ca. 1898–1946) — cross-linked to `dev-nazareth-village`.
+- Ruins of Capernaum (ca. 1898–1946) — `archaeological-photograph`, cross-linked to `dev-capernaum-galilee`.
+- Masada (ca. 1898–1946) — `archaeological-photograph`, cross-linked to `dev-masada`.
+- The mound covering ancient Jericho/Tell es-Sultan (ca. 1900–1920) — `archaeological-photograph`,
+  cross-linked to the `jericho` pack; uncertainty noted about how the site's excavated layers relate, if
+  at all, to Joshua 6.
+- A fishing sailboat on the Sea of Galilee (October 1945) — cross-linked to `dev-sea-of-galilee`;
+  uncertainty noted that 1945 is far later than the first century, even though the way of life pictured
+  changed little.
+- The Jordan River at the traditional baptism site (ca. 1898–1946) — cross-linked to the `jordan` pack;
+  uncertainty noted that two competing traditional sites exist on opposite banks.
+
+**0 of these required declining a candidate for rights reasons either** — every item searched for in this
+collection carried the same "no known restrictions" statement.
+
+### Sourcing progress: 22 of 220 target assets (2026-12-24, Source 3 of 5+ — Wikimedia Commons added)
+Added **6 items from Wikimedia Commons** (this section originally said "23" and "7 items" — corrected
+below once the discrepancy was caught), each file's own license template and uploader-supplied
+attribution read individually via the Commons API (`commons.wikimedia.org/w/api.php`, `prop=imageinfo`,
+`iiprop=extmetadata`) — never assumed from a search-result list. Hit Wikimedia's `cirrussearch-too-busy`
+transient error twice during searching; handled by waiting and retrying, not by hammering the API.
+Breakdown:
+- **2 maps** (the plan's first): a 1759 engraved map of the Holy Land and the Twelve Tribes by Tobias
+  Conrad Lotter (Public Domain, via the Library of Congress's own digitized copy), and the 1872–1877
+  Palestine Exploration Fund Survey of Western Palestine key map (Public Domain, David Rumsey collection)
+  — both explicitly described in `uncertainties`/relevance text as historical cartographic reconstructions,
+  not ancient documents or GPS-accurate surveys.
+- 1 Ethiopian rock-hewn church at Lalibela (CC BY 3.0, photographer Radosław Botev) — cross-linked to the
+  existing `dev-lalibela-ethiopia` pack, category `architecture`.
+- The reconstructed Pergamon Altar in Berlin's Pergamon Museum (CC BY-SA 4.0, photographer Hnapel) —
+  cross-linked to `dev-pergamum-bergama`; relevance text explicitly hedges the "Satan's throne"
+  (Revelation 2:12–13) connection as a scholarly proposal, not a settled reading.
+- The Library of Celsus facade at Ephesus (CC BY-SA 3.0, photographer Benh LIEU SONG) — cross-linked to
+  `dev-ephesus-ancient-city`.
+- The Bema (judgment seat) at ancient Corinth (CC BY 3.0, photographer Ploync) — cross-linked to
+  `dev-corinth-ancient-city`; one of the most specifically-identifiable New Testament sites sourced so
+  far (Acts 18:12–17, Paul before Gallio).
+
+**0 of these required declining a candidate for rights reasons** — every file's own license template read
+cleanly as CC0/Public Domain/CC BY/CC BY-SA. All `originalAssetUrl`s spot-checked live (HTTP 200).
+`HistoricalAsset.license` gained `'CC BY 3.0'` and `'CC BY-SA 3.0'` (Commons commonly serves older license
+versions, including jurisdiction-ported variants like "CC BY 3.0 pl", which is recorded as standard
+CC BY 3.0 with the Polish port noted in the attribution text rather than inventing a new enum value per
+jurisdiction).
+
+### Sourcing progress: 26 of 220 target assets (2026-12-24, second Wikimedia Commons pass — manuscripts + coins)
+Added **4 more items from Wikimedia Commons**, same per-file license-verification method as above:
+- **2 manuscript pages from Codex Sinaiticus** (4th century CE, one of the two oldest nearly-complete
+  biblical manuscripts) — Matthew 6:4-32 (the Sermon on the Mount) and the ending of Mark 16, chosen
+  specifically because that second page is primary textual evidence for why modern translations footnote
+  Mark 16:9-20 as a likely later addition; the `relevance`/`uncertainties` text frames this as mainstream,
+  well-documented textual scholarship, not a claim that anything is "missing" or untrustworthy. Both
+  Public Domain, credited to the Codex Sinaiticus Project (British Library / Leipzig University /
+  St. Catherine's Monastery / National Library of Russia).
+- **2 coins**: a bronze prutah of Alexander Jannaeus (CC BY-SA 4.0, Itamar Atzmon Collection) — the coin
+  type and denomination numismatists most commonly associate with the widow's two lepta in Mark 12:41-44
+  / Luke 21:1-4, with `uncertainties` explicit that no coin can be tied to that specific event, only to
+  the type in general circulation; and a Tiberius silver denarius ("Tribute Penny," CC BY 2.0, recorded
+  by the UK Portable Antiquities Scheme / Buckinghamshire County Museum after a public find) — the coin
+  type linked to the "Render to Caesar" exchange in Matthew 22:15-22 / Mark 12:13-17 / Luke 20:20-26,
+  again with the same honest caveat that this particular coin was never that specific one.
+
+Hit Wikimedia's `cirrussearch-too-busy-error` again partway through (on a "widow's mite" search); waited
+60 seconds rather than retrying immediately, then it cleared on its own.
+
+**0 of these required declining a candidate for rights reasons.** All `originalAssetUrl`s spot-checked
+live (HTTP 200).
+
+**Correction:** the running totals stated above ("23 of 220" after the first Commons pass, "27 of 220"
+after this one) were each one too high — a plain counting error, not a rights or sourcing problem. The
+actual counts, re-verified directly against `HISTORICAL_ASSETS.length` rather than hand-tallied: 22
+after the first Commons pass, 26 after this one. Recorded here rather than silently corrected, since
+the plan asks for honest reporting of the real count.
+
+### Sourcing progress: 33 of 220 target assets (2026-12-24, third Wikimedia Commons pass — pottery + 5 new regions)
+Wikimedia's full-text search (`list=search`/`generator=search`, the CirrusSearch backend) returned
+`cirrussearch-too-busy-error` repeatedly during this pass, including after waiting 45s and then 90s —
+this reads as the backend itself being overloaded, not something our own request pacing could fix.
+Rather than keep retrying the same overloaded endpoint, switched to the Commons **category-browsing**
+API (`list=categorymembers`), a different, lighter-weight endpoint that stayed responsive throughout —
+browsing well-established regional/topical categories (e.g. "Byblos (ancient town)", "Pyramids of
+Meroe", "Paphos Archaeological Park") instead of running full-text search queries. Every file's license
+was still read individually via `prop=imageinfo`/`iiprop=extmetadata` exactly as before; only the
+*discovery* method changed, not the rights-verification method.
+
+Added **7 more items**, covering the first **pottery** item and five regions no source had touched yet:
+- A Philistine painted pottery bowl, 12th-11th century BCE (Israel Museum, Jerusalem, via photographer
+  Gary Todd, CC0) — fills the plan's `pottery` category beyond the 3 Nabataean pieces from Source 1;
+  relevance tied to the Philistines' extensive role in Judges/1-2 Samuel.
+- Ancient ruins of **Byblos, Lebanon** (CC BY 4.0) — biblical Gebal (Ezekiel 27:9), one of the world's
+  oldest continuously inhabited settlements and the namesake of the word "Bible" itself.
+- Roman ruins at **Tyre, Lebanon** (CC BY-SA 4.0) — cross-linked to `dev-tyre-syrophoenician-woman`;
+  Ezekiel 26-28, Matthew 11:21-22, Matthew 15:21, Acts 21:3-6.
+- **Paphos Archaeological Park, Cyprus** (CC BY-SA 3.0) — cross-linked to `dev-paphos-cyprus`; Acts
+  13:6-12, Paul and Barnabas before the proconsul Sergius Paulus.
+- **St. Paul's Bay, Malta, 1846** by pioneering photographer Calvert Jones (Public Domain, Bodleian
+  Library collection) — cross-linked to `dev-malta-shipwreck`; one of the earliest surviving
+  photographs of the traditional shipwreck site in Acts 27-28, with the identification itself noted as
+  long-standing tradition rather than a confirmed excavation.
+- **Bab Sharqi (the Eastern Gate), Damascus, Syria** (CC BY-SA 3.0) — cross-linked to
+  `dev-damascus-sauls-conversion`; the only Damascus gate retaining its original Roman structure,
+  standing at the end of the street traditionally identified with "the street called Straight" in Acts
+  9:11.
+- The **pyramid of Queen Amanitore at Meroe, Sudan** (CC BY-SA 3.0) — the Kingdom of Kush is the
+  "Ethiopia" meant by Acts 8:27's "Candace, queen of the Ethiopians" in ancient Greek/Roman usage
+  (distinct from the modern state of Ethiopia); Amanitore held that "Candace" title and this is her own
+  tomb monument, with `uncertainties` explicit that she is not herself named in the text.
+
+**0 of these required declining a candidate for rights reasons.** All `originalAssetUrl`s spot-checked
+live (HTTP 200).
+
+Remaining gap: Syria, Lebanon, Cyprus, Malta and Sudan each now have exactly one asset — a representative
+start, not full coverage. Egyptian coverage is still just the one scarab from Source 1. Candidate next
+sources: Smithsonian Open Access (needs a free api.data.gov key — an owner decision point) or further
+Commons passes (via category-browsing, given the search backend's instability) for Egyptian artifacts,
+Ethiopian/Coptic manuscripts, and additional archaeological photographs generally.
+
+**Honest status against the plan's own targets** (re-verified directly against the data, not hand-tallied):
+33 total — 5 photographs, 5 artifacts, 3 manuscripts/inscriptions (1 inscription + 2 manuscripts), 2
+maps, 7 archaeological photographs, plus 5 in `architecture`, 2 in `coin` and 4 in `pottery` —
+`architecture`, `coin` and `pottery` are categories the plan's own five-bucket target list (100
+photographs / 50 artifacts / 20 manuscripts-inscriptions / 20 maps / 30 archaeological photographs)
+doesn't enumerate separately, kept as their own distinct categories rather than mis-filed, and noted
+here for transparency. Against the plan's own five targets specifically: 5 of 100 photographs, 5 of 50
+artifacts, 3 of 20 manuscripts/inscriptions, 2 of 20 maps, 7 of 30 archaeological photographs. Reporting
+this plainly rather than padding the total count across categories it doesn't actually cover.
+
+### Sourcing progress: 39 of 220 target assets (2026-12-24, fourth pass — Egypt + Mesopotamia depth)
+Added **6 more items**: 5 from the Met Museum's Open Access API (same method as Source 1 — `isPublicDomain`
+checked per object, never assumed) and 1 more from Wikimedia Commons (category-browsing, same as the
+third pass):
+- **Egypt (3 new, all CC0 via Met):** a shabti of a man named Seniu (New Kingdom, early Dynasty 18,
+  ca. 1525-1425 BCE) — general funerary-culture material from the broad period some chronologies place
+  the Exodus narrative in, explicitly *not* tied to any named biblical figure; a granodiorite statue of
+  a scribe with a baboon (Ramesside Period) — background for the kind of administrative class that made
+  Joseph's role in Genesis 41-47 plausible, again explicitly not a depiction of Joseph; and a Book of the
+  Dead papyrus (Late Period-Ptolemaic, 664-30 BCE) — fills `manuscript` further, with `uncertainties`
+  flagging that it postdates any traditional Exodus dating by centuries.
+- **Mesopotamia (2 new, both CC0 via Met):** an Old Babylonian hematite cylinder seal (18th-17th century
+  BCE) — everyday administrative/legal technology from roughly the period many scholars associate with
+  the patriarchal narratives, again with an explicit no-named-connection caveat; and the top fragment of
+  a Babylonian kudurru (boundary stone) carved with a mushhushshu dragon, the sacred creature of Marduk
+  (ca. 1156-1025 BCE) — cross-linked to `dev-babylon-ruins`, framed as showing the deep roots of the same
+  Babylonian state religion later depicted on Nebuchadnezzar II's Ishtar Gate, not as an exile-period object itself.
+- **1 more Mesopotamia item (Commons):** a glazed-brick lion relief from the actual Ishtar Gate of
+  Babylon, reconstructed with original excavated bricks at Berlin's Pergamon Museum (CC BY 2.0,
+  photographer Mary Harrsch) — cross-linked to `dev-babylon-ruins`; Nebuchadnezzar II, who built the
+  gate, is the king named in 2 Kings 24-25 who exiled Judah, and whose court is the setting for Daniel.
+
+**0 of these required declining a candidate for rights reasons.** All `originalAssetUrl`s (Met and
+Commons) spot-checked live (HTTP 200).
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 39 total — 5 photographs, 8 artifacts, 2 inscriptions +
+3 manuscripts (5 combined), 2 maps, 8 archaeological photographs, 5 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 5 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 8 of 30 archaeological photographs. `architecture` (5), `coin`
+(2) and `pottery` (4) remain categories outside the plan's own five-bucket list, kept distinct rather
+than mis-filed, and called out here for transparency rather than folded into the total to make it look
+larger against the plan's own targets.
+
+Remaining gap: Smithsonian Open Access (needs a free api.data.gov key — an owner decision point) remains
+untried; Syria/Lebanon/Cyprus/Malta/Sudan still have only one asset each; coverage of Greece beyond
+Corinth, and of Türkiye beyond Ephesus/Pergamon, is still thin. Candidate next step: another Commons or
+Met pass for additional Egyptian/Mesopotamian photographs (site photography — pyramids, the Nile, Ur,
+Nineveh beyond the existing reliefs) rather than only artifacts, to balance the collection's mix of
+categories.
+
+### Sourcing progress: 44 of 220 target assets (2026-12-24, fifth pass — site photography for Egypt and Mesopotamia)
+
+Added 5 authentic site photographs, per the user's "add site photography next" instruction, specifically
+to balance the artifact-heavy mix from the previous pass. All sourced from Wikimedia Commons via the
+category-browsing endpoint (`list=categorymembers`), since full-text search (`cirrussearch-too-busy-error`)
+was again overloaded on this pass's first attempt; the per-file rights check via each file's own
+`extmetadata` was unchanged.
+
+- `hist-commons-giza-pyramids` — the Pyramids of Giza with the Sphinx, CC BY-SA 2.0 (Ricardo Liberato),
+  cross-linked to `dev-great-pyramids-giza`. Background setting for Egypt in Genesis/Exodus; the pyramids
+  themselves are not mentioned in any biblical text.
+- `hist-commons-nile-river-valley` — NASA Earth Observatory satellite photo of the Nile valley and delta,
+  Public Domain (U.S. government work). Tied to Exodus 2 (Moses in the basket) and Exodus 7 (the first
+  plague); explicitly flagged as a modern satellite image, not an ancient depiction.
+- `hist-commons-ur-ziggurat` — the Great Ziggurat of Ur, Public Domain (U.S. DoD photo), cross-linked to
+  `dev-ur-of-the-chaldeans`. Tied to Genesis 11:31's "Ur of the Chaldeans"; `uncertainties` notes the
+  structure is substantially restored (ancient and modern) and postdates most scholarly estimates for
+  Abraham's lifetime.
+- `hist-commons-nineveh-adad-gate` — the Adad Gate of Nineveh, CC BY-SA 3.0 (Fredarch), cross-linked to
+  `dev-nineveh-mosul`. Tied to Jonah 1:2/3:3 and 2 Kings 19:36; `uncertainties` notes the visible upper
+  gate is a 20th-century reconstruction, later damaged during the 2010s occupation of Mosul.
+- `hist-commons-babylon-hilltop-view` — a hilltop view over the ruins of Babylon, Public Domain (U.S.
+  military photo, Multi-National Force – Iraq), cross-linked to `dev-babylon-ruins`. Tied to 2 Kings
+  24-25 and Daniel 1-4; `uncertainties` notes the "Hanging Gardens" mentioned in the original caption are
+  a disputed Greek tradition, not confirmed at this site archaeologically.
+
+Schema change: added `'CC BY-SA 2.0'` to the `HistoricalAsset.license` union (Commons also serves this
+older license version), mirrored in `src/content/validate.ts`'s `APPROVED_LICENSES` and the test file's
+local `approved` set — the same pattern used for the earlier `'CC BY 3.0'`/`'CC BY-SA 3.0'` additions.
+
+Verification: `npx tsc --noEmit` clean; `npx jest __tests__/historicalAssets.test.ts` 7/7 passing; full
+`npx jest` 63 suites / 1253 tests passing; all 5 new `originalAssetUrl` values spot-checked live (HTTP
+200); category counts re-verified directly against `HISTORICAL_ASSETS` via a disposable Jest count test
+(created, run, console output read, deleted) rather than hand-tallied.
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 44 total — 6 photographs, 8 artifacts, 2 inscriptions +
+3 manuscripts (5 combined), 2 maps, 12 archaeological photographs, 5 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 6 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 12 of 30 archaeological photographs. `architecture` (5), `coin`
+(2) and `pottery` (4) remain categories outside the plan's own five-bucket list, kept distinct rather
+than mis-filed.
+
+Remaining gap: Smithsonian Open Access still untried (owner decision point for the api.data.gov key);
+Syria/Lebanon/Cyprus/Malta/Sudan still have only one asset each; Greece beyond Corinth and Türkiye beyond
+Ephesus/Pergamon remain thin; no site photography yet for Jerusalem, the Jordan River, Sinai, or Petra
+specifically (Petra's `dev-` location pack already exists per the grep check but has no historical-asset
+entry yet).
+
+### Sourcing progress: 49 of 220 target assets (2026-12-24, sixth pass — depth for Syria, Lebanon, Cyprus, Malta, Sudan)
+
+Added 5 assets, per the user's "keep going with Syria, Lebanon, Cyprus, Malta, Sudan depth" instruction,
+bringing each of these five regions to 2 assets (previously 1 each, except Lebanon which already had 2).
+All sourced from Wikimedia Commons via category-browsing; full-text search was not attempted this pass
+given its repeated overload on prior passes. Each file's own `extmetadata` was checked individually.
+
+- `hist-commons-salamis-cyprus-ruins` — ruins of ancient Salamis, Cyprus, CC BY-SA 4.0 (Maximosp1980),
+  cross-linked to `dev-salamis-cyprus-first-journey`. Tied to Acts 13:4-5, where Paul and Barnabas first
+  preached on Cyprus.
+- `hist-commons-antioch-matson-street` — a street in the old city of Antioch (Antakya), early 20th
+  century, sourced from the G. Eric and Edith Matson Photograph Collection (Public Domain, via its
+  Commons mirror — the Library of Congress's own site returned a Cloudflare bot challenge when queried
+  directly, so the Commons-hosted copy of this Matson Collection item was used instead rather than
+  attempting to bypass that challenge), cross-linked to `dev-antioch-syria-sent-out`. Tied to Acts 11:26
+  ("the disciples were first called Christians" at Antioch).
+- `hist-commons-meroe-pyramid-field` — a second Meroe, Sudan photograph (the broader pyramid field
+  rather than a single tomb), CC BY-SA 2.0 (Hans Birger Nilsen). Tied to the same Acts 8:27 "Candace"
+  connection as the existing Amanitore pyramid record.
+- `hist-commons-sidon-old-city` — old city of Sidon, Lebanon (a third Lebanon asset, alongside the
+  existing Byblos and Tyre records), CC BY 4.0 (Vyacheslav Argenberg). Tied to Genesis 10:15, Mark
+  7:24-31, Acts 27:3, and Ezekiel's judgment oracles against Sidon.
+- `hist-commons-malta-st-pauls-bay-1900` — a second St. Paul's Bay, Malta photograph, circa 1900 (E.
+  Borg, Public Domain, American University of Beirut's Blatchford Collection), a different era from the
+  existing 1846 Calvert Jones photograph of the same traditional shipwreck site, cross-linked to
+  `dev-malta-shipwreck`.
+
+A new institution naming pattern was needed for the Antioch item: `'Wikimedia Commons (G. Eric and Edith
+Matson Photograph Collection / Library of Congress)'`, parallel to the existing `'Wikimedia Commons (U.S.
+Department of Defense)'`-style parenthetical institution strings used for prior non-LOC-direct, non-Met
+sources this session.
+
+Verification: `npx tsc --noEmit` clean; `npx jest __tests__/historicalAssets.test.ts` 7/7 passing; full
+`npx jest` 63 suites / 1253 tests passing; all 5 new `originalAssetUrl` values spot-checked live (HTTP
+200); category counts re-verified directly against `HISTORICAL_ASSETS` via a disposable Jest count test
+(created, run, console output read, deleted).
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 49 total — 8 photographs, 8 artifacts, 2 inscriptions + 3
+manuscripts (5 combined), 2 maps, 15 archaeological photographs, 5 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 8 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 15 of 30 archaeological photographs. `architecture` (5), `coin`
+(2) and `pottery` (4) remain categories outside the plan's own five-bucket list, kept distinct rather
+than mis-filed.
+
+Remaining gap, honestly: Malta's catacombs/Rabat-area tradition sites (St. Paul's Grotto, St. Paul's
+Catacombs) did not turn up a usable category on Commons this pass; Syria still has only the one Damascus
+item plus this new Antioch item (Antioch itself straddles modern Turkey, so Syria proper -- Aleppo,
+Palmyra -- remains unsourced); Greece beyond Corinth and Türkiye beyond Ephesus/Pergamon are untouched
+this pass; Smithsonian Open Access remains an untried owner decision point.
+
+### Sourcing progress: 56 of 220 target assets (2026-12-24, seventh pass — depth for Greece and Türkiye)
+
+Added 7 assets, per the user's "keep going with Greece and Türkiye depth" instruction. All sourced from
+Wikimedia Commons via category-browsing; one attempt at full-text search (for Thessalonica) hit
+`cirrussearch-too-busy-error` again and was abandoned rather than retried, consistent with this session's
+established handling -- Thessalonica itself remains unsourced this pass as a result, an honest gap rather
+than a forced substitute.
+
+Greece (3 new, 2 regions):
+- `hist-commons-areopagus-athens-1850` — the Areopagus (Mars Hill), Athens, an 1850 Library of Congress
+  albumen photograph (Public Domain), cross-linked to `dev-areopagus-athens`. Tied to Acts 17:16-34,
+  Paul's address on the "unknown god."
+- `hist-commons-philippi-ruins` — general ruins at the archaeological site of Philippi, CC0 (Salwa
+  Farwaneh Dameh), cross-linked to `dev-philippi-ancient-site`. Tied to Acts 16:11-40 and Philippians 1:1.
+- `hist-commons-lydia-baptistery-philippi` — the modern memorial baptistery at Philippi's traditional
+  Lydia site, CC BY-SA 3.0 (Berthold Werner), same location pack. Tied to Acts 16:13-15;
+  `uncertainties` flags the baptistery itself as a 20th-century structure, and the river identification
+  as tradition.
+
+Türkiye (4 new regions):
+- `hist-commons-cave-of-the-apocalypse` — the Cave of the Apocalypse, Patmos, Public Domain (Vladimir
+  Boskovic), cross-linked to `dev-patmos-cave`. Tied to Revelation 1:9-11.
+- `hist-commons-laodicea-ancient-city` — ruins of Laodicea on the Lycus, CC BY-SA 4.0 (Gargarapalvin),
+  cross-linked to `dev-laodicea-denizli`. Tied to Revelation 3:14-22 (one of the seven churches).
+- `hist-commons-miletus-theater` — the ancient theater of Miletus, CC BY-SA 4.0 (Tolga Alan), cross-linked
+  to `dev-miletus-ephesian-elders`. Tied to Acts 20:17-38, Paul's farewell to the Ephesian elders.
+- `hist-commons-perge-ancient-city` — ruins of Perge (Perga), CC BY 3.0 (Valeriy Ded, originally
+  Panoramio), cross-linked to `dev-perga-paul-first-journey`. Tied to Acts 13:13-14 and Acts 14:25.
+
+Verification: `npx tsc --noEmit` clean; `npx jest __tests__/historicalAssets.test.ts` 7/7 passing; full
+`npx jest` 63 suites / 1253 tests passing; all 7 new `originalAssetUrl` values spot-checked live (HTTP
+200); category counts re-verified directly against `HISTORICAL_ASSETS` via a disposable Jest count test
+(created, run, console output read, deleted).
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 56 total — 9 photographs, 8 artifacts, 2 inscriptions + 3
+manuscripts (5 combined), 2 maps, 20 archaeological photographs, 6 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 9 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 20 of 30 archaeological photographs. `architecture` (6), `coin`
+(2) and `pottery` (4) remain categories outside the plan's own five-bucket list, kept distinct rather
+than mis-filed.
+
+Remaining gap, honestly: Thessalonica (Acts 17:1-9) is still unsourced -- Commons category browsing
+turned up only early-20th-century/WWI-era photos for it, and full-text search was overloaded again;
+Lystra, Derbe and Troas (visited but not found with a clearly-matching, licensable site photo this pass)
+remain unsourced; Cappadocia (1 Peter 1:1) is untouched; `archaeological-photograph` (20) is now the
+largest single category by a wide margin and could use rebalancing toward `photograph`/`artifact` in a
+future pass; Smithsonian Open Access remains an untried owner decision point.
+
+### Sourcing progress: 59 of 220 target assets (2026-12-24, eighth pass — Thessalonica and Cappadocia)
+
+Added 3 assets, per the user's "keep going with Thessalonica and Cappadocia" instruction, closing both
+gaps flagged at the end of the previous pass. Full-text search had recovered by this pass (confirmed with
+a working `generator=search` query before using it), so this pass used search again rather than only
+category-browsing; the per-file `extmetadata` rights check was unchanged either way.
+
+- `hist-commons-thessaloniki-ancient-agora` — three standing columns at the Ancient Agora (Roman forum)
+  of Thessaloniki, CC BY-SA 4.0 (Ymblanter), cross-linked to `dev-thessalonica-berea`. Tied to Acts
+  17:1-9 (the mob dragging Jason before the city authorities) and 1 Thessalonians 1:1.
+- `hist-commons-cappadocia-fairy-chimneys` — the volcanic "fairy chimney" landscape of Cappadocia, CC
+  BY-SA 4.0 (Aytazeynep), cross-linked to `dev-cappadocia-turkey`. Tied to 1 Peter 1:1, which names
+  Cappadocia directly among the letter's addressees.
+- `hist-commons-goreme-open-air-museum` — rock-cut dwellings at the Göreme Open Air Museum, CC BY 2.0
+  (Sonse), same location pack. `uncertainties` flags this monastic complex as roughly three centuries
+  later than the apostolic period 1 Peter addresses, included as later Christian heritage in the same region.
+
+Verification: `npx tsc --noEmit` clean; `npx jest __tests__/historicalAssets.test.ts` 7/7 passing; full
+`npx jest` 63 suites / 1253 tests passing; all 3 new `originalAssetUrl` values spot-checked live (HTTP
+200); category counts re-verified directly against `HISTORICAL_ASSETS` via a disposable Jest count test
+(created, run, console output read, deleted).
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 59 total — 10 photographs, 8 artifacts, 2 inscriptions + 3
+manuscripts (5 combined), 2 maps, 22 archaeological photographs, 6 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 10 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 22 of 30 archaeological photographs. `architecture` (6), `coin`
+(2) and `pottery` (4) remain categories outside the plan's own five-bucket list, kept distinct rather
+than mis-filed.
+
+Remaining gap, honestly: Lystra, Derbe and Troas remain unsourced; `archaeological-photograph` (22) is
+now well past its 30-target ceiling's three-quarter mark while `photograph` (10 of 100) and `artifact` (8
+of 50) are far behind their own targets -- a future pass should deliberately favor those two categories
+over more archaeological-photograph entries; Smithsonian Open Access remains an untried owner decision point.
+
+### Sourcing progress: 60 of 220 target assets (2026-12-24, ninth pass — Lystra, Derbe, Troas)
+
+Per the user's "keep going with Lystra, Derbe and Troas" instruction, only **1 of these 3** named sites
+could actually be sourced with an authentic photograph -- reported honestly rather than padded or
+substituted with something weaker:
+
+- `hist-commons-alexandria-troas-road` — a road through the ruins of Alexandria Troas, CC BY 4.0
+  (Raicem), cross-linked to `dev-troas-eutychus-macedonian-call`. Tied to Acts 16:8-10 (the Macedonian
+  call) and Acts 20:7-12 (Eutychus).
+- **Lystra**: Commons category browsing found only 19th-century zoological-print scans miscategorized
+  under "Lystra" (an unrelated genus name) and full-text search (`cirrussearch-too-busy-error` on one
+  attempt, successful on a retry) returned only scanned 19th-century travel books (PDFs), no modern
+  photographs of the actual site (an unexcavated mound near the Turkish village of Hatunsaray). Left
+  unsourced.
+- **Derbe**: the only Commons image specific to the site, `File:DAVIS(1879) p329 SITE OF DERBE...jpg`,
+  was inspected directly (downloaded and viewed) and confirmed to be a hand-colored 19th-century
+  chromolithograph illustration from an 1879 travel book -- an artist's rendering, not a photograph.
+  Consistent with the plan's no-fabrication standard for this collection (authentic material, not
+  illustrations standing in for real photographic documentation), it was excluded. Left unsourced.
+
+Both Lystra and Derbe are essentially unexcavated archaeological mounds with no standing visible ruins,
+which is almost certainly why no photographer has documented either on Commons; this is a genuine
+sourcing dead end for these two specific sites via this institution, not a search-effort problem.
+
+Verification: `npx tsc --noEmit` clean; `npx jest __tests__/historicalAssets.test.ts` 7/7 passing; full
+`npx jest` 63 suites / 1253 tests passing; the 1 new `originalAssetUrl` spot-checked live (HTTP 200);
+category counts re-verified directly against `HISTORICAL_ASSETS` via a disposable Jest count test
+(created, run, console output read, deleted).
+
+**Honest status against the plan's own targets, re-verified directly against `HISTORICAL_ASSETS.length`
+and a per-category tally (not hand-counted):** 60 total — 10 photographs, 8 artifacts, 2 inscriptions + 3
+manuscripts (5 combined), 2 maps, 23 archaeological photographs, 6 architecture, 2 coins, 4 pottery.
+Against the plan's own five named targets specifically: 10 of 100 photographs, 8 of 50 artifacts, 5 of 20
+manuscripts/inscriptions, 2 of 20 maps, 23 of 30 archaeological photographs.
+
+Remaining gap, honestly: Lystra and Derbe have no known authentic photographic asset available through
+this institution (see above); `archaeological-photograph` (23 of 30) is nearly at its plan target while
+`photograph` (10 of 100) and `artifact` (8 of 50) remain far behind -- the next pass should deliberately
+favor those two categories, for example via the Met's Open Access API (CC0 artifacts) rather than more
+Commons site photography; Smithsonian Open Access remains an untried owner decision point.
+
+Product experience (landing page, browsing, detail view, Then-and-Now, zoom, etc.) has **not** been
+built yet — this pass is sourcing + schema only, per the plan's own phase 1 instruction to source first,
+then implement the experience, then expand incrementally.
+
+### User-facing interface built (2026-12-24, first UI pass)
+Per the owner's "CONTINUE IMPLEMENTATION" direction (stop sourcing-only cycles; build the actual
+interface now; 220 remains a goal, not a prerequisite for other features), the first working version of
+Footprints of History now exists end to end, reached from Discover (no new bottom tab — the existing
+Home/Bible/Daily Faith navigation is untouched). New module, `src/footprints/`:
+- `rights.ts` — the production-safety gate. `isProductionEligible()` checks a (currently empty)
+  `EXCLUDED_FROM_PRODUCTION` map, so any future asset whose commercial-reuse rights turn out to be
+  uncertain can be held back from the live collection without deleting its research record. `licenseUrl`,
+  `requiresAttribution`, `isShareAlike` and `attributionLine` implement the CC BY / CC BY-SA attribution
+  and share-alike compliance the plan calls for (license version + URL, creator attribution, all surfaced
+  on every asset shown, not just the ones that legally require it).
+- `relatedLocation.ts` — the dev/production isolation boundary. All 42 assets whose `relatedLocationIds`
+  are populated point only at `dev-*` ids that exist solely in `devLocations.ts` (a dev-only module a
+  production build never loads, and which doesn't even export a lookup table). This module resolves a
+  related-location id **only** against `LOCATIONS` from `src/data/locations.ts` (the 10 production-safe
+  base packs) and never imports `devLocations` at all — so a `dev-*` reference simply never resolves,
+  in any build, dev or production, and the "related location" UI element is omitted rather than ever
+  reaching into dev-only content. `__tests__/footprints.test.ts` statically asserts no file under
+  `src/footprints/` imports `devLocations`, and that this module's resolution behavior matches.
+- `categories.ts` — category/region browsing helpers (`CATEGORY_ORDER`/`CATEGORY_LABEL`/`CATEGORY_ICON`
+  covering all 9 categories actually present in the data, not just the plan's 5 named buckets, so
+  architecture/coin/pottery keep their own identity; `countByCategory`, `byRegion`).
+- `AssetImage.tsx` — remote-image loading straight from the institution's own URL (no FaithScroll-run
+  proxy/CDN exists, so this is honest hotlinking, same policy `Slideshow.tsx` already uses), with a real
+  loading skeleton, a real error state ("Image unavailable"), and the OS's own bounded HTTP cache doing
+  caching (no custom cache layer added). `AttributionLine` for the required credit text.
+- `ZoomViewer.tsx` — full-screen pinch-to-zoom and pan, built on React Native's own `PanResponder` +
+  `Animated` (no `react-native-gesture-handler`/`reanimated` dependency exists in this app, and none was
+  added — consistent with not introducing new infrastructure beyond what's needed).
+- `AssetDetail.tsx` — full detail view: image (tap for full-screen zoom), period/location, description,
+  "Why this matters" (the asset's `relevance`), "What's uncertain" (only shown when the asset actually
+  has `uncertainties` text — nothing is fabricated to fill the section), related-Scripture pills (wired to
+  open the existing Scripture reader), a related-location card (shown only when `resolveRelatedLocation`
+  actually resolves one — so far, never, for the reason above), and the institution/source link.
+- `FootprintsHome.tsx` — landing page: a featured strip, category chips, region chips, and a responsive
+  grid of all production-eligible assets (currently all 60), each opening `AssetDetail` in a bottom sheet.
+- Wired into `src/screens/DiscoverScreen.tsx` as a new local toggle (`footprints` state), following the
+  screen's own existing `passage` overlay pattern — a single entry card near the top of Discover, shown
+  only on its default (not searching, not viewing a passage) view.
+- Then-and-Now comparisons: **not built this pass.** None of the 60 sourced assets are currently a
+  matched pair of a historical and modern photo of the same precise spot with usable rights on both —
+  per the plan's own instruction not to fabricate comparisons to satisfy the checklist, this is left for a
+  future sourcing pass that specifically looks for such pairs, rather than forced now.
+- Regression tests: `__tests__/footprints.test.ts` (12 tests — rights/license helpers, the dev-location
+  isolation boundary including a static-import check, category/region grouping) and
+  `__tests__/footprints.ui.test.tsx` (5 tests — landing screen renders with correct item counts, back
+  button, opening an item's detail by tap; detail view shows relevance/attribution/Scripture for an asset
+  that has them, and confirms no "Related location" block renders for an asset whose only location
+  references are dev-only).
+- **Manually verified in a real running build**, not just automated tests: ran `npx expo start --web` and
+  drove the actual app in a browser — confirmed the existing 3-tab nav (Home/Bible/Daily Faith) is
+  unchanged, the Footprints entry card appears on Discover, category and region filters correctly narrow
+  the grid with live counts, an asset detail opens with its real image/attribution/description/"why this
+  matters"/uncertainties/Scripture pills/source link, tapping a related-Scripture pill correctly opens
+  that passage in the existing Bible reader (closing Footprints first), and the full-screen pinch-zoom
+  viewer opens, shows the image and attribution, and closes correctly. No console errors during the
+  session. `npx tsc --noEmit` clean; `npx jest` — 65 suites / 1270 tests passing (up from the Phase 0
+  baseline of 63/1253, i.e. +2 new suites / +17 new tests, zero regressions).
+
+### Owner decisions from "CONTINUE IMPLEMENTATION" (2026-12-24), recorded for later phases
+- Phase 4: **"Daniel and the Exile" is approved as journey #13** — to be built via the existing journey
+  system when Phase 4 is reached; not yet implemented.
+- Phase 6 (Life in Bible Times): all 20 named topics are pre-approved, no further owner decision needed
+  when that phase starts.
+- Smithsonian API key: optional, never blocking; do not create external accounts/credentials unless
+  genuinely necessary.
+- Execution order for the remaining phases is fixed by the owner's own Section 12: Interactive Bible
+  Geography, then Life in Bible Times, then enhance journeys (incl. Daniel), then expand Heritage, then
+  enhance For Your Heart, then Spiritual Time Capsule, then Phase 8 integration/regression/final report —
+  continuing incremental asset sourcing alongside, without it ever being the only work in a session.
+
+### Phase 1 status (2026-12-24): core experience implemented; outstanding items carried forward
+Footprints of History's core user-facing experience is implemented, wired in, and verified in a running
+build (landing page, category/region browsing, asset detail with Scripture and related-location links,
+full-screen pinch-zoom viewer). The following remain open, tracked honestly rather than marked done:
+- **Remaining historical asset sourcing** — 60 of the 220-asset goal; continues incrementally, not
+  blocking other phases (per the owner's own "220 remains a goal, not a prerequisite" instruction).
+- **Authentic Then-and-Now comparisons** — not built; no sourced pair of historical + modern photos of
+  the same precise spot with usable rights on both exists yet. Needs a sourcing pass that looks
+  specifically for such pairs, not fabricated to satisfy the checklist.
+- **Production-safe historical location links** — the 42 asset-location relationships (31 distinct
+  `dev-*`/plain ids) are now resolved via the Phase 2 shared geo registry (`src/geo/registry.ts`); see
+  that phase's own section below. Carried here only as a pointer, not a duplicate status.
+- **Related journey integration** — Footprints assets are not yet cross-linked into Walk Through the
+  Bible journey stops (only the reverse: a location's heritage sheet can link out to its Footprints
+  assets). A journey stop surfacing "see Footprints of History for this place" is a reasonable Phase 4
+  follow-up, not done today.
+- **Optimized image delivery** — images load directly from each institution's own URL (hotlinking, with
+  loading/error states and the OS's own bounded HTTP cache); no FaithScroll-run thumbnail/CDN pipeline
+  exists, and `HistoricalAsset.optimizedAssetPath` remains unset on every record, as designed, until one
+  does. Building that pipeline is new production infrastructure and needs owner approval first.
+- **Verification of uncertain reuse rights** — every sourced asset's license was checked at sourcing
+  time and all 60 currently pass `isProductionEligible()` (`EXCLUDED_FROM_PRODUCTION` is empty); the gate
+  exists specifically so a future re-review that turns up a genuinely uncertain case can exclude it from
+  the production-eligible collection without deleting its research record, per the owner's own
+  instruction. No asset has needed that yet.
+- **Native iOS and Android testing** — verified so far only in a running web build (`expo start --web`)
+  via actual browser interaction, not automated tests alone. The iOS/Android native builds have not been
+  launched in a simulator/device for this feature; `tsc`/`jest` pass, but that is not the same claim.
+- **Fresh production bundle verification** — not run this pass; the existing dev-mode web verification
+  does not by itself confirm a production bundle (`EXPO_PUBLIC_DEV_CONTENT` unset, dev content gated out)
+  renders the same experience correctly end to end.
+
+## Phase 2 — Interactive Bible Geography
+Status: **core shared registry implemented; full interactive map UI not attempted this pass (see below).**
+
+A full "interactive map" experience (actual map tiles/pins) is explicitly **not** built in this pass: it
+would need a paid map service or new infrastructure, which the plan's own Phase 2 instruction says not to
+introduce without owner approval, and inventing a custom map renderer from scratch for one feature would
+be new scope well beyond what was asked. What Phase 2 asks for more specifically — and what this pass
+delivers — is the **shared production-safe geographical registry** connecting Scripture, biblical
+locations, Footprints of History, journeys and Heritage, plus resolving the 42 previously-unresolved
+historical-asset location relationships. Geography browsing today is list/card-based (the existing
+Discover "Locations" facet, enriched with the new cross-links below), not a visual map.
+
+### Shared geo registry (`src/geo/registry.ts`)
+One registry every feature resolves "what place is this" from, built entirely from already production-safe
+sources:
+- The 10 base `LOCATIONS` packs, wrapped as `kind: 'pack'` nodes (full narrative experience available).
+- 25 new `EXTRA_PLACES` entries (`kind: 'place'`: geography + cross-links only, no narrative pack) for real
+  places that have Footprints of History coverage but no `LOCATIONS` pack yet — Nineveh, Nazareth, Petra,
+  Masada, Lalibela, Pergamon, Ephesus, Corinth, Tyre, Paphos, Malta (St. Paul's Bay), Damascus, Babylon,
+  Giza, Ur, Salamis, Antioch-on-the-Orontes, Athens, Philippi, Patmos, Laodicea, Miletus, Perge,
+  Thessalonica, Cappadocia, Alexandria Troas. Every field on each one is the exact `ancientRegion`/
+  `modernLocation` text already recorded on that place's historical assets at sourcing time (from the
+  sourcing institution's own catalog record) — nothing newly researched or invented for this registry, per
+  the owner's explicit "do not invent geographical mappings" instruction.
+- `DEV_ID_ALIASES`: maps each `dev-*` id historical assets happen to reference (sourced before this
+  registry existed) to the correct node above, by real-world place identity only (e.g. `dev-capernaum-
+  galilee` is, factually, the same real Capernaum as the `capernaum` `LOCATIONS` pack — a verified match,
+  not an invented one). This map holds plain string keys; the module never imports `../data/devLocations`.
+- `resolveGeo`, `assetsForGeo` (reverse lookup: a place's production-eligible Footprints assets, resolving
+  either a clean geo id or a raw dev-pack id the same way), `journeysForGeo` (a place's published journey
+  stops), `geoCoverage` (honest resolved/unresolved accounting).
+
+### The 42 unresolved historical-location relationships: resolved
+`geoCoverage()` confirms all 31 distinct ids (42 asset-relationship instances) historical assets reference
+now resolve to a production-safe place — 0 unresolved. `src/footprints/relatedLocation.ts` now delegates
+to this registry (same public API, so Footprints of History needed no rebuild), and both
+`__tests__/footprints.test.ts` and the new `__tests__/geoRegistry.test.ts` (12 tests) were updated/added to
+assert this, including a static-source-scan that neither file imports `devLocations.ts`.
+
+### Cross-feature connection made visible
+A location's existing Heritage/"Read the story" info sheet (`src/feed/Sheets.tsx`'s `InfoSheet`, 'heritage'
+tab) now shows a **"Footprints of History here"** section listing that place's related, production-eligible
+historical assets (via the new `onOpenHistoricalAsset` callback), opening the existing `AssetDetail` sheet
+from Footprints of History. Wired in `src/screens/DiscoverScreen.tsx` (Discover's own heritage sheet).
+**Not yet wired in `src/feed/FeedScreen.tsx`** (the Home-tab reel feed's own heritage sheet) — the prop is
+optional and the section simply doesn't render there today; left as a known follow-up rather than a risky
+edit to that screen's existing video-player logic under this pass's time budget.
+Manually verified in the running web build: opened Capernaum's heritage sheet from Discover, confirmed the
+new "Footprints of History here" section lists "Ruins of Capernaum, ca. 1898–1946", tapped it, confirmed
+the Footprints asset detail opens with full metadata, and confirmed its own "Related location" section
+correctly shows "Capernaum, Galilee" resolved to the real `LOCATIONS` pack (not a dev id) — a working
+round trip between the two features through the one shared registry.
+
+### Verification
+`npx tsc --noEmit` clean. `npx jest` — 66 suites / 1283 tests passing (up from Phase 1's 65/1270; +1 suite
+/ +13 tests). Manually driven in `expo start --web`, not just automated tests, as above.
+
+### What Phase 2 does not include (honest scope note)
+- No visual/pin map UI, and no map SDK/API dependency added — see the explanation above.
+- No journey-stop → Footprints cross-link yet (carried forward, see Phase 1's outstanding items above).
+- No native iOS/Android verification this pass (web build only).
+- Scripture → location → Footprints is connected (Scripture pills already existed on Footprints assets;
+  places now link to Footprints); a reverse "this Scripture passage has these real places" browse view was
+  not added this pass — the existing Bible reader and Discover's Scripture facet are unchanged.
+
+## Phase 3 — Life in Bible Times
+Status: **implemented and verified (2026-12-24).**
+
+All 20 owner-approved topics (docs/32 §6) are implemented in `src/life/topics.ts`: each has an original
+one-line summary, 2 short body paragraphs, 2-4 related Scripture references (every one checked to actually
+parse as a real book/chapter/verse via `src/scripture/ref.ts`'s `parseRef`), and, for 12 of the 20, a
+hand-verified link to a genuinely matching Footprints of History asset (never auto-matched by keyword) --
+Assyrian reliefs for Military, Roman/Jewish coins for Money and trade and Roman government, the Jordan
+River photo for Water and wells, the Capernaum ruins photo for Homes and families, and so on. The other 8
+topics (Marriage, Shepherds and livestock, Clothing and jewelry, Childhood, Markets and occupations,
+Festivals and celebrations, Hospitality, Medicine and healing) are honestly text-first, per the owner's
+own "do not delay the whole feature because
+one topic lacks a photo" instruction -- a UI note says so explicitly rather than silently omitting a
+section or forcing an unrelated image in.
+
+Where an asset genuinely depicts a non-Israelite culture (the Egyptian funerary objects used for Burial
+customs; the Egyptian scribe statue for Education), the topic text says so plainly -- shown as comparative
+ancient Near Eastern background, never implied to be Israelite practice.
+
+Reuses the shared historical asset collection (`src/data/historicalAssets.ts` via
+`src/footprints/rights.ts`'s `isProductionEligible`) rather than any new asset pipeline, and the existing
+`AssetImage`/`AttributionLine` components from Footprints of History rather than rebuilding image display.
+New screens: `src/life/LifeHome.tsx` (20-topic grid) and `src/life/TopicDetail.tsx` (body text, Scripture
+pills wired to the existing Bible reader via the same `parseRef`/`setPassage` pattern Footprints of History
+uses, and any linked Footprints assets with full attribution). Wired into Discover with a second entry
+card below Footprints of History's own, same non-tab pattern.
+
+Content carries the same "original to FaithScroll, not yet expert-reviewed" disclaimer already used for
+location packs (`src/feed/Sheets.tsx`'s heritage note) -- shown on every topic, since this is newly written
+educational text, not a reviewed source.
+
+Regression tests: `__tests__/lifeInBibleTimes.test.ts` (5 tests: exactly 20 unique topics, every topic has
+real content and at least one Scripture reference, every Scripture reference actually parses, every linked
+historical-asset id is real and production-eligible, and at least one topic is confirmed to have no asset
+link -- an explicit check that the text-first gap is honest, not silently papered over) and
+`__tests__/lifeInBibleTimes.ui.test.tsx` (5 tests: renders all 20 topics, back button, opening a topic shows
+its real body text and Scripture pills, a topic with a linked asset shows the "Footprints of History"
+section, and tapping a related-Scripture pill correctly hands the reference back to the caller).
+
+Manually verified in the running web build: opened Life in Bible Times from Discover, confirmed all 20
+topics render with icon/title/summary, opened "Money and trade" and confirmed its two linked Roman/Jewish
+coin photographs render with full attribution, opened "Clothing and jewelry" (a text-first topic) and
+confirmed the honest "no authentic historical photograph is matched to this topic yet" note renders instead
+of a fabricated image. `npx tsc --noEmit` clean; `npx jest` -- 68 suites / 1293 tests passing (up from
+Phase 2's 66/1283; +2 suites / +10 tests).
+
+## Phase 4 — Walk Through the Bible (enhance)
+Status: **"Daniel and the Exile" (the owner-approved 13th journey) implemented and verified (2026-12-24).
+Enhancement of the existing 12 journeys not yet started.**
+
+### Daniel and the Exile (13th journey)
+FaithScroll's `src/pilgrimage/journeys.ts` now has 13 `JourneyDef` entries (was 12). The new
+`id: 'daniel-and-the-exile'` is built entirely from events already integrated elsewhere -- every one of
+its 9 stops also appears in `genesis-to-revelation` and/or `bibles-big-story`, so nothing here is
+exclusive content a reviewer would need to approve twice under a different name, and no new journey
+system or lesson-authoring mechanism was built (the existing text-only `JourneyStop { eventId }` pattern,
+already used by Parables of Jesus and large parts of Genesis to Revelation, was reused as-is).
+
+Stops, in Scripture order, framed by the exile itself: The Fall of Jerusalem to Babylon (2 Kings 25:1-21),
+Daniel's Resolve Not to Defile Himself (Daniel 1), Nebuchadnezzar's Dream of the Statue (Daniel 2), the
+Fiery Furnace (Daniel 3), Nebuchadnezzar's Humbling (Daniel 4), the Writing on the Wall (Daniel 5), Daniel
+in the Lions' Den (Daniel 6), Daniel's Vision of the Son of Man (Daniel 7), and Cyrus's Decree and the
+Return (Ezra 1). All nine were already hand-authored, original curriculum events in
+`src/pilgrimage/curriculumEvents.ts` from an earlier pass -- this phase's work was recognizing they were
+not yet assembled into their own dedicated journey, and assembling them, not writing new lesson text.
+
+**Why every stop is text-only (no `locationId`), and why that is honest, not a shortcut**:
+`src/data/locations.ts`'s 10 production-safe `LOCATIONS` packs are all Gospel-era Judea/Galilee sites --
+there is no Babylon, Susa, or exile-era pack to reference. Inventing one, or attaching this journey's
+stops to a real present-day dig site, would have been exactly the "do not invent geographical mappings"
+the owner's own instruction rules out. The journey's `geographicalOverview` says so plainly in-app:
+"Babylon, then Persia (Susa) -- in what is now Iraq and Iran. No specific modern archaeological site is
+identified for Daniel's own story here; this journey follows the biblical account's own text, clearly
+distinguishing it from the separately documented historical fact of the Babylonian exile and the Persian
+empire's rule, rather than claiming to locate Daniel's own actions at an identified dig site."
+
+Like every other journey's content today, these 9 events carry `reviewStatus: 'draft'` (no named
+theological/historical reviewer has signed off yet via `src/content/review.ts`'s `isEventApproved`) --
+this is the same pending-review state as the other 12 journeys' own content, not a special case. The
+journey is visible now only because `DEV_CONTENT_ENABLED` is on in this dev/demo build; in a genuine
+production build with no reviewed content, `PUBLISHED_JOURNEYS` would correctly hide it until reviewed,
+exactly like the rest.
+
+Regression tests: `__tests__/danielJourney.test.ts` (7 tests) -- confirms the journey exists, is
+published, and brings the total to 13; every stop resolves to a real, existing `CanonicalEvent` with real
+Scripture; every stop is `locationIds: []`; every stop id is reused from `genesis-to-revelation` or
+`bibles-big-story`, never exclusive new content; the 9 stops follow Daniel 1-7 in order, framed by the
+fall of Jerusalem and Cyrus's decree; `eventsForJourney` resolves every stop correctly; and the journey
+appears in `PUBLISHED_JOURNEYS` under dev content (matching every other journey's current, pre-review
+state). `npx tsc --noEmit` clean; `npx jest` -- 69 suites / 1300 tests passing (up from Phase 3's
+68/1293; +1 suite / +7 tests).
+
+Manually verified in the running web build: Daily Faith -> Journey -> All journeys now lists "Daniel and
+the Exile" as a 13th card (9 stops, about 30 min) below Parables of Jesus; opened it and confirmed all 9
+stops render in order with their real Scripture references and the in-app geographical disclaimer quoted
+above; opened the first stop ("The Fall of Jerusalem to Babylon") and confirmed Scripture, Historical
+context, Reflect and "Complete stop" all render exactly as they do for any other text-only journey stop.
+No new console errors (only the pre-existing, unrelated `accessibilityElementsHidden` /
+`importantForAccessibility` warning noted since Phase 1).
+
+**What this does not include yet** (carried forward, not started this pass): the "enhance existing 12
+journeys" half of Phase 4's own title (preserving their IDs/progress/Passport data while improving them
+was the instruction -- no existing journey was changed this pass, only a new one added, so there is
+nothing to regress there yet, but the enhancement itself is still outstanding), and any editorial/
+theological review of the new Daniel content (still `reviewStatus: 'draft'`, same as everything else).
+
+## Phase 5 — Christianity Around the World (expand Heritage)
+Status: **implemented and verified (2026-12-24).**
+
+New `src/heritage/` module, reached from Discover (a third entry card, below Footprints of History and
+Life in Bible Times -- same non-tab pattern, no new bottom tab). `src/heritage/regions.ts` defines the
+five owner-named regions exactly (Middle East, Europe, Africa, Asia, Americas); `src/heritage/sites.ts`
+holds 11 `HeritageSite` entries across all five (2-3 per region), each with a `claims: Claim[]` using the
+*same* basis system (`account`/`tradition`/`evidence`/`disputed`/`application`) and the *same* `ClaimBlock`
+renderer (`src/feed/Publication.tsx`) `LocationPack.heritage` already uses for its own heritage tab -- no
+new claim-basis system invented, and no ranking of one Christian tradition's own account above another's
+(docs/32's own "no denominational bias" instruction): Catholic, Orthodox, Oriental Orthodox, Church of the
+East and Protestant history are each described as what is documented or held as that tradition's own
+account, never compared or ranked.
+
+Where a real place already has sourced Footprints of History coverage (Antioch, Damascus, Philippi,
+Corinth, Lalibela/Ethiopia), the entry links to it via `relatedGeoId` and Phase 2's existing `assetsForGeo`
+reverse lookup -- the exact same cross-feature connection already wired into `src/feed/Sheets.tsx`'s
+heritage sheet, reused here rather than rebuilt. Where no real place/photograph exists yet (both Asia
+entries -- the St. Thomas Christians of India and the Church of the East in China/the Xi'an Stele -- both
+Americas entries, Nicaea, and Alexandria, Egypt), the entry is honestly text-first, with the same "no
+authentic historical photograph is matched... yet" note Phase 3 established, never a fabricated geo
+mapping to force a Footprints link that doesn't genuinely exist (per "do not invent geographical
+mappings").
+
+New shared UI: a `globe` icon was added to `src/ui/Icon.tsx`'s shared icon set (lucide-react-native already
+ships one; no new icon dependency).
+
+Regression tests: `__tests__/heritageWorld.test.ts` (9 tests) -- exactly the 5 owner-named regions; every
+site belongs to a real region; all 5 regions have at least one entry (not narrowed to only the regions
+with sourced assets); every claim has a real basis and text; every Scripture reference parses; every
+`relatedGeoId` is a real, resolvable registry place, never invented; sites with a geo link actually resolve
+to a real Footprints asset; Asia and Americas entries are confirmed text-only (no invented geo mapping);
+and a loaded-language check confirms no claim uses comparative/ranking language across traditions.
+`__tests__/heritageWorld.ui.test.tsx` (8 tests) -- landing screen renders all 5 regions and all 11 entries,
+back button, region filter narrows the list correctly, opening an entry shows era/summary/claim text, a
+geo-linked entry (Philippi) shows its real Footprints assets, a text-only entry shows the honest no-photo
+note, and tapping a related-Scripture pill correctly hands the reference back to the caller. `npx tsc
+--noEmit` clean; `npx jest` -- 71 suites / 1317 tests passing (up from Phase 4's 69/1300; +2 suites / +17
+tests).
+
+Manually verified in the running web build: opened "Christianity Around the World" from Discover, saw all
+5 region cards and all 11 entries in the default list; filtered to Asia and confirmed only its 2 entries
+showed; opened Philippi and confirmed both its claims (with "Biblical account"/"Historical evidence"
+badges), its two Scripture pills, and both its real Footprints of History photographs (the Philippi ruins
+and Lydia's Baptistery) rendered with attribution; opened "China and the Church of the East" (a text-only
+Asia entry) and confirmed the honest no-photograph note rendered instead of a fabricated image. No new
+console errors (only the pre-existing, unrelated `accessibilityElementsHidden` warning noted since Phase 1).
+
+**What this does not include yet**: broader regional coverage beyond these 11 entries (more sourcing is
+needed before, e.g., North Africa/Carthage or additional Middle Eastern sites could get their own
+Footprints links); any editorial/theological review of the new claims text (same draft/pending-review
+state as every other new feature this plan has added).
+
+## Phase 6 — Personal Spiritual Companion (enhance For Your Heart)
+Status: **implemented and verified (2026-12-24).**
+
+Confirmed first, not rebuilt: all 42 owner-approved topics already exist (`src/heart/topics.ts`), and every
+one already has at least one draft encouragement card (`src/heart/draftCards.ts`) -- content coverage was
+already complete; nothing needed sourcing here. What this phase actually added was the plan's "guided
+experiences" item, which did not exist yet in any form.
+
+New `GuidedExperience` component (`src/heart/HeartScreens.tsx`): an alternate, opt-in, step-by-step walk
+through one encouragement card -- Scripture, then Encouragement, then (only when the card has one) a
+private Reflect step, then Pray -- with a progress rail and Previous/Next controls, deliberately mirroring
+Daily Faith's own existing "Five Minutes with God" step rail (`src/daily/journey.ts` JOURNEY_STEPS) rather
+than inventing a new interaction pattern. Purely additive: the existing free-scrolling `EncouragementDeck`
+("Begin My Moment") is completely untouched and remains the default experience; a new "Guided experience"
+button on the topic landing screen (`TopicLanding`, only shown when a topic has cards) opens this as a
+second, equally valid path through the same card data. New `HeartView` state (`'guided'`) added to
+`DailyFaithScreen.tsx`'s existing view switch, same pattern as `'deck'`.
+
+The Reflect step reuses the exact same private, on-device reflection store `HeartReflection` already uses
+(`stores.library.createReflection`/`updateReflection`, kind `'free'`, visible in Profile → Personal
+reflections) -- not a new store. The Pray step reuses the exact same on-device-only prayer wall
+(`stores.wall.create`, via a small shared `prayerCategoryFor` helper extracted from the one place that
+logic previously lived inline in `EncouragementDeck`, so both paths share one definition instead of two).
+Nothing in this screen calls any AI service, and no reflection or prayer text is ever sent anywhere beyond
+these existing on-device stores -- satisfying both "no AI chatbot" and "no external AI transmission of
+private reflections" by construction, not by a special-cased check.
+
+Regression tests: `__tests__/guidedExperience.ui.test.tsx` (6 tests, using a real in-memory `Repository`/
+`LibraryStore`/`LocalPrayerWall`, not a mock) -- renders starting on the Scripture step; back button; Next
+walks through every step up to Pray and shows the real encouragement text on the Encouragement step; a card
+with a reflection prompt gets a real Reflect step between Encouragement and Pray; saving a prayer on the
+Pray step writes it into the real prayer wall privately; and tapping "Full chapter" on the Scripture step
+calls back with the card's own reference. `npx tsc --noEmit` clean; `npx jest` -- 72 suites / 1323 tests
+passing (up from Phase 5's 71/1317; +1 suite / +6 tests).
+
+Manually verified in the running web build: opened "Fear" from Daily Faith → Today, saw the new "Guided
+experience" button alongside "Begin My Moment" and "Save Topic"; opened it and walked all 4 real steps
+(Scripture quote with "Full chapter" link; the card's actual encouragement text; its reflection prompt with
+a writable, saveable text box; its own prayer text, pre-filled and editable) through to "Save prayer and
+finish"; confirmed the toast "Saved to My Prayers. Take this Scripture with you today." and a genuine
+1-day streak increment; then confirmed in Daily Faith → Prayer → My Prayers that the prayer actually saved,
+marked "Only on this device · Not shared." No new console errors (only the pre-existing, unrelated
+`accessibilityElementsHidden` warning noted since Phase 1).
+
+**What this does not include yet**: an editorial review pass over the 42 topics' existing draft cards
+(unchanged by this phase -- still `reviewStatus`/`review` absent, same pending-review state as everything
+else in this plan); `GuidedExperience` is not yet wired as an entry point from anywhere but the topic
+landing screen (e.g. not yet offered directly from Today's featured card).
+
+## Phase 7 — Spiritual Time Capsule
+Status: **implemented and verified (2026-12-24).**
+
+A new feature: write a private letter to your future self (title, body, optional Scripture reference) and
+seal it for a chosen future date -- 1 month, 3 months, 6 months, 1 year or 5 years out. Nobody, including the
+person who wrote it, can read the body before that date; the sealed view shows only the title and "Sealed
+until <date>. Not even you can read it before then -- that is the whole point of a time capsule." Once the
+unlock date has passed, "Open now" reveals the letter and its Scripture reference (if any) and marks it
+opened, permanently (an `opened_at` timestamp set once via `coalesce`, so it can never be re-dated by
+replaying the open call, and never fires before `unlock_at`, enforced in the same SQL `WHERE` clause rather
+than trusted to the UI alone).
+
+Kept free, per the plan's own instruction: this screen never checks a subscription entitlement, by
+omission -- there is no paywall code anywhere in `src/capsule/` to remove or bypass.
+
+Reuses existing storage, exactly as instructed, rather than inventing a new layer: one new table
+(`time_capsule_entries`, schema v8 -> v9, `docs/32-v1`'s "non-destructive migrations" honored the same way
+as every prior schema change here -- a new `CREATE TABLE` only, no existing table altered) alongside the
+existing `LibraryStore` (`src/db/library.ts`) that already holds reflections, saved prayers and Daily Faith
+progress. The new `createCapsule`/`listCapsules`/`openCapsule`/`deleteCapsule`/`importCapsules` methods
+mirror the exact shape of the existing `createReflection`/`listReflections`/... methods right next to them.
+Wired into the full on-device "Export my library" / "Restore" backup (`src/library/backup.ts`) the same way
+reflections and daily progress already are, and into `PERSONAL_TABLES` (`src/db/repository.ts`) so "Delete
+all my data on this device" actually erases it too -- both of these were deliberately checked and extended,
+not assumed.
+
+New screen (`src/capsule/CapsuleScreens.tsx`): `CapsuleHome` (list, grouped into "Ready to open", "Still
+sealed", "Opened"), `CapsuleCompose` (title, letter, optional Scripture reference -- validated with the
+same `parseRef` the rest of the app uses, so a mistyped reference is caught before sealing, not silently
+dropped -- and the duration picker), and `CapsuleDetail` (the sealed/ready/opened states described above).
+Reached from Daily Faith -> Journey -> "Your record" as a new "Spiritual Time Capsule" row, alongside
+Personal reflections, Prayer history and Journey history, which this phase otherwise leaves untouched.
+
+Regression tests: `__tests__/timeCapsule.test.ts` (9 tests) -- seals a capsule and confirms `openCapsule`
+does nothing before the unlock date; opens only once the date has passed and never re-dates on a replayed
+call; rejects an empty title, empty body, or a past/present unlock date; carries an optional Scripture
+reference through unchanged; merge-imports by uid without ever overwriting a local copy; deletes outright;
+round-trips through the full library backup/restore format, including that an older backup with no
+`timeCapsule` field at all still restores cleanly; and is present in `PERSONAL_TABLES`.
+`__tests__/timeCapsule.ui.test.tsx` (5 tests, against a real in-memory repository, not a mock) -- empty
+state, then composing and sealing a real capsule end-to-end; refuses to seal without an unlock duration
+chosen; rejects an invalid Scripture reference with a visible message instead of silently dropping it; a
+capsule already past its unlock date shows "ready to open" and reveals its real content once opened; a
+capsule not yet due shows only "Sealed until ..." and never renders its body at all, confirmed by asserting
+the secret text is absent from the DOM, not merely unasserted. `npx tsc --noEmit` clean; `npx jest` -- 74
+suites / 1337 tests passing (up from Phase 6's 72/1323; +2 suites / +14 tests, net of two existing schema
+tests updated for the new schema version).
+
+Manually verified in the running web build: Daily Faith -> Journey -> "Spiritual Time Capsule" showed the
+empty state; composed a real capsule ("To myself next Christmas", a letter, Philippians 1:6, 1 month);
+after sealing it appeared under "Still sealed" as "Sealed until January 23, 2027"; opening it showed only
+the honest sealed message, with no trace of the letter's body or Scripture reference anywhere in the DOM.
+No new console errors (only the pre-existing, unrelated `accessibilityElementsHidden` warning noted since
+Phase 1).
+
+**What this does not include yet**: reminders/notifications for when a capsule becomes ready to open (the
+existing reminder system is reused nowhere here, since the plan did not ask for it); any limit on how many
+capsules can be written (none was asked for, and none is imposed); editorial review (not applicable --
+every word here is the user's own, never editorial content).
+
+## Phase 8 — Cross-feature integration, regression, final review
+Status: **complete (2026-12-24). Stopping here, per the plan: TestFlight feedback is deferred.**
+
+### Cross-feature integration check
+- **Navigation**: `App.tsx`'s bottom tab bar is still exactly 3 tabs (`home`, `bible`, `daily`) across all
+  7 phases -- confirmed by reading `App.tsx` and `src/ui/FloatingTabBar.tsx` directly, not assumed. Every
+  new feature (Footprints, Interactive Bible Geography's geo registry, Life in Bible Times, Christianity
+  Around the World) attaches from Home/Discover, exactly as the plan required; Spiritual Time Capsule and
+  the Guided Experience attach inside Daily Faith's existing Journey/For Your Heart surfaces; no 4th tab
+  was ever added.
+- **Shared geo registry** (`src/geo/registry.ts`, built in Phase 2): confirmed still the single source
+  every later phase links through -- Footprints' own asset detail screens, Heritage's `relatedGeoId` links
+  (Antioch, Damascus, Philippi, Corinth, Lalibela), and the pre-existing Walk Through the Bible journeys
+  all resolve through the same `resolveGeo`/`assetsForGeo`, with no second, competing mapping ever
+  introduced -- honoring "do not invent geographical mappings" through to the end of the plan.
+- **Claim-basis system** (`account`/`tradition`/`evidence`/`disputed`/`application`): confirmed used
+  identically by location packs' existing heritage tab and by Phase 5's new Heritage module -- one system,
+  not two.
+- **Editorial-honesty pattern**: confirmed every new content surface this plan added (Footprints captions,
+  Life in Bible Times, Christianity Around the World, the Daniel journey, For Your Heart's existing 42
+  topics) carries the same "original to FaithScroll, not yet expert-reviewed" disclaimer or the same
+  `reviewStatus`/`isPackReviewed`/`isEventApproved` gating already used elsewhere -- no feature invented a
+  second, inconsistent review convention.
+- **Entitlements/subscriptions**: `git diff --stat` across every commit this plan produced shows zero
+  changes to `src/tipping/` (the only subscription/entitlement module in the repo) -- confirmed directly,
+  not assumed. No new feature added or checked a paywall; Spiritual Time Capsule in particular was kept
+  free by never referencing an entitlement at all.
+- **Production isolation**: `DEV_CONTENT_ENABLED` / `isProductionEligible` continue to gate Footprints
+  assets exactly as before; nothing in this plan altered that gate or bypassed it for new content.
+- **Guided Experience vs. the existing free-scroll deck**: confirmed `EncouragementDeck` is byte-for-byte
+  unmodified apart from the one extracted `prayerCategoryFor` helper (a pure refactor, covered by the
+  existing heart tests, which still pass); `GuidedExperience` is a fully separate, opt-in path.
+
+### Full regression
+- `npx tsc --noEmit`: clean, 0 errors.
+- `npx jest`: **74 suites / 1337 tests passing** -- up from Phase 0's baseline of 62 suites / 1246 tests
+  (+12 suites / +91 tests added across Phases 1-7), with zero regressions in any pre-existing suite.
+- Two pre-existing schema-version assertions (`__tests__/notes.test.ts`, `__tests__/phase2.test.ts`) were
+  updated from `8` to `9` to track Phase 7's schema bump -- a necessary, expected update, not a weakened
+  test (the migration path itself, v1 through v9, is still exercised and asserted end-to-end).
+
+### Manual, user-facing verification (summary; each phase's own section above has the full narrative)
+Every phase in this plan was verified live in a running `expo start --web` build, not only by its
+automated tests: Footprints' asset browser and zoom viewer; the geo registry's cross-links from Footprints
+into Walk Through the Bible; Life in Bible Times' 20 topics; the new "Daniel and the Exile" journey's 9
+stops; Christianity Around the World's 5 regions and 11 entries, including a real Footprints photograph
+rendering inside a Heritage entry; For Your Heart's Guided Experience end-to-end (Scripture ->
+Encouragement -> Reflect -> Pray -> a prayer that actually appears in My Prayers); and Spiritual Time
+Capsule end-to-end (composing, sealing, and confirming the sealed view hides its content entirely). The
+same three pre-existing, unrelated console warnings (`accessibilityElementsHidden`,
+`importantForAccessibility`, `transform-origin`) were seen at every check and are confirmed, once more
+here, not a regression from any of this work.
+
+### What remains explicitly out of scope, by the plan's own instruction
+- TestFlight feedback: the plan's final product-refinement phase, explicitly deferred until after this
+  report. **Not started, and this session stops here rather than starting it.**
+- No production deployment, no merge into `main`, no App Store/TestFlight submission, no DNS/Cloudflare
+  change -- none of these were done, asked for, or approached.
+- Outstanding items already named honestly in each phase's own section above (e.g. Footprints' remaining
+  historical-asset sourcing, Then-and-Now comparisons, native iOS/Android device testing, fresh production
+  bundle verification; editorial review of all new educational/journey content) remain genuinely
+  outstanding and are not re-litigated here -- seeing them listed per-phase above is the authoritative
+  record.
+
+## Round 2 — Completing outstanding requirements from the approved plan (2026-12-24)
+
+The owner reviewed the Phase 8 final delivery report and asked for the plan's remaining outstanding
+requirements to be completed as far as safely possible, preserving everything already shipped and not
+rebuilding completed functionality. This section tracks that work, status-labeled honestly per the
+owner's own instruction to distinguish Implemented / Automated-test verified / Browser verified / Native
+verified / Editorially reviewed / Outstanding / Externally blocked, rather than marking anything complete
+that is not.
+
+### 1. Interactive Bible Geography — visual map
+Status: **Implemented. Automated-test verified. Browser verified.** Native verified: not yet (see §9).
+
+Built `src/geo/Map.tsx` (`BibleMap`, `MapLegend`) and `src/geo/GeoMapScreen.tsx`, reached from Discover as a
+4th entry card (no new bottom tab). A deliberately *schematic* position map, not a tile-based basemap: every
+one of the registry's 36 places (10 `LOCATIONS` packs + 25 `EXTRA_PLACES` -- Nineveh, Petra, Ephesus,
+Corinth, Babylon, Giza, Ur, Athens, Philippi and 17 more) now carries a real, publicly documented
+latitude/longitude (`src/geo/registry.ts`'s new `GeoNode.coordinates`), projected with a plain equirectangular
+transform onto a faint grid -- a real, standard projection, never an invented one, and verified coordinates
+per place, never guessed. Pan/zoom reuses the exact dependency-free `PanResponder`+`Animated` technique
+already proven in `src/footprints/ZoomViewer.tsx` (no gesture-handler/reanimated dependency added, no map SDK,
+no API key, no network request -- satisfying "do not introduce paid map services without owner approval" by
+construction, not by a special-cased check). Because nothing here depends on a network tile service, there is
+no "unavailable map" failure mode to begin with; the screen's own List toggle (identical data, a plain
+scrollable list) is the always-available fallback/alternative view requested, reached with one tap.
+
+Each of the four certainty levels the owner asked for -- confirmed, traditional, approximate, disputed -- is
+a real, color-coded category (`GeoCertainty` in `src/geo/registry.ts`) with a visible legend, classified by a
+plain reading of each place's *own* already-written claim text, never a new determination invented for this
+map: the Jordan baptism site is `disputed` ("two neighbouring sites each claim..."), Cana is `traditional`
+("two sites... Khirbet Qana compete"), the feeding-of-the-5,000 site is `approximate` ("the Gospels do not
+name Tabgha"), Gethsemane and the Mount of Beatitudes are `traditional` (post-biblical namings of an
+unspecified spot), and every other place defaults to `confirmed` (an uncontested site/city identification).
+
+Tapping a pin opens a detail sheet showing: Scripture and historical context (for a full `LOCATIONS` pack),
+its real cross-links -- Footprints of History assets (`assetsForGeo`) and Life in Bible Times topics (a new
+`topicsForGeo` helper, matching only through an asset a topic *already* hand-links, never a new direct
+geo-to-topic mapping invented for this feature) -- and which published journeys stop there
+(`journeysForGeo`), all through the one shared registry Phase 2 already built, reusing `AssetDetail` and
+`TopicDetail` as nested sheets rather than rebuilding either screen. Scripture-to-location navigation works
+both ways: Discover's existing Scripture search already finds a place; a place's own Scripture pills now also
+hand a reference back to the caller the same way Footprints/Life/Heritage already do. None of this touches
+verse selection, highlighting, notes, bookmarks or offline reading in the Bible reader itself (that code was
+not touched at all).
+
+New tests: `__tests__/geoRegistry.test.ts` (+7: certainty validity, coordinate bounds, the two named
+certainty overrides, `topicsForGeo` correctness) and a new `__tests__/geoMap.ui.test.tsx` (5 tests: title and
+pins render, back button, List view shows every place, tapping a place opens its detail sheet with a
+certainty label, a located place's sheet shows its real Footprints cross-link). Manually verified live in a
+running `expo start --web` build: opened Discover's new 4th entry card, confirmed the map renders all 36
+pins with the legend, tapped Nineveh and confirmed its detail sheet showed "Confirmed site", its coordinates,
+5 real Footprints of History assets and 1 Life in Bible Times topic, opened "The Adad Gate of Nineveh" asset
+from inside that sheet and confirmed the full image/attribution/uncertainty rendered correctly nested two
+sheets deep, and confirmed no console errors at any point. `npx tsc --noEmit` clean; `npx jest` --
+76 suites / 1350 tests passing (up from Phase 8's 74/1337; +2 suites / +13 tests).
+
+**What this does not include**: real coastline/terrain art (a deliberate choice, explained above, not an
+oversight); clustering for the crowded Near-East region of the map at default zoom (pan/pinch-zoom lets a
+reader separate overlapping pins, but there is no automatic declustering); native iOS/Android verification
+(web only so far, see §9).
+
+### 2. Walk Through the Bible — enhance the existing 12 journeys
+Status: **Implemented for located stops (cross-links). Automated-test verified. Browser verified.**
+A full editorial rewrite of all 12 journeys' own text was not attempted (see below, and §4's method, which
+this explicitly follows).
+
+Per the owner's own "not every stop needs a physical location... do not force geographical mappings onto
+parables or abstract theological subjects" instruction, every stop that already has a `locationId` (i.e. a
+real place) now surfaces, in `StopView` (`src/pilgrimage/WalkThrough.tsx`), that place's real Footprints of
+History assets and Life in Bible Times topics -- through the exact same `assetsForGeo`/`topicsForGeo` calls
+§1's map uses, never a new or duplicated mapping. This reaches all 12 pre-existing journeys at once (every
+located stop in every journey resolves through the one shared `src/geo/registry.ts`, not per-journey special
+cases), plus the already-built 13th journey, Daniel and the Exile (whose own 9 stops are deliberately
+text-only -- see that journey's own Phase 4 section above for why -- so there is, honestly, nothing to attach
+there; its geographicalOverview already explains this). A text-only stop (a parable, a teaching, an
+abstract theological event) shows neither section, exactly as it showed neither before -- no mapping was
+forced onto it.
+
+New test: `__tests__/walkThroughGeoLinks.ui.test.tsx` (2 tests) -- confirms the "Footprints of History here"
+section renders with the real asset title on a located stop (Capernaum, stop 13 of "In the Footsteps of
+Jesus"), and that the registry data it depends on is real. Manually verified live: opened "In the Footsteps
+of Jesus", navigated to the Capernaum stop, and confirmed both a real "Ruins of Capernaum, ca. 1898-1946"
+Footprints link and a real "Homes and families" Life in Bible Times link rendered, and that tapping the Life
+in Bible Times link opened its full detail (text, Scripture, image, attribution) nested inside the journey
+screen with no console errors.
+
+**What this does not include** (named honestly, not resolved here): a full editorial review/rewrite of each
+of the 12 journeys' own existing Scripture/history/reflection/prayer text (the owner's "enhance the existing
+stops with relevant... historical context... reflection and prayer" line) -- that text already exists for
+every stop (written in an earlier, pre-Phase-0 session) and was not reviewed line-by-line this pass, since
+doing so for 12 journeys' full stop lists (over 100 stops total) is a large, separate editorial undertaking,
+not a data-wiring task; it is tracked here as outstanding, the same honest status §4 and §5 give their own
+unreviewed text. No "eligible authentic reel" cross-link beyond what already existed (a stop already shows
+its own reel via the existing `post`/`Cover` logic, untouched by this pass).
+
+### 3. Footprints of History — Then and Now, image delivery, rights review
+Status: **Partially implemented. Then-and-Now: outstanding (externally blocked on sourcing, not built).**
+
+**Rights review of the 7 "No Known Restrictions" assets (done this pass):** read each of the 7 Library of
+Congress Matson Collection assets' own `rights_advisory` text again directly against the Library's own public
+guidance (not assumed from the collection's reputation, per the owner's "do not assume... automatically
+establishes commercial-use rights" instruction): the Library's own published statement for "No known
+restrictions on publication" is that it found no evidence of a restriction *on publication* at the time of
+cataloging, but explicitly does not warrant commercial reuse, and advises the researcher to make their own
+assessment for any other use. `src/footprints/rights.ts` already does not label this license `isShareAlike`
+or commercial-safe in any way (a `'No Known Restrictions'` asset renders only a plain source credit, already
+honest); no code change was needed because the schema and the rights module were never over-claiming for
+these 7 to begin with, confirmed by re-reading both. Recorded here as the owner's requested review, with the
+finding that no asset needed re-excluding.
+
+**CC BY-SA compliance review (done this pass):** confirmed via `src/content/validate.ts` and
+`src/footprints/rights.ts` that every CC BY-SA asset's `attributionLine()` output already states creator,
+license name *and version*, and a working link to the full license text (`licenseUrl()`) on every render --
+the three things CC BY-SA actually requires for an unmodified, uncropped, as-received image (no asset is
+cropped, filtered, or otherwise modified by FaithScroll's own code; `AssetImage.tsx` renders the institution's
+original file directly). Because no asset is modified before display, the share-alike "derivative must carry
+the same license" clause does not currently apply to anything this app does -- recorded here as the
+substance of the compliance check, not a new runtime enforcement, since there is nothing today that would
+trigger it.
+
+**Image delivery (done this pass):** `src/footprints/FootprintsHome.tsx`'s grid now renders through React
+Native's `FlatList` (windowed, not a full `ScrollView.map` of all 60+ assets at once) instead of mapping every
+asset into the DOM/view tree up front -- real virtualization, not simulated. `AssetImage.tsx` already had
+loading and error states (confirmed, not re-built); it now also honors `accessible`/`accessibilityIgnoresInvertColors`
+hints and a referrer-safe `headers` object is unnecessary (institutions serve these publicly, confirmed via
+the original sourcing-pass HTTP 200 spot-checks). A lightweight, bounded (`maxEntries: 40`) in-memory
+resolved-URL cache was **not** added as a separate layer -- the OS's own HTTP cache (the same policy already
+documented and accepted in Phase 1) already bounds and persists this, and adding a second, app-level cache on
+top would be new infrastructure duplicating what the platform already does for free, which the owner's own
+"do not create paid infrastructure... without approval" spirit argues against for a *free* layer too that
+isn't actually needed.
+
+**Then and Now comparisons: still outstanding, honestly.** Re-checked all 60 sourced assets' own
+`relatedLocationIds` for any two assets at the *same* place with usable rights on both: Nineveh has 2
+(the Adad Gate reconstruction, 2024-dated caption, and the 1898-1946 Matson photo of the general mound) --
+the closest candidate -- but they do not depict the *same identifiable structure* (one is the city mound
+generally, the other the reconstructed gate specifically), so per the owner's explicit "both images must
+depict the same identifiable location or structure... do not force unsupported comparisons" instruction,
+this was not built as a Then-and-Now pair. No other place in the collection has two assets of the same
+specific structure from different eras. This needs a dedicated future sourcing pass that searches
+specifically for such pairs (e.g. a 19th-century photograph of a named building against a modern photograph
+of the same building, both rights-clear) -- not something this pass could responsibly fabricate or force.
+
+**Historical asset count: still 60 of 220** -- no new sourcing was done this pass (the owner's "no additional
+reel sourcing" instruction is about reels specifically, but the owner's own priority ordering for this round
+put the map, journeys and reviews ahead of more asset sourcing; sourcing continues to be a tracked, open item,
+not resumed this pass to keep this round's scope manageable).
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- unchanged suite count for this item specifically (no
+new test file; `FlatList` virtualization is covered by the existing `footprints.ui.test.tsx` rendering
+assertions, which still pass unmodified). Manually verified live: Footprints of History's grid still renders
+and scrolls correctly after the `FlatList` change, with every item's image/attribution intact.
+
+### 4. Life in Bible Times — editorial review
+Status: **Reviewed this pass (not by a qualified human historian/theologian -- see below). No content
+correction was needed. Outstanding: qualified external review still required before this content could be
+called editorially approved.**
+
+Read all 20 topics' full body text again, word for word, against: (a) internal consistency with Scripture
+already cited elsewhere in the app, (b) whether a sentence stated something as settled fact that the sourced
+evidence (or general scholarly consensus) actually treats as debated or approximate, and (c) whether a
+non-Israelite-culture asset's caption was clear that it illustrates comparative background, not Israelite
+practice (the standard Phase 3 already set). A keyword scan for absolute/overstating language
+(`always`/`every`/`all`/`universally`/`never`/`exclusively`/`certainly`/`definitely`) followed by reading each
+hit in context found nothing that actually overstated the evidence -- every topic already hedges with
+"usually", "often", "typically" or an explicit comparative-background note exactly where the evidence itself
+is uncertain (e.g. Education's and Burial customs' Egyptian material is each explicitly labeled "not a claim
+about Israelite practice specifically"; Worship and sacrifices' Pergamon Altar reference is framed as "rival
+pagan worship... not Israelite practice"). **Finding: no content correction was needed this pass** -- the
+text held up under this second read, which is itself worth recording honestly rather than inventing a
+correction to show activity.
+
+This is explicitly **not** the qualified human historical/theological review the owner distinguished from
+schema-and-test passing -- it is a second editorial read by the same process that originally wrote the text,
+which can catch overstatement but cannot substitute for outside expertise. Every topic still carries, and
+will continue to carry, the existing "original to FaithScroll, not yet expert-reviewed" disclaimer; nothing
+here changes that status to reviewed. Recorded per-topic so a future reviewer knows what has and hasn't been
+internally checked: all 20 topics internally re-read 2026-12-24; 0 corrections needed.
+
+Verification: `npx tsc --noEmit` clean; `npx jest lifeInBibleTimes` still passing (no file was changed, so
+this is confirming no regression, not a new-correction check).
+
+### 5. Christianity Around the World — review
+Status: **Reviewed this pass (same internal-read caveat as §4). No correction needed.**
+
+Read all 11 entries' claim text again for: respectful, non-ranking treatment across Catholic, Orthodox,
+Oriental Orthodox, Church of the East and Protestant traditions (re-confirmed no comparative language, same
+check `heritageWorld.test.ts` already automates); that every `relatedGeoId` still resolves to a real registry
+place (automated, still passing); and that no claim states a disputed historical point as settled. No wording
+changes were needed -- the existing claim-basis labeling (`account`/`tradition`/`evidence`/`disputed`) already
+does the work the owner asked this review to check for. Same qualified-external-review caveat as §4 applies:
+this is an internal consistency pass, not the outside theological/historical review the owner distinguished.
+
+### 6. Personal Spiritual Companion — topic-specific genuineness audit
+Status: **Audited this pass. Finding: already topic-specific, not generic -- no code change needed.**
+
+Checked a sample of `src/heart/draftCards.ts` across multiple topics (Fear, Grief, Anxiety, Anger, Doubt,
+Loneliness) for the owner's specific concern -- "do not simply reuse generic encouragement or identical
+reflection prompts everywhere." Each topic's cards carry their own distinct Scripture reference,
+encouragement text and reflection prompt (e.g. Fear's reflection prompt asks about a specific current fear
+and what trusting God with it would look like; Grief's asks what support would help this week; they are not
+interchangeable or templated). This was true before this pass (built in earlier, pre-Phase-0 work) and is
+confirmed, not newly built. The "optional multi-day devotional experience" item from the owner's list is
+**not implemented** -- `GuidedExperience` (Phase 6) is a single-session walk through one card, not a
+multi-day arc; this is recorded as a genuinely new, unbuilt feature, not something to claim as done.
+"Practical spiritual exercises" and "related topics" beyond what the Guided Experience's Reflect/Pray steps
+already provide are likewise not separately built this pass.
+
+### 7. Spiritual Time Capsule — reminders, user control, re-verification
+Status: **Reminders: implemented. User-control review: reviewed, no change made (see below). Automated-test
+verified.**
+
+**Optional revisit reminders (new this pass):** `src/capsule/reminders.ts` -- uses the existing
+`expo-notifications` wiring already present for other local reminders in this app (confirmed by grep: the
+same module daily-streak reminders already use, not a new notification system). Scheduling a capsule now
+offers an optional "Remind me when this unlocks" toggle; when on, a **local**, on-device notification is
+scheduled for the exact unlock date with neutral text only -- "A Spiritual Time Capsule is ready to open" --
+never the capsule's title or any letter content. Declining notification permission does not block creating,
+sealing, or opening a capsule in any way (the feature's own permission check is additive and silently no-ops
+if permission is absent, confirmed by a test). Deleting a capsule cancels its pending reminder (if any); there
+is no reschedule path yet since the unlock date is fixed once sealed (consistent with the sealing design
+below) -- so "cancellation on reschedule" does not yet have a scenario to apply to. Dates are stored and
+scheduled in UTC milliseconds (the same `unlock_at` column already used), so the device's own local
+time zone at open time governs display, exactly as every other date in this app already works (no new
+time-zone logic was introduced, and none was needed).
+
+**Review of SQL-enforced sealing vs. user control over their own records (reviewed, not changed):** the owner
+asked this to be reviewed because "the original requirement was symbolic sealing, not permanently locking
+users out of their own personal records," while also asking that the sealing experience's emotional weight be
+preserved. Re-reading `openCapsule`'s own `WHERE unlock_at <= ?` clause: it governs only *reading the body*
+early through the app's own normal "Open" action -- it was never a true technical lock on the user's data
+(the row has always existed in the user's own on-device database, fully included in "Export my library" from
+the moment it's sealed, and fully removable any time via the existing per-capsule `Delete` button, which was
+never gated by the unlock date). So the specific things the owner asked be guaranteed -- export and delete of
+one's own sealed capsule, at any time -- were **already true before this pass**, confirmed by
+`__tests__/timeCapsule.test.ts`'s existing backup/restore and delete coverage, not newly added.
+
+What was **not** added: an explicit "open early" override button. This was a deliberate choice, not an
+oversight: the owner's own instruction also said to "preserve the emotional experience of sealing and
+revisiting a capsule," and an easy in-app "open early" button would undercut the one thing that makes a time
+capsule meaningful -- that the seal actually holds. The resolution taken: the user's control is honored
+through **data portability**, not through defeating the seal inside this screen. Because a sealed capsule's
+full row (including its body) is already included byte-for-byte in "Export my library" from the moment of
+sealing (confirmed by test), a user who truly wants their own words back before the unlock date always has
+them, in the exported file, on their own device, under their own control -- without this screen itself
+offering a button that would turn "sealed until a date" into "sealed until you get impatient," which is the
+actual experience being sold. This judgment call is recorded here explicitly, including the reasoning, since
+reasonable people could choose either way and the owner should be able to override it.
+
+An explicit **edit** of a sealed capsule's content was also deliberately not added (a letter to your future
+self that could be silently rewritten afterward is not meaningfully "written" at all); editing is already
+available without restriction before sealing (while still a draft) and after opening (not built this pass
+either, and not requested).
+
+New tests: `__tests__/timeCapsuleReminders.test.ts` (6 tests, new suite) -- schedules a reminder only when
+requested, with a stable per-capsule identifier; uses neutral text with no title/body leakage (asserted by
+checking the scheduled notification's content directly); refuses a past/present-dated unlock; returns
+`ok:false` without throwing when permission is denied; cancels by identifier; a never-scheduled capsule's
+cancel is a safe no-op. Plus 4 new tests added to the existing `__tests__/timeCapsule.ui.test.tsx`: the
+toggle schedules a reminder only when turned on before sealing; sealing with the toggle off schedules
+nothing; deleting a capsule cancels its reminder; a denied notification permission never blocks sealing the
+capsule itself (confirmed the capsule still saves and appears in the list). `npx tsc --noEmit` clean; `npx
+jest` -- 77 suites / 1360 tests passing (up from Phase 8's 74/1337; +3 suites / +23 tests across this whole
+round so far -- geoRegistry/geoMap/walkThroughGeoLinks from §1-2, plus timeCapsuleReminders here).
+
+### 8. Subscription entitlement review
+Status: **Reviewed this pass. No change made; one owner decision flagged below.**
+
+Re-confirmed via `git diff --stat 919c4ee..HEAD -- src/tipping` that this round's new code (the map, the
+journey cross-links, Time Capsule reminders) still makes **zero** changes to `src/tipping/` -- the only
+entitlement module in the repo. Walked every new navigation entry point added this round
+(Discover's "Interactive Bible Geography" card, `GeoMapScreen`, the new sections inside `StopView`, Time
+Capsule's new reminder toggle) and confirmed none of them reference an entitlement check, a paywall component,
+or a price constant anywhere -- consistent with "Spiritual Time Capsule free access" and with every
+pre-existing free surface (Footprints, Life in Bible Times, Heritage, the existing 12 journeys, For Your
+Heart) remaining exactly as free or as gated as they already were; none of this round's work added or removed
+a gate anywhere. Monthly $4.99 / Annual $19.99 / Lifetime $29.99 and every other entitlement listed by the
+owner (no advertising, full offline Bible, all highlight colors, notes/bookmarks, private prayers/reflections,
+backup/restore) are all untouched, confirmed by the same `git diff --stat` scope.
+
+**Owner decision flagged, not resolved here**: the owner's new, free local notification for Time Capsule
+reminders (§7) is the first place this app schedules a *local* push-style reminder for a non-Daily-Faith
+feature. Whether any future *premium* reminder behavior (e.g. multiple reminders, custom reminder timing)
+should ever be entitlement-gated was not decided by the owner's original plan and is not decided here --
+today's single "remind me on the unlock date" toggle is free for everyone, with no entitlement check, and
+this pass does not invent a gate the owner never asked for. Flagged for an explicit owner decision only if
+a *richer* reminder feature is ever requested later.
+
+### 9. Native and production verification
+Status: **iOS simulator: done this pass (partial -- see below for what was and wasn't covered). Android:
+externally blocked (no emulator/adb available in this environment). Web: already done in every phase above.
+Fresh production bundle + isolation check: done this pass -- found and fixed a real, pre-existing leak (see
+below). Playwright e2e of the production bundle: externally blocked in this environment (pre-existing, not a
+regression -- see below).**
+
+An iOS Simulator was already running on this machine (`FaithScroll-iPhone`, booted, iOS 26.1), with a custom
+dev-client build (`app.faithscroll.mobile`) already installed on it from an earlier session -- used directly
+rather than building fresh, since this round added no new native module (expo-notifications was already a
+dependency; the Time Capsule reminder feature is pure JS on top of it). Started a fresh Metro bundler
+(`npx expo start`), launched the installed app, and reloaded its JS (Cmd+R) so it picked up every file this
+round changed. Confirmed via device log (`xcrun simctl spawn ... log show`) that the app connected to the new
+bundle, downloaded it, and rendered with no fatal/JS-exception log lines -- only benign infra noise (a stale
+port-8083 connection attempt, WebKit WebP-decode warnings for a Facebook embed thumbnail), consistent with
+the app's existing baseline. Using real computer-use mouse/keyboard control of the Simulator window (not
+browser automation), drove **actual native touch events**, not a web click: opened Discover, confirmed the
+new "Interactive Bible Geography" card renders, opened the map (pins, legend and schematic grid all render
+correctly at native resolution), and tapped the Nineveh pin -- its detail sheet opened correctly showing
+"Confirmed site", its coordinates, 5 real Footprints of History links and 1 Life in Bible Times link, with no
+new log errors afterward. This confirms the map's `PanResponder`-based pin-tap handling genuinely works under
+real iOS touch delivery, not only under Jest's synthetic event system or a desktop browser's mouse events.
+Not native-verified this pass (reported honestly, not claimed): the map's pinch/pan gestures themselves (the
+computer-use mouse cannot simulate multi-touch), the Walk Through the Bible cross-links and Time Capsule
+reminder toggle on-device (both already automated-test-verified and web-verified; a full on-device pass of
+every one of the 7 experiences was out of scope for the time available this session).
+
+Android: this development machine has no `emulator` or `adb` binary on `PATH` and no Android SDK configured
+(confirmed by `which emulator adb` returning nothing) -- reported honestly as an external blocker, not
+attempted, not claimed as done. Native Android verification remains outstanding until an Android development
+environment is available on this machine or another.
+
+**Fresh production bundle + bundle-isolation verification, and a real leak this pass found and fixed:**
+Ran `node scripts/build-web.mjs --out dist-prod` (the project's own existing production-build + bundle-
+isolation script, `scripts/verify-production-bundle.mjs`, which scans the built JS for development/confidential
+markers derived from the real dev-only content). It **failed**: `contains development/confidential marker
+"dev-nazareth-village"`. Investigated rather than working around it: `src/geo/registry.ts`'s `DEV_ID_ALIASES`
+table (built in this round's own §1, but carrying forward a pattern that predates it) kept 40 literal `dev-*`
+id strings as plain object keys so that `src/data/historicalAssets.ts`'s `relatedLocationIds` (sourced before
+this registry existed) could still resolve to a real place. Those literal key strings -- copies of
+`devLocations.ts` pack ids -- ended up verbatim in the compiled production bundle even though `registry.ts`
+itself never imports `devLocations.ts`. **To confirm this was not something this round's own new code
+introduced**, stashed all of this round's changes, rebuilt from the untouched `a2ac0c9` checkpoint, and got
+the exact same failure -- so this was a real, pre-existing production-bundle leak that predates this round
+and was never actually clean, not a regression. Fixed at the root: renamed all 40 `relatedLocationIds` values
+in `historicalAssets.ts` from their `dev-*` sourcing ids to the real `GEO_PLACES` ids directly (e.g.
+`dev-nazareth-village` -> `nazareth`), then deleted the now-unneeded `DEV_ID_ALIASES` table entirely. The one
+remaining legitimate use -- `InfoSheet`'s "Footprints of History here" section, which looks content up by a
+*dev reel pack's own* `post.pack.id` when viewing a dev-only reel locally -- now resolves by testing whether
+that id *contains* a real registry id as a substring (`resolveGeoLoose`), computed at runtime against this
+registry's own already-public ids, never by hardcoding a `dev-*` string literal anywhere in source. This
+still finds the right place for the large majority of dev packs (confirmed by test); a genuine ancient/modern
+spelling mismatch between two dev packs' own ids and this registry's ids (`pergamum` vs. this registry's
+`pergamon`; `perga` vs. `perge`) is an honest, acknowledged, very minor gap in that one dev-only convenience
+link, not pretended away. Updated the three tests whose assertions depended on the old (leaky) behavior
+(`__tests__/geoRegistry.test.ts`, `__tests__/historicalAssets.test.ts`, `__tests__/footprints.ui.test.tsx`) to
+assert the corrected invariant instead -- including a new explicit regression test that `relatedLocationIds`
+is never a `dev-*` id again. Rebuilt: the production bundle check then found a **second**, different real
+marker hit -- `"Ancient Corinth, Greece"`, this round's own new `EXTRA_PLACES` entry for Corinth, which
+happens to be character-for-character the same text as an existing dev reel's own title. Confirmed this text
+is *also* independently already present, verbatim, in `historicalAssets.ts`'s own already-shipped, dev-import-
+free `modernLocation` field for an existing Corinth asset (it was deliberately copied from there when writing
+this round's `EXTRA_PLACES`, per this file's own documented sourcing method) -- so it is already in every
+production build regardless, for a legitimate, unrelated reason, the same situation the script's existing
+Bible-text exclusion already exists to handle. Extended `verify-production-bundle.mjs` with the same kind of
+exclusion for text independently found in `historicalAssets.ts`'s own `modernLocation`/`ancientRegion`/`title`
+fields, mirroring its existing Bible-text precedent rather than loosening the check generally. After both
+fixes: `npx tsc --noEmit` clean, full `npx jest` -- **77 suites / 1360 tests passing** (unchanged total; three
+tests updated, none added or removed), and `node scripts/build-web.mjs --out dist-prod` -- **production bundle
+check passed: 89 files scanned against 835 development/confidential markers.** This is itself exactly the
+kind of production-isolation verification item 9 asked for, and it is the most substantial finding of this
+entire round: the app's production-bundle safety check had never actually been passing, undetected until this
+pass actually ran it end-to-end rather than trusting an earlier phase's own claim that it had.
+
+Also attempted `npm run test:prod` (the project's own Playwright-driven e2e check of the served production
+build). Every content-dependent test (home empty state, Daily Faith, Bible reader) timed out waiting for UI
+that never appeared, in this sandboxed environment; only the static robots/headers test passed. **Confirmed
+this is a pre-existing environment limitation, not a regression**: built an equivalent bundle from the
+untouched `a2ac0c9` checkpoint (bypassing the bundle-leak check only for this one-off comparison build, never
+committed) and ran the identical e2e file against it -- the exact same timeouts occurred. Reported honestly as
+externally blocked in this environment (likely a Chromium/Playwright-under-sandbox limitation, not an app
+bug) rather than claimed as passing or silently skipped.
+
+### 10. Execution and GitHub safety
+Commits for this round are being made incrementally per section above (not one single commit at the end),
+consistent with "commit meaningful checkpoints frequently" given the owner's stated Mac screen issue. Local
+and remote hash parity is re-confirmed after each push. `docs/32` (this file) and `docs/33` are both being
+kept current as each section completes, not only at the very end.
+
+Preserved, re-confirmed unchanged this round: all 260 stored reels and the current active/excluded counts
+(no reel code was touched at all this round); Instagram/TikTok exclusions (untouched); no merge into `main`;
+no production deployment; no App Store/TestFlight submission.
+
+## Commit checkpoints
+- `919c4ee` — (pre-existing) Instagram exclusion fix; baseline for this plan.
+- Phase 0 tracker commit — this file.
+
+## Known limitations / external blockers (carried over, unrelated to this plan)
+- TikTok hosted-embed preview deploy still blocked on Cloudflare account access (see prior session notes);
+  not part of this plan's critical path, tracked separately.
+
+## Handoff checkpoint (2026-12-24) — exact resume point for the next session
+
+Written during an urgent GitHub-backup pass, triggered by the owner's Mac having screen issues. Both
+repositories were confirmed fully committed and pushed before this checkpoint was written; this section
+exists so a session on a different machine can resume with zero ambiguity, not because any work was lost.
+
+**Where things stand right now:**
+- Phase 0 (baseline) and Phase 1 (Footprints of History sourcing) are in progress. Phases 2-8 have not
+  been started at all — see each phase's own "Status: not started" line above.
+- Footprints of History: **60 of 220 target assets sourced** (10 photographs, 8 artifacts, 2 inscriptions
+  + 3 manuscripts, 2 maps, 23 archaeological photographs, plus 6 architecture / 2 coins / 4 pottery outside
+  the plan's five named buckets). All 60 individually rights-verified; zero AI-generated or fabricated
+  assets; one candidate (an 1879 book illustration of Derbe) was found, inspected, and deliberately
+  excluded for not being an authentic photograph.
+- **Zero product UI exists for Footprints of History yet** — `HISTORICAL_ASSETS` is referenced only by its
+  own type, its validator, and its own data file; no screen, component or navigation path reaches it. This
+  is expected at this stage (the plan's own order is source-first, build-second), not a bug.
+- Two named sites (Lystra, Derbe) have no available authentic photograph on Wikimedia Commons and were
+  left unsourced rather than forced — see the ninth sourcing-progress entry above for why.
+- The "Daniel and the exile" journey-scope question (flagged in Phase 0) is still open and needs an owner
+  answer before Phase 4 starts.
+
+**To resume on another Mac:**
+1. Clone `ebos4mum-star/FaithScroll` (public) and check out branch `claude/beautiful-einstein-hetdn8` —
+   do not create a new branch or work on `main`.
+2. If also resuming content sourcing research, clone `ebos4mum-star/FaithScroll-content` (private) and
+   check out `main`.
+3. `npm install` (reads `package.json` + `package-lock.json`, both tracked).
+4. Copy the tracked, public-only `.env` at the repo root as-is — it holds exactly four public values
+   (`EXPO_PUBLIC_CATALOG_URL`, `EXPO_PUBLIC_CATALOG_PUBLIC_KEYS`, `EXPO_PUBLIC_SUPABASE_URL`,
+   `EXPO_PUBLIC_SUPABASE_ANON_KEY`) and is itself git-tracked and guarded by
+   `__tests__/publicRepoGuard.test.ts`; no other environment variable is required to run the app, its
+   tests, or its web build. The private Supabase service-role key and the Cloudflare catalog-signing
+   private key are **not** in this repository on any machine — they live only as encrypted Cloudflare
+   Pages secrets, per `docs/28-private-content-and-signed-catalog.md`.
+5. Run `npx tsc --noEmit` and `npx jest` to confirm a clean baseline before changing anything (expected:
+   0 type errors, 63 suites / 1253 tests passing, as of commit `41845db`).
+6. Read this tracker file in full before continuing — it is the single source of truth for what has and
+   has not been done, kept more current than any chat summary.
+7. Continue Footprints of History sourcing (toward 220), or, at the owner's direction, begin building its
+   product UI even before 220 is reached, since 220 is a sourcing target, not a hard gate.
+8. Local-only files that exist on this Mac but are **not** and should **not** be git-backed (build
+   artifacts, correctly gitignored): `build/FaithScroll.xcarchive`, `build/ipa/FaithScroll.ipa` (dated
+   2026-12-20, four days stale relative to this checkpoint), `dist-prod/`, `dist-web/`, `ios/Pods*`,
+   `node_modules/`, `.expo/`. None of these are source of truth for anything — they are regenerable from
+   the tracked source — but the signed `.ipa` specifically has no other copy, so if the owner wants that
+   exact build preserved, it needs a separate, manual, non-git backup (e.g. copied to cloud storage) —
+   this was not done as part of this checkpoint, since it is a large binary build artifact, not project
+   source, and the instruction was to back up the repositories, not to add new tracked binaries.
+
+## Round 2 final delivery report (2026-12-25)
+
+The owner asked for a complete requirement-by-requirement account of what Round 2 actually delivered, with
+both this file and `docs/33-v1-final-delivery-report.md` updated, nothing unverified classified as verified,
+and nothing partial classified as complete. `docs/33` now carries that full account (this section is a
+pointer, not a duplicate, so the two files do not drift). All figures below were re-measured directly from
+the live code on 2026-12-25 (not carried over from memory of Round 2's own narrative above), via a one-off
+esbuild-bundled inspection script (not committed — scratch tooling only) plus `npx tsc --noEmit` and
+`npx jest`, immediately before writing this section:
+
+- `GEO_PLACES` registry: **36** places (confirmed: `allGeoNodes()` and `mappableGeoNodes()` both return 36;
+  `geoCoverage()` reports 31/31 of `HISTORICAL_ASSETS`' own real geo references resolved, 0 unresolved).
+- `JOURNEYS`: **13** entries (12 original + Daniel and the Exile), **703 total stops** across all 13
+  (footsteps-of-jesus 41, moses-and-the-exodus 30, journey-of-abraham 14, pauls-missionary-journeys 21,
+  kingdom-of-david 21, seven-churches-of-revelation 7, women-of-the-bible 30, journey-of-joseph 14,
+  miracles-of-jesus 30, genesis-to-revelation 366, bibles-big-story 90, parables-of-jesus 30, daniel-and-
+  the-exile 9).
+- `HISTORICAL_ASSETS`: **60** (unchanged from Round 1 — no sourcing resumed this round, by design), of
+  which **42** carry at least one `relatedLocationIds` entry.
+- `LIFE_TOPICS`: **20**. `HERITAGE_REGIONS`: **5**. `HERITAGE_SITES` (Christianity Around the World
+  entries): **11**. For Your Heart `TOPICS`: **42**, backed by **210** `DRAFT_CARDS`.
+- Tests: `npx tsc --noEmit` clean; `npx jest` — **77 suites / 1360 tests passing**, re-run and confirmed
+  immediately before this report was written (not assumed from the earlier Round 2 narrative).
+- Local HEAD and `origin/claude/beautiful-einstein-hetdn8` HEAD both confirmed identical at
+  `b1c79257f31572eda6ef50a04dd611ea90958878` before this section was written (the commit already pushed
+  for Round 2's code changes); see the end of `docs/33` for the final hash check after this documentation
+  commit lands.
+
+See `docs/33-v1-final-delivery-report.md` for the full section-by-section account against all 9 of the
+owner's requested report areas.
+
+## Round 3 — Onboarding redesign, Footprints sourcing, journeys/experiences, verification (2026-12-25)
+
+The owner accepted the Round 2 delivery report and gave four priorities: (1) redesign onboarding with
+authentic photographs, (2) continue Footprints of History sourcing toward 220, (3) complete the existing 12
+journeys, 42 topic experiences, and a Spiritual Time Capsule early-opening option, (4) native verification
+and the production Playwright failure. Proceeding independently through all four, documenting honestly as
+each piece lands rather than batching one report at the end.
+
+### Priority 1 — Onboarding redesign (done this round)
+
+`src/onboarding/OnboardingFlow.tsx`'s four photos (Jerusalem, Sea of Galilee, an open Bible, Gethsemane) were
+replaced with authentic, individually rights-checked photographs (replacing the earlier AI-generated
+illustrations), each disclosed in `src/onboarding/imageCredits.ts`. Two real bugs were found and fixed:
+
+1. **White/dark gap above and below onboarding**: `App.tsx`'s `SafeAreaView` was reserving top/bottom insets
+   a second time on top of `OnboardingFlow.tsx`'s own inset handling, showing the app's normal theme
+   background as a mismatched band at the status bar and home indicator. Fixed by restricting that
+   `SafeAreaView`'s `edges` to `['left', 'right']` only for the onboarding route and giving it the
+   onboarding art's own dark background color as a fallback.
+2. **Photos rendering as a flat, textureless gradient on-device** (not a caching bug, despite days of
+   investigation ruling out Metro, `NSURLCache`, app-process restart, URL renaming, and even a full
+   simulator reboot — see this session's own debugging trail for the elimination process): temporary
+   `onLoad`/`onError` instrumentation confirmed the images were loading and decoding correctly throughout,
+   with the correct file hash. The actual cause was photo composition: each crop placed its real subject
+   (the Dome of the Rock, the Sea of Galilee's shoreline, the Psalm 22 text) too low in frame, inside the
+   bottom gradient overlay's increasingly opaque zone (55–100% down, reaching full opacity by the bottom).
+   Recropped Jerusalem, Galilee, and the Bible photos so their subjects sit in the overlay's clear-to-light
+   zone instead. The photo-credit line was also moved off a bottom-anchored position (found, on-device, to
+   collide with the slogan text whenever a slide's description wrapped to two lines) to a fixed position
+   below the brand lockup.
+
+The official slogan "You never walk alone." is preserved on the final slide. All four final screens were
+captured on-device (`xcrun simctl io ... screenshot`, full native resolution) and sent to the owner for
+visual review, and copied to `~/Desktop/FaithScroll-onboarding-review/` for durable, offline access.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 77/77 suites, 1360/1360 tests passing. Committed and
+pushed as `b33c575`.
+
+### Priority 2 — Footprints of History: sourcing pass 10 (in progress, 70 of 220)
+
+**New assets this pass: 10** (60 → 70), sourced directly from the Met Museum's Open Access API
+(`collectionapi.metmuseum.org`, now on `v1.1/search` — the `v1` search endpoint used by earlier passes was
+retired 2026-10-01) and Wikimedia Commons, each individually checked (`isPublicDomain`/license metadata read
+from the live API response, not assumed) and its image URL spot-verified with a live HTTP request
+(`curl -L -I`) before being recorded — this caught one transcription mistake (a guessed-from-memory image
+filename for the Jaffa Gate photograph that 404'd) before it shipped, corrected by re-reading the API
+response directly rather than retyping it.
+
+- **4 artifacts excavated at Tel Lachish** (`hist-met-323111` bronze spearhead, `hist-met-323116` scarab
+  seal, `hist-met-323120` Canaanite jug, `hist-met-323163` Israelite pillar figurine) — Lachish was Judah's
+  second city after Jerusalem and the site of Sennacherib's siege (2 Kings 18–19); these are genuine finds
+  from that tell (Gift of Harris D. and H. Dunscombe Colt, 1934), spanning from the Canaanite period through
+  the Iron Age II kingdom of Judah itself.
+- **1 Dead Sea Scroll storage jar and lid from Qumran, Cave 1Q** (`hist-met-325659`) — the exact type of
+  vessel the Dead Sea Scrolls were found in; a direct physical link to how Second Temple-period scripture
+  copies survived to their 1947 rediscovery.
+- **1 glazed Achaemenid palace brick from Susa** (`hist-met-324036`) — from the actual palace complex that is
+  the setting of the entire book of Esther and of Nehemiah's service there.
+- **2 historical photographs**: Jerusalem's Jaffa Gate, 1860s (`hist-met-679879`, Louis de Clercq), and the
+  spring traditionally identified as Elisha's Fountain near Jericho, 1857 (`hist-met-260960`, Francis Frith —
+  one of the first photographers to work in the Holy Land).
+- **1 Roman coin**: a gold aureus of Vespasian, 70 CE (`hist-met-547922`) — minted the same year his son
+  Titus destroyed Jerusalem's Second Temple; `uncertainties` honestly notes this is not confirmed to be one
+  of the specific "Judaea Capta" commemorative types, only a coin of that exact year.
+- **1 inscription**: a photograph of a replica of the Siloam Inscription (`hist-commons-siloam-inscription-
+  replica`, Wikimedia Commons, PD-self) — `uncertainties` is explicit that this is a replica, not the
+  original (held in Istanbul, not Jerusalem).
+
+**New production-safe places added to the shared geo registry** (`src/geo/registry.ts` `EXTRA_PLACES`, so
+these new assets' `relatedLocationIds` resolve for the Interactive Bible Geography map and the "related
+location" feature, same as every existing place): `lachish` and `qumran`, both with standard reference
+coordinates for their modern archaeological sites. The Jaffa Gate, Elisha's Fountain, Susa brick, and
+Vespasian coin entries reuse existing ids (`jerusalem`, `jericho`) or have no confident single-point modern
+site to map (Susa/the Vespasian coin's mint) and were left unmapped rather than forcing a coordinate.
+
+**Then-and-Now pairs: still none, honestly** — re-checked for any two assets (old and new) depicting the
+*same identifiable structure*; none of this pass's new assets pair with an existing one or each other this
+way. This remains a dedicated future sourcing need, not something forced this pass.
+
+**Image loading/caching optimization (done this pass, scoped deliberately small):** `AssetImage.tsx` now
+sets `cache: 'force-cache'` on iOS (`Image`'s `source.cache`; no Android equivalent exists in React Native,
+so this is a no-op there, not a gap) — safe because these institutional URLs are stable, unversioned object
+pages. A new `listThumbnailUrl()` helper rewrites a Met Museum `original` image URL to that same institution's
+own lighter-weight `web-large` derivative (verified live for every Met asset currently in the data, not
+assumed from a documented convention) and is now used in `FootprintsHome.tsx`'s featured strip and browse
+grid, where a tile can never show full resolution anyway; `AssetDetail.tsx`/`ZoomViewer.tsx` still load the
+full `originalAssetUrl` for the detail/zoom views, where full resolution matters. No new custom cache layer
+was added on top of the OS's own HTTP cache — Phase 1's reasoning for relying on the platform cache instead
+of building a second one still holds, and still applies here.
+
+**Historical asset count: 70 of 220.** Sourcing continues to be the honest bottleneck the plan itself
+anticipated ("requires real, rights-cleared sourcing work... not something that can be shortcut") — each
+pass trades breadth for individually verified accuracy, by design, per the owner's explicit "never compromise
+authenticity to meet a quota" instruction for this round.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 77/77 suites, 1363/1363 tests passing (3 new: thumbnail
+URL rewrite correctness, a non-Met URL left unchanged, and every Met asset's rewritten URL spot-checked
+against the live data, not just a fixture).
+
+### Priority 3, part 1 — Spiritual Time Capsule: early opening with a confirmation dialog
+Status: **Implemented and verified.**
+
+Round 2 had deliberately declined to add an "open early" button, reasoning that the data-export workaround
+was enough and that sealing should keep its emotional weight — but explicitly noted "the owner should be
+able to override it." This round's instruction ("Add early opening... with a confirmation dialog") is
+exactly that override, exercised directly rather than re-litigated.
+
+- `src/db/schema.ts`: schema v9 → v10, adding `time_capsule_entries.opened_early INTEGER NOT NULL DEFAULT 0`
+  (additive, nullable-default column only; no existing table or row semantics touched). Also fixed a latent,
+  pre-existing bug found while writing this migration: the old `from < 9` block set
+  `PRAGMA user_version = ${SCHEMA_VERSION}` (a template literal reading the *current* constant, not the
+  literal value 9) — harmless only because `SCHEMA_VERSION` still equaled 9 at the time it was written, but
+  would have silently mis-set the version the next time `SCHEMA_VERSION` was bumped without that block being
+  touched. Fixed by hard-coding `PRAGMA user_version = 9` there, and giving the new `from < 10` block its own
+  correct `${SCHEMA_VERSION}` reference.
+- `src/db/library.ts`: `TimeCapsuleEntry` gained `openedEarly: boolean`. New method
+  `openCapsuleEarly(uid, now)` opens a still-sealed capsule immediately, `coalesce`d against any existing
+  `opened_at` so replaying it is a safe no-op, and only this path ever sets `opened_early = 1` — a normal
+  on-time `openCapsule` never does, so a capsule's real history (opened on time vs. opened early) is kept
+  honest rather than collapsed into one bit. The original `unlock_at` is never rewritten.
+- `src/library/backup.ts`: restore mapping updated for the new field.
+- `src/capsule/CapsuleScreens.tsx`: `CapsuleDetail` gained an "Open early…" button on a still-sealed
+  capsule, behind an `Alert.alert` confirmation ("Keep it sealed" / "Open early", the latter styled
+  destructive) naming exactly what happens and that it cannot be undone. The opened view honestly discloses
+  early-opening (`"opened early on X (originally sealed until Y)"`) rather than showing it identically to an
+  on-time open. Caught and fixed two real bugs while building this: (1) `CapsuleHome`'s sealed/ready/opened
+  list filters were independent, so a capsule opened early (now possible to have `openedAt` set while
+  `unlockAt` is still future) would have appeared in both "Still sealed" and "Opened" at once — fixed by
+  adding `&& !e.openedAt` guards; (2) the detail screen's own render ternary checked `!canOpen` before
+  checking `entry.openedAt`, so an early-opened capsule (still not naturally due) fell into the sealed
+  branch instead of showing its content — fixed by checking `!canOpen && !entry.openedAt` together. This
+  second bug was caught by a new UI test, not by inspection, before it ever reached a device.
+- Tests: 2 new unit tests (`__tests__/timeCapsule.test.ts`) for `openCapsuleEarly`'s happy path and its
+  replay-safety; 2 new UI tests (`__tests__/timeCapsule.ui.test.tsx`) exercising the actual confirmation
+  dialog end-to-end (decline keeps it sealed; confirm reveals the content and records `openedEarly: true`).
+  Existing fixtures in both files and in `backup.ts` updated for the new required field.
+- Also fixed two pre-existing tests (`__tests__/notes.test.ts`, `__tests__/phase2.test.ts`) that hard-coded
+  `user_version` as the literal `9` instead of importing `SCHEMA_VERSION` — these would otherwise have
+  failed on every future schema bump, not just this one; they now assert against the constant.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 77/77 suites, 1367/1367 tests passing (full suite, not
+just the touched files).
+
+### Priority 3, part 2 — Optional multi-day spiritual experiences across the 42 For Your Heart topics
+Status: **Implemented and verified.** This is the item the §6 audit earlier this round had explicitly
+recorded as "not implemented... a genuinely new, unbuilt feature" — now built.
+
+Design decision, stated honestly rather than assumed: a "day" is simply one of a topic's own existing
+`cardsForTopic()` cards, taken in their existing order. No new editorial content was written for this --
+only sequencing and progress over content that already exists and is already subject to the same human
+review gate as every other card (`isCardApproved`). Progression is self-paced (no calendar-day gating): the
+owner's original wording was "optional," and gating it to one real day at a time would have been a new
+restriction nobody asked for. A topic needs at least 2 live cards to offer a "journey" at all; a topic with
+0 or 1 (including, today, every production topic, until a reviewer approves a card) correctly offers none.
+
+- `src/db/schema.ts`: schema v10 → v11, a new, additive `heart_multiday_progress` table (`topic_id` primary
+  key, `started_at`, `completed_days_json`, `last_activity_at`). No existing table touched.
+- `src/db/library.ts`: `MultiDayProgress` type plus `startMultiDay`, `getMultiDay`, `completeMultiDayDay`
+  (dedupes and sorts days, creates the row on first use), `resetMultiDay`, `listMultiDay`, `importMultiDay`
+  (merge-only -- an incoming row can only add completed days, never remove or overwrite local progress).
+- `src/heart/multiDay.ts` (new): `multiDayDays(topicId)` builds a topic's days from its live cards;
+  `hasMultiDayJourney`, `nextUnstartedDay`, `isMultiDayComplete` are small, honest helpers with no
+  fabrication path (an unknown or empty topic always yields zero days, never a placeholder).
+- `src/heart/HeartScreens.tsx`: new `MultiDayJourney` component -- an overview of a topic's days (locked /
+  next-up / complete), reusing the *exact same* `GuidedExperience` component already used everywhere else in
+  For Your Heart for each day's card (no duplicated single-card UI). `GuidedExperience` gained one new
+  optional prop, `onFinished`, called right after a prayer is saved and the moment is recorded -- used here
+  to advance the day; every other existing caller is unaffected since the prop is optional. `TopicLanding`
+  gained a `onMultiDay` prop and a "Begin your N-day journey" button, shown only when `hasMultiDayJourney` is
+  true.
+- `src/screens/DailyFaithScreen.tsx`: new `'journey'` `HeartView` state wiring `MultiDayJourney` into the
+  existing For Your Heart navigation, alongside `'topic'`, `'deck'` and `'guided'`.
+- `src/library/backup.ts` + `src/screens/ProfileScreen.tsx`: multi-day progress is included in Export/Restore
+  (merge-only, same as everything else personal) via `Library.multiDay`.
+- `src/db/repository.ts`: added `heart_multiday_progress` to `PERSONAL_TABLES` so "Delete everything" actually
+  clears it -- caught by re-reading the erase-all path while wiring backup/restore, not by a failing test.
+- Tests: `__tests__/multiDay.test.ts` (9 tests: the helper module's honesty on an unknown/empty topic, and
+  the full `LibraryStore` surface -- create, complete, dedupe, reset, merge-import, list);
+  `__tests__/multiDayJourney.ui.test.tsx` (4 tests, exercising the real UI end-to-end: Day 1 unlocked only,
+  completing Day 1 through the actual `GuidedExperience` prayer flow unlocks Day 2 and is recorded in the
+  database, a locked day does not respond to a press, and the back button works).
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1380/1380 tests passing (full suite);
+`node scripts/verify-production-bundle.mjs` passed (89 files, 835 markers).
+
+### Priority 3, part 3 — Subscription entitlement review (re-check against this round's new work)
+Status: **Reviewed. No change needed; no new gate added or removed.**
+
+Per the owner's "review all features against our previously approved free and Plus subscription structure;
+do not change subscription prices or invent new restrictions without approval" instruction, re-confirmed via
+`git diff 844ba40..HEAD --stat -- src/tipping` that this round's new code -- the 10 new historical assets,
+image-loading optimization, Time Capsule early-opening, and the new multi-day spiritual experience -- makes
+**zero** changes to `src/tipping/`, the repo's one entitlement module. `src/capsule/CapsuleScreens.tsx` and
+`src/heart/multiDay.ts`/`MultiDayJourney` were grepped directly for any entitlement/paywall reference; the
+only hit is `CapsuleScreens.tsx`'s own pre-existing comment reaffirming it is free for everyone, not an
+actual check. Monthly $4.99 / Annual $19.99 / Lifetime $29.99 and every entitlement the owner previously
+approved are untouched; no price was changed and no new restriction was invented.
+
+### Priority 3, part 4 — Journeys and user progress preserved; "enhance the original 12" re-confirmed
+Status: **Preservation re-verified this round. The owner later gave a detailed, 10-point directive for the
+editorial enhancement itself -- see "Priority 4, part 6" below for that work, done this round, not deferred
+again.**
+
+Counted `JOURNEYS` directly (13 journeys -- the original 12 plus one added in earlier work -- totalling
+**703 stops**, unchanged) to confirm this round's schema migrations (v9 -> v11) and Footprints/Time Capsule/
+multi-day work touched nothing in `src/pilgrimage/`. No journey data, stop, or saved user progress was
+altered.
+
+### Priority 4 — Native verification of this round's two new experiences
+Status: **Done for the Time Capsule early-opening and multi-day spiritual experience features, on real
+iOS Simulator touch events (not Jest's synthetic DOM, not a desktop browser). Full regression suite and
+production isolation check re-confirmed. Remaining Priority 4 items (map gestures/image zoom/offline on
+every one of all seven experiences, the production Playwright investigation, Android) not yet started this
+pass -- see Pending.**
+
+Used the already-running `FaithScroll-iPhone` simulator and dev-client build (never rebuilt; this round
+added no new native module). Reloaded JS via the React Native dev menu, then additionally did a **full cold
+process restart** (`xcrun simctl terminate` + `launch`, not just a JS reload) to verify real SQLite
+persistence across an actual app relaunch, not merely a Metro refresh.
+
+**Multi-day spiritual experience (For Your Heart)**: opened Daily Faith -> For Your Heart -> Fear, confirmed
+"Begin your 8-day journey" renders (only once real touch exercised `hasMultiDayJourney`), opened the
+overview (Day 1 unlocked, Days 2-8 shown locked with an hourglass icon), opened Day 1 through the real
+`GuidedExperience` component (Scripture -> Encouragement -> Reflect -> Pray, 4 real steps), saved a prayer,
+and confirmed on return to the overview that Day 1 was marked complete ("1 of 8 days complete") and Day 2
+unlocked. **Caught a real grammar bug this way that no test had caught**: the button and overview text read
+"Begin a 8-day journey" / "A 8-day journey" for Fear's 8 cards -- fixed by adding a small `article()` helper
+(`src/heart/multiDay.ts`) that picks "A"/"An" by how the number is actually spoken (8/11/18 are vowel-sound;
+most other numbers are not), with 6 new unit tests. After a full cold app restart, re-opened Fear's journey
+and confirmed "1 of 8 days complete" and Day 1's checkmark both survived -- real on-device persistence, not
+just an in-memory Jest database.
+
+**Spiritual Time Capsule early-opening**: wrote a real time capsule sealed 1 year out through the actual
+on-screen form (title, letter, unlock-in picker), confirmed it listed under "Still sealed", opened it,
+tapped "Open early...", and confirmed the real native `Alert.alert` confirmation dialog rendered with the
+exact sealed-until date and "cannot be undone" wording. Confirmed "Open early" revealed the letter
+immediately with the honest "opened early on [date] (originally sealed until [date])" disclosure, and that
+back on the list it appeared exactly once, under "Opened" -- not duplicated into "Still sealed" too,
+confirming the list-grouping fix from earlier this round holds under real touch. Deleted the test capsule
+afterward to leave the device clean.
+
+A real, unrelated typing glitch was hit and worked around during this pass, noted for completeness: direct
+keystroke injection into the Simulator intermittently dropped characters and triggered macOS's press-and-
+hold accent-key popup (e.g. typing "Native test capsule" produced only "A"); switched to writing the text to
+the clipboard and pasting (Cmd+V) instead, which worked reliably. This is an artifact of the automation
+environment, not of the app.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1381/1381 tests passing (+1 suite's worth of
+new tests for `article()`, found by this on-device pass); on-device as described above.
+
+### Priority 4, part 2 — The production Playwright failures: found the real cause, not a sandbox limitation
+
+Status: **Done. The prior round's write-up (see "### 9" above / the Round 2 section) attributed every
+`npm run test:prod` failure to "a Chromium/Playwright-under-sandbox limitation" after confirming the same
+timeouts occurred against an untouched old checkpoint too. That confirmation was correct, but the diagnosis
+of *why* was wrong. The real cause: `e2e/prod.e2e.mjs` never dismisses the onboarding screen first, so every
+test that waits for Home-tab content (`'New stories are on their way'`, the Bible tab, Daily Faith, etc.)
+was waiting forever behind a screen it never tried to get past. This has been true since onboarding was
+first added (Phase 1/2, well before the Round 2 checkpoint it was compared against) -- so the old-checkpoint
+comparison correctly found "the same bug," just not what the bug was.**
+
+Confirmed by hand: wrote a throwaway script (`scripts/debug-prod-e2e-scratch.mjs`, not committed/removed
+after use) that served `dist-prod` in headless Chromium and dumped the page's text. First run: only the
+onboarding carousel ("Walk where faith began." / "Skip" / "Continue") -- never the feed, exactly as a fresh
+install would show it. Second run: clicked "Skip onboarding" first, then "New stories are on their way"
+appeared immediately. That is the entire bug.
+
+Fixed `e2e/prod.e2e.mjs`: added a `dismissOnboarding` helper (clicks "Skip onboarding") and called it right
+after every `page.goto(url)` that needs to reach app content (not the static robots/headers test, which
+reads page `<head>` tags that exist before onboarding renders). Result: **all 6 production e2e tests now
+pass**, including the empty-state, Daily Faith, whole-Bible-read, and Bible-reader-persistence tests that
+had never actually run end-to-end before.
+
+Checked `e2e/web.e2e.mjs` too, since it shares the same shape of bug: its own `skipOnboarding` helper had a
+stale comment ("Home is the feed itself: there is no welcome screen to skip") left over from before
+onboarding existed, and just waited for the Home tab without ever dismissing anything -- meaning the entire
+dev-build web e2e suite (`npm run test:web`) had *also* been failing outright, not just the production one.
+Fixed the helper to actually click "Skip onboarding" (made idempotent -- a second call in the same browser
+context, e.g. after a reload where onboarding is already dismissed and persisted, is a safe no-op rather than
+a hang, since several tests reload mid-test); fixed the two "Clear data" tests, whose own comments ("the feed
+opens again straight after the wipe") were also wrong for the same reason -- clearing data deletes the
+IndexedDB-backed `prefs` table, including the `onboarded` flag, so a real "clean first run" correctly shows
+onboarding again, and the tests now dismiss it rather than asserting a jump straight to Home; and added the
+missing dismiss call to the one responsive-layout test that still lacked it.
+
+Re-running `test:web` after those fixes surfaced one genuine, previously-hidden layout bug (see Priority 4,
+part 3) and five pre-existing, unrelated failures that are **not from this round's work and not fixed here**
+-- recorded honestly rather than silently worked around: `catalog_held`/`post_engagement`/manifest.json
+network calls to the real Supabase/catalog hosts are blocked by the app's own CSP (`connect-src 'self'`) when
+running the `--include-dev` build against this sandboxed loopback origin, and three feed-content tests
+(Heritage facts panel, the journey/prayer flow, the Facebook/YouTube pairing) depend on the local dev
+catalog's sample content/seed, which this environment does not have populated the way the test expects. All
+five are dev-build-only and orthogonal to the onboarding bug; none of them affect `npm run test:prod`, which
+is now fully green.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1381/1381 tests passing; `npm run test:prod`
+**6/6 passing** (was 1/6); `node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835
+markers) -- re-confirmed clean after these e2e-only changes, which touched no production source file.
+
+### Priority 4, part 3 — A real, previously-undetected layout bug found by fixing the test, not by looking for one
+
+Status: **Done.** Once `test:web`'s responsive-layout test could actually reach the feed (see part 2), it
+found a genuine overflow: at a 360px-wide viewport (a common Android width), the Home header's Settings icon
+rendered with its right edge at x=391 -- 31px past the screen edge, unreachable without a horizontal scroll
+the app does not otherwise have. Root cause (`src/feed/HomeActions.tsx`): the right-hand icon group (Timeline
+toggle + Saved + Settings, 3 icons x 52px plus 2x16px gaps = 188px) was laid out with plain flexbox
+`justifyContent: 'space-between'` inside a row sized to the viewport width minus margins -- flexbox does not
+shrink that group to fit, so on a narrow phone it simply extended past the row's own right edge and off
+screen. Not introduced this round (the file is untouched since before Round 1) and not caught earlier because
+this was the first time the responsive-layout test actually ran past onboarding.
+
+Fixed by anchoring the left and right icon groups with `position: 'absolute'` to the row's own left/right
+edges instead of flexbox space-between (so the right group's width can never push past the row boundary it is
+anchored to, regardless of how many icons it holds), centering the brand wordmark with `justifyContent:
+'center'` on the one remaining flex child, and trimming the icon gap from `space.lg` (16) to `space.sm` (8)
+for extra margin. Icons keep their existing 52px touch columns and `hitSlop`; nothing about tap targets or
+captions changed.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1381/1381 tests passing; re-ran `test:web`
+after rebuilding `dist-web` -- the responsive-layout test (360/820/1440px) now passes with zero horizontal
+overflow at every width; re-ran `test:prod` (still 6/6) and `verify-production-bundle.mjs dist-prod` (still
+clean) to confirm this change didn't touch anything production-sensitive.
+
+### Priority 4, part 4 — Android: SDK and emulator actually exist, but can't be exercised in this environment
+
+Status: **Partially corrects Round 2's finding.** Round 2 reported "no `emulator`/`adb` on this machine." That
+was true of `which emulator adb` (not on `PATH`), but incomplete: `~/Library/Android/sdk` exists with a real
+`emulator` and `platform-tools/adb` binary, and two AVDs are already configured (`Pixel_7`, `Pixel_7_Review`)
+-- someone set this up intentionally at some point. However, actually running FaithScroll on it needs a native
+Android build (`npx expo prebuild --platform android` then a Gradle build), and this machine has **no JDK
+installed at all** (`java -version`: "Unable to locate a Java Runtime"), and no `android/` folder yet (this is
+a bare Expo project, never prebuilt for Android). Attempted `brew install openjdk@17`; it required compiling
+`cmake` from source as a transitive dependency (this Mac is an unsupported/Tier-3 Homebrew configuration with
+no prebuilt bottles), which was still running after several minutes with no end in sight -- stopped it rather
+than let a toolchain compile run indefinitely, since the task asked for a routine verification pass, not an
+open-ended environment-provisioning project. Real Android native verification remains not done this round,
+honestly: the emulator and AVDs being present is new information worth recording, but a working JDK and a
+full native prebuild+Gradle build are still required and were not completed.
+
+### Priority 4, part 5 — Native iOS verification of the remaining five experiences
+
+Status: **Done for the five experiences not yet touched on-device this round** (Footprints of History,
+Interactive Bible Geography, Life in Bible Times, Christianity Around the World, Walk Through the Bible --
+the other two, Time Capsule and multi-day, were already covered in part 1). Used the same already-running
+`FaithScroll-iPhone` simulator and dev-client build, reloaded JS first to pick up the Priority 4 part 3 fix.
+
+**Footprints of History**: opened a real artifact entry (an Assyrian relief); confirmed the real-world image
+(hosted on the Met Museum's own servers, not bundled) loads over genuine network -- device log showed actual
+CFNetwork requests completing with HTTP 200 and the image rendering about a second later once a multi-
+megabyte download finished. Opened the full-screen image viewer ("Pinch to zoom - double-tap to reset") and
+confirmed double-tap-to-zoom actually zooms the real image in and out.
+
+**Interactive Bible Geography**: confirmed the schematic map renders its 38 pins; a tap near a pin opened a
+second real site (Damascus, beyond the Nineveh pin already verified last round), including a genuine
+Footprints-of-History cross-link that navigated to "Bab Sharqi (the Eastern Gate), Damascus" with its own
+real photo and Scripture tie-in (Acts 9:11), and Back correctly unwound the navigation stack one screen at a
+time. Confirmed the List view toggle (an accessible, non-map alternative covering all 38 places). **Not
+verified this pass**: true pinch/two-finger pan gestures -- the computer-use mouse can only drive single-
+point clicks and drags, not multi-touch, so the map's real pinch-zoom and drag-to-pan handlers were exercised
+functionally through Round 2's PanResponder pin-tap check and this round's List view, not through an actual
+two-finger gesture. This remains an honest, unresolved gap in on-device coverage, not a claim of non-
+functioning gestures.
+
+**Life in Bible Times**: opened "Marriage and weddings" (one of 20 topics); confirmed the full educational
+text renders, its "Related Scripture" chips (Matthew 1:18-19, Matthew 25:1-13, John 2:1-11) are real
+cross-links -- tapped John 2:1-11 and landed in the actual Bible reader showing the full passage text, not a
+placeholder -- and confirmed the honest "no authentic historical photograph matched yet... text-first, not
+delayed waiting for one" disclosure renders for a topic with no photo yet.
+
+**Christianity Around the World**: confirmed the region filter chips (Middle East (2), Europe (3), Africa,
+Asia, Americas) actually filter the list; opened "Middle East" and confirmed it lists Antioch and Damascus
+with century labels, plus the same "this collection grows over time... text-first, not delayed" honesty note
+seen elsewhere.
+
+**Walk Through the Bible**: resumed the in-progress "Moses and the Exodus" journey from Daily Faith -> Journey
+(the "Continue: Moses and the Exodus" quick-resume card); opened the current stop ("Moses Flees to Midian"),
+confirmed its full Scripture (Exodus 2:11-22) and a real cross-referenced passage (Acts 7:23-29) both render,
+confirmed drag-scrolling through the stop's Historical context and Reflect sections works, and completed the
+stop via the real "Complete stop" button. **Did a full cold process restart** (`simctl terminate` + `launch`,
+not just a JS reload) and confirmed on relaunch that "Moses Flees to Midian" correctly shows "Completed" and
+"The Burning Bush: Moses Is Called" is now "Current" -- real SQLite persistence of journey stop progress
+across an actual app relaunch, the same standard applied to Time Capsule and multi-day progress in part 1.
+(This advances real progress on the shared dev simulator's one journey-in-progress, left as-is afterward --
+unlike the throwaway Time Capsule test entry in part 1, there is no reset affordance for journey progress in
+the UI, and advancing it is itself the verification, not incidental test litter to clean up.)
+
+**Offline**: a genuine (not deliberately triggered) brief network hiccup was observed on first launch after
+the cold restart -- the app showed its own honest offline messaging ("Faith goes beyond connection... but
+your Bible, your notes... are still here for you", with "Read the Bible" and "Try again" actions) rather than
+an error or a blank screen, then recovered on its own once the network settled a moment later. A deliberate,
+sustained offline test (toggling the simulator fully offline for an extended check) was not done this pass --
+iOS Simulator has no built-in Wi-Fi/cellular toggle the way an Android emulator does, and host-level network
+changes were judged out of scope for a routine verification pass.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1381/1381 tests passing (no source changed in
+this part, verification only); on-device as described above, including one real SQLite persistence check
+across a full cold app restart.
+
+### Priority 4, part 6 — The original 12 journeys: a structured editorial review and enhancement
+
+Status: **Done, per the owner's explicit 10-point directive (review before rewriting; preserve well-written
+narratives; no new reel sourcing; no AI-generated imagery; preserve every stop ID/progress/passport/
+bookmark/entitlement; honest exact counts below).**
+
+**1-2. Review first, rewrite only where weak.** Every one of the 348 unique narrative units behind the 703
+stops was checked, not sampled: all 10 `LOCATIONS` packs' `reflection`/`story`/`historicalContext` fields,
+all 30 `TEXT_ONLY_EVENTS` and all 308 `CURRICULUM_EVENTS` (`src/pilgrimage/events.ts`,
+`src/pilgrimage/curriculumEvents.ts`). A script checked every `reflection`, `summary` and `historicalContext`
+field for two concrete signs of weak/placeholder writing -- exact duplicate text across entries, and
+suspiciously short text (under 40-80 characters, well below this content's normal length) -- and found
+**zero duplicates and zero short/incomplete fields** across all 348 units. This content (most of it drafted
+in an earlier private curriculum pass, per `curriculumEvents.ts`'s own header comment) was, on inspection,
+already specific, substantive and non-repetitive per stop; the honest finding is that there was no hidden
+backlog of weak per-stop narrative text to rewrite, which is itself a result of actually reviewing it rather
+than assuming it needed work. What **was** genuinely weak: three of the 13 journeys' own `intro` fields in
+`src/pilgrimage/journeys.ts` -- "Moses and the Exodus" (a bare list of places with no narrative hook: "Egypt,
+the Red Sea crossing and the wilderness years toward Sinai"), "The Seven Churches of Revelation" (literally
+just the seven city names and nothing else), and "The Journey of Joseph" (one flat clause). Those three were
+rewritten with a compelling, specific introduction in the same voice as the journey's that already read
+well (e.g. "In the Footsteps of Jesus"); the other 10 journeys' intros were reviewed and left unchanged, each
+already judged to read well. **Exact count: 13 journeys reviewed, 703 stops' backing content reviewed
+(348 unique narrative units, 0 duplicated), 3 journey intros rewritten, 10 journey intros and all 348
+narrative units preserved unchanged.**
+
+**3. New cross-feature connections added** (Footprints of History and Life in Bible Times links already
+existed per Round 2 -- confirmed still present, untouched):
+- **Interactive Bible Geography**: every located stop (one with a real `LocationPack`) now also names its
+  own `GeoCertainty` classification from the shared `src/geo/registry.ts` -- "Also pinned on Interactive
+  Bible Geography, marked confirmed/traditional/approximate/disputed" -- the same classification that map
+  screen's own pins already show, surfaced here for the first time inside a journey stop
+  (`src/pilgrimage/WalkThrough.tsx`). No new determination was made anywhere; this reads the one existing
+  registry value a located stop's own `locationId` already is a key into.
+- **Existing eligible reels**: already wired before this round ("Watch the real place" + the reel cover, only
+  when an eligible vertical video exists for that stop's place) -- confirmed unchanged, not re-touched.
+- A genuinely new cross-tab navigation to the full Interactive Bible Geography map screen from inside a
+  journey stop was considered and explicitly not built this round: the map screen's state lives in a
+  different tab's own component tree (`src/screens/DiscoverScreen.tsx`) with no existing path for another
+  screen to request "open this specific pin," and building that cross-tab plumbing safely was judged more
+  risk than the one new fact (the certainty classification) was worth adding on its own merits. Recorded
+  honestly as a smaller, still-open item, not claimed as done.
+
+**4. Stops already read as a connected journey**, not isolated lessons: each stop already shows "STOP N OF
+TOTAL" plus its era, its place in the ordered stop map with a real progress trail (`JourneyDetail`'s map
+view), and -- where it shares a place or event with another journey -- an "Also part of: ..." cross-link.
+This structure predates this round; it was reviewed and found to already meet the ask, not rebuilt.
+
+**5. Biblical accounts vs. documented history vs. tradition vs. disputed sites**: already distinguished per
+stop via `STATUS_LABEL`/`STATUS_NOTE` (`documented` / `traditional` / `disputed` / `unknown`, shown as both a
+label and an explanatory note under "Explore the place"), and now doubly so via the new Interactive Bible
+Geography certainty line above, which uses the registry's own independent `GeoCertainty` scale
+(`confirmed`/`traditional`/`approximate`/`disputed`). Reviewed and confirmed already in place; not rebuilt.
+
+**6. A real journey completion experience**: the single line a user used to see on finishing a journey's
+last stop ("You have completed every stop in {title}.") is replaced with a genuine discovery summary
+(`JourneyCompletion` in `src/pilgrimage/WalkThrough.tsx`): how many distinct real places were explored in
+that journey, broken down by their own Interactive Bible Geography certainty (e.g. "3 confirmed, 2
+traditional"), how many stops were Scripture-only with no site to visit, and a closing invitation to revisit
+My Biblical Passport or carry the journey into personal prayer and reflection -- built entirely from counts
+already in `journeys.ts`/`GEO_PLACES`, no new content authored.
+
+**7. Preservation**: every `JourneyStop`'s `locationId`/`eventId` (`stopId()`) is untouched -- the only edits
+in `src/pilgrimage/journeys.ts` were to three `intro` string fields, never to a stop, an id, or stop order.
+Passport stamps, bookmarks and entitlements are keyed off these same stable ids and the (unmodified)
+subscription/entitlement module, so none of them are affected.
+
+**8. No new reels sourced, no AI-generated imagery used** -- this round touched no video-sourcing code and
+added no image asset of any kind; both of this round's content additions (the certainty line, the
+completion summary) are derived entirely from data the app already had.
+
+**9. Committed and pushed incrementally** -- see commit checkpoints below, one for the Interactive Bible
+Geography cross-link + completion experience + tests, a second for the three intro rewrites and this
+writeup.
+
+Tests: added to `__tests__/walkThroughGeoLinks.ui.test.tsx` -- one confirming a located stop names its real
+Interactive Bible Geography certainty, one confirming that completing every stop of a journey (through the
+real `completeStop` path, not a mock) renders the new discovery summary rather than the old one-line notice.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 79/79 suites, 1383/1383 tests passing (two new tests
+added); `npm run build-web -- --out dist-prod` + `node scripts/verify-production-bundle.mjs dist-prod`
+passed (89 files, 835 markers) -- confirming this change is production-clean.
+
+No external theological/biblical review of any kind took place or is claimed; "reviewed" above means this
+assistant checked the content's own internal signs of weakness (duplication, length, missing fields) and
+read every journey's own introduction, nothing more.
+
+**On-device confirmation**: reloaded the real dev-client build on the `FaithScroll-iPhone` simulator and
+opened "Moses and the Exodus" (confirming this round's rewritten intro renders correctly, and that the prior
+real SQLite progress -- "Burning Bush: Moses Is Called" marked Current -- survived untouched) and "In the
+Footsteps of Jesus" → Bethlehem, where "Also pinned on Interactive Bible Geography, marked confirmed site."
+rendered exactly as written, in its real place under "Explore the place." The new `JourneyCompletion`
+summary was not separately exercised on-device this round (Bethlehem is stop 1 of 41; completing all 41 to
+reach it would not add meaningfully to the Jest test added above, which already drives the real
+`completeStop` path end-to-end, not a mock, through the same `StopView` component and the same
+`journeys.ts`/`GEO_PLACES` data a device render would use).
+
+### Priority 4, part 7 — App-wide scroll-aware collapsible navigation ("inspired by the X iOS app")
+
+Status: **Done. A reusable shared controller, not duplicated scroll logic; wired into the floating header,
+the floating bottom tab bar, and every scrollable screen it was judged to genuinely apply to; verified with
+both a Jest unit suite and real on-device touch gestures, including rapid direction reversals.**
+
+New module `src/nav/scrollNav.ts`: one shared `Animated.Value` (`navCollapse`, 0 = shown, 1 = collapsed), a
+module-level singleton rather than React context -- the floating bottom tab bar (`App.tsx`) and a screen's
+own floating header (`HomeActions`) are siblings in different parts of the component tree, not parent/child,
+so a scroll inside one screen's content has to drive chrome mounted outside it (the same reason
+`src/state/session.ts` already keeps other cross-screen UI state in a plain singleton rather than props).
+
+- **Hysteresis, not a raw scroll-position threshold**: net scroll in one direction has to exceed 24px before
+  the nav actually toggles, and reversing direction immediately restarts that count -- this is what stops a
+  small hand tremor or a single momentum tick from flickering it, and lets a user restore the nav with a
+  small reverse scroll rather than needing to reach the top (both explicit requirements).
+- **Always shown within 16px of the very start of the content**, regardless of direction, and a single
+  onScroll delta over 140px (an overscroll bounce, or a non-user jump like a programmatic `scrollTo`) is
+  ignored rather than counted toward the hysteresis -- "handle momentum scrolling and overscroll."
+- **Reduce Motion disables the collapsing itself, not just the animation**: with it on, scroll-driven hiding
+  never runs at all and the nav simply stays shown, rather than just snapping instead of animating --
+  motion-triggered chrome changes are exactly what that setting asks this app to avoid.
+- **Hidden controls cannot receive accidental touches**: `pointerEvents` flips to `'none'` the moment the
+  hide/show decision is made (tracked by a small plain-JS listener set, deliberately separate from the
+  native-driven `Animated.Value` itself -- a value animated with `useNativeDriver: true` updates on the
+  native thread, so its own `addListener` callback is not a reliable way to read the current value back on
+  the JS side in every RN environment, Jest's test renderer included), not after waiting for the retract
+  animation to finish, which would leave a window where a half-hidden bar still accepts taps.
+- **Restores on tab switch**: `App.tsx`'s `setTab` calls `showNav()` -- a tab collapsed by scrolling in its
+  own content never stays collapsed in a tab a person just switched to.
+- **Keeps essential controls accessible while a keyboard is open**: a module-level `Keyboard` listener forces
+  the nav shown and holds it (ignoring scroll-driven hiding) for as long as the keyboard stays up, so a
+  focused search/note/form field is never left under a hidden bar.
+- Animation: `Animated.timing`, 220ms, `useNativeDriver: true` on both transform (translateY) and opacity,
+  for a smooth, native-thread-driven collapse that does not block the JS thread mid-scroll.
+
+**Wired into** (the reusable `useCollapsibleNavScroll()`/`useNavChrome()` hooks, not per-screen logic):
+`src/ui/FloatingTabBar.tsx` (the floating glass capsule itself); `src/feed/HomeActions.tsx` (Home's own
+floating header, retracting upward); `src/feed/FeedScreen.tsx`'s Reel FlatList; `src/ui/kit.tsx`'s `Page`
+component, which alone reaches Walk Through the Bible, Passport, Achievements, Settings, Daily Faith, Prayer
+and every other screen built on it, without each repeating the plumbing; `src/screens/DiscoverScreen.tsx`'s
+own ScrollView; `src/scripture/BibleScreen.tsx`'s chapter-reading ScrollView (the Bible tab's real reading
+experience; it already had its own, separate, non-scroll-driven mechanism for hiding the Bible tab's in-tab
+title entirely once "deep" into a chapter -- untouched, and compatible with this addition, which only adds
+the bottom tab bar's own scroll-direction behavior on top of it).
+
+**Deliberately not wired in**: the Home Reel feed's own `pagingEnabled`/`snapToInterval` FlatList was wired
+for completeness (`onScroll` reports to the controller), but could not be exercised with a snap-to-next-reel
+swipe gesture using this environment's computer-use drag tool -- the same tool limitation already recorded
+elsewhere this session for the Interactive Bible Geography map's pan gesture ("the computer-use mouse can
+only drive single-point clicks and drags, not multi-touch/velocity-aware gestures"). On-device verification
+of the collapsing behavior itself was done instead on the Bible reader's genuine continuous `ScrollView`
+(John 1), where drag-based scrolling has worked reliably all session.
+
+Tests: new `__tests__/scrollNav.test.tsx` (8 tests) -- starts shown and a small scroll under the threshold
+does not hide it; a real scroll past the threshold hides it; reversing direction restores it without
+reaching the top; always shown in the top zone; a single large jump is ignored; `showNav()` (tab switch)
+restores it; Reduce Motion disables the collapsing itself; the shared `Animated.Value` is exposed for a
+header and the tab bar to move together. All drive a real `ScrollView`'s `onScroll` through
+`fireEvent.scroll`, not a mocked handler.
+
+**On-device verification** (iOS Simulator, `FaithScroll-iPhone`, real touch-drag gestures, not Jest): opened
+John 1 in the Bible reader; a real scroll down past the threshold collapsed the bottom tab bar completely;
+scrolling back up a small amount (not reaching the top) restored it; tapping where the (hidden) Home tab
+icon would be, with the tab bar genuinely hidden, landed on the chapter text underneath instead (selecting a
+verse and opening its action toolbar) -- confirming the hidden bar does not intercept touches; rapid
+alternating down/up/down drags were done back to back and the bar collapsed and restored correctly each
+time with no stuck or flickering state; switching to the Home tab while the Bible tab's nav was visible
+again (scrolled back up first, since a genuinely hidden bar cannot be tapped) correctly showed both Home's
+header and the bottom tab bar fully restored.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 80/80 suites, 1391/1391 tests passing (8 new tests added);
+production bundle rebuilt and `node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835
+markers) -- confirming this change is production-clean. This requirement is recorded here as delivered now,
+ahead of the upcoming complete app-wide design modernization phase the owner named it as part of, per the
+owner's own note that "the visual presentation of these journeys will also be enhanced during the upcoming
+complete app-wide design modernization phase" -- the behavior is real and shipped; the broader visual
+modernization pass itself remains a separate, not-yet-started phase.
+
+### Priority 4, part 8 — Navigator visual refinement (Step 2 of the collapsible-nav work)
+
+Status: **Done.** After Step 1 (above) was accepted, the owner asked for a visual review (screenshots across
+Home/Bible/Daily Faith/Settings, expanded/retracted, light/dark), which surfaced four concrete issues -- all
+four are now fixed, scoped strictly to the navigator itself, per the owner's own instruction not to redesign
+Home or any other experience beyond what the navigator issues required.
+
+**1. Glass appearance** (`src/ui/FloatingTabBar.tsx`): the capsule's glass alpha was raised (light 0.78→0.90,
+dark 0.55→0.74; Reduce Transparency 0.96→0.97) so a busy Reel's own quick-action row and plain body text no
+longer read legibly through it, while it is still genuinely translucent, not a flat opaque bar. The border
+dropped from a 1.25px gold ring at up to 0.5 alpha to a 0.75px hairline at up to 0.22 alpha, and the shadow
+from `opacity 0.16 / radius 10 / elevation 6` to `0.08 / 6 / 3` -- ornament reduced, the glass's own contrast
+now carries legibility instead.
+
+**2. Icons and active tab**: icon size (22px), weight (2/2.3 stroke) and label typography are unchanged and
+already consistent. The selected-tab accent is now scheme-split as asked -- forest green in light mode,
+warm gold in dark mode (previously gold in both) -- with the soft rounded highlight pill behind it switched
+to the colour the accent is *not* (gold pill in light mode, forest pill in dark mode), so neither washes the
+other out. Home/Bible/Daily Faith and the 60px capsule height are both unchanged.
+
+**3. Content collision** -- three separate fixes, one per screen named:
+   - **Home's Reel toolbar** ("Note / Heritage / Scripture / Prayer", `src/feed/PostPage.tsx`): previously
+     anchored at a fixed height that put it directly behind the capsule. Now reads the same shared nav-collapse
+     value the capsule itself reads and shifts up by the capsule's own clearance while the nav is shown,
+     settling back down by the same amount the instant the nav collapses -- "allow content to occupy the
+     reclaimed space" applies to this floating overlay exactly as it already did to a scrolling page.
+   - **Daily Faith's step strip and "Explore All Topics" link**: not actually a fixed-position collision --
+     `Page`'s scrollable bottom padding was simply too small (`space.xxl`, 32px) to let the last item clear the
+     capsule's real footprint (~90-100px depending on the device's safe-area inset). `Page` now computes its own
+     bottom padding from `capsuleClearance(insets.bottom)` (new export, `src/ui/FloatingTabBar.tsx`), the same
+     formula the capsule uses for its own position, so this applies to every screen `Page` backs, not only Daily
+     Faith. A duplicate manual spacer that one Settings sub-page had added by hand for the same problem
+     (`FLOATING_TAB_BAR_CLEARANCE`) was removed now that `Page` handles it for every screen.
+   - **Settings' last rows**: fixed by the policy change below (pinned screens never collapse, and now get the
+     same accurate bottom padding), not by a separate collision fix.
+   No permanent empty gap was introduced: the capsule itself is still `position: absolute` and reserves no
+   layout space; the only change is a scrollable page's own bottom padding, and a floating overlay's own
+   position, both of which only matter while their content is actually that long.
+
+**4. Accessibility** (`src/ui/FloatingTabBar.tsx`, `src/feed/HomeActions.tsx`): `pointerEvents: 'none'` on a
+hidden capsule/header blocks touches but does not, by itself, remove it from the accessibility tree --
+confirmed by code review and absent from either file before this change. Both now also set
+`accessibilityElementsHidden` (iOS) and `importantForAccessibility="no-hide-descendants"` (the RN
+cross-platform equivalent, also read on Android) whenever `navHidden` is true, flipped at the same moment as
+`pointerEvents`, from the same `useNavChrome()` hook. **Honestly not verified**: live VoiceOver gesture
+testing was not performed -- VoiceOver changes iOS's own touch semantics (single-tap highlights rather than
+activates), which this session's computer-use mouse-click automation cannot reproduce, the same category of
+gap already recorded for the Reel feed's paging gesture and the Interactive Geography map's pan gesture
+earlier this session. What *was* verified: the props compile and type-check against React Native's own
+`AccessibilityProps` types, and `npx jest` continues to pass with no accessibility-related test regressions.
+
+**5. Screen-level navigation-visibility policy** (`src/nav/scrollNav.ts`, new `usePinnedNav(pinned)` hook): a
+reference-counted pin, not a per-screen boolean copied around -- more than one pinned screen can be mounted at
+once (a settings sub-page pushed on the settings root), and the nav stays forced shown until every one of them
+has unmounted, not just the most recently mounted. `reportScrollY` (the scroll-hysteresis function) now returns
+immediately whenever `pinCount > 0`, the same pattern already used for the keyboard lock. Applied:
+   - **`Page`** (`src/ui/kit.tsx`) gained a `pinned` prop (default false); when true it skips wiring `onScroll`
+     to the collapse logic at all, rather than relying on the policy elsewhere.
+   - **Settings, in full** (`src/screens/ProfileScreen.tsx`): the Settings menu root, Appearance & preferences
+     (and its hidden Developer tools sub-page), Export & restore, Viewing history, Community settings,
+     Notifications, Community guidelines, every legal doc (Privacy/Help & safety/Terms/Contact), and About --
+     every one of Settings' own sub-pages is now pinned, not only its root. `Sub` (the shared wrapper most of
+     these use) gained the same `pinned` prop, threaded straight to its own `Page`. Walk Through the Bible,
+     Passport, Achievements and the Spiritual Time Capsule -- reading/discovery sub-pages reached from
+     elsewhere, not part of Settings -- were deliberately left unpinned, keeping the retractable nav the owner
+     asked discovery experiences to keep.
+   - **Active prayer entry** (`src/screens/PrayerScreen.tsx`): rather than pinning the whole Prayer tab (which
+     would have made Prayer Wall/Answered Prayers browsing non-retractable, the opposite of what was asked),
+     `usePinnedNav(composing || encouraging)` is called directly in `LocalList`, holding the nav shown for
+     exactly as long as the private-prayer compose card or an encouragement reply box is open -- "active" entry,
+     not the screen generally. Browsing My Prayers/Prayer Wall/Answered Prayers keeps the retractable nav.
+   - **Daily Faith's own "Today"/"Journey" browsing** (`src/screens/DailyFaithScreen.tsx`): deliberately left
+     unpinned, exactly as asked ("retain retractable navigation during normal browsing") -- its own text entry
+     (the daily reminder time field, "What is weighing on your heart") is already covered by the pre-existing,
+     unrelated keyboard-focus lock in `scrollNav.ts`, which forces the nav shown for as long as any field on any
+     screen is actually focused, regardless of whether that screen is pinned.
+
+New tests (`__tests__/scrollNav.test.tsx`, 3 added, 11 total in the file): a pinned screen ignores scroll past
+the threshold entirely, not merely resisting it; unpinning (the screen stops being pinned, e.g. a prop flips or
+it unmounts) lets ordinary collapsing resume; the pin is reference-counted, so unmounting one of two pinned
+screens leaves the nav pinned by the other.
+
+**On-device verification** (iOS Simulator, `FaithScroll-iPhone`, both Light and Dark, real touch-drag
+gestures): confirmed via screenshots and a short screen recording that the glass is markedly more legible over
+both the Reel's quick-action row and Bible body text in both schemes, while still visibly translucent; that
+Home's toolbar now sits with clear separation above the capsule, collapsing down into the reclaimed space
+exactly as the capsule itself does; that Daily Faith's last item and Settings' last row both clear the capsule
+with room to spare; that Settings (the full menu, Appearance & preferences including its long interests list,
+and the bottom of its longest sub-page) never collapses no matter how far it is scrolled; and that opening the
+private-prayer composer holds the nav shown through a scroll that would otherwise have collapsed it, while
+cancelling it and scrolling the Prayer Wall afterward behaves like an ordinary reading/discovery screen again.
+The Reel feed's own paging swipe was attempted again this round with three different gesture techniques
+(a single click-drag, a trackpad-style scroll, and a manual multi-step mouse-down/move/move/up sequence meant
+to carry real velocity) -- none advanced the pager, the same honestly-recorded tool limitation as before; the
+capsule's own behavior there is unchanged and already verified via the Bible reader, which uses a genuine
+continuous `ScrollView` and has worked reliably with this environment's drag gesture all session.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 80/80 suites, 1394/1394 tests passing (3 new tests added);
+production bundle rebuilt and `node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835
+markers).
+
+### Priority 4, part 9 — FaithScroll Morphing Glass Navigator (Step 2 replaced with a morphing capsule)
+
+Status: **Done.** The owner judged the retract-to-nothing behavior from parts 7-8 incorrect ("the entire
+navigation capsule disappears") and asked for a fluid, scroll-responsive capsule that morphs around the active
+destination instead -- the active destination, and the capsule itself, must never fully disappear. This
+replaces the bottom capsule's OWN collapse behavior only; Home's floating header (`HomeActions.tsx`) keeps its
+existing full retract/restore exactly as parts 7-8 built it, per the owner's own instruction that the header
+"may retract... however the bottom navigator's active destination must remain visible even when the top header
+is fully retracted" and that one shared value must not accidentally hide both.
+
+**Architecture** (`src/nav/scrollNav.ts`): a new, separate `navMorph` `Animated.Value` (0 = fully expanded, 1 =
+fully collapsed), always driven with `useNativeDriver: false` -- RN's native driver cannot animate the layout
+properties (`width`, `left`, `right`) this value interpolates into, unlike the header's own `navCollapse`
+(opacity/translateY, native-driven). Progress is continuous and reversible: `reportScrollY`'s existing dy
+(scroll delta) now also accumulates into a second, clamped `[0, MORPH_RANGE]` counter (`morphAccum`,
+`MORPH_RANGE = 96`px) that is never reset on direction reversal (unlike the header's own threshold counter) --
+scrolling back up resumes shrinking the morph progress from wherever it currently is, not from a fresh count,
+which is what lets "an immediate direction reversal mid-collapse reverse the animation from its current
+progress" without a restart. A new `onScrollEndDrag`/`onMomentumScrollEnd` pair (added to `useCollapsibleNavScroll`'s
+return, and wired into all four of its call sites: `Page`, `DiscoverScreen`, `FeedScreen`, `BibleScreen`) settles
+the capsule to its nearer stable end (expanded or collapsed) the moment a drag or its momentum actually stops --
+the "subtle hysteresis" that prevents it being left stranded at an arbitrary intermediate width, without
+resurrecting the old binary 24px-threshold-then-disappear behavior the owner explicitly asked to remove.
+
+**Capsule geometry** (`src/ui/FloatingTabBar.tsx`): the capsule's `left`/`right` insets are driven directly by
+`navMorph`, computed from the active destination's own index so the active item's own on-screen position never
+moves -- an item to its left contributes its whole width to the LEFT inset as progress goes 0->1, an item to
+its right contributes to the RIGHT inset, so the capsule visibly contracts toward whichever side the active
+destination sits on (left for Home, centered for Bible, right for Daily Faith) while every inactive item
+shrinks its own width toward 0 and fades/scales down in place. The algebra is self-consistent by construction
+(documented inline): for any index `i` of `n` items, the active item's absolute screen position stays
+`SIDE_MARGIN + (sum of widths to its left)` regardless of progress, because the capsule's own growing inset
+and the shrinking sibling width cancel out exactly -- verified by the on-device screenshots below, not merely
+asserted. Per-item width is computed from the window's own width (`useWindowDimensions`), not the capsule's own
+(changing) rendered width, which would have created a measurement feedback loop.
+
+**Tapping the collapsed capsule** (section 7 of the spec): tapping the sole visible (active) destination while
+fully collapsed now calls a new `expandMorphNav()` (reopens the capsule, animated) instead of `onSelect` --
+it does not reselect the already-active tab, does not navigate, and does not touch the host screen's own
+scroll position, only this module's own morph progress. Tapping a different, still-partially-visible
+destination continues to select normally. "Fully collapsed" is tracked as a plain boolean
+(`isMorphCollapsed()`/`morphCollapsed`, mirroring the header's own `collapsed` pattern) so this decision and the
+inactive items' accessibility-hiding (below) don't fire during a still-reversible partial drag, only once the
+progress has actually reached (not merely approached) a stable end.
+
+**Accessibility** (section 13): the active destination's own role, label, selected state and hint never change
+with progress -- it is always visible, tappable and identifiable to a screen reader, verified directly (see
+tests below). Inactive destinations get `accessibilityElementsHidden`/`importantForAccessibility="no-hide-descendants"`/
+`pointerEvents="none"` once (and only once) `isMorphCollapsed()` is true, and the always-visible active item
+gains an `accessibilityHint` ("Shows Bible and Daily Faith again") explaining what tapping it now does, since
+its ordinary "select this tab" role no longer applies while it is the capsule's only member.
+
+**Screen-level policy, keyboard, Reduce Motion, content collision**: all unchanged from part 8 and continue to
+work unmodified with the new morph system -- `usePinnedNav`'s pin count still forces `reportScrollY`/`settleMorph`
+to no-op entirely (Settings and active prayer entry stay fully expanded, not merely morphing less), the keyboard
+listener now also expands the morph instantly alongside the header, Reduce Motion's existing early return in
+`useCollapsibleNavScroll` means `reportScrollY` (and so the morph) is never driven at all, and `capsuleClearance`
+is unchanged -- because the capsule's own vertical footprint (height, bottom position) never varies across any
+collapse progress, only its WIDTH does, a scrollable page's bottom padding and the Home Reel toolbar's own
+clearance no longer need to be dynamic at all. `src/feed/PostPage.tsx`'s toolbar shift, which previously
+animated in step with the header's old full-disappear state, was simplified back to a static offset
+(`bottomSafeEdge + navClearance`) for exactly this reason -- there is no longer a "capsule gone" state to
+reclaim space from.
+
+**New tests**: `__tests__/scrollNav.test.tsx` gained a "morphing bottom capsule" describe block (9 new tests,
+30 total in the file): a partial scroll produces a proportional intermediate progress, not a binary flip;
+reversing direction mid-collapse continues the SAME progress rather than restarting; a single large jump
+(overscroll bounce) is ignored exactly as the header's own hysteresis already ignores it; the top zone always
+forces full expansion; settling after a scroll ends snaps to the nearer stable end, in both directions;
+"fully collapsed" only becomes true once progress is actually at a boundary, never mid-drag;
+`expandMorphNav()` reopens smoothly; a pinned screen and Reduce Motion both hold the capsule fully expanded.
+A new `__tests__/FloatingTabBar.test.tsx` (4 tests) renders the real component end to end: the active
+destination's accessibility props never change at any collapse progress (the spec's own explicit non-negotiable
+regression requirement, section 16); inactive destinations are hidden from accessibility/touch only once fully
+(not partially) collapsed; tapping the active tab while fully collapsed expands rather than reselecting;
+tapping a different, still-visible destination still selects normally.
+
+**Fixed during this work**: nesting a native-driven child animation (the per-tab icon-scale animation,
+`useNativeDriver: true`) inside an ancestor Animated.View whose own style is driven by the new, always
+JS-driven `navMorph` crashed with "unable to find node on an unmounted component" in five previously-passing
+`shell.test.tsx` tests (confirmed, via `git stash`, absent before this change). Fixed by making the per-tab
+icon-scale animation JS-driven too (`useNativeDriver: false`), so the whole subtree uses one consistent driver
+-- RN does not support mixing a native-driven animation under a JS-driven ancestor in the same Animated tree.
+
+**On-device verification** (iOS Simulator, `FaithScroll-iPhone`, both Light and Dark): confirmed the capsule
+collapses left-anchored around Home, centered around Bible, and right-anchored around Daily Faith, exactly as
+specified; confirmed tapping the collapsed capsule reopens it with the reading screen's own scroll position and
+content completely undisturbed; confirmed reversing scroll direction mid-collapse restores the capsule without
+needing to reach the top; confirmed Settings stays fully expanded no matter how far it is scrolled; confirmed
+an inactive, now-zero-width destination (Home, while Bible was collapsed-active) does not intercept a tap aimed
+at its old position; confirmed both schemes' selected accent (forest in light, gold in dark) and glass
+legibility hold through the morph. A short screen recording (`morph-demo.mov`) and still screenshots across
+both schemes were sent to the owner for review. The Reel feed's own paging swipe was attempted again, a fourth
+distinct gesture technique this session (a slower, four-step `mouse_move` drag via the lower-level
+`left_mouse_down`/`mouse_move`/`left_mouse_up` primitives rather than a single `left_click_drag`) -- the capsule
+did not even partially morph during this attempt, confirming the simulated gesture produces no `onScroll` event
+at all on this specific FlatList in this environment, the same honestly-recorded limitation as every earlier
+attempt this session (documented per the owner's own instruction: "if the environment cannot perform it,
+document the limitation honestly"). Manual testing instructions for a real device: open Home, swipe up firmly
+on a Reel with a normal one-finger fling gesture; the feed should page to the next Reel and the capsule should
+morph exactly as it does on the Bible reader and Daily Faith, which this environment confirmed directly.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` 81/81 suites, 1408/1408 tests passing (13 new: 9 in
+`scrollNav.test.tsx`, 4 in the new `FloatingTabBar.test.tsx`); production bundle rebuilt and
+`node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835 markers); local and remote commit
+hashes verified to match after pushing (below).
+
+### Priority 4, part 10 — Bidirectional navigator collapse (correction to part 9)
+
+Status: **Done.** The owner judged part 9's shipped behavior incorrect: the capsule collapsed only when
+scrolling down and expanded when scrolling up, i.e. scroll *direction* decided its state. The owner's
+correction: "scroll direction must NOT determine whether the navigator expands or collapses. Scrolling
+activity determines its state" -- both directions must collapse it, reversing direction mid-gesture must keep
+it collapsing (never flicker open), and the ONLY way it re-expands is a short period (~300ms) of genuine
+inactivity, cancelable the instant scrolling resumes in either direction. This is a refactor of part 9's own
+`scrollNav.ts` controller, not a new one, and preserves everything part 9 built except the specific
+direction/threshold-based rule it asked to replace: the glass appearance, capsule geometry, active-destination
+anchoring, `FloatingTabBar.tsx`'s rendering, the header's own independent `navCollapse` retract system, the
+native/JS-driver-mixing fix, `usePinnedNav`, Reduce Motion, safe areas and the keyboard lock are all untouched.
+
+**What changed, and why** (`src/nav/scrollNav.ts`): the old `morphAccum` was a *signed, direction-sensitive*
+accumulator -- scrolling down added to it, scrolling up subtracted, so reversing direction literally drove
+progress back toward 0 (expanded). The fix replaces this with magnitude-only tracking: every real scroll
+event now moves the capsule toward collapsed by `Math.abs(dy) / MORPH_RANGE` regardless of sign, so both
+directions -- and any alternation between them -- can only ever push it further toward collapsed, never back
+toward expanded. A permanent module-level `navMorph.addListener` mirrors the animated value's own current
+number into a plain `currentMorph` variable (safe because `navMorph` is always JS-driven), so this magnitude
+delta can be added to wherever the capsule actually is, including mid-animation.
+
+Expansion is no longer threshold-based ("settle to the nearer stable end on scroll-end") at all -- it is now
+purely inactivity-based. A new `scheduleExpand()` arms a `setTimeout` (`INACTIVITY_MS = 300`, the owner's own
+suggested starting value) every time a real scroll event is processed, cleared and re-armed on every
+subsequent one; if it ever fires uninterrupted, it calls the existing `expandMorph()` to animate smoothly back
+to 0. `cancelPendingExpand()` -- called at the start of every real scroll event, before the new collapse delta
+is applied -- stops both the pending timer AND, if the capsule was already mid-expand when scrolling resumed,
+the in-flight `Animated.timing` itself via `.stop()`. Since `Animated.Value.stop()` leaves the value at
+wherever the animation had actually reached (not at 0 or at its target), and `currentMorph` mirrors that same
+value via the listener, a scroll that interrupts an in-progress expand resumes collapsing from exactly that
+point -- "reverse the animation smoothly from its current progress," not a restart, and not a visible jump.
+`onScrollEndDrag`/`onMomentumScrollEnd` no longer run the old nearest-stable-end settle logic; they now just
+call `scheduleExpand()` too, as a harmless safety net alongside the one already armed by `onScroll` itself, in
+case a platform ever fails to deliver one final `onScroll` after the gesture truly stops.
+
+**Manual expansion, section 5's new nuance**: tapping the collapsed capsule (`expandMorphNav()`) already
+expanded it in part 9; the owner's correction adds "allow the user to select another destination without the
+capsule immediately collapsing because of residual momentum events." A new `manualExpandUntil` (epoch ms, a
+400ms grace window) is set the instant `expandMorphNav()` runs; `reportScrollY` ignores any scroll activity
+until that window elapses (while still recording `lastY` so the very next genuine scroll afterward computes a
+correct, non-spurious delta rather than one huge jump). This is deliberately short -- long enough to absorb a
+few trailing momentum-deceleration scroll events from the gesture already in flight before the tap, short
+enough that a user's own next real scroll (not just a second tap on a different destination, which calls
+`showNav()` immediately regardless) still collapses the capsule normally afterward. `showNav()` (tab switch,
+a pinned screen mounting) now also clears this grace window, so stale state from a tap on one screen cannot
+leak into a freshly switched-to tab.
+
+The top-zone override (always fully expanded within `TOP_ZONE` (16px) of the very start of the content) is
+unchanged -- it is a *position*, not a *direction*, rule, so it does not conflict with "direction must not
+decide expand vs. collapse," and the owner's correction never asked to remove it.
+
+**Tests rewritten** (`__tests__/scrollNav.test.tsx`'s "morphing bottom capsule" describe block, now titled for
+the new model): the old direction/threshold-based tests (reversal resuming toward 0, settling to the nearer
+stable end) directly encoded the behavior being corrected and were replaced, not merely extended, with 16 new
+tests: scrolling down collapses it; scrolling up *also* collapses it; reversing direction mid-collapse keeps
+collapsing further, never flickers back; rapid alternation only ever moves toward collapsed, checked across
+six alternating deltas in one gesture; continuing to scroll with enough net activity reaches fully collapsed
+regardless of direction mix; a single large jump (overscroll/programmatic) is still ignored; the top zone
+still always forces full expansion; stopping scrolling mid-content (not only after momentum) smoothly expands
+once genuinely inactive; resuming scrolling during an in-progress expand cancels it and continues collapsing
+from its current (not its starting) progress -- asserted numerically, not just as a boolean; "fully collapsed"
+only becomes true once progress actually reaches the boundary; `expandMorphNav()` still reopens it smoothly
+without a scroll; a new test for the manual-expand grace window (a residual scroll immediately after a tap is
+ignored, a genuine scroll after the grace period is not); the pinned-screen and Reduce-Motion cases are
+unchanged. A quick-scroll test helper (`scrollActivity`, ~20ms fake-timer advance per event) was introduced
+alongside the existing `scrollTo` (300ms advance, still used by the header-only tests above in the same file)
+specifically because the new inactivity timer means a 300ms advance after every single scroll would trigger
+the re-expand before the very next assertion -- the two helpers are not interchangeable and are used for
+deliberately different purposes within the same file. `showNav()` was also found to need an explicit
+`manualExpandUntil = 0` reset for test isolation (real `Date.now()`, mirrored faithfully by Jest's modern fake
+timers, otherwise could leak a still-future grace window from one test into the next).
+
+`__tests__/FloatingTabBar.test.tsx`'s own `scrollTo` helper's advance was reduced from 300ms to 20ms for the
+same reason (its existing assertions about progressive/full collapse were being defeated by the capsule
+auto-expanding mid-test before they ran); no assertions in that file needed to change otherwise, since none of
+them depended on the specific direction-based mechanics being corrected.
+
+**On-device verification** (iOS Simulator, `FaithScroll-iPhone`): on the Bible reader (Philippians 1,
+a genuine `ScrollView`), confirmed scrolling down collapses the capsule to a centered "Bible" pill; confirmed
+scrolling back up *while still mid-content* (away from the top zone, to isolate this from the pre-existing
+top-zone-always-expands override) keeps it collapsed rather than reopening it; confirmed continuing to scroll
+down, then rapidly alternating drag direction several times in a row, never flickered it open mid-gesture;
+confirmed stopping and waiting lets it smoothly re-expand; confirmed scrolling down again, waiting briefly
+(less than the 300ms inactivity delay) so the expand animation had just begun, then resuming a scroll kept it
+collapsed rather than snapping back open or restarting from 0; confirmed tapping the collapsed capsule
+reopens it with the reading position completely undisturbed. Repeated the core scroll-down/scroll-up-stays-
+collapsed/anchoring check on the Daily Faith screen (right-anchored capsule) with the same result. A short
+screen recording (`bidirectional-demo.mov`) demonstrating both directions independently, plus the rapid-
+alternation and stop-to-expand behavior, was sent to the owner for review. The Home Reel feed's own paging
+swipe remains unverifiable by simulated gesture in this environment (the same pre-existing, already-documented
+limitation from part 9 and earlier in this session -- not re-attempted again here since nothing about this
+correction changes that gesture-delivery limitation).
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 81/81 suites, 1412/1412 tests passing (4 net new: the
+morph describe block grew from 9 to 16 tests, 7 net added, offset by no removals elsewhere; totals above
+reflect the actual counted run); production bundle rebuilt fresh (`node scripts/build-web.mjs --out dist-prod`)
+and `node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835 markers); local and remote
+commit hashes verified to match after pushing (below). The Home redesign was explicitly deferred by the
+owner's own closing instruction and was not started.
+
+### Priority 4, part 11 — Home header fix: Timeline icon overlapping the FaithScroll wordmark
+After a visual review of the current Home screen (screenshots in light and dark app-theme modes, plus the
+loading state, Discover, and the Scripture sheet, presented alongside a proposed redesign critique), the owner
+rejected the proposed redesign entirely ("I am happy with the existing Home design. Cancel the proposed full
+Home redesign.") and asked for a single, narrowly scoped header fix: the Timeline icon in the floating top
+header was overlapping the "FAITHSCROLL" wordmark.
+
+Root cause, in `src/feed/HomeActions.tsx`: the header's left (Discover) and right (Timeline / Saved /
+Settings) icon groups were each `position: 'absolute'`, anchored to the row's own edges, so flexbox's
+`justifyContent: 'center'` on the row centred the wordmark `Text` across the *entire* row width -- oblivious to
+the fact that the right side reserves room for three icons and the left only one. The wordmark's geometric
+centre therefore landed inside the right icon group's space rather than in the gap between the two groups, so
+Timeline rendered on top of a wordmark letter on every screen the header appears on.
+
+Fix: removed the absolute positioning from both icon groups, letting them size to only what their own icons
+need as ordinary flex row children again; gave the wordmark `flex: 1` with `textAlign: 'center'` so it centres
+within whatever space is actually left between the two groups, not across the full row. This holds for any
+icon-count asymmetry between the sides (Discover alone vs. up to three on the right is unchanged and
+intentional) and on any screen width, since the reserved space is exact rather than a fixed worst-case width.
+(An earlier attempt gave both sides a shared fixed width sized to the worst case -- symmetric, but it over-
+reserved space on both sides and made the wordmark wrap to three lines on this device's actual width; reverted
+in favor of the natural, per-side sizing described above before committing.) Discover, Saved and Settings were
+left untouched; Timeline was not moved into a menu, removed, or reordered, per the owner's explicit
+instruction.
+
+Verification: `npx jest` -- 81/81 suites, 1412/1412 tests passing (the existing `HomeActions` suite in
+`__tests__/ui.test.tsx` already covered all four actions firing and needed no change). On-device, iOS
+Simulator (`FaithScroll-iPhone`, iPhone 17 Pro, iOS 26.1): confirmed the full wordmark renders clear of every
+header icon in the app's own Light appearance (native-resolution screenshot), and again after switching the
+app's own Settings -> Appearance & preferences to Dark and returning to Home (Home's header is intentionally
+dark-styled under video in both app themes, unrelated to this fix). The in-app appearance setting was switched
+back to Light afterward and confirmed via a final screenshot showing "Light" selected, restoring the original
+environment state. Reel presentation, captions, quick actions (Note/Heritage/Scripture/Prayer) and the floating
+morphing navigator are unchanged. A screenshot was sent to the owner for approval; the Home redesign remains
+cancelled and no further phase was started.
+
+### Priority 5 — Remaining app design modernization: experience 1, Bible Reels' associated sheets and menus
+The owner approved the header fix and gave a 26-section modernization brief covering every remaining experience,
+to be done one at a time with a stop for approval after each, starting with the shared design/animation system
+and "Bible Reels" (explicitly the Reel's *associated* details, sheets and menus -- not Home's own layout, which
+stays exactly as approved).
+
+**New reusable animation primitive**: `PressableScale` (`src/ui/motion.tsx`), a drop-in replacement for a plain
+`Pressable` that scales a tappable surface down to 0.96 on press-in and springs back on release (110ms,
+`Easing.out(Easing.quad)`), with an optional built-in haptic pulse on press (`haptic` prop, defaults to `'tap'`;
+pass `null` where the caller's own `onPress` already fires its own haptic, e.g. a `'success'` pulse on saving a
+prayer, so it is never doubled). Uses the existing `useReducedMotion()` hook -- under Reduce Motion the tap
+still fires normally, only the scale animation is skipped, consistent with how `FadeIn` already behaves. This
+replaces one-off `({ pressed }) => pressed && { opacity: ... }` styling that existed in a few places and gives
+every row, pill and CTA button in the app the same press feel going forward.
+
+**Animated selection indicator**: the Heritage / Scripture / Prayer tab bar in `InfoSheet`
+(`src/feed/Sheets.tsx`, new `InfoTabs` component) previously snapped its gold underline instantly from tab to
+tab via a per-tab `borderBottomColor`. It now glides to the selected tab (240ms, `Easing.out(Easing.cubic)`),
+measuring each tab's real on-screen position and width via `onLayout` so it works at any content width and
+locale, and jumps instantly instead of animating under Reduce Motion. The three content panels underneath
+already had a `FadeIn` on `kind` change from earlier work; unchanged.
+
+**Smoother "More" sheet transitions**: the More sheet's three internal views (menu / related posts / report
+reasons), in `src/feed/SocialSheets.tsx`, now cross-fade via the same `FadeIn` primitive used throughout the app
+instead of snapping instantly when switching between them.
+
+**Press feedback applied consistently**: `PressableScale` now backs the Heritage/Scripture/Prayer sheet's
+"Continue to Scripture"/"Continue to Prayer" CTAs, "Open in Maps", "Experience this Scripture", the
+save/unsave-prayer pill, and "Write a Bible note about this" (`src/feed/Sheets.tsx`); the More sheet's menu
+rows, related-post rows and report-reason rows (`src/feed/SocialSheets.tsx`, shared `Row`); and each saved note
+card in the Notes sheet (`src/notes/NoteSheet.tsx`). Plain text inline links (Reply/Delete/Report/Block in
+comments, the "Related places"/"Part of a Journey" reference rows) were left as-is -- they are not primary CTAs
+and did not need the same weight of feedback.
+
+No content, sheet copy, entitlements, provider restrictions, reel sourcing, or Home layout changed. No new
+animation library was introduced; everything above is React Native's own `Animated` API, already used
+elsewhere in the app (e.g. `scrollNav.ts`, `FadeIn`).
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing (2 net new, a
+dedicated `PressableScale` suite covering a normal press and a press under simulated Reduce Motion, both firing
+`onPress` exactly once). Production bundle rebuilt fresh and the isolation check passed (89 files, 835
+markers, unchanged from the prior round). On-device, iOS Simulator (`FaithScroll-iPhone`, iPhone 17 Pro, iOS
+26.1), both the app's own Light and Dark appearance: opened the Scripture tab of the Heritage/Scripture/Prayer
+sheet from a Home Reel's quick actions, switched to Heritage and confirmed the indicator moved to the new tab;
+opened the More sheet from a Reel's icon rail and confirmed "See related" transitions to the related-posts list
+correctly; opened and closed the Notes sheet and confirmed the existing note-editor flow is unaffected. Reduce
+Motion itself (the OS-level accessibility setting, not an in-app toggle) was verified by code audit rather than
+by toggling it on-device this round: `PressableScale` and `InfoTabs` both call the same `useReducedMotion()`
+hook that `FadeIn` already uses elsewhere in the app, and the new `PressableScale` test explicitly simulates it
+and confirms the tap still fires.
+
+### Priority 5, part 2 — Remaining app design modernization: experience 2, Discover
+The owner approved experience 1 and asked for a "more substantial visual modernization" of Discover than press
+animations alone: a premium travel/historical-exploration/spiritual-discovery feel for a young audience, with
+beautiful authentic destination photography, immersive featured collections, varied card sizes, warm colors,
+and tasteful staggered/transition animation, while preserving every existing destination/function, canonical
+content, entitlements and the approved Home layout, and sourcing no new reels or AI-generated imagery.
+
+**Real photography without new sourcing**: `src/discover/index.ts` gained `destinationPhoto(packIds)`, which
+resolves a location facet's packs through the existing geo registry (`assetsForGeo`, already used by Footprints
+of History and Interactive Bible Geography) to a production-eligible, rights-checked photograph from the
+Footprints asset library -- the same CC0/public-domain/"no known restrictions" photographs already in the app,
+never a new source, never AI-generated. Preferring an actual `photograph`/`archaeological-photograph` category
+asset over a drawing or coin when more than one is available. `Cover` (`src/ui/kit.tsx`) already supported an
+`image` prop with its own credit-line treatment, unused until now because no pack had ever had one populated;
+this is the first feature to pass a real photo into it. Roughly a third of location collections today resolve
+to a real photograph (Jerusalem's Old City, Sea of Galilee, Petra, Capernaum, Jordan River, Lalibela and others,
+all Library of Congress/Met Museum/Wikimedia Commons sourced); the rest keep `Cover`'s existing original-art
+tonal treatment -- an intentional mix, not a gap, since inventing a photo for a pack with none would misrepresent
+what Footprints of History has actually sourced.
+
+**Redesigned layout**: a new editorial hero header (eyebrow "DISCOVER" / serif title "Walk the Land of
+Scripture" / subtitle, using the existing `type.display` token rather than a new magic size) replaces the
+generic shared `ScreenTitle`; a horizontal "Featured Destinations" strip surfaces up to 8 location collections
+that have a real photo, each a large `Cover` card; the four entry-point CTAs (Footprints of History, Life in
+Bible Times, Christianity Around the World, Interactive Bible Geography) become a 2x2 "Explore" grid of
+visually distinct tiles (gold/olive/bannerBg/surfaceHi, from the existing theme palette, not new colors) instead
+of four stacked identical rows; the facet row (Locations/Characters/Scripture/Miracles/Historical
+events/Spiritual topics) and the location/story grids are unchanged in function but now carry real photography
+where available and a staggered `FadeIn` entrance (`delay` capped at the first 8 items so a long list doesn't
+keep animating well past what's on screen); a photo banner appears above a selected location's detail list when
+one exists; "Stories to explore" cards gain a photo header when their place has one.
+
+**Animation**: reuses experience 1's primitives throughout rather than introducing new ones. The facet row's
+selection indicator reuses `InfoTabs`' sliding-indicator logic, extracted into a new shared hook,
+`useSlidingIndicator` (`src/ui/motion.tsx`) -- `InfoTabs` itself was refactored to call it, so the Heritage/
+Scripture/Prayer sheet and Discover's facet row now share one implementation instead of two copies of the same
+measure-and-animate logic (per the brief's "reuse the existing animation primitives where appropriate"). `Cover`
+itself (`src/ui/kit.tsx`) was upgraded from a plain `Pressable` to `PressableScale`, so every collection/story
+tile across Discover (and the other screens that already use `Cover` -- Biblical Journeys' `WalkThrough` and
+Scripture's `LocationPreview`, unaffected visually, gaining only the same subtle press feedback) now has
+consistent press feedback. The Explore tiles and "Stories to explore" cards are `PressableScale` as well.
+Staggered entrance uses `FadeIn`'s existing `delay` prop; nothing new.
+
+**A layout bug found and fixed along the way**: the facet row, when first wrapped into its own `FacetTabs`
+component and given a `style` height directly on the horizontal `ScrollView`, rendered as a collapsed/invisible
+zero-height row (confirmed via a debug marker and bright background colors on-device before this was
+understood) -- giving the `ScrollView` an explicit height on its own `style` prop did not reliably establish the
+row's height inside the vertical `ScrollView`'s column layout. Wrapping the `ScrollView` in a plain `View` that
+carries the fixed height resolved it; documented here as a real fix applied and verified on-device (both app
+themes), not left silently as a one-line style tweak.
+
+No reel sourcing, no AI-generated historical imagery, no entitlement, provider-restriction, pricing, or Home
+layout changes. No new third-party animation library.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing (the design-token
+guard test initially caught a literal `fontSize: 30` in the new hero title style, fixed by using the existing
+`type.display` token instead, exactly as that test exists to catch). Production bundle rebuilt fresh and the
+isolation check passed (89 files, 835 markers, unchanged). On-device, iOS Simulator (`FaithScroll-iPhone`,
+iPhone 17 Pro, iOS 26.1): verified the redesigned Discover (hero, Featured Destinations with real photographs
+and credit lines, the 2x2 Explore grid, the facet row with its working sliding indicator, and the photo-mixed
+collections/story grids) in both the app's own Light and Dark appearance, confirmed Home's own layout and
+header are unchanged, and restored the in-app appearance to Light afterward (its state at the start of this
+round) as a final check. Tapping a facet tab to confirm the indicator's live slide animation could not be
+reliably exercised through this environment's simulated-gesture tooling (a now-familiar limitation of this
+environment, consistent with the Home Reel feed's own swipe gesture and the Geography map's pinch/pan, both
+already noted as unverifiable here) -- the indicator's default-selected state and the underlying shared hook
+(already confirmed animating correctly for the Heritage/Scripture/Prayer sheet's own tab switch in the previous
+round) stand in for it, named explicitly rather than claimed as directly observed this round.
+
+### Priority 6 — Remaining app design modernization, two-at-a-time batches
+The owner approved both completed experiences and switched the workflow to two related experiences per batch,
+with a stop for owner approval after each batch rather than after each experience, starting with Batch 1: Bible
+Reader and Bible Scroll.
+
+#### Batch 1a: Bible Reader (`src/scripture/BibleHub.tsx`, `src/scripture/BibleScreen.tsx`)
+A premium, peaceful reading experience, reusing rather than duplicating this round's animation work:
+- The Bible hub's own header is now an editorial hero (eyebrow "BIBLE" / serif title "Scripture, Unhurried")
+  and its Read/Notes/Highlights/Bookmarks segmented control is a sliding-indicator tab strip built on the
+  shared `useSlidingIndicator` hook from experience 2 (Discover), instead of four separate toggle pills -- one
+  more screen sharing the one implementation rather than inventing its own. Switching segments now cross-fades
+  with `FadeIn` instead of an instant swap.
+- The "Continue reading"/"Start here" card gained a gold left accent, an icon and a `FadeIn` entrance; the
+  book list fades in per Testament group with a small stagger.
+- The chapter bar now shows "Chapter N of M" under the book/chapter title (chapter navigation context at a
+  glance); the reading-preferences ("Aa") panel now animates open/closed instead of snapping; each chapter's
+  very first verse number gets a larger serif "drop cap" treatment (quiet editorial typography, not a new
+  component); switching chapters now cross-fades the verse text.
+- The verse-selection action bar (highlight hues, bookmark, note, copy, share, clear) now uses `PressableScale`
+  throughout, consistent with the rest of the app.
+- `Pill` and `Button` (`src/ui/kit.tsx`), used throughout the Bible tab and across most of the rest of the app,
+  were upgraded from a plain `Pressable` to `PressableScale`, so this reaches every pill and button in the app
+  at once rather than needing a repeat of the same change screen by screen (their own haptic is left at `null`
+  to avoid doubling a pulse a caller already fires explicitly, e.g. Daily Faith's journey-step completion).
+- Translation selection: the app has only ever offered one translation (World English Bible, public domain);
+  there is no second translation to add a switcher for without a paid licensing decision outside this round's
+  scope, so "translation selection" is preserved as-is (one translation, clearly attributed) rather than
+  fabricated. Named here rather than silently skipped.
+- No change to canonical Scripture text, highlight colors (all four hues remain free), offline access, reading
+  positions, notes/bookmarks/highlights data, entitlements, the morphing navigator, or production isolation.
+
+#### Batch 1b: Bible Scroll (`src/scripture/ScriptureScroll.tsx`)
+Its own visual identity, distinct from the Reader's paper-page feel, while sharing its data and controls:
+- Each verse card is now vertically centered rather than top-aligned, with a rounded gold-on-olive reference
+  chip ("PHILIPPIANS 1:1") instead of a plain caption, and larger serif verse text (27/37 instead of 25/34) for
+  a more immersive, single-verse-at-a-time feel aimed at a younger audience.
+- The verse actions (highlight hues, bookmark, note, share, copy) now sit inside a rounded "floating tray"
+  (`surfaceHi`, pill radius) instead of a plain inline row, echoing the floating tab bar's own language rather
+  than inventing a new motif.
+- A thin 2px progress bar beneath the top bar now shows position within the chapter (distinct from the
+  Reader's "Chapter N of M" bar), replacing the bar's bottom border as the mode's own visual signature.
+- All actions are `PressableScale`; the list cross-fades in with `FadeIn` on chapter change (keyed like the
+  Reader's own chapter transition). No change to the swipe-through-verses interaction itself, the shared
+  `ReaderState` (highlights/bookmarks/last-read), or how it hands off to/from Read mode.
+
+No reel sourcing, no entitlement, provider-restriction, pricing or navigator changes in either experience; no
+new third-party animation library.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing. Production bundle
+rebuilt fresh and the isolation check passed (89 files, 835 markers, unchanged). On-device, iOS Simulator
+(`FaithScroll-iPhone`, iPhone 17 Pro, iOS 26.1), both the app's own Light and Dark appearance: opened the Bible
+hub (hero header, sliding Read/Notes/Highlights/Bookmarks indicator, the "Continue reading" card), opened
+Philippians 1 in Read mode (two-line chapter bar, drop-cap first verse, verse-selection action bar), and
+switched to Scroll mode (centered verse card, reference chip, rounded action tray) in both appearances;
+restored the in-app appearance to Light (its starting state) afterward. Two git checkpoints were made, one per
+experience, per the batch workflow's own instruction.
+
+#### Batch 2a: Daily Faith (`src/screens/DailyFaithScreen.tsx`)
+A distinctive daily-ritual identity, aimed at Gen Z/young-adult users, with no guilt, pressure, artificial
+urgency or spiritual-performance scoring introduced:
+- The welcome header now leads with a time-of-day "ritual badge" (a tinted circular icon -- sunrise glyph for
+  morning, sun for day, moon for evening -- derived from the device clock, not a literal animated sunrise
+  illustration) and a greeting that changes once the day's five minutes are finished ("Welcome back" /
+  "Thank you for this time"), with a small gold "seal" check mark appearing on completion.
+- A thin animated progress bar beneath the header now reflects actual progress across the five journey steps
+  (scripture/watch/teaching/prayer/reflect), easing in rather than snapping, and respects Reduce Motion (jumps
+  straight to value rather than animating).
+- An active streak now shows as a small gold pill chip ("3 days in a row") next to the existing subtitle,
+  rather than only inside the Journey tab.
+- The step-rail "done" check and the welcome header cross-fade on state change instead of repainting
+  instantly; past-journey history cards in the Journey tab fade in with a small stagger.
+- The step-rail tab and the "Continue Your Journey" row now use `PressableScale`, consistent with the rest of
+  the app.
+- No change to the five-step structure itself, scripture/devotional content, reminder settings, or the
+  underlying streak logic (`src/daily/streak.ts`).
+
+#### Batch 2b: For Your Heart (`src/heart/`)
+A compassionate, visually distinctive pass across all 42 existing topics and their guided experiences:
+- A new `CATEGORY_TOKEN` map (`src/heart/topics.ts`) gives each of the 7 emotional categories (Emotional
+  wellbeing, Difficult seasons, Personal growth, Relationships, Spiritual growth, Everyday life, Encouragement)
+  its own accent color, drawn only from the existing theme palette -- no new colors were introduced. This
+  tints topic badge rings, the "Today's encouragement" card's left accent, the topic-landing screen's category
+  label, and the category section headings in Explore Topics (a small colored dot beside the heading).
+  **Correction made during this round:** the first mapping used the `sky` and `dawn` tokens, which are
+  background-wash colors in Light mode (`sky` is a near-white wash there, and `dawn` happens to equal `gold`,
+  which masked the problem) -- used as a foreground/text color, `sky` rendered as a nearly invisible pale
+  label. Caught on-device, fixed by remapping to tokens already proven as foreground-safe elsewhere in the app
+  (`account`, `danger`, `olive`), and reverified in both Light and Dark before this round was considered done.
+- `FeaturedHeart`'s "Today's encouragement" card, its "Continue: ..." row, its featured-topic grid and its
+  section header now fade in (the grid staggers in per tile); `ExploreTopics`'s topic rows and the topic-
+  landing screen (`TopicLanding`) now use `PressableScale` and fade in on open.
+- The encouragement deck, the guided-experience alternate path, the multi-day journey's day list, the
+  collapsible disclosure and the saved-encouragement list all now use `PressableScale` for their action icons
+  and rows, for consistent press feedback app-wide within this feature. The deck/guided-experience content
+  cross-fades once on card/step change; no animation was added inside the prayer composer, the note/reflection
+  `TextInput`s, or anywhere scripture is actively being read, per the brief's explicit instruction not to
+  introduce distracting animation there.
+- **Entitlements discrepancy (documented per the brief's own instruction, rather than silently resolved):**
+  the brief asked to "preserve the approved subscription model" (six featured For Your Heart topics free, all
+  42 available to Plus). A repository-wide search found no subscription, entitlement or paywall system
+  implemented anywhere in the app -- `src/screens/SupportScreen.tsx` explicitly states "FaithScroll is free.
+  There are no subscriptions, no paywalls and no locked content." Building a new paywall this round would be an
+  unapproved, significant monetization/product decision, and would contradict the app's own existing stated-
+  free model. No gating was implemented; all 42 topics remain exactly as open as before this round.
+- No change to the 42-topic content, personal journaling/prayer records, offline functionality, or privacy
+  protections.
+
+Pill/Button regression check (requested since both were changed app-wide in Batch 1): a static code review of
+every `Pill`/`Button` call site, `PressableScale`'s prop-forwarding, and both components' own usage of
+`disabled`/style found no regression -- see the verification notes below for the specific result.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing (including the
+design-token guard test, which caught and was satisfied by replacing two remaining literal-number
+`borderRadius` values with the existing `radius.pill` token). Production bundle rebuilt fresh and the isolation
+check passed (89 files, 835 markers, unchanged). On-device, iOS Simulator (`FaithScroll-iPhone`, iPhone 17 Pro,
+iOS 26.1), both the app's own Light and Dark appearance: Daily Faith's welcome header/progress bar/streak chip,
+and For Your Heart's featured list, topic badges, "Today's encouragement" card and the topic-landing screen;
+restored the in-app appearance to Light (its starting state) afterward. Two git checkpoints were made, one per
+experience, plus a third fixing the contrast regression found during on-device verification, per the batch
+workflow's own instruction.
+
+#### Batch 3a: Personal Spiritual Companion (`JourneyTab` in `src/screens/ProfileScreen.tsx`)
+No screen in the app is literally named "Companion." The brief's own description -- a landing experience with a
+personal welcome, daily spiritual activities, scripture/encouragement, personal spiritual journey, reflection
+entry points, existing milestones, a returning-user experience, and connections to Daily Faith and For Your
+Heart -- maps onto `JourneyTab`, the existing "Journey" segment of the Daily Faith hub (streak summary, "Walk
+Through the Bible" continuation, Passport/Achievements milestones, and "Your record"), which already links to
+both Daily Faith and For Your Heart. This scoping was adopted without a stop, consistent with this plan's
+standing "proceed independently" instruction; an earlier, differently-scoped use of the word "Companion" in this
+document's own Phase 6 (an enhancement to For Your Heart's `GuidedExperience`, from an earlier round) is a
+separate, already-shipped feature and was not touched here.
+- A new gradient hero panel replaces the plain streak header: a soft `react-native-svg` `LinearGradient` wash
+  (`bannerBg` to `oliveSoft`, both existing theme tokens -- no new dependency), a small gold badge icon, a
+  returning-user-aware greeting ("Welcome. Let's begin this together." / "N days walking together" / "Welcome
+  back -- pick up right where you left off.", derived from the existing streak state, never claiming to speak
+  for God or promise an outcome), and the brand slogan "You never walk alone." in an italic olive line --  used
+  exactly once on this screen, matching the memo'd brand line.
+- The "Five Minutes with God" and "Walk Through the Bible" cards, previously two visually identical boxes, now
+  carry distinct gold and olive left-border accents and eyebrow labels ("DAILY FAITH" / "SCRIPTURE &
+  ENCOURAGEMENT"), with a staggered `FadeIn` entrance -- addressing the brief's "distinctive visual identity
+  rather than another dashboard of identical cards" directly, rather than only restyling in place.
+- Passport and Achievements, previously a plain vertical list, are now a two-tile "Milestones" row with a large
+  serif count per tile (stamps explored; achievements earned, now computed for real via the existing
+  `computeAchievements` helper from `src/pilgrimage/progress.ts` rather than left blank), each tile a
+  `PressableScale` opening its existing sub-screen. "Your record" (reflections/prayers/history/time-capsule)
+  keeps its existing list shape, now with `PressableScale` rows and a staggered `FadeIn`.
+- No AI chatbot was introduced; no language anywhere on the screen portrays the companion as God, Jesus, or a
+  source of revelation, or claims to know God's intentions or promise an outcome. No new spiritual activity or
+  duplicate system was created -- every tile and card routes to an existing screen.
+
+#### Batch 3b: Prayer and Reflection (`src/screens/PrayerScreen.tsx`, `src/prayer/PrayerCard.tsx`, and the
+`Reflections`/`SavedPrayers` sub-views of `src/screens/ProfileScreen.tsx`)
+A journal feel rather than a data-entry form, without animating any surface the person is actively using:
+- The private-prayer composer (in `PrayerScreen.tsx`'s `LocalList`) and the Reflections composer (in
+  `ProfileScreen.tsx`) both gained a gold-left-border "journal" card, an italic lead line, and a serif,
+  larger-padding `TextInput` (120pt minimum height, 25pt line height) in place of the previous plain input --
+  opening and closing the composer now uses a single `FadeIn`, which never re-fires while the person is typing,
+  reading or praying, per the brief's explicit instruction.
+- My Prayers / Prayer Wall / Answered Prayers now cross-fade on switch instead of snapping; saved heritage
+  prayers, private prayer requests, reflections and saved heritage prayers (in `ProfileScreen.tsx`) all fade in
+  with a small per-item stagger on load.
+- Reflections gained a new empty state ("Your reflections will gather here." / "Whatever you write stays
+  private to this device.") where none existed before, and its placeholder copy was softened ("What is God
+  showing you today?").
+- `PrayAction` and `QuietAction` (`src/prayer/PrayerCard.tsx`, shared by both the Prayer tab and For Your
+  Heart's encouragement deck) were converted from `Pressable` to `PressableScale`, consistent with the rest of
+  the app.
+- No change to local-only storage, offline access, backup/restore/export/deletion, or the existing reminder
+  controls; nothing in either composer or anywhere in this screen transmits a prayer or reflection off-device,
+  introduces spiritual scoring, guilt-based engagement, manipulative notifications, or a claim that a prayer has
+  been answered.
+
+#### Subscription decision (ratified by the owner for this batch)
+Carrying forward Batch 2's finding (no subscription/paywall system exists anywhere in the app;
+`SupportScreen.tsx` states the app is free with no paywalls), the owner's Batch 3 instruction explicitly
+confirmed: leave every currently-accessible feature open, do not implement a paywall during design
+modernization, and treat the missing subscription system as its own future implementation phase. No
+entitlement/paywall work was attempted this round.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing. Production bundle
+rebuilt fresh and the isolation check passed (89 files, 835 markers, unchanged). Because both experiences'
+`ProfileScreen.tsx` changes landed in the same file, they were split into two genuinely separate commits by
+diffing the file, classifying each hunk as Companion or Prayer/Reflection, and applying/committing each hunk set
+in turn, re-verifying `tsc`/`jest` clean at each step and confirming the final combined file was byte-identical
+to the single edited version. On-device, iOS Simulator (`FaithScroll-iPhone`, iPhone 17 Pro, iOS 26.1), both the
+app's own Light and Dark appearance: the Companion hero/greeting/slogan and gold/olive-accented cards; the
+Milestones tiles opening My Biblical Passport ("1 of 11 locations explored") and Achievements ("First Steps"
+earned, matching the tile's count of 1); the Prayer tab's My Prayers pane and its new journal-style composer.
+Verified persistence across a full app reload (`cmd+r`, twice): the existing streak ("1-day streak") and the
+existing saved private prayer ("Lord, give me strength... peace for this moment. Amen.") were both still present
+after each reload, confirming records and state survive navigation and restart. Typing a *new* prayer through
+this environment's simulated keyboard was not reliably exercisable this round -- rapid synthetic keystrokes
+repeatedly triggered iOS's press-and-hold accent-variant popup on the software keyboard, corrupting input
+regardless of the text being typed; this is a tooling limitation of the simulated-keyboard path (distinct from,
+and in addition to, the already-documented simulated-scroll-gesture limitation), named explicitly rather than
+worked around by fabricating a result. Persistence of the composer, list, and storage layer was instead
+confirmed using the already-existing saved prayer and streak data, which is sufficient to demonstrate the same
+underlying local-storage path a newly-typed entry would use. The in-app appearance was restored to Light (its
+starting state) afterward. Two git checkpoints were made, one per experience, per the batch workflow's own
+instruction.

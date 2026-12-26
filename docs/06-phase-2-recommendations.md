@@ -7,6 +7,10 @@
 2. Legal review of docs/02 (commercial use, privacy consent, store policies).
 3. Editorial and theological review process for the catalog.
 
+## Decisions the Phase 1 refinement leaves open
+- **Provider tiers:** YouTube and TikTok (video) are the only providers with documented control APIs. Recommend Instagram/Facebook as *tap-to-play* or *open on provider*, and treat Reels/photo-slideshow support as unproven until the device guide (`07`) is completed.
+- **Notes:** add file import/export (needs `expo-document-picker`/`expo-file-system`, a deliberate dependency decision), FTS5 search, and optional encrypted backup. Cloud sync remains out of scope until the owner approves a backend.
+
 ## Recommended direction
 - **Keep React Native + Expo (development builds)**, `react-native-webview`, `expo-sqlite`. Move to a **development build** pipeline early; add `react-native-safe-area-context`, a vector icon set and `expo-router` only when navigation grows.
 - **Provider priority:** YouTube first (best API, clear policy, verified), TikTok second (documented player + events). Treat Instagram/Facebook as **"open on provider" cards or tap-to-play** unless device tests prove acceptable.

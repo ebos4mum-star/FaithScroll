@@ -1,0 +1,7 @@
+content/dist/
+content/releases/
+content/.backup/
+*.pem
+.env*
+code/
+node_modules/
