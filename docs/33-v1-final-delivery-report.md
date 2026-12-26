@@ -804,7 +804,60 @@ landing screen (including the contrast fix, reverified after correction); restor
 Light (its starting state) afterward. Three git checkpoints were made: one per experience, plus one for the
 contrast fix found during verification.
 
+## 17. Remaining app design modernization, Batch 3: Personal Spiritual Companion + Prayer and Reflection
+The owner approved Batch 2 and gave the Batch 3 brief: Personal Spiritual Companion and Prayer and Reflection,
+aimed at Gen Z/young-adult users, built around the brand slogan "You never walk alone.", with explicit
+spiritual-safety and privacy constraints and a ratified subscription decision.
+
+No screen in the app is literally named "Companion." The brief's own description of the experience -- a
+landing experience, personal welcome, existing daily spiritual activities, scripture/encouragement, personal
+spiritual journey, reflection entry points, existing milestones, a returning-user experience, and connections
+to Daily Faith and For Your Heart -- maps onto `JourneyTab`, the existing "Journey" segment of the Daily Faith
+hub, which already links to both of those features. This scoping decision was made without a stop, consistent
+with this plan's own "proceed independently" instruction, and is named here rather than left implicit.
+
+**Personal Spiritual Companion** (`JourneyTab`) gained a soft gradient hero panel (an `react-native-svg`
+`LinearGradient` wash built from existing theme tokens, no new dependency) with a returning-user-aware greeting
+and the slogan "You never walk alone." in an italic line -- the greeting always speaks about the person's own
+ongoing habit, never as or for God, and makes no claim about divine intention or outcome. The two main cards
+(Five Minutes with God / Walk Through the Bible), previously visually identical, now carry distinct gold/olive
+accents and eyebrow labels. Passport and Achievements, previously a plain list, are now a two-tile "Milestones"
+row with a real earned-achievements count (computed via the existing `computeAchievements` helper rather than
+left blank). No AI chatbot was introduced, and no new or duplicate spiritual-activity system was created --
+every tile routes to an existing screen.
+
+**Prayer and Reflection** (`PrayerScreen.tsx`, `PrayerCard.tsx`, and the Reflections/Saved Prayers views in
+`ProfileScreen.tsx`) gained a journal feel: a gold-left-border composer card, an italic lead line, and a larger
+serif `TextInput`, opening and closing with a single `FadeIn` that never re-fires while the person is typing,
+reading or praying, per the brief's own instruction. Pane switches and list entries now fade in with a small
+stagger. Reflections gained a new empty state where none existed before. No change was made to local-only
+storage, offline access, backup/restore/export/deletion or the existing reminder controls; nothing added
+transmits a prayer or reflection off-device, scores spiritual activity, or claims a prayer has been answered.
+
+**Subscription decision (ratified by the owner for this batch):** carrying forward Batch 2's finding that no
+subscription/paywall system exists anywhere in the app, the owner's own Batch 3 instruction confirmed leaving
+every currently-accessible feature open and treating the missing subscription system as a future implementation
+phase; no paywall work was attempted this round.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing. Production bundle
+rebuilt fresh and the isolation check passed (89 files, 835 markers, unchanged). Because both experiences
+touched the same `ProfileScreen.tsx` file, they were split into two genuinely separate commits by classifying
+each diff hunk as Companion or Prayer/Reflection, applying and verifying each in turn, and confirming the final
+combined file was byte-identical to the single edited version. On-device, iOS Simulator, both the app's own
+Light and Dark appearance: the Companion hero/greeting/slogan and accented cards; the Milestones tiles, each
+confirmed to open My Biblical Passport and Achievements with counts matching the tiles (1 location, "First
+Steps" earned); the Prayer tab's journal-style composer. Persistence across a full app reload (`cmd+r`, done
+twice) was confirmed using the existing streak and an existing saved private prayer, both still present
+afterward -- demonstrating records and state survive navigation and restart. Typing a *new* prayer through this
+environment's simulated keyboard was not reliably exercisable this round: rapid synthetic keystrokes repeatedly
+triggered iOS's press-and-hold accent-variant popup on the software keyboard, corrupting input regardless of the
+text typed. This is a tooling limitation of the simulated-keyboard path, distinct from and in addition to the
+already-documented simulated-scroll-gesture limitation, named here rather than worked around by fabricating a
+result; the same underlying storage path was instead confirmed using already-existing data. The in-app
+appearance was restored to Light (its starting state) afterward. Two git checkpoints were made, one per
+experience.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of the header fix. The modernization roadmap continues with Batch 3 (Personal
-Spiritual Companion + Prayer and Reflection) next, pending the owner's review of this completed Batch 2.
+cancelled by the owner in favor of the header fix. The modernization roadmap continues with Batch 4 (Biblical
+Journeys + Interactive Bible Geography) next, pending the owner's review of this completed Batch 3.

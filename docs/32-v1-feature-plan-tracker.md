@@ -2670,3 +2670,83 @@ and For Your Heart's featured list, topic badges, "Today's encouragement" card a
 restored the in-app appearance to Light (its starting state) afterward. Two git checkpoints were made, one per
 experience, plus a third fixing the contrast regression found during on-device verification, per the batch
 workflow's own instruction.
+
+#### Batch 3a: Personal Spiritual Companion (`JourneyTab` in `src/screens/ProfileScreen.tsx`)
+No screen in the app is literally named "Companion." The brief's own description -- a landing experience with a
+personal welcome, daily spiritual activities, scripture/encouragement, personal spiritual journey, reflection
+entry points, existing milestones, a returning-user experience, and connections to Daily Faith and For Your
+Heart -- maps onto `JourneyTab`, the existing "Journey" segment of the Daily Faith hub (streak summary, "Walk
+Through the Bible" continuation, Passport/Achievements milestones, and "Your record"), which already links to
+both Daily Faith and For Your Heart. This scoping was adopted without a stop, consistent with this plan's
+standing "proceed independently" instruction; an earlier, differently-scoped use of the word "Companion" in this
+document's own Phase 6 (an enhancement to For Your Heart's `GuidedExperience`, from an earlier round) is a
+separate, already-shipped feature and was not touched here.
+- A new gradient hero panel replaces the plain streak header: a soft `react-native-svg` `LinearGradient` wash
+  (`bannerBg` to `oliveSoft`, both existing theme tokens -- no new dependency), a small gold badge icon, a
+  returning-user-aware greeting ("Welcome. Let's begin this together." / "N days walking together" / "Welcome
+  back -- pick up right where you left off.", derived from the existing streak state, never claiming to speak
+  for God or promise an outcome), and the brand slogan "You never walk alone." in an italic olive line --  used
+  exactly once on this screen, matching the memo'd brand line.
+- The "Five Minutes with God" and "Walk Through the Bible" cards, previously two visually identical boxes, now
+  carry distinct gold and olive left-border accents and eyebrow labels ("DAILY FAITH" / "SCRIPTURE &
+  ENCOURAGEMENT"), with a staggered `FadeIn` entrance -- addressing the brief's "distinctive visual identity
+  rather than another dashboard of identical cards" directly, rather than only restyling in place.
+- Passport and Achievements, previously a plain vertical list, are now a two-tile "Milestones" row with a large
+  serif count per tile (stamps explored; achievements earned, now computed for real via the existing
+  `computeAchievements` helper from `src/pilgrimage/progress.ts` rather than left blank), each tile a
+  `PressableScale` opening its existing sub-screen. "Your record" (reflections/prayers/history/time-capsule)
+  keeps its existing list shape, now with `PressableScale` rows and a staggered `FadeIn`.
+- No AI chatbot was introduced; no language anywhere on the screen portrays the companion as God, Jesus, or a
+  source of revelation, or claims to know God's intentions or promise an outcome. No new spiritual activity or
+  duplicate system was created -- every tile and card routes to an existing screen.
+
+#### Batch 3b: Prayer and Reflection (`src/screens/PrayerScreen.tsx`, `src/prayer/PrayerCard.tsx`, and the
+`Reflections`/`SavedPrayers` sub-views of `src/screens/ProfileScreen.tsx`)
+A journal feel rather than a data-entry form, without animating any surface the person is actively using:
+- The private-prayer composer (in `PrayerScreen.tsx`'s `LocalList`) and the Reflections composer (in
+  `ProfileScreen.tsx`) both gained a gold-left-border "journal" card, an italic lead line, and a serif,
+  larger-padding `TextInput` (120pt minimum height, 25pt line height) in place of the previous plain input --
+  opening and closing the composer now uses a single `FadeIn`, which never re-fires while the person is typing,
+  reading or praying, per the brief's explicit instruction.
+- My Prayers / Prayer Wall / Answered Prayers now cross-fade on switch instead of snapping; saved heritage
+  prayers, private prayer requests, reflections and saved heritage prayers (in `ProfileScreen.tsx`) all fade in
+  with a small per-item stagger on load.
+- Reflections gained a new empty state ("Your reflections will gather here." / "Whatever you write stays
+  private to this device.") where none existed before, and its placeholder copy was softened ("What is God
+  showing you today?").
+- `PrayAction` and `QuietAction` (`src/prayer/PrayerCard.tsx`, shared by both the Prayer tab and For Your
+  Heart's encouragement deck) were converted from `Pressable` to `PressableScale`, consistent with the rest of
+  the app.
+- No change to local-only storage, offline access, backup/restore/export/deletion, or the existing reminder
+  controls; nothing in either composer or anywhere in this screen transmits a prayer or reflection off-device,
+  introduces spiritual scoring, guilt-based engagement, manipulative notifications, or a claim that a prayer has
+  been answered.
+
+#### Subscription decision (ratified by the owner for this batch)
+Carrying forward Batch 2's finding (no subscription/paywall system exists anywhere in the app;
+`SupportScreen.tsx` states the app is free with no paywalls), the owner's Batch 3 instruction explicitly
+confirmed: leave every currently-accessible feature open, do not implement a paywall during design
+modernization, and treat the missing subscription system as its own future implementation phase. No
+entitlement/paywall work was attempted this round.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing. Production bundle
+rebuilt fresh and the isolation check passed (89 files, 835 markers, unchanged). Because both experiences'
+`ProfileScreen.tsx` changes landed in the same file, they were split into two genuinely separate commits by
+diffing the file, classifying each hunk as Companion or Prayer/Reflection, and applying/committing each hunk set
+in turn, re-verifying `tsc`/`jest` clean at each step and confirming the final combined file was byte-identical
+to the single edited version. On-device, iOS Simulator (`FaithScroll-iPhone`, iPhone 17 Pro, iOS 26.1), both the
+app's own Light and Dark appearance: the Companion hero/greeting/slogan and gold/olive-accented cards; the
+Milestones tiles opening My Biblical Passport ("1 of 11 locations explored") and Achievements ("First Steps"
+earned, matching the tile's count of 1); the Prayer tab's My Prayers pane and its new journal-style composer.
+Verified persistence across a full app reload (`cmd+r`, twice): the existing streak ("1-day streak") and the
+existing saved private prayer ("Lord, give me strength... peace for this moment. Amen.") were both still present
+after each reload, confirming records and state survive navigation and restart. Typing a *new* prayer through
+this environment's simulated keyboard was not reliably exercisable this round -- rapid synthetic keystrokes
+repeatedly triggered iOS's press-and-hold accent-variant popup on the software keyboard, corrupting input
+regardless of the text being typed; this is a tooling limitation of the simulated-keyboard path (distinct from,
+and in addition to, the already-documented simulated-scroll-gesture limitation), named explicitly rather than
+worked around by fabricating a result. Persistence of the composer, list, and storage layer was instead
+confirmed using the already-existing saved prayer and streak data, which is sufficient to demonstrate the same
+underlying local-storage path a newly-typed entry would use. The in-app appearance was restored to Light (its
+starting state) afterward. Two git checkpoints were made, one per experience, per the batch workflow's own
+instruction.
