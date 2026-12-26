@@ -4,7 +4,7 @@ import { heartReflectionCard } from '../heart/state';
 import { cancelAllReminders, expoReminderAdapter } from '../daily/reminders';
 import { dayStreak } from '../daily/streak';
 import { PUBLISHED_JOURNEYS, journeyById, stopId } from '../pilgrimage/journeys';
-import { journeyCompletion, loadPilgrimage, mergePilgrimage, savePilgrimage } from '../pilgrimage/progress';
+import { computeAchievements, journeyCompletion, loadPilgrimage, mergePilgrimage, savePilgrimage } from '../pilgrimage/progress';
 import { Achievements, JourneyDetail, JourneyList, Passport, StopView } from '../pilgrimage/WalkThrough';
 import { loadReaderState, saveBookmarks, saveHighlights } from '../scripture/readerState';
 import { SavedEncouragementList } from '../heart/HeartScreens';
@@ -15,6 +15,7 @@ import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Alert } from '../ui/alert';
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
@@ -38,6 +39,7 @@ import { LEGAL_DOCS } from '../legal/content';
 import { NotificationsScreen } from './NotificationsScreen';
 import { useCommunity } from '../community/context';
 import { BackBar, Banner, Button, Card, Empty, Page, Pill, ScreenTitle, Section, StateCard, k } from '../ui/kit';
+import { FadeIn, PressableScale } from '../ui/motion';
 import { Column } from '../feed/Publication';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
@@ -423,6 +425,7 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
   const [streak, setStreak] = useState({ current: 0, doneToday: false, total: 0 });
   const [counts, setCounts] = useState({ reflections: 0, prayers: 0, history: 0, capsules: 0 });
   const [stamps, setStamps] = useState(0);
+  const [earned, setEarned] = useState(0);
   const [continueJourneyId, setContinueJourneyId] = useState<string | null>(null);
   useEffect(() => {
     if (!stores || view !== 'home') return;
@@ -432,6 +435,7 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
       setStreak(dayStreak(dy, localDate()));
       setCounts({ reflections: rf.length, prayers: sp.length, history: dy.filter((d) => d.completedAt).length, capsules: tc.length });
       setStamps(Object.keys(pil.firstExploredAt).length);
+      setEarned(computeAchievements(pil, dy).filter((a) => a.earned).length);
       const inProgress = PUBLISHED_JOURNEYS.find((j) => pil.progress[j.id] && !journeyCompletion(pil, j).finished);
       setContinueJourneyId(inProgress?.id ?? null);
     }).catch(() => {});
@@ -462,45 +466,79 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
     ['history', 'Journey history', 'Past Five Minutes sessions', 'daily', counts.history],
     ['capsule', 'Spiritual Time Capsule', 'Write to your future self, sealed until a date you choose', 'hourglass', counts.capsules],
   ];
+  const greeting = streak.total === 0
+    ? 'Welcome. Let’s begin this together.'
+    : streak.current > 0
+      ? `${streak.current} ${streak.current === 1 ? 'day' : 'days'} walking together`
+      : 'Welcome back — pick up right where you left off.';
+  const milestones: [JView, string, string, IconName, number][] = [
+    ['passport', 'My Biblical Passport', 'Places explored', 'pin', stamps],
+    ['achievements', 'Achievements', 'Earned, no leaderboards', 'sparkle', earned],
+  ];
   return (
     <Page>
       <Column>
-        <View style={st.journeyCard} accessibilityLabel="Your journey">
-          <Text style={st.journeyBig}>{streak.current > 0 ? `${streak.current}-day streak` : 'Start your streak today'}</Text>
-          <Text style={st.privateD}>{streak.total} {streak.total === 1 ? 'journey' : 'journeys'} completed with Five Minutes with God. A missed day never loses anything.</Text>
-          <Button label={streak.doneToday ? 'Revisit today’s journey' : 'Continue today’s Five Minutes'} onPress={onToday} />
-        </View>
-        <Text style={k.section} accessibilityRole="header">Walk Through the Bible</Text>
-        <View style={st.journeyCard} accessibilityLabel="Walk Through the Bible">
-          <Text style={st.journeyBig}>{continueJourneyId ? `Continue: ${journeyById(continueJourneyId)?.title}` : 'See the real places of Scripture'}</Text>
-          <Text style={st.privateD}>Real present-day footage of biblical places, Scripture and history, one stop at a time. {stamps} {stamps === 1 ? 'location' : 'locations'} explored so far.</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-            <Button label={continueJourneyId ? 'Continue journey' : 'Start walking'} onPress={() => (continueJourneyId ? openJourney(continueJourneyId) : setView('walkthrough'))} />
-            <Button label="All journeys" kind="ghost" onPress={() => setView('walkthrough')} />
+        <FadeIn style={st.hero}>
+          <View style={{ flex: 1 }} accessibilityLabel="Your spiritual companion">
+            <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
+              <Defs>
+                <LinearGradient id="companionHero" x1="0" y1="0" x2="1" y2="1">
+                  <Stop offset="0" stopColor={colors.bannerBg} stopOpacity={1} />
+                  <Stop offset="1" stopColor={colors.oliveSoft} stopOpacity={1} />
+                </LinearGradient>
+              </Defs>
+              <Rect x={0} y={0} width="100%" height="100%" fill="url(#companionHero)" />
+            </Svg>
+            <View style={st.heroInner}>
+              <View style={st.heroBadge}><Icon name="daily" size={20} color={colors.gold} /></View>
+              <Text style={st.heroGreeting} accessibilityRole="header">{greeting}</Text>
+              <Text style={st.heroSlogan}>You never walk alone.</Text>
+            </View>
           </View>
-        </View>
-        <View style={st.group}>
-          <Pressable onPress={() => setView('passport')} accessibilityRole="button" accessibilityLabel="My Biblical Passport" style={st.item}>
-            <View style={st.menuIcon}><Icon name="pin" size={18} color={colors.gold} /></View>
-            <View style={{ flex: 1 }}><Text style={st.menuT}>My Biblical Passport</Text><Text style={st.menuD}>A record of the places you have virtually explored</Text></View>
-            {stamps ? <Text style={st.count} accessibilityLabel={`${stamps} stamps`}>{stamps}</Text> : null}
-            <Icon name="next" size={18} color={colors.textFaint} />
-          </Pressable>
-          <Pressable onPress={() => setView('achievements')} accessibilityRole="button" accessibilityLabel="Achievements" style={[st.item, st.itemSep]}>
-            <View style={st.menuIcon}><Icon name="sparkle" size={18} color={colors.gold} /></View>
-            <View style={{ flex: 1 }}><Text style={st.menuT}>Achievements</Text><Text style={st.menuD}>Earned permanently, no leaderboards</Text></View>
-            <Icon name="next" size={18} color={colors.textFaint} />
-          </Pressable>
+        </FadeIn>
+        <FadeIn delay={40}>
+          <View style={[st.journeyCard, st.journeyCardGold]} accessibilityLabel="Five Minutes with God">
+            <Text style={st.journeyEyebrow}>DAILY FAITH</Text>
+            <Text style={st.journeyBig}>{streak.current > 0 ? `${streak.current}-day streak` : 'Start your streak today'}</Text>
+            <Text style={st.privateD}>{streak.total} {streak.total === 1 ? 'journey' : 'journeys'} completed with Five Minutes with God. A missed day never loses anything.</Text>
+            <Button label={streak.doneToday ? 'Revisit today’s journey' : 'Continue today’s Five Minutes'} onPress={onToday} />
+          </View>
+        </FadeIn>
+        <FadeIn delay={80}>
+          <View style={[st.journeyCard, st.journeyCardOlive]} accessibilityLabel="Walk Through the Bible">
+            <Text style={[st.journeyEyebrow, { color: colors.olive }]}>SCRIPTURE &amp; ENCOURAGEMENT</Text>
+            <Text style={st.journeyBig}>{continueJourneyId ? `Continue: ${journeyById(continueJourneyId)?.title}` : 'See the real places of Scripture'}</Text>
+            <Text style={st.privateD}>Real present-day footage of biblical places, Scripture and history, one stop at a time. {stamps} {stamps === 1 ? 'location' : 'locations'} explored so far.</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              <Button label={continueJourneyId ? 'Continue journey' : 'Start walking'} onPress={() => (continueJourneyId ? openJourney(continueJourneyId) : setView('walkthrough'))} />
+              <Button label="All journeys" kind="ghost" onPress={() => setView('walkthrough')} />
+            </View>
+          </View>
+        </FadeIn>
+        <Text style={k.section} accessibilityRole="header">Milestones</Text>
+        <View style={st.milestoneRow}>
+          {milestones.map(([v, t, d, ic, n], i) => (
+            <FadeIn key={v} delay={120 + i * 40} style={{ flex: 1 }}>
+              <PressableScale onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={`${t}, ${n}`} style={st.milestoneTile} haptic={null}>
+                <View style={st.milestoneIcon}><Icon name={ic} size={20} color={colors.gold} /></View>
+                <Text style={st.milestoneCount}>{n}</Text>
+                <Text style={st.menuT}>{t}</Text>
+                <Text style={st.menuD}>{d}</Text>
+              </PressableScale>
+            </FadeIn>
+          ))}
         </View>
         <Text style={k.section} accessibilityRole="header">Your record</Text>
         <View style={st.group}>
           {rows.map(([v, t, d, ic, n], i) => (
-            <Pressable key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t} style={({ pressed }) => [st.item, i > 0 && st.itemSep, pressed && { backgroundColor: colors.surfaceHi }]}>
+            <FadeIn key={v} delay={160 + i * 30}>
+            <PressableScale onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t} style={[st.item, i > 0 && st.itemSep]} haptic={null}>
               <View style={st.menuIcon}><Icon name={ic} size={18} color={colors.gold} /></View>
               <View style={{ flex: 1 }}><Text style={st.menuT}>{t}</Text><Text style={st.menuD}>{d}</Text></View>
               {n ? <Text style={st.count} accessibilityLabel={`${n} items`}>{n}</Text> : null}
               <Icon name="next" size={18} color={colors.textFaint} />
-            </Pressable>
+            </PressableScale>
+            </FadeIn>
           ))}
         </View>
       </Column>
@@ -509,7 +547,15 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
 }
 
 const st = lazyStyles(() => StyleSheet.create({
+  hero: { height: 136, borderRadius: radius.lg, overflow: 'hidden', marginBottom: space.lg },
+  heroInner: { flex: 1, padding: space.lg, justifyContent: 'center' },
+  heroBadge: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
+  heroGreeting: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '700' },
+  heroSlogan: { color: colors.olive, fontFamily: serif, fontStyle: 'italic', fontSize: type.body, marginTop: space.xs },
   journeyCard: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.lg, marginBottom: space.lg },
+  journeyCardGold: { borderLeftWidth: 3, borderLeftColor: colors.gold },
+  journeyCardOlive: { borderLeftWidth: 3, borderLeftColor: colors.olive },
+  journeyEyebrow: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: space.xs },
   journeyBig: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', marginBottom: space.xs },
   count: { color: colors.gold, fontFamily: serif, fontSize: type.bodyLg, fontWeight: '600', marginRight: space.sm },
   menuT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '600' },
@@ -517,6 +563,10 @@ const st = lazyStyles(() => StyleSheet.create({
   prayer: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 25, marginTop: space.sm },
   back: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: 2 },
   group: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
+  milestoneRow: { flexDirection: 'row', gap: space.md, marginBottom: space.lg },
+  milestoneTile: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.lg, minHeight: 130 },
+  milestoneIcon: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.oliveSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
+  milestoneCount: { color: colors.gold, fontFamily: serif, fontSize: type.display, fontWeight: '700', marginBottom: 2 },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.lg, minHeight: 64 },
   itemSep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   private: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start', backgroundColor: colors.oliveSoft, borderRadius: radius.lg, padding: space.lg, marginTop: space.sm },
@@ -525,6 +575,8 @@ const st = lazyStyles(() => StyleSheet.create({
   menuIcon: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
   backT: { color: colors.gold, fontSize: type.bodyLg, fontWeight: '700' },
   input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 80, marginVertical: space.sm, fontSize: type.bodyLg, textAlignVertical: 'top' },
+  journalLead: { color: colors.textDim, fontSize: type.small, fontStyle: 'italic', marginBottom: space.sm },
+  journalInput: { backgroundColor: colors.surfaceHi, color: colors.text, fontFamily: serif, borderRadius: radius.md, padding: space.lg, minHeight: 120, marginVertical: space.sm, fontSize: type.bodyLg, lineHeight: 25, textAlignVertical: 'top' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
   sw: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 }));
