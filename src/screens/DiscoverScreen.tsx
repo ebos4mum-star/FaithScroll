@@ -1,15 +1,15 @@
 import { useBackHandler } from '../state/back';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import type { Post } from '../types';
+import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { Animated, AppState, Easing, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import type { Post, HistoricalAsset } from '../types';
 import { getStores } from '../db/open';
 import { POSTS } from '../data/posts';
-import { buildFacets, destinationPhoto, postsFor, searchCatalog, FACET_LABEL, FACET_ORDER, type FacetKind } from '../discover';
+import { buildFacets, destinationPhoto, postsFor, searchCatalog, FACET_LABEL, FACET_ORDER, type FacetKind, type FacetValue } from '../discover';
 import { usableCoverImage } from '../content/coverImage';
 import { BottomSheet, Button, Cover, Eyebrow, Pill, Section, StateCard } from '../ui/kit';
 import { AssetImage, AttributionLine } from '../footprints/AssetImage';
 import { Icon } from '../ui/Icon';
-import { FadeIn, PressableScale, useSlidingIndicator } from '../ui/motion';
+import { FadeIn, PressableScale, useReducedMotion, useSlidingIndicator } from '../ui/motion';
 import { colors, lazyStyles, serif, radius, space, type } from '../theme';
 import { InfoSheet, type SheetKind } from '../feed/Sheets';
 import { ScriptureExplorer } from '../scripture/Explorer';
@@ -22,12 +22,44 @@ import { useCommunity } from '../community/context';
 import { FootprintsHome } from '../footprints/FootprintsHome';
 import { useCollapsibleNavScroll } from '../nav/scrollNav';
 import { AssetDetail } from '../footprints/AssetDetail';
-import type { HistoricalAsset } from '../types';
 import { LifeHome } from '../life/LifeHome';
 import { HeritageHome } from '../heritage/HeritageHome';
 import { GeoMapScreen } from '../geo/GeoMapScreen';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
+
+/** Pauses ambient (non-gesture-driven) decorative motion -- the hero's slow light sweep, the exploration
+ *  tiles' loops -- the moment the app backgrounds, same `AppState` pattern reimplemented locally, un-exported,
+ *  in `CapsuleArt.tsx`, `PlusArt.tsx` and `OnboardingFlow.tsx`. */
+function useAppIsActive(): boolean {
+  const activeRef = useRef(AppState.currentState === 'active');
+  const [, bump] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => { activeRef.current = s === 'active'; bump(); });
+    return () => sub.remove();
+  }, []);
+  return activeRef.current;
+}
+
+/** A quiet spring entrance (opacity + a slight scale/rise) for content that replaces itself in place -- the
+ *  destination-detail surface opening (brief §1C) and the collections grid re-rendering for a new facet kind
+ *  (§1E) -- keyed so React remounts, and therefore re-triggers, it on every genuine change. Instant under
+ *  Reduce Motion. */
+function ExpandIn({ children, k }: { children: React.ReactNode; k: string }) {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduced) { v.setValue(1); return; }
+    v.setValue(0);
+    Animated.spring(v, { toValue: 1, friction: 9, tension: 60, useNativeDriver: true }).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [k, reduced]);
+  return (
+    <Animated.View key={k} style={{ opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>
+      {children}
+    </Animated.View>
+  );
+}
 
 export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active = true, onOpenJourney }: { onOpenPost: (postId: string) => void; initial?: { reference: string; nonce: number } | null; onInitialConsumed?: () => void; active?: boolean; onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
   const [passage, setPassage] = useState<Passage | null>(() => (initial ? parseRef(initial.reference) : null));
@@ -39,6 +71,25 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   const [openAsset, setOpenAsset] = useState<HistoricalAsset | null>(null);
   const { community } = useCommunity();
   const navScroll = useCollapsibleNavScroll();
+  const reducedMotion = useReducedMotion();
+  const appActive = useAppIsActive();
+  const heroScrollY = useRef(new Animated.Value(0)).current;
+  // `navScroll` is a fresh object every render (`useCollapsibleNavScroll()` doesn't memoize it), so its own
+  // `onScroll` is captured via a ref read at call time, not as a `listener` dependency -- avoiding a new
+  // `Animated.event` (and so a new native-side scroll subscription) on every render.
+  const navScrollOnScrollRef = useRef(navScroll.onScroll);
+  navScrollOnScrollRef.current = navScroll.onScroll;
+  // A native-driven `Animated.event` must be given to the ScrollView as the whole `onScroll` prop (via its own
+  // `listener` option for the extra JS-side logic) rather than invoked manually from inside a separate plain
+  // callback -- calling it that way was the actual source of a real, reproducible "Object is not a function"
+  // crash caught on-device this round (confirmed via a temporary stack-trace capture: it threw inside RN's own
+  // `_handleScroll`, which does not expect `onScroll` to be a plain wrapper function when a native-driven event
+  // is involved).
+  const onScroll = useRef(Animated.event([{ nativeEvent: { contentOffset: { y: heroScrollY } } }], {
+    useNativeDriver: true,
+    listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => navScrollOnScrollRef.current(e),
+  })).current;
+  const [centerDest, setCenterDest] = useState(0);
   const [repo, setRepo] = useState<Repository | null>(null);
   useEffect(() => { getStores().then((s) => setRepo(s.repo)).catch(() => {}); }, []);
   // Audit PR-02: the request is applied once and then cleared, so it can never replay over the person's own searching.
@@ -102,12 +153,16 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled" onScroll={navScroll.onScroll} onScrollEndDrag={navScroll.onScrollEndDrag} onMomentumScrollEnd={navScroll.onMomentumScrollEnd} scrollEventThrottle={navScroll.scrollEventThrottle}>
-        <FadeIn k="discover-hero">
-          <Text style={st.heroEyebrow}>DISCOVER</Text>
-          <Text style={st.heroTitle}>Walk the Land of Scripture</Text>
-          <Text style={st.heroSubtitle}>Real places, real history, real faith — explored one story at a time.</Text>
-        </FadeIn>
+      <Animated.ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled" onScroll={onScroll} onScrollEndDrag={navScroll.onScrollEndDrag} onMomentumScrollEnd={navScroll.onMomentumScrollEnd} scrollEventThrottle={navScroll.scrollEventThrottle}>
+        {!passage && !q.trim() && featured.length > 0 ? (
+          <DiscoverHero destination={featured[Math.min(centerDest, featured.length - 1)]} scrollY={heroScrollY} reduced={reducedMotion} running={appActive && active} />
+        ) : (
+          <FadeIn k="discover-hero">
+            <Text style={st.heroEyebrow}>DISCOVER</Text>
+            <Text style={st.heroTitle}>Walk the Land of Scripture</Text>
+            <Text style={st.heroSubtitle}>Real places, real history, real faith — explored one story at a time.</Text>
+          </FadeIn>
+        )}
         <View style={st.searchWrap}>
           <Icon name="search" size={18} color={colors.textDim} />
           <TextInput value={q} onChangeText={(t) => { setQ(t); setValue(null); }} placeholder="Search places, people, Scripture, topics…" placeholderTextColor={colors.textFaint} style={st.search} accessibilityLabel="Search Discover" autoCorrect={false} />
@@ -116,15 +171,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
         {!passage && !q.trim() && featured.length > 0 && (
           <View style={{ marginTop: space.lg }}>
             <Text style={st.sectionLabel}>Featured Destinations</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md, paddingRight: space.lg, paddingBottom: space.xs }}>
-              {featured.map(({ f, photo }, i) => (
-                <FadeIn key={f.value} k={f.value} delay={i * 70} style={{ width: 216 }}>
-                  <Cover image={photo} title={f.value} eyebrow="Featured" meta={`${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`} height={190}
-                    a11y={`${f.value}, featured destination, ${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`}
-                    onPress={() => { setKind('location'); setValue(f.value); }} />
-                </FadeIn>
-              ))}
-            </ScrollView>
+            <DestinationCarousel items={featured} width={width - space.lg * 2} reduced={reducedMotion} onCenterChange={setCenterDest} onOpen={(v) => { setKind('location'); setValue(v); }} />
           </View>
         )}
 
@@ -133,17 +180,13 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
             <Text style={st.sectionLabel}>Explore</Text>
             <View style={st.exploreGrid}>
               {[
-                { key: 'footprints', icon: 'history' as const, title: 'Footprints of History', body: 'Authentic photographs, artifacts, manuscripts and maps', bg: colors.gold, fg: colors.onGold, fgDim: colors.onGold, onPress: () => setFootprints(true), a11y: 'Open Footprints of History: authentic photographs, artifacts, manuscripts and maps' },
-                { key: 'life', icon: 'scripture' as const, title: 'Life in Bible Times', body: 'Marriage, food, work, worship and 16 more everyday topics', bg: colors.oliveSoft, fg: colors.text, fgDim: colors.olive, onPress: () => setLifeTimes(true), a11y: 'Open Life in Bible Times: what everyday life looked like' },
-                { key: 'heritage', icon: 'globe' as const, title: 'Christianity Around the World', body: 'How the church spread across Africa, Asia, Europe and the Americas', bg: colors.bannerBg, fg: colors.text, fgDim: colors.dawn, onPress: () => setHeritageWorld(true), a11y: 'Open Christianity Around the World' },
-                { key: 'geo', icon: 'pin' as const, title: 'Interactive Bible Geography', body: 'A map of real places, confirmed, traditional and disputed alike', bg: colors.surfaceHi, fg: colors.text, fgDim: colors.gold, onPress: () => setGeoMap(true), a11y: 'Open Interactive Bible Geography: a map of real biblical places' },
-              ].map((t, i) => (
-                <FadeIn key={t.key} delay={i * 50} style={{ width: '50%', padding: space.xs }}>
-                  <PressableScale onPress={t.onPress} accessibilityRole="button" accessibilityLabel={t.a11y} style={[st.tile, { backgroundColor: t.bg }]}>
-                    <Icon name={t.icon} size={22} color={t.fgDim} />
-                    <Text style={[st.tileTitle, { color: t.fg }]}>{t.title}</Text>
-                    <Text style={[st.tileBody, { color: t.fg, opacity: 0.8 }]} numberOfLines={3}>{t.body}</Text>
-                  </PressableScale>
+                { key: 'footprints', icon: 'history' as const, decor: 'layers' as const, title: 'Footprints of History', body: 'Authentic photographs, artifacts, manuscripts and maps', bg: colors.gold, fg: colors.onGold, fgDim: colors.onGold, onPress: () => setFootprints(true), a11y: 'Open Footprints of History: authentic photographs, artifacts, manuscripts and maps' },
+                { key: 'life', icon: 'scripture' as const, decor: 'reveal' as const, title: 'Life in Bible Times', body: 'Marriage, food, work, worship and 16 more everyday topics', bg: colors.oliveSoft, fg: colors.text, fgDim: colors.olive, onPress: () => setLifeTimes(true), a11y: 'Open Life in Bible Times: what everyday life looked like' },
+                { key: 'heritage', icon: 'globe' as const, decor: 'spin' as const, title: 'Christianity Around the World', body: 'How the church spread across Africa, Asia, Europe and the Americas', bg: colors.bannerBg, fg: colors.text, fgDim: colors.dawn, onPress: () => setHeritageWorld(true), a11y: 'Open Christianity Around the World' },
+                { key: 'geo', icon: 'pin' as const, decor: 'rings' as const, title: 'Interactive Bible Geography', body: 'A map of real places, confirmed, traditional and disputed alike', bg: colors.surfaceHi, fg: colors.text, fgDim: colors.gold, onPress: () => setGeoMap(true), a11y: 'Open Interactive Bible Geography: a map of real biblical places' },
+              ].map(({ key, ...t }, i) => (
+                <FadeIn key={key} delay={i * 50} style={{ width: '50%', padding: space.xs }}>
+                  <ExploreTile {...t} running={appActive && active && !reducedMotion} />
                 </FadeIn>
               ))}
             </View>
@@ -170,6 +213,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
           <>
             <FacetTabs kind={kind} onKind={(f) => { setKind(f); setValue(null); }} />
             {shown ? (
+              <ExpandIn k={`${kind}:${value}`}>
               <Section title={`${FACET_LABEL[kind]} › ${value}`}>
                 {valuePhoto && (
                   <View style={{ marginBottom: space.md }}>
@@ -187,7 +231,9 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
                 ))}
                 {shown.map((p) => <PostRow key={p.id} post={p} watched={watchedIds.has(p.id)} viewedOnly={viewedOnlyIds.has(p.id)} onPress={() => onOpenPost(p.id)} />)}
               </Section>
+              </ExpandIn>
             ) : (
+              <ExpandIn k={`collections:${kind}`}>
               <>
               <Section title={`Collections · ${FACET_LABEL[kind]}`}>
                 <View style={st.grid}>
@@ -206,6 +252,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
               </Section>
               {kind === 'scripture' && <BibleBooks onPick={(book) => setPassage({ book })} />}
               </>
+              </ExpandIn>
             )}
             <Section title="Stories to explore">
               <View style={st.grid}>
@@ -229,13 +276,210 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
             </Section>
           </>
         )}
-      </ScrollView>
+      </Animated.ScrollView>
       <NoteSheet post={null} passage={noteFor} repo={repo} onClose={() => setNoteFor(null)} onChanged={() => {}} />
       <InfoSheet allPosts={posts} onOpenPost={onOpenPost} onPassageNote={(reference, post) => { setSheet(null); setNoteFor({ reference, post }); }} post={sheet?.post ?? null} kind={sheet?.kind ?? 'heritage'} onClose={() => setSheet(null)} onKind={(kd) => setSheet((s) => (s ? { ...s, kind: kd } : s))} onNote={() => { const id = sheet?.post.id; setSheet(null); if (id) onOpenPost(id); }} onOpenJourney={onOpenJourney} onOpenHistoricalAsset={(a) => setOpenAsset(a)} />
       <BottomSheet visible={!!openAsset} onClose={() => setOpenAsset(null)} title={openAsset?.title ?? ''} tall>
         {openAsset && <AssetDetail asset={openAsset} onOpenScripture={(ref) => { setOpenAsset(null); setSheet(null); const p = parseRef(ref); if (p) setPassage(p); }} />}
       </BottomSheet>
     </View>
+  );
+}
+
+const HERO_H = 260;
+
+/**
+ * A cinematic photographic banner (brief §1A) using the destination currently centered in the carousel below
+ * it -- so one gesture (browsing the carousel) drives two coordinated effects, rather than a separate
+ * auto-rotation competing for the same attention. Cross-fades between destinations' photos (never fabricated
+ * scenery -- always the same rights-cleared `destinationPhoto` the rest of Discover already uses), parallaxes
+ * and compresses as the outer page scrolls (hero compression, §1F), and carries one gentle, paused-when-
+ * inactive light sweep. A literal animated `height` is deliberately avoided (the native animated module
+ * rejects it, the same class of bug fixed twice already in this project) -- the container's height is fixed
+ * and the *perceived* compression comes entirely from the photo's own scale/translate and the text's fade.
+ */
+function DiscoverHero({ destination, scrollY, reduced, running }: { destination: { f: FacetValue; photo: { url: string; alt: string; credit: string } }; scrollY: Animated.Value; reduced: boolean; running: boolean }) {
+  const cross = useRef(new Animated.Value(1)).current;
+  const prevPhoto = useRef(destination.photo.url);
+  const [prevUrl, setPrevUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (destination.photo.url === prevPhoto.current) return;
+    setPrevUrl(prevPhoto.current);
+    prevPhoto.current = destination.photo.url;
+    cross.setValue(0);
+    if (reduced) { cross.setValue(1); return; }
+    Animated.timing(cross, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [destination.photo.url, cross, reduced]);
+
+  // One-shot entrance on first mount (coordinated headline reveal, §1A), independent of the scroll-linked fade below.
+  const entrance = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  useEffect(() => { Animated.timing(entrance, { toValue: 1, duration: reduced ? 0 : 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [entrance, reduced]);
+
+  // Memoized on the stable `scrollY`/`entrance` refs and `reduced`, never on `destination` (which changes on
+  // every carousel scroll frame): recreating this composed Animated node graph (`multiply`/`add` over nested
+  // interpolations) on every one of those re-renders was the source of a real, intermittent "Object is not a
+  // function" runtime error caught on-device -- rebuilding and re-attaching it that often raced with React
+  // Native's own native-driver bookkeeping. Building it once and reusing it fixed the crash outright.
+  const { photoScale, photoY, textOpacity, textY } = useMemo(() => ({
+    photoScale: scrollY.interpolate({ inputRange: [-120, 0, HERO_H], outputRange: [1.25, 1, 1.12], extrapolate: 'clamp' }),
+    photoY: scrollY.interpolate({ inputRange: [0, HERO_H], outputRange: [0, HERO_H * 0.3], extrapolate: 'clamp' }),
+    textOpacity: Animated.multiply(entrance, scrollY.interpolate({ inputRange: [0, 90], outputRange: [1, 0], extrapolate: 'clamp' })),
+    textY: Animated.add(entrance.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }), scrollY.interpolate({ inputRange: [0, 90], outputRange: [0, -16], extrapolate: 'clamp' })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [scrollY, entrance]);
+
+  const glow = useRef(new Animated.Value(0.6)).current;
+  useEffect(() => {
+    if (!running) return;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(glow, { toValue: 1, duration: 3400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(glow, { toValue: 0.6, duration: 3400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [running, glow]);
+
+  return (
+    <View style={st.heroWrap}>
+      {prevUrl && <Image source={{ uri: prevUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />}
+      <Animated.Image source={{ uri: destination.photo.url }} style={[StyleSheet.absoluteFill, { opacity: cross, transform: [{ scale: photoScale }, { translateY: photoY }] }]} resizeMode="cover" accessibilityLabel={destination.photo.alt} />
+      <Animated.View pointerEvents="none" style={[st.heroGlow, { opacity: glow }]} />
+      <View style={st.heroShade} pointerEvents="none" />
+      <Animated.View style={[st.heroText, { opacity: textOpacity, transform: [{ translateY: textY }] }]}>
+        <Text style={st.heroEyebrowOnPhoto}>DISCOVER</Text>
+        <Text style={st.heroTitleOnPhoto}>Walk the Land of Scripture</Text>
+        <Text style={st.heroDestOnPhoto}>{destination.f.value}</Text>
+      </Animated.View>
+    </View>
+  );
+}
+
+const CARD_W = 216;
+const CARD_GAP = 16;
+const SNAP = CARD_W + CARD_GAP;
+
+/** One carousel card, its three scroll-linked interpolations memoized on `[scrollX, index, reduced]` -- the
+ *  same fix as `DiscoverHero`'s, applied per-card here: left un-memoized, every one of these was rebuilt on
+ *  every parent re-render the carousel's own scroll listener triggers, which was the source of the "Object is
+ *  not a function" runtime error caught during this round's on-device verification. `React.memo` additionally
+ *  skips re-rendering a card at all when none of its own props actually changed. */
+const CarouselCard = React.memo(function CarouselCard({ f, photo, index, scrollX, reduced, onOpen }: { f: FacetValue; photo: { url: string; alt: string; credit: string }; index: number; scrollX: Animated.Value; reduced: boolean; onOpen: (value: string) => void }) {
+  const { scale, rotateY, opacity } = useMemo(() => {
+    const center = index * SNAP;
+    const inputRange = [center - SNAP, center, center + SNAP];
+    return reduced
+      ? { scale: 1, rotateY: '0deg', opacity: 1 }
+      : {
+          scale: scrollX.interpolate({ inputRange, outputRange: [0.86, 1, 0.86], extrapolate: 'clamp' }),
+          rotateY: scrollX.interpolate({ inputRange, outputRange: ['14deg', '0deg', '-14deg'], extrapolate: 'clamp' }),
+          opacity: scrollX.interpolate({ inputRange, outputRange: [0.55, 1, 0.55], extrapolate: 'clamp' }),
+        };
+  }, [scrollX, index, reduced]);
+  const onPress = useCallback(() => onOpen(f.value), [onOpen, f.value]);
+  return (
+    <Animated.View style={{ width: CARD_W, opacity, transform: [{ perspective: 800 }, { scale }, { rotateY }] }}>
+      <Cover image={photo} title={f.value} eyebrow="Featured" meta={`${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`} height={190}
+        a11y={`${f.value}, featured destination, ${f.postIds.length} ${f.postIds.length === 1 ? 'story' : 'stories'}`}
+        onPress={onPress} />
+    </Animated.View>
+  );
+});
+
+/**
+ * A center-focused, gesture-responsive destination carousel (brief §1B): native momentum + snap provide the
+ * settling ("spring-based settling" read as native deceleration + snap, rather than a bespoke spring-physics
+ * scroll loop -- no new gesture/animation dependency, per the brief's own "avoid unnecessary dependencies").
+ * Every card continuously scales, tilts (a perspective `rotateY`, the same technique as the Plus membership
+ * card's gesture tilt) and dims as it leaves center, so the whole row reads as one continuous, depth-layered
+ * motion rather than a row of independent static cards.
+ */
+function DestinationCarousel({ items, width, reduced, onCenterChange, onOpen }: { items: { f: FacetValue; photo: { url: string; alt: string; credit: string } }[]; width: number; reduced: boolean; onCenterChange: (i: number) => void; onOpen: (value: string) => void }) {
+  const scrollX = useRef(new Animated.Value(0)).current;
+  // Measured, not computed from the window width: this row sits inside a `Section`/padded ancestor whose own
+  // horizontal insets are not all visible to this component, and a geometry mismatch between the computed and
+  // actual rendered width was caught on-device as exactly this -- the carousel visually settled on one
+  // destination while the Hero above it, reading the same numeric index, showed a different one, because the
+  // assumed `inset` did not match where the ScrollView's snap points actually landed.
+  const [measuredWidth, setMeasuredWidth] = useState(width);
+  const inset = Math.max(0, (measuredWidth - CARD_W) / 2);
+  const onCenterChangeRef = useRef(onCenterChange);
+  onCenterChangeRef.current = onCenterChange;
+  // Only reports a change (and so only re-renders the parent, which re-paints the Hero) when the rounded
+  // index actually moves, rather than on every one of this scroll handler's many per-second callbacks while
+  // dragging -- the brief's own "no unnecessary per-frame React updates" (§4), and the fix for a crash this
+  // round caught on-device (see `DiscoverHero`'s comment) that excessive re-rendering during a drag triggered.
+  const lastIndex = useRef(0);
+  const onScroll = useRef(Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
+    useNativeDriver: true,
+    listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const i = Math.max(0, Math.min(items.length - 1, Math.round(e.nativeEvent.contentOffset.x / SNAP)));
+      if (i !== lastIndex.current) { lastIndex.current = i; onCenterChangeRef.current(i); }
+    },
+  })).current;
+
+  return (
+    <View onLayout={(e) => setMeasuredWidth(e.nativeEvent.layout.width)}>
+      <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={SNAP} snapToAlignment="start" onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: inset, paddingBottom: space.xs, gap: CARD_GAP }}>
+        {items.map(({ f, photo }, i) => (
+          <CarouselCard key={f.value} f={f} photo={photo} index={i} scrollX={scrollX} reduced={reduced} onOpen={onOpen} />
+        ))}
+      </Animated.ScrollView>
+      <View style={st.carouselDots} pointerEvents="none">
+        {items.map((it, i) => {
+          const center = i * SNAP;
+          const inputRange = [center - SNAP, center, center + SNAP];
+          const dScale = reduced ? 1 : scrollX.interpolate({ inputRange, outputRange: [1, 2.6, 1], extrapolate: 'clamp' });
+          const dOpacity = reduced ? 0.5 : scrollX.interpolate({ inputRange, outputRange: [0.4, 1, 0.4], extrapolate: 'clamp' });
+          return <Animated.View key={it.f.value} style={[st.carouselDot, { opacity: dOpacity, transform: [{ scaleX: dScale }] }]} />;
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** Each exploration category's own small, distinctive decorative treatment (brief §1D), scoped to exactly the
+ *  four categories that actually exist in Discover's own Explore grid (Biblical Journeys, For Your Heart, Time
+ *  Capsule and Passport live in Daily Faith, a different tab, not here -- the brief's own "only use categories
+ *  that actually exist within Discover" rules them out). Purely decorative, paused together whenever `running`
+ *  is false (inactive screen, backgrounded app, or Reduce Motion). */
+function ExploreTile({ icon, decor, title, body, bg, fg, fgDim, onPress, a11y, running }: { icon: React.ComponentProps<typeof Icon>['name']; decor: 'layers' | 'reveal' | 'spin' | 'rings'; title: string; body: string; bg: string; fg: string; fgDim: string; onPress: () => void; a11y: string; running: boolean }) {
+  const spin = useRef(new Animated.Value(0)).current;
+  const ring = useRef(new Animated.Value(0)).current;
+  const reveal = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (decor === 'spin' && running) {
+      const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 9000, easing: Easing.linear, useNativeDriver: true }));
+      loop.start();
+      return () => loop.stop();
+    }
+  }, [decor, running, spin]);
+  useEffect(() => {
+    if (decor === 'rings' && running) {
+      const loop = Animated.loop(Animated.timing(ring, { toValue: 1, duration: 2600, easing: Easing.out(Easing.cubic), useNativeDriver: true }));
+      loop.start();
+      return () => loop.stop();
+    }
+  }, [decor, running, ring]);
+  const spinDeg = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  const ringScale = ring.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.6] });
+  const ringOpacity = ring.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] });
+  return (
+    <PressableScale
+      onPress={onPress}
+      onPressIn={() => { if (decor === 'reveal') { reveal.setValue(0); Animated.timing(reveal, { toValue: 1, duration: 420, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); } }}
+      accessibilityRole="button" accessibilityLabel={a11y} style={[st.tile, { backgroundColor: bg }]}
+    >
+      <View style={st.tileIconWrap}>
+        {decor === 'rings' && running && <Animated.View pointerEvents="none" style={[st.tileRing, { borderColor: fgDim, opacity: ringOpacity, transform: [{ scale: ringScale }] }]} />}
+        {decor === 'layers' && <View pointerEvents="none" style={[st.tileLayer, { backgroundColor: fgDim, opacity: 0.18 }]} />}
+        {decor === 'reveal' && <Animated.View pointerEvents="none" style={[st.tileReveal, { backgroundColor: fgDim, opacity: reveal.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 0.22, 0] }), transform: [{ scale: reveal.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.8] }) }] }]} />}
+        <Animated.View style={decor === 'spin' ? { transform: [{ rotate: spinDeg }] } : undefined}>
+          <Icon name={icon} size={22} color={fgDim} />
+        </Animated.View>
+      </View>
+      <Text style={[st.tileTitle, { color: fg }]}>{title}</Text>
+      <Text style={[st.tileBody, { color: fg, opacity: 0.8 }]} numberOfLines={3}>{body}</Text>
+    </PressableScale>
   );
 }
 
@@ -279,8 +523,21 @@ const st = lazyStyles(() => StyleSheet.create({
   heroEyebrow: { color: colors.gold, fontSize: type.caption, fontWeight: '700', letterSpacing: 2.2, textTransform: 'uppercase' },
   heroTitle: { color: colors.text, fontFamily: serif, fontSize: type.display, lineHeight: type.display + 6, fontWeight: '700', marginTop: space.xs },
   heroSubtitle: { color: colors.textDim, fontSize: type.body, lineHeight: 21, marginTop: space.xs, maxWidth: 480 },
+  heroWrap: { height: HERO_H, borderRadius: radius.lg, overflow: 'hidden', marginHorizontal: -space.lg, marginTop: -space.lg },
+  heroGlow: { position: 'absolute', top: '-20%', left: '-10%', width: '70%', height: '70%', borderRadius: 999, backgroundColor: 'rgba(255,230,180,0.25)' },
+  heroShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '65%', backgroundColor: 'rgba(10,8,4,0.55)' },
+  heroText: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.lg },
+  heroEyebrowOnPhoto: { color: colors.gold, fontSize: type.caption, fontWeight: '700', letterSpacing: 2.2, textTransform: 'uppercase' },
+  heroTitleOnPhoto: { color: '#FFFFFF', fontFamily: serif, fontSize: type.title, fontWeight: '700', marginTop: space.xs },
+  heroDestOnPhoto: { color: 'rgba(255,255,255,0.85)', fontSize: type.body, marginTop: 2 },
+  carouselDots: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm, marginTop: space.sm, height: 6 },
+  carouselDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold },
   sectionLabel: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '700', marginBottom: space.sm },
   exploreGrid: { flexDirection: 'row', flexWrap: 'wrap', margin: -space.xs },
+  tileIconWrap: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  tileRing: { position: 'absolute', width: 36, height: 36, borderRadius: radius.lg, borderWidth: 1.5 },
+  tileLayer: { position: 'absolute', width: 26, height: 26, borderRadius: 6, transform: [{ translateX: 5 }, { translateY: -4 }] },
+  tileReveal: { position: 'absolute', width: 20, height: 20, borderRadius: 10 },
   tile: { borderRadius: radius.lg, minHeight: 132, padding: space.lg, justifyContent: 'space-between' },
   tileTitle: { fontWeight: '700', fontSize: type.body, marginTop: space.md },
   tileBody: { fontSize: type.caption, marginTop: 2, lineHeight: 16 },
