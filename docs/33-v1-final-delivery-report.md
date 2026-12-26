@@ -1130,9 +1130,62 @@ rather than sharing one continuously sliding highlight across all three, a simpl
 for a future polish pass. No subscription, billing, or entitlement system exists after this batch, same as
 before it; FaithScroll Plus remains a design-only preview with no purchase path.
 
+## Animation 2.0 -- Round 1: Onboarding + Bible Reels
+
+With Batch 8 accepted and all eight original UI modernization batches complete, a separate, explicitly scoped
+animation-enhancement phase followed on the same branch, covering only first-launch Onboarding and the
+existing Bible Reels feed interactions -- not the approved Home layout, the morphing navigator, or any new
+feature, subscription or reel source.
+
+**Onboarding** (`src/onboarding/OnboardingFlow.tsx`): converted from a plain paging `ScrollView` with one
+fixed gradient and no scroll-driven motion into an `Animated.ScrollView` driven by a shared native-driver
+`scrollX` value. Each photo now parallaxes and widens slightly against its neighbors as the user swipes, plus
+a slow independent Ken Burns drift while active; headline, rule and description settle in a brief staggered
+sequence keyed to the same scroll position; pagination dots continuously morph (width replaced with a
+`scaleX` transform after a real native-driver rejection was caught and fixed on-device); Back/Next use the
+app's spring press feedback with a haptic; a handful of slowly pulsing decorative light motes play over each
+photo, paused on backgrounding, inactivity or Reduce Motion; and pressing the final "Begin my journey" plays a
+brief (~480ms), failsafe-protected wordmark/slogan reveal before handing off into the app -- skipped entirely
+under Reduce Motion. Skip and completion persistence are unchanged; "You never walk alone." is reproduced
+exactly.
+
+**Bible Reels** (`src/feed/PostPage.tsx`): the right-side action rail and bottom toolbar, previously plain
+`Pressable`s with an instant icon-fill swap, now spring-pop Like and Save on a genuine false->true transition
+of the real caller-owned state only (never on unlike/unsave, so engagement state is never implied to change
+when it has not); Like additionally gets a brief decorative particle burst on that same transition. Every rail
+and toolbar action now uses the app's shared spring-press component, with a light haptic on the toolbar, and
+the rail/bottom panel get a subtle active-reel opacity/scale emphasis driven by the page's own existing
+`active` prop rather than scroll position, so paging and playback are untouched. All of this is skipped under
+Reduce Motion; the real state still changes instantly. A new shared sheet-entrance spring was added and
+applied to the Comment/More sheet and the Heritage/Scripture/Prayer sheet, so every bottom sheet now opens
+with one coordinated feel; those sheets' existing sliding tab indicator and content-fade transitions, which
+already substantially met this round's goals, were left untouched.
+
+**Not implemented, disclosed rather than silently skipped**: double-tap-to-like (risk of conflicting with
+third-party embedded players' own touch surfaces on screens that require their unobstructed controls) and a
+true masked-text headline reveal (would need a new dependency beyond what this round's "avoid unnecessary
+dependencies" instruction supports) were both considered and deliberately left out as candidates for a future
+round.
+
+**Verification**: `npx tsc --noEmit` clean and `npx jest` 82/82 suites, 1414/1414 tests passing after each
+checkpoint, unchanged from before this round. Production isolation check passed both times (89 files, 835
+markers, unchanged). On-device (iOS Simulator) verification covered forward/backward Onboarding swipes via
+real drag gestures, four rapid back-and-forth swipes settling cleanly, Skip, the final transition both
+normally and instantly under Reduce Motion, and the app backgrounding/foregrounding cleanly mid-onboarding;
+for Bible Reels, Like/Save popping and toggling both directions, the Comment and Heritage/Scripture/Prayer
+sheets opening with the new entrance and all existing content/tab-switching intact, Reduce Motion suppressing
+the overshoot/burst while still changing the real state, and video playback/mute/fallback states rendering
+unaffected throughout. Screenshots are at `docs/animation2-round1-screenshots/`. Two git checkpoints:
+`99d2a7f` (Onboarding + shared sheet entrance) and `6d170c5` (Bible Reels), both on
+`claude/beautiful-einstein-hetdn8`, hashes confirmed matching `origin` after each push.
+
+**Limitations carried forward**: double-tap-to-like and a true masked-text reveal remain unimplemented, for
+the reasons above. Reel-to-reel paging was spot-checked but not exhaustively exercised, limited by available
+dev content rather than any change to paging logic itself, which this round did not touch.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of the header fix. The modernization roadmap's Batch 8 (Plus + Settings) is now
-complete, pending the owner's review, before any further batch begins. The owner's Batch 8 brief explicitly
-said to stop here and wait for approval before any targeted animation enhancement pass, and not to deploy or
-submit to TestFlight.
+cancelled by the owner in favor of the header fix. The modernization roadmap's eight original batches, plus
+Animation 2.0 Round 1 (Onboarding + Bible Reels), are now complete, pending the owner's review, before any
+further round begins. The owner's brief for this round explicitly said to stop after Round 1 and wait for
+approval before Round 2, and this phase has not merged to main, deployed, or submitted to TestFlight.
