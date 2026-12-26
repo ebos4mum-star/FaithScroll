@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { HistoricalAsset } from '../types';
 import { colors, lazyStyles, radius, space, type } from '../theme';
 import { Pill } from '../ui/kit';
 import { Icon } from '../ui/Icon';
-import { FadeIn, PressableScale } from '../ui/motion';
+import { FadeIn, PressableScale, useReducedMotion } from '../ui/motion';
 import { AssetImage, AttributionLine } from './AssetImage';
 import { ZoomViewer } from './ZoomViewer';
 import { attributionLine } from './rights';
@@ -24,25 +24,50 @@ export function AssetDetail({ asset, onOpenScripture, onOpenJourney }: { asset: 
   const attr = attributionLine(asset);
   const location = resolveRelatedLocation(asset.relatedLocationIds);
   const journeys = location?.kind === 'pack' ? journeysForGeo(location.id) : [];
+
+  // "Smooth image-to-detail expansion": the image scales up from a slightly-smaller rest state as this
+  // detail view opens (paired with the sheet's own entrance), reading as the tapped card expanding into
+  // full detail rather than an abrupt swap. `asset.id` in the deps restarts it per asset, matching this
+  // screen's own `FadeIn k={asset.id}` convention below. Instant (no scale-up) under Reduce Motion.
+  const reduced = useReducedMotion();
+  const expand = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduced) { expand.setValue(1); return; }
+    expand.setValue(0);
+    const a = Animated.spring(expand, { toValue: 1, friction: 9, tension: 70, useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [asset.id, reduced, expand]);
+  const imageScale = expand.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] });
+
   return (
     <FadeIn k={asset.id}>
     <ScrollView contentContainerStyle={{ paddingBottom: space.xl }} keyboardShouldPersistTaps="handled">
-      <Pressable onPress={() => setZoom(true)} accessibilityRole="button" accessibilityLabel={`View ${asset.title} full-screen`} style={st.imageWrap}>
-        <AssetImage uri={asset.originalAssetUrl} alt={asset.imageAlt} height={260} />
-        <View style={st.expandBadge} pointerEvents="none"><Icon name="expand" size={14} color="#fff" /></View>
-      </Pressable>
-      <AttributionLine text={attr.text} onPress={() => Linking.openURL(attr.href).catch(() => {})} />
+      <Animated.View style={{ opacity: expand, transform: [{ scale: imageScale }] }}>
+        <Pressable onPress={() => setZoom(true)} accessibilityRole="button" accessibilityLabel={`View ${asset.title} full-screen`} style={st.imageWrap}>
+          <AssetImage uri={asset.originalAssetUrl} alt={asset.imageAlt} height={260} />
+          <View style={st.expandBadge} pointerEvents="none"><Icon name="expand" size={14} color="#fff" /></View>
+        </Pressable>
+        <AttributionLine text={attr.text} onPress={() => Linking.openURL(attr.href).catch(() => {})} />
+      </Animated.View>
 
-      <View style={st.eyebrowRow}>
-        <Icon name={CATEGORY_ICON[asset.category]} size={13} color={colors.gold} />
-        <Text style={st.eyebrow}>{CATEGORY_LABEL[asset.category]}{asset.period ? ` · ${asset.period}` : ''}</Text>
-      </View>
-      <Text style={st.title} accessibilityRole="header">{asset.title}</Text>
-      {(asset.modernLocation || asset.ancientRegion) && (
-        <Text style={st.meta}>{[asset.ancientRegion, asset.modernLocation].filter(Boolean).join(' · ')}</Text>
-      )}
+      {/* Layered museum-style reveal: image+attribution above arrive first (the expansion itself), this
+          identity block settles in just after, then the body -- a quick, tasteful stagger, not a dramatic
+          effect. */}
+      <FadeIn k={asset.id} delay={90} duration={260} rise={10}>
+        <View style={st.eyebrowRow}>
+          <Icon name={CATEGORY_ICON[asset.category]} size={13} color={colors.gold} />
+          <Text style={st.eyebrow}>{CATEGORY_LABEL[asset.category]}{asset.period ? ` · ${asset.period}` : ''}</Text>
+        </View>
+        <Text style={st.title} accessibilityRole="header">{asset.title}</Text>
+        {(asset.modernLocation || asset.ancientRegion) && (
+          <Text style={st.meta}>{[asset.ancientRegion, asset.modernLocation].filter(Boolean).join(' · ')}</Text>
+        )}
+      </FadeIn>
 
-      <Text style={st.body}>{asset.description}</Text>
+      <FadeIn k={asset.id} delay={150} duration={260} rise={10}>
+        <Text style={st.body}>{asset.description}</Text>
+      </FadeIn>
 
       <View style={st.block}>
         <Text style={st.blockTitle}>Why this matters</Text>

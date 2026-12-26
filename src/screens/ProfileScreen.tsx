@@ -14,11 +14,11 @@ import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, TextInput, UIManager, View } from 'react-native';
+import { Animated, Easing, LayoutAnimation, Platform, Pressable, StyleSheet, Text, TextInput, UIManager, View } from 'react-native';
 import { useReducedMotion } from '../ui/motion';
 import { CollectionCover, CollectionOpen, EmptyBookshelf, EmptyHeartGlow, EmptyRibbon } from '../library/LibraryArt';
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { Alert } from '../ui/alert';
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
@@ -458,6 +458,80 @@ export function SavedScreen({ active = true, onClose, onOpenPost, onOpenEncourag
   );
 }
 
+/** Count-up reveal for a real, already-computed number (Animation 2.0 Round 4, Spiritual Companion "actual milestone
+ *  reveals"). No animation on first mount (so an initial 0 placeholder never visibly "counts up from nothing"
+ *  before real data has loaded) -- only when the real value changes, which for these callers means once, when the
+ *  loaded data first replaces the placeholder, or again on a later genuine change (e.g. a new stamp or achievement).
+ *  `justChanged` stays true for the duration of that reveal so a caller can pair it with its own pop/spring. */
+function useCountUp(value: number, reduced: boolean): { display: number; justChanged: boolean } {
+  const [display, setDisplay] = useState(value);
+  const [justChanged, setJustChanged] = useState(false);
+  const prev = useRef<number | null>(null);
+  const anim = useRef(new Animated.Value(value)).current;
+  useEffect(() => {
+    if (prev.current === null) { prev.current = value; setDisplay(value); return; }
+    if (value === prev.current) return;
+    const from = prev.current;
+    prev.current = value;
+    if (reduced) { setDisplay(value); return; }
+    anim.setValue(from);
+    setJustChanged(true);
+    const id = anim.addListener(({ value: v }) => setDisplay(Math.round(v)));
+    Animated.timing(anim, { toValue: value, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: false })
+      .start(() => { anim.removeListener(id); setJustChanged(false); });
+    return () => anim.removeListener(id);
+  }, [value, reduced, anim]);
+  return { display, justChanged };
+}
+
+/** Subtle decorative "spiritual landscape" behind the companion hero (Round 4 "beautiful animated spiritual
+ *  landscape" / "interactive journey-path artwork") -- a quiet, symbolic winding line with waypoints, never
+ *  photographic and never claiming to be a real place. Lit waypoints reflect the real current streak only (capped
+ *  to the number of waypoints drawn): no new score, just the same number already shown in the card below. */
+function SpiritualPath({ lit }: { lit: number }) {
+  const WAYPOINTS = 7;
+  const pts = Array.from({ length: WAYPOINTS }, (_, i) => ({ x: 24 + i * 58, y: 68 + (i % 2 === 0 ? -24 : 24) }));
+  const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+  const litCount = Math.max(0, Math.min(lit, WAYPOINTS));
+  return (
+    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none" viewBox="0 0 400 136" accessibilityElementsHidden>
+      <Path d={d} stroke={colors.surface} strokeOpacity={0.3} strokeWidth={2} fill="none" />
+      {pts.map((p, i) => (
+        <Circle key={i} cx={p.x} cy={p.y} r={i < litCount ? 5 : 3.5} fill={i < litCount ? colors.gold : colors.surface} fillOpacity={i < litCount ? 0.85 : 0.28} />
+      ))}
+    </Svg>
+  );
+}
+
+/** One milestone tile (Passport / Achievements): a staggered entrance plus a brief spring-pop reveal the moment
+ *  its real count changes (Round 4 "actual milestone reveals" / "animated existing achievement indicators") --
+ *  never a steady-state animation, only the gained transition. Extracted to its own component because it needs
+ *  its own hook state per item, which an inline `.map()` body cannot hold. */
+function MilestoneTile({ view, title, desc, icon, value, delay, reduced, onPress }: { view: JView; title: string; desc: string; icon: IconName; value: number; delay: number; reduced: boolean; onPress: (v: JView) => void }) {
+  const { display, justChanged } = useCountUp(value, reduced);
+  const pop = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!justChanged || reduced) return;
+    pop.setValue(1);
+    Animated.sequence([
+      Animated.timing(pop, { toValue: 1.14, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.spring(pop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }),
+    ]).start();
+  }, [justChanged, reduced, pop]);
+  return (
+    <FadeIn key={view} delay={delay} style={{ flex: 1 }}>
+      <PressableScale onPress={() => onPress(view)} accessibilityRole="button" accessibilityLabel={`${title}, ${display}`} style={st.milestoneTile} haptic={null}>
+        <Animated.View style={{ transform: [{ scale: pop }], alignItems: 'flex-start' }}>
+          <View style={st.milestoneIcon}><Icon name={icon} size={20} color={colors.gold} /></View>
+          <Text style={st.milestoneCount}>{display}</Text>
+        </Animated.View>
+        <Text style={st.menuT}>{title}</Text>
+        <Text style={st.menuD}>{desc}</Text>
+      </PressableScale>
+    </FadeIn>
+  );
+}
+
 type JView = 'home' | 'reflections' | 'prayers' | 'history' | 'walkthrough' | 'journey' | 'stop' | 'passport' | 'achievements' | 'capsule';
 /** Daily Faith → Journey: the streak plus your reflections, saved prayers, past journeys, Walk Through the Bible, your passport and achievements. */
 export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, onChanged }: { active?: boolean; onToday: () => void; onOpenPost: (id: string) => void; version?: number; onChanged?: () => void }) {
@@ -498,12 +572,17 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
   const back = () => setView('home');
   const openJourney = (id: string) => { setJourneyId(id); setView('journey'); };
   const openStop = (i: number) => { setStopIndex(i); setView('stop'); };
+  const reduced = useReducedMotion();
   if (view !== 'home' && !stores) return <Empty text="Opening your library…" />;
   if (view === 'reflections' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Reflections stores={stores} name={name} posts={posts} onOpenPost={onOpenPost} back={back} /></SubCtx.Provider>;
   if (view === 'prayers' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><SavedPrayers stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} /></SubCtx.Provider>;
   if (view === 'history' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><DailyHistory stores={stores} name={name} back={back} /></SubCtx.Provider>;
-  if (view === 'walkthrough' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Walk Through the Bible" back={back}><JourneyList stores={stores} posts={posts} onOpenJourney={openJourney} /></Sub></SubCtx.Provider>;
-  if (view === 'journey' && stores && journeyId) return <Page><Column><JourneyDetail stores={stores} posts={posts} journeyId={journeyId} onOpenStop={openStop} back={() => setView('walkthrough')} /></Column></Page>;
+  {/* Round 4: a coordinated fade (FadeIn) on the two sub-views this tab itself controls when leaving Home --
+      the "walkthrough" list and the "journey" detail it opens into -- so stepping from a Spiritual Companion
+      milestone into Biblical Journeys reads as one motion rather than an abrupt swap. "stop" is left untouched:
+      WalkThrough.tsx already gives it its own cinematic opening transition, which this must not duplicate. */}
+  if (view === 'walkthrough' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Walk Through the Bible" back={back}><FadeIn k="walkthrough"><JourneyList stores={stores} posts={posts} onOpenJourney={openJourney} /></FadeIn></Sub></SubCtx.Provider>;
+  if (view === 'journey' && stores && journeyId) return <Page><Column><FadeIn k={journeyId}><JourneyDetail stores={stores} posts={posts} journeyId={journeyId} onOpenStop={openStop} back={() => setView('walkthrough')} /></FadeIn></Column></Page>;
   if (view === 'stop' && stores && journeyId) return <Page><Column><StopView stores={stores} posts={posts} journeyId={journeyId} stopIndex={stopIndex} onOpenPost={onOpenPost} onChangeStop={setStopIndex} onComplete={() => { setBump((n) => n + 1); onChanged?.(); }} back={() => setView('journey')} /></Column></Page>;
   if (view === 'passport' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="My Biblical Passport" back={back}><Passport stores={stores} posts={posts} onOpenPost={onOpenPost} /></Sub></SubCtx.Provider>;
   if (view === 'achievements' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Achievements" back={back}><Achievements stores={stores} /></Sub></SubCtx.Provider>;
@@ -537,6 +616,7 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
               </Defs>
               <Rect x={0} y={0} width="100%" height="100%" fill="url(#companionHero)" />
             </Svg>
+            <SpiritualPath lit={streak.current} />
             <View style={st.heroInner}>
               <View style={st.heroBadge}><Icon name="daily" size={20} color={colors.gold} /></View>
               <Text style={st.heroGreeting} accessibilityRole="header">{greeting}</Text>
@@ -566,14 +646,7 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
         <Text style={k.section} accessibilityRole="header">Milestones</Text>
         <View style={st.milestoneRow}>
           {milestones.map(([v, t, d, ic, n], i) => (
-            <FadeIn key={v} delay={120 + i * 40} style={{ flex: 1 }}>
-              <PressableScale onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={`${t}, ${n}`} style={st.milestoneTile} haptic={null}>
-                <View style={st.milestoneIcon}><Icon name={ic} size={20} color={colors.gold} /></View>
-                <Text style={st.milestoneCount}>{n}</Text>
-                <Text style={st.menuT}>{t}</Text>
-                <Text style={st.menuD}>{d}</Text>
-              </PressableScale>
-            </FadeIn>
+            <MilestoneTile key={v} view={v} title={t} desc={d} icon={ic} value={n} delay={120 + i * 40} reduced={reduced} onPress={setView} />
           ))}
         </View>
         <Text style={k.section} accessibilityRole="header">Your record</Text>

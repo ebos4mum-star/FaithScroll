@@ -22,10 +22,17 @@ export function TopicDetail({ topic, onOpenScripture }: { topic: LifeTopic; onOp
   return (
     <FadeIn k={topic.id}>
     <ScrollView contentContainerStyle={{ paddingBottom: space.xl }}>
-      <View style={st.header}>
-        <View style={st.iconWrap}><Icon name={topic.icon} size={22} color={colors.gold} /></View>
-      </View>
-      <Text style={st.summary}>{topic.summary}</Text>
+      {/* Coordinated topic-opening transition: the icon settles first, the italic summary just after --
+          a quick, layered reveal. The body paragraphs below are left to the outer `FadeIn` only (no extra
+          per-paragraph motion), so once the reading content is on screen it stays still. */}
+      <FadeIn k={topic.id} duration={240}>
+        <View style={st.header}>
+          <View style={st.iconWrap}><Icon name={topic.icon} size={22} color={colors.gold} /></View>
+        </View>
+      </FadeIn>
+      <FadeIn k={topic.id} delay={70} duration={240} rise={8}>
+        <Text style={st.summary}>{topic.summary}</Text>
+      </FadeIn>
       {topic.body.map((para, i) => <Text key={i} style={st.para}>{para}</Text>)}
 
       {!!topic.relatedScripture.length && (

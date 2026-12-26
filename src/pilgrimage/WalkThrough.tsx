@@ -233,6 +233,52 @@ function CurrentStopPulse() {
   return <Animated.View pointerEvents="none" style={[s.mapDotRing, reduced ? null : { transform: [{ scale: v }] }]} />;
 }
 
+/**
+ * One stop marker in the winding path (Round 4 "animated winding journey paths" / "progress illumination based on
+ * actual completed stops" / "interactive stop markers"): the dot and the connecting line below it fade from the
+ * resting line color to the real "done" olive the moment *that actual stop's* real completion state changes --
+ * never on mount, so reopening an already-completed journey never replays the reveal, only a genuine new
+ * completion does -- plus a small done-pop on the dot itself. Press feedback now shares the app's own
+ * `PressableScale` like every other tappable row in the app, instead of a plain `Pressable`. Extracted to its own
+ * component (rather than staying inline in `.map()`) because it needs its own animated/ref state per stop.
+ */
+function StopMarkerRow({ name, meta, a11yLabel, available, done, current, wind, isLast, onPress }: {
+  name: string; meta: string; a11yLabel: string; available: boolean; done: boolean; current: boolean; wind: number; isLast: boolean; onPress: () => void;
+}) {
+  const reduced = useReducedMotion();
+  const wasDone = useRef(done);
+  const lit = useRef(new Animated.Value(done ? 1 : 0)).current;
+  const pop = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (wasDone.current === done) return;
+    wasDone.current = done;
+    if (reduced) { lit.setValue(done ? 1 : 0); return; }
+    Animated.timing(lit, { toValue: done ? 1 : 0, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    if (done) {
+      pop.setValue(1);
+      Animated.sequence([
+        Animated.timing(pop, { toValue: 1.3, duration: 150, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+        Animated.spring(pop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }),
+      ]).start();
+    }
+  }, [done, reduced, lit, pop]);
+  const litColor = lit.interpolate({ inputRange: [0, 1], outputRange: [colors.line, colors.olive] });
+  const dotColor = !available ? colors.line : current ? colors.gold : litColor;
+  return (
+    <PressableScale disabled={!available} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11yLabel} style={[s.mapRow, !available && s.mapRowComingSoon]}>
+      <View style={[s.mapLine, { transform: [{ translateX: wind }] }]}>
+        {current && <CurrentStopPulse />}
+        <Animated.View style={[s.mapDot, { backgroundColor: dotColor, transform: [{ scale: pop }] }]} />
+        {!isLast && <Animated.View style={[s.mapConnector, { backgroundColor: litColor }]} />}
+      </View>
+      <View style={{ flex: 1, paddingBottom: space.lg }}>
+        <Text style={s.mapStopName}>{name}</Text>
+        <Text style={s.mapStopMeta}>{meta}</Text>
+      </View>
+    </PressableScale>
+  );
+}
+
 /** One journey: a cinematic intro, an overall progress bar, and a winding, game-like stop path (an illustrative
  * reading order, not a verified historical route — see the disclaimer below, unchanged in meaning from before). */
 export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { stores: Stores; posts: Post[]; journeyId: string; onOpenStop: (index: number) => void; back: () => void }) {
@@ -281,17 +327,18 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
           // stop list read as a winding trail rather than a rigid timeline, with no per-row animation cost.
           const wind = Math.round(Math.sin(i * 0.55) * 9);
           return (
-            <Pressable key={`${stopId(st_)}-${i}`} disabled={!available} onPress={() => onOpenStop(i)} accessibilityRole="button" accessibilityLabel={`${name}, stop ${i + 1}${status ? `, ${status.toLowerCase()}` : ''}`} style={[s.mapRow, !available && s.mapRowComingSoon]}>
-              <View style={[s.mapLine, { transform: [{ translateX: wind }] }]}>
-                {current && <CurrentStopPulse />}
-                <View style={[s.mapDot, !available ? s.mapDotUpcoming : done ? s.mapDotDone : current ? s.mapDotCurrent : s.mapDotUpcoming]} />
-                {i < journey.stops.length - 1 && <View style={s.mapConnector} />}
-              </View>
-              <View style={{ flex: 1, paddingBottom: space.lg }}>
-                <Text style={s.mapStopName}>{name}</Text>
-                <Text style={s.mapStopMeta}>{available ? ref : ''}{status ? ` · ${status}` : ''}</Text>
-              </View>
-            </Pressable>
+            <StopMarkerRow
+              key={`${stopId(st_)}-${i}`}
+              name={name}
+              meta={`${available ? ref : ''}${status ? ` · ${status}` : ''}`}
+              a11yLabel={`${name}, stop ${i + 1}${status ? `, ${status.toLowerCase()}` : ''}`}
+              available={available}
+              done={done}
+              current={current}
+              wind={wind}
+              isLast={i === journey.stops.length - 1}
+              onPress={() => onOpenStop(i)}
+            />
           );
         })}
       </View>

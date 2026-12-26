@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { Animated, AppState, Easing } from 'react-native';
 import Svg, { Circle, Ellipse, G, Line, Path } from 'react-native-svg';
 import { colors } from '../theme';
+import { hash } from '../daily/journey';
+import { useReducedMotion } from '../ui/motion';
 
 /**
  * Original, locally-rendered vector illustrations for the 42 For Your Heart topics (FaithScroll V1 Phase 2).
@@ -470,4 +473,65 @@ export const TOPIC_ART_IDS: string[] = Object.keys(ART);
 export function TopicArt({ topicId }: { topicId: string }): React.ReactElement | null {
   const C = ART[topicId];
   return C ? <C /> : null;
+}
+
+/** Pauses any continuous ambient animation while the app is backgrounded (Animation 2.0 § "stop ambient
+ *  animations when offscreen or backgrounded"). Small local hook, same pattern used in src/capsule/CapsuleArt.tsx. */
+function useAppIsActive(): boolean {
+  const ref = useRef(AppState.currentState === 'active');
+  const [, bump] = React.useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { ref.current = st === 'active'; bump(); });
+    return () => sub.remove();
+  }, []);
+  return ref.current;
+}
+
+/**
+ * A reusable, topic-agnostic animation family wrapping any of the 42 TopicArt illustrations (Animation 2.0 § "For
+ * Your Heart" — "animate the existing TopicArt illustrations via reusable animation families covering all 42
+ * topics"). Rather than hand-animating 42 separate SVG functions, every badge gets the same two treatments from
+ * one place: a one-shot fade+scale "draw-in" the moment it first mounts/becomes visible, then (while the app is
+ * active and the person hasn't asked for reduced motion) a very slow, subtle breathing opacity/scale pulse whose
+ * amplitude and timing are nudged slightly per topic id (via a deterministic hash) so a grid of badges never looks
+ * mechanically synchronized. Kept small because these badges are shown at 36-72px in grids — nothing here should
+ * be distracting, and it never loops behind any reading content (it only wraps the small icon itself). */
+export function AnimatedTopicArt({ topicId }: { topicId: string }): React.ReactElement | null {
+  const reduced = useReducedMotion();
+  const active = useAppIsActive();
+  const drawIn = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  const breathe = useRef(new Animated.Value(0)).current;
+  const loopRef = useRef<Animated.CompositeAnimation | null>(null);
+
+  useEffect(() => {
+    if (reduced) { drawIn.setValue(1); return; }
+    drawIn.setValue(0);
+    const a = Animated.timing(drawIn, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [topicId, reduced, drawIn]);
+
+  useEffect(() => {
+    loopRef.current?.stop();
+    if (reduced || !active) { breathe.setValue(0); return; }
+    const period = 3400 + (hash(topicId) % 900); // per-topic variation, so badges in a grid don't pulse in lockstep
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(breathe, { toValue: 1, duration: period, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(breathe, { toValue: 0, duration: period, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    loopRef.current = loop;
+    loop.start();
+    return () => loop.stop();
+  }, [topicId, reduced, active, breathe]);
+
+  const amp = 0.025 + (hash(topicId) % 10) / 1000; // ~0.025–0.034 scale amplitude, imperceptibly different per topic
+  const scale = Animated.multiply(
+    drawIn.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }),
+    breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1 + amp] }),
+  );
+  return (
+    <Animated.View style={{ flex: 1, opacity: drawIn, transform: [{ scale }] }}>
+      <TopicArt topicId={topicId} />
+    </Animated.View>
+  );
 }

@@ -1,16 +1,52 @@
-import React, { useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { Animated, FlatList, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { HistoricalAsset } from '../types';
 import { HISTORICAL_ASSETS } from '../data/historicalAssets';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { BackBar, BottomSheet, Card, Pill, StateCard } from '../ui/kit';
 import { Icon } from '../ui/Icon';
-import { FadeIn, PressableScale } from '../ui/motion';
+import { FadeIn, PressableScale, useReducedMotion } from '../ui/motion';
 import { AssetImage, listThumbnailUrl } from './AssetImage';
 import { AssetDetail } from './AssetDetail';
 import { isProductionEligible } from './rights';
 import { CATEGORY_ICON, CATEGORY_LABEL, CATEGORY_ORDER, byRegion, countByCategory, type FootprintsCategory } from './categories';
+
+/**
+ * A larger, "gesture-responsive" press feedback for the full-bleed featured strip cards -- a touch deeper
+ * than `PressableScale`'s default (which suits small rows/pills), reading as the card lifting toward the
+ * viewer on press. Its own small `Animated.Value` (not `PressableScale`'s) so the depth -- a combined
+ * scale + lift, not just scale -- can be tuned for this one larger card shape. One-shot, press-driven only;
+ * no continuous loop. Instant under Reduce Motion (the tap itself still fires).
+ */
+function FeaturedCard({ asset: a, onPress }: { asset: HistoricalAsset; onPress: () => void }) {
+  const reduced = useReducedMotion();
+  const depth = useRef(new Animated.Value(0)).current;
+  const animateTo = (toValue: number) => {
+    if (reduced) return;
+    Animated.spring(depth, { toValue, friction: 8, tension: 90, useNativeDriver: true }).start();
+  };
+  const scale = depth.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] });
+  const translateY = depth.interpolate({ inputRange: [0, 1], outputRange: [0, 3] });
+  return (
+    <Pressable
+      onPressIn={() => animateTo(1)}
+      onPressOut={() => animateTo(0)}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={a.title}
+    >
+      <Animated.View style={[st.featuredCard, { transform: [{ scale }, { translateY }] }]}>
+        <AssetImage uri={listThumbnailUrl(a.originalAssetUrl)} alt={a.imageAlt} height={260} rounded={false} />
+        <View style={st.featuredScrim} pointerEvents="none" />
+        <View style={st.featuredCaption} pointerEvents="none">
+          <View style={st.featuredBadge}><Icon name={CATEGORY_ICON[a.category]} size={12} color={colors.gold} /><Text style={st.featuredBadgeText}>{CATEGORY_LABEL[a.category]}</Text></View>
+          <Text style={st.featuredTitle} numberOfLines={2}>{a.title}</Text>
+        </View>
+      </Animated.View>
+    </Pressable>
+  );
+}
 
 const SOURCING_PROGRESS_NOTE =
   'This collection grows over time: new rights-cleared photographs, artifacts, manuscripts and maps are added ' +
@@ -73,14 +109,7 @@ export function FootprintsHome({ onBack, onOpenScripture, onOpenJourney }: { onB
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md, paddingBottom: space.xs }}>
         {featured.map((a, i) => (
           <FadeIn key={a.id} delay={i * 50} style={{ width: 220 }}>
-            <PressableScale onPress={() => setOpen(a)} accessibilityRole="button" accessibilityLabel={a.title} haptic={null} style={st.featuredCard}>
-              <AssetImage uri={listThumbnailUrl(a.originalAssetUrl)} alt={a.imageAlt} height={260} rounded={false} />
-              <View style={st.featuredScrim} pointerEvents="none" />
-              <View style={st.featuredCaption} pointerEvents="none">
-                <View style={st.featuredBadge}><Icon name={CATEGORY_ICON[a.category]} size={12} color={colors.gold} /><Text style={st.featuredBadgeText}>{CATEGORY_LABEL[a.category]}</Text></View>
-                <Text style={st.featuredTitle} numberOfLines={2}>{a.title}</Text>
-              </View>
-            </PressableScale>
+            <FeaturedCard asset={a} onPress={() => setOpen(a)} />
           </FadeIn>
         ))}
       </ScrollView>
@@ -128,7 +157,10 @@ export function FootprintsHome({ onBack, onOpenScripture, onOpenJourney }: { onB
           ListFooterComponent={<Card style={{ marginTop: space.md }}><Text style={st.note}>{SOURCING_PROGRESS_NOTE}</Text></Card>}
           renderItem={({ item: a, index }) => (
             <View style={{ width: `${100 / cols}%`, padding: space.xs }}>
-              <FadeIn delay={Math.min(index, 11) * 25}>
+              {/* `k` ties the fade+rise to the current category/region filter (not just the item's own id),
+                  so switching tabs restarts a staggered re-entrance of the newly-visible cards -- an
+                  "elegant collection transition" instead of an instant re-render. */}
+              <FadeIn k={`${category ?? 'all'}:${region ?? 'all'}:${a.id}`} delay={Math.min(index, 11) * 25}>
                 <PressableScale onPress={() => setOpen(a)} accessibilityRole="button" accessibilityLabel={a.title} haptic={null}>
                   <AssetImage uri={listThumbnailUrl(a.originalAssetUrl)} alt={a.imageAlt} height={cols >= 3 ? 130 : 116} />
                   <View style={st.gridEyebrowRow}><Icon name={CATEGORY_ICON[a.category]} size={11} color={colors.textDim} /><Text style={st.gridEyebrow}>{CATEGORY_LABEL[a.category]}</Text></View>

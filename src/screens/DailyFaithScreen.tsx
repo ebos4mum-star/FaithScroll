@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 import type { Post } from '../types';
 import { getStores, type Stores } from '../db/open';
 import { POSTS } from '../data/posts';
@@ -179,12 +180,13 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const niceDate = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-  const phase: RitualPhase = hour < 11 ? 'morning' : hour < 18 ? 'day' : 'evening';
+  const phase: RitualPhase = hour < 5 ? 'night' : hour < 11 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
 
   return (
     <Page>
       <Column>
       <FadeIn k={`${doneCount}${done}`} style={st.welcome}>
+        <WelcomeFlourish />
         <View style={st.welcomeRow}>
           <RitualBadge phase={phase} />
           <View style={{ flex: 1 }}>
@@ -192,7 +194,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
             <Text style={st.greet} accessibilityRole="header">{doneCount === 0 ? greeting : done ? 'Thank you for this time' : 'Welcome back'}</Text>
             <Text style={st.date}>{niceDate}</Text>
           </View>
-          {done && <FadeIn k="seal" delay={150}><View style={st.seal}><Icon name="check" size={18} color={colors.onGold} /></View></FadeIn>}
+          {done && <CompletionSeal today={today} />}
         </View>
         <Text style={st.sub}>{done ? `You finished today’s journey: ${p ? p.name : journey.scripture.reference}. ${streakText} Return whenever you can; missing a day never loses anything.` : `Five quiet minutes with ${p ? p.name : journey.scripture.reference}. Scripture, a short watch, a teaching, a prayer and one question to carry with you.`}</Text>
         {streak.current > 0 && (
@@ -351,44 +353,138 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
   );
 }
 
-type RitualPhase = 'morning' | 'day' | 'evening';
+/** A very small, low-key decorative flourish near the welcome card (Animation 2.0 § "Daily Faith" — "layered
+ *  decorative landscape artwork"), in the same botanical-linework spirit as For Your Heart's TopicArt, built fresh
+ *  here with a couple of strokes rather than importing those private primitives. It only fades in once with the
+ *  rest of the welcome card (no independent loop), and sits behind -- never over -- the greeting text. */
+function WelcomeFlourish() {
+  return (
+    <View style={st.flourish} pointerEvents="none">
+      <Svg width="100%" height="100%" viewBox="0 0 56 56">
+        <Path d="M6,52 Q20,32 15,8" stroke={colors.olive} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.4} />
+        <Path d="M15,8 C19,4 23,4 25,10 C23,14 19,14 15,8 Z" stroke={colors.olive} strokeWidth={1.6} fill={colors.olive} opacity={0.28} />
+        <Path d="M11,26 C15,22 19,22 21,28 C19,32 15,32 11,26 Z" stroke={colors.olive} strokeWidth={1.6} fill={colors.olive} opacity={0.22} />
+      </Svg>
+    </View>
+  );
+}
+
+/** Dates whose completion reveal has already played this app session (module scope, resets on relaunch) --
+ *  purely so the seal's pop/burst plays once per genuine completion and never replays on every re-render or
+ *  remount of an already-completed day. This is a session-only animation guard, not persisted state. */
+const sealedDates = new Set<string>();
+/** Meaningful completion reveal (Animation 2.0 § "Daily Faith"): the existing checkmark seal gets a spring
+ *  pop-in plus a one-shot subtle ray-burst, instead of a plain fade, the moment today's journey is first found
+ *  complete. Instant (no burst) under Reduce Motion. */
+function CompletionSeal({ today }: { today: string }) {
+  const reduced = useReducedMotion();
+  const scale = useRef(new Animated.Value(1)).current;
+  const burst = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (sealedDates.has(today) || reduced) { scale.setValue(1); burst.setValue(0); return; }
+    sealedDates.add(today);
+    scale.setValue(0.4);
+    Animated.spring(scale, { toValue: 1, friction: 5, tension: 80, useNativeDriver: true }).start();
+    Animated.timing(burst, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [today, reduced, scale, burst]);
+  return (
+    <View style={st.sealWrap}>
+      <Animated.View pointerEvents="none" style={[st.sealBurst, { opacity: burst.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.55, 0] }), transform: [{ scale: burst.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.7] }) }] }]} />
+      <Animated.View style={[st.seal, { transform: [{ scale }] }]}>
+        <Icon name="check" size={18} color={colors.onGold} />
+      </Animated.View>
+    </View>
+  );
+}
+
+type RitualPhase = 'morning' | 'afternoon' | 'evening' | 'night';
 const RITUAL_PHASE: Record<RitualPhase, { icon: 'daily' | 'sun' | 'moon'; bg: string; fg: string }> = {
   morning: { icon: 'daily', bg: colors.oliveSoft, fg: colors.olive },
-  day: { icon: 'sun', bg: colors.bannerBg, fg: colors.gold },
+  afternoon: { icon: 'sun', bg: colors.bannerBg, fg: colors.gold },
   evening: { icon: 'moon', bg: colors.sky, fg: colors.dawn },
+  night: { icon: 'moon', bg: colors.sky, fg: colors.textFaint },
 };
-/** Morning/day/evening ambient treatment (§ "Morning and evening visual treatments"): a quiet tonal badge, not a literal sunrise illustration. */
+/** Morning/afternoon/evening/night ambient treatment (Animation 2.0 § "Daily Faith" — "animated morning, afternoon,
+ *  evening and night environments"): a quiet, abstract/symbolic decorative layer behind the existing tonal badge
+ *  -- a few sunrise rays, a soft warm wash, or a crescent-and-stars motif -- never photographic, always in the
+ *  established warm palette. A single one-shot fade+scale entrance plays when the phase changes; no continuous
+ *  loop sits behind the greeting text that follows it. */
 function RitualBadge({ phase }: { phase: RitualPhase }) {
   const { icon, bg, fg } = RITUAL_PHASE[phase];
   return (
     <FadeIn k={phase} style={[st.ritualBadge, { backgroundColor: bg }]}>
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Svg width="100%" height="100%" viewBox="0 0 48 48">
+          {phase === 'morning' && Array.from({ length: 6 }, (_, i) => {
+            const a = (i * 60 * Math.PI) / 180;
+            const r1 = 16, r2 = 22;
+            return <Line key={i} x1={24 + Math.cos(a) * r1} y1={24 + Math.sin(a) * r1} x2={24 + Math.cos(a) * r2} y2={24 + Math.sin(a) * r2} stroke={fg} strokeWidth={1.4} strokeLinecap="round" opacity={0.4} />;
+          })}
+          {phase === 'afternoon' && (
+            <>
+              <Circle cx={24} cy={24} r={20} fill={fg} opacity={0.08} />
+              <Circle cx={24} cy={24} r={13} fill={fg} opacity={0.1} />
+            </>
+          )}
+          {(phase === 'evening' || phase === 'night') && (
+            <>
+              <Path d={`M30,14 A10,10 0 1 0 30,34 A7.5,7.5 0 1 1 30,14 Z`} fill={fg} opacity={0.5} />
+              <Circle cx={15} cy={16} r={1.1} fill={fg} opacity={phase === 'night' ? 0.6 : 0.4} />
+              <Circle cx={13} cy={30} r={0.9} fill={fg} opacity={phase === 'night' ? 0.5 : 0.3} />
+              {phase === 'night' && <Circle cx={20} cy={36} r={0.8} fill={fg} opacity={0.45} />}
+            </>
+          )}
+        </Svg>
+      </View>
       <Icon name={icon} size={22} color={fg} />
     </FadeIn>
   );
 }
 
-/** Animated "actual progress" (§ requirement): the ritual's own progress bar, distinct from the step rail's per-tab bars. */
+/** Animated "actual progress" (§ requirement): the ritual's own progress bar, distinct from the step rail's per-tab
+ *  bars. Adds a per-step tick mark on the track and a brief highlight pulse exactly when `doneCount` genuinely
+ *  increases (never on an unrelated re-render), without ever showing more than the real step count. */
 function RitualProgress({ doneCount, total }: { doneCount: number; total: number }) {
   const v = useRef(new Animated.Value(0)).current;
+  const pulse = useRef(new Animated.Value(0)).current;
   const reduced = useReducedMotion();
+  const prevDone = useRef(doneCount);
   useEffect(() => {
     const frac = total > 0 ? doneCount / total : 0;
-    if (reduced) { v.setValue(frac); return; }
-    Animated.timing(v, { toValue: frac, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-  }, [doneCount, total, reduced, v]);
+    if (reduced) { v.setValue(frac); } else {
+      Animated.timing(v, { toValue: frac, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    }
+    if (doneCount > prevDone.current && !reduced) {
+      pulse.setValue(0);
+      Animated.timing(pulse, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    }
+    prevDone.current = doneCount;
+  }, [doneCount, total, reduced, v, pulse]);
   return (
     <View style={st.progressTrack} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: doneCount }}>
-      <Animated.View style={[st.progressFill, { width: v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
+      <Animated.View style={[st.progressFill, { width: v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}>
+        <Animated.View pointerEvents="none" style={[st.progressHighlight, { opacity: pulse.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.6, 0] }) }]} />
+      </Animated.View>
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        {Array.from({ length: total - 1 }, (_, i) => (
+          <View key={i} style={[st.progressTick, { left: `${((i + 1) / total) * 100}%` }]} />
+        ))}
+      </View>
     </View>
   );
 }
 
 const st = lazyStyles(() => StyleSheet.create({
   steps: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  welcome: { marginTop: space.md, marginBottom: space.lg },
+  welcome: { marginTop: space.md, marginBottom: space.lg, position: 'relative' },
+  flourish: { position: 'absolute', top: 0, right: 0, width: 56, height: 56 },
   welcomeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
-  ritualBadge: { width: 48, height: 48, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  ritualBadge: { width: 48, height: 48, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   seal: { width: 32, height: 32, borderRadius: radius.pill, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
+  sealWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  sealBurst: { position: 'absolute', width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.gold, top: -12, left: -12 },
+  progressHighlight: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.dawn },
+  progressTick: { position: 'absolute', top: 0, width: 1, height: 4, backgroundColor: colors.bg, opacity: 0.6 },
   streakChip: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', backgroundColor: colors.bannerBg, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, marginTop: space.md },
   streakChipT: { color: colors.gold, fontSize: type.small, fontWeight: '700' },
   progressTrack: { height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: 'hidden', marginBottom: space.xl },

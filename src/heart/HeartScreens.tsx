@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Post } from '../types';
 import type { Stores } from '../db/open';
 import { parseRef } from '../scripture/ref';
@@ -10,7 +10,7 @@ import { LocationPreview } from '../scripture/LocationPreview';
 import { NoteSheet } from '../notes/NoteSheet';
 import { Alert } from '../ui/alert';
 import { TOPICS, CATEGORIES, CATEGORY_TOKEN, topicById, DEFAULT_FEATURED, type Topic } from './topics';
-import { FadeIn, PressableScale } from '../ui/motion';
+import { FadeIn, PressableScale, useReducedMotion } from '../ui/motion';
 import { cardsForTopic, cardById, CARDS, customizableTopics, type EncouragementCard } from './cards';
 import { searchTopics } from './search';
 import { loadHeart, featuredTopics, isSaved, toggleFavoriteTopic, toggleSavedCard, recordOpened, finishMoment, setFeaturedTopics, clearEncouragementHistory, clearSavedEncouragement, heartReflectionPackId, type HeartState, type SavedEncouragement } from './state';
@@ -24,7 +24,7 @@ import { applyReminder, expoReminderAdapter, parseTime, HEART_REMINDER_ID } from
 import { PRAYER_CATEGORIES } from '../prayer/contracts';
 import { Button, Card, Empty, Pill, ScreenTitle, Section, StateCard } from '../ui/kit';
 import { Icon, type IconName } from '../ui/Icon';
-import { TopicArt, TOPIC_ART_IDS } from './TopicArt';
+import { AnimatedTopicArt, TOPIC_ART_IDS } from './TopicArt';
 import { ScriptureCard, exportAndShareCard, cardSize, type CardFormat, type CardShape } from './shareCard';
 import type Svg from 'react-native-svg';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
@@ -40,12 +40,80 @@ export function TopicBadge({ icon, topicId, size = 44 }: { icon: IconName; topic
     <View style={[s.badge, { width: size, height: size, borderRadius: size / 2, borderColor: tint }]}>
       {hasArt ? (
         <View style={{ width: size * 0.78, height: size * 0.78 }}>
-          <TopicArt topicId={topicId as string} />
+          <AnimatedTopicArt topicId={topicId as string} />
         </View>
       ) : (
         <Icon name={icon} size={Math.round(size * 0.5)} color={tint} />
       )}
     </View>
+  );
+}
+
+/** Small spring-pop micro-pattern (same idiom as src/scripture/ScriptureScroll.tsx's BookmarkRibbon/HueDot): pops an
+ *  icon briefly the moment a real boolean prop transitions from false to true (a save/favorite being gained), never
+ *  on the reverse "lost" transition. Shared by every save/favorite toggle in For Your Heart. */
+function usePopOnTrue(active: boolean) {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(1)).current;
+  const prev = useRef(active);
+  useEffect(() => {
+    if (active && !prev.current && !reduced) {
+      v.setValue(1);
+      Animated.sequence([
+        Animated.spring(v, { toValue: 1.3, friction: 4, tension: 160, useNativeDriver: true }),
+        Animated.spring(v, { toValue: 1, friction: 6, tension: 80, useNativeDriver: true }),
+      ]).start();
+    }
+    prev.current = active;
+  }, [active, reduced, v]);
+  return v;
+}
+
+/** Shared animated progress rail for EncouragementDeck and GuidedExperience: a smooth width/color glide between
+ *  dots instead of an instant style swap, built on the same `s.progressRail`/`s.progressDot` styling both already
+ *  shared (a signal they should share the animation too). One dedicated subcomponent per dot so each has its own
+ *  animated value, per the house rule against hooks inside a `.map()` callback body. */
+function AnimatedProgressRail({ count, index }: { count: number; index: number }) {
+  return (
+    <View style={s.progressRail}>
+      {Array.from({ length: count }, (_, i) => <AnimatedProgressDot key={i} on={i === index} />)}
+    </View>
+  );
+}
+function AnimatedProgressDot({ on }: { on: boolean }) {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(on ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduced) { v.setValue(on ? 1 : 0); return; }
+    Animated.timing(v, { toValue: on ? 1 : 0, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [on, reduced, v]);
+  return <Animated.View style={[s.progressDot, { width: v.interpolate({ inputRange: [0, 1], outputRange: [6, 16] }), backgroundColor: v.interpolate({ inputRange: [0, 1], outputRange: [colors.line, colors.gold] }) }]} />;
+}
+
+/** The "Save" action icon in EncouragementDeck, popping with `usePopOnTrue` the moment a card is newly saved. */
+function SavedIconPop({ saved }: { saved: boolean }) {
+  const scale = usePopOnTrue(saved);
+  return <Animated.View style={{ transform: [{ scale }] }}><Icon name="heritage" size={18} color={saved ? colors.gold : colors.textDim} filled={saved} /></Animated.View>;
+}
+
+/** Interactive card-stack transition for EncouragementDeck (Animation 2.0 § "For Your Heart" — "interactive
+ *  encouragement-card stacks"): the incoming card enters from the direction implied by Previous vs Next, instead
+ *  of every card fading in the same way. No swipe gesture is added here -- Previous/Next stay the only navigation,
+ *  as the existing comment in EncouragementDeck explains (a swipe would fight the ScrollView's own responder). */
+function DeckCardReveal({ children, k, direction, style }: { children: React.ReactNode; k: string; direction: 1 | -1; style?: object }) {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduced) { v.setValue(1); return; }
+    v.setValue(0);
+    const a = Animated.timing(v, { toValue: 1, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [k, reduced, v]);
+  return (
+    <Animated.View style={[{ opacity: v, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [direction * 24, 0] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) }] }, style]}>
+      {children}
+    </Animated.View>
   );
 }
 
@@ -235,32 +303,47 @@ export function TopicLanding({ stores, posts, topicId, onBegin, onGuided, onMult
   const tint = colors[CATEGORY_TOKEN[t.category]];
   return (
     <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-      <FadeIn style={s.landing}>
-        <TopicBadge icon={t.icon} topicId={t.id} size={72} />
-        <Text style={s.landingTitle}>{t.title}</Text>
-        <Text style={[s.landingCategory, { color: tint }]}>{t.category.toUpperCase()}</Text>
-        {t.intro && <Text style={s.landingIntro}>{t.intro}</Text>}
-        <Text style={s.landingBody}>
-          {cards.length > 0
-            ? 'Some days, our thoughts can feel overwhelming. Scripture offers moments of comfort, reassurance and reflection. Take your time exploring these passages, and remember that you do not have to face difficult moments alone.'
-            : 'This topic is being prepared. More Scripture, encouragement and prayer for it are on the way.'}
-        </Text>
-        <Text style={s.landingCount}>{cards.length} {cards.length === 1 ? 'card' : 'cards'} available</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          {cards.length > 0 && <Button label={resumeCardId ? 'Continue Reading' : 'Begin My Moment'} onPress={() => onBegin(resumeCardId ?? undefined)} />}
-          {cards.length > 0 && onGuided && <Button label="Guided experience" kind="ghost" onPress={() => onGuided(resumeCardId ?? undefined)} />}
-          {onMultiDay && hasMultiDayJourney(topicId) && <Button label={`Begin your ${cards.length}-day journey`} kind="ghost" onPress={onMultiDay} />}
-          <Button label={fav ? 'Saved to favorites' : 'Save Topic'} kind="ghost" onPress={toggleFav} />
-        </View>
+      <View key={topicId} style={s.landing}>
+        {/* Coordinated topic-opening transition (Animation 2.0 § "For Your Heart"): badge, then title, then
+         *  category/intro, then body, then action buttons each settle in a beat after the one before, instead of
+         *  the whole landing fading in as one block. `key={topicId}` above restarts every FadeIn on topic change. */}
+        <FadeIn delay={0}><TopicBadge icon={t.icon} topicId={t.id} size={72} /></FadeIn>
+        <FadeIn delay={60}><Text style={s.landingTitle}>{t.title}</Text></FadeIn>
+        <FadeIn delay={110}>
+          <>
+            <Text style={[s.landingCategory, { color: tint }]}>{t.category.toUpperCase()}</Text>
+            {t.intro && <Text style={s.landingIntro}>{t.intro}</Text>}
+          </>
+        </FadeIn>
+        <FadeIn delay={160}>
+          <>
+            <Text style={s.landingBody}>
+              {cards.length > 0
+                ? 'Some days, our thoughts can feel overwhelming. Scripture offers moments of comfort, reassurance and reflection. Take your time exploring these passages, and remember that you do not have to face difficult moments alone.'
+                : 'This topic is being prepared. More Scripture, encouragement and prayer for it are on the way.'}
+            </Text>
+            <Text style={s.landingCount}>{cards.length} {cards.length === 1 ? 'card' : 'cards'} available</Text>
+          </>
+        </FadeIn>
+        <FadeIn delay={210} style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+          <>
+            {cards.length > 0 && <Button label={resumeCardId ? 'Continue Reading' : 'Begin My Moment'} onPress={() => onBegin(resumeCardId ?? undefined)} />}
+            {cards.length > 0 && onGuided && <Button label="Guided experience" kind="ghost" onPress={() => onGuided(resumeCardId ?? undefined)} />}
+            {onMultiDay && hasMultiDayJourney(topicId) && <Button label={`Begin your ${cards.length}-day journey`} kind="ghost" onPress={onMultiDay} />}
+            <Button label={fav ? 'Saved to favorites' : 'Save Topic'} kind="ghost" onPress={toggleFav} />
+          </>
+        </FadeIn>
         {t.relatedTopicIds.length > 0 && (
-          <View style={{ marginTop: space.xl, width: '100%' }}>
-            <Text style={s.relatedTitle}>Related topics</Text>
-            <View style={s.relatedRow}>
-              {t.relatedTopicIds.map((id) => { const r = topicById(id); return r ? <Pill key={id} label={r.title} onPress={() => onOpenTopic(id)} /> : null; })}
-            </View>
-          </View>
+          <FadeIn delay={250} style={{ marginTop: space.xl, width: '100%' }}>
+            <>
+              <Text style={s.relatedTitle}>Related topics</Text>
+              <View style={s.relatedRow}>
+                {t.relatedTopicIds.map((id) => { const r = topicById(id); return r ? <Pill key={id} label={r.title} onPress={() => onOpenTopic(id)} /> : null; })}
+              </View>
+            </>
+          </FadeIn>
         )}
-      </FadeIn>
+      </View>
     </ScrollView>
   );
 }
@@ -297,6 +380,7 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
   const [shareShape, setShareShape] = useState<CardShape>('portrait');
   const [shareBusy, setShareBusy] = useState(false);
   const shareSvgRef = useRef<Svg>(null);
+  const directionRef = useRef<1 | -1>(1);
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 1800); };
 
   useEffect(() => { let alive = true; loadHeart(stores.repo).then((h) => alive && setState(h)).catch(() => {}); return () => { alive = false; }; }, [stores]);
@@ -318,7 +402,7 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
 
   // Card-to-card navigation is by explicit Previous/Next controls, not a swipe gesture layered on the ScrollView: a touch
   // handler there would fight the ScrollView's own scroll responder, breaking normal scrolling on long cards.
-  const go = (next: number) => { if (next >= 0 && next < cards.length) setIndex(next); };
+  const go = (next: number) => { if (next >= 0 && next < cards.length) { directionRef.current = next > index ? 1 : -1; setIndex(next); } };
   const toggleSave = (cardId: string) => void toggleSavedCard(stores.repo, cardId).then(setState);
   const bookmark = async (reference: string) => {
     const rs = await loadReaderState(stores.repo);
@@ -360,9 +444,9 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
         <Text style={s.deckBarTitle} numberOfLines={1}>{t.title} · {index + 1}/{cards.length}</Text>
         <View style={s.deckBarBtn} />
       </View>
-      <View style={s.progressRail}>{cards.map((c, i) => <View key={c.id} style={[s.progressDot, i === index && s.progressDotOn]} />)}</View>
+      <AnimatedProgressRail count={cards.length} index={index} />
       <ScrollView key={card.id} showsVerticalScrollIndicator={false}>
-      <FadeIn style={s.deckCard}>
+      <DeckCardReveal k={card.id} direction={directionRef.current} style={s.deckCard}>
         <Text style={s.deckTopicLabel}>{t.title.toUpperCase()}</Text>
         <Text style={s.deckTitle}>{card.title}</Text>
         <ScriptureQuote reference={card.scriptureRef} />
@@ -376,7 +460,7 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
         <View style={s.deckActions}>
           <PressableScale haptic={null} onPress={() => { remember(); onReadChapter(card.scriptureRef); }} accessibilityRole="button" style={s.deckAct}><Icon name="scripture" size={18} color={colors.textDim} /><Text style={s.deckActT}>Full chapter</Text></PressableScale>
           <PressableScale haptic={null} onPress={() => void bookmark(card.scriptureRef)} accessibilityRole="button" style={s.deckAct}><Icon name="save" size={18} color={colors.textDim} /><Text style={s.deckActT}>Bookmark</Text></PressableScale>
-          <PressableScale haptic={null} onPress={() => toggleSave(card.id)} accessibilityRole="button" style={s.deckAct}><Icon name="heritage" size={18} color={saved ? colors.gold : colors.textDim} filled={saved} /><Text style={s.deckActT}>{saved ? 'Saved' : 'Save'}</Text></PressableScale>
+          <PressableScale haptic={null} onPress={() => toggleSave(card.id)} accessibilityRole="button" style={s.deckAct}><SavedIconPop saved={saved} /><Text style={s.deckActT}>{saved ? 'Saved' : 'Save'}</Text></PressableScale>
           <PressableScale haptic={null} onPress={() => void shareVerses(`${card.title}\n\n${sharePassage()}\n\n${card.encouragement}`).then((r) => r === 'copied' && flash('Copied'))} accessibilityRole="button" style={s.deckAct}><Icon name="share" size={18} color={colors.textDim} /><Text style={s.deckActT}>Share</Text></PressableScale>
           <PressableScale haptic={null} onPress={() => setNoteOpen(card.scriptureRef)} accessibilityRole="button" style={s.deckAct}><Icon name="note" size={18} color={colors.textDim} /><Text style={s.deckActT}>Note</Text></PressableScale>
           <PressableScale haptic={null} onPress={() => { setPrayerText((t_) => t_ || card.prayer || ''); setPrayerOpen((o) => !o); }} accessibilityRole="button" style={s.deckAct}><Icon name="prayer" size={18} color={colors.textDim} /><Text style={s.deckActT}>Pray</Text></PressableScale>
@@ -441,7 +525,7 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
           <PressableScale haptic={null} onPress={() => go(index - 1)} disabled={index === 0} accessibilityRole="button" accessibilityLabel="Previous card" style={[s.deckNavBtn, index === 0 && { opacity: 0.3 }]}><Icon name="back" size={16} color={colors.text} /><Text style={s.deckNavT}>Previous</Text></PressableScale>
           <PressableScale haptic={null} onPress={() => go(index + 1)} disabled={index === cards.length - 1} accessibilityRole="button" accessibilityLabel="Next card" style={[s.deckNavBtn, index === cards.length - 1 && { opacity: 0.3 }]}><Text style={s.deckNavT}>Next</Text><Icon name="next" size={16} color={colors.text} /></PressableScale>
         </View>
-      </FadeIn>
+      </DeckCardReveal>
       </ScrollView>
       {msg && <View style={s.toast} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
       <NoteSheet post={null} passage={noteOpen ? { reference: noteOpen } : null} repo={stores.repo} onClose={() => setNoteOpen(null)} onChanged={() => {}} />
@@ -503,7 +587,7 @@ export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, 
         <Text style={s.deckBarTitle} numberOfLines={1}>{t.title} · Guided</Text>
         <View style={s.deckBarBtn} />
       </View>
-      <View style={s.progressRail}>{steps.map((st_, i) => <View key={st_} style={[s.progressDot, i === idx && s.progressDotOn]} />)}</View>
+      <AnimatedProgressRail count={steps.length} index={idx} />
       <ScrollView key={step} showsVerticalScrollIndicator={false}>
       <FadeIn style={s.deckCard}>
         <Text style={s.deckTopicLabel}>{GUIDED_STEP_LABEL[step].toUpperCase()} · {idx + 1}/{steps.length}</Text>
