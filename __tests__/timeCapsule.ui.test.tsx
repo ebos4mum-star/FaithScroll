@@ -62,6 +62,10 @@ describe('CapsuleHome (docs/32 Phase 7, manual-UI regression)', () => {
     await tick();
     fireEvent.press(screen.getByLabelText('Seal this time capsule'));
     await tick();
+    // Sealing plays a short animated sequence before returning to the list; "Skip" (always present,
+    // see brief 7's "reliable animation interruption") jumps straight to its already-saved result.
+    fireEvent.press(await screen.findByLabelText('Skip this animation'));
+    await tick();
 
     expect(await screen.findByText('For next Christmas')).toBeTruthy();
     expect(await screen.findByText(/Sealed until/)).toBeTruthy();
@@ -109,6 +113,8 @@ describe('CapsuleHome (docs/32 Phase 7, manual-UI regression)', () => {
     expect(await screen.findByText(/has been ready since/i)).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Open now'));
     await tick();
+    fireEvent.press(await screen.findByLabelText('Skip this animation'));
+    await tick();
     expect(await screen.findByText('Open me now.')).toBeTruthy();
   });
 
@@ -142,6 +148,8 @@ describe('CapsuleHome (docs/32 Phase 7, manual-UI regression)', () => {
     fireEvent.press(await screen.findByText('Future letter'));
     await screen.findByText(/Sealed until/);
     fireEvent.press(screen.getByLabelText('Open early…'));
+    await tick();
+    fireEvent.press(await screen.findByLabelText('Skip this animation'));
     await tick();
     expect(await screen.findByText('SECRET CONTENT')).toBeTruthy();
     expect(await screen.findByText(/opened early on/i)).toBeTruthy();
@@ -214,6 +222,8 @@ describe('CapsuleHome (docs/32 Phase 7, manual-UI regression)', () => {
     fireEvent.press(screen.getByLabelText('Remind me when this unlocks'));
     await tick();
     fireEvent.press(screen.getByLabelText('Seal this time capsule'));
+    await tick();
+    fireEvent.press(await screen.findByLabelText('Skip this animation'));
     await tick();
     expect(await screen.findByText('Still works')).toBeTruthy();
     expect(adapter.scheduled.length).toBe(0);

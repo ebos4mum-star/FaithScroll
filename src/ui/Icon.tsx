@@ -74,6 +74,10 @@ import Link2 from 'lucide-react-native/icons/link-2';
 import Maximize2 from 'lucide-react-native/icons/maximize-2';
 import StampIcon from 'lucide-react-native/icons/stamp';
 import Award from 'lucide-react-native/icons/award';
+import LibraryIcon from 'lucide-react-native/icons/library';
+import Mail from 'lucide-react-native/icons/mail';
+import MailOpen from 'lucide-react-native/icons/mail-open';
+import Highlighter from 'lucide-react-native/icons/highlighter';
 
 const MAP = {
   home: House,
@@ -153,6 +157,10 @@ const MAP = {
   expand: Maximize2,
   stamp: StampIcon,
   award: Award,
+  library: LibraryIcon,
+  mail: Mail,
+  mailOpen: MailOpen,
+  highlight: Highlighter,
 } as const;
 export type IconName = keyof typeof MAP;
 
