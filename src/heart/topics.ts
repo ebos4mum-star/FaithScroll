@@ -78,14 +78,14 @@ export const topicById = (id: string): Topic | null => TOPICS.find((t) => t.id =
 
 /** A distinctive accent per emotional category (§ "distinctive visual character"), drawn only from the
  *  existing theme palette — no new colors are introduced. */
-export const CATEGORY_TOKEN: Record<TopicCategory, 'sky' | 'disputed' | 'evidence' | 'application' | 'gold' | 'account' | 'dawn'> = {
-  'Emotional wellbeing': 'sky',
-  'Difficult seasons': 'disputed',
+export const CATEGORY_TOKEN: Record<TopicCategory, 'disputed' | 'evidence' | 'application' | 'gold' | 'account' | 'olive' | 'danger'> = {
+  'Emotional wellbeing': 'account',
+  'Difficult seasons': 'danger',
   'Personal growth': 'evidence',
   'Relationships': 'application',
   'Spiritual growth': 'gold',
-  'Everyday life': 'account',
-  'Encouragement': 'dawn',
+  'Everyday life': 'olive',
+  'Encouragement': 'disputed',
 };
 
 /** Default featured topics for the Daily Faith → Today section (§3), in display order. Users may customize this list. */
