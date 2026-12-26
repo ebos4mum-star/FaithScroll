@@ -152,8 +152,8 @@ describe('App shell', () => {
     for (const l of ['Viewing history', 'Export & restore', 'Appearance & preferences', 'Privacy', 'Community settings']) expect(screen.getByLabelText(l)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Back to Home'));
     await fireEvent.press(screen.getByLabelText('Saved'));
-    await screen.findByLabelText(/^Stories · /);
-    expect(screen.getByLabelText(/^Prayers · /)).toBeTruthy();
+    await screen.findByLabelText(/^Saved Stories, /);
+    expect(screen.getByLabelText(/^Saved Prayers, /)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Back to Home'));
     await fireEvent.press(screen.getByLabelText(/^Daily Faith/));
     await fireEvent.press(await screen.findByLabelText('Daily Faith Journey'));

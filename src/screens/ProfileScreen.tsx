@@ -14,7 +14,10 @@ import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { LayoutAnimation, Platform, Pressable, StyleSheet, Switch, Text, TextInput, UIManager, View } from 'react-native';
+import { useReducedMotion } from '../ui/motion';
+import { CollectionCover, CollectionOpen, EmptyBookshelf, EmptyHeartGlow, EmptyRibbon } from '../library/LibraryArt';
+if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Alert } from '../ui/alert';
 import type { Post } from '../types';
@@ -155,23 +158,42 @@ function useLoad<T>(fn: () => Promise<T>, init: T): [T, () => void, React.ReactN
   return [v, load, err];
 }
 
+/** A collection's empty state: one decorative illustration (brief §3F) above the usual title/text/action --
+ *  never StateCard's own icon circle too, which would just duplicate the illustration. */
+function LibraryEmpty({ art, title, text, action }: { art: React.ReactNode; title: string; text: string; action?: { label: string; onPress: () => void } }) {
+  return (
+    <View style={k.state}>
+      {art}
+      <Text style={k.stateTitle} accessibilityRole="header">{title}</Text>
+      <Text style={k.stateText}>{text}</Text>
+      {action && <Button label={action.label} onPress={action.onPress} />}
+    </View>
+  );
+}
+
 function Saved({ stores, posts, onOpenPost, back }: { stores: Stores; posts: Post[]; onOpenPost: (id: string) => void; back: () => void }) {
   const [ids, , loadErr] = useLoad(async () => Object.entries(await stores.repo.getUserStates()).filter(([, s]) => s.saved).map(([id]) => id), [] as string[]);
   const list = posts.filter((p) => ids.includes(p.id));
   return (
     <Sub title="Saved posts" back={back}>
       {loadErr}
-      {!list.length && <StateCard icon="save" title="Keep what speaks to you." text="Save meaningful videos and return to them whenever you need." action={{ label: 'Explore videos', onPress: back }} />}
-      {list.map((p) => <Pressable key={p.id} onPress={() => onOpenPost(p.id)} accessibilityRole="button"><Card><Text style={st.menuT}>{p.title}</Text><Text style={st.menuD}>{p.sourcePlatform} · {p.biblicalLocation}</Text></Card></Pressable>)}
+      {!list.length && <LibraryEmpty art={<EmptyBookshelf />} title="Keep what speaks to you." text="Save meaningful videos and return to them whenever you need." action={{ label: 'Explore videos', onPress: back }} />}
+      {list.map((p, i) => <FadeIn key={p.id} delay={Math.min(i, 6) * 40}><Pressable onPress={() => onOpenPost(p.id)} accessibilityRole="button"><Card><Text style={st.menuT}>{p.title}</Text><Text style={st.menuD}>{p.sourcePlatform} · {p.biblicalLocation}</Text></Card></Pressable></FadeIn>)}
     </Sub>
   );
 }
 function SavedPrayers({ stores, posts, onOpenPost, back }: { stores: Stores; posts: Post[]; onOpenPost: (id: string) => void; back: () => void }) {
   const [list, reload, loadErr] = useLoad(() => stores.library.savedPrayers(), [] as { packId: string; savedAt: number }[]);
+  const reduced = useReducedMotion();
+  const remove = async (packId: string) => {
+    if (!reduced && Platform.OS !== 'web') LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    await stores.library.unsavePrayer(packId);
+    reload();
+  };
   return (
     <Sub title="Saved prayers" back={back}>
       {loadErr}
-      {!list.length && <Empty text="Open Prayer under any post and tap “Save this prayer”." />}
+      {!list.length && <LibraryEmpty art={<EmptyRibbon />} title="Keep the prayers that matter." text="Open Prayer under any post and tap “Save this prayer”." />}
       {list.map((sp, i) => {
         const pack = posts.find((p) => p.pack.id === sp.packId)?.pack ?? LOCATIONS[sp.packId];
         if (!pack) return null;
@@ -182,7 +204,7 @@ function SavedPrayers({ stores, posts, onOpenPost, back }: { stores: Stores; pos
             <Text style={st.prayer}>{pack.prayer}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
               <Button label="Open the place" kind="ghost" onPress={() => { const post = posts.find((x) => x.pack.id === sp.packId); if (post) onOpenPost(post.id); }} />
-              <Button label="Remove" kind="ghost" onPress={async () => { await stores.library.unsavePrayer(sp.packId); reload(); }} />
+              <Button label="Remove" kind="ghost" onPress={() => remove(sp.packId)} />
             </View>
           </Card>
           </FadeIn>
@@ -386,30 +408,41 @@ function useLibrary(): { stores: Stores | null; posts: Post[] } {
   return { stores, posts };
 }
 
-/** Saved: the stories and prayers kept from Home. Opens from the bookmark on Home. */
+const LIBRARY_TITLE: Record<'stories' | 'prayers' | 'encouragement', string> = { stories: 'Saved Stories', prayers: 'Saved Prayers', encouragement: 'For Your Heart' };
+
+/** Personal Library (Batch 7, brief §3): a bookshelf of your saved stories, prayers and encouragement,
+ *  each its own illustrated collection rather than another gradient-header dashboard. Opens from the
+ *  bookmark on Home. The data underneath (saved posts, saved prayers, saved encouragement cards) is
+ *  unchanged -- this only redesigns how it is browsed. */
 export function SavedScreen({ active = true, onClose, onOpenPost, onOpenEncouragement, version = 0 }: { active?: boolean; onClose: () => void; onOpenPost: (id: string) => void; onOpenEncouragement?: (topicId: string, cardId: string) => void; version?: number }) {
   const { stores, posts } = useLibrary();
-  const [seg, setSeg] = useState<'stories' | 'prayers' | 'encouragement'>('stories');
+  const [seg, setSeg] = useState<'shelf' | 'stories' | 'prayers' | 'encouragement'>('shelf');
   const [counts, setCounts] = useState<[number, number, number]>([0, 0, 0]);
-  useBackHandler(active, onClose);
+  const goBack = useCallback(() => { if (seg === 'shelf') onClose(); else setSeg('shelf'); }, [seg, onClose]);
+  useBackHandler(active, goBack);
   useEffect(() => {
     if (!stores) return;
     Promise.all([stores.repo.getUserStates(), stores.library.savedPrayers(), loadHeart(stores.repo)]).then(([us, sp, h]) => setCounts([Object.values(us).filter((x) => x.saved).length, sp.length, h.savedCards.length])).catch(() => {});
   }, [stores, seg, version]);
   return (
-    <SubCtx.Provider value={{ label: 'Home', bare: false }}>
-      <Sub title="Saved" back={onClose}>
-        <View style={st.wrap} accessibilityRole="tablist">
-          <Pill label={`Stories · ${counts[0]}`} on={seg === 'stories'} onPress={() => setSeg('stories')} />
-          <Pill label={`Prayers · ${counts[1]}`} on={seg === 'prayers'} onPress={() => setSeg('prayers')} />
-          <Pill label={`For Your Heart · ${counts[2]}`} on={seg === 'encouragement'} onPress={() => setSeg('encouragement')} />
-        </View>
-        {!stores ? <Empty text="Opening your library…" /> : (
-          <SubCtx.Provider value={{ label: 'Home', bare: true }}>
-            {seg === 'stories' && <Saved key="s" stores={stores} posts={posts} onOpenPost={onOpenPost} back={onClose} />}
-            {seg === 'prayers' && <SavedPrayers key="p" stores={stores} posts={posts} onOpenPost={onOpenPost} back={onClose} />}
-            {seg === 'encouragement' && <SavedEncouragementList key="h" stores={stores} onOpenCard={(topicId, cardId) => onOpenEncouragement?.(topicId, cardId)} />}
-          </SubCtx.Provider>
+    <SubCtx.Provider value={{ label: seg === 'shelf' ? 'Home' : 'Library', bare: false }}>
+      <Sub title={seg === 'shelf' ? 'Personal Library' : LIBRARY_TITLE[seg]} back={goBack}>
+        {!stores ? <Empty text="Opening your library…" /> : seg === 'shelf' ? (
+          <View style={st.shelfGrid} accessibilityRole="menu">
+            <CollectionCover kind="stories" count={counts[0]} onPress={() => setSeg('stories')} />
+            <CollectionCover kind="prayers" count={counts[1]} onPress={() => setSeg('prayers')} />
+            <CollectionCover kind="heart" count={counts[2]} onPress={() => setSeg('encouragement')} />
+          </View>
+        ) : (
+          <CollectionOpen>
+            <SubCtx.Provider value={{ label: 'Library', bare: true }}>
+              {seg === 'stories' && <Saved key="s" stores={stores} posts={posts} onOpenPost={onOpenPost} back={goBack} />}
+              {seg === 'prayers' && <SavedPrayers key="p" stores={stores} posts={posts} onOpenPost={onOpenPost} back={goBack} />}
+              {seg === 'encouragement' && (counts[2] === 0
+                ? <LibraryEmpty art={<EmptyHeartGlow />} title="Keep what lifts you." text="Tap Save under any encouragement card in For Your Heart and it will appear here." />
+                : <SavedEncouragementList key="h" stores={stores} onOpenCard={(topicId, cardId) => onOpenEncouragement?.(topicId, cardId)} />)}
+            </SubCtx.Provider>
+          </CollectionOpen>
         )}
       </Sub>
     </SubCtx.Provider>
@@ -553,6 +586,7 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
 }
 
 const st = lazyStyles(() => StyleSheet.create({
+  shelfGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   hero: { height: 136, borderRadius: radius.lg, overflow: 'hidden', marginBottom: space.lg },
   heroInner: { flex: 1, padding: space.lg, justifyContent: 'center' },
   heroBadge: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
