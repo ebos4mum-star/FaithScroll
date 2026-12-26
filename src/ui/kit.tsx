@@ -1,4 +1,4 @@
-import { PressableScale, useReducedMotion } from './motion';
+import { PressableScale, useReducedMotion, useSheetEntrance } from './motion';
 import { useCollapsibleNavScroll, usePinnedNav } from '../nav/scrollNav';
 import { capsuleClearance } from './FloatingTabBar';
 import React, { useEffect, useRef } from 'react';
@@ -158,11 +158,12 @@ export function Cover({ title, eyebrow, meta, height = 150, tone, onPress, a11y,
  * and a centred max width so it is not stretched on tablets/desktop. `scrimLabel` names the tap-outside-to-close target for screen readers.
  */
 export function BottomSheet({ visible, onClose, title, subtitle, scrimLabel, children, tall }: { visible: boolean; onClose: () => void; title: string; subtitle?: string; scrimLabel?: string; children: React.ReactNode; tall?: boolean }) {
+  const entrance = useSheetEntrance();
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <SheetFrame>
         <Pressable style={k.sheetScrim} onPress={onClose} accessibilityLabel={scrimLabel ?? `Close ${title}`} />
-        <View style={[k.sheet, tall && { height: '88%' }]}>
+        <Animated.View style={[k.sheet, tall && { height: '88%' }, entrance]}>
           <View style={k.sheetGrab} />
           <View style={k.sheetHead}>
             <View style={{ flex: 1 }}>
@@ -172,7 +173,7 @@ export function BottomSheet({ visible, onClose, title, subtitle, scrimLabel, chi
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={`Close ${title}`} style={k.sheetClose} hitSlop={6}><Icon name="close" size={18} color={colors.textDim} /></Pressable>
           </View>
           {children}
-        </View>
+        </Animated.View>
       </SheetFrame>
     </Modal>
   );

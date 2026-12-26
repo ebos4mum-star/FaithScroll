@@ -8,7 +8,7 @@ import { BASIS_LABEL, colors, lazyStyles, serif, radius, space, type } from '../
 import type { Repository } from '../db/repository';
 import { Column, ClaimBlock, Footnote, Para, PrayerBlock, PubHeader, PubSection, ReflectionPanel, ScriptureEntry } from './Publication';
 import { PlaceReflection } from './PlaceReflection';
-import { FadeIn, PressableScale, haptic, useSlidingIndicator } from '../ui/motion';
+import { FadeIn, PressableScale, haptic, useSheetEntrance, useSlidingIndicator } from '../ui/motion';
 const openStores = () => import('../db/open').then((m) => m.getStores());
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
@@ -94,11 +94,12 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
   const tabs: [SheetKind, string, IconName][] = [['heritage', 'Heritage', 'heritage'], ['scripture', 'Scripture', 'scripture'], ['prayer', 'Prayer', 'prayer']];
   const p = post?.pack;
   const reviewed = !!p && isPackReviewed(p);
+  const entrance = useSheetEntrance();
   return (
     <Modal visible={!!post} animationType="slide" transparent onRequestClose={onClose}>
 <SheetFrame>
       <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close panel" />
-      <View style={s.sheet}>
+      <Animated.View style={[s.sheet, entrance]}>
         <View style={s.grab} />
         <View style={s.tabsRow}>
           <InfoTabs tabs={tabs} kind={kind} onKind={onKind} />
@@ -220,7 +221,7 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
             </FadeIn>
           </ScrollView>
         )}
-      </View>
+      </Animated.View>
     </SheetFrame>
 </Modal>
   );

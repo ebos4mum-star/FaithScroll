@@ -92,6 +92,26 @@ export function PressableScale({ style, onPressIn, onPressOut, onPress, haptic: 
  * reported its layout once. One place for the feel every tab strip in the app shares (first used by the
  * Heritage/Scripture/Prayer sheet, then Discover's facet row) instead of each screen re-deriving it.
  */
+/**
+ * A quiet spring entrance for a sheet's content, layered on top of whatever native presentation (Modal's own
+ * `animationType="slide"`) already wraps it -- shared by `BottomSheet` and `InfoSheet` (Animation 2.0 Round 1,
+ * brief §3C/§3E "coordinated sheet-opening transitions" / "fluid sheet expansion") so every bottom sheet in the
+ * app gets the same feel from one place, not a re-derived animation per screen. Fires once per mount, which
+ * for a sheet whose content only renders while `visible` is true means once per open -- it never delays the
+ * sheet's own content from being interactive, only how it visually settles in. Instant under Reduce Motion.
+ */
+export function useSheetEntrance() {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduced) { v.setValue(1); return; }
+    const a = Animated.spring(v, { toValue: 1, friction: 9, tension: 60, useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [reduced, v]);
+  return { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }] };
+}
+
 export function useSlidingIndicator(selectedKey: string, keyCount: number) {
   const reduced = useReducedMotion();
   const layouts = useRef<Record<string, { x: number; width: number }>>({});
