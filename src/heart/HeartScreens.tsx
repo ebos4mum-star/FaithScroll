@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Post } from '../types';
 import type { Stores } from '../db/open';
 import { parseRef } from '../scripture/ref';
@@ -9,7 +9,8 @@ import { copyVerses, shareVerses } from '../scripture/verseShare';
 import { LocationPreview } from '../scripture/LocationPreview';
 import { NoteSheet } from '../notes/NoteSheet';
 import { Alert } from '../ui/alert';
-import { TOPICS, CATEGORIES, topicById, DEFAULT_FEATURED, type Topic } from './topics';
+import { TOPICS, CATEGORIES, CATEGORY_TOKEN, topicById, DEFAULT_FEATURED, type Topic } from './topics';
+import { FadeIn, PressableScale } from '../ui/motion';
 import { cardsForTopic, cardById, CARDS, customizableTopics, type EncouragementCard } from './cards';
 import { searchTopics } from './search';
 import { loadHeart, featuredTopics, isSaved, toggleFavoriteTopic, toggleSavedCard, recordOpened, finishMoment, setFeaturedTopics, clearEncouragementHistory, clearSavedEncouragement, heartReflectionPackId, type HeartState, type SavedEncouragement } from './state';
@@ -28,17 +29,21 @@ import { ScriptureCard, exportAndShareCard, cardSize, type CardFormat, type Card
 import type Svg from 'react-native-svg';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 
-/** Topic illustration in its circular field. Falls back to the plain Lucide glyph only for an id without original art (should not happen for the 42 shipped topics). */
+/** Topic illustration in its circular field, tinted with the topic's own category color (§ "distinctive visual
+ *  character per category"). Falls back to the plain Lucide glyph only for an id without original art (should
+ *  not happen for the 42 shipped topics). */
 export function TopicBadge({ icon, topicId, size = 44 }: { icon: IconName; topicId?: string; size?: number }) {
   const hasArt = topicId && TOPIC_ART_IDS.includes(topicId);
+  const cat = topicId ? topicById(topicId)?.category : undefined;
+  const tint = cat ? colors[CATEGORY_TOKEN[cat]] : colors.gold;
   return (
-    <View style={[s.badge, { width: size, height: size, borderRadius: size / 2 }]}>
+    <View style={[s.badge, { width: size, height: size, borderRadius: size / 2, borderColor: tint }]}>
       {hasArt ? (
         <View style={{ width: size * 0.78, height: size * 0.78 }}>
           <TopicArt topicId={topicId as string} />
         </View>
       ) : (
-        <Icon name={icon} size={Math.round(size * 0.5)} color={colors.gold} />
+        <Icon name={icon} size={Math.round(size * 0.5)} color={tint} />
       )}
     </View>
   );
@@ -75,33 +80,41 @@ export function FeaturedHeart({ stores, onOpenTopic, onExploreAll }: { stores: S
   const daily = todaysCard();
   return (
     <View style={s.heartSection}>
-      <Text style={s.heartTitle} accessibilityRole="header">For Your Heart</Text>
-      <Text style={s.heartSub}>{sub}</Text>
-      {daily && (
-        <Pressable onPress={() => onOpenTopic(daily.topicIds[0], daily.id)} accessibilityRole="button" style={s.dailyCard} accessibilityLabel={`Today's encouragement: ${daily.title}`}>
-          <Text style={s.dailyLabel}>TODAY'S ENCOURAGEMENT</Text>
-          <Text style={s.dailyTitle}>{daily.title}</Text>
-          <Text style={s.dailyRef}>{daily.scriptureRef}</Text>
-        </Pressable>
-      )}
+      <FadeIn>
+        <Text style={s.heartTitle} accessibilityRole="header">For Your Heart</Text>
+        <Text style={s.heartSub}>{sub}</Text>
+      </FadeIn>
+      {daily && (() => { const dt = topicById(daily.topicIds[0]); const tint = dt ? colors[CATEGORY_TOKEN[dt.category]] : colors.gold; return (
+        <FadeIn>
+          <PressableScale onPress={() => onOpenTopic(daily.topicIds[0], daily.id)} accessibilityRole="button" style={[s.dailyCard, { borderLeftColor: tint, borderLeftWidth: 3 }]} accessibilityLabel={`Today's encouragement: ${daily.title}`} haptic={null}>
+            <Text style={[s.dailyLabel, { color: tint }]}>TODAY'S ENCOURAGEMENT</Text>
+            <Text style={s.dailyTitle}>{daily.title}</Text>
+            <Text style={s.dailyRef}>{daily.scriptureRef}</Text>
+          </PressableScale>
+        </FadeIn>
+      ); })()}
       {state?.lastTopicId && (
-        <Pressable onPress={() => onOpenTopic(state.lastTopicId!)} accessibilityRole="button" style={s.continueRow}>
-          <Text style={s.continueText}>Continue: {topicById(state.lastTopicId)?.title ?? state.lastTopicId}</Text>
-          <Icon name="next" size={16} color={colors.gold} />
-        </Pressable>
+        <FadeIn delay={40}>
+          <PressableScale onPress={() => onOpenTopic(state.lastTopicId!)} accessibilityRole="button" style={s.continueRow} haptic={null}>
+            <Text style={s.continueText}>Continue: {topicById(state.lastTopicId)?.title ?? state.lastTopicId}</Text>
+            <Icon name="next" size={16} color={colors.gold} />
+          </PressableScale>
+        </FadeIn>
       )}
       <View style={s.grid}>
-        {featured.map((id) => {
+        {featured.map((id, i) => {
           const t = topicById(id); if (!t) return null;
           return (
-            <Pressable key={id} onPress={() => onOpenTopic(id)} accessibilityRole="button" accessibilityLabel={t.title} style={s.gridCell}>
-              <TopicBadge icon={t.icon} topicId={t.id} />
-              <Text style={s.gridLabel} numberOfLines={1}>{t.title}</Text>
-            </Pressable>
+            <FadeIn key={id} delay={80 + i * 30} style={s.gridCell}>
+              <PressableScale onPress={() => onOpenTopic(id)} accessibilityRole="button" accessibilityLabel={t.title} haptic={null}>
+                <TopicBadge icon={t.icon} topicId={t.id} />
+                <Text style={s.gridLabel} numberOfLines={1}>{t.title}</Text>
+              </PressableScale>
+            </FadeIn>
           );
         })}
       </View>
-      <Pressable onPress={onExploreAll} accessibilityRole="button" style={s.exploreAll}><Text style={s.exploreAllText}>Explore All Topics ›</Text></Pressable>
+      <PressableScale onPress={onExploreAll} accessibilityRole="button" style={s.exploreAll} haptic={null}><Text style={s.exploreAllText}>Explore All Topics ›</Text></PressableScale>
     </View>
   );
 }
@@ -131,14 +144,20 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
     else setReminderMsg(res.reason ?? 'Could not set the reminder.');
   };
   const row = (t: Topic) => (
-    <Pressable key={t.id} onPress={() => onOpenTopic(t.id)} accessibilityRole="button" style={s.topicRow}>
+    <PressableScale key={t.id} onPress={() => onOpenTopic(t.id)} accessibilityRole="button" style={s.topicRow} haptic={null}>
       <TopicBadge icon={t.icon} topicId={t.id} size={36} />
       <View style={{ flex: 1 }}>
         <Text style={s.topicRowTitle}>{t.title}</Text>
         <Text style={s.topicRowMeta}>{cardsForTopic(t.id).length ? `${cardsForTopic(t.id).length} ${cardsForTopic(t.id).length === 1 ? 'card' : 'cards'}` : 'Being prepared'}</Text>
       </View>
       <Icon name="next" size={16} color={colors.textFaint} />
-    </Pressable>
+    </PressableScale>
+  );
+  const categoryHeading = (cat: (typeof CATEGORIES)[number]) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+      <View style={[s.categoryDot, { backgroundColor: colors[CATEGORY_TOKEN[cat]] }]} />
+      <Text style={s.section}>{cat}</Text>
+    </View>
   );
   return (
     <View style={{ flex: 1 }}>
@@ -172,9 +191,10 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
             </Section>
             {recent.length > 0 && <Section title="Recently explored">{recent.map(row)}</Section>}
             {CATEGORIES.map((cat) => (
-              <Section key={cat} title={cat}>
+              <View key={cat} style={{ marginTop: space.lg }}>
+                {categoryHeading(cat)}
                 {TOPICS.filter((t) => t.category === cat).map(row)}
-              </Section>
+              </View>
             ))}
             <Section title="Settings">
               <Button label={settingsOpen ? 'Hide settings' : 'Reminders & history'} kind="ghost" onPress={() => setSettingsOpen((o) => !o)} />
@@ -212,11 +232,13 @@ export function TopicLanding({ stores, posts, topicId, onBegin, onGuided, onMult
   const fav = !!state?.favoriteTopicIds.includes(t.id);
   const resumeCardId = state?.lastTopicId === t.id ? state.lastCardId : null;
   const toggleFav = () => void toggleFavoriteTopic(stores.repo, t.id).then(setState);
+  const tint = colors[CATEGORY_TOKEN[t.category]];
   return (
     <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-      <View style={s.landing}>
+      <FadeIn style={s.landing}>
         <TopicBadge icon={t.icon} topicId={t.id} size={72} />
         <Text style={s.landingTitle}>{t.title}</Text>
+        <Text style={[s.landingCategory, { color: tint }]}>{t.category.toUpperCase()}</Text>
         {t.intro && <Text style={s.landingIntro}>{t.intro}</Text>}
         <Text style={s.landingBody}>
           {cards.length > 0
@@ -238,7 +260,7 @@ export function TopicLanding({ stores, posts, topicId, onBegin, onGuided, onMult
             </View>
           </View>
         )}
-      </View>
+      </FadeIn>
     </ScrollView>
   );
 }
@@ -334,12 +356,13 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
   return (
     <View style={{ flex: 1 }}>
       <View style={s.deckBar}>
-        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${t.title}`} style={s.deckBarBtn}><Icon name="back" size={20} color={colors.text} /></Pressable>
+        <PressableScale haptic={null} onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${t.title}`} style={s.deckBarBtn}><Icon name="back" size={20} color={colors.text} /></PressableScale>
         <Text style={s.deckBarTitle} numberOfLines={1}>{t.title} · {index + 1}/{cards.length}</Text>
         <View style={s.deckBarBtn} />
       </View>
       <View style={s.progressRail}>{cards.map((c, i) => <View key={c.id} style={[s.progressDot, i === index && s.progressDotOn]} />)}</View>
-      <ScrollView key={card.id} contentContainerStyle={s.deckCard} showsVerticalScrollIndicator={false}>
+      <ScrollView key={card.id} showsVerticalScrollIndicator={false}>
+      <FadeIn style={s.deckCard}>
         <Text style={s.deckTopicLabel}>{t.title.toUpperCase()}</Text>
         <Text style={s.deckTitle}>{card.title}</Text>
         <ScriptureQuote reference={card.scriptureRef} />
@@ -349,15 +372,15 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
         {card.prayer && <Collapsible title="Prayer" text={card.prayer} />}
         {card.reflection && <HeartReflection stores={stores} topicId={topicId} card={card} />}
         {post && <LocationPreview match={{ post, reference: card.scriptureRef }} onWatch={() => { remember(); onWatch(post.id); }} />}
-        {journey && <Pressable onPress={() => { remember(); onOpenJourney(journey.id); }} accessibilityRole="button" style={s.journeyLink}><Icon name="daily" size={16} color={colors.gold} /><Text style={s.journeyLinkText}>Continue exploring this biblical story: {journey.title}</Text></Pressable>}
+        {journey && <PressableScale haptic={null} onPress={() => { remember(); onOpenJourney(journey.id); }} accessibilityRole="button" style={s.journeyLink}><Icon name="daily" size={16} color={colors.gold} /><Text style={s.journeyLinkText}>Continue exploring this biblical story: {journey.title}</Text></PressableScale>}
         <View style={s.deckActions}>
-          <Pressable onPress={() => { remember(); onReadChapter(card.scriptureRef); }} accessibilityRole="button" style={s.deckAct}><Icon name="scripture" size={18} color={colors.textDim} /><Text style={s.deckActT}>Full chapter</Text></Pressable>
-          <Pressable onPress={() => void bookmark(card.scriptureRef)} accessibilityRole="button" style={s.deckAct}><Icon name="save" size={18} color={colors.textDim} /><Text style={s.deckActT}>Bookmark</Text></Pressable>
-          <Pressable onPress={() => toggleSave(card.id)} accessibilityRole="button" style={s.deckAct}><Icon name="heritage" size={18} color={saved ? colors.gold : colors.textDim} filled={saved} /><Text style={s.deckActT}>{saved ? 'Saved' : 'Save'}</Text></Pressable>
-          <Pressable onPress={() => void shareVerses(`${card.title}\n\n${sharePassage()}\n\n${card.encouragement}`).then((r) => r === 'copied' && flash('Copied'))} accessibilityRole="button" style={s.deckAct}><Icon name="share" size={18} color={colors.textDim} /><Text style={s.deckActT}>Share</Text></Pressable>
-          <Pressable onPress={() => setNoteOpen(card.scriptureRef)} accessibilityRole="button" style={s.deckAct}><Icon name="note" size={18} color={colors.textDim} /><Text style={s.deckActT}>Note</Text></Pressable>
-          <Pressable onPress={() => { setPrayerText((t_) => t_ || card.prayer || ''); setPrayerOpen((o) => !o); }} accessibilityRole="button" style={s.deckAct}><Icon name="prayer" size={18} color={colors.textDim} /><Text style={s.deckActT}>Pray</Text></Pressable>
-          {Platform.OS !== 'web' && <Pressable onPress={() => { setShareFormat('scripture'); setShareOpen((o) => !o); }} accessibilityRole="button" style={s.deckAct}><Icon name="export" size={18} color={colors.textDim} /><Text style={s.deckActT}>Share image</Text></Pressable>}
+          <PressableScale haptic={null} onPress={() => { remember(); onReadChapter(card.scriptureRef); }} accessibilityRole="button" style={s.deckAct}><Icon name="scripture" size={18} color={colors.textDim} /><Text style={s.deckActT}>Full chapter</Text></PressableScale>
+          <PressableScale haptic={null} onPress={() => void bookmark(card.scriptureRef)} accessibilityRole="button" style={s.deckAct}><Icon name="save" size={18} color={colors.textDim} /><Text style={s.deckActT}>Bookmark</Text></PressableScale>
+          <PressableScale haptic={null} onPress={() => toggleSave(card.id)} accessibilityRole="button" style={s.deckAct}><Icon name="heritage" size={18} color={saved ? colors.gold : colors.textDim} filled={saved} /><Text style={s.deckActT}>{saved ? 'Saved' : 'Save'}</Text></PressableScale>
+          <PressableScale haptic={null} onPress={() => void shareVerses(`${card.title}\n\n${sharePassage()}\n\n${card.encouragement}`).then((r) => r === 'copied' && flash('Copied'))} accessibilityRole="button" style={s.deckAct}><Icon name="share" size={18} color={colors.textDim} /><Text style={s.deckActT}>Share</Text></PressableScale>
+          <PressableScale haptic={null} onPress={() => setNoteOpen(card.scriptureRef)} accessibilityRole="button" style={s.deckAct}><Icon name="note" size={18} color={colors.textDim} /><Text style={s.deckActT}>Note</Text></PressableScale>
+          <PressableScale haptic={null} onPress={() => { setPrayerText((t_) => t_ || card.prayer || ''); setPrayerOpen((o) => !o); }} accessibilityRole="button" style={s.deckAct}><Icon name="prayer" size={18} color={colors.textDim} /><Text style={s.deckActT}>Pray</Text></PressableScale>
+          {Platform.OS !== 'web' && <PressableScale haptic={null} onPress={() => { setShareFormat('scripture'); setShareOpen((o) => !o); }} accessibilityRole="button" style={s.deckAct}><Icon name="export" size={18} color={colors.textDim} /><Text style={s.deckActT}>Share image</Text></PressableScale>}
         </View>
         {prayerOpen && (
           <View style={s.prayerComposer}>
@@ -415,9 +438,10 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
         <Button label="Finish My Moment" onPress={() => void finish(card)} />
         <Text style={s.deckFootnote}>Take this Scripture with you today.</Text>
         <View style={s.deckNav}>
-          <Pressable onPress={() => go(index - 1)} disabled={index === 0} accessibilityRole="button" accessibilityLabel="Previous card" style={[s.deckNavBtn, index === 0 && { opacity: 0.3 }]}><Icon name="back" size={16} color={colors.text} /><Text style={s.deckNavT}>Previous</Text></Pressable>
-          <Pressable onPress={() => go(index + 1)} disabled={index === cards.length - 1} accessibilityRole="button" accessibilityLabel="Next card" style={[s.deckNavBtn, index === cards.length - 1 && { opacity: 0.3 }]}><Text style={s.deckNavT}>Next</Text><Icon name="next" size={16} color={colors.text} /></Pressable>
+          <PressableScale haptic={null} onPress={() => go(index - 1)} disabled={index === 0} accessibilityRole="button" accessibilityLabel="Previous card" style={[s.deckNavBtn, index === 0 && { opacity: 0.3 }]}><Icon name="back" size={16} color={colors.text} /><Text style={s.deckNavT}>Previous</Text></PressableScale>
+          <PressableScale haptic={null} onPress={() => go(index + 1)} disabled={index === cards.length - 1} accessibilityRole="button" accessibilityLabel="Next card" style={[s.deckNavBtn, index === cards.length - 1 && { opacity: 0.3 }]}><Text style={s.deckNavT}>Next</Text><Icon name="next" size={16} color={colors.text} /></PressableScale>
         </View>
+      </FadeIn>
       </ScrollView>
       {msg && <View style={s.toast} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
       <NoteSheet post={null} passage={noteOpen ? { reference: noteOpen } : null} repo={stores.repo} onClose={() => setNoteOpen(null)} onChanged={() => {}} />
@@ -475,12 +499,13 @@ export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, 
   return (
     <View style={{ flex: 1 }}>
       <View style={s.deckBar}>
-        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${t.title}`} style={s.deckBarBtn}><Icon name="back" size={20} color={colors.text} /></Pressable>
+        <PressableScale haptic={null} onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${t.title}`} style={s.deckBarBtn}><Icon name="back" size={20} color={colors.text} /></PressableScale>
         <Text style={s.deckBarTitle} numberOfLines={1}>{t.title} · Guided</Text>
         <View style={s.deckBarBtn} />
       </View>
       <View style={s.progressRail}>{steps.map((st_, i) => <View key={st_} style={[s.progressDot, i === idx && s.progressDotOn]} />)}</View>
-      <ScrollView key={step} contentContainerStyle={s.deckCard} showsVerticalScrollIndicator={false}>
+      <ScrollView key={step} showsVerticalScrollIndicator={false}>
+      <FadeIn style={s.deckCard}>
         <Text style={s.deckTopicLabel}>{GUIDED_STEP_LABEL[step].toUpperCase()} · {idx + 1}/{steps.length}</Text>
         <Text style={s.deckTitle}>{card.title}</Text>
 
@@ -488,7 +513,7 @@ export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, 
           <>
             <ScriptureQuote reference={card.scriptureRef} />
             <Text style={s.deckRef}>{card.scriptureRef} · {WEB_ATTRIBUTION}</Text>
-            <Pressable onPress={() => onReadChapter(card.scriptureRef)} accessibilityRole="button" style={s.deckAct}><Icon name="scripture" size={18} color={colors.textDim} /><Text style={s.deckActT}>Full chapter</Text></Pressable>
+            <PressableScale haptic={null} onPress={() => onReadChapter(card.scriptureRef)} accessibilityRole="button" style={s.deckAct}><Icon name="scripture" size={18} color={colors.textDim} /><Text style={s.deckActT}>Full chapter</Text></PressableScale>
           </>
         )}
 
@@ -511,9 +536,10 @@ export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, 
         )}
 
         <View style={s.deckNav}>
-          <Pressable onPress={() => setStep(steps[idx - 1])} disabled={idx === 0} accessibilityRole="button" accessibilityLabel="Previous step" style={[s.deckNavBtn, idx === 0 && { opacity: 0.3 }]}><Icon name="back" size={16} color={colors.text} /><Text style={s.deckNavT}>Previous</Text></Pressable>
-          {idx < steps.length - 1 && <Pressable onPress={() => setStep(steps[idx + 1])} accessibilityRole="button" accessibilityLabel="Next step" style={s.deckNavBtn}><Text style={s.deckNavT}>Next</Text><Icon name="next" size={16} color={colors.text} /></Pressable>}
+          <PressableScale haptic={null} onPress={() => setStep(steps[idx - 1])} disabled={idx === 0} accessibilityRole="button" accessibilityLabel="Previous step" style={[s.deckNavBtn, idx === 0 && { opacity: 0.3 }]}><Icon name="back" size={16} color={colors.text} /><Text style={s.deckNavT}>Previous</Text></PressableScale>
+          {idx < steps.length - 1 && <PressableScale haptic={null} onPress={() => setStep(steps[idx + 1])} accessibilityRole="button" accessibilityLabel="Next step" style={s.deckNavBtn}><Text style={s.deckNavT}>Next</Text><Icon name="next" size={16} color={colors.text} /></PressableScale>}
         </View>
+      </FadeIn>
       </ScrollView>
       {msg && <View style={s.toast} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
     </View>
@@ -574,20 +600,21 @@ export function MultiDayJourney({ stores, topicId, onReadChapter, back }: {
           const isNext = !isDone && next?.index === d.index;
           const locked = !isDone && !isNext;
           return (
-            <Pressable
+            <PressableScale
               key={d.card.id}
               disabled={locked}
               onPress={() => setActiveDay(d.index)}
               accessibilityRole="button"
               accessibilityLabel={`Day ${d.index + 1}: ${d.card.title}`}
               style={[s.collapsible, { flexDirection: 'row', alignItems: 'center', opacity: locked ? 0.45 : 1 }]}
+              haptic={null}
             >
               <Icon name={isDone ? 'check' : locked ? 'hourglass' : 'next'} size={18} color={isDone ? colors.gold : colors.textFaint} />
               <View style={{ marginLeft: space.md, flex: 1 }}>
                 <Text style={s.collapsibleTitle}>DAY {d.index + 1}</Text>
                 <Text style={[s.collapsibleBody, { fontStyle: 'normal' }]}>{d.card.title}</Text>
               </View>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </Section>
@@ -636,10 +663,10 @@ function Collapsible({ title, text, italic }: { title: string; text: string; ita
   const [open, setOpen] = useState(true);
   return (
     <View style={s.collapsible}>
-      <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" style={s.collapsibleHead}>
+      <PressableScale haptic={null} onPress={() => setOpen((o) => !o)} accessibilityRole="button" style={s.collapsibleHead}>
         <Text style={s.collapsibleTitle}>{title}</Text>
         <Icon name={open ? 'back' : 'next'} size={14} color={colors.textFaint} />
-      </Pressable>
+      </PressableScale>
       {open && <Text style={[s.collapsibleBody, italic && { fontStyle: 'italic' }]}>{text}</Text>}
     </View>
   );
@@ -655,7 +682,7 @@ export function SavedEncouragementList({ stores, onOpenCard }: { stores: Stores;
   return (
     <>
       {saved.map(({ s: sv, c }) => (
-        <Pressable key={c.id} onPress={() => onOpenCard(c.topicIds[0], c.id)} accessibilityRole="button">
+        <PressableScale haptic={null} key={c.id} onPress={() => onOpenCard(c.topicIds[0], c.id)} accessibilityRole="button">
           <Card>
             <Text style={s.savedTopic}>{topicById(c.topicIds[0])?.title ?? ''}</Text>
             <Text style={s.savedTitle}>{c.title}</Text>
@@ -663,7 +690,7 @@ export function SavedEncouragementList({ stores, onOpenCard }: { stores: Stores;
             <Text style={s.savedPreview} numberOfLines={2}>{c.encouragement}</Text>
             <Text style={s.savedDate}>Saved {new Date(sv.savedAt).toLocaleDateString()}</Text>
           </Card>
-        </Pressable>
+        </PressableScale>
       ))}
       <Button label="Clear all saved encouragement" kind="ghost" onPress={clearAll} />
     </>
@@ -671,7 +698,7 @@ export function SavedEncouragementList({ stores, onOpenCard }: { stores: Stores;
 }
 
 const s = lazyStyles(() => StyleSheet.create({
-  badge: { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  badge: { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
   heartSection: { marginTop: space.xl },
   heartTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '700' },
   heartSub: { color: colors.textDim, fontSize: type.body, marginTop: 2, marginBottom: space.md },
@@ -693,11 +720,14 @@ const s = lazyStyles(() => StyleSheet.create({
   cardPreview: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceHi, borderRadius: radius.md, paddingVertical: space.lg, marginBottom: space.md, overflow: 'hidden' },
   searchBar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 44, marginBottom: space.md },
   searchInput: { flex: 1, color: colors.text, fontSize: type.body, paddingVertical: space.sm },
+  section: { color: colors.gold, fontSize: type.caption, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase', marginBottom: space.sm },
+  categoryDot: { width: 8, height: 8, borderRadius: radius.pill },
   topicRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
   topicRowTitle: { color: colors.text, fontWeight: '700', fontSize: type.body },
   topicRowMeta: { color: colors.textFaint, fontSize: type.caption, marginTop: 1 },
   landing: { alignItems: 'center', padding: space.xl },
   landingTitle: { color: colors.text, fontFamily: serif, fontSize: type.display, fontWeight: '700', marginTop: space.md },
+  landingCategory: { fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2, marginTop: space.xs },
   landingIntro: { color: colors.gold, fontSize: type.bodyLg, fontWeight: '600', marginTop: space.xs, textAlign: 'center' },
   landingBody: { color: colors.textDim, fontSize: type.body, lineHeight: 23, marginTop: space.md, textAlign: 'center' },
   landingCount: { color: colors.textFaint, fontSize: type.caption, marginTop: space.sm, marginBottom: space.lg },
