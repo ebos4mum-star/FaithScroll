@@ -3,8 +3,10 @@ import { Column } from '../feed/Publication';
 import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { openExternal } from '../web/openExternal';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { capsuleClearance } from '../ui/FloatingTabBar';
 import { getRepository } from '../db/open';
 import type { Repository } from '../db/repository';
 import { POSTS } from '../data/posts';
@@ -24,6 +26,11 @@ type FacetKind = 'location' | 'scripture' | 'topic';
 /** My Bible Notes: view, search, filter, edit, delete, return to post, export and restore. */
 export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPost: (postId: string) => void; refreshKey: number; onExperience?: (reference: string) => void }) {
   const { openBible } = useBibleNav();
+  // Without this, the "Backup & export" row at the very bottom of this screen (and the last note's own "Edit"
+  // button) sat behind the floating tab bar capsule, whose real footprint (`capsuleClearance`) is taller than
+  // the fixed bottom padding this screen used before.
+  const insets = useContext(SafeAreaInsetsContext);
+  const bottomClearance = capsuleClearance(insets?.bottom ?? 0, space.lg);
   const [repo, setRepo] = useState<Repository | null>(null);
   const [failed, setFailed] = useState(false);
   const [notes, setNotes] = useState<NoteRecord[]>([]);
@@ -90,7 +97,7 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
 
   return (
     <View style={s.root}>
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: bottomClearance }} keyboardShouldPersistTaps="handled">
        <Column>
         <View style={{ gap: space.md }}>
         <ScreenTitle title="My Bible Notes" subtitle={`${total} note${total === 1 ? '' : 's'} · private to this device · no account or cloud`} />

@@ -1,5 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { capsuleClearance } from '../ui/FloatingTabBar';
 import { BibleScreen } from './BibleScreen';
 import { NotesScreen } from '../notes/NotesScreen';
 import { bookIndex } from './books';
@@ -59,6 +61,9 @@ const order = (ref: string) => { const p = parseRef(ref); return p ? [bookIndex(
 
 /** Your highlighted or bookmarked verses with their text; tap one to open the chapter at that verse. */
 function Marks({ kind, onOpen, onBrowse }: { kind: 'highlights' | 'bookmarks'; onOpen: (ref: string) => void; onBrowse: () => void }) {
+  // Without this, the last bookmark/highlight row's "Remove" control sat behind the floating tab bar capsule.
+  const insets = useContext(SafeAreaInsetsContext);
+  const bottomClearance = capsuleClearance(insets?.bottom ?? 0, space.lg);
   const [repo, setRepo] = useState<Repository | null>(null);
   const [state, setState] = useState<ReaderState | null>(null);
   const [text, setText] = useState<Record<string, string>>({});
@@ -88,7 +93,7 @@ function Marks({ kind, onOpen, onBrowse }: { kind: 'highlights' | 'bookmarks'; o
     else { const next = state.bookmarks.filter((b) => b.ref !== ref); await saveBookmarks(repo, next); setState({ ...state, bookmarks: next }); }
   };
   return (
-    <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }}>
+    <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: bottomClearance }}>
       {failed && <Empty text="Your reading marks could not be opened. Nothing was deleted." />}
       {state && !items.length && (
         kind === 'highlights'

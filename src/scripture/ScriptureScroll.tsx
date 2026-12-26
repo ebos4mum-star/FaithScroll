@@ -1,5 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, FlatList, LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { capsuleClearance } from '../ui/FloatingTabBar';
 import type { Post } from '../types';
 import type { Repository } from '../db/repository';
 import { getChapter, WEB_ATTRIBUTION, type ChapterText } from './bible';
@@ -174,11 +176,16 @@ function ActionTray({ n, hue, bookmarked, reduced, onHue, onBookmark, onNote, on
  *  dots and a color-sweep when a highlight is applied or changed. Kept as its own component (rather than an
  *  inline `renderItem` closure) specifically so these can use hooks safely -- each list cell gets a stable
  *  component identity FlatList itself manages, which inline hooks-in-a-callback would not reliably have. */
-function VerseCard({ v, book, chapter, total, height, index, scrollY, reduced, hue, bookmarked, isLast, onHue, onBookmark, onNote, onShare, onCopy, onGo, onSwitchMode, places, onWatch }: {
+function VerseCard({ v, book, chapter, total, height, index, scrollY, reduced, hue, bookmarked, isLast, onHue, onBookmark, onNote, onShare, onCopy, onGo, onSwitchMode, places, onWatch, bottomClearance }: {
   v: ChapterText['verses'][number]; book: string; chapter: number; total: number; height: number; index: number; scrollY: Animated.Value; reduced: boolean;
   hue: Hue | undefined; bookmarked: boolean; isLast: boolean;
   onHue: (h: Hue | null) => void; onBookmark: () => void; onNote: () => void; onShare: () => void; onCopy: () => void;
   onGo: (p: Passage | null) => void; onSwitchMode: () => void; places: ReturnType<typeof placesForVerse>; onWatch: (postId: string) => void;
+  /** Clear of the floating tab bar capsule: without it, the action tray (highlight, bookmark, note, share,
+   *  copy) and "Read the full chapter" pill -- both pushed to the bottom of this fixed-height, full-screen
+   *  card by the `flex: 1` verse-text block above them -- rendered directly behind the capsule, genuinely
+   *  unreachable rather than merely crowded. */
+  bottomClearance: number;
 }) {
   const motion = useCardMotion(scrollY, index, height, reduced);
   const sweep = useRef(new Animated.Value(1)).current;
@@ -201,7 +208,7 @@ function VerseCard({ v, book, chapter, total, height, index, scrollY, reduced, h
   const highlightColor = sweep.interpolate({ inputRange: [0, 1], outputRange: colorRange });
 
   return (
-    <Animated.View style={[s.card, { height, opacity: motion.opacity, transform: motion.transform as never }]}>
+    <Animated.View style={[s.card, { height, paddingBottom: bottomClearance, opacity: motion.opacity, transform: motion.transform as never }]}>
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <View style={s.refChip}><Text style={s.refChipText}>{book} {chapter}:{v.n}</Text></View>
         <View>
@@ -242,6 +249,11 @@ export function ScriptureScroll({ book, chapter, total, startVerse, posts, st, p
   const list = useRef<FlatList<ChapterText['verses'][number]> | null>(null);
   const flash = (t: string) => { setMsg(t); setTimeout(() => setMsg(null), 1800); };
   const reducedMotion = useReducedMotion();
+  // Reads the context directly (not the `useSafeAreaInsets` hook, which throws without a provider), the same
+  // defensive pattern `PostPage.tsx` uses elsewhere, so this still renders with insets defaulting to zero
+  // wherever it's used without one.
+  const insets = useContext(SafeAreaInsetsContext);
+  const bottomClearance = capsuleClearance(insets?.bottom ?? 0, space.sm);
   const scrollY = useRef(new Animated.Value(0)).current;
   const onScroll = useRef(Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })).current;
 
@@ -320,13 +332,13 @@ export function ScriptureScroll({ book, chapter, total, startVerse, posts, st, p
               onHue={(h) => setHue(v.n, h)} onBookmark={() => toggleBookmark(v.n)} onNote={() => setNoteOpen(true)}
               onShare={() => void shareVerses(quoteVerses(book, chapter, [v])).then((r) => r === 'copied' && flash('Copied'))}
               onCopy={() => void copyVerses(quoteVerses(book, chapter, [v])).then((r) => flash(r === 'copied' ? 'Copied' : ''))}
-              onGo={onGo} onSwitchMode={onSwitchMode} places={placesForVerse(posts, book, chapter, v.n)} onWatch={onWatch}
+              onGo={onGo} onSwitchMode={onSwitchMode} places={placesForVerse(posts, book, chapter, v.n)} onWatch={onWatch} bottomClearance={bottomClearance}
             />
           )}
         />
         </FadeIn>
       )}
-      {msg && <View style={s.toast} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
+      {msg && <View style={[s.toast, { bottom: bottomClearance }]} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
       <NoteSheet post={null} passage={noteOpen ? { reference: `${book} ${chapter}:${index || verses[startIndex]?.n || 1}` } : null} repo={repo} onClose={() => setNoteOpen(false)} onChanged={() => {}} />
     </View>
   );

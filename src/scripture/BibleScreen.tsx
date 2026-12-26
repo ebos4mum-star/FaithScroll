@@ -1,5 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { capsuleClearance } from '../ui/FloatingTabBar';
 import { BOOKS, findBook } from './books';
 import { getChapter, WEB_ATTRIBUTION, type ChapterText } from './bible';
 import { parseRef, type Passage } from './ref';
@@ -55,6 +57,11 @@ export function BibleScreen({ request, onRequestConsumed, active = true, onPrefs
 }
 
 function HomeView({ st, loaded, onOpen }: { st: ReaderState; loaded: boolean; onOpen: (p: Passage) => void }) {
+  // The fixed `space.xxl` bottom padding this screen used before left its last rows (the final New Testament
+  // book pills, the offline note) genuinely behind the floating tab bar capsule on most devices -- not merely
+  // close to it, since the capsule's own real footprint (`capsuleClearance`) is taller than that fixed value.
+  const insets = useContext(SafeAreaInsetsContext);
+  const bottomClearance = capsuleClearance(insets?.bottom ?? 0, space.lg);
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [prog, setProg] = useState<[number, number] | null>(null);
@@ -69,7 +76,7 @@ function HomeView({ st, loaded, onOpen }: { st: ReaderState; loaded: boolean; on
   const groups: [string, typeof BOOKS][] = [['Old Testament', BOOKS.slice(0, 39)], ['New Testament', BOOKS.slice(39)]];
   const searching = q.trim().length >= 2;
   return (
-    <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: bottomClearance }} keyboardShouldPersistTaps="handled">
       <View style={s.searchWrap}>
         <Icon name="search" size={18} color={colors.textDim} />
         <TextInput value={q} onChangeText={setQ} placeholder="Search the Bible, or type John 3:16" placeholderTextColor={colors.textFaint} style={s.search} accessibilityLabel="Search the Bible" autoCorrect={false} returnKeyType="search" />
@@ -124,8 +131,10 @@ function HomeView({ st, loaded, onOpen }: { st: ReaderState; loaded: boolean; on
 
 function BookView({ book, onPick, onBack }: { book: string; onPick: (c: number) => void; onBack: () => void }) {
   const n = findBook(book)?.chapters ?? 0;
+  const insets = useContext(SafeAreaInsetsContext);
+  const bottomClearance = capsuleClearance(insets?.bottom ?? 0, space.lg);
   return (
-    <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }}>
+    <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: bottomClearance }}>
       <Pill label="‹ All books" onPress={onBack} a11y="Back to all books" />
       <Text style={s.h1} accessibilityRole="header">{book}</Text>
       <View style={s.rowWrap}>{Array.from({ length: n }, (_, i) => <Pill key={i} label={String(i + 1)} a11y={`${book} chapter ${i + 1}`} onPress={() => onPick(i + 1)} />)}</View>
@@ -144,6 +153,13 @@ function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPr
   const [appearance, setAppearance] = useState<Appearance>('system');
   const scroller = useRef<{ scrollTo: (o: { y: number; animated: boolean }) => void } | null>(null);
   const navScroll = useCollapsibleNavScroll();
+  // Reads the context directly (not the `useSafeAreaInsets` hook, which throws without a provider), the same
+  // defensive pattern `PostPage.tsx` uses, so this still renders with insets defaulting to zero wherever it's
+  // used without one (e.g. in tests). Without this, the verse-action tray's fixed `bottom: space.sm` sat
+  // directly behind the floating tab bar capsule -- its highlight/bookmark/note/copy/share controls were
+  // genuinely unreachable, not just visually crowded.
+  const insets = useContext(SafeAreaInsetsContext);
+  const actionsClearance = capsuleClearance(insets?.bottom ?? 0, space.sm);
   const ys = useRef<Record<number, number>>({});
   const total = findBook(book)?.chapters ?? 1;
 
@@ -268,9 +284,9 @@ function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPr
         )}
         <Text style={s.src}>{WEB_ATTRIBUTION}</Text>
       </ScrollView>
-      {msg && <View style={s.toast} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
+      {msg && <View style={[s.toast, { bottom: actionsClearance }]} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
       {sel.length > 0 && (
-        <FadeIn style={s.actions} duration={200} rise={10}>
+        <FadeIn style={[s.actions, { bottom: actionsClearance }]} duration={200} rise={10}>
           <View accessibilityLabel={`Actions for ${label}`}>
           <Text style={s.actLabel} numberOfLines={1}>{label}</Text>
           <View style={s.actRow}>

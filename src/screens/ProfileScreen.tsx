@@ -327,13 +327,16 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
         </View>
       </Section>
       <Section title="About">
-        {/* Audit PR-14: developer tools are not part of the normal experience. Tap the version five times to reveal them. */}
+        {/* Audit PR-14: developer tools are not part of the normal experience. In a development build, tap the
+            version five times to reveal them. The __DEV__ check (not just the tap count) keeps this gate closed
+            in production -- without it, any production user could find the five-tap sequence and reach
+            not-for-sale preview screens never meant to be reachable outside development. */}
         <Pressable onPress={() => setTaps((n) => n + 1)} accessibilityRole="text" accessibilityLabel={`FaithScroll version ${APP_VERSION}`}><Text style={st.menuD}>FaithScroll {APP_VERSION}</Text></Pressable>
-        {(__DEV__ || taps >= 5) && <Button label="Open playback probe & diagnostics" kind="ghost" onPress={() => setDev(true)} />}
+        {(__DEV__ && taps >= 5) && <Button label="Open playback probe & diagnostics" kind="ghost" onPress={() => setDev(true)} />}
         {/* Batch 8: a design-only, not-for-sale visual preview of a possible future FaithScroll Plus membership --
             kept behind the same developer-tools gate as the diagnostics above, never offered to a production user
             from the regular Settings menu, since no subscription or purchase system exists in this app. */}
-        {(__DEV__ || taps >= 5) && <Button label="Preview FaithScroll Plus (design, not for sale)" kind="ghost" onPress={() => setPlusPreview(true)} />}
+        {(__DEV__ && taps >= 5) && <Button label="Preview FaithScroll Plus (design, not for sale)" kind="ghost" onPress={() => setPlusPreview(true)} />}
       </Section>
     </Sub>
   );

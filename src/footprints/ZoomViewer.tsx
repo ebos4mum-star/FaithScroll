@@ -1,5 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Modal, PanResponder, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { colors, lazyStyles, space, type } from '../theme';
 import { Icon } from '../ui/Icon';
 import { AssetImage, AttributionLine } from './AssetImage';
@@ -19,6 +20,15 @@ function dist(a: { x: number; y: number }, b: { x: number; y: number }) {
  */
 export function ZoomViewer({ visible, uri, alt, attribution, onClose }: { visible: boolean; uri: string; alt: string; attribution: string; onClose: () => void }) {
   const { width, height } = useWindowDimensions();
+  // Full-bleed Modal (unlike `BottomSheet`, which never reaches the top edge): the close control and the
+  // attribution bar sit at the true top/bottom of the screen, so they need their own safe-area clearance --
+  // without it, the close button sat under the status bar / notch / Dynamic Island on affected devices,
+  // genuinely unreachable rather than just visually off. Read via context directly (not the `useSafeAreaInsets`
+  // hook, which throws without a provider -- the same reason `PostPage.tsx` does this) so this component still
+  // renders standalone, insets defaulting to zero, wherever it is used or tested without one.
+  const insets = useContext(SafeAreaInsetsContext);
+  const insetTop = insets?.top ?? 0;
+  const insetBottom = insets?.bottom ?? 0;
   const scale = useRef(new Animated.Value(1)).current;
   const translateX = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(0)).current;
@@ -27,6 +37,20 @@ export function ZoomViewer({ visible, uri, alt, attribution, onClose }: { visibl
   const startScale = useRef(1);
   const lastTap = useRef(0);
   const [zoomed, setZoomed] = useState(false);
+
+  // The component itself stays mounted across opens (only the `Modal`'s own `visible` toggles), so without
+  // this, zooming in, closing, then reopening the very same (or a different) image kept the previous zoom/
+  // pan state -- a real "dangling gesture state" defect, not a fresh fit-to-screen view each time it opens.
+  // Instant (no spring), since this runs while the viewer is already hidden -- nothing to animate.
+  useEffect(() => {
+    if (visible) return;
+    scaleVal.current = 1;
+    scale.setValue(1);
+    translateX.setValue(0);
+    translateY.setValue(0);
+    setZoomed(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
 
   const reset = () => {
     scaleVal.current = 1;
@@ -77,7 +101,7 @@ export function ZoomViewer({ visible, uri, alt, attribution, onClose }: { visibl
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
       <View style={st.backdrop}>
-        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close full-screen image" style={st.closeBtn} hitSlop={8}>
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close full-screen image" style={[st.closeBtn, { top: space.lg + insetTop }]} hitSlop={8}>
           <Icon name="close" size={22} color={colors.text} />
         </Pressable>
         <View style={{ flex: 1 }} {...responder.panHandlers}>
@@ -85,8 +109,8 @@ export function ZoomViewer({ visible, uri, alt, attribution, onClose }: { visibl
             <AssetImage uri={uri} alt={alt} height={height} rounded={false} />
           </Animated.View>
         </View>
-        {!zoomed && <Text style={st.hint}>Pinch to zoom · double-tap to reset</Text>}
-        <View style={st.attrBar}>
+        {!zoomed && <Text style={[st.hint, { bottom: 70 + insetBottom }]}>Pinch to zoom · double-tap to reset</Text>}
+        <View style={[st.attrBar, { bottom: space.lg + insetBottom }]}>
           <AttributionLine text={attribution} />
         </View>
       </View>

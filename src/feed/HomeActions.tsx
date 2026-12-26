@@ -44,7 +44,7 @@ export function HomeActions({ onDiscover, onSaved, onSettings, mode, onToggleMod
             Timeline, Saved, Settings) \u2014 so the centred wordmark's midpoint never drifts off-screen-centre and
             never collides with Timeline, however many icons a given side actually renders. */}
         <View style={[st.side, st.sideLeft]} pointerEvents="box-none">{btn('discover', 'Discover', 'Discover', onDiscover)}</View>
-        <Text style={st.brand} accessibilityRole="header">FaithScroll</Text>
+        <Text style={st.brand} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>FaithScroll</Text>
         <View style={[st.side, st.sideRight]} pointerEvents="box-none">
           {onToggleMode && btn('route', 'Timeline', mode === 'chronological' ? 'Chronological order: on' : 'Chronological order: off', onToggleMode, mode === 'chronological')}
           {btn('save', 'Saved', 'Saved', onSaved)}{btn('settings', 'Settings', 'Settings', onSettings)}

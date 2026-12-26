@@ -454,15 +454,19 @@ function CapsuleDetail({ stores, entry, reminderAdapter, onOpenScripture, onChan
   const [local, setLocal] = useState(entry);
   const [revealing, setRevealing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   const accent = useMemo(() => capsuleAccent(entry.uid), [entry.uid]);
   const open = async () => {
     if (busy) return;
+    setErr(null);
     setBusy(true);
-    // Persisted first, animation second -- see the module note above.
-    await stores.library.openCapsule(entry.uid);
-    setLocal((e) => ({ ...e, openedAt: Date.now() }));
-    haptic('success');
-    setRevealing(true);
+    try {
+      // Persisted first, animation second -- see the module note above.
+      await stores.library.openCapsule(entry.uid);
+      setLocal((e) => ({ ...e, openedAt: Date.now() }));
+      haptic('success');
+      setRevealing(true);
+    } catch (e) { setErr((e as Error).message || 'Could not open this time capsule.'); setBusy(false); }
   };
   const openEarly = () => Alert.alert(
     'Open this time capsule now?',
@@ -471,19 +475,25 @@ function CapsuleDetail({ stores, entry, reminderAdapter, onOpenScripture, onChan
       { text: 'Keep it sealed', style: 'cancel' },
       { text: 'Open early', style: 'destructive', onPress: async () => {
         if (busy) return;
+        setErr(null);
         setBusy(true);
-        await stores.library.openCapsuleEarly(entry.uid);
-        await cancelCapsuleReminder(reminderAdapter ?? expoCapsuleReminderAdapter(), entry.uid).catch(() => {});
-        setLocal((e) => ({ ...e, openedAt: Date.now(), openedEarly: true }));
-        haptic('success');
-        setRevealing(true);
+        try {
+          await stores.library.openCapsuleEarly(entry.uid);
+          await cancelCapsuleReminder(reminderAdapter ?? expoCapsuleReminderAdapter(), entry.uid).catch(() => {});
+          setLocal((e) => ({ ...e, openedAt: Date.now(), openedEarly: true }));
+          haptic('success');
+          setRevealing(true);
+        } catch (e) { setErr((e as Error).message || 'Could not open this time capsule.'); setBusy(false); }
       } },
     ],
   );
   const del = () => Alert.alert('Delete this time capsule?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => {
-    await stores.library.deleteCapsule(entry.uid);
-    await cancelCapsuleReminder(reminderAdapter ?? expoCapsuleReminderAdapter(), entry.uid).catch(() => {});
-    onChanged(); back();
+    setErr(null);
+    try {
+      await stores.library.deleteCapsule(entry.uid);
+      await cancelCapsuleReminder(reminderAdapter ?? expoCapsuleReminderAdapter(), entry.uid).catch(() => {});
+      onChanged(); back();
+    } catch (e) { setErr((e as Error).message || 'Could not delete this time capsule.'); }
   } }]);
 
   if (revealing) return <OpenSequence accent={accent} onDone={() => { setRevealing(false); onChanged(); }} />;
@@ -519,6 +529,7 @@ function CapsuleDetail({ stores, entry, reminderAdapter, onOpenScripture, onChan
             )}
           </>
         )}
+        {err && <Text style={h.err} accessibilityLiveRegion="polite">{err}</Text>}
         <Button label="Delete" kind="danger" onPress={del} />
       </Card>
     </View>
