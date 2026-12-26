@@ -757,7 +757,54 @@ reading" card, Read mode's two-line chapter bar and drop-cap first verse, the ve
 Scroll mode's centered card, reference chip and action tray; restored the in-app appearance to Light (its
 starting state) afterward. Two git checkpoints were made, one per experience.
 
+## 16. Remaining app design modernization, Batch 2: Daily Faith + For Your Heart
+The owner approved Batch 1 and gave the Batch 2 brief: Daily Faith and For Your Heart, aimed at Gen Z/young-
+adult users, emotionally engaging, comforting, personal, modern and spiritually meaningful, with explicit
+content-safety and entitlement-preservation constraints.
+
+**Daily Faith** gained a distinctive daily-ritual identity: a time-of-day badge (sunrise/sun/moon tint by the
+device clock, not a literal animated illustration), an animated real progress bar across the five steps, a
+gold streak chip, a quiet completion seal, and cross-fades on state change rather than instant repaints. No
+guilt, pressure, artificial urgency or spiritual-performance scoring was introduced; the five-step structure,
+devotional content and streak logic are unchanged.
+
+**For Your Heart** gained a distinctive color accent per emotional category (`CATEGORY_TOKEN`, drawn only from
+the existing theme palette), applied to topic badges, the daily encouragement card, topic-landing screens and
+category section headings; fade-in entrances and staggered grids across `FeaturedHeart` and `ExploreTopics`;
+and consistent `PressableScale` press feedback across the encouragement deck, guided experience, multi-day
+journey, collapsible sections and saved-encouragement list -- without adding animation inside the prayer
+composer, journaling fields, or anywhere scripture is being actively read, per the brief's own instruction.
+
+**A real contrast bug was found and fixed during this round's own on-device verification**: the first version
+of `CATEGORY_TOKEN` used the `sky` and `dawn` theme tokens, both of which are background-wash colors in Light
+mode (`sky` is a near-white wash; `dawn` happens to equal `gold`, which masked the problem in that one case).
+Used as a foreground/text color, `sky` rendered as a nearly invisible pale label on the "Today's encouragement"
+card. This was caught by screenshotting the actual Light-mode render rather than trusting the code, fixed by
+remapping to tokens already proven foreground-safe elsewhere in the app, and reverified in both Light and Dark
+before being considered done.
+
+**Entitlements discrepancy (documented per the brief's own fallback instruction, not silently resolved):** the
+brief asked to preserve "six featured For Your Heart topics free, all 42 available to Plus." A repository-wide
+search found no subscription, entitlement or paywall system implemented anywhere in the app --
+`src/screens/SupportScreen.tsx` itself states "FaithScroll is free. There are no subscriptions, no paywalls and
+no locked content." Building a new paywall this round would be an unapproved, significant monetization/product
+decision and would contradict the app's own existing stated-free model, so none was built; all 42 topics remain
+exactly as accessible as before this round. This is flagged here for the owner's decision rather than resolved
+unilaterally.
+
+**Pill/Button regression check** (requested since both were changed app-wide in Batch 1, to `PressableScale`):
+a static code review of every call site plus `PressableScale`'s own prop-forwarding found no regression.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing (the design-token
+guard test caught two literal-number `borderRadius` values introduced this round, fixed by using the existing
+`radius.pill` token). Production bundle rebuilt fresh and the isolation check passed (89 files, 835 markers,
+unchanged). On-device, iOS Simulator, both the app's own Light and Dark appearance: Daily Faith's ritual badge,
+progress bar and streak chip; For Your Heart's featured list, topic badges, encouragement card and topic-
+landing screen (including the contrast fix, reverified after correction); restored the in-app appearance to
+Light (its starting state) afterward. Three git checkpoints were made: one per experience, plus one for the
+contrast fix found during verification.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of the header fix. The modernization roadmap continues with Batch 2 (Daily
-Faith + For Your Heart) next, pending the owner's review of this completed Batch 1.
+cancelled by the owner in favor of the header fix. The modernization roadmap continues with Batch 3 (Personal
+Spiritual Companion + Prayer and Reflection) next, pending the owner's review of this completed Batch 2.

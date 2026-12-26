@@ -2606,3 +2606,67 @@ Philippians 1 in Read mode (two-line chapter bar, drop-cap first verse, verse-se
 switched to Scroll mode (centered verse card, reference chip, rounded action tray) in both appearances;
 restored the in-app appearance to Light (its starting state) afterward. Two git checkpoints were made, one per
 experience, per the batch workflow's own instruction.
+
+#### Batch 2a: Daily Faith (`src/screens/DailyFaithScreen.tsx`)
+A distinctive daily-ritual identity, aimed at Gen Z/young-adult users, with no guilt, pressure, artificial
+urgency or spiritual-performance scoring introduced:
+- The welcome header now leads with a time-of-day "ritual badge" (a tinted circular icon -- sunrise glyph for
+  morning, sun for day, moon for evening -- derived from the device clock, not a literal animated sunrise
+  illustration) and a greeting that changes once the day's five minutes are finished ("Welcome back" /
+  "Thank you for this time"), with a small gold "seal" check mark appearing on completion.
+- A thin animated progress bar beneath the header now reflects actual progress across the five journey steps
+  (scripture/watch/teaching/prayer/reflect), easing in rather than snapping, and respects Reduce Motion (jumps
+  straight to value rather than animating).
+- An active streak now shows as a small gold pill chip ("3 days in a row") next to the existing subtitle,
+  rather than only inside the Journey tab.
+- The step-rail "done" check and the welcome header cross-fade on state change instead of repainting
+  instantly; past-journey history cards in the Journey tab fade in with a small stagger.
+- The step-rail tab and the "Continue Your Journey" row now use `PressableScale`, consistent with the rest of
+  the app.
+- No change to the five-step structure itself, scripture/devotional content, reminder settings, or the
+  underlying streak logic (`src/daily/streak.ts`).
+
+#### Batch 2b: For Your Heart (`src/heart/`)
+A compassionate, visually distinctive pass across all 42 existing topics and their guided experiences:
+- A new `CATEGORY_TOKEN` map (`src/heart/topics.ts`) gives each of the 7 emotional categories (Emotional
+  wellbeing, Difficult seasons, Personal growth, Relationships, Spiritual growth, Everyday life, Encouragement)
+  its own accent color, drawn only from the existing theme palette -- no new colors were introduced. This
+  tints topic badge rings, the "Today's encouragement" card's left accent, the topic-landing screen's category
+  label, and the category section headings in Explore Topics (a small colored dot beside the heading).
+  **Correction made during this round:** the first mapping used the `sky` and `dawn` tokens, which are
+  background-wash colors in Light mode (`sky` is a near-white wash there, and `dawn` happens to equal `gold`,
+  which masked the problem) -- used as a foreground/text color, `sky` rendered as a nearly invisible pale
+  label. Caught on-device, fixed by remapping to tokens already proven as foreground-safe elsewhere in the app
+  (`account`, `danger`, `olive`), and reverified in both Light and Dark before this round was considered done.
+- `FeaturedHeart`'s "Today's encouragement" card, its "Continue: ..." row, its featured-topic grid and its
+  section header now fade in (the grid staggers in per tile); `ExploreTopics`'s topic rows and the topic-
+  landing screen (`TopicLanding`) now use `PressableScale` and fade in on open.
+- The encouragement deck, the guided-experience alternate path, the multi-day journey's day list, the
+  collapsible disclosure and the saved-encouragement list all now use `PressableScale` for their action icons
+  and rows, for consistent press feedback app-wide within this feature. The deck/guided-experience content
+  cross-fades once on card/step change; no animation was added inside the prayer composer, the note/reflection
+  `TextInput`s, or anywhere scripture is actively being read, per the brief's explicit instruction not to
+  introduce distracting animation there.
+- **Entitlements discrepancy (documented per the brief's own instruction, rather than silently resolved):**
+  the brief asked to "preserve the approved subscription model" (six featured For Your Heart topics free, all
+  42 available to Plus). A repository-wide search found no subscription, entitlement or paywall system
+  implemented anywhere in the app -- `src/screens/SupportScreen.tsx` explicitly states "FaithScroll is free.
+  There are no subscriptions, no paywalls and no locked content." Building a new paywall this round would be an
+  unapproved, significant monetization/product decision, and would contradict the app's own existing stated-
+  free model. No gating was implemented; all 42 topics remain exactly as open as before this round.
+- No change to the 42-topic content, personal journaling/prayer records, offline functionality, or privacy
+  protections.
+
+Pill/Button regression check (requested since both were changed app-wide in Batch 1): a static code review of
+every `Pill`/`Button` call site, `PressableScale`'s prop-forwarding, and both components' own usage of
+`disabled`/style found no regression -- see the verification notes below for the specific result.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing (including the
+design-token guard test, which caught and was satisfied by replacing two remaining literal-number
+`borderRadius` values with the existing `radius.pill` token). Production bundle rebuilt fresh and the isolation
+check passed (89 files, 835 markers, unchanged). On-device, iOS Simulator (`FaithScroll-iPhone`, iPhone 17 Pro,
+iOS 26.1), both the app's own Light and Dark appearance: Daily Faith's welcome header/progress bar/streak chip,
+and For Your Heart's featured list, topic badges, "Today's encouragement" card and the topic-landing screen;
+restored the in-app appearance to Light (its starting state) afterward. Two git checkpoints were made, one per
+experience, plus a third fixing the contrast regression found during on-device verification, per the batch
+workflow's own instruction.
