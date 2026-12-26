@@ -88,7 +88,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
   }, [kind, value, facets]);
 
   if (footprints) {
-    return <FootprintsHome onBack={() => setFootprints(false)} onOpenScripture={(ref) => { setFootprints(false); const p = parseRef(ref); if (p) setPassage(p); }} />;
+    return <FootprintsHome onBack={() => setFootprints(false)} onOpenScripture={(ref) => { setFootprints(false); const p = parseRef(ref); if (p) setPassage(p); }} onOpenJourney={onOpenJourney} />;
   }
   if (lifeTimes) {
     return <LifeHome onBack={() => setLifeTimes(false)} onOpenScripture={(ref) => { setLifeTimes(false); const p = parseRef(ref); if (p) setPassage(p); }} />;
@@ -97,7 +97,7 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
     return <HeritageHome onBack={() => setHeritageWorld(false)} onOpenScripture={(ref) => { setHeritageWorld(false); const p = parseRef(ref); if (p) setPassage(p); }} />;
   }
   if (geoMap) {
-    return <GeoMapScreen onBack={() => setGeoMap(false)} onOpenScripture={(ref) => { setGeoMap(false); const p = parseRef(ref); if (p) setPassage(p); }} />;
+    return <GeoMapScreen onBack={() => setGeoMap(false)} onOpenScripture={(ref) => { setGeoMap(false); const p = parseRef(ref); if (p) setPassage(p); }} onOpenJourney={onOpenJourney} />;
   }
 
   return (

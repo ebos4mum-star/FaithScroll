@@ -71,6 +71,7 @@ import CloudSun from 'lucide-react-native/icons/cloud-sun';
 import Umbrella from 'lucide-react-native/icons/umbrella';
 import Mountain from 'lucide-react-native/icons/mountain';
 import Link2 from 'lucide-react-native/icons/link-2';
+import Maximize2 from 'lucide-react-native/icons/maximize-2';
 
 const MAP = {
   home: House,
@@ -147,6 +148,7 @@ const MAP = {
   mountain: Mountain,
   link2: Link2,
   globe: Globe,
+  expand: Maximize2,
 } as const;
 export type IconName = keyof typeof MAP;
 

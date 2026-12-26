@@ -2,32 +2,41 @@ import React, { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { HistoricalAsset } from '../types';
 import { colors, lazyStyles, radius, space, type } from '../theme';
-import { Eyebrow, Pill } from '../ui/kit';
+import { Pill } from '../ui/kit';
 import { Icon } from '../ui/Icon';
+import { FadeIn, PressableScale } from '../ui/motion';
 import { AssetImage, AttributionLine } from './AssetImage';
 import { ZoomViewer } from './ZoomViewer';
 import { attributionLine } from './rights';
 import { resolveRelatedLocation } from './relatedLocation';
-import { CATEGORY_LABEL } from './categories';
+import { CATEGORY_ICON, CATEGORY_LABEL } from './categories';
+import { journeysForGeo } from '../geo/registry';
 
 /**
  * Full detail view for one historical asset: image (tap for full-screen pinch-zoom), dates/location/
  * institution, the required attribution line, why it matters to the biblical story, related Scripture,
- * and a related-location chip -- shown only when `resolveRelatedLocation` actually resolves one (see that
- * module's own comment for why a `dev-*` id never reaches this screen).
+ * a related-location chip and the journeys that stop there -- each shown only when it actually resolves to
+ * something real (`resolveRelatedLocation`/`journeysForGeo`, both reading the one shared, production-safe
+ * `src/geo/registry.ts`; see that module's own comment for why a `dev-*` id never reaches this screen).
  */
 export function AssetDetail({ asset, onOpenScripture, onOpenJourney }: { asset: HistoricalAsset; onOpenScripture?: (reference: string) => void; onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
   const [zoom, setZoom] = useState(false);
   const attr = attributionLine(asset);
   const location = resolveRelatedLocation(asset.relatedLocationIds);
+  const journeys = location?.kind === 'pack' ? journeysForGeo(location.id) : [];
   return (
+    <FadeIn k={asset.id}>
     <ScrollView contentContainerStyle={{ paddingBottom: space.xl }} keyboardShouldPersistTaps="handled">
-      <Pressable onPress={() => setZoom(true)} accessibilityRole="button" accessibilityLabel={`View ${asset.title} full-screen`}>
+      <Pressable onPress={() => setZoom(true)} accessibilityRole="button" accessibilityLabel={`View ${asset.title} full-screen`} style={st.imageWrap}>
         <AssetImage uri={asset.originalAssetUrl} alt={asset.imageAlt} height={260} />
+        <View style={st.expandBadge} pointerEvents="none"><Icon name="expand" size={14} color="#fff" /></View>
       </Pressable>
       <AttributionLine text={attr.text} onPress={() => Linking.openURL(attr.href).catch(() => {})} />
 
-      <Eyebrow>{CATEGORY_LABEL[asset.category]}{asset.period ? ` · ${asset.period}` : ''}</Eyebrow>
+      <View style={st.eyebrowRow}>
+        <Icon name={CATEGORY_ICON[asset.category]} size={13} color={colors.gold} />
+        <Text style={st.eyebrow}>{CATEGORY_LABEL[asset.category]}{asset.period ? ` · ${asset.period}` : ''}</Text>
+      </View>
       <Text style={st.title} accessibilityRole="header">{asset.title}</Text>
       {(asset.modernLocation || asset.ancientRegion) && (
         <Text style={st.meta}>{[asset.ancientRegion, asset.modernLocation].filter(Boolean).join(' · ')}</Text>
@@ -61,12 +70,13 @@ export function AssetDetail({ asset, onOpenScripture, onOpenJourney }: { asset: 
       {location && (
         <View style={st.block}>
           <Text style={st.blockTitle}>Related location</Text>
-          <Pressable
+          <PressableScale
             onPress={onOpenJourney && location.kind === 'pack' ? () => onOpenJourney(location.id) : undefined}
             disabled={!onOpenJourney || location.kind !== 'pack'}
             accessibilityRole="button"
             accessibilityLabel={`${location.name}, ${location.region}`}
             style={st.locationRow}
+            haptic={null}
           >
             <Icon name="pin" size={16} color={colors.gold} />
             <View style={{ flex: 1 }}>
@@ -74,25 +84,53 @@ export function AssetDetail({ asset, onOpenScripture, onOpenJourney }: { asset: 
               <Text style={st.locationMeta}>{location.region}{location.kind === 'place' ? ' · ' + location.modernSetting : ''}</Text>
             </View>
             {onOpenJourney && location.kind === 'pack' && <Icon name="next" size={16} color={colors.textDim} />}
-          </Pressable>
+          </PressableScale>
+        </View>
+      )}
+
+      {journeys.length > 0 && (
+        <View style={st.block}>
+          <Text style={st.blockTitle}>Related journeys</Text>
+          {journeys.map((j) => (
+            <PressableScale
+              key={j.id}
+              onPress={onOpenJourney ? () => onOpenJourney(j.id) : undefined}
+              disabled={!onOpenJourney}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${j.title}`}
+              style={st.locationRow}
+              haptic={null}
+            >
+              <Icon name="footprints" size={16} color={colors.gold} />
+              <View style={{ flex: 1 }}>
+                <Text style={st.locationName}>{j.title}</Text>
+              </View>
+              {onOpenJourney && <Icon name="next" size={16} color={colors.textDim} />}
+            </PressableScale>
+          ))}
         </View>
       )}
 
       <View style={st.block}>
         <Text style={st.blockTitle}>Source</Text>
         <Text style={st.body}>{asset.institution}{asset.accessionId ? ` · ${asset.accessionId}` : ''}</Text>
-        <Pressable onPress={() => Linking.openURL(asset.collectionUrl).catch(() => {})} accessibilityRole="link" accessibilityLabel={`Open ${asset.institution}'s collection page for this item`} style={st.linkRow}>
+        <PressableScale onPress={() => Linking.openURL(asset.collectionUrl).catch(() => {})} accessibilityRole="link" accessibilityLabel={`Open ${asset.institution}'s collection page for this item`} style={st.linkRow} haptic={null}>
           <Text style={st.link}>View on {asset.institution}</Text>
           <Icon name="external" size={13} color={colors.gold} />
-        </Pressable>
+        </PressableScale>
       </View>
 
       <ZoomViewer visible={zoom} uri={asset.originalAssetUrl} alt={asset.imageAlt} attribution={attr.text} onClose={() => setZoom(false)} />
     </ScrollView>
+    </FadeIn>
   );
 }
 
 const st = lazyStyles(() => StyleSheet.create({
+  imageWrap: { position: 'relative' },
+  expandBadge: { position: 'absolute', right: space.sm, bottom: space.sm, width: 28, height: 28, borderRadius: radius.pill, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.md },
+  eyebrow: { color: colors.gold, fontSize: type.caption, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' },
   title: { color: colors.text, fontSize: type.title, fontWeight: '700', marginTop: space.sm },
   meta: { color: colors.textDim, fontSize: type.small, marginTop: 2 },
   body: { color: colors.text, fontSize: type.body, lineHeight: 22, marginTop: space.sm },

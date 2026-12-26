@@ -20,7 +20,7 @@ import type { LifeTopic } from '../life/topics';
  * four features through the one shared `src/geo/registry.ts` this screen is also a browsable front end for.
  * Reached from Discover, like Footprints/Life/Heritage -- no new bottom tab.
  */
-export function GeoMapScreen({ onBack, onOpenScripture }: { onBack: () => void; onOpenScripture?: (reference: string) => void }) {
+export function GeoMapScreen({ onBack, onOpenScripture, onOpenJourney }: { onBack: () => void; onOpenScripture?: (reference: string) => void; onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
   const { width: winWidth } = useWindowDimensions();
   const [selected, setSelected] = useState<GeoNode | null>(null);
   const [listView, setListView] = useState(false);
@@ -92,13 +92,13 @@ export function GeoMapScreen({ onBack, onOpenScripture }: { onBack: () => void; 
         {nodes.length === 0 && <Empty text="No geographical records are available yet." />}
       </ScrollView>
       <BottomSheet visible={!!selected} onClose={() => setSelected(null)} title={selected?.name ?? ''} subtitle={selected?.modernSetting} tall>
-        {selected && <GeoPlaceDetail node={selected} onOpenScripture={onOpenScripture} />}
+        {selected && <GeoPlaceDetail node={selected} onOpenScripture={onOpenScripture} onOpenJourney={onOpenJourney} />}
       </BottomSheet>
     </View>
   );
 }
 
-function GeoPlaceDetail({ node, onOpenScripture }: { node: GeoNode; onOpenScripture?: (reference: string) => void }) {
+function GeoPlaceDetail({ node, onOpenScripture, onOpenJourney }: { node: GeoNode; onOpenScripture?: (reference: string) => void; onOpenJourney?: (journeyId: string, eventId?: string) => void }) {
   const [openAsset, setOpenAsset] = useState<HistoricalAsset | null>(null);
   const [openTopic, setOpenTopic] = useState<LifeTopic | null>(null);
   const assets = assetsForGeo(node.id);
@@ -149,7 +149,7 @@ function GeoPlaceDetail({ node, onOpenScripture }: { node: GeoNode; onOpenScript
         )}
       </FadeIn>
       <BottomSheet visible={!!openAsset} onClose={() => setOpenAsset(null)} title={openAsset?.title ?? ''} tall>
-        {openAsset && <AssetDetail asset={openAsset} onOpenScripture={onOpenScripture} />}
+        {openAsset && <AssetDetail asset={openAsset} onOpenScripture={onOpenScripture} onOpenJourney={onOpenJourney} />}
       </BottomSheet>
       <BottomSheet visible={!!openTopic} onClose={() => setOpenTopic(null)} title={openTopic?.title ?? ''} tall>
         {openTopic && <TopicDetail topic={openTopic} onOpenScripture={onOpenScripture} />}
