@@ -1,6 +1,6 @@
-import { haptic } from '../ui/motion';
+import { haptic, PressableScale } from '../ui/motion';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '../ui/Icon';
 import { colors, lazyStyles, radius, reading, serif, space, type } from '../theme';
 
@@ -44,20 +44,20 @@ export function PrayerCard(p: { who: string; anonymous?: boolean; category: stri
 /** The one warm primary action on a request. Not a counter: pressing it quietly lets the person know. */
 export function PrayAction({ done, onPress, labelDone = 'You prayed', label = 'I prayed for you' }: { done: boolean; onPress: () => void; labelDone?: string; label?: string }) {
   return (
-    <Pressable onPress={() => { haptic('success'); onPress(); }} accessibilityRole="button" accessibilityLabel={done ? labelDone : label} accessibilityState={{ selected: done }} style={[st.pray, done && st.prayDone]}>
+    <PressableScale haptic={null} onPress={() => { haptic('success'); onPress(); }} accessibilityRole="button" accessibilityLabel={done ? labelDone : label} accessibilityState={{ selected: done }} style={[st.pray, done && st.prayDone]}>
       <Icon name="prayer" size={16} color={done ? colors.olive : colors.onGold} strokeWidth={1.75} />
       <Text style={[st.prayText, done && { color: colors.olive }]}>{done ? labelDone : label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 /** Secondary actions: quiet text with a small icon, no boxes. */
 export function QuietAction({ label, icon, onPress, on }: { label: string; icon?: IconName; onPress: () => void; on?: boolean }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on }} style={st.quiet} hitSlop={4}>
+    <PressableScale haptic={null} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on }} style={st.quiet} hitSlop={4}>
       {icon ? <Icon name={icon} size={15} color={on ? colors.olive : colors.textDim} /> : null}
       <Text style={[st.quietText, on && { color: colors.olive, fontWeight: '700' }]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

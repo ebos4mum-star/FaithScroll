@@ -172,11 +172,12 @@ function SavedPrayers({ stores, posts, onOpenPost, back }: { stores: Stores; pos
     <Sub title="Saved prayers" back={back}>
       {loadErr}
       {!list.length && <Empty text="Open Prayer under any post and tap “Save this prayer”." />}
-      {list.map((sp) => {
+      {list.map((sp, i) => {
         const pack = posts.find((p) => p.pack.id === sp.packId)?.pack ?? LOCATIONS[sp.packId];
         if (!pack) return null;
         return (
-          <Card key={sp.packId}>
+          <FadeIn key={sp.packId} delay={Math.min(i, 6) * 40}>
+          <Card>
             <Text style={st.menuT}>{pack.name}</Text>
             <Text style={st.prayer}>{pack.prayer}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
@@ -184,6 +185,7 @@ function SavedPrayers({ stores, posts, onOpenPost, back }: { stores: Stores; pos
               <Button label="Remove" kind="ghost" onPress={async () => { await stores.library.unsavePrayer(sp.packId); reload(); }} />
             </View>
           </Card>
+          </FadeIn>
         );
       })}
     </Sub>
@@ -221,17 +223,20 @@ function Reflections({ stores, name, posts, onOpenPost, back }: { stores: Stores
   return (
     <Sub title="Personal reflections" back={back}>
       {loadErr}
-      <TextInput value={text} onChangeText={setText} multiline placeholder="Write a private reflection…" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="New reflection" />
+      <Text style={st.journalLead}>A private page for your own words. Never shared, never uploaded — only on this device.</Text>
+      <TextInput value={text} onChangeText={setText} multiline placeholder="What is God showing you today?" placeholderTextColor={colors.textFaint} style={st.journalInput} accessibilityLabel="New reflection" />
       <Button label="Save reflection" disabled={!text.trim()} onPress={async () => { await stores.library.createReflection({ kind: 'free', prompt: 'Free reflection', body: text }); setText(''); reload(); }} />
-      {list.map((r) => (
-        <Card key={r.uid}>
+      {list.length === 0 && <StateCard icon="reflect" title="Your reflections will gather here." text="Whatever you write stays private to this device." />}
+      {list.map((r, i) => (
+        <FadeIn key={r.uid} delay={Math.min(i, 6) * 40}>
+        <Card>
           <Text style={st.menuD}>{new Date(r.updatedAt).toLocaleDateString()} · {r.kind === 'daily' ? `Daily Faith · ${r.packId ? name(r.packId) : ''}` : r.packId ? `Reflection · ${name(r.packId)}` : 'Free reflection'}</Text>
           {(r.kind === 'daily' || r.packId) && <Text style={st.menuD}>{r.prompt}</Text>}
           {edit?.uid === r.uid ? (
-            <>
-              <TextInput value={edit.body} onChangeText={(b) => setEdit({ uid: r.uid, body: b })} multiline style={st.input} accessibilityLabel="Edit reflection" />
+            <FadeIn>
+              <TextInput value={edit.body} onChangeText={(b) => setEdit({ uid: r.uid, body: b })} multiline style={st.journalInput} accessibilityLabel="Edit reflection" />
               <Button label="Save" onPress={async () => { await stores.library.updateReflection(r.uid, edit.body); setEdit(null); reload(); }} />
-            </>
+            </FadeIn>
           ) : <Text style={st.prayer}>{r.body}</Text>}
           <View style={{ flexDirection: 'row' }}>
             <Button label="Edit" kind="ghost" onPress={() => setEdit({ uid: r.uid, body: r.body })} />
@@ -239,6 +244,7 @@ function Reflections({ stores, name, posts, onOpenPost, back }: { stores: Stores
             <Button label="Delete" kind="danger" onPress={() => Alert.alert('Delete reflection?', undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await stores.library.deleteReflection(r.uid); reload(); } }])} />
           </View>
         </Card>
+        </FadeIn>
       ))}
     </Sub>
   );

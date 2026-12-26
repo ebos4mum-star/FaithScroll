@@ -8,12 +8,13 @@ import { Banner, Button, Card, Page, Pill, ScreenTitle, StateCard, Skeleton } fr
 import { usePinnedNav } from '../nav/scrollNav';
 import { ActionRow, PrayAction, PrayerCard, QuietAction, Quote } from '../prayer/PrayerCard';
 import { Column } from '../feed/Publication';
+import { FadeIn } from '../ui/motion';
 import { useCommunity } from '../community/context';
 import { CommunityWall, AnsweredPrayersWall } from './CommunityWall';
 import { HAS_DEV_CONTENT, POSTS } from '../data/posts';
 import { LOCATIONS } from '../data/locations';
 import type { Post } from '../types';
-import { colors, lazyStyles, space, type, radius } from '../theme';
+import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
 const FILTERS: [PrayerFilter, string][] = [['all', 'All'], ['open', 'Open'], ['answered', 'Answered'], ['mine', 'Mine']];
 
@@ -44,6 +45,7 @@ export function PrayerScreen({ onOpenPost, onDiscover, embedded = false }: { onO
         <Pill label="Prayer Wall" on={pane === 'wall'} onPress={() => { setChose(true); setPane('wall'); }} />
         <Pill label="Answered Prayers" on={pane === 'answered'} onPress={() => { setChose(true); setPane('answered'); }} />
       </View>
+      <FadeIn k={pane}>
       {pane === 'mine' && <><SavedHeritagePrayers onOpenPost={onOpenPost} onDiscover={onDiscover} /><LocalList /></>}
       {pane === 'wall' && (!ready ? <Skeleton height={120} radiusSize={radius.lg} /> : community.status === 'ready' ? (
         <CommunityWall isSaved={isSaved} onSave={onSaveRemote} />
@@ -57,6 +59,7 @@ export function PrayerScreen({ onOpenPost, onDiscover, embedded = false }: { onO
       ) : (
         <Banner title={HAS_DEV_CONTENT ? "Answered Prayers is not live in this build" : "Answered Prayers opens soon"} text="Shared answered-prayer testimonies appear here once the FaithScroll community service is switched on. Your own private answered prayers always stay under My Prayers, and are never published automatically." />
       ))}
+      </FadeIn>
       </Column>
     </Page>
   );
@@ -83,13 +86,15 @@ function SavedHeritagePrayers({ onOpenPost, onDiscover }: { onOpenPost?: (id: st
       <Text style={st.section}>Prayers from the places you have visited</Text>
       {items.length === 0 ? (
         <StateCard icon="prayer" title="No saved place prayers yet" text="Open a story from Home or Discover, choose Prayer, and keep the prayer. It will wait for you here." action={onDiscover ? { label: 'Explore places', onPress: onDiscover } : undefined} />
-      ) : items.map(({ sp, post, pack }) => (
-        <PrayerCard key={sp.packId} who={pack.name} anonymous={false} category="Heritage prayer" answered={false} contemplative body={pack.prayer}>
-          <ActionRow>
-            {onOpenPost && post && <QuietAction icon="heritage" label="Open the place" onPress={() => onOpenPost(post.id)} />}
-            <QuietAction label="Remove" onPress={() => { void lib?.unsavePrayer(sp.packId).then(() => lib && load(lib)); }} />
-          </ActionRow>
-        </PrayerCard>
+      ) : items.map(({ sp, post, pack }, i) => (
+        <FadeIn key={sp.packId} delay={Math.min(i, 6) * 40}>
+          <PrayerCard who={pack.name} anonymous={false} category="Heritage prayer" answered={false} contemplative body={pack.prayer}>
+            <ActionRow>
+              {onOpenPost && post && <QuietAction icon="heritage" label="Open the place" onPress={() => onOpenPost(post.id)} />}
+              <QuietAction label="Remove" onPress={() => { void lib?.unsavePrayer(sp.packId).then(() => lib && load(lib)); }} />
+            </ActionRow>
+          </PrayerCard>
+        </FadeIn>
       ))}
       <Text style={st.section}>Your own requests</Text>
     </View>
@@ -130,20 +135,23 @@ function LocalList() {
       {!composing ? (
         <Button label="＋ Write a private prayer" onPress={() => setComposing(true)} />
       ) : (
-        <Card>
-          <Text style={st.lead}>Saved only on this device. This is your private prayer list; to ask the community, post on the Prayer Wall.</Text>
-          <TextInput value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Prayer request text" />
-          <View style={st.row}>{PRAYER_CATEGORIES.map((c) => <Pill key={c} label={c} on={cat === c} onPress={() => setCat(c)} />)}</View>
-          <View style={st.row}>
-            <Button label="Save request" onPress={() => run(async () => { await wall!.create({ body, category: cat, anonymous: false }); setBody(''); setComposing(false); })} />
-            <Button label="Cancel" kind="ghost" onPress={() => setComposing(false)} />
-          </View>
-        </Card>
+        <FadeIn>
+          <Card style={st.journal}>
+            <Text style={st.journalLead}>Saved only on this device. This is your private prayer list; to ask the community, post on the Prayer Wall.</Text>
+            <TextInput value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.journalInput} accessibilityLabel="Prayer request text" />
+            <View style={st.row}>{PRAYER_CATEGORIES.map((c) => <Pill key={c} label={c} on={cat === c} onPress={() => setCat(c)} />)}</View>
+            <View style={st.row}>
+              <Button label="Save request" onPress={() => run(async () => { await wall!.create({ body, category: cat, anonymous: false }); setBody(''); setComposing(false); })} />
+              <Button label="Cancel" kind="ghost" onPress={() => setComposing(false)} />
+            </View>
+          </Card>
+        </FadeIn>
       )}
       {err && <Text style={st.err} accessibilityRole="alert">{err}</Text>}
       {list.length === 0 && <StateCard icon="prayer" title="Every prayer matters." text="Make space for what is on your heart today." action={{ label: 'Add a prayer', onPress: () => setComposing(true) }} />}
-      {list.map((r) => (
-        <PrayerCard key={r.id} who={r.authorDisplay} anonymous={r.authorDisplay.toLowerCase().includes('anonymous')} category={r.category} answered={r.status === 'answered'} tag={sourceLabel(r.source) ?? undefined} body={r.body} testimony={r.answerNote ?? undefined}>
+      {list.map((r, i) => (
+        <FadeIn key={r.id} delay={Math.min(i, 6) * 40}>
+        <PrayerCard who={r.authorDisplay} anonymous={r.authorDisplay.toLowerCase().includes('anonymous')} category={r.category} answered={r.status === 'answered'} tag={sourceLabel(r.source) ?? undefined} body={r.body} testimony={r.answerNote ?? undefined}>
           {r.encouragements.map((e) => <Quote key={e.id} by={e.authorDisplay}>{e.body}</Quote>)}
           <ActionRow>
             <PrayAction done={r.prayedByMe} onPress={() => run(() => wall!.setPrayed(r.id, !r.prayedByMe))} />
@@ -152,12 +160,13 @@ function LocalList() {
             {(r.source === 'local-mine' || r.source === 'saved-remote') && <QuietAction label={r.source === 'local-mine' ? 'Delete' : 'Remove'} onPress={() => Alert.alert('Delete this request?', 'It only exists on this device.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void run(() => wall!.remove(r.id)) }])} />}
           </ActionRow>
           {enc?.id === r.id && (
-            <View>
+            <FadeIn>
               <TextInput value={enc.text} onChangeText={(t) => setEnc({ id: r.id, text: t })} placeholder="A few words of encouragement" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Encouragement text" />
               <Button label="Send (saved on this device)" onPress={() => run(async () => { await wall!.addEncouragement(r.id, enc.text); setEnc(null); })} />
-            </View>
+            </FadeIn>
           )}
         </PrayerCard>
+        </FadeIn>
       ))}
     </View>
   );
@@ -169,6 +178,9 @@ const st = lazyStyles(() => StyleSheet.create({
   section: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: space.lg, marginBottom: space.xs },
   lead: { color: colors.textDim, fontSize: type.small },
   input: { backgroundColor: colors.surfaceHi, color: colors.text, borderRadius: radius.md, padding: space.md, minHeight: 48, marginVertical: space.sm, fontSize: type.bodyLg },
+  journal: { borderLeftWidth: 3, borderLeftColor: colors.gold },
+  journalLead: { color: colors.textDim, fontSize: type.small, fontStyle: 'italic', marginBottom: space.sm },
+  journalInput: { backgroundColor: colors.surfaceHi, color: colors.text, fontFamily: serif, borderRadius: radius.md, padding: space.lg, minHeight: 120, marginVertical: space.sm, fontSize: type.bodyLg, lineHeight: 25, textAlignVertical: 'top' },
   tag: { color: colors.dawn, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2 },
   meta: { color: colors.textDim, fontSize: type.caption, marginTop: space.xs },
   body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 24, marginTop: space.xs },
