@@ -1183,9 +1183,71 @@ unaffected throughout. Screenshots are at `docs/animation2-round1-screenshots/`.
 the reasons above. Reel-to-reel paging was spot-checked but not exhaustively exercised, limited by available
 dev content rather than any change to paging logic itself, which this round did not touch.
 
+## Animation 2.0 -- Round 2: Discover + Bible Scroll
+
+With Round 1 accepted, this round transformed Discover into an immersive, interactive gateway to the biblical
+world and brought sophisticated scroll-driven transitions to Bible Scroll -- not Home, the morphing navigator,
+the traditional Bible Reader, or any new destination, dependency or entitlement.
+
+**Discover** (`src/screens/DiscoverScreen.tsx`): the static "Featured Destinations" strip and motionless
+Explore tiles are now a cinematic, scroll-responsive hero (`DiscoverHero`) that cross-fades between the
+centered destination's own rights-cleared photo, parallaxes/compresses on scroll, and reveals its headline in a
+coordinated fade+rise; a center-focused, gesture-responsive destination carousel (`DestinationCarousel`,
+`CarouselCard`) with continuous perspective tilt, scale and dimming driven purely by scroll position, native
+momentum/snap for settling, and scroll-linked dot indicators; a shared-element-style spring entrance
+(`ExpandIn`) on opening a destination or switching Explore categories; and per-category decorative treatments
+on all four of Discover's actual Explore tiles (`ExploreTile`) -- layered photos, a press-reveal circle, a
+rotating globe, an expanding geography-ring pulse -- gated on screen-active, foregrounded and not-reduced-
+motion.
+
+Three real bugs were found and fixed on-device: a `key` prop spread warning (destructured out before
+spreading); a Hero/carousel destination-sync mismatch caused by a guessed content-inset width formula (fixed
+by measuring the carousel's actual rendered width via `onLayout`); and a genuine, intermittent "Object is not a
+function" crash, confirmed via a temporary stack-trace capture to originate in React Native's own
+`_handleScroll` -- the outer page scroll view was calling a native-driven `Animated.event` manually from inside
+a separate plain callback instead of giving it a `listener` option, and the crash's frequency tracked how often
+the carousel's own scroll handler re-rendered the whole screen. Fixed by composing the Hero's scroll tracking
+as a single `Animated.event` with a `listener`, switching to `Animated.ScrollView`, memoizing previously
+per-render-rebuilt Animated interpolation graphs (the Hero's and each carousel card's), and throttling the
+carousel's index reporting to fire only on an actual change -- re-tested afterward with extensive rapid
+swiping, repeated destination opens, backgrounding and Reduce Motion with zero recurrences.
+
+**Bible Scroll** (`src/scripture/ScriptureScroll.tsx`): each verse card now carries a subtle scroll-linked
+perspective tilt + parallax (`useCardMotion`, converted to `Animated.FlatList`) that settles the instant
+scrolling stops, satisfying the brief's own "peaceful reading state" -- no loop, no continuous motion behind
+Scripture. The chapter progress bar now animates smoothly to the real reading position instead of snapping
+(`useNativeDriver: false`, the same documented exception `navMorph` already relies on for an animated layout
+property). A bookmark ribbon springs into place with haptic feedback on a genuine bookmark and retracts on
+removal (`BookmarkRibbon`), driven only by the real bookmark state. Applying, changing or removing a highlight
+now sweeps a color transition across the verse rather than snapping, and the active highlight color gets a
+small spring-pop selection indicator (`HueDot`) in the action tray. One real bug was found and fixed on-device:
+the highlight sweep initially animated nothing visible, because its `from`/`to` colors were read from a ref
+inside `interpolate()` during the very render that changed, one render before the ref itself was updated in
+the following effect -- fixed by moving the color range into `useState` so the state update's own re-render
+builds the correct interpolation before the animation starts.
+
+**Verification**: `npx tsc --noEmit` clean after each checkpoint; `npx jest` 82/82 suites, 1414/1414 tests
+passing throughout (one `design.test.ts` literal-number failure was caught and fixed mid-round, then
+reconfirmed); production isolation check passed both times (89 files, 835 markers, unchanged). On-device (iOS
+Simulator) verification covered, for Discover: Hero/carousel scroll-linked motion and sync, perspective tilt,
+destination opening and reverse return, all four Explore tile decorations, existing search/filter/facet
+navigation intact, extensive rapid swiping and repeated opens with zero crashes, backgrounding, Light/Dark, and
+Reduce Motion (motion correctly bypassed, content immediately fully visible); for Bible Scroll: forward/
+backward and rapid scrolling, chapter navigation and progress, bookmark and highlight animation + persistence,
+the existing action tray's functionality, Light/Dark, and Reduce Motion (all motion correctly bypassed/
+instant, text fully readable throughout). Screenshots are at `docs/animation2-round2-screenshots/`. Two git
+checkpoints: `24ec327` (Discover) and `92ffea1` (Bible Scroll), both on `claude/beautiful-einstein-hetdn8`,
+hashes confirmed matching `origin` after each push.
+
+**Limitations carried forward**: the action tray's own fluid expand/collapse (brief §2E) was read narrowly --
+the animated selection indicator was built, but the tray itself was not restructured into a collapsing control,
+since its existing always-visible layout already satisfies "preserve all supported actions" and "no permanent
+overlays" without the gesture risk a collapsing tray would introduce; a candidate for a future round.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
 cancelled by the owner in favor of the header fix. The modernization roadmap's eight original batches, plus
-Animation 2.0 Round 1 (Onboarding + Bible Reels), are now complete, pending the owner's review, before any
-further round begins. The owner's brief for this round explicitly said to stop after Round 1 and wait for
-approval before Round 2, and this phase has not merged to main, deployed, or submitted to TestFlight.
+Animation 2.0 Round 1 (Onboarding + Bible Reels) and Round 2 (Discover + Bible Scroll), are now complete,
+pending the owner's review, before any further round begins. The owner's brief for Round 2 explicitly said to
+stop after Round 2 and wait for approval before Round 3, and this phase has not merged to main, deployed, or
+submitted to TestFlight.

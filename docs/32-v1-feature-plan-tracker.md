@@ -3286,3 +3286,114 @@ manual swipe attempted mid-verification) but not exhaustively exercised across m
 dev content did not provide enough distinct posts to page through at length; paging logic itself was not
 touched, so this is a verification-depth note, not a suspected regression. Per the brief, this round stops
 here -- Round 2 awaits separate approval.
+
+## Animation 2.0 -- Round 2: Discover + Bible Scroll
+
+Following owner acceptance of Round 1 ("Round 1 is accepted"), this round transformed Discover into an
+immersive, interactive gateway and layered sophisticated scroll-driven transitions onto Bible Scroll, on the
+same branch and checkpoint (`6a3d8e4`). No new destinations, no Home redesign, no changes to the morphing
+navigator, no redesign of the traditional Bible Reader, no new dependency -- only React Native's own `Animated`
+API, `react-native-svg` (already installed) and the existing animation architecture.
+
+**Discover** (`src/screens/DiscoverScreen.tsx`): the previous "Featured Destinations" strip was a plain
+horizontal `ScrollView` of static `Cover` cards, and the four Explore tiles were motionless icon cards.
+- **Cinematic discovery hero** (`DiscoverHero`): a new banner above the destination strip that cross-fades
+  between the previously- and currently-centered destination's own rights-cleared photo (420ms, eased),
+  compresses and parallaxes on the outer page's own scroll position (`photoScale`/`photoY` interpolated from a
+  native-driver `scrollY`), and reveals its headline/destination name in a coordinated fade+rise on mount. A
+  slow ambient glow pulse plays only while the screen is active, foregrounded and not reduced-motion.
+- **Interactive destination carousel** (`DestinationCarousel`, `CarouselCard`): the strip is now a
+  center-focused, snap-to-card horizontal `Animated.ScrollView`; every card continuously scales, perspective-
+  tilts (`rotateY`) and dims as it leaves center, purely as a function of the real scroll position, with native
+  momentum + snap providing the "spring-based settling" rather than a bespoke physics loop. A row of dot
+  indicators uses the same scroll-linked `scaleX`/opacity technique as Round 1's Onboarding dots.
+- **Destination opening/closing** (`ExpandIn`): selecting a destination, or switching Explore categories, now
+  plays a quiet spring entrance (opacity + scale + rise) on the newly-shown content, keyed so React remounts
+  (and re-triggers) it on every change; returning is the existing instant state change, now entering fresh each
+  time rather than popping in statically.
+- **Animated exploration tiles** (`ExploreTile`): each of Discover's four actual Explore categories (Footprints
+  of History, Life in Bible Times, Christianity Around the World, Interactive Bible Geography -- the only four
+  that exist inside Discover itself; Biblical Journeys/For Your Heart/Time Capsule/Passport from the brief's
+  own examples live in Daily Faith, a different screen, and were correctly left untouched) gets its own
+  decorative treatment: layered static photos, a press-triggered reveal circle, a slow continuous globe
+  rotation, and an expanding geography-ring pulse -- the two continuous loops gated on screen-active +
+  foregrounded + not-reduced-motion, identically to the Hero's glow.
+
+**Real bugs found and fixed on-device**:
+1. A `key` prop was being spread onto `ExploreTile` via `{...t}` from a config-object array, triggering React's
+   "a props object containing a 'key' prop is being spread" warning. Fixed by destructuring `key` out before
+   the spread.
+2. The Hero and the carousel's own centered card briefly disagreed about which destination was shown. The
+   carousel's content-inset formula took a `width` prop computed from `useWindowDimensions()` minus a guessed
+   outer-padding correction, which didn't match where the `ScrollView`'s own snap points actually landed once
+   nested `Section`/padding ancestors were accounted for. Fixed by measuring the carousel's own actual rendered
+   width via `onLayout` instead of trusting any passed-in/computed value; confirmed in sync on-device afterward.
+3. A real, intermittent "Object is not a function" crash (confirmed via a temporary stack-trace capture, since
+   neither the in-app error toast nor the plain Metro log line carried one): the outer page `ScrollView` called
+   a native-driven `Animated.event` (feeding the Hero's parallax) manually from inside a separate plain JS
+   `onScroll` callback, instead of giving that `Animated.event` its own `listener` option as React Native's
+   `_handleScroll` expects. Fixed by composing the Hero's scroll tracking as a single `Animated.event` with a
+   `listener`, switching the outer `ScrollView` to `Animated.ScrollView`, and -- since the crash's frequency
+   tracked how often the carousel's scroll handler re-rendered the whole screen -- also memoizing the Hero's
+   composed `Animated.multiply`/`Animated.add` interpolation graph (previously rebuilt on every re-render) and
+   each carousel card's own interpolations (extracted into a memoized `CarouselCard`), and throttling the
+   carousel's index reporting to only fire on an actual change rather than every scroll frame. Re-tested with
+   extensive rapid swiping, repeated destination opens, backgrounding and Reduce Motion afterward with zero
+   recurrences.
+
+**Bible Scroll** (`src/scripture/ScriptureScroll.tsx`): the previous version paged vertically through a plain
+`FlatList` with an abrupt `width: pct%` progress bar and instant highlight/bookmark state changes.
+- **Verse-to-verse transitions** (`useCardMotion`, `VerseCard`): each verse card now gets a subtle perspective
+  tilt + parallax rise/fall as it nears and leaves the center of the screen, derived entirely from the
+  `FlatList`'s own native-driven scroll position (converted to `Animated.FlatList` for this). Purely
+  scroll-linked, so nothing animates once scrolling stops -- the brief's own "peaceful reading state."
+- **Animated chapter progress**: the progress bar now smoothly animates to the real reading position
+  (`Animated.timing`, `useNativeDriver: false` -- the same documented exception `navMorph` already relies on
+  elsewhere in this app for an animated layout property the native driver cannot touch) instead of snapping,
+  with three subtle milestone marks.
+- **Bookmark ribbon** (`BookmarkRibbon`): springs into place with a success haptic when a verse is genuinely
+  bookmarked, retracts when removed -- driven only by the real bookmark state, never an optimistic guess.
+- **Highlight color sweep**: applying, changing or removing a highlight now animates a color transition across
+  the verse rather than snapping to the new color.
+- **Animated highlight-dot selection indicator** (`HueDot`): a small spring pop marks the active highlight
+  color in the action tray.
+- **Chapter transitions**: the existing `FadeIn`, keyed per chapter, already provided a brief paper-inspired
+  transition on chapter navigation; left as-is since it already satisfied this requirement.
+
+**Real bug found and fixed on-device**: the highlight color sweep initially animated nothing visible. The
+transition's `from`/`to` colors were stored in a ref and read directly inside `.interpolate()` during render,
+but the ref was only updated a render *later*, inside the effect that follows that render -- so the
+`.interpolate()` call attached to the just-changed highlight always built its output range from the *previous*
+transition's colors, one render too late to matter. Fixed by moving the color range into `useState`, so the
+state update itself triggers the render that builds the interpolation with the correct colors before the
+animation starts; confirmed sweeping correctly afterward.
+
+**Deliberately lighter-touch, disclosed rather than silently skipped**: the action tray's fluid
+expand/collapse and "smooth color-palette presentation" (brief §2E) were read narrowly this round --
+the animated selection indicator (`HueDot`) was built, but the tray itself was not restructured into a
+separate expand/collapse control, since its existing always-visible layout already satisfies "preserve all
+supported actions" and "no permanent overlays" without a gesture risk a collapsing tray would introduce. Copy
+and Share continue to gate their success toast on the real operation's promise resolving, unchanged from
+before this round, per the brief's explicit "never display successful saving, sharing or copying before the
+relevant operation succeeds."
+
+**Verification**: `npx tsc --noEmit` clean after each checkpoint. `npx jest` -- 82/82 suites, 1414/1414 tests
+passing throughout, unchanged from before this round (one `design.test.ts` literal-number failure was caught
+and fixed mid-round -- a raw `borderRadius: 18` changed to `radius.lg` -- then reconfirmed passing). Production
+bundle rebuilt and the isolation check passed after each checkpoint (89 files scanned against 835 development/
+confidential markers, unchanged). On-device, iOS Simulator (`FaithScroll-iPhone`, iOS 26.1), confirmed beyond
+code review: Discover's Hero/carousel scroll-linked motion and sync, perspective tilt on non-centered cards,
+destination opening and the reverse return, all four Explore tile decorations, existing search/filter/facet
+navigation fully intact, extensive rapid swiping and repeated opens with zero crashes, backgrounding/
+foregrounding cleanly, Light and Dark appearances, Reduce Motion (hero/carousel motion correctly bypassed,
+content fully and immediately visible); Bible Scroll's forward/backward and rapid scrolling, chapter
+navigation and progress, bookmark animation + persistence, highlight animation + persistence, the existing
+action tray's copy/share/note/highlight functionality, Light and Dark appearances, Reduce Motion (all motion
+correctly bypassed/instant, text fully readable throughout). Screenshots for both experiences are at
+`docs/animation2-round2-screenshots/`. Two git checkpoints were made, one per experience, per the established
+workflow: `24ec327` (Discover) and `92ffea1` (Bible Scroll), both on `claude/beautiful-einstein-hetdn8`, pushed
+with local and remote hashes confirmed matching after each push.
+
+**Known limitations, carried forward rather than silently dropped**: the action tray's own expand/collapse
+animation (brief §2E) was read narrowly, as described above -- a candidate for a future round if the owner
+wants a genuinely collapsing tray. Per the brief, this round stops here -- Round 3 awaits separate approval.
