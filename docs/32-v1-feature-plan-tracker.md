@@ -3093,3 +3093,91 @@ Reanimated-backed rewrite would improve on if that dependency is ever approved. 
 highlights and Notes remain reachable only from inside the Bible reader itself, same as before this batch;
 Personal Library's new bookshelf identity covers the three collections that already had a dedicated list
 screen (Saved Stories, Saved Prayers, For Your Heart) and does not invent new list screens for the others.
+
+#### Batch 8: Plus + Settings (advanced animated UI/UX modernization)
+The owner's brief asked for a premium, youthful, aspirational FaithScroll Plus identity ("discovering a
+beautiful premium membership, not encountering an aggressive paywall") and a modernized Settings experience,
+under an explicit, repeated restriction: no StoreKit/Play billing, no new payment provider, no activated
+purchase buttons, no new paywalls, no restricted features, no fabricated purchase/restore success, no changes
+to existing entitlements -- the subscription/entitlement system remains its own, separate, future
+implementation phase (first named as a finding in Batch 2, ratified by the owner in Batch 3; see that section
+above). No new animation dependency was installed, same precedent as Batch 6-7: only React Native's own
+`Animated`, `PanResponder`, `LayoutAnimation`, plus the already-present `react-native-svg`.
+
+**Finding reported per the brief's explicit instruction**: no FaithScroll Plus screen, premium-membership
+screen, or any subscription/paywall code existed anywhere in the app before this batch (confirmed by grepping
+the whole `src/` tree for "Plus", "premium", "subscription" and the three approved prices) -- only
+`src/screens/SupportScreen.tsx`, an optional one-time-tip screen that explicitly and correctly states
+FaithScroll has no subscriptions, no paywalls and no locked content. That screen, and its truthful messaging,
+are unmodified by this batch.
+
+**Batch 8a: FaithScroll Plus** (`src/plus/PlusArt.tsx` and `src/screens/PlusScreen.tsx`, both new): a
+design-only, not-for-sale preview of a possible future membership, built to the brief's explicit permission --
+"a design-only preview may be implemented in development isolation, clearly separated from production purchase
+functionality" -- reachable only through the same hidden developer-tools gate as the existing diagnostics panel
+(tap the version string five times, or `__DEV__`), never from the regular Settings menu a production user sees.
+A deliberately distinct plum/indigo + platinum metallic palette (not the app's usual gold/olive, per the
+brief's "avoid making everything gold or green") drives a gesture-tiltable membership card
+(`PanResponder`-driven `rotateX`/`rotateY` with a spring return, the same physics as the Time Capsule's
+envelope and Personal Library's covers), a coordinated spring entrance, an ambient edge-illumination loop that
+pauses when the app backgrounds, and a metallic sheen that visibly slides across the card as it tilts. Below
+the card, an expandable accordion of "feature previews" (`LayoutAnimation`-driven) and a set of animated
+pricing-option tiles for the three previously approved future prices (monthly $4.99, annual $19.99, lifetime
+$29.99) round out the presentation. Two compliance choices were made deliberately, not incidentally: every
+feature-preview card describes genuinely shipped, already-free functionality ("Already here today: ...") rather
+than implying future restriction or inventing unavailable functionality, and the screen has **no purchase
+button of any kind** -- selecting a price is a purely visual, inert interaction, with an explicit footnote
+("No billing is connected... never starts a purchase, trial or subscription") and a prominent "Design preview
+-- not for sale" banner at the top.
+
+**Real bug found and fixed live on-device, not caught by `tsc` or Jest**: the card's metallic sheen was
+originally positioned with an animated `left` percentage driven by the same `Animated.Value` also used (via
+`Animated.spring(..., { useNativeDriver: true })`) for the card's tilt-release spring. React Native's Native
+Animated module flagged this at runtime -- `Style property 'left' is not supported by native animated module`
+-- because `left`/`top` cannot run on the native UI thread the way `transform` and `opacity` can. Fixed by
+switching the sheen to a `translateX` transform (in points, not a percentage string) instead of an animated
+`left`, the same fix class as other native-driver-safe transforms already used throughout the app. Re-verified:
+the sheen now slides correctly as the card is tilted, in both Light and Dark, with no runtime warning.
+
+**Batch 8b: Settings** (`src/settings/SettingsArt.tsx` new; `src/screens/ProfileScreen.tsx` and
+`src/screens/AboutScreen.tsx` edited): the plain System/Light/Dark pill row is replaced by `AppearancePicker`,
+three interactive preview cards that each show an actual color swatch of that scheme (not only a word),
+gliding between them with the same sliding-indicator physics (`useSlidingIndicator`, `src/ui/motion.tsx`)
+already shared by the Heritage/Scripture/Prayer sheet and Discover's facet row -- not a new mechanism built
+for this screen. The Dark card's icon cross-fades from sun to moon (`SunMoonGlyph`) driven by the real
+selected appearance, never a decorative loop. The appearance change itself is applied immediately on press;
+the animation never gates or delays it. The Bible trivia toggle gained a brief post-change confirmation glow
+(`ToggleRow`) that follows the real preference update rather than preceding it. The Settings landing menu's
+groups now enter with a subtle stagger and its rows use the app's existing `PressableScale` spring feedback
+instead of a plain `Pressable`, matching the interaction language already used on Daily Faith's own rows.
+Export & restore's export/restore/delete outcomes now render through `ResultNotice`, a restrained fade-in
+banner with success/error tone tracked explicitly at the source of each real outcome (not guessed from the
+message text), shown only once the operation has actually finished -- never before, and never faked. The
+"About this version" screen gained a tasteful one-shot wordmark entrance (a sparkle badge, the "FaithScroll"
+serif wordmark, and the official slogan) above its existing, unmodified platform-notes content; the slogan
+"You never walk alone." is reproduced exactly, unchanged.
+
+**Verification**: `npx tsc --noEmit` clean after each checkpoint. `npx jest` -- 82/82 suites, 1414/1414 tests
+passing (including the design-tokens lint test, after moving two literal numbers introduced mid-batch to
+`space.xs` and `radius.pill`). Production bundle rebuilt and the isolation check passed both times (89 files
+scanned against 835 development/confidential markers). On-device, iOS Simulator (`FaithScroll-iPhone`, iOS
+26.1), confirmed beyond code review: Plus's membership card gesture-tilt and metallic sheen (post-fix),
+coordinated entrance, ambient edge glow pausing when backgrounded, feature-card expand/collapse, pricing-tier
+selection, and the "Preview FaithScroll Plus" entry appearing only behind the developer-tools gate, never in
+the regular Settings menu, in both Light and Dark and with Reduce Motion on and off; Settings' appearance
+picker switching and re-rendering correctly in both schemes, including a direct on-device SQLite read of the
+`prefs` table confirming `p2.appearance` persists across an app restart, the sliding indicator and sun/moon
+glyph reconciling correctly once preferences finish loading and under Reduce Motion, and six rapid repeated
+taps across System/Light/Dark settling cleanly with no stuck or flashing intermediate state; the Bible trivia
+toggle updating instantly; a genuine invalid-JSON restore attempt rendering `ResultNotice` in its error tone;
+and the About screen's new wordmark rendering above its preserved platform notes. Light and Dark screenshots
+for both experiences are at `docs/batch8-screenshots/`. Two git checkpoints were made, one per experience, per
+the established batch workflow: `8c8b25a` (FaithScroll Plus) and `b92070d` (Settings), both on
+`claude/beautiful-einstein-hetdn8`.
+
+**Known limitations, carried forward rather than silently dropped**: each `PricingOption` tile manages its own
+selected/unselected visual independently rather than sharing one continuously sliding highlight across all
+three tiles the way `AppearancePicker` does -- a simplification, not an oversight, left as a candidate for a
+future polish pass if the owner wants it. No subscription, billing, or entitlement system exists after this
+batch, same as before it; FaithScroll Plus remains a design-only preview with no purchase path, per the
+brief's explicit restriction.
