@@ -10,6 +10,7 @@ import { confirmGuidelines } from '../community/guidelines';
 import { useCommunity } from '../community/context';
 import { relatedPosts } from '../reco/engine';
 import { colors, lazyStyles, serif, radius, space, type } from '../theme';
+import { FadeIn, PressableScale } from '../ui/motion';
 
 const msg = (e: unknown) => String((e as Error)?.message ?? e);
 
@@ -35,6 +36,7 @@ export function MoreSheet(p: {
   return (
     <Shell visible={!!post} onClose={close} title={view === 'related' ? 'Related posts' : view === 'report' ? 'Report this post' : 'More'}>
       <ScrollView contentContainerStyle={s.content}>
+        <FadeIn k={view} duration={200} rise={6}>
         {post && view === 'menu' && (
           <View>
             <Row label={p.following ? `Unfollow ${post.creator.name}` : `Follow ${post.creator.name}`} hint="Follow creator" onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => { p.onFollow(); setMsgOk(p.following ? 'Unfollowed.' : 'Following. You will see more from this creator.'); })} />
@@ -55,12 +57,13 @@ export function MoreSheet(p: {
           </View>
         )}
         {err && <Text style={s.err} accessibilityRole="alert">{err}</Text>}
+        </FadeIn>
       </ScrollView>
     </Shell>
   );
 }
 function Row({ label, hint, onPress }: { label: string; hint: string; onPress: () => void }) {
-  return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} style={s.row}><Text style={s.rowText}>{label}</Text></Pressable>;
+  return <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} style={s.row}><Text style={s.rowText}>{label}</Text></PressableScale>;
 }
 
 /** Real comments with one level of replies. Only mounted when the community service is configured. Posting,

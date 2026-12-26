@@ -2429,3 +2429,54 @@ back to Light afterward and confirmed via a final screenshot showing "Light" sel
 environment state. Reel presentation, captions, quick actions (Note/Heritage/Scripture/Prayer) and the floating
 morphing navigator are unchanged. A screenshot was sent to the owner for approval; the Home redesign remains
 cancelled and no further phase was started.
+
+### Priority 5 — Remaining app design modernization: experience 1, Bible Reels' associated sheets and menus
+The owner approved the header fix and gave a 26-section modernization brief covering every remaining experience,
+to be done one at a time with a stop for approval after each, starting with the shared design/animation system
+and "Bible Reels" (explicitly the Reel's *associated* details, sheets and menus -- not Home's own layout, which
+stays exactly as approved).
+
+**New reusable animation primitive**: `PressableScale` (`src/ui/motion.tsx`), a drop-in replacement for a plain
+`Pressable` that scales a tappable surface down to 0.96 on press-in and springs back on release (110ms,
+`Easing.out(Easing.quad)`), with an optional built-in haptic pulse on press (`haptic` prop, defaults to `'tap'`;
+pass `null` where the caller's own `onPress` already fires its own haptic, e.g. a `'success'` pulse on saving a
+prayer, so it is never doubled). Uses the existing `useReducedMotion()` hook -- under Reduce Motion the tap
+still fires normally, only the scale animation is skipped, consistent with how `FadeIn` already behaves. This
+replaces one-off `({ pressed }) => pressed && { opacity: ... }` styling that existed in a few places and gives
+every row, pill and CTA button in the app the same press feel going forward.
+
+**Animated selection indicator**: the Heritage / Scripture / Prayer tab bar in `InfoSheet`
+(`src/feed/Sheets.tsx`, new `InfoTabs` component) previously snapped its gold underline instantly from tab to
+tab via a per-tab `borderBottomColor`. It now glides to the selected tab (240ms, `Easing.out(Easing.cubic)`),
+measuring each tab's real on-screen position and width via `onLayout` so it works at any content width and
+locale, and jumps instantly instead of animating under Reduce Motion. The three content panels underneath
+already had a `FadeIn` on `kind` change from earlier work; unchanged.
+
+**Smoother "More" sheet transitions**: the More sheet's three internal views (menu / related posts / report
+reasons), in `src/feed/SocialSheets.tsx`, now cross-fade via the same `FadeIn` primitive used throughout the app
+instead of snapping instantly when switching between them.
+
+**Press feedback applied consistently**: `PressableScale` now backs the Heritage/Scripture/Prayer sheet's
+"Continue to Scripture"/"Continue to Prayer" CTAs, "Open in Maps", "Experience this Scripture", the
+save/unsave-prayer pill, and "Write a Bible note about this" (`src/feed/Sheets.tsx`); the More sheet's menu
+rows, related-post rows and report-reason rows (`src/feed/SocialSheets.tsx`, shared `Row`); and each saved note
+card in the Notes sheet (`src/notes/NoteSheet.tsx`). Plain text inline links (Reply/Delete/Report/Block in
+comments, the "Related places"/"Part of a Journey" reference rows) were left as-is -- they are not primary CTAs
+and did not need the same weight of feedback.
+
+No content, sheet copy, entitlements, provider restrictions, reel sourcing, or Home layout changed. No new
+animation library was introduced; everything above is React Native's own `Animated` API, already used
+elsewhere in the app (e.g. `scrollNav.ts`, `FadeIn`).
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing (2 net new, a
+dedicated `PressableScale` suite covering a normal press and a press under simulated Reduce Motion, both firing
+`onPress` exactly once). Production bundle rebuilt fresh and the isolation check passed (89 files, 835
+markers, unchanged from the prior round). On-device, iOS Simulator (`FaithScroll-iPhone`, iPhone 17 Pro, iOS
+26.1), both the app's own Light and Dark appearance: opened the Scripture tab of the Heritage/Scripture/Prayer
+sheet from a Home Reel's quick actions, switched to Heritage and confirmed the indicator moved to the new tab;
+opened the More sheet from a Reel's icon rail and confirmed "See related" transitions to the related-posts list
+correctly; opened and closed the Notes sheet and confirmed the existing note-editor flow is unaffected. Reduce
+Motion itself (the OS-level accessibility setting, not an in-app toggle) was verified by code audit rather than
+by toggling it on-device this round: `PressableScale` and `InfoTabs` both call the same `useReducedMotion()`
+hook that `FadeIn` already uses elsewhere in the app, and the new `PressableScale` test explicitly simulates it
+and confirms the tap still fires.

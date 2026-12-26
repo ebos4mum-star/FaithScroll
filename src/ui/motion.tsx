@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, Vibration, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, type PressableProps, Vibration, type StyleProp, type ViewStyle } from 'react-native';
 
 /**
  * Motion and touch feedback, kept deliberately small and quiet.
@@ -59,4 +59,28 @@ export function FadeIn({ children, k, delay = 0, style, rise = 8, duration = 280
     return () => a.stop();
   }, [k, reduced, v, delay, duration]);
   return <Animated.View style={[{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [rise, 0] }) }] }, style]}>{children}</Animated.View>;
+}
+
+/** Shared press feedback for rows, menu items and pill/CTA buttons: a quick, subtle scale-down on touch,
+ *  springing back on release. Replaces one-off `({ pressed }) => pressed && { opacity: ... }` styling so every
+ *  tappable surface in the app feels the same. Skips the animation (but keeps the tap itself) under Reduce
+ *  Motion, since a scale change is still motion. `haptic` defaults to a tap pulse on press; pass `null` for
+ *  rows where the sheet's own action (e.g. `haptic('success')`) already provides one, so it isn't doubled. */
+export function PressableScale({ style, onPressIn, onPressOut, onPress, haptic: hapticKind = 'tap', scale = 0.96, children, ...rest }: PressableProps & { style?: StyleProp<ViewStyle>; scale?: number; haptic?: HapticKind | null; children?: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(1)).current;
+  const animateTo = (toValue: number) => {
+    if (reduced) return;
+    Animated.timing(v, { toValue, duration: 110, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }).start();
+  };
+  return (
+    <Pressable
+      onPressIn={(e) => { animateTo(scale); onPressIn?.(e); }}
+      onPressOut={(e) => { animateTo(1); onPressOut?.(e); }}
+      onPress={(e) => { if (hapticKind) haptic(hapticKind); onPress?.(e); }}
+      {...rest}
+    >
+      <Animated.View style={[style, { transform: [{ scale: v }] }]}>{children}</Animated.View>
+    </Pressable>
+  );
 }

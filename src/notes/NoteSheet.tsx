@@ -1,9 +1,10 @@
 import { BottomSheet } from '../ui/kit';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import type { Repository } from '../db/repository';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
+import { PressableScale } from '../ui/motion';
 import { NoteEditor } from './NoteEditor';
 import { snapshotFromPassage, snapshotFromPassageWithPost, snapshotFromPost } from './snapshot';
 import type { NoteRecord } from './types';
@@ -69,12 +70,12 @@ export function NoteSheet({ post, passage, repo, onClose, onChanged }: { post: P
                 }}
               />
             ) : (
-              <Pressable key={n.uid} onPress={() => setEditing(n.uid)} style={s.card} accessibilityRole="button" accessibilityLabel="Edit note">
+              <PressableScale key={n.uid} onPress={() => setEditing(n.uid)} style={s.card} accessibilityRole="button" accessibilityLabel="Edit note">
                 <Text style={s.body}>{n.body}</Text>
                 <Text style={s.meta}>
                   {n.updatedAt !== n.createdAt ? `Edited ${when(n.updatedAt)} · ` : ''}Written {when(n.createdAt)} · tap to edit
                 </Text>
-              </Pressable>
+              </PressableScale>
             ),
           )}
         </ScrollView>

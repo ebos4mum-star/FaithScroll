@@ -669,6 +669,35 @@ Reel presentation, video player, caption/metadata layout, quick-action row (Note
 and the floating morphing navigator are all byte-for-byte unchanged, per the owner's explicit instruction to
 preserve everything else on Home.
 
+## 13. Remaining app design modernization, experience 1: Bible Reels' associated sheets and menus
+The owner approved the header fix and gave a full modernization brief for every remaining experience in the
+app, one at a time, each stopping for approval before the next. This begins the shared animation design system
+and the first experience, "Bible Reels" -- scoped to the Reel's *associated* details, sheets and menus
+(Heritage/Scripture/Prayer, the "More" menu, Notes) rather than Home's own approved layout, which is untouched.
+
+Added one reusable animation primitive, `PressableScale` (`src/ui/motion.tsx`): a drop-in `Pressable`
+replacement giving every row, pill and CTA the same subtle press-down feedback (scale to 0.96, spring back),
+with an optional built-in haptic that defaults on and can be turned off where the caller already fires its own.
+It shares the existing `useReducedMotion()` hook with `FadeIn`, so Reduce Motion is honored the same way
+everywhere animation appears in the app. Applied it across the Heritage/Scripture/Prayer sheet's CTAs and links,
+the More sheet's menu/related/report rows, and each saved note card.
+
+The Heritage/Scripture/Prayer tab bar's selection indicator now glides to the selected tab (measuring real
+on-screen tab positions via `onLayout`, so it holds at any width) instead of snapping instantly; the More
+sheet's three internal views (menu / related posts / report reasons) now cross-fade with the same `FadeIn`
+already used elsewhere rather than switching abruptly. No content, copy, entitlements, provider restrictions, or
+Home layout changed, and no new animation library was added -- everything is React Native's own `Animated` API,
+already in use elsewhere in the codebase.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing (a new
+`PressableScale` suite covers a normal press and one under simulated Reduce Motion). Production bundle rebuilt
+fresh and the isolation check passed (89 files, 835 markers, unchanged). On-device, iOS Simulator, both the
+app's own Light and Dark appearance: verified the Scripture/Heritage tab switch animates the indicator
+correctly, the More sheet's "See related" view transition works, and the Notes sheet is unaffected. Reduce
+Motion's actual on-device OS toggle was not exercised this round; the code audit (shared hook with `FadeIn`,
+plus the new test's simulated case) stands in for it, named here rather than left unstated.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of this narrow header fix, and no further phase was started.
+cancelled by the owner in favor of the header fix. The modernization roadmap continues with Discover next,
+pending the owner's review of this first completed experience.

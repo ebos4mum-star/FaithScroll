@@ -1,14 +1,14 @@
 import { BottomSheet, SheetFrame } from '../ui/kit';
 import { isPackReviewed } from '../content/review';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Claim, LocationPack, Post } from '../types';
 import { Icon, type IconName } from '../ui/Icon';
 import { BASIS_LABEL, colors, lazyStyles, serif, radius, space, type } from '../theme';
 import type { Repository } from '../db/repository';
 import { Column, ClaimBlock, Footnote, Para, PrayerBlock, PubHeader, PubSection, ReflectionPanel, ScriptureEntry } from './Publication';
 import { PlaceReflection } from './PlaceReflection';
-import { FadeIn, haptic } from '../ui/motion';
+import { FadeIn, PressableScale, haptic, useReducedMotion } from '../ui/motion';
 const openStores = () => import('../db/open').then((m) => m.getStores());
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
@@ -30,10 +30,52 @@ export type SheetKind = 'heritage' | 'scripture' | 'prayer';
 /** The quiet bridge from one panel to the next: watching, learning, Scripture, prayer, reflection. */
 function ContinueCta({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={s.continueCta}>
+    <PressableScale onPress={onPress} haptic={null} accessibilityRole="button" accessibilityLabel={label} style={s.continueCta}>
       <Text style={s.continueText}>{label}</Text>
       <Icon name="next" size={15} color={colors.gold} />
-    </Pressable>
+    </PressableScale>
+  );
+}
+
+/** The Heritage/Scripture/Prayer tabs, with a gold indicator that glides to the selected tab instead of
+ *  snapping, so switching panels reads as one continuous motion rather than three independent toggles.
+ *  Falls back to an instant jump under Reduce Motion. */
+function InfoTabs({ tabs, kind, onKind }: { tabs: [SheetKind, string, IconName][]; kind: SheetKind; onKind: (k: SheetKind) => void }) {
+  const reduced = useReducedMotion();
+  const layouts = useRef<Record<string, { x: number; width: number }>>({});
+  const indicatorX = useRef(new Animated.Value(0)).current;
+  const indicatorW = useRef(new Animated.Value(0)).current;
+  const [ready, setReady] = useState(false);
+  const moveTo = useCallback((k: SheetKind, animate: boolean) => {
+    const l = layouts.current[k];
+    if (!l) return;
+    if (!animate || reduced) { indicatorX.setValue(l.x); indicatorW.setValue(l.width); return; }
+    Animated.parallel([
+      Animated.timing(indicatorX, { toValue: l.x, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+      Animated.timing(indicatorW, { toValue: l.width, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+    ]).start();
+  }, [indicatorX, indicatorW, reduced]);
+  useEffect(() => { if (ready) moveTo(kind, true); }, [kind, ready, moveTo]);
+  return (
+    <View style={s.tabs} accessibilityRole="tablist">
+      {ready && (
+        <Animated.View pointerEvents="none" style={[s.tabIndicator, { width: indicatorW, transform: [{ translateX: indicatorX }] }]} />
+      )}
+      {tabs.map(([k, label, ic]) => (
+        <Pressable
+          key={k}
+          onPress={() => { haptic('tap'); onKind(k); }}
+          onLayout={(e) => { const { x, width } = e.nativeEvent.layout; layouts.current[k] = { x, width }; if (Object.keys(layouts.current).length === tabs.length && !ready) { setReady(true); moveTo(kind, false); } }}
+          style={s.tab}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: kind === k }}
+          aria-selected={kind === k}
+        >
+          <Icon name={ic} size={15} color={kind === k ? colors.gold : colors.textDim} />
+          <Text style={[s.tabText, kind === k && s.tabTextOn]}>{label}</Text>
+        </Pressable>
+      ))}
+    </View>
   );
 }
 
@@ -72,14 +114,8 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
       <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close panel" />
       <View style={s.sheet}>
         <View style={s.grab} />
-        <View style={s.tabs} accessibilityRole="tablist">
-          {tabs.map(([k, label, ic]) => (
-            <Pressable key={k} onPress={() => onKind(k)} style={[s.tab, kind === k && s.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: kind === k }} aria-selected={kind === k}>
-              <Icon name={ic} size={15} color={kind === k ? colors.gold : colors.textDim} />
-              <Text style={[s.tabText, kind === k && s.tabTextOn]}>{label}</Text>
-            </Pressable>
-          ))}
-          <View style={{ flex: 1 }} />
+        <View style={s.tabsRow}>
+          <InfoTabs tabs={tabs} kind={kind} onKind={onKind} />
           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close panel" style={s.closeBtn} hitSlop={6}><Icon name="close" size={18} color={colors.textDim} /></Pressable>
         </View>
         {p && post && (
@@ -99,9 +135,9 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                     )}
                     {p.modernName && p.modernName !== p.name && <Text style={s.modernName}>Known today as {p.modernName}</Text>}
                     {p.coordinates && (
-                      <Pressable onPress={() => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${p.coordinates!.lat},${p.coordinates!.lng}`)} accessibilityRole="link" accessibilityLabel={`Open ${p.name} in Maps`} style={s.mapLink}>
+                      <PressableScale onPress={() => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${p.coordinates!.lat},${p.coordinates!.lng}`)} accessibilityRole="link" accessibilityLabel={`Open ${p.name} in Maps`} style={s.mapLink}>
                         <Icon name="pin" size={14} color={colors.gold} /><Text style={s.mapLinkText}>Open in Maps</Text>
-                      </Pressable>
+                      </PressableScale>
                     )}
                     {p.identificationStatus && <Text style={s.statusNote}>{STATUS_NOTE[p.identificationStatus]}</Text>}
                   </View>
@@ -167,9 +203,9 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
                   <View key={r.reference}>
                     <ScriptureEntry reference={r.reference} summary={r.summary} passage={r.passage} />
                     {allPosts && (
-                      <Pressable onPress={() => { const ps = parseRef(r.reference); if (ps) setExploring(ps); }} accessibilityRole="button" accessibilityLabel={`Experience ${r.reference}`} style={s.expBtn}>
+                      <PressableScale onPress={() => { const ps = parseRef(r.reference); if (ps) setExploring(ps); }} accessibilityRole="button" accessibilityLabel={`Experience ${r.reference}`} style={s.expBtn}>
                         <Text style={s.expText}>Experience this Scripture</Text>
-                      </Pressable>
+                      </PressableScale>
                     )}
                   </View>
                 ))}
@@ -181,19 +217,19 @@ export function InfoSheet({ post, kind, onClose, onKind, onNote, prayerSaved = f
               <>
                 <PrayerBlock title={`A prayer for ${p.name}`} text={p.prayer} anchors={p.prayerAnchors} />
                 {onTogglePrayer && (
-                  <Pressable onPress={() => { haptic('success'); onTogglePrayer?.(); }} style={[s.ghostCta, prayerSaved && { backgroundColor: colors.oliveSoft }]} accessibilityRole="button" accessibilityLabel={prayerSaved ? 'Remove saved prayer' : 'Save this prayer'}>
+                  <PressableScale onPress={() => { onTogglePrayer?.(); }} haptic="success" style={[s.ghostCta, prayerSaved && { backgroundColor: colors.oliveSoft }]} accessibilityRole="button" accessibilityLabel={prayerSaved ? 'Remove saved prayer' : 'Save this prayer'}>
                     <Icon name="save" size={16} color={prayerSaved ? colors.olive : colors.text} filled={prayerSaved} />
                     <Text style={s.ghostText}>{prayerSaved ? 'Saved to your library' : 'Save this prayer'}</Text>
-                  </Pressable>
+                  </PressableScale>
                 )}
                 <Text style={s.afterPrayer}>When you have prayed, put into your own words what stays with you.</Text>
                 <PlaceReflection packId={p.id} placeName={p.name} questions={p.reflectionQuestions ?? []} />
               </>
             )}
-            <Pressable onPress={onNote} style={s.noteCta} accessibilityRole="button">
+            <PressableScale onPress={onNote} style={s.noteCta} accessibilityRole="button">
               <Icon name="note" size={16} color={colors.onGold} />
               <Text style={s.noteCtaText}>Write a Bible note about this</Text>
-            </Pressable>
+            </PressableScale>
             </Column>
             </FadeIn>
           </ScrollView>
@@ -246,9 +282,10 @@ const s = lazyStyles(() => StyleSheet.create({
   scrim: { flex: 1, backgroundColor: colors.scrim },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '90%', width: '100%', maxWidth: 820, alignSelf: 'center', paddingBottom: space.lg },
   grab: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.line, marginVertical: space.sm },
-  tabs: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, gap: space.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
-  tab: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 44, borderBottomWidth: 2, borderBottomColor: 'transparent' },
-  tabOn: { borderBottomColor: colors.gold },
+  tabsRow: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  tabs: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, gap: space.lg },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 44 },
+  tabIndicator: { position: 'absolute', left: 0, bottom: 0, height: 2, backgroundColor: colors.gold },
   tabText: { color: colors.textDim, fontWeight: '600', fontSize: type.body },
   tabTextOn: { color: colors.text },
   closeBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
