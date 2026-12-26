@@ -2812,3 +2812,32 @@ Map zoom/pan and Reduce Motion were verified by code review (every animation pat
 `useReducedMotion()`, same convention as every prior batch) rather than by on-device pinch/zoom and an OS-level
 Reduce Motion toggle, which this session's simulator-automation path does not reliably reach -- named explicitly
 rather than left unstated.
+
+#### Batch 4 follow-up: map scroll-versus-pan gesture conflict
+The owner accepted Batch 4 but flagged, before Batch 5, that the Interactive Bible Geography map's own pan
+gesture was capturing every one-finger vertical drag over it -- including an unzoomed, ordinary attempt to
+scroll the surrounding page past the map to the legend and any content below. Root cause (`src/geo/Map.tsx`'s
+`BibleMap`): its `PanResponder` claimed single-finger moves in the *capture* phase
+(`onMoveShouldSetPanResponderCapture`) unconditionally, ahead of the enclosing `ScrollView`'s own native
+gesture recognizer, regardless of whether the map was actually zoomed in. Fix: switched to the non-capturing
+`onMoveShouldSetPanResponder` and gated single-finger claims on `scaleVal.current > 1.02` (i.e. only once the
+map is already zoomed in) -- the same zoomed-only pan rule `src/footprints/ZoomViewer.tsx` already uses for its
+own pinch-zoom image viewer, just applied here non-capturing so the page's own scroll gets first refusal. Two-
+finger touches still always claim the gesture, so pinch-zoom works at any zoom level; marker selection
+(`Pressable` taps) was untouched since it was never routed through the responder in the first place
+(`onStartShouldSetPanResponder: () => false`).
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing (no test exercises
+this gesture directly; the regression itself was only reachable on-device). Production bundle rebuilt fresh and
+the isolation check passed (89 files, 835 markers, unchanged). On-device, iOS Simulator, in both Light and Dark
+in-app appearance: a one-finger drag starting directly on the unzoomed map now scrolls the whole page past it
+(confirmed by scrolling down to reveal the previously-unreachable legend row, and back up to the top, landing on
+the same unchanged map content both times -- i.e. the map was never itself panned); marker tap-to-select and the
+place detail sheet both still work unchanged; the legend's certainty icons (added in Batch 4b) were visually
+confirmed legible in both appearances. Live on-device pinch-to-zoom and panning *while already zoomed in* were
+not re-exercised this round -- this session's simulator-automation tools have no multi-touch pinch gesture, the
+same pre-existing limitation already named in Batch 4's own report, carried forward rather than silently
+dropped; the fix's only change to the zoomed-pan code path is the capture-vs-bubble phase and the already-used
+`scaleVal.current` gate, so it was additionally confirmed by re-reading the touched logic line by line. Before/
+after screenshots (Light and Dark) for Interactive Bible Geography and Walk Through the Bible, captured this
+round to close out Batch 4's own deferred screenshot item, are at `docs/batch4-screenshots/`.

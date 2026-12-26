@@ -99,7 +99,11 @@ export function BibleMap({ nodes, onSelect, width, height = 420 }: { nodes: (Geo
   const responder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponderCapture: (_, g) => g.numberActiveTouches === 2 || Math.abs(g.dx) + Math.abs(g.dy) > 6,
+      // Non-capturing, and gated on being zoomed in already: a one-finger drag over an unzoomed map is
+      // someone scrolling the page past it, not panning it, so it is left alone and bubbles up to the
+      // surrounding ScrollView (matching src/footprints/ZoomViewer.tsx's own zoomed-only pan rule). Two
+      // fingers still always claim the gesture, so pinch-to-zoom works from any zoom level.
+      onMoveShouldSetPanResponder: (_, g) => g.numberActiveTouches === 2 || scaleVal.current > 1.02,
       onPanResponderGrant: (e) => {
         if (e.nativeEvent.touches.length === 2) {
           const [a, b] = e.nativeEvent.touches;
