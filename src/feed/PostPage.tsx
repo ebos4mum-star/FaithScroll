@@ -1,6 +1,7 @@
-import React, { memo, useCallback, useContext, useState } from 'react';
+import React, { memo, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { openExternal } from '../web/openExternal';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { PressableScale, haptic, useReducedMotion } from '../ui/motion';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { capsuleClearance } from '../ui/FloatingTabBar';
 import type { Post } from '../types';
@@ -109,6 +110,17 @@ function PostPageImpl(p: Props) {
   const description = p.post.pack.story?.[0] ?? null;
   const narrow = p.width <= 340;
 
+  // Gentle active-reel emphasis (brief §3D): a subtle, spring-eased fade/scale on the chrome only, never the
+  // video itself, and never tied to the pager's own scroll position (that stays native and un-shared, so
+  // paging performance and playback are never put at risk, per brief §4's explicit caution).
+  const reducedMotion = useReducedMotion();
+  const emphasis = useRef(new Animated.Value(p.active ? 1 : 0)).current;
+  useEffect(() => {
+    if (reducedMotion) { emphasis.setValue(p.active ? 1 : 0); return; }
+    Animated.spring(emphasis, { toValue: p.active ? 1 : 0, friction: 9, tension: 50, useNativeDriver: true }).start();
+  }, [p.active, emphasis, reducedMotion]);
+  const emphasisStyle = { opacity: emphasis.interpolate({ inputRange: [0, 1], outputRange: [0.82, 1] }), transform: [{ scale: emphasis.interpolate({ inputRange: [0, 1], outputRange: [0.985, 1] }) }] };
+
   return (
     <View style={{ width: p.width, height: p.height, backgroundColor: stage.bg, overflow: 'hidden' }}>
       <View style={[styles.mediaWrap, { left: laid.mediaX, top: laid.mediaY, width: laid.mediaW, height: laid.mediaH }]}>
@@ -124,16 +136,16 @@ function PostPageImpl(p: Props) {
       </View>
 
       {/* Right-side Reels action rail: a true floating overlay, kept clear of the bottom safe edge. */}
-      <View style={[styles.rail, { bottom: bottomSafeEdge + 130 }]} pointerEvents="box-none">
+      <Animated.View style={[styles.rail, { bottom: bottomSafeEdge + 130 }, emphasisStyle]} pointerEvents="box-none">
         <Action icon="like" filled={p.liked} on={p.liked} count={p.likeCount} label="Like" onPress={p.onLike} hint="Your like is private to this device unless you are signed in to a community account" />
         <Action icon="comment" count={p.commentCount} label="Comment" onPress={p.onComment} hint="Open comments" />
         <Action icon="save" filled={p.saved} on={p.saved} label={p.saved ? 'Saved' : 'Save'} onPress={p.onSave} hint="Stored on this device only" />
         <Action icon="share" label="Share" onPress={p.onShare} />
         <Action icon="more" label="More" onPress={p.onMore} />
-      </View>
+      </Animated.View>
 
       {/* Floating story information + the four distinctive FaithScroll actions, over the lower-left of the video. */}
-      <Animated.View style={[styles.bottomWrap, { width: p.width, bottom: bottomSafeEdge + navClearance }]} pointerEvents="box-none">
+      <Animated.View style={[styles.bottomWrap, { width: p.width, bottom: bottomSafeEdge + navClearance }, emphasisStyle]} pointerEvents="box-none">
         <Scrim from="bottom" height={280} />
         <View style={styles.bottomContent} pointerEvents="box-none">
           <View style={styles.attrRow} pointerEvents="box-none">
@@ -188,20 +200,67 @@ function PostPageImpl(p: Props) {
 }
 export const PostPage = memo(PostPageImpl);
 
-function Action(a: { count?: number; icon: IconName; filled?: boolean; label: string; on?: boolean; hint?: string; onPress: () => void }) {
+/**
+ * A short radiating burst of small dots, mounted only for the instant after a genuine false->true "on"
+ * transition (never on unlike, so it can never read as a fabricated engagement count going up on its own --
+ * brief §3A "never fabricate likes or engagement counts"). Purely decorative and native-driver-safe
+ * (translateX/Y, scale and opacity only).
+ */
+function Burst({ color }: { color: string }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(v, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [v]);
+  const DOTS: Array<[number, number]> = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.4], [0, 1.4]];
+  const opacity = v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 1, 0] });
+  const scale = v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] });
   return (
-    <Pressable onPress={a.onPress} style={styles.railAction} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} accessibilityState={{ selected: !!a.on }} hitSlop={4}>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      {DOTS.map(([dx, dy], i) => {
+        const translateX = v.interpolate({ inputRange: [0, 1], outputRange: [0, dx * 18] });
+        const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [0, dy * 18] });
+        return <Animated.View key={i} style={[styles.burstDot, { backgroundColor: color, opacity, transform: [{ translateX }, { translateY }, { scale }] }]} />;
+      })}
+    </View>
+  );
+}
+
+/** Spring-pops the icon on a genuine false->true "on" transition (never on the reverse, same guard as `Burst`
+ *  above), and adds a brief particle burst for the Like action specifically -- Save gets the pop alone, read as
+ *  its own "ribbon" motion since a bookmark filling in doesn't carry the same "count went up" implication a
+ *  heart does. */
+function Action(a: { count?: number; icon: IconName; filled?: boolean; label: string; on?: boolean; hint?: string; onPress: () => void }) {
+  const reduced = useReducedMotion();
+  const wasOn = useRef(a.on);
+  const pop = useRef(new Animated.Value(1)).current;
+  const [burstKey, setBurstKey] = useState(0);
+  useEffect(() => {
+    if (a.on && !wasOn.current) {
+      haptic('success');
+      if (!reduced) {
+        Animated.sequence([
+          Animated.spring(pop, { toValue: 1.3, friction: 3, tension: 220, useNativeDriver: true }),
+          Animated.spring(pop, { toValue: 1, friction: 4, tension: 220, useNativeDriver: true }),
+        ]).start();
+        if (a.icon === 'like') setBurstKey((k) => k + 1);
+      }
+    }
+    wasOn.current = a.on;
+  }, [a.on, a.icon, pop, reduced]);
+  return (
+    <PressableScale onPress={a.onPress} haptic={null} style={styles.railAction} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} accessibilityState={{ selected: !!a.on }} hitSlop={4}>
       <View style={styles.railIconWrap}>
-        <Icon name={a.icon} size={26} color={a.on ? BRIGHT_GOLD : '#FFFFFF'} filled={a.filled} />
+        {burstKey > 0 && <Burst key={burstKey} color={BRIGHT_GOLD} />}
+        <Animated.View style={{ transform: [{ scale: pop }] }}>
+          <Icon name={a.icon} size={26} color={a.on ? BRIGHT_GOLD : '#FFFFFF'} filled={a.filled} />
+        </Animated.View>
       </View>
       <Text style={styles.railCap} numberOfLines={1}>{a.count !== undefined && a.count > 0 ? String(a.count) : a.label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 function ToolbarAction(a: { icon: IconName; label: string; badge?: number; hint?: string; narrow?: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={a.onPress} style={styles.toolbarAction} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} hitSlop={4}>
+    <PressableScale onPress={a.onPress} haptic="tap" scale={0.92} style={styles.toolbarAction} accessibilityRole="button" accessibilityLabel={a.label} accessibilityHint={a.hint} hitSlop={4}>
       <View>
         <Icon name={a.icon} size={18} color={BRIGHT_GOLD} />
         {!!a.badge && (
@@ -211,7 +270,7 @@ function ToolbarAction(a: { icon: IconName; label: string; badge?: number; hint?
         )}
       </View>
       {!a.narrow && <Text style={styles.toolbarCap} numberOfLines={1}>{a.label}</Text>}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -224,6 +283,7 @@ const styles = lazyStyles(() => StyleSheet.create({
   rail: { position: 'absolute', right: space.sm, alignItems: 'center', gap: space.md, zIndex: 5 },
   railAction: { alignItems: 'center', minWidth: 44, minHeight: 44, justifyContent: 'center', ...SHADOW },
   railIconWrap: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  burstDot: { position: 'absolute', left: '50%', top: '50%', width: 5, height: 5, borderRadius: 3, marginLeft: -2.5, marginTop: -2.5 },
   railCap: { color: '#FFFFFF', fontSize: 10.5, marginTop: 2, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 3 },
   bottomWrap: { position: 'absolute', left: 0, justifyContent: 'flex-end' },
   bottomContent: { paddingHorizontal: space.md, paddingRight: space.xl * 2, paddingBottom: space.xs, gap: 3 },
