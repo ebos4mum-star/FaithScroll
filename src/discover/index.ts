@@ -1,4 +1,6 @@
-import type { Post } from '../types';
+import type { HistoricalAsset, Post } from '../types';
+import { assetsForGeo } from '../geo/registry';
+import { listThumbnailUrl } from '../footprints/AssetImage';
 
 export type FacetKind = 'location' | 'character' | 'scripture' | 'miracle' | 'event' | 'topic';
 export const FACET_LABEL: Record<FacetKind, string> = { location: 'Locations', character: 'Characters', scripture: 'Scripture', miracle: 'Miracles', event: 'Historical events', topic: 'Spiritual topics' };
@@ -55,6 +57,23 @@ export function postsFor(posts: Post[], kind: FacetKind, value: string): Post[] 
 }
 
 /** Case-insensitive search across every facet, titles and Scripture references. */
+/**
+ * A real, rights-checked photograph for a location facet's places, drawn from Footprints of History's own
+ * asset library via the shared geo registry (so it carries the exact same production-eligibility check every
+ * other use of that library goes through) -- never AI-generated, never a FaithScroll-run copy. Tries each of
+ * the facet's packs in catalog order and prefers an actual photograph over a drawing/artifact/coin when more
+ * than one is available, so a destination tile's image is chosen for how well it reads as "a photo of the
+ * place," not for its position in the data. Returns null (callers fall back to `Cover`'s original art) when
+ * no eligible asset exists for any of the packs -- most locations, today.
+ */
+export function destinationPhoto(packIds: string[]): { url: string; alt: string; credit: string } | null {
+  const candidates: HistoricalAsset[] = [];
+  for (const id of packIds) candidates.push(...assetsForGeo(id));
+  if (!candidates.length) return null;
+  const best = candidates.find((a) => a.category === 'photograph' || a.category === 'archaeological-photograph') ?? candidates[0];
+  return { url: listThumbnailUrl(best.originalAssetUrl), alt: best.imageAlt, credit: best.attribution || best.institution };
+}
+
 export function searchCatalog(posts: Post[], query: string): { facets: FacetValue[]; posts: Post[] } {
   const q = query.trim().toLowerCase();
   if (q.length < 2) return { facets: [], posts: [] };

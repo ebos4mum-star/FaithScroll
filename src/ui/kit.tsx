@@ -1,4 +1,4 @@
-import { useReducedMotion } from './motion';
+import { PressableScale, useReducedMotion } from './motion';
 import { useCollapsibleNavScroll, usePinnedNav } from '../nav/scrollNav';
 import { capsuleClearance } from './FloatingTabBar';
 import React, { useEffect, useRef } from 'react';
@@ -150,7 +150,7 @@ export function Cover({ title, eyebrow, meta, height = 150, tone, onPress, a11y,
       {image ? <Text style={k.coverCredit} numberOfLines={1}>{image.credit}</Text> : null}
     </View>
   );
-  return onPress ? <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? title} style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>{body}</Pressable> : body;
+  return onPress ? <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? title}>{body}</PressableScale> : body;
 }
 
 /**

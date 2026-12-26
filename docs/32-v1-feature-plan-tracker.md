@@ -2480,3 +2480,72 @@ Motion itself (the OS-level accessibility setting, not an in-app toggle) was ver
 by toggling it on-device this round: `PressableScale` and `InfoTabs` both call the same `useReducedMotion()`
 hook that `FadeIn` already uses elsewhere in the app, and the new `PressableScale` test explicitly simulates it
 and confirms the tap still fires.
+
+### Priority 5, part 2 — Remaining app design modernization: experience 2, Discover
+The owner approved experience 1 and asked for a "more substantial visual modernization" of Discover than press
+animations alone: a premium travel/historical-exploration/spiritual-discovery feel for a young audience, with
+beautiful authentic destination photography, immersive featured collections, varied card sizes, warm colors,
+and tasteful staggered/transition animation, while preserving every existing destination/function, canonical
+content, entitlements and the approved Home layout, and sourcing no new reels or AI-generated imagery.
+
+**Real photography without new sourcing**: `src/discover/index.ts` gained `destinationPhoto(packIds)`, which
+resolves a location facet's packs through the existing geo registry (`assetsForGeo`, already used by Footprints
+of History and Interactive Bible Geography) to a production-eligible, rights-checked photograph from the
+Footprints asset library -- the same CC0/public-domain/"no known restrictions" photographs already in the app,
+never a new source, never AI-generated. Preferring an actual `photograph`/`archaeological-photograph` category
+asset over a drawing or coin when more than one is available. `Cover` (`src/ui/kit.tsx`) already supported an
+`image` prop with its own credit-line treatment, unused until now because no pack had ever had one populated;
+this is the first feature to pass a real photo into it. Roughly a third of location collections today resolve
+to a real photograph (Jerusalem's Old City, Sea of Galilee, Petra, Capernaum, Jordan River, Lalibela and others,
+all Library of Congress/Met Museum/Wikimedia Commons sourced); the rest keep `Cover`'s existing original-art
+tonal treatment -- an intentional mix, not a gap, since inventing a photo for a pack with none would misrepresent
+what Footprints of History has actually sourced.
+
+**Redesigned layout**: a new editorial hero header (eyebrow "DISCOVER" / serif title "Walk the Land of
+Scripture" / subtitle, using the existing `type.display` token rather than a new magic size) replaces the
+generic shared `ScreenTitle`; a horizontal "Featured Destinations" strip surfaces up to 8 location collections
+that have a real photo, each a large `Cover` card; the four entry-point CTAs (Footprints of History, Life in
+Bible Times, Christianity Around the World, Interactive Bible Geography) become a 2x2 "Explore" grid of
+visually distinct tiles (gold/olive/bannerBg/surfaceHi, from the existing theme palette, not new colors) instead
+of four stacked identical rows; the facet row (Locations/Characters/Scripture/Miracles/Historical
+events/Spiritual topics) and the location/story grids are unchanged in function but now carry real photography
+where available and a staggered `FadeIn` entrance (`delay` capped at the first 8 items so a long list doesn't
+keep animating well past what's on screen); a photo banner appears above a selected location's detail list when
+one exists; "Stories to explore" cards gain a photo header when their place has one.
+
+**Animation**: reuses experience 1's primitives throughout rather than introducing new ones. The facet row's
+selection indicator reuses `InfoTabs`' sliding-indicator logic, extracted into a new shared hook,
+`useSlidingIndicator` (`src/ui/motion.tsx`) -- `InfoTabs` itself was refactored to call it, so the Heritage/
+Scripture/Prayer sheet and Discover's facet row now share one implementation instead of two copies of the same
+measure-and-animate logic (per the brief's "reuse the existing animation primitives where appropriate"). `Cover`
+itself (`src/ui/kit.tsx`) was upgraded from a plain `Pressable` to `PressableScale`, so every collection/story
+tile across Discover (and the other screens that already use `Cover` -- Biblical Journeys' `WalkThrough` and
+Scripture's `LocationPreview`, unaffected visually, gaining only the same subtle press feedback) now has
+consistent press feedback. The Explore tiles and "Stories to explore" cards are `PressableScale` as well.
+Staggered entrance uses `FadeIn`'s existing `delay` prop; nothing new.
+
+**A layout bug found and fixed along the way**: the facet row, when first wrapped into its own `FacetTabs`
+component and given a `style` height directly on the horizontal `ScrollView`, rendered as a collapsed/invisible
+zero-height row (confirmed via a debug marker and bright background colors on-device before this was
+understood) -- giving the `ScrollView` an explicit height on its own `style` prop did not reliably establish the
+row's height inside the vertical `ScrollView`'s column layout. Wrapping the `ScrollView` in a plain `View` that
+carries the fixed height resolved it; documented here as a real fix applied and verified on-device (both app
+themes), not left silently as a one-line style tweak.
+
+No reel sourcing, no AI-generated historical imagery, no entitlement, provider-restriction, pricing, or Home
+layout changes. No new third-party animation library.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing (the design-token
+guard test initially caught a literal `fontSize: 30` in the new hero title style, fixed by using the existing
+`type.display` token instead, exactly as that test exists to catch). Production bundle rebuilt fresh and the
+isolation check passed (89 files, 835 markers, unchanged). On-device, iOS Simulator (`FaithScroll-iPhone`,
+iPhone 17 Pro, iOS 26.1): verified the redesigned Discover (hero, Featured Destinations with real photographs
+and credit lines, the 2x2 Explore grid, the facet row with its working sliding indicator, and the photo-mixed
+collections/story grids) in both the app's own Light and Dark appearance, confirmed Home's own layout and
+header are unchanged, and restored the in-app appearance to Light afterward (its state at the start of this
+round) as a final check. Tapping a facet tab to confirm the indicator's live slide animation could not be
+reliably exercised through this environment's simulated-gesture tooling (a now-familiar limitation of this
+environment, consistent with the Home Reel feed's own swipe gesture and the Geography map's pinch/pan, both
+already noted as unverifiable here) -- the indicator's default-selected state and the underlying shared hook
+(already confirmed animating correctly for the Heritage/Scripture/Prayer sheet's own tab switch in the previous
+round) stand in for it, named explicitly rather than claimed as directly observed this round.

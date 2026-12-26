@@ -697,7 +697,40 @@ correctly, the More sheet's "See related" view transition works, and the Notes s
 Motion's actual on-device OS toggle was not exercised this round; the code audit (shared hook with `FadeIn`,
 plus the new test's simulated case) stands in for it, named here rather than left unstated.
 
+## 14. Remaining app design modernization, experience 2: Discover
+The owner approved experience 1 and asked for a substantially more visual Discover redesign -- premium travel/
+historical-exploration/spiritual-discovery feel, aimed at a younger audience, with real destination photography,
+varied layouts and tasteful animation, not just press feedback added to the existing cards.
+
+Discover now opens with an editorial hero (eyebrow, serif title, subtitle) and a horizontal "Featured
+Destinations" strip of real, rights-checked photographs -- sourced with no new work by resolving each location
+collection through the same geo registry (`assetsForGeo`) that already powers Footprints of History and
+Interactive Bible Geography, so every photo shown is one already vetted and in the app, never newly fetched or
+AI-generated. The four entry points (Footprints of History, Life in Bible Times, Christianity Around the World,
+Interactive Bible Geography) became a 2x2 grid of visually distinct tiles instead of four identical stacked
+rows. The location/story grids now mix real photography (where Footprints of History has coverage -- Jerusalem,
+Galilee, Petra, Capernaum, Lalibela and others) with the app's existing original-art tonal cards (where it does
+not), with a staggered entrance animation. The facet row's selection indicator was extracted from the Heritage/
+Scripture/Prayer sheet's own tab indicator into one shared hook, `useSlidingIndicator`, so both now share one
+implementation; `Cover`'s tap target across the app gained the same subtle press feedback already rolled out in
+experience 1.
+
+A genuine layout bug was found and fixed along the way: the new facet-row component initially rendered as a
+collapsed, invisible row (confirmed via on-device debug markers), traced to how a horizontal `ScrollView`'s own
+`style` height does not reliably establish its row height inside a vertical `ScrollView`'s column layout;
+wrapping it in a plain `View` with the fixed height resolved it.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing. Production bundle
+rebuilt fresh and the isolation check passed (89 files, 835 markers, unchanged). On-device, iOS Simulator, both
+the app's own Light and Dark appearance: verified the hero, Featured Destinations photographs and credit lines,
+the Explore grid, the facet row, and the photo-mixed collection/story grids; confirmed Home's own layout is
+unaffected; restored the in-app appearance to Light (its starting state) afterward. The facet row's live tab-
+switch animation could not be reliably exercised through this environment's simulated-gesture tooling -- a
+limitation already noted for the Home Reel feed's swipe gesture and the Geography map's pinch/pan -- so this is
+named rather than claimed as directly observed; the same underlying shared hook was already confirmed animating
+correctly for the Heritage/Scripture/Prayer sheet in the previous round.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of the header fix. The modernization roadmap continues with Discover next,
-pending the owner's review of this first completed experience.
+cancelled by the owner in favor of the header fix. The modernization roadmap continues with Bible Reader next,
+pending the owner's review of this completed Discover experience.

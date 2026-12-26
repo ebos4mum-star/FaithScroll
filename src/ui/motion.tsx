@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, Pressable, type PressableProps, Vibration, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, type PressableProps, Vibration, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 
 /**
  * Motion and touch feedback, kept deliberately small and quiet.
@@ -83,4 +83,35 @@ export function PressableScale({ style, onPressIn, onPressOut, onPress, haptic: 
       <Animated.View style={[style, { transform: [{ scale: v }] }]}>{children}</Animated.View>
     </Pressable>
   );
+}
+
+/**
+ * Shared sliding-indicator logic for a horizontal row of tabs: measures each tab's real on-screen layout via
+ * `onLayout`, then glides a position+width pair to the selected tab instead of snapping, so switching tabs
+ * reads as one continuous motion. Falls back to an instant jump under Reduce Motion, or before every tab has
+ * reported its layout once. One place for the feel every tab strip in the app shares (first used by the
+ * Heritage/Scripture/Prayer sheet, then Discover's facet row) instead of each screen re-deriving it.
+ */
+export function useSlidingIndicator(selectedKey: string, keyCount: number) {
+  const reduced = useReducedMotion();
+  const layouts = useRef<Record<string, { x: number; width: number }>>({});
+  const indicatorX = useRef(new Animated.Value(0)).current;
+  const indicatorW = useRef(new Animated.Value(0)).current;
+  const [ready, setReady] = useState(false);
+  const moveTo = useCallback((k: string, animate: boolean) => {
+    const l = layouts.current[k];
+    if (!l) return;
+    if (!animate || reduced) { indicatorX.setValue(l.x); indicatorW.setValue(l.width); return; }
+    Animated.parallel([
+      Animated.timing(indicatorX, { toValue: l.x, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+      Animated.timing(indicatorW, { toValue: l.width, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+    ]).start();
+  }, [indicatorX, indicatorW, reduced]);
+  useEffect(() => { if (ready) moveTo(selectedKey, true); }, [selectedKey, ready, moveTo]);
+  const onLayoutFor = useCallback((k: string) => (e: LayoutChangeEvent) => {
+    const { x, width } = e.nativeEvent.layout;
+    layouts.current[k] = { x, width };
+    if (!ready && Object.keys(layouts.current).length >= keyCount) { setReady(true); moveTo(selectedKey, false); }
+  }, [ready, keyCount, moveTo, selectedKey]);
+  return { indicatorX, indicatorW, ready, onLayoutFor };
 }

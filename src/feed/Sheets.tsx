@@ -8,7 +8,7 @@ import { BASIS_LABEL, colors, lazyStyles, serif, radius, space, type } from '../
 import type { Repository } from '../db/repository';
 import { Column, ClaimBlock, Footnote, Para, PrayerBlock, PubHeader, PubSection, ReflectionPanel, ScriptureEntry } from './Publication';
 import { PlaceReflection } from './PlaceReflection';
-import { FadeIn, PressableScale, haptic, useReducedMotion } from '../ui/motion';
+import { FadeIn, PressableScale, haptic, useSlidingIndicator } from '../ui/motion';
 const openStores = () => import('../db/open').then((m) => m.getStores());
 import { ScriptureExplorer } from '../scripture/Explorer';
 import { formatRef, parseRef, type Passage } from '../scripture/ref';
@@ -41,21 +41,7 @@ function ContinueCta({ label, onPress }: { label: string; onPress: () => void })
  *  snapping, so switching panels reads as one continuous motion rather than three independent toggles.
  *  Falls back to an instant jump under Reduce Motion. */
 function InfoTabs({ tabs, kind, onKind }: { tabs: [SheetKind, string, IconName][]; kind: SheetKind; onKind: (k: SheetKind) => void }) {
-  const reduced = useReducedMotion();
-  const layouts = useRef<Record<string, { x: number; width: number }>>({});
-  const indicatorX = useRef(new Animated.Value(0)).current;
-  const indicatorW = useRef(new Animated.Value(0)).current;
-  const [ready, setReady] = useState(false);
-  const moveTo = useCallback((k: SheetKind, animate: boolean) => {
-    const l = layouts.current[k];
-    if (!l) return;
-    if (!animate || reduced) { indicatorX.setValue(l.x); indicatorW.setValue(l.width); return; }
-    Animated.parallel([
-      Animated.timing(indicatorX, { toValue: l.x, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
-      Animated.timing(indicatorW, { toValue: l.width, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
-    ]).start();
-  }, [indicatorX, indicatorW, reduced]);
-  useEffect(() => { if (ready) moveTo(kind, true); }, [kind, ready, moveTo]);
+  const { indicatorX, indicatorW, ready, onLayoutFor } = useSlidingIndicator(kind, tabs.length);
   return (
     <View style={s.tabs} accessibilityRole="tablist">
       {ready && (
@@ -65,7 +51,7 @@ function InfoTabs({ tabs, kind, onKind }: { tabs: [SheetKind, string, IconName][
         <Pressable
           key={k}
           onPress={() => { haptic('tap'); onKind(k); }}
-          onLayout={(e) => { const { x, width } = e.nativeEvent.layout; layouts.current[k] = { x, width }; if (Object.keys(layouts.current).length === tabs.length && !ready) { setReady(true); moveTo(kind, false); } }}
+          onLayout={onLayoutFor(k)}
           style={s.tab}
           accessibilityRole="tab"
           accessibilityState={{ selected: kind === k }}
