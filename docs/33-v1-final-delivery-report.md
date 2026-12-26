@@ -903,7 +903,62 @@ every prior batch) rather than by on-device gesture/toggle, which this session's
 not reliably reach -- named explicitly rather than left unstated. The in-app appearance was restored to Light
 afterward. Two git checkpoints were made, one per experience.
 
+## 19. Batch 4 follow-up: map scroll-versus-pan gesture conflict, then Batch 5
+The owner accepted Batch 4, flagged a gesture bug before Batch 5 began, and then gave the Batch 5 brief.
+
+**The bug**: Interactive Bible Geography's map was claiming every one-finger drag over it (`BibleMap`'s
+`PanResponder`, `src/geo/Map.tsx`), including an ordinary attempt to scroll the surrounding page past the map,
+regardless of zoom level. Fix: switched the claim from the capture phase to the bubble phase and gated it on
+already being zoomed in (`scaleVal.current > 1.02`), the same zoomed-only pan rule `ZoomViewer` already used
+for its own image viewer. Two-finger touches still always claim the gesture, so pinch-zoom is unaffected at any
+zoom level; marker tap-to-select was never routed through this responder and was untouched. Verified on-device
+in both Light and Dark: a one-finger drag over the unzoomed map now scrolls the page past it; marker selection
+and the detail sheet are unchanged. Live pinch-to-zoom and panning while already zoomed were not re-exercised
+(no multi-touch gesture in this session's simulator tools, a limitation already named in Batch 4's own report).
+Missing Batch 4 screenshots (Light and Dark, Companion hero / journeys list / geography map and list) were
+captured, at `docs/batch4-screenshots/`.
+
+## 20. Remaining app design modernization, Batch 5: Footprints of History + Life in Bible Times
+Both of these screens needed to feel like a premium interactive digital museum built for Gen Z and young adults,
+while using only existing, rights-checked historical assets -- no AI-generated or fabricated imagery, no
+misleading reconstructions.
+
+**Footprints of History** (`src/footprints/FootprintsHome.tsx`, `src/footprints/AssetDetail.tsx`): the landing
+screen gained a gradient hero distinct from every other screen's own (a different color pairing and angle); the
+featured strip became immersive full-bleed editorial cards (image, bottom scrim, category badge and title
+overlaid directly on the photo, National-Geographic-style) instead of image-then-caption; category and region
+filter pills and grid items gained icons (an existing `CATEGORY_ICON` map that had been written in an earlier
+round but never actually wired into any screen until now). Artifact detail screens gained a "tap to view full-
+screen" badge on the image, an icon+text category line, and a new "Related journeys" section -- tapping a
+related Biblical Journey closes Footprints and opens that journey directly, reusing the same cross-screen
+"open this journey" signature every other screen already uses. **Asset count**: the brief that opened this batch
+stated 60 sourced assets; `grep -c "id: 'hist-" src/data/historicalAssets.ts` returns **70** today -- reported
+here as the actual, verified count rather than repeating the brief's figure. This batch redesigned the
+presentation of the existing collection; expanding it toward the standing 220-asset target is unchanged,
+separate, outstanding work.
+
+**Life in Bible Times** (`src/life/LifeHome.tsx`, `src/life/TopicDetail.tsx`): the landing screen gained its own
+distinct gradient hero; all 20 topic cards became tonal editorial cards (a title-hashed tone pairing from
+existing theme colors, giving visual variety without a unique photo per topic, the same hashing technique the
+app's own `Cover` component already used elsewhere) with a decorative accent shape. Topic detail sheets gained an
+icon header and an icon+text category line on each related Footprints-of-History asset card. No historical facts
+were invented and no photograph was forced onto a topic that has no genuinely matching one -- topics without a
+matched asset keep their existing honest text-first disclaimer.
+
+Verification: `npx tsc --noEmit` clean (one cross-component prop-threading issue caught and fixed along the way).
+`npx jest` -- 82/82 suites, 1414/1414 tests passing (one design-token literal caught and fixed before this run).
+Production bundle rebuilt fresh and the isolation check passed (89 files, 835 markers, unchanged). On-device,
+both Light and Dark appearance: confirmed the new heroes, the immersive featured cards, the live "All (70)"
+category count, an artifact's new "Related journeys" section correctly listing and opening the right journeys,
+the full-screen zoom viewer opening from the new expand badge, and both of Life in Bible Times' card styles (a
+text-first topic and a photo-matched topic with its related-asset card). Screenshots for both experiences, Light
+and Dark, are at `docs/batch5-screenshots/`. Two git checkpoints were made, one per experience. **Limitations
+carried forward**: live pinch-to-zoom gesture range was not fully exercised (same multi-touch tooling gap as
+Batch 4); separately, `ZoomViewer`'s close button did not reliably respond to this session's background-delivered
+simulator taps -- pre-existing code, untouched by this batch, flagged as worth a closer look since it is not yet
+clear whether this is purely a tooling quirk or a real hit-testing edge case.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of the header fix. The modernization roadmap's Batch 4 (Biblical Journeys +
-Interactive Bible Geography) is now complete, pending the owner's review, before any further batch begins.
+cancelled by the owner in favor of the header fix. The modernization roadmap's Batch 5 (Footprints of History +
+Life in Bible Times) is now complete, pending the owner's review, before any further batch begins.

@@ -2841,3 +2841,81 @@ dropped; the fix's only change to the zoomed-pan code path is the capture-vs-bub
 `scaleVal.current` gate, so it was additionally confirmed by re-reading the touched logic line by line. Before/
 after screenshots (Light and Dark) for Interactive Bible Geography and Walk Through the Bible, captured this
 round to close out Batch 4's own deferred screenshot item, are at `docs/batch4-screenshots/`.
+
+#### Batch 5: Footprints of History + Life in Bible Times (museum-quality modernization)
+
+**Batch 5a: Footprints of History** (`src/footprints/FootprintsHome.tsx`, `src/footprints/AssetDetail.tsx`,
+`src/ui/Icon.tsx`): the landing screen gained a gradient hero (same `react-native-svg` technique as the other
+experiences' own heroes, a distinct `surfaceHi`-to-`bannerBg` diagonal pairing/angle so it reads as its own
+identity rather than a reused template) with the slogan "Authentic photographs, artifacts, manuscripts and maps
+behind the biblical story." The featured strip was rebuilt from plain cards into immersive full-bleed editorial
+cards -- a tall `AssetImage` with a bottom scrim, a category badge (icon + label) and the title overlaid directly
+on the photograph, National-Geographic-style, instead of image-then-caption-below. Category and region filter
+pills now show an icon (`CATEGORY_ICON`, defined in `categories.ts` since an earlier round but never actually
+wired into any screen until now) alongside their label, and grid items gained a small icon+label eyebrow row
+above the title. Every card (featured, grid) and the hero use the existing `FadeIn`/`PressableScale` primitives
+with a staggered entrance delay, capped so a long list doesn't keep animating for seconds. `AssetDetail` gained a
+small "tap to view full-screen" expand badge overlaid on its image (a new `expand` icon, `lucide-react-native`'s
+`maximize-2`, added to `src/ui/Icon.tsx`), an icon+text category eyebrow matching the grid's own, and a new
+**"Related journeys"** section -- previously artifact detail screens linked back to a related Bible location
+but not onward to any Biblical Journey that visits it. This reuses `journeysForGeo()` (`src/geo/registry.ts`,
+already written for Batch 4 but not yet called from here) and a new `onOpenJourney` prop threaded down from
+`DiscoverScreen.tsx`, the same "open this journey" signature every other screen in the app already uses -- tapping
+a related journey closes Footprints and opens that journey directly in Walk Through the Bible.
+
+**Batch 5b: Life in Bible Times** (`src/life/LifeHome.tsx`, `src/life/TopicDetail.tsx`): the landing screen
+gained its own gradient hero (`oliveSoft`-to-`surfaceHi`, a reversed angle from Footprints' own, for a visually
+distinct identity) with the slogan "What everyday life really looked like, for the people Scripture is about."
+All 20 topic cards were rebuilt from a plain list into tonal editorial cards -- each topic's title hashes to one
+of four tone pairs drawn only from existing theme colors (the same hashing approach `Cover` already uses
+elsewhere, applied here rather than invented fresh), giving the grid visual variety without needing a unique
+photo per topic. A decorative circular accent shape sits behind each card's icon. `TopicDetail` gained a small
+icon header at the top of the sheet and an icon+text category eyebrow on each related Footprints-of-History
+asset card it shows. Both screens' entrances use the shared `FadeIn`/`PressableScale` primitives, staggered and
+capped the same way as Footprints'.
+
+**Authenticity, note on asset count**: no new historical images, artifacts or facts were added or fabricated this
+round -- this was a presentation/interaction redesign of the existing collection and existing topic text, not a
+sourcing round. `grep -c "id: 'hist-" src/data/historicalAssets.ts` returns **70** today, not the 60 figure in
+the brief that kicked off this batch -- the actual count is reported here rather than silently repeating the
+brief's number. Collection expansion toward the standing 220-asset target (tracked under "Priority 2" above,
+"sourcing pass 10, in progress") remains separate, outstanding work this batch did not advance or claim to.
+Topics with no rights-cleared photograph matched to them (e.g. "Marriage and weddings") keep their existing
+honest text-first disclaimer ("No authentic historical photograph is matched to this topic yet -- this is a
+text-first explanation, not delayed waiting for one.") rather than having an unrelated image forced in.
+
+Verification: `npx tsc --noEmit` clean (one cross-file issue caught and fixed along the way -- `onOpenJourney`
+was added to `GeoMapScreen`'s own outer function but `AssetDetail`'s call site inside it is actually in a
+separate inner component, `GeoPlaceDetail`, so the prop had to be threaded through that component's own
+signature too). `npx jest` -- 82/82 suites, 1414/1414 tests passing (one design-token violation caught and fixed
+before this run: `gap: 4` in two `FootprintsHome.tsx` styles, `4` being one of the literal values
+`__tests__/design.test.ts` forbids -- changed to `gap: space.xs`). Production bundle rebuilt fresh and the
+isolation check passed (89 files, 835 markers, unchanged). On-device, iOS Simulator (`FaithScroll-iPhone`, iOS
+26.1), both Light and Dark in-app appearance: opened Footprints of History from Discover and confirmed the new
+hero, the immersive featured cards' scrim/badge/title overlay, and the category pills' icons, including the
+live "All (70)" count; opened an asset with a known related journey ("Ruins of Capernaum") and confirmed its new
+"Related journeys" section listed all three journeys that actually stop there (In the Footsteps of Jesus, The
+Miracles of Jesus, The Bible's Big Story) and that tapping one closed Footprints and opened that journey's own
+screen in Walk Through the Bible; confirmed the image's new expand badge opens the existing full-screen
+`ZoomViewer` (pinch-to-zoom hint and attribution both visible) and that the rest of the detail sheet (Related
+Scripture, Related location, Source) is unchanged. Opened Life in Bible Times from Discover and confirmed the
+new hero, the 20 tonal topic cards (visually distinct tones, legible in both appearances), a text-first topic's
+honest disclaimer, and a photo-matched topic's ("Fishing") related Footprints-of-History card with its new
+category icon. Switched the in-app appearance to Dark and repeated the same checks on both screens, confirming
+full legibility; restored to Light afterward. Light and Dark screenshots for both experiences are at
+`docs/batch5-screenshots/`. Two git checkpoints were made, one per experience, per the batch workflow's own
+instruction; `src/ui/Icon.tsx` (new `expand` icon, used only by Footprints) and `src/geo/GeoMapScreen.tsx` /
+`src/screens/DiscoverScreen.tsx` (both touched only for the `onOpenJourney` plumbing Footprints' own detail
+screen needed) were included in the Footprints commit.
+
+**Known limitations, carried forward rather than silently dropped**: live on-device pinch-to-zoom inside
+`ZoomViewer` was opened and visually confirmed (hint text, attribution, image fill) but not pinch-gestured
+through its full range -- this session's simulator-automation tools have no multi-touch pinch gesture, the same
+limitation already named in Batch 4's own report. Separately, the `ZoomViewer`'s own close ("×") button did not
+reliably respond to the simulator-automation tool's background-delivered taps in this session (it is a sibling
+`Pressable` with a higher `zIndex` than the gesture-capturing image view underneath it, so it should register a
+real on-screen tap; it is not clear whether this is a tool-delivery quirk specific to background raw input or
+a genuine hit-testing issue worth a closer look) -- forcing the app to relaunch to escape it rather than finding
+a working tap coordinate. This is pre-existing `ZoomViewer` code, untouched by this batch, so it is reported as
+a limitation rather than treated as a regression, but it is worth a follow-up look since it would affect a real
+user's close-button tap too, not just automation.
