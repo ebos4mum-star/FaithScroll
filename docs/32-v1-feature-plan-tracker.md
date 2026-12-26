@@ -2393,3 +2393,39 @@ reflect the actual counted run); production bundle rebuilt fresh (`node scripts/
 and `node scripts/verify-production-bundle.mjs dist-prod` passed (89 files, 835 markers); local and remote
 commit hashes verified to match after pushing (below). The Home redesign was explicitly deferred by the
 owner's own closing instruction and was not started.
+
+### Priority 4, part 11 — Home header fix: Timeline icon overlapping the FaithScroll wordmark
+After a visual review of the current Home screen (screenshots in light and dark app-theme modes, plus the
+loading state, Discover, and the Scripture sheet, presented alongside a proposed redesign critique), the owner
+rejected the proposed redesign entirely ("I am happy with the existing Home design. Cancel the proposed full
+Home redesign.") and asked for a single, narrowly scoped header fix: the Timeline icon in the floating top
+header was overlapping the "FAITHSCROLL" wordmark.
+
+Root cause, in `src/feed/HomeActions.tsx`: the header's left (Discover) and right (Timeline / Saved /
+Settings) icon groups were each `position: 'absolute'`, anchored to the row's own edges, so flexbox's
+`justifyContent: 'center'` on the row centred the wordmark `Text` across the *entire* row width -- oblivious to
+the fact that the right side reserves room for three icons and the left only one. The wordmark's geometric
+centre therefore landed inside the right icon group's space rather than in the gap between the two groups, so
+Timeline rendered on top of a wordmark letter on every screen the header appears on.
+
+Fix: removed the absolute positioning from both icon groups, letting them size to only what their own icons
+need as ordinary flex row children again; gave the wordmark `flex: 1` with `textAlign: 'center'` so it centres
+within whatever space is actually left between the two groups, not across the full row. This holds for any
+icon-count asymmetry between the sides (Discover alone vs. up to three on the right is unchanged and
+intentional) and on any screen width, since the reserved space is exact rather than a fixed worst-case width.
+(An earlier attempt gave both sides a shared fixed width sized to the worst case -- symmetric, but it over-
+reserved space on both sides and made the wordmark wrap to three lines on this device's actual width; reverted
+in favor of the natural, per-side sizing described above before committing.) Discover, Saved and Settings were
+left untouched; Timeline was not moved into a menu, removed, or reordered, per the owner's explicit
+instruction.
+
+Verification: `npx jest` -- 81/81 suites, 1412/1412 tests passing (the existing `HomeActions` suite in
+`__tests__/ui.test.tsx` already covered all four actions firing and needed no change). On-device, iOS
+Simulator (`FaithScroll-iPhone`, iPhone 17 Pro, iOS 26.1): confirmed the full wordmark renders clear of every
+header icon in the app's own Light appearance (native-resolution screenshot), and again after switching the
+app's own Settings -> Appearance & preferences to Dark and returning to Home (Home's header is intentionally
+dark-styled under video in both app themes, unrelated to this fix). The in-app appearance setting was switched
+back to Light afterward and confirmed via a final screenshot showing "Light" selected, restoring the original
+environment state. Reel presentation, captions, quick actions (Note/Heritage/Scripture/Prayer) and the floating
+morphing navigator are unchanged. A screenshot was sent to the owner for approval; the Home redesign remains
+cancelled and no further phase was started.

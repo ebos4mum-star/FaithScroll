@@ -635,7 +635,40 @@ stop-to-expand, was sent to the owner. The Home Reel feed's own paging swipe rem
 gesture in this environment, unchanged from section 10 -- not re-attempted here since nothing about this
 correction touches that pre-existing limitation.
 
+## 12. Home header fix: Timeline icon overlapping the FaithScroll wordmark
+After reviewing screenshots of the current Home screen, the owner decided against the proposed Home redesign
+("I am happy with the existing Home design. Cancel the proposed full Home redesign.") and asked for one
+narrowly scoped fix instead: the Timeline icon, in the floating top header's right-hand icon group
+(Timeline / Saved / Settings), was rendering on top of the "FAITHSCROLL" wordmark rather than beside it.
+
+Root cause (`src/feed/HomeActions.tsx`): the header row centered the wordmark `Text` using flexbox
+`justifyContent: 'center'` across the *entire* row width, while the left (Discover) and right
+(Timeline/Saved/Settings) icon groups were each `position: 'absolute'`, anchored to the row's own left/right
+edges, and therefore invisible to that centering calculation. With three icons on the right (Timeline, Saved,
+Settings) versus just one on the left (Discover), the true centre of the wordmark's own text landed inside the
+right icon group's reserved space, not in the empty gap between the two groups -- so Timeline sat directly over
+a letter of the wordmark on every screen the header appears on.
+
+Fix: the two icon groups became ordinary (non-absolute) flex row children again, each sized to only the width
+its own icons need, with the wordmark given `flex: 1` and `textAlign: 'center'` between them -- so it centers
+within whatever space is actually left over once both icon groups take theirs, rather than across the full row
+width. This generalizes correctly to any icon-count asymmetry between the two sides (the asymmetry itself,
+Discover alone vs. up to three icons, is unchanged and intentional), and holds on narrower phones since the
+reserved widths are exact rather than a fixed worst-case guess. No icon was moved into a menu, removed, or
+reordered; Discover's and Settings' existing functionality, hit targets and accessibility labels are unchanged.
+
+Verification: `npx jest` -- 81/81 suites, 1412/1412 tests passing (no test needed to change; the existing
+`HomeActions` suite in `__tests__/ui.test.tsx` already covered rendering and all four actions firing, and
+continued to pass unmodified). On-device, iOS Simulator (`FaithScroll-iPhone`, iPhone 17 Pro, iOS 26.1):
+confirmed the full "FAITHSCROLL" wordmark renders clear of Timeline/Saved/Settings in the app's own Light
+appearance, and again after switching the app's own Settings -> Appearance & preferences to Dark and returning
+to Home (Home's header is intentionally dark-styled under video in both app themes, as noted in the owner's
+screenshot review; the fix holds in both). The in-app appearance setting was switched back to Light afterward,
+restoring the original environment state, and confirmed via a final screenshot showing "Light" selected.
+Reel presentation, video player, caption/metadata layout, quick-action row (Note/Heritage/Scripture/Prayer),
+and the floating morphing navigator are all byte-for-byte unchanged, per the owner's explicit instruction to
+preserve everything else on Home.
+
 ## Next step
-TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign was explicitly
-deferred by the owner's own closing instruction on this correction and was not started. This report marks the
-Round 3 stopping point; no further phase was started.
+TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
+cancelled by the owner in favor of this narrow header fix, and no further phase was started.
