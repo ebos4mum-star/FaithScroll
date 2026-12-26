@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BibleScreen } from './BibleScreen';
 import { NotesScreen } from '../notes/NotesScreen';
 import { bookIndex } from './books';
@@ -10,7 +10,8 @@ import { getStores } from '../db/open';
 import type { Repository } from '../db/repository';
 import type { Post } from '../types';
 import { session, type BibleSeg } from '../state/session';
-import { Empty, Pill, ScreenTitle, StateCard } from '../ui/kit';
+import { Empty, Eyebrow, StateCard } from '../ui/kit';
+import { FadeIn, PressableScale, useSlidingIndicator } from '../ui/motion';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 
 const SEGS: [BibleSeg, string][] = [['read', 'Read'], ['notes', 'Notes'], ['highlights', 'Highlights'], ['bookmarks', 'Bookmarks']];
@@ -25,18 +26,30 @@ export function BibleHub({ request, onRequestConsumed, active, onPrefsChanged, o
   useEffect(() => { if (request) { setReq(request); setSeg('read'); } }, [request?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   const open = useCallback((reference: string) => { setReq({ reference, nonce: Date.now() }); setSeg('read'); }, []);
   const showHeader = seg !== 'read' || !deep;
+  const { indicatorX, indicatorW, ready, onLayoutFor } = useSlidingIndicator(seg, SEGS.length);
   return (
     <View style={{ flex: 1 }}>
       {showHeader && (
-        <View style={{ paddingHorizontal: space.lg, paddingTop: space.lg }}>
-          <ScreenTitle title="Bible" subtitle="World English Bible · works offline" />
-          <View style={st.segs} accessibilityRole="tablist">{SEGS.map(([id, label]) => <Pill key={id} label={label} on={seg === id} onPress={() => setSeg(id)} a11y={id === 'read' ? 'Read the Bible' : `Bible ${label.toLowerCase()}`} />)}</View>
-        </View>
+        <FadeIn style={{ paddingHorizontal: space.lg, paddingTop: space.lg }}>
+          <Eyebrow>BIBLE</Eyebrow>
+          <Text style={st.heroTitle}>Scripture, Unhurried</Text>
+          <Text style={st.heroSubtitle}>World English Bible · works offline</Text>
+          <View style={st.segWrap} accessibilityRole="tablist">
+            {ready && <Animated.View pointerEvents="none" style={[st.segIndicator, { width: indicatorW, transform: [{ translateX: indicatorX }] }]} />}
+            {SEGS.map(([id, label]) => (
+              <PressableScale key={id} onPress={() => setSeg(id)} onLayout={onLayoutFor(id)} style={st.seg} accessibilityRole="tab" accessibilityLabel={id === 'read' ? 'Read the Bible' : `Bible ${label.toLowerCase()}`} accessibilityState={{ selected: seg === id }} haptic={null}>
+                <Text style={[st.segText, seg === id && st.segTextOn]}>{label}</Text>
+              </PressableScale>
+            ))}
+          </View>
+        </FadeIn>
       )}
-      {seg === 'read' && <BibleScreen request={req} onRequestConsumed={() => { setReq(null); onRequestConsumed?.(); }} active={active} onPrefsChanged={onPrefsChanged} onDepth={setDeep} posts={posts} onOpenPost={onOpenPost} onOpenJourney={onOpenJourney} />}
-      {seg === 'notes' && <NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} onExperience={onExperience} />}
-      {seg === 'highlights' && <Marks kind="highlights" onOpen={open} onBrowse={() => setSeg('read')} />}
-      {seg === 'bookmarks' && <Marks kind="bookmarks" onOpen={open} onBrowse={() => setSeg('read')} />}
+      <FadeIn k={seg} style={{ flex: 1 }}>
+        {seg === 'read' && <BibleScreen request={req} onRequestConsumed={() => { setReq(null); onRequestConsumed?.(); }} active={active} onPrefsChanged={onPrefsChanged} onDepth={setDeep} posts={posts} onOpenPost={onOpenPost} onOpenJourney={onOpenJourney} />}
+        {seg === 'notes' && <NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} onExperience={onExperience} />}
+        {seg === 'highlights' && <Marks kind="highlights" onOpen={open} onBrowse={() => setSeg('read')} />}
+        {seg === 'bookmarks' && <Marks kind="bookmarks" onOpen={open} onBrowse={() => setSeg('read')} />}
+      </FadeIn>
     </View>
   );
 }
@@ -100,7 +113,13 @@ function Marks({ kind, onOpen, onBrowse }: { kind: 'highlights' | 'bookmarks'; o
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  segs: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space.xs, marginBottom: space.xs },
+  heroTitle: { color: colors.text, fontFamily: serif, fontSize: type.display, lineHeight: type.display + 6, fontWeight: '700', marginTop: space.xs },
+  heroSubtitle: { color: colors.textDim, fontSize: type.small, marginTop: 2, marginBottom: space.md },
+  segWrap: { flexDirection: 'row', marginBottom: space.sm },
+  seg: { paddingVertical: space.sm, paddingHorizontal: space.md, minHeight: 40, justifyContent: 'center' },
+  segIndicator: { position: 'absolute', left: 0, bottom: 0, height: 2, backgroundColor: colors.gold },
+  segText: { color: colors.textDim, fontSize: type.body, fontWeight: '700' },
+  segTextOn: { color: colors.text },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, marginBottom: space.sm },
   refRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dot: { width: 12, height: 12, borderRadius: 6 },

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { BOOKS, findBook } from './books';
 import { getChapter, WEB_ATTRIBUTION, type ChapterText } from './bible';
 import { parseRef, type Passage } from './ref';
@@ -13,7 +13,8 @@ import type { Post } from '../types';
 import { NoteSheet } from '../notes/NoteSheet';
 import { loadPrefs, savePrefs, type Appearance } from '../state/prefs';
 import { Icon } from '../ui/Icon';
-import { Button, Card, Pill, Section, Skeleton } from '../ui/kit';
+import { Button, Eyebrow, Pill, Section, Skeleton } from '../ui/kit';
+import { FadeIn, PressableScale } from '../ui/motion';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { placesForChapter } from './placesIndex';
 import { LocationPreview } from './LocationPreview';
@@ -78,10 +79,10 @@ function HomeView({ st, loaded, onOpen }: { st: ReaderState; loaded: boolean; on
         <Section title={hits ? `${hits.length >= 100 ? '100+' : hits.length} ${hits.length === 1 ? 'verse' : 'verses'}` : 'Searching…'}>
           {prog && <Text style={s.fine}>Searching book {prog[0]} of {prog[1]}…</Text>}
           {hits?.map((h, i) => (
-            <Pressable key={i} onPress={() => onOpen({ book: h.book, chapter: h.chapter, verse: h.verse })} accessibilityRole="button" accessibilityLabel={`Open ${h.book} ${h.chapter}:${h.verse}`} style={s.hit}>
+            <PressableScale key={i} onPress={() => onOpen({ book: h.book, chapter: h.chapter, verse: h.verse })} accessibilityRole="button" accessibilityLabel={`Open ${h.book} ${h.chapter}:${h.verse}`} style={s.hit} haptic={null}>
               <Text style={s.hitRef}>{h.book} {h.chapter}:{h.verse}</Text>
               <Text style={s.hitText} numberOfLines={3}>{h.text}</Text>
-            </Pressable>
+            </PressableScale>
           ))}
           {hits && !hits.length && !prog && <Text style={s.fine}>No verse contains all of those words. Try fewer or different words.</Text>}
         </Section>
@@ -89,22 +90,30 @@ function HomeView({ st, loaded, onOpen }: { st: ReaderState; loaded: boolean; on
       {!searching && (
         <>
           {st.last ? (
-            <Card style={{ marginTop: space.md }}>
-              <Text style={s.eyebrow}>Continue reading</Text>
-              <Text style={s.cardT}>{st.last.book} {st.last.chapter}</Text>
-              <Button label="Continue" onPress={() => onOpen({ book: st.last!.book, chapter: st.last!.chapter })} />
-            </Card>
+            <FadeIn style={{ marginTop: space.md }}>
+              <View style={s.continueCard}>
+                <Icon name="scripture" size={20} color={colors.gold} />
+                <Eyebrow>Continue reading</Eyebrow>
+                <Text style={s.cardT}>{st.last.book} {st.last.chapter}</Text>
+                <Button label="Continue" onPress={() => onOpen({ book: st.last!.book, chapter: st.last!.chapter })} />
+              </View>
+            </FadeIn>
           ) : loaded ? (
-            <Card style={{ marginTop: space.md }}>
-              <Text style={s.eyebrow}>Start here</Text>
-              <Text style={s.cardT}>The Gospel of John</Text>
-              <Button label="Read John 1" onPress={() => onOpen({ book: 'John', chapter: 1 })} />
-            </Card>
-          ) : <Skeleton height={90} />}
-          {groups.map(([title, list]) => (
-            <Section key={title} title={title}>
-              <View style={s.rowWrap}>{list.map((b) => <Pill key={b.name} label={b.name} a11y={`Read ${b.name}`} onPress={() => onOpen({ book: b.name })} />)}</View>
-            </Section>
+            <FadeIn style={{ marginTop: space.md }}>
+              <View style={s.continueCard}>
+                <Icon name="scripture" size={20} color={colors.gold} />
+                <Eyebrow>Start here</Eyebrow>
+                <Text style={s.cardT}>The Gospel of John</Text>
+                <Button label="Read John 1" onPress={() => onOpen({ book: 'John', chapter: 1 })} />
+              </View>
+            </FadeIn>
+          ) : <Skeleton height={110} />}
+          {groups.map(([title, list], gi) => (
+            <FadeIn key={title} delay={gi * 60}>
+              <Section title={title}>
+                <View style={s.rowWrap}>{list.map((b) => <Pill key={b.name} label={b.name} a11y={`Read ${b.name}`} onPress={() => onOpen({ book: b.name })} />)}</View>
+              </Section>
+            </FadeIn>
           ))}
           <Text style={s.src}>{WEB_ATTRIBUTION} Works offline.</Text>
         </>
@@ -188,13 +197,16 @@ function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPr
   return (
     <View style={{ flex: 1 }}>
       <View style={s.bar}>
-        <Pressable onPress={onHome} accessibilityRole="button" accessibilityLabel="Back to the Bible contents" style={s.barBtn}><Icon name="back" size={20} color={colors.text} /></Pressable>
-        <Pressable onPress={() => onGo({ book })} accessibilityRole="button" accessibilityLabel={`${book}, choose a chapter`} style={{ flex: 1 }}><Text style={s.barTitle} numberOfLines={1}>{book} {chapter}</Text></Pressable>
-        <Pressable onPress={() => setMode('scroll')} accessibilityRole="button" accessibilityLabel="Switch to Scroll mode: swipe through verses one at a time" style={s.barBtn}><Text style={s.modeText}>Scroll</Text></Pressable>
-        <Pressable onPress={() => setPanel((p) => !p)} accessibilityRole="button" accessibilityLabel="Reading settings: text size, font and appearance" accessibilityState={{ expanded: panel }} style={s.barBtn}><Text style={s.aa}>Aa</Text></Pressable>
+        <PressableScale onPress={onHome} accessibilityRole="button" accessibilityLabel="Back to the Bible contents" style={s.barBtn} haptic={null}><Icon name="back" size={20} color={colors.text} /></PressableScale>
+        <PressableScale onPress={() => onGo({ book })} accessibilityRole="button" accessibilityLabel={`${book}, choose a chapter`} style={{ flex: 1 }} haptic={null}>
+          <Text style={s.barTitle} numberOfLines={1}>{book} {chapter}</Text>
+          <Text style={s.barSub} numberOfLines={1}>Chapter {chapter} of {total}</Text>
+        </PressableScale>
+        <PressableScale onPress={() => setMode('scroll')} accessibilityRole="button" accessibilityLabel="Switch to Scroll mode: swipe through verses one at a time" style={s.barBtn} haptic={null}><Text style={s.modeText}>Scroll</Text></PressableScale>
+        <PressableScale onPress={() => setPanel((p) => !p)} accessibilityRole="button" accessibilityLabel="Reading settings: text size, font and appearance" accessibilityState={{ expanded: panel }} style={s.barBtn} haptic={null}><Text style={s.aa}>Aa</Text></PressableScale>
       </View>
       {panel && (
-        <View style={s.panel}>
+        <FadeIn style={s.panel} duration={200} rise={4}>
           <View style={s.panelRow}>
             <Text style={s.panelL}>Text size</Text>
             <Pill label="A−" a11y="Smaller text" onPress={() => setPrefs({ size: Math.max(0, prefs.size - 1) as 0 })} />
@@ -210,31 +222,36 @@ function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPr
             <Text style={s.panelL}>Appearance</Text>
             {([['system', 'Auto', 'settings'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']] as const).map(([v, l, ic]) => <Pill key={v} icon={ic} label={l} on={appearance === v} onPress={() => void setLook(v)} />)}
           </View>
-        </View>
+        </FadeIn>
       )}
       <ScrollView ref={scroller as never} contentContainerStyle={{ padding: space.lg, paddingBottom: 150 }} onScroll={navScroll.onScroll} onScrollEndDrag={navScroll.onScrollEndDrag} onMomentumScrollEnd={navScroll.onMomentumScrollEnd} scrollEventThrottle={navScroll.scrollEventThrottle}>
         {!ch && !failed && <View><Skeleton height={16} width="95%" /><Skeleton height={16} width="88%" style={{ marginTop: space.md }} /><Skeleton height={16} width="92%" style={{ marginTop: space.md }} /></View>}
         {failed && <Text style={s.fine}>This chapter could not be opened. On the web, a book is saved for offline reading after you read it once while online.</Text>}
-        {ch?.title ? <Text style={s.fine}>{ch.title}</Text> : null}
-        {ch && ((): React.ReactNode => {
-          const blocks: typeof verses[] = [];
-          verses.forEach((v) => { if (v.para || !blocks.length) blocks.push([]); blocks[blocks.length - 1].push(v); });
-          return blocks.map((b, bi) => (
-            <Text key={bi} style={[textStyle, { marginBottom: space.md }]} selectable={false}>
-              {b.map((v, i) => {
-                const k = verseRef(book, chapter, v.n);
-                const hue = st.highlights[k]; const on = sel.includes(v.n);
-                const bm = st.bookmarks.some((x) => x.ref === k);
-                return (
-                  <Text key={v.n} onPress={() => toggle(v.n)} onLayout={(e) => { ys.current[v.n] = e.nativeEvent.layout.y; }} accessibilityRole="button" accessibilityLabel={`Verse ${v.n}${hue ? ', highlighted' : ''}${bm ? ', bookmarked' : ''}${noted.has(v.n) ? ', has a note' : ''}`}
-                    style={[hue && { backgroundColor: HUE_BG[hue] }, on && s.selected]}>
-                    {i > 0 ? ' ' : ''}<Text style={s.num}>{v.n}{bm ? '•' : ''}{noted.has(v.n) ? 'ⁿ' : ''} </Text>{v.text}
-                  </Text>
-                );
-              })}
-            </Text>
-          ));
-        })()}
+        {ch?.title ? <Text style={s.chapterTitle}>{ch.title}</Text> : null}
+        {ch && (
+          <FadeIn k={`${book}${chapter}`}>
+            {((): React.ReactNode => {
+              const blocks: typeof verses[] = [];
+              verses.forEach((v) => { if (v.para || !blocks.length) blocks.push([]); blocks[blocks.length - 1].push(v); });
+              return blocks.map((b, bi) => (
+                <Text key={bi} style={[textStyle, { marginBottom: space.md }]} selectable={false}>
+                  {b.map((v, i) => {
+                    const k = verseRef(book, chapter, v.n);
+                    const hue = st.highlights[k]; const on = sel.includes(v.n);
+                    const bm = st.bookmarks.some((x) => x.ref === k);
+                    const lead = bi === 0 && i === 0;
+                    return (
+                      <Text key={v.n} onPress={() => toggle(v.n)} onLayout={(e) => { ys.current[v.n] = e.nativeEvent.layout.y; }} accessibilityRole="button" accessibilityLabel={`Verse ${v.n}${hue ? ', highlighted' : ''}${bm ? ', bookmarked' : ''}${noted.has(v.n) ? ', has a note' : ''}`}
+                        style={[hue && { backgroundColor: HUE_BG[hue] }, on && s.selected]}>
+                        {i > 0 ? ' ' : ''}<Text style={lead ? s.numLead : s.num}>{v.n}{bm ? '•' : ''}{noted.has(v.n) ? 'ⁿ' : ''} </Text>{v.text}
+                      </Text>
+                    );
+                  })}
+                </Text>
+              ));
+            })()}
+          </FadeIn>
+        )}
         {ch && places.length > 0 && (
           <View style={{ marginTop: space.md }}>
             {places.map((m) => {
@@ -253,18 +270,20 @@ function ChapterView({ book, chapter, focus, repo, st, patch, onGo, onHome, onPr
       </ScrollView>
       {msg && <View style={s.toast} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
       {sel.length > 0 && (
-        <View style={s.actions} accessibilityLabel={`Actions for ${label}`}>
+        <FadeIn style={s.actions} duration={200} rise={10}>
+          <View accessibilityLabel={`Actions for ${label}`}>
           <Text style={s.actLabel} numberOfLines={1}>{label}</Text>
           <View style={s.actRow}>
-            {HUES.map((h) => <Pressable key={h} onPress={() => setHue(h)} accessibilityRole="button" accessibilityLabel={`Highlight ${h}`} style={[s.dot, { backgroundColor: HUE_DOT[h] }, allMarked((n) => st.highlights[verseRef(book, chapter, n)] === h) && s.dotOn]} />)}
-            <Pressable onPress={() => setHue(null)} accessibilityRole="button" accessibilityLabel="Remove highlight" style={s.act}><Text style={s.actT}>Clear</Text></Pressable>
-            <Pressable onPress={toggleBookmark} accessibilityRole="button" accessibilityLabel="Bookmark" style={s.act}><Icon name="save" size={18} color={colors.gold} /></Pressable>
-            <Pressable onPress={() => setNoteRef(label)} accessibilityRole="button" accessibilityLabel="Write a note on this verse" style={s.act}><Icon name="note" size={18} color={colors.gold} /></Pressable>
-            <Pressable onPress={() => void copyVerses(text()).then((r) => flash(r === 'copied' ? 'Copied' : r === 'failed' ? 'Copy is not available here' : ''))} accessibilityRole="button" accessibilityLabel="Copy" style={s.act}><Text style={s.actT}>Copy</Text></Pressable>
-            <Pressable onPress={() => void shareVerses(text()).then((r) => r === 'copied' && flash('Copied'))} accessibilityRole="button" accessibilityLabel="Share" style={s.act}><Icon name="share" size={18} color={colors.gold} /></Pressable>
-            <Pressable onPress={() => setSel([])} accessibilityRole="button" accessibilityLabel="Clear selection" style={s.act}><Icon name="close" size={18} color={colors.textDim} /></Pressable>
+            {HUES.map((h) => <PressableScale key={h} onPress={() => setHue(h)} accessibilityRole="button" accessibilityLabel={`Highlight ${h}`} style={[s.dot, { backgroundColor: HUE_DOT[h] }, allMarked((n) => st.highlights[verseRef(book, chapter, n)] === h) && s.dotOn]} haptic={null} />)}
+            <PressableScale onPress={() => setHue(null)} accessibilityRole="button" accessibilityLabel="Remove highlight" style={s.act} haptic={null}><Text style={s.actT}>Clear</Text></PressableScale>
+            <PressableScale onPress={toggleBookmark} accessibilityRole="button" accessibilityLabel="Bookmark" style={s.act} haptic="tap"><Icon name="save" size={18} color={colors.gold} /></PressableScale>
+            <PressableScale onPress={() => setNoteRef(label)} accessibilityRole="button" accessibilityLabel="Write a note on this verse" style={s.act} haptic="tap"><Icon name="note" size={18} color={colors.gold} /></PressableScale>
+            <PressableScale onPress={() => void copyVerses(text()).then((r) => flash(r === 'copied' ? 'Copied' : r === 'failed' ? 'Copy is not available here' : ''))} accessibilityRole="button" accessibilityLabel="Copy" style={s.act} haptic="tap"><Text style={s.actT}>Copy</Text></PressableScale>
+            <PressableScale onPress={() => void shareVerses(text()).then((r) => r === 'copied' && flash('Copied'))} accessibilityRole="button" accessibilityLabel="Share" style={s.act} haptic="tap"><Icon name="share" size={18} color={colors.gold} /></PressableScale>
+            <PressableScale onPress={() => setSel([])} accessibilityRole="button" accessibilityLabel="Clear selection" style={s.act} haptic={null}><Icon name="close" size={18} color={colors.textDim} /></PressableScale>
           </View>
-        </View>
+          </View>
+        </FadeIn>
       )}
       <NoteSheet post={null} passage={noteRef ? { reference: noteRef } : null} repo={repo} onClose={() => setNoteRef(null)} onChanged={() => void reloadNotes()} />
     </View>
@@ -276,22 +295,25 @@ const s = lazyStyles(() => StyleSheet.create({
   search: { flex: 1, color: colors.text, fontSize: type.body, paddingVertical: 10 },
   fine: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginVertical: 4 },
   src: { color: colors.textFaint, fontSize: type.caption, lineHeight: 16, marginTop: space.lg },
-  eyebrow: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase' },
+  continueCard: { backgroundColor: colors.surface, borderRadius: radius.lg, borderLeftWidth: 3, borderLeftColor: colors.gold, padding: space.lg, gap: 2 },
   cardT: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', marginVertical: space.xs },
   h1: { color: colors.text, fontFamily: serif, fontSize: type.display, fontWeight: '700', marginVertical: space.md },
   rowWrap: { flexDirection: 'row', flexWrap: 'wrap' },
   hit: { paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colors.line },
   hitRef: { color: colors.gold, fontWeight: '800', fontSize: type.small },
   hitText: { color: colors.text, fontFamily: serif, fontSize: type.body, lineHeight: 22, marginTop: 2 },
-  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.bg },
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, minHeight: 58, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.bg },
   barBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   barTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', textAlign: 'center' },
+  barSub: { color: colors.textFaint, fontSize: type.caption, textAlign: 'center', marginTop: -2 },
   aa: { color: colors.gold, fontWeight: '800', fontSize: type.bodyLg },
   modeText: { color: colors.gold, fontWeight: '700', fontSize: type.small },
   panel: { backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line, padding: space.md, gap: space.sm },
   panelRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   panelL: { color: colors.textDim, fontSize: type.small, fontWeight: '700', width: 86 },
+  chapterTitle: { color: colors.gold, fontFamily: serif, fontSize: type.bodyLg, fontWeight: '700', marginBottom: space.md, textAlign: 'center' },
   num: { color: colors.gold, fontSize: type.caption, fontWeight: '800' },
+  numLead: { color: colors.gold, fontFamily: serif, fontSize: type.title, fontWeight: '800' },
   selected: { textDecorationLine: 'underline', textDecorationColor: colors.gold },
   pager: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.lg },
   actions: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm, backgroundColor: colors.surfaceHi, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.sm },

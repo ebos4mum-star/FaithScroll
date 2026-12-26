@@ -36,17 +36,17 @@ export function Card({ children, style }: { children: React.ReactNode; style?: S
 }
 export function Pill({ label, on, onPress, a11y, icon }: { label: string; on?: boolean; onPress?: () => void; a11y?: string; icon?: IconName }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? label} accessibilityState={{ selected: !!on }} style={[k.pill, on && k.pillOn]} hitSlop={4}>
+    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? label} accessibilityState={{ selected: !!on }} style={[k.pill, on && k.pillOn]} hitSlop={4} haptic={null}>
       {icon && <Icon name={icon} size={14} color={on ? colors.onGold : colors.text} />}
       <Text style={[k.pillText, on && { color: colors.onGold }]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 export function Button({ label, onPress, kind = 'primary', disabled }: { label: string; onPress: () => void; kind?: 'primary' | 'ghost' | 'danger'; disabled?: boolean }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} style={[k.btn, kind === 'primary' && k.btnPrimary, kind === 'danger' && k.btnDanger, disabled && { opacity: 0.4 }]}>
+    <PressableScale onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} style={[k.btn, kind === 'primary' && k.btnPrimary, kind === 'danger' && k.btnDanger, disabled && { opacity: 0.4 }]} haptic={null}>
       <Text style={[k.btnText, kind === 'primary' && { color: colors.onGold }, kind === 'danger' && { color: colors.danger }]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 export function Banner({ title, text, action }: { title: string; text: string; action?: { label: string; onPress: () => void } }) {
