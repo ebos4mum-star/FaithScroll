@@ -730,7 +730,34 @@ limitation already noted for the Home Reel feed's swipe gesture and the Geograph
 named rather than claimed as directly observed; the same underlying shared hook was already confirmed animating
 correctly for the Heritage/Scripture/Prayer sheet in the previous round.
 
+## 15. Remaining app design modernization, Batch 1: Bible Reader + Bible Scroll
+The owner approved Discover and moved the workflow to two related experiences per batch, approving once per
+batch rather than once per experience. Batch 1 is Bible Reader and Bible Scroll.
+
+**Bible Reader** (the Bible tab's own header, and its Read mode) gained an editorial hero header and a
+sliding-indicator Read/Notes/Highlights/Bookmarks tab strip -- reusing the same `useSlidingIndicator` hook
+built for Discover's facet row rather than inventing a second copy of it -- a warmer "Continue reading" card,
+a two-line chapter bar ("Chapter N of M"), an animated reading-preferences panel, a serif drop-cap on each
+chapter's first verse, and a cross-fade between chapters. `Pill` and `Button`, used throughout the Bible tab
+and most of the rest of the app, were upgraded to the same press-feedback primitive already used elsewhere, so
+every pill and button in the app gained it at once. The app has only ever offered one Bible translation (World
+English Bible, public domain); there is no second translation to add a switcher for without a licensing
+decision outside this round's scope, so that is preserved as-is rather than invented.
+
+**Bible Scroll** (the immersive, one-verse-per-screen swipe mode) gained its own visual identity distinct from
+the Reader's paper-page feel: each verse is now vertically centered with a rounded reference chip, larger serif
+text, a floating rounded action tray instead of a plain icon row, and a thin progress bar showing position in
+the chapter. The swipe interaction, and the highlights/bookmarks/notes/last-read state it shares with the
+Reader, are unchanged.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing. Production bundle
+rebuilt fresh and the isolation check passed (89 files, 835 markers, unchanged). On-device, iOS Simulator, both
+the app's own Light and Dark appearance: verified the Bible hub's hero and sliding tab indicator, the "Continue
+reading" card, Read mode's two-line chapter bar and drop-cap first verse, the verse-selection action bar, and
+Scroll mode's centered card, reference chip and action tray; restored the in-app appearance to Light (its
+starting state) afterward. Two git checkpoints were made, one per experience.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of the header fix. The modernization roadmap continues with Bible Reader next,
-pending the owner's review of this completed Discover experience.
+cancelled by the owner in favor of the header fix. The modernization roadmap continues with Batch 2 (Daily
+Faith + For Your Heart) next, pending the owner's review of this completed Batch 1.

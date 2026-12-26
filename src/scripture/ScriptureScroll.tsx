@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { FlatList, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import type { Repository } from '../db/repository';
 import { getChapter, WEB_ATTRIBUTION, type ChapterText } from './bible';
@@ -10,6 +10,7 @@ import { placesForVerse } from './placesIndex';
 import { LocationPreview } from './LocationPreview';
 import { Icon } from '../ui/Icon';
 import { Pill, Skeleton } from '../ui/kit';
+import { FadeIn, PressableScale } from '../ui/motion';
 import { NoteSheet } from '../notes/NoteSheet';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 
@@ -63,16 +64,20 @@ export function ScriptureScroll({ book, chapter, total, startVerse, posts, st, p
   };
 
   const onLayout = useCallback((e: LayoutChangeEvent) => setHeight(e.nativeEvent.layout.height), []);
+  const verseIdx = Math.max(0, verses.findIndex((v) => v.n === index));
+  const progress = verses.length > 1 ? verseIdx / (verses.length - 1) : 0;
 
   return (
-    <View style={{ flex: 1 }} onLayout={onLayout}>
+    <View style={s.screen} onLayout={onLayout}>
       <View style={s.bar}>
-        <Pressable onPress={onHome} accessibilityRole="button" accessibilityLabel="Back to the Bible contents" style={s.barBtn}><Icon name="back" size={20} color={colors.text} /></Pressable>
+        <PressableScale onPress={onHome} accessibilityRole="button" accessibilityLabel="Back to the Bible contents" style={s.barBtn} haptic={null}><Icon name="back" size={20} color={colors.text} /></PressableScale>
         <Text style={s.barTitle} numberOfLines={1}>{book} {chapter}{index ? `:${index}` : ''}</Text>
-        <Pressable onPress={onSwitchMode} accessibilityRole="button" accessibilityLabel="Switch to Read mode: the traditional chapter view" style={s.barBtn}><Text style={s.modeText}>Read</Text></Pressable>
+        <PressableScale onPress={onSwitchMode} accessibilityRole="button" accessibilityLabel="Switch to Read mode: the traditional chapter view" style={s.barBtn} haptic={null}><Text style={s.modeText}>Read</Text></PressableScale>
       </View>
+      <View style={s.progressTrack}><View style={[s.progressFill, { width: `${Math.round(progress * 100)}%` }]} /></View>
       {!ch && <View style={{ padding: space.lg }}><Skeleton height={height || 400} /></View>}
       {ch && height > 0 && (
+        <FadeIn k={`${book}${chapter}`} style={{ flex: 1 }}>
         <FlatList
           ref={list}
           data={verses}
@@ -90,16 +95,17 @@ export function ScriptureScroll({ book, chapter, total, startVerse, posts, st, p
             const places = placesForVerse(posts, book, chapter, v.n);
             return (
               <View style={[s.card, { height }]}>
-                <Text style={s.ref}>{book} {chapter}:{v.n}</Text>
-                <Text style={[s.verseText, hue && { backgroundColor: HUE_BG[hue] }]}>{v.text}</Text>
-                {places.map((m) => <LocationPreview key={m.post.pack.id} match={m} onWatch={() => onWatch(m.post.id)} />)}
-                <View style={{ flex: 1 }} />
-                <View style={s.actions}>
-                  {HUES.map((h) => <Pressable key={h} onPress={() => setHue(v.n, hue === h ? null : h)} accessibilityRole="button" accessibilityLabel={`Highlight verse ${v.n} ${h}`} style={[s.dot, { backgroundColor: HUE_DOT[h] }, hue === h && s.dotOn]} />)}
-                  <Pressable onPress={() => toggleBookmark(v.n)} accessibilityRole="button" accessibilityLabel={bm ? `Remove bookmark, verse ${v.n}` : `Bookmark verse ${v.n}`} style={s.act}><Icon name="save" size={18} color={bm ? colors.gold : colors.textDim} filled={bm} /></Pressable>
-                  <Pressable onPress={() => setNoteOpen(true)} accessibilityRole="button" accessibilityLabel={`Write a note on verse ${v.n}`} style={s.act}><Icon name="note" size={18} color={colors.textDim} /></Pressable>
-                  <Pressable onPress={() => void shareVerses(quoteVerses(book, chapter, [v])).then((r) => r === 'copied' && flash('Copied'))} accessibilityRole="button" accessibilityLabel={`Share verse ${v.n}`} style={s.act}><Icon name="share" size={18} color={colors.textDim} /></Pressable>
-                  <Pressable onPress={() => void copyVerses(quoteVerses(book, chapter, [v])).then((r) => flash(r === 'copied' ? 'Copied' : ''))} accessibilityRole="button" accessibilityLabel={`Copy verse ${v.n}`} style={s.act}><Text style={s.actT}>Copy</Text></Pressable>
+                <View style={{ flex: 1, justifyContent: 'center' }}>
+                  <View style={s.refChip}><Text style={s.refChipText}>{book} {chapter}:{v.n}</Text></View>
+                  <Text style={[s.verseText, hue && { backgroundColor: HUE_BG[hue] }]}>{v.text}</Text>
+                  {places.map((m) => <LocationPreview key={m.post.pack.id} match={m} onWatch={() => onWatch(m.post.id)} />)}
+                </View>
+                <View style={s.actionsTray}>
+                  {HUES.map((h) => <PressableScale key={h} onPress={() => setHue(v.n, hue === h ? null : h)} accessibilityRole="button" accessibilityLabel={`Highlight verse ${v.n} ${h}`} style={[s.dot, { backgroundColor: HUE_DOT[h] }, hue === h && s.dotOn]} haptic={null} />)}
+                  <PressableScale onPress={() => toggleBookmark(v.n)} accessibilityRole="button" accessibilityLabel={bm ? `Remove bookmark, verse ${v.n}` : `Bookmark verse ${v.n}`} style={s.act} haptic="tap"><Icon name="save" size={18} color={bm ? colors.gold : colors.textDim} filled={bm} /></PressableScale>
+                  <PressableScale onPress={() => setNoteOpen(true)} accessibilityRole="button" accessibilityLabel={`Write a note on verse ${v.n}`} style={s.act} haptic="tap"><Icon name="note" size={18} color={colors.textDim} /></PressableScale>
+                  <PressableScale onPress={() => void shareVerses(quoteVerses(book, chapter, [v])).then((r) => r === 'copied' && flash('Copied'))} accessibilityRole="button" accessibilityLabel={`Share verse ${v.n}`} style={s.act} haptic="tap"><Icon name="share" size={18} color={colors.textDim} /></PressableScale>
+                  <PressableScale onPress={() => void copyVerses(quoteVerses(book, chapter, [v])).then((r) => flash(r === 'copied' ? 'Copied' : ''))} accessibilityRole="button" accessibilityLabel={`Copy verse ${v.n}`} style={s.act} haptic="tap"><Text style={s.actT}>Copy</Text></PressableScale>
                 </View>
                 <Pill label="Read the full chapter" onPress={onSwitchMode} a11y="Read the full chapter around this verse" />
                 {v.n === verses[verses.length - 1]?.n && (
@@ -113,6 +119,7 @@ export function ScriptureScroll({ book, chapter, total, startVerse, posts, st, p
             );
           }}
         />
+        </FadeIn>
       )}
       {msg && <View style={s.toast} pointerEvents="none" accessibilityRole="alert"><Text style={s.toastT}>{msg}</Text></View>}
       <NoteSheet post={null} passage={noteOpen ? { reference: `${book} ${chapter}:${index || verses[startIndex]?.n || 1}` } : null} repo={repo} onClose={() => setNoteOpen(false)} onChanged={() => {}} />
@@ -121,14 +128,18 @@ export function ScriptureScroll({ book, chapter, total, startVerse, posts, st, p
 }
 
 const s = lazyStyles(() => StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.bg },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, minHeight: 52, backgroundColor: colors.bg },
   barBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   barTitle: { flex: 1, color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', textAlign: 'center' },
   modeText: { color: colors.gold, fontWeight: '700', fontSize: type.small },
+  progressTrack: { height: 2, backgroundColor: colors.line },
+  progressFill: { height: 2, backgroundColor: colors.gold },
   card: { padding: space.xl, justifyContent: 'flex-start' },
-  ref: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase' },
-  verseText: { color: colors.text, fontFamily: serif, fontSize: 25, lineHeight: 34, marginTop: space.md },
-  actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm, marginTop: space.lg, marginBottom: space.md },
+  refChip: { alignSelf: 'flex-start', backgroundColor: colors.oliveSoft, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.xs },
+  refChipText: { color: colors.olive, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.1, textTransform: 'uppercase' },
+  verseText: { color: colors.text, fontFamily: serif, fontSize: 27, lineHeight: 37, marginTop: space.lg },
+  actionsTray: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm, backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.sm, marginTop: space.lg, marginBottom: space.md, alignSelf: 'flex-start' },
   dot: { width: 28, height: 28, borderRadius: radius.md },
   dotOn: { borderWidth: 3, borderColor: colors.text },
   act: { minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center' },

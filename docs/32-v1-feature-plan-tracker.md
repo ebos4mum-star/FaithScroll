@@ -2549,3 +2549,60 @@ environment, consistent with the Home Reel feed's own swipe gesture and the Geog
 already noted as unverifiable here) -- the indicator's default-selected state and the underlying shared hook
 (already confirmed animating correctly for the Heritage/Scripture/Prayer sheet's own tab switch in the previous
 round) stand in for it, named explicitly rather than claimed as directly observed this round.
+
+### Priority 6 — Remaining app design modernization, two-at-a-time batches
+The owner approved both completed experiences and switched the workflow to two related experiences per batch,
+with a stop for owner approval after each batch rather than after each experience, starting with Batch 1: Bible
+Reader and Bible Scroll.
+
+#### Batch 1a: Bible Reader (`src/scripture/BibleHub.tsx`, `src/scripture/BibleScreen.tsx`)
+A premium, peaceful reading experience, reusing rather than duplicating this round's animation work:
+- The Bible hub's own header is now an editorial hero (eyebrow "BIBLE" / serif title "Scripture, Unhurried")
+  and its Read/Notes/Highlights/Bookmarks segmented control is a sliding-indicator tab strip built on the
+  shared `useSlidingIndicator` hook from experience 2 (Discover), instead of four separate toggle pills -- one
+  more screen sharing the one implementation rather than inventing its own. Switching segments now cross-fades
+  with `FadeIn` instead of an instant swap.
+- The "Continue reading"/"Start here" card gained a gold left accent, an icon and a `FadeIn` entrance; the
+  book list fades in per Testament group with a small stagger.
+- The chapter bar now shows "Chapter N of M" under the book/chapter title (chapter navigation context at a
+  glance); the reading-preferences ("Aa") panel now animates open/closed instead of snapping; each chapter's
+  very first verse number gets a larger serif "drop cap" treatment (quiet editorial typography, not a new
+  component); switching chapters now cross-fades the verse text.
+- The verse-selection action bar (highlight hues, bookmark, note, copy, share, clear) now uses `PressableScale`
+  throughout, consistent with the rest of the app.
+- `Pill` and `Button` (`src/ui/kit.tsx`), used throughout the Bible tab and across most of the rest of the app,
+  were upgraded from a plain `Pressable` to `PressableScale`, so this reaches every pill and button in the app
+  at once rather than needing a repeat of the same change screen by screen (their own haptic is left at `null`
+  to avoid doubling a pulse a caller already fires explicitly, e.g. Daily Faith's journey-step completion).
+- Translation selection: the app has only ever offered one translation (World English Bible, public domain);
+  there is no second translation to add a switcher for without a paid licensing decision outside this round's
+  scope, so "translation selection" is preserved as-is (one translation, clearly attributed) rather than
+  fabricated. Named here rather than silently skipped.
+- No change to canonical Scripture text, highlight colors (all four hues remain free), offline access, reading
+  positions, notes/bookmarks/highlights data, entitlements, the morphing navigator, or production isolation.
+
+#### Batch 1b: Bible Scroll (`src/scripture/ScriptureScroll.tsx`)
+Its own visual identity, distinct from the Reader's paper-page feel, while sharing its data and controls:
+- Each verse card is now vertically centered rather than top-aligned, with a rounded gold-on-olive reference
+  chip ("PHILIPPIANS 1:1") instead of a plain caption, and larger serif verse text (27/37 instead of 25/34) for
+  a more immersive, single-verse-at-a-time feel aimed at a younger audience.
+- The verse actions (highlight hues, bookmark, note, share, copy) now sit inside a rounded "floating tray"
+  (`surfaceHi`, pill radius) instead of a plain inline row, echoing the floating tab bar's own language rather
+  than inventing a new motif.
+- A thin 2px progress bar beneath the top bar now shows position within the chapter (distinct from the
+  Reader's "Chapter N of M" bar), replacing the bar's bottom border as the mode's own visual signature.
+- All actions are `PressableScale`; the list cross-fades in with `FadeIn` on chapter change (keyed like the
+  Reader's own chapter transition). No change to the swipe-through-verses interaction itself, the shared
+  `ReaderState` (highlights/bookmarks/last-read), or how it hands off to/from Read mode.
+
+No reel sourcing, no entitlement, provider-restriction, pricing or navigator changes in either experience; no
+new third-party animation library.
+
+Verification: `npx tsc --noEmit` clean; `npx jest` -- 82/82 suites, 1414/1414 tests passing. Production bundle
+rebuilt fresh and the isolation check passed (89 files, 835 markers, unchanged). On-device, iOS Simulator
+(`FaithScroll-iPhone`, iPhone 17 Pro, iOS 26.1), both the app's own Light and Dark appearance: opened the Bible
+hub (hero header, sliding Read/Notes/Highlights/Bookmarks indicator, the "Continue reading" card), opened
+Philippians 1 in Read mode (two-line chapter bar, drop-cap first verse, verse-selection action bar), and
+switched to Scroll mode (centered verse card, reference chip, rounded action tray) in both appearances;
+restored the in-app appearance to Light (its starting state) afterward. Two git checkpoints were made, one per
+experience, per the batch workflow's own instruction.
