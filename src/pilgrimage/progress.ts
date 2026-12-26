@@ -126,5 +126,21 @@ export function computeAchievements(state: PilgrimageState, days: { date: string
   ];
 }
 
+const SEEN_KEY = 'pilgrimage.achievementsSeen';
+
+/** Which earned achievements have already had their one-time "reveal" animation shown. Device-only, purely a
+ * view-state record (never a second "earned" flag -- `computeAchievements` above stays the single source of
+ * truth for what is actually earned); an id here only means "do not re-animate its reveal next time". */
+export async function loadSeenAchievements(repo: Repository): Promise<Set<string>> {
+  const raw = await repo.getPref(SEEN_KEY).catch(() => null);
+  if (!raw) return new Set();
+  try { return new Set(JSON.parse(raw).filter((x: unknown): x is string => typeof x === 'string')); } catch { return new Set(); }
+}
+export async function markAchievementsSeen(repo: Repository, ids: Iterable<string>): Promise<void> {
+  const seen = await loadSeenAchievements(repo);
+  for (const id of ids) seen.add(id);
+  await repo.setPref(SEEN_KEY, JSON.stringify([...seen]));
+}
+
 export { JOURNEYS };
 export { dayStreak };

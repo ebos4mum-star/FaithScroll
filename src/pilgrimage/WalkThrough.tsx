@@ -7,7 +7,7 @@ import { localDate } from '../daily/journey';
 import { dayStreak } from '../daily/streak';
 import { TRIVIA } from '../data/trivia';
 import { JOURNEYS, PUBLISHED_JOURNEYS, journeyById, journeysForEvent, journeyStopViews, stopAvailable, stopId, type JourneyDef, type JourneyStop } from './journeys';
-import { completeStop, computeAchievements, journeyCompletion, loadPilgrimage, startJourney, type PilgrimageState } from './progress';
+import { completeStop, computeAchievements, journeyCompletion, loadPilgrimage, loadSeenAchievements, markAchievementsSeen, startJourney, type PilgrimageState } from './progress';
 import { eventById } from './events';
 import { ClaimBlock, Para, PrayerBlock, PubSection, ScriptureEntry } from '../feed/Publication';
 import { BottomSheet, Button, Cover, Empty } from '../ui/kit';
@@ -112,6 +112,43 @@ function CelebrationSeal() {
     <Animated.View style={[s.sealWrap, { opacity: v, transform: [{ scale: v }] }]}>
       <Icon name="sparkle" size={28} color={colors.onGold} />
     </Animated.View>
+  );
+}
+
+/**
+ * A genuinely new passport stamp, shown right where it was earned (not only inside Passport itself): a
+ * quick "stamp slam" (an oversized, rotated stamp icon springing down to rest) over an expanding, fading
+ * gold "ink" blot -- batch 6's own "stamp application with a satisfying physical stamping effect" and
+ * "subtle ink-reveal animation". Triggered only from a real, first-time `firstExploredAt` entry (see
+ * `StopView`'s own `complete()`) -- never shown speculatively, so it can never announce a stamp that was
+ * not actually just earned. Skipped (shown instantly, no animation) under Reduce Motion.
+ */
+function NewStampReveal({ name, onDone }: { name: string; onDone: () => void }) {
+  const reduced = useReducedMotion();
+  const slam = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  const ink = useRef(new Animated.Value(0)).current;
+  const text = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    if (!reduced) {
+      Animated.spring(slam, { toValue: 1, friction: 5, tension: 70, useNativeDriver: true }).start();
+      Animated.timing(ink, { toValue: 1, duration: 520, delay: 60, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+      Animated.timing(text, { toValue: 1, duration: 260, delay: 120, useNativeDriver: true }).start();
+    }
+    timers.push(setTimeout(onDone, reduced ? 1400 : 2000));
+    return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced]);
+  return (
+    <View style={s.stampRevealRow} accessibilityLiveRegion="polite">
+      <View style={s.stampRevealIconWrap}>
+        <Animated.View pointerEvents="none" style={[s.stampInk, { opacity: ink.interpolate({ inputRange: [0, 1], outputRange: [0.4, 0] }), transform: [{ scale: ink.interpolate({ inputRange: [0, 1], outputRange: [0.3, 2.2] }) }] }]} />
+        <Animated.View style={{ transform: [{ scale: slam.interpolate({ inputRange: [0, 1], outputRange: [1.7, 1] }) }, { rotate: slam.interpolate({ inputRange: [0, 1], outputRange: ['-22deg', '0deg'] }) }] }}>
+          <View style={s.stampBadge}><Icon name="stamp" size={20} color={colors.onGold} /></View>
+        </Animated.View>
+      </View>
+      <Animated.Text style={[s.stampRevealText, { opacity: text }]}>New passport stamp: {name}</Animated.Text>
+    </View>
   );
 }
 
@@ -271,6 +308,7 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
   const [noteOpen, setNoteOpen] = useState(false);
   const [openAsset, setOpenAsset] = useState<HistoricalAsset | null>(null);
   const [openTopic, setOpenTopic] = useState<LifeTopic | null>(null);
+  const [justStamped, setJustStamped] = useState<string | null>(null);
   useEffect(() => { loadPilgrimage(stores.repo).then(setState).catch(() => {}); }, [stores]);
   if (!journey) return <Empty text="This journey could not be opened." />;
   const stop = journey.stops[stopIndex];
@@ -282,7 +320,15 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
   const pack = post?.pack ?? (stop.locationId ? LOCATIONS[stop.locationId] ?? null : null);
   const done = !!state?.progress[journey.id]?.completedStopIds.includes(stopId(stop));
   const isLast = stopIndex === journey.stops.length - 1;
-  const complete = async () => { await completeStop(stores, journey.id, stop); setState(await loadPilgrimage(stores.repo)); onComplete(); };
+  const complete = async () => {
+    // A real first-time stamp only -- compared against the state already loaded before this call, never
+    // assumed, so "New passport stamp" can never show for a location that was already explored.
+    const wasStamped = !!(stop.locationId && state?.firstExploredAt[stop.locationId]);
+    await completeStop(stores, journey.id, stop);
+    setState(await loadPilgrimage(stores.repo));
+    if (stop.locationId && !wasStamped) setJustStamped(pack?.name ?? stop.locationId);
+    onComplete();
+  };
   const event = eventById(stopId(stop));
   if (!pack && !event) return <Empty text="This stop could not be opened." />;
   const otherJourneys = journeysForEvent(stopId(stop)).filter((j) => j.id !== journey.id);
@@ -394,6 +440,7 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
       <BottomSheet visible={!!openTopic} onClose={() => setOpenTopic(null)} title={openTopic?.title ?? ''} tall>
         {openTopic && <TopicDetail topic={openTopic} />}
       </BottomSheet>
+      {justStamped && <NewStampReveal name={justStamped} onDone={() => setJustStamped(null)} />}
       <View style={s.stopActions}>
         {!done && <Button label="Complete stop" onPress={() => void complete()} />}
         {done && !isLast && <Button label="Next destination ›" onPress={() => onChangeStop(stopIndex + 1)} />}
@@ -405,16 +452,64 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
 }
 
 /** My Biblical Passport: one stamp per unique location explored across every journey. A record of virtual exploration, not physical travel. */
-export function Passport({ stores, posts, onOpenPost }: { stores: Stores; posts: Post[]; onOpenPost: (id: string) => void }) {
-  const [state, setState] = useState<PilgrimageState | null>(null);
-  useEffect(() => { loadPilgrimage(stores.repo).then(setState).catch(() => {}); }, [stores]);
-  if (!state) return <Empty text="Opening your passport…" />;
-  const stamped = Object.entries(state.firstExploredAt).sort((a, b) => a[1] - b[1]);
-  const total = PUBLISHED_JOURNEYS.flatMap((j) => j.stops.map((s) => s.locationId)).filter((v, i, a) => a.indexOf(v) === i).length;
+/**
+ * The passport's own leather-like cover, shown once each time the screen is opened, flipping away (a
+ * perspective `rotateY`, center-pivoted -- RN has no per-platform transform-origin support, so this is a
+ * convincing open rather than a hinge-perfect one) to reveal the stamp grid beneath -- batch 6's own
+ * "passport cover opening" and "page-reveal transition", distinct from every other screen's shared
+ * fade-in. Instant (no cover at all) under Reduce Motion.
+ */
+function PassportCoverReveal({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  const open = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  const [showCover, setShowCover] = useState(!reduced);
+  useEffect(() => {
+    if (reduced) { open.setValue(1); setShowCover(false); return; }
+    const a = Animated.timing(open, { toValue: 1, duration: 620, delay: 150, easing: Easing.inOut(Easing.cubic), useNativeDriver: true });
+    a.start(({ finished }) => { if (finished) setShowCover(false); });
+    return () => a.stop();
+  }, [reduced, open]);
+  const rotateY = open.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-115deg'] });
+  const coverOpacity = open.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 1, 0] });
+  const contentOpacity = open.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 0.3, 1] });
   return (
     <View>
+      <Animated.View style={{ opacity: contentOpacity }}>{children}</Animated.View>
+      {showCover && (
+        <Animated.View pointerEvents="none" style={[s.passportCover, { opacity: coverOpacity, transform: [{ perspective: 900 }, { rotateY }] }]}>
+          <View style={s.passportCoverBadge}><Icon name="stamp" size={26} color={colors.gold} /></View>
+          <Text style={s.passportCoverTitle}>My Biblical{'\n'}Passport</Text>
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
+export function Passport({ stores, posts, onOpenPost }: { stores: Stores; posts: Post[]; onOpenPost: (id: string) => void }) {
+  const reduced = useReducedMotion();
+  const [state, setState] = useState<PilgrimageState | null>(null);
+  useEffect(() => { loadPilgrimage(stores.repo).then(setState).catch(() => {}); }, [stores]);
+  const total = PUBLISHED_JOURNEYS.flatMap((j) => j.stops.map((s) => s.locationId)).filter((v, i, a) => a.indexOf(v) === i).length;
+  const stamped = state ? Object.entries(state.firstExploredAt).sort((a, b) => a[1] - b[1]) : [];
+  const frac = total > 0 ? Math.min(1, stamped.length / total) : 0;
+  // Batch 6's own "animated real collection progress": the existing stamped/total counts, fading in via a
+  // genuine `Animated.timing` fill (not a static width%, the convention most of the app's own progress bars
+  // still use) -- real data, just finally animated to match.
+  const progress = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!state) return;
+    if (reduced) { progress.setValue(frac); return; }
+    Animated.timing(progress, { toValue: frac, duration: 700, delay: 550, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, frac, reduced]);
+  if (!state) return <Empty text="Opening your passport…" />;
+  return (
+    <PassportCoverReveal>
       <Text style={s.lede}>A record of the real places you have virtually explored — not a record of physical travel.</Text>
       <Text style={s.jMeta}>{stamped.length} of {total} locations explored</Text>
+      <View style={s.progressTrack}>
+        <Animated.View style={[s.progressFill, { width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
+      </View>
       {!stamped.length && <Empty text="Complete a stop in Walk Through the Bible to earn your first stamp." />}
       <View style={s.stampGrid}>
         {stamped.map(([id, at], i) => {
@@ -431,31 +526,74 @@ export function Passport({ stores, posts, onOpenPost }: { stores: Stores; posts:
           );
         })}
       </View>
-    </View>
+    </PassportCoverReveal>
   );
 }
 
 /** Achievements: permanent once earned, no leaderboards or XP. */
+/**
+ * A newly-earned achievement's one-time "reveal": the badge pops in with a spring scale+rotate (rather
+ * than just appearing already-settled like every other row) and a small "NEW" tag -- batch 6's own
+ * "earned achievement reveals". `seen`/`markAchievementsSeen` (src/pilgrimage/progress.ts) are purely a
+ * view-state record of which reveals have already played; they never decide what counts as earned --
+ * `computeAchievements` alone does that, always from real, durable progress, so this can never show a
+ * reveal for something not actually earned ("never award fake stamps or achievements").
+ */
+function AchievementReveal({ title, description }: { title: string; description: string }) {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduced) { v.setValue(1); return; }
+    Animated.spring(v, { toValue: 1, friction: 5, tension: 60, useNativeDriver: true }).start();
+  }, [reduced, v]);
+  return (
+    <>
+      <Animated.View style={[s.achBadge, s.achBadgeOn, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-35deg', '0deg'] }) }] }]}>
+        <Icon name="award" size={16} color={colors.onGold} />
+      </Animated.View>
+      <View style={{ flex: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+          <Text style={s.achTitle}>{title}</Text>
+          <Text style={s.achNew}>NEW</Text>
+        </View>
+        <Text style={s.achDesc}>{description}</Text>
+      </View>
+    </>
+  );
+}
+
 export function Achievements({ stores }: { stores: Stores }) {
   const [rows, setRows] = useState<ReturnType<typeof computeAchievements> | null>(null);
+  const [seenBefore, setSeenBefore] = useState<Set<string> | null>(null);
   useEffect(() => {
     (async () => {
-      const [state, days] = await Promise.all([loadPilgrimage(stores.repo), stores.library.listDays(1000)]);
-      setRows(computeAchievements(state, days));
+      const [state, days, seen] = await Promise.all([loadPilgrimage(stores.repo), stores.library.listDays(1000), loadSeenAchievements(stores.repo)]);
+      const computed = computeAchievements(state, days);
+      setRows(computed);
+      setSeenBefore(seen);
+      const newlyEarned = computed.filter((a) => a.earned && !seen.has(a.id)).map((a) => a.id);
+      if (newlyEarned.length) await markAchievementsSeen(stores.repo, newlyEarned);
     })().catch(() => {});
   }, [stores]);
-  if (!rows) return <Empty text="Opening your achievements…" />;
+  if (!rows || !seenBefore) return <Empty text="Opening your achievements…" />;
   return (
     <View style={s.group}>
-      {rows.map((a, i) => (
-        <FadeIn key={a.id} delay={i * 30} style={[s.achRow, i > 0 && s.achSep]}>
-          <View style={[s.achBadge, a.earned && s.achBadgeOn]}><Icon name={a.earned ? 'check' : 'pin'} size={16} color={a.earned ? colors.onGold : colors.textFaint} /></View>
-          <View style={{ flex: 1 }}>
-            <Text style={[s.achTitle, !a.earned && { color: colors.textDim }]}>{a.title}</Text>
-            <Text style={s.achDesc}>{a.description}</Text>
-          </View>
-        </FadeIn>
-      ))}
+      {rows.map((a, i) => {
+        const isNewReveal = a.earned && !seenBefore.has(a.id);
+        return (
+          <FadeIn key={a.id} delay={i * 30} style={[s.achRow, i > 0 && s.achSep]}>
+            {isNewReveal ? <AchievementReveal title={a.title} description={a.description} /> : (
+              <>
+                <View style={[s.achBadge, a.earned && s.achBadgeOn]}><Icon name={a.earned ? 'award' : 'pin'} size={16} color={a.earned ? colors.onGold : colors.textFaint} /></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[s.achTitle, !a.earned && { color: colors.textDim }]}>{a.title}</Text>
+                  <Text style={s.achDesc}>{a.description}</Text>
+                </View>
+              </>
+            )}
+          </FadeIn>
+        );
+      })}
     </View>
   );
 }
@@ -490,6 +628,11 @@ const s = lazyStyles(() => StyleSheet.create({
   introProgress: { marginBottom: space.sm },
   markerBadge: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: 2 },
   sealWrap: { alignSelf: 'flex-start', width: 48, height: 48, borderRadius: radius.pill, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
+  stampRevealRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.lg, marginBottom: space.sm },
+  stampRevealIconWrap: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  stampInk: { position: 'absolute', width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.gold },
+  stampBadge: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
+  stampRevealText: { flex: 1, color: colors.text, fontWeight: '700', fontSize: type.body },
   stampSeal: { position: 'absolute', top: -4, right: -4, width: 20, height: 20, borderRadius: radius.pill, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg },
   mapStopName: { color: colors.text, fontWeight: '700', fontSize: type.body },
   mapStopMeta: { color: colors.textDim, fontSize: type.caption, marginTop: 1 },
@@ -515,6 +658,9 @@ const s = lazyStyles(() => StyleSheet.create({
   completionTitle: { color: colors.text, fontWeight: '700', fontSize: type.body },
   completionLine: { color: colors.textDim, fontSize: type.small, lineHeight: 19 },
   stampGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  passportCover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.oliveSoft, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: space.sm, backfaceVisibility: 'hidden' },
+  passportCoverBadge: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  passportCoverTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '700', textAlign: 'center' },
   stampItem: { width: '31%' },
   group: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
   achRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.lg },
@@ -523,4 +669,5 @@ const s = lazyStyles(() => StyleSheet.create({
   achBadgeOn: { backgroundColor: colors.gold },
   achTitle: { color: colors.text, fontWeight: '700', fontSize: type.body },
   achDesc: { color: colors.textDim, fontSize: type.caption, marginTop: 2 },
+  achNew: { color: colors.onGold, backgroundColor: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 0.6, borderRadius: radius.sm, paddingHorizontal: space.xs },
 }));
