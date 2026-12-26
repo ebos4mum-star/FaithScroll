@@ -1333,11 +1333,60 @@ limitation. No new dependency was introduced in any of the three passes.
 **Git commit hashes**: `48cd6b2` (Rounds 3-5, all six experiences, on `claude/beautiful-einstein-hetdn8`),
 following the Round 2 follow-up's `eaac4e1`. Pushed; local and remote hashes confirmed matching.
 
+## Final UI/UX and functional integration pass
+
+Per the owner's "FINAL UI/UX AND FUNCTIONAL INTEGRATION" brief, one consolidated correction pass was run across
+the whole app -- not a redesign -- using four parallel review passes on non-overlapping files plus direct
+orchestrator fixes. Full file-by-file detail is in `docs/32-v1-feature-plan-tracker.md`'s matching section;
+this is the condensed summary.
+
+**Experiences verified**: Onboarding, Bible Reels (Home), Discover, Bible Reader, Bible Scroll, Daily Faith,
+For Your Heart, Spiritual Companion, Prayer and Reflection, Biblical Journeys, Bible Geography, Footprints of
+History, Life in Bible Times, Christianity Around the World (`src/heritage/`), Passport and Achievements, Time
+Capsule, Personal Library, Settings, and the development-only Plus preview.
+
+**Defects discovered and corrected**:
+- P1 -- invisible/unreachable controls behind the floating nav capsule on four Bible/reading/notes screens,
+  where a flat fixed bottom offset let the verse-selection action tray, toasts, book pills and list rows render
+  genuinely behind the capsule. Fixed by wiring in the app's own existing `capsuleClearance()` helper.
+- P0/P1 -- a production content-isolation leak: the "development-only" diagnostics and Plus-preview gate was
+  `(__DEV__ || taps >= 5)`, letting any production user who found the tap sequence reach a not-for-sale preview
+  in a shipped build. Changed to `(__DEV__ && taps >= 5)`.
+- P1 -- stale zoom/pan state in the historical-image viewer carrying over between opens; fixed with a reset
+  keyed on visibility.
+- P2 -- missing safe-area handling in the same viewer's close button and attribution bar; fixed.
+- P2 -- Time Capsule's open/early-open/delete handlers could leave the UI stuck with no feedback on a storage
+  failure; fixed with the same try/catch pattern already used elsewhere in that file.
+- P2 -- the Home header's wordmark had no safeguard against wrapping to two lines at large accessibility text
+  sizes; fixed, satisfying the brief's explicit "must remain on one line" requirement.
+- P3 -- one unused import removed.
+
+**Verification results**: `npx tsc --noEmit` clean project-wide; full `npx jest` 82/82 suites, 1414/1414 tests
+passing, unchanged; production bundle isolation check passed (89 files, 835 markers, unchanged); on-device
+verification of the Home header and morphing nav bar (collapse/expand/active-destination/rapid-interaction
+behavior all correct), live end-to-end bookmark and highlight synchronization between Bible Scroll and the
+Bible Reader's own tabs (confirmed working, test data cleaned up), the fixed verse-action-tray clearance, Light
+and Dark appearance, Reduce Motion, and backgrounding/resuming -- all with zero new entries in the project's
+crash-regression log throughout.
+
+**Remaining release blockers**: none found at P0/P1 severity beyond what's already fixed above.
+
+**Remaining device-level verification** (documented, not claimed as tested, per the brief's instruction):
+live reel-paging swipe gesture on Home (the simulator's synthetic drag registers as a scroll but does not
+complete a page transition -- most likely a tooling velocity limitation, since the underlying paging
+implementation and the nav bar's own scroll response were both separately confirmed correct), multi-touch map
+pinch/pan, historical image zoom gestures beyond the state-reset fix, real text entry in prayer/note fields,
+and OS-level Dynamic Type (a simulator `defaults` attempt did not visibly change text size; the real Settings
+app is likely needed). Android and physical-device verification were not performed -- simulator-only, as in
+every prior Animation 2.0 round.
+
+**Final git checkpoint**: `ace4b9d` on `claude/beautiful-einstein-hetdn8`, pushed; local and remote hashes
+confirmed matching.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
-cancelled by the owner in favor of the header fix. The modernization roadmap's eight original batches, plus all
-of Animation 2.0 -- Round 1 (Onboarding + Bible Reels), Round 2 (Discover + Bible Scroll), the Round 2
-follow-up (the morphing Bible Scroll action tray), and Rounds 3-5 (Daily Faith, For Your Heart, Spiritual
-Companion, Biblical Journeys, Footprints of History, Life in Bible Times) -- are now complete, pending the
-owner's review. Per the owner's explicit instruction, this work has not merged to main, deployed, or been
-submitted to TestFlight.
+cancelled by the owner in favor of the header fix. The modernization roadmap's eight original batches, all of
+Animation 2.0 (Rounds 1-5 and the Round 2 follow-up), and this final UI/UX and functional integration pass are
+now complete, pending the owner's review. Per the owner's explicit instruction, this work has not merged to
+main, deployed, or been submitted to TestFlight, and no subscriptions/entitlements work has begun -- awaiting
+separate approval for that phase.

@@ -3568,3 +3568,90 @@ With this, all six Animation 2.0 experiences named in the owner's brief (Onboard
 Bible Scroll, Daily Faith, For Your Heart, Spiritual Companion, Biblical Journeys, Footprints of History, Life
 in Bible Times) are complete, pending the owner's review. Per the brief, this work has not merged to main,
 deployed, or been submitted to TestFlight.
+
+## Final UI/UX and functional integration pass
+
+Per the owner's "FINAL UI/UX AND FUNCTIONAL INTEGRATION" brief, with Animation 2.0 accepted and no further
+redesign authorized, one consolidated correction pass was run across the whole app: four parallel review passes
+on non-overlapping files (Bible & Reading; Discovery/Geography/History; Time Capsule/Library/Settings;
+Onboarding/Community), plus direct orchestrator fixes for Home/navigation-owned files and one cross-cutting
+issue a review pass flagged but didn't own. Each pass read its files end-to-end for genuine functional and
+visual defects against the brief's checklist (typography, contrast, spacing, safe-area, Dynamic Type, clipped
+content; bookmark/highlight sync; note/prayer save paths; backup/restore; settings persistence; map gestures;
+image zoom controls; production content isolation) -- fixing P0/P1/significant P2 only, leaving P3 nits.
+
+**Defects found and fixed**:
+- **P1 -- invisible/unreachable interactive controls behind the floating nav capsule**
+  (`src/scripture/BibleScreen.tsx`, `src/scripture/ScriptureScroll.tsx`, `src/scripture/BibleHub.tsx`,
+  `src/notes/NotesScreen.tsx`): several screens used a flat, small fixed bottom offset instead of the capsule's
+  real footprint (`capsuleClearance()`, already established in `src/ui/kit.tsx`'s `Page` and
+  `src/feed/PostPage.tsx`), so the verse-selection action tray, save-state toasts, the last Old/New Testament
+  book pills, and Notes/Marks list rows rendered genuinely behind the capsule -- not just crowded, but
+  untappable. Fixed by wiring the same existing helper into each screen via `SafeAreaInsetsContext`. Confirmed
+  on-device: the verse-selection tray now renders fully above the capsule with its full action row reachable.
+- **P0/P1 -- production content-isolation leak** (`src/screens/ProfileScreen.tsx`): the "development-only"
+  diagnostics panel and FaithScroll Plus preview were gated `(__DEV__ || taps >= 5)` -- the tap-count fallback
+  alone could unlock both in a shipped production build, contradicting the surrounding code comments' own
+  stated intent that these are never reachable outside development. Changed to `(__DEV__ && taps >= 5)`,
+  closing the gate in production while preserving the five-tap convenience in development builds.
+- **P1 -- stale zoom/pan state across opens** (`src/footprints/ZoomViewer.tsx`): the viewer stayed mounted
+  across uses with its scale/translate values persisting in refs/state, so reopening it could start already
+  zoomed and panned instead of fit-to-screen. Fixed with a `visible`-keyed effect that resets instantly on
+  close.
+- **P2 -- safe-area handling** (`src/footprints/ZoomViewer.tsx`): the close button and attribution bar had no
+  safe-area awareness, unlike every other full-screen surface in the app. Fixed via `SafeAreaInsetsContext`.
+- **P2 -- error handling swallowing real failures** (`src/capsule/CapsuleScreens.tsx`): Time Capsule's
+  open/openEarly/delete handlers had no try/catch around their async store calls, unlike `CapsuleCompose`'s own
+  `save()` -- a storage failure would leave the UI stuck on "Opening..." forever with no feedback. Fixed with
+  the same try/catch + inline error-message pattern already used elsewhere in the file.
+- **P2 -- wordmark could wrap under large accessibility text sizes** (`src/feed/HomeActions.tsx`): the centered
+  "FaithScroll" header text had no `numberOfLines`/shrink-to-fit safeguard, unlike the caption labels beside
+  it. Added `numberOfLines={1}` + `adjustsFontSizeToFit`, satisfying the brief's explicit "wordmark must remain
+  on one line" requirement at any text size.
+- **P3**: removed an unused `Platform` import in `src/onboarding/OnboardingFlow.tsx`.
+
+**Reviewed, no defect found**: bookmark/highlight synchronization (`BibleScreen`, `ScriptureScroll` and
+`BibleHub`'s Marks view all read/write the same `ReaderState` consistently, no divergent key schemes); note and
+prayer save paths; `src/library/backup.ts`'s export/restore round-trip and its error surfacing to the user;
+settings persistence (`src/state/prefs.ts` writes through durable storage, confirmed surviving relaunch);
+Discover/Geography/Heritage navigation; `src/geo/Map.tsx`'s pinch/pan/bounds-clamping gesture logic; the
+onboarding-to-main-app handoff; and `src/community/`'s auth/token/rate-limiting logic (a separate,
+unrelated social layer, not "Christianity Around the World" -- that content lives in `src/heritage/`, already
+reviewed by the Discovery/Geography/History pass).
+
+**Content protection**: no canonical Scripture text, stable ID (bookmark/note/prayer references), or off-limits
+data file (`src/footprints/categories.ts`, `relatedLocation.ts`, `rights.ts`, `src/data/historicalAssets.ts`,
+`src/life/topics.ts`) was touched. No media authorization/rights logic was changed. No new dependency, no new
+animation -- existing Animation 2.0 behavior is unchanged throughout.
+
+**Verification**: `npx tsc --noEmit` clean project-wide; full `npx jest` 82/82 suites, 1414/1414 tests passing,
+unchanged; production bundle isolation check passed (89 files, 835 markers, unchanged). On-device (iOS
+Simulator, `FaithScroll-iPhone`, iOS 26.1) verification covered: the Home header (Discover / FAITHSCROLL /
+Timeline / Saved / Settings all visible, wordmark on one line); the morphing bottom nav bar (collapses on a
+real drag gesture, active destination stays visible in the compact pill, expands on tap and automatically once
+scrolling settles, survives a rapid down-then-up direction reversal and rapid repeated tab switching with no
+layout jump, no crash, no new error-log entries); cross-navigation from a Home reel's Scripture quick-action
+into the matching Bible passage; bookmark and highlight synchronization confirmed end-to-end live (added a
+highlight and a bookmark to Genesis 1:1 in Bible Scroll, confirmed both appear correctly in the Bible Reader's
+own Highlights and Bookmarks tabs, then removed both and confirmed the empty state, leaving no test data
+behind); the fixed verse-selection action tray rendering fully above the nav capsule; Light and Dark appearance
+(the app's own in-app theme toggle); Reduce Motion; backgrounding and resuming (state preserved, zero new
+errors); and the Metro dev log's crash-regression counter ("Object is not a function") staying flat at 549
+across every interaction in this entire pass.
+
+**Outstanding device-level verification** (not claimed as working, per the brief's explicit instruction not to
+claim verification the simulator tooling cannot perform): a live swipe gesture to page Home's reel feed to a
+new post could not be completed via the available simulator automation -- the gesture registers as a scroll
+(confirmed by the nav bar correctly collapsing in response) but then snaps back to the same post rather than
+completing a page transition, most likely a synthetic-gesture velocity limitation of the tooling rather than an
+app defect, since `pagingEnabled`/`snapToInterval` is implemented correctly in `src/feed/FeedScreen.tsx` and
+`src/geo/Map.tsx`'s gesture math was separately verified correct by code review. Multi-touch map pinch/pan,
+historical image zoom gestures (beyond the ZoomViewer state-reset fix above, verified by code review), real
+text entry in prayer/note fields, and Dynamic Type at the OS level (attempted via simulator `defaults`, which
+did not visibly change rendered text size, likely because the correct mechanism requires the real Settings app
+rather than a plist key) should be confirmed on a physical device before release. Android and physical-device
+verification were not performed this session (simulator-only, as in every prior Animation 2.0 round).
+
+One git checkpoint (`ace4b9d`) on `claude/beautiful-einstein-hetdn8`, pushed, hash confirmed matching `origin`.
+Per the owner's explicit instruction, this pass stops here: no subscriptions/entitlements work, no merge to
+main, no deploy, no TestFlight submission. Waiting for approval before subscriptions and entitlements.
