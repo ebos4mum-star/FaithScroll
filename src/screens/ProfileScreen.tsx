@@ -14,7 +14,7 @@ import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { LayoutAnimation, Platform, Pressable, StyleSheet, Switch, Text, TextInput, UIManager, View } from 'react-native';
+import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, TextInput, UIManager, View } from 'react-native';
 import { useReducedMotion } from '../ui/motion';
 import { CollectionCover, CollectionOpen, EmptyBookshelf, EmptyHeartGlow, EmptyRibbon } from '../library/LibraryArt';
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
@@ -37,6 +37,7 @@ import { AccountScreen } from './AccountScreen';
 import { AboutScreen } from './AboutScreen';
 import { SupportScreen } from './SupportScreen';
 import { PlusScreen } from './PlusScreen';
+import { AppearancePicker, ResultNotice, ToggleRow } from '../settings/SettingsArt';
 import { GuidelinesScreen } from './GuidelinesScreen';
 import { LegalScreen } from './LegalScreen';
 import { LEGAL_DOCS } from '../legal/content';
@@ -103,22 +104,22 @@ export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPraye
             <Text style={st.privateD}>Your notes, reflections, prayers and history are never uploaded. No account is needed.</Text>
           </View>
         </View>
-        {GROUPS.map(([heading, keys]) => (
-          <View key={heading} style={{ marginTop: space.xl }}>
+        {GROUPS.map(([heading, keys], gi) => (
+          <FadeIn key={heading} delay={gi * 50} style={{ marginTop: space.xl }}>
             <Text style={k.section} accessibilityRole="header">{heading}</Text>
             <View style={st.group}>
               {keys.map((v, i) => {
                 const [, t, d, ic] = MENU.find((m) => m[0] === v)!;
                 return (
-                  <Pressable key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t} style={({ pressed }) => [st.item, i > 0 && st.itemSep, pressed && { backgroundColor: colors.surfaceHi }]}>
+                  <PressableScale key={v} onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t} style={[st.item, i > 0 && st.itemSep]} haptic={null}>
                     <View style={st.menuIcon}><Icon name={ic} size={18} color={colors.gold} /></View>
                     <View style={{ flex: 1 }}><Text style={st.menuT}>{t}{v === 'notifications' && unread > 0 ? `  ·  ${unread >= 100 ? '99+' : unread} unread` : ''}</Text><Text style={st.menuD}>{d}</Text></View>
                     <Icon name="next" size={18} color={colors.textFaint} />
-                  </Pressable>
+                  </PressableScale>
                 );
               })}
             </View>
-          </View>
+          </FadeIn>
         ))}
         </Column>
       </Page>
@@ -305,9 +306,7 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
   return (
     <Sub title="Settings" back={back} pinned>
       <Section title="Appearance">
-        <View style={st.wrap}>
-          {([['system', 'System', 'settings'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']] as const).map(([v, l, ic]) => <Pill key={v} icon={ic} label={l} on={prefs.appearance === v} onPress={() => update({ appearance: v })} />)}
-        </View>
+        <AppearancePicker value={prefs.appearance} onChange={(v) => update({ appearance: v })} />
       </Section>
       <Section title="Interests (used on this device only)">
         <View style={st.wrap}>{interestOptions(posts).map((i) => <Pill key={i} label={i} on={prefs.interests.includes(i)} onPress={() => update({ interests: prefs.interests.includes(i) ? prefs.interests.filter((x) => x !== i) : [...prefs.interests, i] })} />)}</View>
@@ -318,7 +317,7 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
         <Text style={st.menuD}>All current teaching content is in English. Other languages are planned.</Text>
       </Section>
       <Section title="Bible trivia">
-        <View style={st.sw}><Text style={st.menuT}>Occasional questions in Home</Text><Switch value={prefs.triviaEnabled} onValueChange={(v) => update({ triviaEnabled: v })} accessibilityLabel="Show Bible trivia in Home" /></View>
+        <ToggleRow label="Occasional questions in Home" value={prefs.triviaEnabled} onValueChange={(v) => update({ triviaEnabled: v })} a11y="Show Bible trivia in Home" />
       </Section>
       <Section title="Your feed choices">
         <Text style={st.menuD}>{prefs.following.length} followed creator{prefs.following.length === 1 ? '' : 's'} · {prefs.notInterested.length} hidden post{prefs.notInterested.length === 1 ? '' : 's'}. These only shape Home on this device.</Text>
@@ -342,7 +341,9 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
 function Data({ stores, back }: { stores: Stores; back: () => void }) {
   const [paste, setPaste] = useState('');
   const [exportMsg, setExportMsg] = useState<string | null>(null);
+  const [exportOk, setExportOk] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
+  const [msgOk, setMsgOk] = useState(true);
   const exportAll = async () => {
     const [notes, reflections, sp, st_, daily, mine, timeCapsule, multiDay] = await Promise.all([stores.repo.exportNotes(), stores.library.listReflections(), stores.library.savedPrayers(), stores.repo.getUserStates(), stores.library.listDays(1000), stores.wall.myRequests(), stores.library.listCapsules(), stores.library.listMultiDay()]);
     const rs = await loadReaderState(stores.repo);
@@ -351,6 +352,7 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
     const json = buildLibraryBackup({ notes, reflections, savedPrayers: sp.map((x) => x.packId), savedPosts: Object.entries(st_).filter(([, v]) => v.saved).map(([k]) => k), daily, myPrayerRequests: mine, bible: { highlights: rs.highlights, bookmarks: rs.bookmarks }, pilgrimage, heart, timeCapsule, multiDay });
     // PR-13: delivered as a real file (share sheet / download), so size is no longer a truncation risk. Text sharing is only the fallback.
     const how = await shareText('FaithScroll library backup', json, 'faithscroll-library.json');
+    setExportOk(how !== 'failed');
     setExportMsg(how === 'text' ? 'File sharing is unavailable here, so the backup was shared as text. Very long text can be cut off by some apps; use Restore on a spare copy to confirm it is complete.' : how === 'failed' ? 'Could not export. Nothing was changed.' : how === 'download' ? 'Backup downloaded.' : null);
   };
   const restore = async () => {
@@ -377,8 +379,8 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
         const cur = await loadHeart(stores.repo);
         await saveHeart(stores.repo, mergeHeart(cur, lib.heart));
       }
-      setMsg(`Restored ${n.added + n.updated} notes, ${r} reflections, ${d} journeys, ${m} requests, ${tc} time capsules.`); setPaste('');
-    } catch (e) { setMsg((e as Error).message); }
+      setMsgOk(true); setMsg(`Restored ${n.added + n.updated} notes, ${r} reflections, ${d} journeys, ${m} requests, ${tc} time capsules.`); setPaste('');
+    } catch (e) { setMsgOk(false); setMsg((e as Error).message); }
   };
   const eraseAll = () => Alert.alert('Delete all your data on this device?', 'This permanently deletes your notes, reflections, saved posts and prayers, Daily Faith progress, your own prayer requests, viewing history, feed position and settings. Export a backup first if you want to keep any of it.', [
     { text: 'Cancel', style: 'cancel' },
@@ -387,22 +389,22 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
         await stores.repo.eraseAllPersonalData();
         clearPosition(); clearEmbedConsent();
         if (Platform.OS !== 'web') await cancelAllReminders(expoReminderAdapter()).catch(() => {});
-        setMsg('Everything was deleted from this device. Close and reopen FaithScroll to start fresh.');
+        setMsgOk(true); setMsg('Everything was deleted from this device. Close and reopen FaithScroll to start fresh.');
       }
-      catch (e) { setMsg(`Could not delete everything: ${(e as Error).message}`); }
+      catch (e) { setMsgOk(false); setMsg(`Could not delete everything: ${(e as Error).message}`); }
     } },
   ]);
   return (
     <Sub title="Export & restore" back={back} pinned>
       <Text style={st.menuD}>One JSON file with your notes, reflections, saved posts and prayers, Daily Faith progress, time capsules and your own prayer requests. Viewing history is not included. Nothing is uploaded: you choose where it goes.</Text>
       <Button label="Export my library" onPress={exportAll} />
-      {exportMsg && <Text style={st.menuD} accessibilityLiveRegion="polite">{exportMsg}</Text>}
+      {exportMsg && <ResultNotice text={exportMsg} tone={exportOk ? 'success' : 'error'} />}
       {Platform.OS !== 'web' && <Section title="Delete my data"><Text style={st.menuD}>Removes everything you have saved in FaithScroll from this device. This cannot be undone.</Text><Button label="Delete all my data on this device" kind="danger" onPress={eraseAll} /></Section>}
       <Section title="Restore">
         <TextInput value={paste} onChangeText={setPaste} multiline placeholder="Paste a FaithScroll library backup here" placeholderTextColor={colors.textFaint} style={st.input} accessibilityLabel="Backup text" />
-        <Button label="Choose backup file…" kind="ghost" onPress={() => { pickBackupText().then((t) => { if (t !== null) setPaste(t); }).catch((e: Error) => setMsg(e.message)); }} />
+        <Button label="Choose backup file…" kind="ghost" onPress={() => { pickBackupText().then((t) => { if (t !== null) setPaste(t); }).catch((e: Error) => { setMsgOk(false); setMsg(e.message); }); }} />
         <Button label="Restore (merges, never deletes)" disabled={!paste.trim()} onPress={restore} />
-        {msg && <Text style={st.menuD} accessibilityLiveRegion="polite">{msg}</Text>}
+        {msg && <ResultNotice text={msg} tone={msgOk ? 'success' : 'error'} />}
       </Section>
     </Sub>
   );
