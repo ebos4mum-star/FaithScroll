@@ -1,8 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import { colors, lazyStyles, radius, space, type } from '../theme';
-import type { IconName } from '../ui/Icon';
+import { FadeIn, useReducedMotion } from '../ui/motion';
+import { Icon, type IconName } from '../ui/Icon';
 import type { GeoCertainty, GeoNode } from './registry';
 
 /**
@@ -57,6 +58,21 @@ export function BibleMap({ nodes, onSelect, width, height = 420 }: { nodes: (Geo
     const x = PAD + ((lng - bounds.minLng) / spanLng) * (width - PAD * 2);
     const y = PAD + ((bounds.maxLat - lat) / spanLat) * (height - PAD * 2);
     return { x, y };
+  };
+
+  const reduced = useReducedMotion();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const pulse = useRef(new Animated.Value(1)).current;
+  const selectNode = (n: GeoNode) => {
+    setSelectedId(n.id);
+    if (!reduced) {
+      pulse.setValue(1);
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1.4, duration: 130, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+        Animated.spring(pulse, { toValue: 1, friction: 4, useNativeDriver: true }),
+      ]).start();
+    }
+    onSelect(n);
   };
 
   const scale = useRef(new Animated.Value(1)).current;
@@ -134,22 +150,31 @@ export function BibleMap({ nodes, onSelect, width, height = 420 }: { nodes: (Geo
             <Line key={`h${f}`} x1={0} y1={PAD + f * (height - PAD * 2)} x2={width} y2={PAD + f * (height - PAD * 2)} stroke={colors.line} strokeWidth={1} opacity={0.3} />
           ))}
         </Svg>
-        {nodes.map((n) => {
-          const { x, y } = project(n.coordinates.lat, n.coordinates.lng);
-          return (
-            <Pressable
-              key={n.id}
-              onPress={() => onSelect(n)}
-              accessibilityRole="button"
-              accessibilityLabel={`${n.name}, ${CERTAINTY_LABEL[n.certainty]}`}
-              hitSlop={10}
-              style={[s.pinWrap, { left: x - 9, top: y - 9 }]}
-            >
-              <View style={[s.pinDot, { backgroundColor: CERTAINTY_COLOR[n.certainty] }]} />
-              <Text numberOfLines={1} style={s.pinLabel}>{n.name}</Text>
-            </Pressable>
-          );
-        })}
+        <FadeIn k="map-pins" duration={360} style={{ width, height }}>
+          {nodes.map((n) => {
+            const { x, y } = project(n.coordinates.lat, n.coordinates.lng);
+            const isSelected = n.id === selectedId;
+            return (
+              <Pressable
+                key={n.id}
+                onPress={() => selectNode(n)}
+                accessibilityRole="button"
+                accessibilityLabel={`${n.name}, ${CERTAINTY_LABEL[n.certainty]}`}
+                hitSlop={10}
+                style={[s.pinWrap, { left: x - 14, top: y - 14 }]}
+              >
+                {isSelected ? (
+                  <Animated.View style={[s.pinRing, { borderColor: CERTAINTY_COLOR[n.certainty], transform: [{ scale: pulse }] }]}>
+                    <View style={[s.pinDot, { backgroundColor: CERTAINTY_COLOR[n.certainty] }]} />
+                  </Animated.View>
+                ) : (
+                  <View style={s.pinRing}><View style={[s.pinDot, { backgroundColor: CERTAINTY_COLOR[n.certainty] }]} /></View>
+                )}
+                <Text numberOfLines={1} style={[s.pinLabel, isSelected && s.pinLabelOn]}>{n.name}</Text>
+              </Pressable>
+            );
+          })}
+        </FadeIn>
       </Animated.View>
       <Text style={s.hint}>Pinch to zoom · drag to pan · double-tap to reset</Text>
     </View>
@@ -161,7 +186,7 @@ export function MapLegend() {
     <View style={s.legend}>
       {(Object.keys(CERTAINTY_LABEL) as GeoCertainty[]).map((c) => (
         <View key={c} style={s.legendItem}>
-          <View style={[s.legendDot, { backgroundColor: CERTAINTY_COLOR[c] }]} />
+          <Icon name={CERTAINTY_ICON[c]} size={12} color={CERTAINTY_COLOR[c]} />
           <Text style={s.legendLabel}>{CERTAINTY_LABEL[c]}</Text>
         </View>
       ))}
@@ -171,12 +196,13 @@ export function MapLegend() {
 
 const s = lazyStyles(() => StyleSheet.create({
   box: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
-  pinWrap: { position: 'absolute', alignItems: 'center', width: 90 },
+  pinWrap: { position: 'absolute', alignItems: 'center', width: 96 },
+  pinRing: { width: 28, height: 28, borderRadius: radius.md, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   pinDot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: '#fff' },
-  pinLabel: { fontSize: 10, color: colors.text, marginTop: 2, textAlign: 'center' },
+  pinLabel: { fontSize: 10, color: colors.text, marginTop: 1, textAlign: 'center', backgroundColor: colors.surface, paddingHorizontal: space.xs, borderRadius: radius.sm, overflow: 'hidden' },
+  pinLabelOn: { color: colors.gold, fontWeight: '700' },
   hint: { position: 'absolute', bottom: space.xs, alignSelf: 'center', color: colors.textDim, fontSize: type.caption },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, paddingVertical: space.sm },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  legendDot: { width: 10, height: 10, borderRadius: 5 },
   legendLabel: { fontSize: type.caption, color: colors.textDim },
 }));
