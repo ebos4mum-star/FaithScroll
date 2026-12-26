@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import { colors, lazyStyles, radius, space, type } from '../theme';
+import type { IconName } from '../ui/Icon';
 import type { GeoCertainty, GeoNode } from './registry';
 
 /**
@@ -18,7 +19,7 @@ import type { GeoCertainty, GeoNode } from './registry';
  * `src/footprints/ZoomViewer.tsx` (no react-native-gesture-handler/reanimated gesture dependency added).
  */
 
-const CERTAINTY_COLOR: Record<GeoCertainty, string> = {
+export const CERTAINTY_COLOR: Record<GeoCertainty, string> = {
   confirmed: colors.gold,
   traditional: '#8E7CC3',
   approximate: '#6FA8DC',
@@ -31,6 +32,11 @@ export const CERTAINTY_LABEL: Record<GeoCertainty, string> = {
   approximate: 'General area only',
   disputed: 'Disputed — multiple candidates',
 };
+
+/** One glyph per certainty, shared everywhere a place's identification status is shown -- this map's own
+ * legend/pins, and a journey stop's "Explore the place" marker (src/pilgrimage/WalkThrough.tsx) -- so the
+ * same four categories never read as two different visual languages depending on which screen shows them. */
+export const CERTAINTY_ICON: Record<GeoCertainty, IconName> = { confirmed: 'shield', traditional: 'heritage', approximate: 'discover', disputed: 'alert' };
 
 function dist(a: { x: number; y: number }, b: { x: number; y: number }) {
   return Math.hypot(a.x - b.x, a.y - b.y);

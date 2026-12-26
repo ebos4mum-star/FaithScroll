@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import type { Stores } from '../db/open';
 import { LOCATIONS } from '../data/locations';
@@ -10,13 +10,14 @@ import { JOURNEYS, PUBLISHED_JOURNEYS, journeyById, journeysForEvent, journeySto
 import { completeStop, computeAchievements, journeyCompletion, loadPilgrimage, startJourney, type PilgrimageState } from './progress';
 import { eventById } from './events';
 import { ClaimBlock, Para, PrayerBlock, PubSection, ScriptureEntry } from '../feed/Publication';
-import { BottomSheet, Button, Card, Cover, Empty, Pill } from '../ui/kit';
+import { BottomSheet, Button, Cover, Empty } from '../ui/kit';
 import { usableCoverImage } from '../content/coverImage';
 import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { NoteSheet } from '../notes/NoteSheet';
+import { FadeIn, PressableScale, useReducedMotion } from '../ui/motion';
 import { assetsForGeo, GEO_PLACES, topicsForGeo, type GeoCertainty } from '../geo/registry';
-import { CERTAINTY_LABEL } from '../geo/Map';
+import { CERTAINTY_COLOR, CERTAINTY_ICON, CERTAINTY_LABEL } from '../geo/Map';
 import { AssetDetail } from '../footprints/AssetDetail';
 import { TopicDetail } from '../life/TopicDetail';
 import type { HistoricalAsset } from '../types';
@@ -82,6 +83,38 @@ function journeyDiscoverySummary(journey: JourneyDef, posts: Post[]) {
   return { placeCount: places.size, byCertainty, textOnly, totalStops: journey.stops.length };
 }
 
+/** The first located stop with a fully rights-cleared cover photograph, used as a journey's own cinematic cover
+ * -- real, already-authorized photography only (per "use existing rights-checked photography", "no AI-generated
+ * historical scenes"). A text-only journey (no stop has a locationId at all, e.g. "Parables of Jesus") has none,
+ * and `Cover` already renders a tasteful, clearly-decorative tonal placeholder in that case -- never a fabricated
+ * or stock "biblical" photo standing in for a real one. */
+function journeyCoverImage(journey: JourneyDef, posts: Post[]) {
+  for (const stop of journey.stops) {
+    if (!stop.locationId) continue;
+    const img = usableCoverImage(stopPack(posts, stop.locationId) ?? undefined);
+    if (img) return img;
+  }
+  return null;
+}
+
+/** A single celebratory pop -- the one new animation this round adds (the rest reuse FadeIn/PressableScale) --
+ * for "meaningful completion celebrations": a gold seal springs in once, then holds still. Skipped under Reduce
+ * Motion (the seal simply appears, same content, no motion), per the shared motion primitives' own convention. */
+function CelebrationSeal() {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduced) return;
+    v.setValue(0);
+    Animated.spring(v, { toValue: 1, friction: 5, tension: 60, useNativeDriver: true }).start();
+  }, [reduced, v]);
+  return (
+    <Animated.View style={[s.sealWrap, { opacity: v, transform: [{ scale: v }] }]}>
+      <Icon name="sparkle" size={28} color={colors.onGold} />
+    </Animated.View>
+  );
+}
+
 /** Shown once, on a journey's last stop, right after it is completed. */
 function JourneyCompletion({ journey, posts }: { journey: JourneyDef; posts: Post[] }) {
   const { placeCount, byCertainty, textOnly } = journeyDiscoverySummary(journey, posts);
@@ -89,7 +122,8 @@ function JourneyCompletion({ journey, posts }: { journey: JourneyDef; posts: Pos
     .filter((c) => byCertainty[c] > 0)
     .map((c) => `${byCertainty[c]} ${CERTAINTY_LABEL[c].toLowerCase()}`);
   return (
-    <View style={s.completion}>
+    <FadeIn style={s.completion}>
+      <CelebrationSeal />
       <Text style={s.completionTitle}>You have completed every stop in {journey.title}.</Text>
       {placeCount > 0 && (
         <Text style={s.completionLine}>
@@ -99,11 +133,12 @@ function JourneyCompletion({ journey, posts }: { journey: JourneyDef; posts: Pos
         </Text>
       )}
       <Text style={s.completionLine}>Every place and every verse is still here to revisit — see them all in My Biblical Passport, or carry what stayed with you into your own prayer and reflection.</Text>
-    </View>
+    </FadeIn>
   );
 }
 
-/** "Walk Through the Bible": the published guided journeys, each with its progress and a Continue/Start button. */
+/** "Walk Through the Bible": the published guided journeys, each a cinematic card (real cover photography where a
+ * stop has one, a clearly-decorative tonal cover otherwise) with its own progress bar and a Continue/Start action. */
 export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; posts: Post[]; onOpenJourney: (id: string) => void }) {
   const [state, setState] = useState<PilgrimageState | null>(null);
   useEffect(() => { loadPilgrimage(stores.repo).then(setState).catch(() => {}); }, [stores]);
@@ -111,20 +146,29 @@ export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; 
   return (
     <View>
       <Text style={s.lede}>Real present-day footage of biblical places, in a meaningful order — Scripture, the place, and the history behind it, one stop at a time.</Text>
-      {PUBLISHED_JOURNEYS.map((j) => {
+      {PUBLISHED_JOURNEYS.map((j, i) => {
         const { done, total, finished } = journeyCompletion(state, j);
         const started = !!state.progress[j.id];
         const available = j.stops.filter(stopAvailable).length;
         // "Completed" only ever reflects every planned stop, available ones included (item 1 "do not award
         // full-journey completion prematurely") — a journey with stops still "Coming soon" can never show it.
         const stopsLabel = available < total ? `${available} of ${total} stops available` : `${total} stops`;
+        const progressFrac = total > 0 ? Math.min(1, done / total) : 0;
+        const actionLabel = finished ? 'Revisit journey' : started ? 'Continue journey ›' : 'Start journey ›';
         return (
-          <Card key={j.id}>
-            <Text style={s.jTitle}>{j.title}</Text>
-            <Text style={s.jIntro}>{j.intro}</Text>
-            <Text style={s.jMeta}>{stopsLabel} · about {j.estMinutes} min{finished ? ' · Completed' : started ? ` · ${done}/${total} done` : ''}</Text>
-            <Button label={finished ? 'Revisit journey' : started ? 'Continue journey' : 'Start journey'} onPress={() => onOpenJourney(j.id)} />
-          </Card>
+          <FadeIn key={j.id} delay={Math.min(i, 8) * 45} style={s.journeyCardWrap}>
+            <PressableScale onPress={() => onOpenJourney(j.id)} accessibilityRole="button" accessibilityLabel={`${j.title}, ${stopsLabel}, ${actionLabel}`} haptic={null}>
+              <Cover title={j.title} eyebrow={j.geographicalOverview.split(/[,.;]/)[0].toUpperCase()} image={journeyCoverImage(j, posts)} height={168} />
+              <View style={s.journeyCardBody}>
+                <Text style={s.jIntro}>{j.intro}</Text>
+                <Text style={s.jMeta}>{stopsLabel} · about {j.estMinutes} min{finished ? ' · Completed' : started ? ` · ${done}/${total} done` : ''}</Text>
+                {started && !finished && (
+                  <View style={s.progressTrack}><View style={[s.progressFill, { width: `${Math.round(progressFrac * 100)}%` }]} /></View>
+                )}
+                <Text style={[s.journeyAction, finished && { color: colors.olive }]}>{actionLabel}</Text>
+              </View>
+            </PressableScale>
+          </FadeIn>
         );
       })}
       {JOURNEYS.filter((j) => !j.published).length > 0 && (
@@ -134,7 +178,26 @@ export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; 
   );
 }
 
-/** One journey: its overview, an illustrative stop map (not a verified route), and the ordered stop list. */
+/** A single, shared pulsing ring behind the "current" stop's marker -- one Animated loop regardless of how long
+ * the journey is (365 stops for "Genesis to Revelation"), since at most one row is ever "current" at a time.
+ * Skipped entirely under Reduce Motion, same convention as every other animation in this file. */
+function CurrentStopPulse() {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (reduced) return;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(v, { toValue: 1.4, duration: 700, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.timing(v, { toValue: 1, duration: 700, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [reduced, v]);
+  return <Animated.View pointerEvents="none" style={[s.mapDotRing, reduced ? null : { transform: [{ scale: v }] }]} />;
+}
+
+/** One journey: a cinematic intro, an overall progress bar, and a winding, game-like stop path (an illustrative
+ * reading order, not a verified historical route — see the disclaimer below, unchanged in meaning from before). */
 export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { stores: Stores; posts: Post[]; journeyId: string; onOpenStop: (index: number) => void; back: () => void }) {
   const journey = journeyById(journeyId);
   const [state, setState] = useState<PilgrimageState | null>(null);
@@ -145,12 +208,22 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
   // one a user is steered toward next, even though it keeps its real place in the list below.
   const views = journeyStopViews(journey);
   const firstUpcoming = views.findIndex((v) => v.available && !completed.has(stopId(v.stop)));
+  const total = journey.stops.length;
+  const progressFrac = total > 0 ? Math.min(1, completed.size / total) : 0;
   return (
     <View>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to Walk Through the Bible" style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>Walk Through the Bible</Text></Pressable>
-      <Text style={s.jTitle}>{journey.title}</Text>
+      <FadeIn>
+        <Cover title={journey.title} eyebrow={journey.geographicalOverview.split(/[,.;]/)[0].toUpperCase()} image={journeyCoverImage(journey, posts)} height={200} style={{ marginBottom: space.md }} />
+      </FadeIn>
       <Text style={s.jIntro}>{journey.intro}</Text>
       <Text style={s.jMeta}>{journey.geographicalOverview}</Text>
+      {completed.size > 0 && (
+        <View style={s.introProgress}>
+          <View style={s.progressTrack}><View style={[s.progressFill, { width: `${Math.round(progressFrac * 100)}%` }]} /></View>
+          <Text style={s.progressLabel}>{completed.size} of {total} stops completed</Text>
+        </View>
+      )}
 
       <Text style={s.mapNote}>Stops shown in a meaningful reading order, not a verified historical route.</Text>
       <View style={s.map}>
@@ -167,9 +240,13 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
           // is not opened: "do not expose unreviewed content in production" (production only; a dev build has no
           // unavailable stops at all, so this never fires there).
           const status = !available ? 'Coming soon' : done ? 'Completed' : current ? 'Current' : '';
+          // A gentle sine-wave horizontal drift per row -- a cheap, purely cosmetic way to make the straight
+          // stop list read as a winding trail rather than a rigid timeline, with no per-row animation cost.
+          const wind = Math.round(Math.sin(i * 0.55) * 9);
           return (
             <Pressable key={`${stopId(st_)}-${i}`} disabled={!available} onPress={() => onOpenStop(i)} accessibilityRole="button" accessibilityLabel={`${name}, stop ${i + 1}${status ? `, ${status.toLowerCase()}` : ''}`} style={[s.mapRow, !available && s.mapRowComingSoon]}>
-              <View style={s.mapLine}>
+              <View style={[s.mapLine, { transform: [{ translateX: wind }] }]}>
+                {current && <CurrentStopPulse />}
                 <View style={[s.mapDot, !available ? s.mapDotUpcoming : done ? s.mapDotDone : current ? s.mapDotCurrent : s.mapDotUpcoming]} />
                 {i < journey.stops.length - 1 && <View style={s.mapConnector} />}
               </View>
@@ -223,12 +300,23 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
   const geoAssets = pack ? assetsForGeo(pack.id) : [];
   const geoTopics = pack ? topicsForGeo(pack.id) : [];
   const geoCertainty = pack ? GEO_PLACES[pack.id]?.certainty : undefined;
+  // The same four-category language and color Interactive Bible Geography's own map uses (src/geo/Map.tsx) --
+  // `identificationStatus` (documented/traditional/disputed/unknown) is this pack's own, older field for the
+  // same idea GEO_PLACES.certainty expresses; mapped here only for a consistent marker, never re-determined.
+  const markerCertainty: GeoCertainty | undefined = geoCertainty ?? (pack?.identificationStatus
+    ? ({ documented: 'confirmed', traditional: 'traditional', disputed: 'disputed', unknown: 'approximate' } as const)[pack.identificationStatus]
+    : undefined);
   return (
-    <View>
+    <FadeIn k={`${journeyId}-${stopIndex}`}>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${journey.title}`} style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>{journey.title}</Text></Pressable>
       <Text style={s.stopEyebrow}>STOP {stopIndex + 1} OF {journey.stops.length}{event?.era ? ` · ${event.era.title.toUpperCase()}` : ''}</Text>
       <Text style={s.jTitle}>{title}</Text>
-      {pack?.identificationStatus && <Text style={s.statusLine}>{STATUS_LABEL[pack.identificationStatus]}</Text>}
+      {markerCertainty && pack?.identificationStatus && (
+        <View style={s.markerBadge}>
+          <Icon name={CERTAINTY_ICON[markerCertainty]} size={13} color={CERTAINTY_COLOR[markerCertainty]} />
+          <Text style={[s.statusLine, { color: CERTAINTY_COLOR[markerCertainty] }]}>{STATUS_LABEL[pack.identificationStatus]}</Text>
+        </View>
+      )}
       {!pack && <Text style={s.statusNote}>This lesson has no real-world location: Scripture and reflection only, as the passage itself describes.</Text>}
       {pack && !post && <Text style={s.statusNote}>This stop does not yet have an eligible vertical video — Scripture and history below.</Text>}
       {post && (
@@ -259,7 +347,12 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
             <View key={i} style={s.bullet}><View style={s.dot} /><Text style={s.bulletText}>{a}</Text></View>
           ))}
           {otherJourneys.length > 0 && <Text style={s.fine}>Also part of: {otherJourneys.map((j) => j.title).join(', ')}.</Text>}
-          {geoCertainty && <Text style={s.fine}>Also pinned on Interactive Bible Geography, marked {CERTAINTY_LABEL[geoCertainty].toLowerCase()}.</Text>}
+          {geoCertainty && (
+            <View style={s.markerBadge}>
+              <Icon name={CERTAINTY_ICON[geoCertainty]} size={12} color={CERTAINTY_COLOR[geoCertainty]} />
+              <Text style={s.fine}>Also pinned on Interactive Bible Geography, marked {CERTAINTY_LABEL[geoCertainty].toLowerCase()}.</Text>
+            </View>
+          )}
         </PubSection>
       )}
       {geoAssets.length > 0 && (
@@ -307,7 +400,7 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
         {done && isLast && <JourneyCompletion journey={journey} posts={posts} />}
         {stopIndex > 0 && <Button label="‹ Previous stop" kind="ghost" onPress={() => onChangeStop(stopIndex - 1)} />}
       </View>
-    </View>
+    </FadeIn>
   );
 }
 
@@ -324,14 +417,17 @@ export function Passport({ stores, posts, onOpenPost }: { stores: Stores; posts:
       <Text style={s.jMeta}>{stamped.length} of {total} locations explored</Text>
       {!stamped.length && <Empty text="Complete a stop in Walk Through the Bible to earn your first stamp." />}
       <View style={s.stampGrid}>
-        {stamped.map(([id, at]) => {
+        {stamped.map(([id, at], i) => {
           const pack = stopPack(posts, id);
           const post = posts.find((p) => p.pack.id === id);
           if (!pack) return null;
           return (
-            <Pressable key={id} onPress={() => post && onOpenPost(post.id)} accessibilityRole="button" accessibilityLabel={`${pack.name}, explored ${new Date(at).toLocaleDateString()}`} style={s.stampItem}>
-              <Cover title={pack.name} image={usableCoverImage(pack)} height={92} meta={new Date(at).toLocaleDateString()} />
-            </Pressable>
+            <FadeIn key={id} delay={Math.min(i, 12) * 30} style={s.stampItem}>
+              <PressableScale onPress={() => post && onOpenPost(post.id)} accessibilityRole="button" accessibilityLabel={`${pack.name}, explored ${new Date(at).toLocaleDateString()}`} haptic={null}>
+                <Cover title={pack.name} image={usableCoverImage(pack)} height={92} meta={new Date(at).toLocaleDateString()} />
+                <View pointerEvents="none" style={s.stampSeal}><Icon name="check" size={11} color={colors.onGold} /></View>
+              </PressableScale>
+            </FadeIn>
           );
         })}
       </View>
@@ -352,13 +448,13 @@ export function Achievements({ stores }: { stores: Stores }) {
   return (
     <View style={s.group}>
       {rows.map((a, i) => (
-        <View key={a.id} style={[s.achRow, i > 0 && s.achSep]}>
+        <FadeIn key={a.id} delay={i * 30} style={[s.achRow, i > 0 && s.achSep]}>
           <View style={[s.achBadge, a.earned && s.achBadgeOn]}><Icon name={a.earned ? 'check' : 'pin'} size={16} color={a.earned ? colors.onGold : colors.textFaint} /></View>
           <View style={{ flex: 1 }}>
             <Text style={[s.achTitle, !a.earned && { color: colors.textDim }]}>{a.title}</Text>
             <Text style={s.achDesc}>{a.description}</Text>
           </View>
-        </View>
+        </FadeIn>
       ))}
     </View>
   );
@@ -383,7 +479,18 @@ const s = lazyStyles(() => StyleSheet.create({
   mapDotDone: { backgroundColor: colors.olive },
   mapDotCurrent: { backgroundColor: colors.gold },
   mapDotUpcoming: { backgroundColor: colors.line },
+  mapDotRing: { position: 'absolute', top: -5, width: 24, height: 24, borderRadius: space.md, borderWidth: 2, borderColor: colors.gold },
   mapConnector: { width: 2, flex: 1, backgroundColor: colors.line, marginTop: 2 },
+  journeyCardWrap: { marginBottom: space.lg },
+  journeyCardBody: { backgroundColor: colors.surface, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, padding: space.lg, marginTop: -space.xs },
+  journeyAction: { color: colors.gold, fontWeight: '700', fontSize: type.small, marginTop: space.sm },
+  progressTrack: { height: 5, borderRadius: radius.pill, backgroundColor: colors.line, overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.gold },
+  progressLabel: { color: colors.textDim, fontSize: type.caption, marginTop: space.xs },
+  introProgress: { marginBottom: space.sm },
+  markerBadge: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: 2 },
+  sealWrap: { alignSelf: 'flex-start', width: 48, height: 48, borderRadius: radius.pill, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
+  stampSeal: { position: 'absolute', top: -4, right: -4, width: 20, height: 20, borderRadius: radius.pill, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg },
   mapStopName: { color: colors.text, fontWeight: '700', fontSize: type.body },
   mapStopMeta: { color: colors.textDim, fontSize: type.caption, marginTop: 1 },
   stopEyebrow: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.1, textTransform: 'uppercase' },
