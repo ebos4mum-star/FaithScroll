@@ -1,0 +1,206 @@
+/**
+ * Decorative artwork for the FaithScroll Plus design preview (Batch 8, brief §1): an animated membership
+ * card, feature-preview cards and pricing options, drawn with react-native-svg + Animated (no new
+ * dependency). This is a visual preview only -- see src/screens/PlusScreen.tsx for the prominent "design
+ * preview, nothing here is active" banner required by the brief's subscription restriction.
+ */
+import { useEffect, useReducer, useRef } from 'react';
+import { AppState, Animated, Easing, LayoutAnimation, PanResponder, Platform, Pressable, Text, UIManager, View } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Icon, type IconName } from '../ui/Icon';
+import { PressableScale, haptic, useReducedMotion } from '../ui/motion';
+import { getScheme, lazyStyles, radius, serif, space, type } from '../theme';
+
+if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
+
+/** A distinct, deliberately non-gold/non-olive "membership" palette (brief §1: "avoid making everything
+ *  gold or green") -- a cool plum/indigo field with a platinum metallic accent, read at render time (not
+ *  captured into a module-level object) per the color-reactivity bug Batch 7 found and fixed. */
+function plusPalette() {
+  const light = getScheme() === 'light';
+  return light
+    ? { bgA: '#EDE9F7', bgB: '#F8F5FB', metal: '#5B5470', metalBright: '#8A81A6', star: '#6B7FB3', text: '#2A2540', textDim: '#6A6480', line: 'rgba(91,84,112,0.22)' }
+    : { bgA: '#2A2048', bgB: '#140F22', metal: '#C7D0DC', metalBright: '#F3EFE6', star: '#8FA6D9', text: '#F1EAD9', textDim: '#B7AFC9', line: 'rgba(199,208,220,0.22)' };
+}
+
+function useAppIsActive(): boolean {
+  const ref = useRef(AppState.currentState === 'active');
+  const [, bump] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s: string) => { ref.current = s === 'active'; bump(); });
+    return () => sub.remove();
+  }, []);
+  return ref.current;
+}
+
+function Glint({ x, y, r, delay, color, running }: { x: number; y: number; r: number; delay: number; color: string; running: boolean }) {
+  const v = useRef(new Animated.Value(0.2)).current;
+  useEffect(() => {
+    if (!running) { v.stopAnimation(); return; }
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(v, { toValue: 0.85, duration: 1800, delay, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(v, { toValue: 0.2, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [running, v, delay]);
+  return <Animated.View style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: color, opacity: running ? v : 0.35 }} />;
+}
+
+/** The animated membership card (brief §1A): 3D perspective, gesture-responsive tilt that springs level on
+ *  release, a metallic sheen that sweeps with the tilt, animated edge illumination and a few celestial
+ *  glints -- plus a coordinated scale/fade entrance. Purely presentational: it carries no entitlement state
+ *  and never implies an active membership (brief: "do not imply the user has an active membership"). */
+export function MembershipCard() {
+  const reduced = useReducedMotion();
+  const appActive = useAppIsActive();
+  const running = !reduced && appActive;
+  const pal = plusPalette();
+  const tiltX = useRef(new Animated.Value(0)).current;
+  const tiltY = useRef(new Animated.Value(0)).current;
+  const enter = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  const edge = useRef(new Animated.Value(0.35)).current;
+  useEffect(() => {
+    Animated.spring(enter, { toValue: 1, friction: 7, tension: 40, useNativeDriver: true }).start();
+  }, [enter]);
+  useEffect(() => {
+    if (!running) { edge.stopAnimation(); return; }
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(edge, { toValue: 0.9, duration: 1900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(edge, { toValue: 0.35, duration: 1900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [running, edge]);
+  const pan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => !reduced,
+    onMoveShouldSetPanResponder: () => !reduced,
+    onPanResponderMove: (_, g) => {
+      tiltY.setValue(Math.max(-1, Math.min(1, g.dx / 70)));
+      tiltX.setValue(Math.max(-1, Math.min(1, -g.dy / 70)));
+    },
+    onPanResponderRelease: () => {
+      Animated.spring(tiltX, { toValue: 0, friction: 5, useNativeDriver: true }).start();
+      Animated.spring(tiltY, { toValue: 0, friction: 5, useNativeDriver: true }).start();
+    },
+  })).current;
+  const rotateX = tiltX.interpolate({ inputRange: [-1, 1], outputRange: ['10deg', '-10deg'] });
+  const rotateY = tiltY.interpolate({ inputRange: [-1, 1], outputRange: ['-14deg', '14deg'] });
+  const sheenX = tiltY.interpolate({ inputRange: [-1, 1], outputRange: [-110, 360] });
+  const glints = [
+    { x: 14, y: 20, r: 1.6, delay: 0 }, { x: 78, y: 14, r: 1.2, delay: 500 }, { x: 60, y: 68, r: 1.8, delay: 1100 }, { x: 24, y: 72, r: 1.2, delay: 300 },
+  ];
+  return (
+    <Animated.View
+      {...pan.panHandlers}
+      style={{
+        opacity: enter,
+        transform: [
+          { perspective: 900 },
+          { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) },
+          { rotateX }, { rotateY },
+        ],
+      }}
+      accessibilityRole="image"
+      accessibilityLabel="FaithScroll Plus membership card, design preview"
+    >
+      <View style={[h.card, { backgroundColor: pal.bgB }]}>
+        <Svg width="100%" height="100%" style={{ position: 'absolute', top: 0, left: 0 }} viewBox="0 0 320 190">
+          <Defs>
+            <LinearGradient id="plusBg" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={pal.bgA} />
+              <Stop offset="1" stopColor={pal.bgB} />
+            </LinearGradient>
+            <LinearGradient id="plusEdge" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={pal.metalBright} stopOpacity={0.9} />
+              <Stop offset="1" stopColor={pal.metal} stopOpacity={0.4} />
+            </LinearGradient>
+          </Defs>
+          <Rect x={0} y={0} width={320} height={190} rx={18} fill="url(#plusBg)" />
+          <Rect x={1.2} y={1.2} width={317.6} height={187.6} rx={17} fill="none" stroke="url(#plusEdge)" strokeWidth={1.6} />
+          <Circle cx={270} cy={30} r={70} fill={pal.metal} opacity={0.06} />
+        </Svg>
+        {glints.map((g, i) => <Glint key={i} x={g.x} y={g.y} r={g.r} delay={g.delay} color={pal.star} running={running} />)}
+        {/* Metallic sheen: a soft diagonal highlight that slides with the card's own tilt, like light
+            moving across foil -- not a separate ambient loop, so it costs nothing while the card is still. */}
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 70, opacity: reduced ? 0 : 0.14, backgroundColor: pal.metalBright, transform: [{ translateX: sheenX }, { skewX: '-18deg' }] }} />
+        <Animated.View pointerEvents="none" style={[h.cardGlow, { borderColor: pal.metalBright, opacity: running ? edge : 0.35 }]} />
+        <View style={h.cardTop}>
+          <View style={[h.cardBadge, { borderColor: pal.metal }]}><Icon name="gem" size={16} color={pal.metalBright} strokeWidth={1.6} /></View>
+          <Text style={[h.cardEyebrow, { color: pal.textDim }]}>DESIGN PREVIEW</Text>
+        </View>
+        <Text style={[h.cardTitle, { color: pal.text }]}>FaithScroll Plus</Text>
+        <Text style={[h.cardSub, { color: pal.textDim }]}>A premium way to support what you already love</Text>
+      </View>
+    </Animated.View>
+  );
+}
+
+/** One feature highlight that expands in place to a fuller description (brief §1B: "cards that expand
+ *  into previews"), via the same LayoutAnimation spring used by the Time Capsule's own stack groups. */
+export function FeaturePreviewCard({ icon, title, blurb, detail, expanded, onToggle }: { icon: IconName; title: string; blurb: string; detail: string; expanded: boolean; onToggle: () => void }) {
+  const reduced = useReducedMotion();
+  const pal = plusPalette();
+  const toggle = () => {
+    if (!reduced && Platform.OS !== 'web') LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
+    haptic('tap');
+    onToggle();
+  };
+  return (
+    <Pressable onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={`${title}${expanded ? ', expanded' : ''}`} style={[h.feature, { borderColor: pal.line }]}>
+      <View style={[h.featureIcon, { borderColor: pal.metal }]}><Icon name={icon} size={18} color={pal.metal} strokeWidth={1.75} /></View>
+      <View style={{ flex: 1 }}>
+        <Text style={[h.featureTitle, { color: pal.text }]}>{title}</Text>
+        <Text style={[h.featureBlurb, { color: pal.textDim }]}>{blurb}</Text>
+        {expanded && <Text style={[h.featureDetail, { color: pal.textDim }]}>{detail}</Text>}
+      </View>
+      <View style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }}><Icon name="next" size={16} color={pal.textDim} /></View>
+    </Pressable>
+  );
+}
+
+/** One membership-option tile (brief §1C): spring-scaled selection feedback and a sliding checkmark, purely
+ *  a visual choice among the approved future prices -- selecting one never starts a purchase (there is no
+ *  purchase button on this screen at all; see PlusScreen). */
+export function PricingOption({ label, price, period, badge, selected, onPress }: { label: string; price: string; period: string; badge?: string; selected: boolean; onPress: () => void }) {
+  const pal = plusPalette();
+  return (
+    <PressableScale onPress={onPress} haptic="tap" accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={`${label}, ${price} ${period}`} style={[h.price, { borderColor: selected ? pal.metalBright : pal.line, backgroundColor: selected ? pal.bgA : 'transparent' }]}>
+      <View style={{ flex: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+          <Text style={[h.priceLabel, { color: pal.text }]}>{label}</Text>
+          {badge && <View style={[h.priceBadge, { backgroundColor: pal.metal }]}><Text style={h.priceBadgeT}>{badge}</Text></View>}
+        </View>
+        <Text style={[h.priceSub, { color: pal.textDim }]}>{period}</Text>
+      </View>
+      <Text style={[h.priceAmount, { color: pal.text }]}>{price}</Text>
+      <View style={[h.priceCheck, { borderColor: selected ? pal.metalBright : pal.line, backgroundColor: selected ? pal.metalBright : 'transparent' }]}>
+        {selected && <Icon name="check" size={13} color={pal.bgB} strokeWidth={2.5} />}
+      </View>
+    </PressableScale>
+  );
+}
+
+export { plusPalette };
+
+const h = lazyStyles(() => ({
+  card: { height: 190, borderRadius: radius.lg, padding: space.lg, overflow: 'hidden' as const, justifyContent: 'flex-end' as const },
+  cardGlow: { position: 'absolute' as const, top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.lg, borderWidth: 1.5 },
+  cardTop: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.xs, position: 'absolute' as const, top: space.lg, left: space.lg },
+  cardBadge: { width: 30, height: 30, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center' as const, justifyContent: 'center' as const },
+  cardEyebrow: { fontSize: type.caption, fontWeight: '700' as const, letterSpacing: 1.6 },
+  cardTitle: { fontFamily: serif, fontSize: type.display, fontWeight: '600' as const },
+  cardSub: { fontSize: type.small, marginTop: 2 },
+  feature: { flexDirection: 'row' as const, alignItems: 'flex-start' as const, gap: space.sm, padding: space.md, borderRadius: radius.lg, borderWidth: 1, marginBottom: space.sm },
+  featureIcon: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center' as const, justifyContent: 'center' as const, marginTop: 2 },
+  featureTitle: { fontFamily: serif, fontSize: type.bodyLg, fontWeight: '700' as const },
+  featureBlurb: { fontSize: type.small, marginTop: 2, lineHeight: 18 },
+  featureDetail: { fontSize: type.small, marginTop: space.xs, lineHeight: 19 },
+  price: { flexDirection: 'row' as const, alignItems: 'center' as const, padding: space.md, borderRadius: radius.lg, borderWidth: 1.5, marginBottom: space.sm, gap: space.sm },
+  priceLabel: { fontSize: type.bodyLg, fontWeight: '700' as const },
+  priceSub: { fontSize: type.caption, marginTop: 1 },
+  priceAmount: { fontFamily: serif, fontSize: type.title, fontWeight: '600' as const, marginRight: space.sm },
+  priceBadge: { paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill },
+  priceBadgeT: { color: '#1A1408', fontSize: 10, fontWeight: '800' as const, letterSpacing: 0.6 },
+  priceCheck: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center' as const, justifyContent: 'center' as const },
+}));

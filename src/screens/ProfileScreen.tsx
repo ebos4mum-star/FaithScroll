@@ -36,6 +36,7 @@ import { CapsuleHome } from '../capsule/CapsuleScreens';
 import { AccountScreen } from './AccountScreen';
 import { AboutScreen } from './AboutScreen';
 import { SupportScreen } from './SupportScreen';
+import { PlusScreen } from './PlusScreen';
 import { GuidelinesScreen } from './GuidelinesScreen';
 import { LegalScreen } from './LegalScreen';
 import { LEGAL_DOCS } from '../legal/content';
@@ -290,6 +291,7 @@ function VideoChoices() {
 function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }: { stores: Stores; posts: Post[]; muted: boolean; onMutedChange: (m: boolean) => void; onPrefsChanged: () => void; back: () => void }) {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [dev, setDev] = useState(false);
+  const [plusPreview, setPlusPreview] = useState(false);
   const [taps, setTaps] = useState(0);
   useEffect(() => { loadPrefs(stores.repo).then(setPrefs).catch(() => {}); }, [stores]);
   const update = async (patch: Partial<Prefs>) => { setPrefs((p) => ({ ...p, ...patch })); await savePrefs(stores.repo, patch); onPrefsChanged(); };
@@ -299,6 +301,7 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
       <ProbeScreen muted={muted} onMutedChange={onMutedChange} />
     </Sub>
   );
+  if (plusPreview) return <Sub title="FaithScroll Plus" back={() => setPlusPreview(false)} pinned><PlusScreen /></Sub>;
   return (
     <Sub title="Settings" back={back} pinned>
       <Section title="Appearance">
@@ -328,6 +331,10 @@ function Settings({ stores, posts, muted, onMutedChange, onPrefsChanged, back }:
         {/* Audit PR-14: developer tools are not part of the normal experience. Tap the version five times to reveal them. */}
         <Pressable onPress={() => setTaps((n) => n + 1)} accessibilityRole="text" accessibilityLabel={`FaithScroll version ${APP_VERSION}`}><Text style={st.menuD}>FaithScroll {APP_VERSION}</Text></Pressable>
         {(__DEV__ || taps >= 5) && <Button label="Open playback probe & diagnostics" kind="ghost" onPress={() => setDev(true)} />}
+        {/* Batch 8: a design-only, not-for-sale visual preview of a possible future FaithScroll Plus membership --
+            kept behind the same developer-tools gate as the diagnostics above, never offered to a production user
+            from the regular Settings menu, since no subscription or purchase system exists in this app. */}
+        {(__DEV__ || taps >= 5) && <Button label="Preview FaithScroll Plus (design, not for sale)" kind="ghost" onPress={() => setPlusPreview(true)} />}
       </Section>
     </Sub>
   );

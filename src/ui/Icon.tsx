@@ -78,6 +78,9 @@ import LibraryIcon from 'lucide-react-native/icons/library';
 import Mail from 'lucide-react-native/icons/mail';
 import MailOpen from 'lucide-react-native/icons/mail-open';
 import Highlighter from 'lucide-react-native/icons/highlighter';
+import Gem from 'lucide-react-native/icons/gem';
+import Crown from 'lucide-react-native/icons/crown';
+import SunMoon from 'lucide-react-native/icons/sun-moon';
 
 const MAP = {
   home: House,
@@ -161,6 +164,9 @@ const MAP = {
   mail: Mail,
   mailOpen: MailOpen,
   highlight: Highlighter,
+  gem: Gem,
+  crown: Crown,
+  sunMoon: SunMoon,
 } as const;
 export type IconName = keyof typeof MAP;
 
