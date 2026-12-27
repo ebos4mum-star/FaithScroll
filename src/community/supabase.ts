@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { CommunityError, type AppNotification, type CommentNode, type CommunityService, type Engagement, type FollowTarget, type ModerationService, type PrayerResponse, type Profile, type QueueItem, type Session, type WallFilter, type WallRequest } from './types';
-import { checkHandle, checkText, cleanText, isScriptureRef, toCommunityError } from './guard';
+import { checkHandle, checkNickname, checkText, cleanText, isScriptureRef, toCommunityError } from './guard';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
@@ -75,7 +75,7 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
   async getMyProfile(): Promise<Profile | null> {
     const id = await this.uid();
     const r = await ok<Row | null>(this.c.from('profiles').select('*').eq('id', id).maybeSingle() as any);
-    return r ? { id: r.id, handle: r.handle, displayName: r.display_name, bio: r.bio } : null;
+    return r ? { id: r.id, handle: r.handle, displayName: r.display_name, bio: r.bio, nickname: r.nickname ?? null } : null;
   }
   async saveProfile(p: { handle: string; displayName: string; bio: string }): Promise<Profile> {
     const id = await this.uid();
@@ -86,8 +86,16 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
     const r = existing
       ? await ok<Row>(this.c.from('profiles').update(row).eq('id', id).select().single() as any)
       : await ok<Row>(this.c.from('profiles').insert({ id, ...row }).select().single() as any);
-    return { id: r.id, handle: r.handle, displayName: r.display_name, bio: r.bio };
+    return { id: r.id, handle: r.handle, displayName: r.display_name, bio: r.bio, nickname: r.nickname ?? null };
   }
+  async setNickname(nickname: string | null): Promise<Profile> {
+    const bad = checkNickname(nickname);
+    if (bad) throw new CommunityError('invalid', bad);
+    const id = await this.uid();
+    const r = await ok<Row>(this.c.from('profiles').update({ nickname: nickname === null ? null : cleanText(nickname) }).eq('id', id).select().single() as any);
+    return { id: r.id, handle: r.handle, displayName: r.display_name, bio: r.bio, nickname: r.nickname ?? null };
+  }
+  async acceptCommunityGuidelines(): Promise<void> { await ok(this.c.rpc('accept_guidelines') as any); }
   async deleteAccount(): Promise<void> {
     await ok(this.c.rpc('delete_my_account') as any);
     await this.c.auth.signOut();
@@ -170,9 +178,14 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
     if (liked) await ok(this.c.from('post_likes').insert({ user_id: uid, post_id: postId }) as any).catch((e) => { if ((e as CommunityError).code !== 'duplicate') throw e; });
     else await ok(this.c.from('post_likes').delete().eq('user_id', uid).eq('post_id', postId) as any);
   }
+  async setCommentLike(commentId: string, liked: boolean): Promise<void> {
+    const uid = await this.uid();
+    if (liked) await ok(this.c.from('comment_likes').insert({ user_id: uid, comment_id: commentId }) as any).catch((e) => { if ((e as CommunityError).code !== 'duplicate') throw e; });
+    else await ok(this.c.from('comment_likes').delete().eq('user_id', uid).eq('comment_id', commentId) as any);
+  }
   async listComments(postId: string): Promise<CommentNode[]> {
     const rows = await ok<Row[]>(this.c.rpc('post_comments', { p_post: postId }) as any);
-    const nodes = new Map<string, CommentNode>(rows.map((r) => [r.id, { id: r.id, parentId: r.parent_id ?? null, authorId: r.author_id, authorHandle: r.author_handle, authorDisplay: r.author_display, body: r.body, createdAt: r.created_at, isMine: !!r.is_mine, replies: [] }]));
+    const nodes = new Map<string, CommentNode>(rows.map((r) => [r.id, { id: r.id, parentId: r.parent_id ?? null, authorId: r.author_id, authorHandle: r.author_handle, authorDisplay: r.author_display, body: r.body, createdAt: r.created_at, isMine: !!r.is_mine, likeCount: Number(r.like_count ?? 0), likedByMe: !!r.liked_by_me, replyCount: Number(r.reply_count ?? 0), replies: [] }]));
     const roots: CommentNode[] = [];
     for (const n of nodes.values()) (n.parentId && nodes.get(n.parentId) ? nodes.get(n.parentId)!.replies : roots).push(n);
     return roots;
@@ -180,7 +193,7 @@ export class SupabaseCommunity implements CommunityService, ModerationService {
   async listCommentsPage(postId: string, opts: { limit?: number; after?: string } = {}) {
     const limit = Math.min(Math.max(opts.limit ?? 20, 1), 50);
     const rows = await ok<Row[]>(this.c.rpc('post_comments_page', { p_post: postId, p_limit: limit, p_after: opts.after ?? null }) as any);
-    const nodes = new Map<string, CommentNode>(rows.map((r) => [r.id, { id: r.id, parentId: r.parent_id ?? null, authorId: r.author_id, authorHandle: r.author_handle, authorDisplay: r.author_display, body: r.body, createdAt: r.created_at, isMine: !!r.is_mine, replies: [] }]));
+    const nodes = new Map<string, CommentNode>(rows.map((r) => [r.id, { id: r.id, parentId: r.parent_id ?? null, authorId: r.author_id, authorHandle: r.author_handle, authorDisplay: r.author_display, body: r.body, createdAt: r.created_at, isMine: !!r.is_mine, likeCount: Number(r.like_count ?? 0), likedByMe: !!r.liked_by_me, replyCount: Number(r.reply_count ?? 0), replies: [] }]));
     const roots: CommentNode[] = [];
     for (const r of rows) { const n = nodes.get(r.id)!; if (r.is_root || !n.parentId || !nodes.get(n.parentId)) roots.push(n); else nodes.get(n.parentId)!.replies.push(n); }
     return { items: roots, next: roots.length >= limit ? roots[roots.length - 1].createdAt : null };

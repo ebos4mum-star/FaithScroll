@@ -29,7 +29,7 @@ function fake(over: Partial<CommunityService> = {}): CommunityService {
   return base as unknown as CommunityService;
 }
 const wrap = (community: CommunityService, signedIn: boolean, ui: React.ReactElement) => render(
-  <CommunityContext.Provider value={{ community, session: signedIn ? { userId: 'u1', email: null, isAnonymous: true } : null, profile: signedIn ? { id: 'u1', handle: 'me', displayName: 'Me', bio: '' } : null, ready: true, refresh: async () => {}, guidelinesOk: true, acceptGuidelines: async () => {} }}>{ui}</CommunityContext.Provider>,
+  <CommunityContext.Provider value={{ community, session: signedIn ? { userId: 'u1', email: null, isAnonymous: true } : null, profile: signedIn ? { id: 'u1', handle: 'me', displayName: 'Me', bio: '', nickname: null } : null, ready: true, refresh: async () => {}, guidelinesOk: true, acceptGuidelines: async () => {} }}>{ui}</CommunityContext.Provider>,
 );
 const noop = async () => {};
 const notSaved = async () => false;

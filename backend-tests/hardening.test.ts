@@ -186,7 +186,7 @@ describe('SEC-10 rate-event table growth', () => {
 describe('table authorization review (all RLS tables, anonymous and signed-in)', () => {
   it('anonymous users can read no private table; signed-in users cannot write protected tables', async () => {
     const u = await t.user('hw_auth');
-    for (const tbl of ['user_roles', 'user_restrictions', 'mod_actions', 'rate_events', 'restriction_tombstones', 'catalog_holds', 'reports', 'notifications', 'blocks', 'follows', 'post_likes', 'prayer_prayers']) {
+    for (const tbl of ['user_roles', 'user_restrictions', 'mod_actions', 'rate_events', 'restriction_tombstones', 'catalog_holds', 'reports', 'notifications', 'blocks', 'follows', 'post_likes', 'prayer_prayers', 'comment_likes', 'profiles']) {
       await expect(t.as(null, (q) => q(`select * from ${tbl}`))).rejects.toThrow(/permission denied/);
     }
     for (const tbl of ['user_restrictions', 'mod_actions', 'rate_events', 'restriction_tombstones', 'catalog_holds']) {

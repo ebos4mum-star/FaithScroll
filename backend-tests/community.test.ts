@@ -122,13 +122,57 @@ describe('SupabaseCommunity against real Postgres', () => {
     const guest = svc(null);
     // Nothing has established a session yet; firing two write calls together is exactly the "double tap"
     // scenario (e.g. praying and liking at once) that must share one signInAnonymously(), not start two.
-    await Promise.all([guest.setLike('nazareth', true), guest.addComment('nazareth', 'One guest, one identity.')]);
+    // (Liking and following, not commenting, because commenting now also requires guidelines acceptance --
+    // see "a fresh guest can like freely but not comment until guidelines are accepted" below for that gate.)
+    await Promise.all([guest.setLike('nazareth', true), guest.follow({ type: 'creator', key: 'youtube:SomeChannel' })]);
     const after = (await t.q('select count(*)::int c from auth.users'))[0].c;
     expect(after - before).toBe(1);
     const session = await guest.getSession();
     expect(session?.isAnonymous).toBe(true);
     const mine = (await guest.engagement(['nazareth'])).nazareth;
-    expect(mine).toMatchObject({ likedByMe: true, comments: 1 });
+    expect(mine).toMatchObject({ likedByMe: true });
+    expect(await guest.listFollowing()).toHaveLength(1);
+  });
+
+  it('a fresh guest can like freely but not comment until guidelines are accepted; nicknames are optional and comment likes work end to end', async () => {
+    const guest = svc(null);
+    await guest.setLike('bethany', true); // liking never requires guidelines or a profile edit
+    expect((await guest.engagement(['bethany'])).bethany).toMatchObject({ likedByMe: true });
+    await expect(guest.addComment('bethany', 'Trying to comment before accepting guidelines.')).rejects.toMatchObject({ code: 'guidelines_required' });
+    await guest.acceptCommunityGuidelines();
+    await guest.addComment('bethany', 'Now I have accepted the guidelines.');
+    const mine = (await guest.listComments('bethany'))[0];
+    expect(mine).toMatchObject({ authorDisplay: 'Anonymous', likeCount: 0, likedByMe: false, isMine: true });
+
+    // A second person reads it, likes it, and sees the first person's chosen nickname once they set one.
+    const b = await t.user('nick_b');
+    const B = svc(b);
+    await B.setCommentLike(mine.id, true);
+    expect((await B.listComments('bethany'))[0]).toMatchObject({ likeCount: 1, likedByMe: true });
+    await expect(B.setCommentLike(mine.id, true)).resolves.toBeUndefined(); // duplicate like is a no-op, not an error
+    expect((await guest.listComments('bethany'))[0]).toMatchObject({ likeCount: 1, likedByMe: false }); // not liked by its own author
+    await B.setCommentLike(mine.id, false);
+    expect((await guest.listComments('bethany'))[0]).toMatchObject({ likeCount: 0 });
+
+    await guest.setNickname('GraceWalker');
+    expect((await B.listComments('bethany'))[0].authorDisplay).toBe('GraceWalker');
+    expect((await B.listCommentsPage('bethany')).items[0].authorDisplay).toBe('GraceWalker'); // paging must match (was previously leaking the real handle)
+    await guest.setNickname(null);
+    expect((await B.listComments('bethany'))[0].authorDisplay).toBe('Anonymous'); // clearing it returns to fully anonymous
+  });
+
+  it('never exposes a real handle or display name via the profiles table or the comment-paging RPC', async () => {
+    const a = await t.user('priv_a'); const b = await t.user('priv_b');
+    const A = svc(a), B = svc(b);
+    await A.saveProfile({ handle: 'priv_a_handle', displayName: 'Priv Real Name', bio: '' });
+    await A.addComment('privacy-check', 'Checking what the paging RPC reveals.');
+    const page = await B.listCommentsPage('privacy-check');
+    expect(page.items[0]).toMatchObject({ authorId: null, authorHandle: null, authorDisplay: 'Anonymous' });
+    const raw = await t.q('select handle, display_name from profiles where id = $1', [a]);
+    expect(raw[0]).toMatchObject({ handle: 'priv_a_handle', display_name: 'Priv Real Name' }); // the data exists...
+    // ...but B's own session can no longer read A's row directly (profiles_read is now self-only).
+    const direct = await t.as(b, (q) => q('select handle from profiles where id = $1', [a]));
+    expect(direct).toHaveLength(0);
   });
 });
 

@@ -1419,10 +1419,57 @@ changed on the live Supabase project.
    Providers) -- this is the actual fix for what was reported; nothing in this codebase can do it for you.
 2. Whether to build "like a comment" (new migration + RPC + UI) now, or leave it for a later round.
 
+## Round E: owner decisions -- nicknames, server-enforced guidelines, comment likes (no Auth settings touched)
+
+Decision #2 above was acted on: comment likes, plus two further owner decisions on the same anonymous-auth
+architecture (no rebuild): optional public nicknames (default Anonymous, never a real name), and community
+guidelines acceptance enforced server-side before a first public comment or reply, not just client-side.
+
+**Prepared, tested, not yet applied to the live project**: a new migration
+(`supabase/migrations/0013_reel_comment_likes_nicknames_guidelines.sql`) adds `profiles.nickname` and
+`profiles.guidelines_accepted_at`, an `accept_guidelines()` RPC, a comments-only guidelines-gate trigger
+(liking is never gated), a `comment_likes` table mirroring `post_likes`, and rewrites `post_comments`/
+`post_comments_page` to show a nickname-or-Anonymous and genuine like/reply counts. Verified against a real
+Postgres engine (PGlite, `backend-tests/`, 49/49 passing, 4 new tests) -- this is the "isolated environment"
+test the brief asked for before requesting production approval; the migration has not been run against the
+live project.
+
+**Two privacy gaps found and fixed in the same migration, both already live on the real project beforehand**:
+`post_comments_page()` -- the RPC the app's comment sheet actually calls -- was returning every commenter's
+real handle and display name to any caller (anonymous included); and `public.profiles` granted direct table
+`select` to `anon`/`authenticated` with no restriction, so any direct API call could read every member's real
+handle/display name/bio. Both closed. Confirmed via the Supabase MCP that every path the app needs to show
+someone else's identity already runs through a `SECURITY DEFINER` function owned by a role with
+`rolbypassrls`, so nothing in the app depended on the leak.
+
+**Safety question answered**: why signups are off, and whether anonymous auth can work safely here. Supabase
+has one toggle ("Allow new user signups") gating creation of any new `auth.users` row, anonymous or not --
+there is no separate "anonymous only" switch. Migration `0012` (already live) added a Postgres hook so that,
+once the toggle is back on, only anonymous sign-ins succeed and a direct email/password signup is rejected --
+confirmed correct at the function level by `backend-tests/`. **What this session cannot confirm**: whether
+that function is still registered as the Dashboard's active "Before User Created" hook, a separate manual
+wiring step with no API available here to read it. Exact manual steps to check and, if needed, fix this are
+in the tracker (docs/32, Round E). Per the owner's explicit instruction, no Auth setting was touched and
+production signups remain off.
+
+**Outstanding, blocked on the owner's manual hook check + approval to apply migration 0013**: the requested
+live two-independent-anonymous-identity verification and physical-iPhone-build verification. Both are ready
+to run the moment signups are back on and the migration is approved and applied.
+
+Code changes: `src/community/{types,supabase,demo,guard,context}.ts(x)`, `src/feed/SocialSheets.tsx` (nickname
+display needed no change -- it already rendered whatever the RPC returned; added the comment-like control,
+via the existing `Icon` component after `design.test.ts`'s no-emoji rule correctly rejected a first attempt
+using a text heart glyph), `src/screens/AccountScreen.tsx` (new optional nickname field and corrected copy).
+
+Verification: `npx tsc --noEmit` clean; full `npx jest` 83/83 suites, 1420/1420 tests passing; `backend-tests/`
+(real Postgres via PGlite, including migration `0013`) 49/49 passing; production bundle isolation check passed
+(89 files, 835 markers, unchanged). No data, schema, RLS, or Auth setting was changed on the live project.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
 cancelled by the owner in favor of the header fix. The modernization roadmap's eight original batches, all of
-Animation 2.0 (Rounds 1-5 and the Round 2 follow-up), the final UI/UX and functional integration pass, and this
-Bible Reels engagement investigation are now complete, pending the owner's review and the two decisions above.
-Per the owner's explicit instruction, this work has not merged to main, deployed, or been submitted to
-TestFlight, and no subscriptions/entitlements work has begun -- awaiting separate approval for that phase.
+Animation 2.0 (Rounds 1-5 and the Round 2 follow-up), the final UI/UX and functional integration pass, and the
+Bible Reels engagement investigation (Rounds D-E) are now complete, pending the owner's manual hook check and
+approval to apply migration `0013` and re-enable signups. Per the owner's explicit instruction, this work has
+not merged to main, deployed, or been submitted to TestFlight, and no subscriptions/entitlements work has
+begun -- awaiting separate approval for that phase.

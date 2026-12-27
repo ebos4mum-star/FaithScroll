@@ -13,7 +13,7 @@ function svc(over: Partial<CommunityService> = {}) {
     deleteAccount: jest.fn(async () => {}), listBlocked: jest.fn(async () => ['b1']), unblock: jest.fn(async () => {}), listWall: jest.fn(async () => []), unreadCount: jest.fn(async () => 0), ...over } as unknown as CommunityService & Record<string, jest.Mock>;
 }
 const show = (community: CommunityService, signedIn: boolean, refresh = jest.fn(async () => {})) => render(
-  <CommunityContext.Provider value={{ community, session: signedIn ? { userId: 'u1', email: null, isAnonymous: true } : null, profile: signedIn ? { id: 'u1', handle: 'me_one', displayName: 'Me', bio: '' } : null, ready: true, refresh, guidelinesOk: true, acceptGuidelines: async () => {} } as never}>
+  <CommunityContext.Provider value={{ community, session: signedIn ? { userId: 'u1', email: null, isAnonymous: true } : null, profile: signedIn ? { id: 'u1', handle: 'me_one', displayName: 'Me', bio: '', nickname: null } : null, ready: true, refresh, guidelinesOk: true, acceptGuidelines: async () => {} } as never}>
     <AccountScreen />
   </CommunityContext.Provider>,
 );
@@ -34,9 +34,26 @@ describe('AccountScreen (Community Settings)', () => {
     expect(screen.queryByLabelText('Save')).toBeNull();
     expect(screen.getByText(/browsing as a guest/i)).toBeTruthy();
   });
-  it('tells a signed-in person they are publicly Anonymous, with no name to set', async () => {
+  it('tells a signed-in person they appear as Anonymous unless they choose a nickname', async () => {
     await show(svc(), true);
-    expect(screen.getByText(/publicly Anonymous to everyone else/)).toBeTruthy();
+    expect(screen.getByText(/appear as "Anonymous" to everyone else unless you choose a nickname/)).toBeTruthy();
+  });
+  it('lets a signed-in person set or clear an optional public nickname', async () => {
+    const setNickname = jest.fn(async (n: string | null) => ({ id: 'u1', handle: 'me_one', displayName: 'Me', bio: '', nickname: n }));
+    const c = svc({ setNickname });
+    await show(c, true);
+    await fireEvent.changeText(screen.getByLabelText('Public nickname'), 'GraceWalker');
+    await fireEvent.press(screen.getByText('Save nickname'));
+    await waitFor(() => expect(setNickname).toHaveBeenCalledWith('GraceWalker'));
+  });
+  it('rejects a reserved-looking nickname before ever calling the backend', async () => {
+    const setNickname = jest.fn();
+    const c = svc({ setNickname });
+    await show(c, true);
+    await fireEvent.changeText(screen.getByLabelText('Public nickname'), 'admin');
+    await fireEvent.press(screen.getByText('Save nickname'));
+    await waitFor(() => expect(screen.getByText(/reserved/i)).toBeTruthy());
+    expect(setNickname).not.toHaveBeenCalled();
   });
   it('has no ordinary sign-out control', async () => {
     const c = svc();

@@ -25,10 +25,13 @@ export async function makeDb() {
     await db.exec(`set role ${id ? 'authenticated' : 'anon'}; select set_config('request.jwt.claim.sub', '${id ?? ''}', false)`);
     try { return await fn(q); } finally { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false)`); }
   }
-  async function user(handle: string, opts: { old?: boolean; role?: 'moderator' | 'admin' } = {}) {
+  async function user(handle: string, opts: { old?: boolean; role?: 'moderator' | 'admin'; guidelinesAccepted?: boolean } = {}) {
     const id = uuid();
     await q('insert into auth.users(id, email) values ($1, $2)', [id, `${handle}@example.test`]);
-    await q('insert into profiles(id, handle, display_name, created_at) values ($1, $2, $3, now() - $4::interval)', [id, handle, handle.toUpperCase(), opts.old === false ? '0 minutes' : '3 days']);
+    await q(
+      'insert into profiles(id, handle, display_name, created_at, guidelines_accepted_at) values ($1, $2, $3, now() - $4::interval, case when $5 then now() else null end)',
+      [id, handle, handle.toUpperCase(), opts.old === false ? '0 minutes' : '3 days', opts.guidelinesAccepted ?? true],
+    );
     if (opts.role) await q('insert into user_roles(user_id, role) values ($1, $2)', [id, opts.role]);
     return id;
   }

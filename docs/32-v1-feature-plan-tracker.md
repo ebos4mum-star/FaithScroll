@@ -3706,3 +3706,74 @@ owner in the consolidated report rather than built unilaterally.
 unchanged). No schema, RLS, or Auth setting was changed on the live project. No personal or test data was left
 behind (all live-project checks this round were read-only against real data plus one guest-only anonymous
 sign-in attempt that was rejected before creating any session).
+
+## Round E: owner decisions on anonymous engagement -- nicknames, server-enforced guidelines, comment likes
+
+Owner decision, implemented on the existing anonymous-auth architecture (no rebuild, no new Auth settings):
+optional public nicknames (default Anonymous), server-enforced community-guidelines acceptance before a first
+public comment/reply, and comment likes using the existing community infrastructure.
+
+**Prepared in a new migration** (`supabase/migrations/0013_reel_comment_likes_nicknames_guidelines.sql`), built
+and fully tested against a real Postgres engine (PGlite, `backend-tests/`, 49/49 passing including 4 new
+tests) -- **not yet applied to the live project**, pending owner approval per the brief's own instruction to
+test in isolation first:
+- `profiles.nickname` (optional, 1-24 chars, reserved-name and spam checks, same scrutiny as display name/bio)
+  and `profiles.guidelines_accepted_at`. `post_comments`/`post_comments_page` now show `coalesce(nickname,
+  'Anonymous')` to everyone but the author instead of a hardcoded 'Anonymous', and include genuine `like_count`,
+  `liked_by_me` and `reply_count` columns.
+- `accept_guidelines()` RPC records acceptance server-side; a new `comments`-only trigger
+  (`guard_comment_guidelines`) requires it before a first comment or reply publishes. Liking (reels or
+  comments) never requires it, matching the owner's decision #5.
+- `comment_likes` table, RLS, and rate limiting, mirroring `post_likes` exactly; `delete_my_account()` now
+  also removes them.
+- **Two privacy gaps found and fixed in the same migration, both already live on the real project before this
+  work** (see migration's own header comment for detail): `post_comments_page()` -- the RPC the app's actual
+  comment sheet calls for paging -- was returning every commenter's real handle and display name to any
+  caller, anonymous included, a gap the earlier "everyone is publicly Anonymous" migration (`0011`) missed;
+  and `public.profiles` granted `select` to `anon`/`authenticated` with no restriction beyond
+  `deleted_at is null`, so a direct REST call could read every member's real handle/display name/bio. Both
+  closed; every code path that needs to show someone else's identity already goes through a `SECURITY DEFINER`
+  RPC owned by a role with `rolbypassrls`, confirmed live via the Supabase MCP, so nothing in the app's own
+  code depended on the leak.
+- Client wiring: `src/community/{types,supabase,demo,guard,context}.ts(x)`, `src/feed/SocialSheets.tsx` (a
+  nickname/"Anonymous" label already rendered correctly with zero changes once the RPC returns it; added the
+  comment-like heart + count, reusing the existing `Icon` component rather than a text glyph after the
+  `design.test.ts` no-emoji check correctly caught a first attempt at that), `src/screens/AccountScreen.tsx`
+  (new "Public nickname (optional)" field, client-side `checkNickname` validation before ever calling the
+  backend, updated copy that previously claimed nicknames could never exist).
+- `confirmGuidelines`'s accept flow now also calls the server RPC (not only a local device preference), and
+  `RemoteCommentSheet`'s comment-submit path re-prompts guidelines and retries once if the server rejects for
+  `guidelines_required` even though the local flag said accepted (stale local state, a different account, a
+  fresh install) -- defense in depth that matches "enforce acceptance server-side," not just client-side.
+
+**Root-cause finding from the owner's safety question, unchanged from the prior round's report:** Supabase has
+one project-level "Allow new user signups" toggle that gates creation of any new `auth.users` row, anonymous
+or not -- there is no separate "anonymous only" switch at that layer. Migration `0012` (already live) added a
+Postgres "Before User Created" Auth Hook (`before_user_created_anonymous_only`) specifically so that, once the
+toggle is back on, only anonymous sign-ins succeed and a direct email/password public signup is rejected.
+`backend-tests/hardening.test.ts`'s "anonymous-only signup hook (0012)" suite confirms the hook *function*
+behaves correctly when invoked directly in Postgres. **What cannot be confirmed from here**: whether that
+function is still registered as the active "Before User Created" hook in the Supabase Dashboard's Auth
+settings (a one-time manual wiring step, separate from the SQL migration, with no API this session can read).
+Per the owner's explicit instruction, production signups were not enabled and no Auth setting was touched.
+
+**Owner-facing manual verification steps** (Dashboard → the project `omytcclzlksuoyilmhhg`):
+1. Authentication → Hooks (or Database → Hooks, depending on dashboard version) → confirm a "Before User
+   Created" hook is listed and **enabled**, pointing at `public.before_user_created_anonymous_only`.
+2. If it is missing or disabled, re-select it there (the function already exists; this only re-registers it)
+   before doing anything else.
+3. Only after that is confirmed: Authentication → Sign In / Providers → turn "Allow new user signups" back on.
+4. As a quick live check immediately after: a direct `supabase.auth.signUp({ email, password })` call with the
+   project's anon key should still fail (hook working); `supabase.auth.signInAnonymously()` should succeed.
+
+**Outstanding, blocked on the above:** the owner's requested live two-independent-anonymous-identity
+verification (auth, likes/unlikes, comment publishing, comment likes/unlikes, replies, optional display
+names, anonymous commenting, accurate counts, cross-user sync, reporting/blocking, account deletion, rate
+limiting, session persistence, traditional-signup rejection) and physical-iPhone-build verification cannot run
+until signups are re-enabled following the hook confirmation above, and until migration `0013` is approved and
+applied to the live project. Both are ready; neither has been done without that approval.
+
+**Verification completed without touching production**: `npx tsc --noEmit` clean; full `npx jest` 83/83
+suites, 1420/1420 tests passing; `backend-tests/` (real Postgres via PGlite, the actual migrations including
+the new one) 49/49 passing, including a dedicated regression test proving the `post_comments_page`/`profiles`
+privacy gaps are now closed; production bundle isolation check passed (89 files, 835 markers, unchanged).

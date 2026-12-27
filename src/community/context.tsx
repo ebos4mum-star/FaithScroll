@@ -30,7 +30,14 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ready, setReady] = useState(false);
   const [guidelinesOk, setGuidelinesOk] = useState(false);
-  const acceptGuidelines = useCallback(async () => { setGuidelinesOk(true); const { repo } = await getStores(); await repo.setPref('community.guidelines', String(GUIDELINES_VERSION)); }, []);
+  // Records acceptance both locally (instant, so the prompt never reappears needlessly) and on the server
+  // (the actual enforcement for publishing a comment/reply -- see src/community/supabase.ts acceptCommunityGuidelines).
+  const acceptGuidelines = useCallback(async () => {
+    setGuidelinesOk(true);
+    const { repo } = await getStores();
+    await repo.setPref('community.guidelines', String(GUIDELINES_VERSION));
+    await community.acceptCommunityGuidelines().catch(() => {});
+  }, [community]);
 
   const load = useCallback(async (c: CommunityService) => {
     const s = await c.getSession().catch(() => null);

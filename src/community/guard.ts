@@ -35,6 +35,17 @@ const HANDLE = /^[a-z0-9_]{3,24}$/;
 export function checkHandle(h: string): string | null {
   return HANDLE.test(h) ? null : 'Use 3–24 lowercase letters, numbers or underscores.';
 }
+/** Mirrors the server's reserved-name check in public.guard_profile() (supabase/migrations/0013). Null input
+    means "go back to Anonymous" and is always allowed. */
+const RESERVED_NAME = /^((faithscroll|admin|administrator|moderator)[0-9_]*|mod|support|staff|official|system|root|help|security)$/;
+export function checkNickname(n: string | null): string | null {
+  if (n === null) return null;
+  const t = cleanText(n);
+  if (t.length < 1 || t.length > 24) return 'Use 1–24 characters, or leave it blank to stay Anonymous.';
+  if (RESERVED_NAME.test(t.toLowerCase())) return 'That name is reserved. Please choose another.';
+  if (contentRisk(t) >= 2) return 'Please choose a different name.';
+  return null;
+}
 const REF = /^([1-3] )?[A-Za-z][A-Za-z ]+ [0-9]+(:[0-9]+([-–][0-9]+)?)?$/;
 export const isScriptureRef = (r: string) => REF.test(r.trim());
 
@@ -73,6 +84,7 @@ const MESSAGES: [RegExp, CommunityErrorCode, string][] = [
   [/reserved_handle/, 'invalid', 'That name is reserved. Please choose another handle.'],
   [/restricted/, 'restricted', 'Your account is currently restricted from posting.'],
   [/profile_required/, 'profile_required', 'Please finish setting up your profile first.'],
+  [/guidelines_required/, 'guidelines_required', 'Please accept the community guidelines first.'],
   [/not_authenticated|JWT|invalid_grant/i, 'not_authenticated', 'Please sign in to do that.'],
   [/blocked/, 'blocked', 'That isn’t available.'],
   [/not_found|PGRST116/, 'not_found', 'That is no longer available.'],

@@ -15,7 +15,8 @@ export function createDemoCommunity(): CommunityService {
   let profile: Profile | null = null;
   const listeners = new Set<(s: Session | null) => void>();
   const emit = () => listeners.forEach((l) => l(session));
-  const anon = (): Session => { session = { userId: 'demo-me', email: null, isAnonymous: true }; profile = profile ?? { id: 'demo-me', handle: `guest_${nid('g')}`, displayName: 'Guest', bio: '' }; emit(); return session; };
+  const anon = (): Session => { session = { userId: 'demo-me', email: null, isAnonymous: true }; profile = profile ?? { id: 'demo-me', handle: `guest_${nid('g')}`, displayName: 'Guest', bio: '', nickname: null }; emit(); return session; };
+  let guidelinesAccepted = false;
   /** Mirrors the real backend: any participating call establishes an anonymous identity on its own. */
   const me = () => session ?? anon();
 
@@ -34,12 +35,15 @@ export function createDemoCommunity(): CommunityService {
     ['demo-r3', [{ id: 'demo-p2', kind: 'encouragement', body: 'Rejoicing with you! What a gift.', scriptureRef: null, authorHandle: '', authorDisplay: 'Anonymous', createdAt: iso(500), isMine: false }]],
   ]);
   const likes = new Map<string, Set<string>>();
+  const commentLikes = new Map<string, Set<string>>();
   const comments = new Map<string, CommentNode[]>();
   const follows: FollowTarget[] = [];
   const blocked = new Set<string>();
   const notes: AppNotification[] = [];
   const view = (r: Req): WallRequest => ({ ...r, authorId: null, authorHandle: null, authorDisplay: 'Anonymous', isMine: !!session && r.owner === session.userId, prayedCount: prayed.get(r.id)?.size ?? 0, prayedByMe: !!session && !!prayed.get(r.id)?.has(session.userId), responseCount: responses.get(r.id)?.length ?? 0 });
   const guard = (kind: 'request' | 'comment' | 'response' | 'testimony', text: string) => { const c = checkText(kind, text); if (!c.ok) throw new CommunityError('invalid', c.message ?? 'Please check your text.'); };
+  const withOne = (c: CommentNode): CommentNode => ({ ...c, likeCount: commentLikes.get(c.id)?.size ?? 0, likedByMe: !!session && !!commentLikes.get(c.id)?.has(session.userId), replyCount: c.replies.length, replies: c.replies.map(withOne) });
+  const withLikeState = (l: CommentNode[]): CommentNode[] => l.map(withOne);
 
   const svc: CommunityService = {
     status: 'ready',
@@ -49,7 +53,9 @@ export function createDemoCommunity(): CommunityService {
     async signInWithPassword(email) { throw new CommunityError('invalid', 'This preview has no administrator account.'); void email; },
     async signOut() { session = null; profile = null; emit(); },
     async getMyProfile() { return profile; },
-    async saveProfile(p) { me(); profile = { id: 'demo-me', handle: p.handle, displayName: p.displayName, bio: p.bio }; return profile; },
+    async saveProfile(p) { me(); profile = { id: 'demo-me', handle: p.handle, displayName: p.displayName, bio: p.bio, nickname: profile?.nickname ?? null }; return profile; },
+    async setNickname(nickname) { me(); profile = profile ? { ...profile, nickname } : profile; return profile!; },
+    async acceptCommunityGuidelines() { me(); guidelinesAccepted = true; },
     async deleteAccount() { me(); for (const r of reqs.filter((x) => x.owner === 'demo-me')) reqs.splice(reqs.indexOf(r), 1); session = null; profile = null; emit(); },
     async listWall(filter, opts) {
       let list = [...reqs].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).filter((r) => !(r.owner && blocked.has(r.owner)));
@@ -76,11 +82,13 @@ export function createDemoCommunity(): CommunityService {
     },
     async catalogHeld() { return []; },
     async setLike(postId, liked) { const s = me(); const set = likes.get(postId) ?? new Set<string>(); liked ? set.add(s.userId) : set.delete(s.userId); likes.set(postId, set); },
-    async listComments(postId) { return comments.get(postId) ?? []; },
-    async listCommentsPage(postId, opts) { const all = comments.get(postId) ?? []; const start = opts?.after ? all.findIndex((c) => c.id === opts.after) + 1 : 0; const items = all.slice(start, start + (opts?.limit ?? 20)); return { items, next: start + items.length < all.length ? items[items.length - 1]?.id ?? null : null }; },
+    async setCommentLike(commentId, liked) { const s = me(); const set = commentLikes.get(commentId) ?? new Set<string>(); liked ? set.add(s.userId) : set.delete(s.userId); commentLikes.set(commentId, set); },
+    async listComments(postId) { return withLikeState(comments.get(postId) ?? []); },
+    async listCommentsPage(postId, opts) { const all = withLikeState(comments.get(postId) ?? []); const start = opts?.after ? all.findIndex((c) => c.id === opts.after) + 1 : 0; const items = all.slice(start, start + (opts?.limit ?? 20)); return { items, next: start + items.length < all.length ? items[items.length - 1]?.id ?? null : null }; },
     async addComment(postId, body, parentId) {
       const s = me(); guard('comment', body);
-      const node: CommentNode = { id: nid('demo-c'), parentId: parentId ?? null, authorId: s.userId, authorHandle: '', authorDisplay: 'Anonymous', body: body.trim(), createdAt: new Date().toISOString(), isMine: true, replies: [] };
+      if (!guidelinesAccepted) throw new CommunityError('guidelines_required', 'Please accept the community guidelines first.');
+      const node: CommentNode = { id: nid('demo-c'), parentId: parentId ?? null, authorId: s.userId, authorHandle: '', authorDisplay: profile?.nickname ?? 'Anonymous', body: body.trim(), createdAt: new Date().toISOString(), isMine: true, likeCount: 0, likedByMe: false, replyCount: 0, replies: [] };
       const list = comments.get(postId) ?? [];
       if (parentId) { const parent = list.find((c) => c.id === parentId); if (parent) parent.replies.push(node); } else list.push(node);
       comments.set(postId, list);

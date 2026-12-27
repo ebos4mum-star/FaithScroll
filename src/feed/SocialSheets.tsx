@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Alert } from '../ui/alert';
 import type { Post } from '../types';
-import type { CommentNode, CommunityService, ReportReason } from '../community/types';
+import { CommunityError, type CommentNode, type CommunityService, type ReportReason } from '../community/types';
 import { REPORT_REASONS } from '../community/types';
 import { checkText } from '../community/guard';
 import { confirmGuidelines } from '../community/guidelines';
@@ -11,6 +11,7 @@ import { useCommunity } from '../community/context';
 import { relatedPosts } from '../reco/engine';
 import { colors, lazyStyles, serif, radius, space, type } from '../theme';
 import { FadeIn, PressableScale } from '../ui/motion';
+import { Icon } from '../ui/Icon';
 
 const msg = (e: unknown) => String((e as Error)?.message ?? e);
 
@@ -91,8 +92,16 @@ export function RemoteCommentSheet({ post, community, onClose, onChanged }: { po
     if (!post) return;
     const c = checkText('comment', draft);
     if (!c.ok) { setErr(c.message ?? 'Please check your comment.'); return; }
+    const post1 = post;
     confirmGuidelines(guidelinesOk, acceptGuidelines, () => void (async () => {
-      try { setErr(null); await community.addComment(post.id, c.text, replyTo?.id); setDraft(''); setReplyTo(null); setInfo(c.willBeReviewed ? 'Thanks. Your comment will appear after a quick review.' : null); await load(post.id); onChanged(); } catch (e) { setErr(msg(e)); }
+      try { setErr(null); await community.addComment(post1.id, c.text, replyTo?.id); setDraft(''); setReplyTo(null); setInfo(c.willBeReviewed ? 'Thanks. Your comment will appear after a quick review.' : null); await load(post1.id); onChanged(); } catch (e) {
+        // The device's local "guidelines seen" flag can be stale (new install, cleared data, a different
+        // account) while the server is the actual authority -- if it rejects for that reason, re-show the
+        // guidelines and retry once accepted, instead of leaving the person stuck on a generic error.
+        if (e instanceof CommunityError && e.code === 'guidelines_required') {
+          confirmGuidelines(false, acceptGuidelines, () => void community.addComment(post1.id, c.text, replyTo?.id).then(() => { setDraft(''); setReplyTo(null); return load(post1.id); }).then(onChanged).catch((e2) => setErr(msg(e2))));
+        } else setErr(msg(e));
+      }
     })());
   };
   const del = async (id: string) => { try { await community.deleteComment(id); if (post) await load(post.id); onChanged(); } catch (e) { setErr(msg(e)); } };
@@ -100,11 +109,26 @@ export function RemoteCommentSheet({ post, community, onClose, onChanged }: { po
     { text: 'Cancel', style: 'cancel' },
     { text: 'Block', style: 'destructive', onPress: () => void community.blockCommentAuthor(c.id).then(() => post && load(post.id)).then(() => setInfo('Blocked.')).catch((e) => setErr(msg(e))) },
   ]);
+  const patch = (id: string, fn: (c: CommentNode) => CommentNode): void => {
+    const go = (l: CommentNode[]): CommentNode[] => l.map((c) => (c.id === id ? fn(c) : c.replies.length ? { ...c, replies: go(c.replies) } : c));
+    setList((cur) => (cur ? go(cur) : cur));
+  };
+  // Liking a comment never requires guidelines acceptance (same as liking the reel itself); optimistic with
+  // rollback so a failed backend write is never shown as a like that was not actually saved.
+  const toggleLike = (c: CommentNode) => {
+    const liked = !c.likedByMe;
+    patch(c.id, (x) => ({ ...x, likedByMe: liked, likeCount: Math.max(0, x.likeCount + (liked ? 1 : -1)) }));
+    community.setCommentLike(c.id, liked).catch(() => { patch(c.id, (x) => ({ ...x, likedByMe: !liked, likeCount: Math.max(0, x.likeCount + (liked ? -1 : 1)) })); setErr("Couldn't save your like. Check your connection and try again."); });
+  };
   const one = (c: CommentNode, reply = false) => (
     <View key={c.id} style={[s.comment, reply && { marginLeft: space.lg }]}>
       <Text style={s.who}>{c.isMine ? 'You' : c.authorDisplay}</Text>
       <Text style={s.body}>{c.body}</Text>
       <View style={s.inline}>
+        <Pressable onPress={() => toggleLike(c)} style={s.likeRow} accessibilityRole="button" accessibilityLabel={c.likedByMe ? 'Unlike comment' : 'Like comment'} accessibilityState={{ selected: c.likedByMe }}>
+          <Icon name="like" size={14} filled={c.likedByMe} color={c.likedByMe ? colors.gold : colors.textDim} />
+          {c.likeCount > 0 && <Text style={[s.link, c.likedByMe && s.linkOn]}>{c.likeCount}</Text>}
+        </Pressable>
         {!reply && <Pressable onPress={() => setReplyTo(c)} accessibilityRole="button" accessibilityLabel="Reply"><Text style={s.link}>Reply</Text></Pressable>}
         {c.isMine && <Pressable onPress={() => void del(c.id)} accessibilityRole="button" accessibilityLabel="Delete comment"><Text style={s.link}>Delete</Text></Pressable>}
         {!c.isMine && <Pressable onPress={() => confirmGuidelines(guidelinesOk, acceptGuidelines, () => void community.report({ type: 'comment', id: c.id }, 'other').then(() => setInfo('Reported. Thank you.')).catch((e) => setErr(msg(e))))} accessibilityRole="button" accessibilityLabel="Report comment"><Text style={s.link}>Report</Text></Pressable>}
@@ -144,6 +168,8 @@ const s = lazyStyles(() => StyleSheet.create({
   body: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 24, marginTop: space.xs },
   inline: { flexDirection: 'row', gap: space.lg, marginTop: space.xs },
   link: { color: colors.textDim, fontSize: type.caption, fontWeight: '600', paddingVertical: space.sm },
+  linkOn: { color: colors.gold },
+  likeRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingVertical: space.sm },
   compose: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.xl, paddingTop: space.sm, alignItems: 'flex-end' },
   input: { flex: 1, color: colors.text, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 48, maxHeight: 110 },
   send: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: space.xl, minHeight: 48, justifyContent: 'center' },
