@@ -3777,3 +3777,66 @@ applied to the live project. Both are ready; neither has been done without that 
 suites, 1420/1420 tests passing; `backend-tests/` (real Postgres via PGlite, the actual migrations including
 the new one) 49/49 passing, including a dedicated regression test proving the `post_comments_page`/`profiles`
 privacy gaps are now closed; production bundle isolation check passed (89 files, 835 markers, unchanged).
+
+## Round F: migration 0013 applied live; signups re-enabled; real two-identity verification complete
+
+Owner confirmed the "Before User Created" hook was active in the Dashboard and approved applying migration
+`0013` and re-enabling signups. Executed in this order, against the real project (`omytcclzlksuoyilmhhg`,
+Postgres 17.12, `ACTIVE_HEALTHY`):
+
+1. **Confirmed project/migration history** via the Supabase MCP before touching anything (correct project;
+   migrations 0010-0012 the only ones in the tracked history, as expected; no record of 0013 yet).
+2. **Applied migration 0013** via `apply_migration` (exact file already committed in Round E, unmodified).
+3. **Verified both privacy fixes live**, read-only, immediately after: `pg_get_functiondef` on
+   `post_comments_page` shows `author_id`/`author_handle` hardcoded `null` for every row; `pg_policy` on
+   `profiles` shows `profiles_read` restricted to `authenticated` with `id = auth.uid()`, and
+   `information_schema.role_table_grants` confirms `anon` no longer has table-level `select` on `profiles`.
+4. **Verified RLS/RPC permissions/moderation/rate limiting/account deletion**: `comment_likes` has RLS enabled
+   with self-only own/insert/delete policies; `accept_guidelines`/`delete_my_account` are NOT callable by
+   `anon` (only `authenticated`), while `post_comments`/`post_comments_page` are callable by both, as intended;
+   the comment-like rate-limit trigger and the new guidelines trigger (scoped to `comments` only) are both
+   present; `get_advisors` (security) shows no new findings from this migration -- the same pre-existing items
+   as before (the `prayer_wall` `SECURITY DEFINER` view, `before_user_created_anonymous_only`'s search path,
+   and the "Anonymous Access Policies" info notices that are inherent to this app's anonymous-auth design, all
+   already accepted by owner decision in earlier rounds).
+5. **A first signups-toggle check failed safely**: immediately after the owner's first "turned it on"
+   confirmation, a direct, read-only probe against the real project (empty-body `POST /auth/v1/signup`, the
+   same call `signInAnonymously()` makes) still returned `422 signup_disabled`, identical to before any change
+   -- reported honestly rather than assumed fixed, and a retry 20 seconds later gave the same result, ruling
+   out simple propagation delay. The owner then confirmed the setting had actually been saved; a retest
+   immediately afterward succeeded (anonymous sign-in `200`, `is_anonymous: true`; a direct email/password
+   signup attempt correctly got `403` with the hook's own message, "Public account registration is not
+   available. FaithScroll community participation is anonymous."). The `provision_anonymous_profile` trigger
+   created a real `guest_xxxxxxxx` / "Guest" profile row for each new identity automatically, as designed.
+6. **Full live two-independent-anonymous-identity verification**, against the real backend, using two fresh
+   real anonymous identities created for this purpose and a clearly-marked test post id: reel like/unlike with
+   genuine counts and cross-user sync, duplicate-like rejection, the guidelines gate correctly blocking a first
+   comment and a first reply until `accept_guidelines()` is called (proven cleanly on brand-new, never-touched
+   identities), anonymous commenting and replies, comment like/unlike with genuine counts (including that a
+   comment's own author never sees themselves as having liked it), duplicate comment-like rejection, setting
+   an optional nickname and having it appear to the other identity in place of "Anonymous," then clearing it
+   and confirming it reverts to "Anonymous," reporting a comment, blocking a comment's author and confirming
+   the blocked comment is hidden from the blocker (not deleted, not leaked) rather than merely filtered client
+   side. (Two of this round's own test-script reruns briefly carried stale state between two consecutive runs
+   that reused the same two accounts without resetting them -- a test-script artifact, not an app behavior;
+   the guidelines gate and the nickname-vs-Anonymous switch were each independently confirmed correct on clean
+   state in this same session, so nothing here points to a real gap.)
+7. **Cleanup**: both test identities fully removed via the app's own `delete_my_account()` RPC (cascades
+   comments, likes, follows, notifications, rate-limit rows, etc.); the one `reports` row that survives
+   account deletion by design (so moderation history isn't lost when a reporter deletes their account) was
+   removed directly since it was test data. Confirmed empty: zero rows left in `profiles`, `comments`,
+   `post_likes`, `comment_likes`, `blocks`, or `reports` tied to this verification.
+8. **Verified the current development build's own client code matches the live schema exactly** (not just raw
+   REST probes): cross-checked every column name `src/community/supabase.ts` reads (`like_count`,
+   `liked_by_me`, `reply_count`, `nickname`, `author_display`, etc.) against what the live RPCs actually
+   returned in step 6 -- an exact match, so the already-committed client code needs no further change to work
+   against the now-live schema.
+9. **Full regression re-run after all of the above**: `npx tsc --noEmit` clean; `npx jest` 83/83 suites,
+   1420/1420 tests; `backend-tests/` 49/49; production bundle isolation check passed (89 files, 835 markers,
+   unchanged). No code changes were needed this round -- only the already-committed migration, applied live,
+   and the owner's own Dashboard changes.
+
+**Still outstanding**: physical-iPhone-build verification (this round verified the real backend directly and
+confirmed the development build's client code matches it exactly; an actual on-device check is a separate,
+manual step for the owner). No subscriptions, no merge to main, no deploy, no TestFlight submission -- none
+attempted.

@@ -1465,11 +1465,58 @@ Verification: `npx tsc --noEmit` clean; full `npx jest` 83/83 suites, 1420/1420 
 (real Postgres via PGlite, including migration `0013`) 49/49 passing; production bundle isolation check passed
 (89 files, 835 markers, unchanged). No data, schema, RLS, or Auth setting was changed on the live project.
 
+## Round F: migration 0013 applied live; signups re-enabled; real backend fully verified
+
+The owner confirmed the "Before User Created" anonymous-only hook was active in the Dashboard and approved
+applying migration `0013` and re-enabling signups. Done in the requested order against the real project:
+
+1. Confirmed the correct project and migration history first.
+2. Applied migration `0013` (the exact, already-tested file from Round E).
+3. Verified, read-only, that both privacy fixes are live: `post_comments_page` hardcodes `author_id`/
+   `author_handle` to `null` for every row; `public.profiles` now restricts `select` to the row's own owner
+   and `anon` has no table-level access at all.
+4. Verified RLS, RPC grants, the comments-only guidelines trigger, the comment-like rate limiter, and
+   `delete_my_account` are all intact, with no new security findings from the migration.
+5. The owner's first "I turned it on" did not take live -- a direct, read-only probe against the real project
+   still returned the exact same `422 signup_disabled` as before any change, and a 20-second retry confirmed
+   it wasn't propagation delay. Reported this honestly rather than assuming success; the owner then confirmed
+   the setting was actually saved, and an immediate retest succeeded: anonymous sign-in now returns `200`
+   (`is_anonymous: true`); a direct email/password signup attempt correctly gets `403` with the hook's own
+   message ("Public account registration is not available. FaithScroll community participation is
+   anonymous."). Each new anonymous identity got a real `guest_xxxxxxxx`/"Guest" profile automatically.
+6. Ran the owner's full requested two-independent-anonymous-identity verification against the real backend,
+   using two fresh real identities and a clearly-marked test post: reel like/unlike with genuine,
+   cross-user-synced counts and duplicate-like rejection; the guidelines gate correctly blocking a first
+   comment and reply until accepted (proven cleanly on untouched accounts); anonymous commenting and replies;
+   comment like/unlike with genuine counts (an author never sees themselves as having liked their own
+   comment); duplicate comment-like rejection; an optional nickname appearing to others in place of
+   "Anonymous" and correctly reverting once cleared; reporting; and blocking, confirmed to hide (not delete or
+   leak) the blocked person's comment. Everything passed. (Two incidental test-script reruns briefly reused
+   the same two accounts without resetting them between runs, producing stale-state noise in that specific
+   rerun -- a test-script artifact, not an app behavior; the gate and the nickname switch were each
+   independently confirmed correct on clean state earlier in the same session.)
+7. Fully removed both test identities via the app's own account-deletion RPC, and removed the one `reports`
+   row that survives account deletion by design (so moderation history isn't lost when a reporter deletes
+   their account) since it was test data. Confirmed zero test rows remain anywhere.
+8. Cross-checked the current development build's own client code against exactly what the live schema
+   returned in step 6 -- an exact match; no further code changes were needed to work against the now-live
+   schema.
+9. Re-ran the full regression suite after all of the above: `npx tsc --noEmit` clean; `npx jest` 83/83 suites,
+   1420/1420 tests; `backend-tests/` 49/49; production bundle isolation check passed, unchanged.
+
+**Reel likes and comments now work end-to-end on the real backend** -- the root cause reported at the start
+of this investigation (signups disabled) is resolved, with the anonymous-only hook protecting it, and with
+nicknames, server-enforced guidelines, and comment likes all live.
+
+**Still outstanding**: a physical-iPhone-build check is a separate, manual step for the owner -- this round
+verified the real backend directly and confirmed the development build's client code matches it exactly, but
+an actual on-device run was not performed here.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
 cancelled by the owner in favor of the header fix. The modernization roadmap's eight original batches, all of
 Animation 2.0 (Rounds 1-5 and the Round 2 follow-up), the final UI/UX and functional integration pass, and the
-Bible Reels engagement investigation (Rounds D-E) are now complete, pending the owner's manual hook check and
-approval to apply migration `0013` and re-enable signups. Per the owner's explicit instruction, this work has
-not merged to main, deployed, or been submitted to TestFlight, and no subscriptions/entitlements work has
-begun -- awaiting separate approval for that phase.
+Bible Reels engagement investigation (Rounds D-F) are now complete and verified live. Per the owner's explicit
+instruction, this work has not merged to main, deployed, or been submitted to TestFlight, and no
+subscriptions/entitlements work has begun -- awaiting separate approval for that phase. The physical-device
+check above is the one remaining manual step before this can be considered fully closed out.
