@@ -137,7 +137,7 @@ function PostPageImpl(p: Props) {
 
       {/* Right-side Reels action rail: a true floating overlay, kept clear of the bottom safe edge. */}
       <Animated.View style={[styles.rail, { bottom: bottomSafeEdge + 130 }, emphasisStyle]} pointerEvents="box-none">
-        <Action icon="like" filled={p.liked} on={p.liked} count={p.likeCount} label="Like" onPress={p.onLike} hint="Your like is private to this device unless you are signed in to a community account" />
+        <Action icon="like" filled={p.liked} on={p.liked} count={p.likeCount} label="Like" onPress={p.onLike} hint="Liking quietly establishes a private, anonymous community identity on first use" />
         <Action icon="comment" count={p.commentCount} label="Comment" onPress={p.onComment} hint="Open comments" />
         <Action icon="save" filled={p.saved} on={p.saved} label={p.saved ? 'Saved' : 'Save'} onPress={p.onSave} hint="Stored on this device only" />
         <Action icon="share" label="Share" onPress={p.onShare} />
@@ -227,6 +227,14 @@ function Burst({ color }: { color: string }) {
  *  above), and adds a brief particle burst for the Like action specifically -- Save gets the pop alone, read as
  *  its own "ribbon" motion since a bookmark filling in doesn't carry the same "count went up" implication a
  *  heart does. */
+/** 1,200 → "1.2K", 12,500 → "12.5K", 1,000,000 → "1M" — truncates (not rounds) to match common feed conventions. */
+export function formatCount(n: number): string {
+  if (n < 1000) return String(n);
+  const [div, suffix] = n < 1_000_000 ? [1000, 'K'] : [1_000_000, 'M'];
+  const v = Math.floor((n / div) * 10) / 10;
+  return (Number.isInteger(v) ? String(v) : v.toFixed(1)) + suffix;
+}
+
 function Action(a: { count?: number; icon: IconName; filled?: boolean; label: string; on?: boolean; hint?: string; onPress: () => void }) {
   const reduced = useReducedMotion();
   const wasOn = useRef(a.on);
@@ -253,7 +261,7 @@ function Action(a: { count?: number; icon: IconName; filled?: boolean; label: st
           <Icon name={a.icon} size={26} color={a.on ? BRIGHT_GOLD : '#FFFFFF'} filled={a.filled} />
         </Animated.View>
       </View>
-      <Text style={styles.railCap} numberOfLines={1}>{a.count !== undefined && a.count > 0 ? String(a.count) : a.label}</Text>
+      <Text style={styles.railCap} numberOfLines={1}>{a.count !== undefined && a.count > 0 ? formatCount(a.count) : a.label}</Text>
     </PressableScale>
   );
 }

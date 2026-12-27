@@ -369,8 +369,15 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
     // A like syncs to the community backend whenever it is configured; praying for someone, posting, liking,
     // commenting or following quietly establishes a private anonymous identity on its own (no sign-in needed).
     if (patch.liked !== undefined && community.status === 'ready') {
-      setEngagement((e) => { const cur = e[post.id]; return cur ? { ...e, [post.id]: { ...cur, likedByMe: !!patch.liked, likes: Math.max(0, cur.likes + (patch.liked ? 1 : -1)) } } : e; });
-      community.setLike(post.id, !!patch.liked).catch(() => {});
+      const liked = !!patch.liked;
+      setEngagement((e) => { const cur = e[post.id]; return cur ? { ...e, [post.id]: { ...cur, likedByMe: liked, likes: Math.max(0, cur.likes + (liked ? 1 : -1)) } } : e; });
+      community.setLike(post.id, liked).catch(() => {
+        // The backend write failed (offline, rejected, etc.): undo the optimistic count/flag so the displayed
+        // total never claims a like that was not actually saved, and tell the person so they can retry.
+        setEngagement((e) => { const cur = e[post.id]; return cur ? { ...e, [post.id]: { ...cur, likedByMe: !liked, likes: Math.max(0, cur.likes + (liked ? -1 : 1)) } } : e; });
+        setShareNote("Couldn't save your like. Check your connection and try again.");
+        setTimeout(() => setShareNote(null), 2500);
+      });
     }
     await repo.current?.setUserState(post.id, patch).catch(() => {});
   }, [community]);
