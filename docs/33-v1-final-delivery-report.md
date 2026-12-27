@@ -1383,10 +1383,46 @@ every prior Animation 2.0 round.
 **Final git checkpoint**: `ace4b9d` on `claude/beautiful-einstein-hetdn8`, pushed; local and remote hashes
 confirmed matching.
 
+## Round D: Bible Reels engagement -- investigation and fix
+
+The owner reported reel likes/comments not working on a physical iPhone. Investigated the real backend
+directly (Supabase MCP against the live project `omytcclzlksuoyilmhhg`) rather than assuming simulator tests
+proved the backend worked.
+
+**Root cause (infrastructure, not app code):** the live project's "Allow new user signups" Auth setting is
+OFF, so `signInAnonymously()` -- which every engagement write calls on first use -- is rejected with `422
+Signups not allowed for this instance`. `docs/21` already records this was turned off after a prior test round
+and never re-enabled; this is exactly what breaks on a fresh physical-device install. Guest reads (like/comment
+counts, comment lists) were confirmed working correctly against real data; schema, RLS and advisors were
+re-verified live and are all correct. Re-enabling this setting is a production Auth/security-policy change, so
+it was not changed here -- see "Decisions needed" below.
+
+**App-side defects found and fixed (no schema or infra change):**
+- P1 `src/feed/FeedScreen.tsx` -- a failed like write was silently discarded with no rollback of the optimistic
+  count/flag; the UI could show a like that was never saved. Fixed: rolls back on failure and shows a brief
+  error toast. Comment posting already surfaced errors correctly; no fix needed.
+- P2 `src/feed/PostPage.tsx` -- like/comment counts rendered as raw numbers instead of the required compact
+  format (1.2K/12.5K/1M). Added `formatCount()` with a dedicated test.
+- P2 `src/feed/PostPage.tsx` -- the Like button's accessibility hint described the superseded email/OTP design
+  ("unless you are signed in to a community account"); corrected to match the app's actual silent
+  anonymous-identity behavior, consistent with the wording used elsewhere in the app.
+
+**Functional gap, not built:** "Users can like comments" has no implementation (no table, RPC, or UI). Doing so
+needs a new production schema migration, which requires the owner's approval before it is made.
+
+**Verification**: `npx tsc --noEmit` clean; full `npx jest` 83/83 suites, 1418/1418 tests passing; production
+bundle isolation check passed (89 files, 835 markers, unchanged). No data, schema, RLS, or Auth setting was
+changed on the live Supabase project.
+
+**Decisions needed from the owner before reel engagement works end-to-end on a device:**
+1. Re-enable "Allow new user signups" on the live Supabase project (Dashboard → Authentication → Sign In /
+   Providers) -- this is the actual fix for what was reported; nothing in this codebase can do it for you.
+2. Whether to build "like a comment" (new migration + RPC + UI) now, or leave it for a later round.
+
 ## Next step
 TestFlight feedback remains the plan's final, explicitly deferred phase. The Home redesign remains explicitly
 cancelled by the owner in favor of the header fix. The modernization roadmap's eight original batches, all of
-Animation 2.0 (Rounds 1-5 and the Round 2 follow-up), and this final UI/UX and functional integration pass are
-now complete, pending the owner's review. Per the owner's explicit instruction, this work has not merged to
-main, deployed, or been submitted to TestFlight, and no subscriptions/entitlements work has begun -- awaiting
-separate approval for that phase.
+Animation 2.0 (Rounds 1-5 and the Round 2 follow-up), the final UI/UX and functional integration pass, and this
+Bible Reels engagement investigation are now complete, pending the owner's review and the two decisions above.
+Per the owner's explicit instruction, this work has not merged to main, deployed, or been submitted to
+TestFlight, and no subscriptions/entitlements work has begun -- awaiting separate approval for that phase.

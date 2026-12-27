@@ -3655,3 +3655,54 @@ verification were not performed this session (simulator-only, as in every prior 
 One git checkpoint (`ace4b9d`) on `claude/beautiful-einstein-hetdn8`, pushed, hash confirmed matching `origin`.
 Per the owner's explicit instruction, this pass stops here: no subscriptions/entitlements work, no merge to
 main, no deploy, no TestFlight submission. Waiting for approval before subscriptions and entitlements.
+
+## Round D: Bible Reels engagement investigation (physical-device report)
+
+The owner reported that reel likes and comments did not work as expected on a physical iPhone. Investigated
+the real backend directly (Supabase MCP connected to the live project `omytcclzlksuoyilmhhg`, status
+`ACTIVE_HEALTHY`, not paused) rather than assuming the simulator's passing tests meant the backend worked, per
+the owner's explicit instruction.
+
+**Root cause -- not an app bug.** `.env` has real `EXPO_PUBLIC_SUPABASE_URL`/`ANON_KEY` values (so the build is
+not running on `nullCommunity`). Calling the live project's `signInAnonymously()` with the app's own anon key
+returns `422 Signups not allowed for this instance`. Every write path (like, comment, reply, follow, prayer,
+report, block) calls this the first time someone engages (`SupabaseCommunity.uid()` in
+`src/community/supabase.ts`), so on a fresh physical-device install -- which has no existing session -- every
+engagement action fails immediately. This matches `docs/21`'s own record: "Allow new user signups" was turned
+back OFF after the prior test round and was never turned back on before this physical-device test. Guest
+*reads* were confirmed still working correctly against the real project (`post_engagement`, `post_comments`,
+`post_comments_page` RPCs all return real, non-fabricated data for a guest with no session), so browsing and
+comment/like counts display correctly -- only writes are blocked by this one project-level Auth setting.
+Schema, RLS, and advisors were also re-verified live: migrations are applied, RLS is on everywhere, and the
+only advisor findings are the ones already accepted by design in migration `0008`/`docs/12`. This setting is a
+production Auth security-policy change (and is explicitly called out in `docs/21` as something only the owner
+re-enables before launch), so it was not changed here -- see the consolidated report for the approval ask.
+
+**Genuine app-side defects found and fixed while investigating (client only, no schema/infra change):**
+- P1 -- `src/feed/FeedScreen.tsx`'s `patchState`: a Reel like optimistically updated the displayed like count
+  and "liked by me" state, then called the real backend and silently discarded any failure
+  (`.catch(() => {})`), with no rollback. Combined with the root cause above, this meant a physical-device user
+  saw the heart fill and the count go up even though nothing was saved -- the opposite of "reconcile failed
+  backend operations." Fixed: a failed backend write now rolls back the optimistic count/flag and shows a brief
+  toast ("Couldn't save your like. Check your connection and try again.") using the screen's existing toast
+  element. Comment posting was separately confirmed to already surface errors correctly via `SocialSheets.tsx`
+  -- no fix needed there.
+- P2 -- `src/feed/PostPage.tsx`: like/comment counts were rendered as raw numbers (`String(a.count)`), not the
+  brief's required compact format (1,200 → "1.2K", 12,500 → "12.5K", 1,000,000 → "1M"). Added `formatCount()`
+  and a dedicated test (`__tests__/engagementCount.test.ts`).
+- P2 -- `src/feed/PostPage.tsx`: the Like button's accessibility hint still said "Your like is private to this
+  device unless you are signed in to a community account" -- leftover copy from the superseded email/OTP
+  design. The app has used silent anonymous-identity creation for every write since the Round B redesign
+  (`docs/21`), so this actively misstated how the feature works. Corrected to match the wording already used
+  consistently elsewhere (`src/feed/SocialSheets.tsx`, `src/community/guidelines.ts`).
+
+**Functional gap identified, not built:** "Users can like comments" (brief's Reel Comments requirement #6) has
+no implementation anywhere -- no `comment_likes` table, no RPC, no UI. Building it requires a new production
+schema migration, which the brief's own scope restrictions require approval for before making. Flagged for the
+owner in the consolidated report rather than built unilaterally.
+
+**Verification**: `npx tsc --noEmit` clean project-wide; full `npx jest` 83/83 suites, 1418/1418 tests passing
+(4 new tests added for `formatCount`); production bundle isolation check passed (89 files, 835 markers,
+unchanged). No schema, RLS, or Auth setting was changed on the live project. No personal or test data was left
+behind (all live-project checks this round were read-only against real data plus one guest-only anonymous
+sign-in attempt that was rejected before creating any session).
