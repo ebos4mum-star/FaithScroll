@@ -33,6 +33,8 @@ import { loadPrefs, savePrefs, interestOptions, LANGUAGES, DEFAULT_PREFS, type P
 import { buildLibraryBackup, parseLibraryBackup } from '../library/backup';
 import type { DayProgress, ReflectionRecord, ViewRecord } from '../db/library';
 import { CapsuleHome } from '../capsule/CapsuleScreens';
+import { ProtectedGate } from '../pin/ProtectedGate';
+import { PrivacyPinScreen } from '../pin/PrivacyPinSettings';
 import { AccountScreen } from './AccountScreen';
 import { AboutScreen } from './AboutScreen';
 import { SupportScreen } from './SupportScreen';
@@ -48,7 +50,7 @@ import { FadeIn, PressableScale } from '../ui/motion';
 import { Column } from '../feed/Publication';
 import { colors, lazyStyles, serif, space, type, radius } from '../theme';
 
-type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support' | 'notifications' | 'guidelines' | 'safety' | 'privacy' | 'terms' | 'contact' | 'about';
+type View_ = 'menu' | 'notes' | 'saved' | 'prayers' | 'history' | 'daily' | 'reflections' | 'settings' | 'data' | 'account' | 'support' | 'notifications' | 'guidelines' | 'safety' | 'privacy' | 'terms' | 'contact' | 'about' | 'pinLock';
 const MENU: [View_, string, string, IconName][] = [
   ['history', 'Viewing history', 'Used for on-device suggestions only', 'history'],
   ['notifications', 'Notifications', 'Replies, prayers and moderator notices (in-app only)', 'bell'],
@@ -58,6 +60,7 @@ const MENU: [View_, string, string, IconName][] = [
   ['terms', 'Terms of use', 'Draft, pending owner approval', 'help'],
   ['contact', 'Contact & appeals', 'Reach us, request removal, appeal a decision', 'help'],
   ['account', 'Community settings', 'Your anonymous identity for the Prayer Wall, comments and following', 'profile'],
+  ['pinLock', 'Privacy & PIN', 'Protect your prayers, reflections, notes and Time Capsule with a PIN', 'shield'],
   ['about', 'About this version', 'What works differently on this device', 'help'],
   ['support', 'Support FaithScroll', 'Optional and voluntary — not active yet', 'like'],
   ['settings', 'Appearance & preferences', 'Appearance, interests, language, trivia, video providers', 'settings'],
@@ -65,7 +68,7 @@ const MENU: [View_, string, string, IconName][] = [
 ];
 
 const GROUPS: [string, View_[]][] = [
-  ['Your device', ['settings', 'data', 'history']],
+  ['Your device', ['pinLock', 'settings', 'data', 'history']],
   ['Community', ['account', 'notifications', 'guidelines']],
   ['Privacy, help and legal', ['privacy', 'safety', 'terms', 'contact', 'about']],
   ['Support', ['support']],
@@ -90,6 +93,7 @@ export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPraye
   if (view === 'about') return <Sub title="About this version" back={() => setView('menu')} pinned><AboutScreen onReplayOnboarding={onReplayOnboarding ? () => { onReplayOnboarding(); onClose(); } : undefined} /></Sub>;
   if (view === 'support') return <Sub title="Support FaithScroll" back={() => setView('menu')} pinned><SupportScreen /></Sub>;
   if (view === 'account') return <Sub title="Community settings" back={() => setView('menu')} pinned><AccountScreen onOpenPrayerWall={onOpenPrayerWall} /></Sub>;
+  if (view === 'pinLock') return <Sub title="Privacy & PIN" back={() => setView('menu')} pinned><PrivacyPinScreen /></Sub>;
   if (view === 'menu') {
     return (
       <View style={{ flex: 1 }}>
@@ -130,7 +134,7 @@ export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPraye
   if (!stores) return <Sub title="Loading" back={back}><Empty text="Opening your library…" /></Sub>;
   if (view === 'history') return <History stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} />;
   if (view === 'settings') return <Settings stores={stores} posts={posts} muted={muted} onMutedChange={onMutedChange} onPrefsChanged={onPrefsChanged} back={back} />;
-  return <Data stores={stores} back={back} />;
+  return <ProtectedGate><Data stores={stores} back={back} /></ProtectedGate>;
 }
 
 /** `pinned`: this sub-page is itself part of Settings (its own menu root, "Community settings", notifications,
@@ -449,7 +453,7 @@ export function SavedScreen({ active = true, onClose, onOpenPost, onOpenEncourag
           <CollectionOpen>
             <SubCtx.Provider value={{ label: 'Library', bare: true }}>
               {seg === 'stories' && <Saved key="s" stores={stores} posts={posts} onOpenPost={onOpenPost} back={goBack} />}
-              {seg === 'prayers' && <SavedPrayers key="p" stores={stores} posts={posts} onOpenPost={onOpenPost} back={goBack} />}
+              {seg === 'prayers' && <ProtectedGate><SavedPrayers key="p" stores={stores} posts={posts} onOpenPost={onOpenPost} back={goBack} /></ProtectedGate>}
               {seg === 'encouragement' && (counts[2] === 0
                 ? <LibraryEmpty art={<EmptyHeartGlow />} title="Keep what lifts you." text="Tap Save under any encouragement card in For Your Heart and it will appear here." />
                 : <SavedEncouragementList key="h" stores={stores} onOpenCard={(topicId, cardId) => onOpenEncouragement?.(topicId, cardId)} />)}
@@ -577,8 +581,8 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
   const openStop = (i: number) => { setStopIndex(i); setView('stop'); };
   const reduced = useReducedMotion();
   if (view !== 'home' && !stores) return <Empty text="Opening your library…" />;
-  if (view === 'reflections' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Reflections stores={stores} name={name} posts={posts} onOpenPost={onOpenPost} back={back} /></SubCtx.Provider>;
-  if (view === 'prayers' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><SavedPrayers stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} /></SubCtx.Provider>;
+  if (view === 'reflections' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><ProtectedGate><Reflections stores={stores} name={name} posts={posts} onOpenPost={onOpenPost} back={back} /></ProtectedGate></SubCtx.Provider>;
+  if (view === 'prayers' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><ProtectedGate><SavedPrayers stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} /></ProtectedGate></SubCtx.Provider>;
   if (view === 'history' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><DailyHistory stores={stores} name={name} back={back} /></SubCtx.Provider>;
   {/* Round 4: a coordinated fade (FadeIn) on the two sub-views this tab itself controls when leaving Home --
       the "walkthrough" list and the "journey" detail it opens into -- so stepping from a Spiritual Companion
@@ -589,7 +593,7 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
   if (view === 'stop' && stores && journeyId) return <Page><Column><StopView stores={stores} posts={posts} journeyId={journeyId} stopIndex={stopIndex} onOpenPost={onOpenPost} onChangeStop={setStopIndex} onComplete={() => { setBump((n) => n + 1); onChanged?.(); }} back={() => setView('journey')} /></Column></Page>;
   if (view === 'passport' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="My Biblical Passport" back={back}><Passport stores={stores} posts={posts} onOpenPost={onOpenPost} /></Sub></SubCtx.Provider>;
   if (view === 'achievements' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Achievements" back={back}><Achievements stores={stores} /></Sub></SubCtx.Provider>;
-  if (view === 'capsule' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Spiritual Time Capsule" back={back}><CapsuleHome stores={stores} /></Sub></SubCtx.Provider>;
+  if (view === 'capsule' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Spiritual Time Capsule" back={back}><ProtectedGate><CapsuleHome stores={stores} /></ProtectedGate></Sub></SubCtx.Provider>;
   const rows: [JView, string, string, IconName, number][] = [
     ['reflections', 'Personal reflections', 'Your own words, only on this device', 'reflect', counts.reflections],
     ['prayers', 'Prayer history', 'Prayers you kept and wrote', 'prayer', counts.prayers],

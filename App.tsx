@@ -19,6 +19,8 @@ import { colors, lazyStyles, serif, setScheme, space, type, radius } from './src
 import { primaryOf, session } from './src/state/session';
 import { handleBack } from './src/state/back';
 import { CommunityProvider } from './src/community/context';
+import { PinProvider } from './src/pin/PinContext';
+import { AppLockCover } from './src/pin/ProtectedGate';
 import { IS_PREVIEW } from './src/web/preview';
 import { initialRoute, isWeb, useBrowserNav } from './src/web/useBrowserNav';
 import { checkOnlineNow, useOnline } from './src/web/useOnline';
@@ -56,7 +58,10 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <CommunityProvider>
-        <Shell key={scheme} scheme={scheme} onAppearance={setAppearance} />
+        <PinProvider>
+          <Shell key={scheme} scheme={scheme} onAppearance={setAppearance} />
+          <AppLockCover />
+        </PinProvider>
       </CommunityProvider>
     </SafeAreaProvider>
   );

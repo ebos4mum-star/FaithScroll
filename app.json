@@ -115,7 +115,13 @@
           }
         }
       ],
-      "expo-video"
+      "expo-video",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use Face ID to unlock your private space in FaithScroll."
+        }
+      ]
     ]
   }
 }

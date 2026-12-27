@@ -4,6 +4,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { capsuleClearance } from '../ui/FloatingTabBar';
 import { BibleScreen } from './BibleScreen';
 import { NotesScreen } from '../notes/NotesScreen';
+import { ProtectedGate } from '../pin/ProtectedGate';
 import { bookIndex } from './books';
 import { getPassage } from './bible';
 import { parseRef } from './ref';
@@ -48,7 +49,7 @@ export function BibleHub({ request, onRequestConsumed, active, onPrefsChanged, o
       )}
       <FadeIn k={seg} style={{ flex: 1 }}>
         {seg === 'read' && <BibleScreen request={req} onRequestConsumed={() => { setReq(null); onRequestConsumed?.(); }} active={active} onPrefsChanged={onPrefsChanged} onDepth={setDeep} posts={posts} onOpenPost={onOpenPost} onOpenJourney={onOpenJourney} />}
-        {seg === 'notes' && <NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} onExperience={onExperience} />}
+        {seg === 'notes' && <ProtectedGate><NotesScreen onOpenPost={onOpenPost} refreshKey={notesVersion} onExperience={onExperience} /></ProtectedGate>}
         {seg === 'highlights' && <Marks kind="highlights" onOpen={open} onBrowse={() => setSeg('read')} />}
         {seg === 'bookmarks' && <Marks kind="bookmarks" onOpen={open} onBrowse={() => setSeg('read')} />}
       </FadeIn>
