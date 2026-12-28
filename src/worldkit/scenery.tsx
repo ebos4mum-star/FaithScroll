@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import type { RitualPhase } from '../daily/path/types';
+import { radius } from '../theme';
 
 /**
  * Shared "storybook world" illustration kit (Phase 3 — "environments must be the interface, not decoration
@@ -137,26 +138,83 @@ export function Mist({ w, baseY, palette, reduced }: { w: number; baseY: number;
  * the caller wraps this in its own Pressable/accessibility exactly like the existing waypoint pattern.
  */
 export function DestinationMark({
-  size, done, active, glowColor, baseColor, ringColor, glyph,
-}: { size: number; done: boolean; active: boolean; glowColor: string; baseColor: string; ringColor: string; glyph: React.ReactNode }) {
+  size, done, active, glowColor, baseColor, ringColor, glyph, uid,
+}: { size: number; done: boolean; active: boolean; glowColor: string; baseColor: string; ringColor: string; glyph: React.ReactNode; uid?: string }) {
   const r = size / 2;
+  const pop = useRef(new Animated.Value(done ? 1 : 0.001)).current;
+  const prevDone = useRef(done);
+  useEffect(() => {
+    if (done && !prevDone.current) {
+      pop.setValue(0.8);
+      Animated.spring(pop, { toValue: 1, friction: 4.5, tension: 140, useNativeDriver: true }).start();
+    } else if (!done) {
+      pop.setValue(0.001);
+    }
+    prevDone.current = done;
+  }, [done, pop]);
+  const id = uid ? `-${uid}` : '';
   return (
-    <Svg width={size} height={size} viewBox={`${-r} ${-r} ${size} ${size}`}>
-      <Defs>
-        <RadialGradient id="wk-dest-glow" cx="0.5" cy="0.5" r="0.5">
-          <Stop offset="0" stopColor={glowColor} stopOpacity={done ? 0.9 : 0.35} />
-          <Stop offset="1" stopColor={glowColor} stopOpacity={0} />
-        </RadialGradient>
-        <RadialGradient id="wk-dest-base" cx="0.35" cy="0.3" r="0.8">
-          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.35} />
-          <Stop offset="1" stopColor={baseColor} stopOpacity={1} />
-        </RadialGradient>
-      </Defs>
-      <Circle cx={0} cy={0} r={r} fill="url(#wk-dest-glow)" />
-      <Circle cx={0} cy={0} r={r * 0.62} fill="url(#wk-dest-base)" />
-      {active && <Circle cx={0} cy={0} r={r * 0.72} fill="none" stroke={ringColor} strokeWidth={2} strokeDasharray="3 4" />}
-      {glyph}
-    </Svg>
+    <>
+      <Svg width={size} height={size} viewBox={`${-r} ${-r} ${size} ${size}`} style={{ position: 'absolute' }}>
+        <Ellipse cx={0} cy={r * 0.78} rx={r * 0.5} ry={r * 0.14} fill="#000000" opacity={0.18} />
+      </Svg>
+      <Svg width={size} height={size} viewBox={`${-r} ${-r} ${size} ${size}`}>
+        <Defs>
+          <RadialGradient id={`wk-dest-glow${id}`} cx="0.5" cy="0.5" r="0.5">
+            <Stop offset="0" stopColor={glowColor} stopOpacity={done ? 0.9 : 0.35} />
+            <Stop offset="1" stopColor={glowColor} stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id={`wk-dest-base${id}`} cx="0.35" cy="0.28" r="0.85">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.55} />
+            <Stop offset="0.5" stopColor={baseColor} stopOpacity={1} />
+            <Stop offset="1" stopColor={baseColor} stopOpacity={1} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={0} cy={0} r={r} fill={`url(#wk-dest-glow${id})`} />
+        <Circle cx={1.5} cy={r * 0.1} r={r * 0.62} fill="#000000" opacity={0.18} />
+        <Circle cx={0} cy={0} r={r * 0.62} fill={`url(#wk-dest-base${id})`} stroke="rgba(255,255,255,0.5)" strokeWidth={1.5} />
+        <Path d={`M${-r * 0.4} ${-r * 0.32} A${r * 0.5} ${r * 0.5} 0 0 1 ${r * 0.28} ${-r * 0.48}`} stroke="#FFFFFF" strokeWidth={r * 0.1} strokeLinecap="round" fill="none" opacity={0.35} />
+        {active && <Circle cx={0} cy={0} r={r * 0.78} fill="none" stroke={ringColor} strokeWidth={2.5} strokeDasharray="3 5" />}
+        {glyph}
+      </Svg>
+      {done && (
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', right: -2, bottom: -2, width: r * 0.6, height: r * 0.6, borderRadius: r * 0.3, backgroundColor: '#4CAF6B', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#FFFFFF', transform: [{ scale: pop }] }}>
+          <Svg width={r * 0.36} height={r * 0.36} viewBox="0 0 10 10">
+            <Path d="M1.5 5.5 L4 8 L8.5 2" stroke="#FFFFFF" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </Svg>
+        </Animated.View>
+      )}
+    </>
+  );
+}
+
+/** A storybook chapter/section banner: a hand-drawn ribbon backdrop with a bold colored squiggle underline,
+ *  for titles that sit inside an illustrated scene rather than in the app's ordinary heading typography. */
+export function StorybookBanner({ children, color, style }: { children: React.ReactNode; color: string; style?: object }) {
+  return (
+    <View style={{ alignSelf: 'flex-start', ...(style || {}) }}>
+      {children}
+      <Svg width={120} height={10} style={{ marginTop: 2 }}>
+        <Path d="M2 5 Q20 1 40 5 T80 5 T118 5" stroke={color} strokeWidth={3} strokeLinecap="round" fill="none" />
+      </Svg>
+    </View>
+  );
+}
+
+/** A dimensional, press-down storybook button: a bold-colored pill with a darker "base" layer offset below
+ *  it (Duolingo-style chunky 3D press), rather than a flat rectangle. Purely visual chrome + press animation;
+ *  the caller still owns the Pressable/onPress/accessibility exactly like any other button in the app. */
+export function StorybookButtonFace({ pressed, color, colorDark, children }: { pressed: boolean; color: string; colorDark: string; children: React.ReactNode }) {
+  return (
+    <View style={{ position: 'relative' }}>
+      <View style={{ position: 'absolute', top: 4, left: 0, right: 0, bottom: -4, backgroundColor: colorDark, borderRadius: radius.lg }} />
+      <View style={{
+        backgroundColor: color, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center',
+        transform: [{ translateY: pressed ? 3 : 0 }],
+      }}>
+        {children}
+      </View>
+    </View>
   );
 }
 
