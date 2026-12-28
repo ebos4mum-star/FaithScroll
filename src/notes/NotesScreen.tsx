@@ -17,6 +17,7 @@ import { isPassageNote } from './snapshot';
 import { safeExternalUrl } from '../community/guard';
 import { useBibleNav } from '../scripture/nav';
 import type { NoteFacets, NoteRecord } from './types';
+import { BibleHero, LibraryFrame } from '../scripture/world/BibleWorld';
 
 const when = (t: number) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 const CATALOG_IDS = new Set(POSTS.map((p) => p.id));
@@ -100,6 +101,7 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: bottomClearance }} keyboardShouldPersistTaps="handled">
        <Column>
         <View style={{ gap: space.md }}>
+        <BibleHero pose={total > 0 ? 'nuzzle' : 'think'} />
         <ScreenTitle title="My Bible Notes" subtitle={`${total} note${total === 1 ? '' : 's'} · private to this device · no account or cloud`} />
         <TextInput value={text} onChangeText={setText} placeholder="Search notes, Scripture, places, topics…" placeholderTextColor={colors.textFaint} style={s.search} accessibilityLabel="Search notes" autoCapitalize="none" />
 
@@ -156,7 +158,7 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
               }}
             />
           ) : (
-            <View key={n.uid} style={s.card}>
+            <LibraryFrame key={n.uid} color={isPassageNote(n) ? colors.gold : colors.olive} style={s.card}>
               <Eyebrow>{isPassageNote(n) ? 'Bible passage' : 'Story note'}</Eyebrow>
               <Text style={s.body}>{n.body}</Text>
               <Text style={s.title}>{n.postTitle}</Text>
@@ -170,7 +172,7 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
                 {isPassageNote(n) ? (onExperience ? <Btn label="Experience this Scripture" onPress={() => onExperience(n.scripture[0] ?? n.postTitle)} /> : null) : <Btn label="Open original ↗" onPress={() => { const u = safeExternalUrl(n.mediaUrl); if (u) openExternal(u); }} />}
                 <Btn label="Edit" onPress={() => setEditing(n.uid)} />
               </View>
-            </View>
+            </LibraryFrame>
           );
         })}
 

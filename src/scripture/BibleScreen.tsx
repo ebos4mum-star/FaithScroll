@@ -2,7 +2,7 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } 
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { capsuleClearance } from '../ui/FloatingTabBar';
-import { BOOKS, findBook } from './books';
+import { BOOKS, bookIndex, findBook } from './books';
 import { getChapter, WEB_ATTRIBUTION, type ChapterText } from './bible';
 import { parseRef, type Passage } from './ref';
 import { useBackHandler } from '../state/back';
@@ -23,6 +23,7 @@ import { LocationPreview } from './LocationPreview';
 import { journeysForEvent } from '../pilgrimage/journeys';
 import { useCollapsibleNavScroll } from '../nav/scrollNav';
 import { ScriptureScroll } from './ScriptureScroll';
+import { BibleHero, LibraryFrame, StorybookBanner } from './world/BibleWorld';
 
 const HUE_BG: Record<Hue, string> = { gold: 'rgba(199,166,94,0.38)', olive: 'rgba(120,140,80,0.38)', rose: 'rgba(201,120,120,0.34)', sky: 'rgba(100,150,200,0.34)' };
 const HUE_DOT: Record<Hue, string> = { gold: '#C7A65E', olive: '#7C8F4E', rose: '#C97878', sky: '#6496C8' };
@@ -77,6 +78,7 @@ function HomeView({ st, loaded, onOpen }: { st: ReaderState; loaded: boolean; on
   const searching = q.trim().length >= 2;
   return (
     <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: bottomClearance }} keyboardShouldPersistTaps="handled">
+      <BibleHero pose={st.last ? 'curious' : 'greet'} />
       <View style={s.searchWrap}>
         <Icon name="search" size={18} color={colors.textDim} />
         <TextInput value={q} onChangeText={setQ} placeholder="Search the Bible, or type John 3:16" placeholderTextColor={colors.textFaint} style={s.search} accessibilityLabel="Search the Bible" autoCorrect={false} returnKeyType="search" />
@@ -98,28 +100,29 @@ function HomeView({ st, loaded, onOpen }: { st: ReaderState; loaded: boolean; on
         <>
           {st.last ? (
             <FadeIn style={{ marginTop: space.md }}>
-              <View style={s.continueCard}>
+              <LibraryFrame color={colors.gold} style={s.continueCard}>
                 <Icon name="scripture" size={20} color={colors.gold} />
                 <Eyebrow>Continue reading</Eyebrow>
                 <Text style={s.cardT}>{st.last.book} {st.last.chapter}</Text>
                 <Button label="Continue" onPress={() => onOpen({ book: st.last!.book, chapter: st.last!.chapter })} />
-              </View>
+              </LibraryFrame>
             </FadeIn>
           ) : loaded ? (
             <FadeIn style={{ marginTop: space.md }}>
-              <View style={s.continueCard}>
+              <LibraryFrame color={colors.gold} style={s.continueCard}>
                 <Icon name="scripture" size={20} color={colors.gold} />
                 <Eyebrow>Start here</Eyebrow>
                 <Text style={s.cardT}>The Gospel of John</Text>
                 <Button label="Read John 1" onPress={() => onOpen({ book: 'John', chapter: 1 })} />
-              </View>
+              </LibraryFrame>
             </FadeIn>
           ) : <Skeleton height={110} />}
           {groups.map(([title, list], gi) => (
             <FadeIn key={title} delay={gi * 60}>
-              <Section title={title}>
+              <LibraryFrame color={gi === 0 ? colors.gold : colors.olive}>
+                <StorybookBanner color={gi === 0 ? colors.gold : colors.olive}><Eyebrow>{title}</Eyebrow></StorybookBanner>
                 <View style={s.rowWrap}>{list.map((b) => <Pill key={b.name} label={b.name} a11y={`Read ${b.name}`} onPress={() => onOpen({ book: b.name })} />)}</View>
-              </Section>
+              </LibraryFrame>
             </FadeIn>
           ))}
           <Text style={s.src}>{WEB_ATTRIBUTION} Works offline.</Text>
@@ -133,11 +136,14 @@ function BookView({ book, onPick, onBack }: { book: string; onPick: (c: number) 
   const n = findBook(book)?.chapters ?? 0;
   const insets = useContext(SafeAreaInsetsContext);
   const bottomClearance = capsuleClearance(insets?.bottom ?? 0, space.lg);
+  const testament = bookIndex(book) < 39 ? colors.gold : colors.olive;
   return (
     <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: bottomClearance }}>
       <Pill label="‹ All books" onPress={onBack} a11y="Back to all books" />
-      <Text style={s.h1} accessibilityRole="header">{book}</Text>
-      <View style={s.rowWrap}>{Array.from({ length: n }, (_, i) => <Pill key={i} label={String(i + 1)} a11y={`${book} chapter ${i + 1}`} onPress={() => onPick(i + 1)} />)}</View>
+      <StorybookBanner color={testament} style={{ marginTop: space.md }}><Text style={s.h1} accessibilityRole="header">{book}</Text></StorybookBanner>
+      <LibraryFrame color={testament}>
+        <View style={s.rowWrap}>{Array.from({ length: n }, (_, i) => <Pill key={i} label={String(i + 1)} a11y={`${book} chapter ${i + 1}`} onPress={() => onPick(i + 1)} />)}</View>
+      </LibraryFrame>
     </ScrollView>
   );
 }

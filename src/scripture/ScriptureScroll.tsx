@@ -15,6 +15,10 @@ import { Pill, Skeleton } from '../ui/kit';
 import { FadeIn, PressableScale, haptic, useReducedMotion } from '../ui/motion';
 import { NoteSheet } from '../notes/NoteSheet';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
+import Svg from 'react-native-svg';
+import { Sky } from '../worldkit/scenery';
+import { worldPalette } from '../worldkit/palette';
+import { ritualPhase } from '../companion/timeOfDay';
 
 const HUE_DOT: Record<Hue, string> = { gold: '#C7A65E', olive: '#7C8F4E', rose: '#C97878', sky: '#6496C8' };
 const HUE_BG: Record<Hue, string> = { gold: 'rgba(199,166,94,0.38)', olive: 'rgba(120,140,80,0.38)', rose: 'rgba(201,120,120,0.34)', sky: 'rgba(100,150,200,0.34)' };
@@ -297,8 +301,21 @@ export function ScriptureScroll({ book, chapter, total, startVerse, posts, st, p
     Animated.timing(progressAnim, { toValue: progress, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [progress, reducedMotion, progressAnim]);
 
+  const phase = ritualPhase();
   return (
     <View style={s.screen} onLayout={onLayout}>
+      {/* A quiet storybook-sky wash behind the top bar only -- reflecting the real time of day, the same
+          worldkit `Sky` used across the rest of the app -- kept confined to this one band so the verse cards
+          below (and every bit of `VerseCard`/`ActionTray`'s interaction logic) are completely untouched and
+          stay exactly as legible as before. */}
+      <View style={s.barBackdrop} pointerEvents="none">
+        <Svg width="100%" height="100%" viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice">
+          <Sky w={400} h={120} palette={worldPalette(phase)} phase={phase} reduced />
+        </Svg>
+        {/* A scrim holding the bar's text to the exact same contrast it always had against `colors.bg` --
+            the sky shows through as a tint, never as a legibility risk. */}
+        <View style={s.barScrim} />
+      </View>
       <View style={s.bar}>
         <PressableScale onPress={onHome} accessibilityRole="button" accessibilityLabel="Back to the Bible contents" style={s.barBtn} haptic={null}><Icon name="back" size={20} color={colors.text} /></PressableScale>
         <Text style={s.barTitle} numberOfLines={1}>{book} {chapter}{index ? `:${index}` : ''}</Text>
@@ -346,7 +363,9 @@ export function ScriptureScroll({ book, chapter, total, startVerse, posts, st, p
 
 const s = lazyStyles(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, minHeight: 52, backgroundColor: colors.bg },
+  barBackdrop: { position: 'absolute', left: 0, right: 0, top: 0, height: 60 },
+  barScrim: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: colors.bg, opacity: 0.55 },
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, minHeight: 52 },
   barBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   barTitle: { flex: 1, color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', textAlign: 'center' },
   modeText: { color: colors.gold, fontWeight: '700', fontSize: type.small },

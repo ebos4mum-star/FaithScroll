@@ -4194,3 +4194,50 @@ the new 3D button treatment. Screenshots saved to `docs/round-j-screenshots/`.
 
 **Not done, by design:** no content expansion. No PIN architecture changes. No subscription implementation.
 No external paid tools. No merge to main. No deployment or TestFlight.
+
+## Round L: Bible discovery vs. reading split — storybook library, reading preserved (2026-12-28)
+
+Owner scoped a follow-up redesign specifically for the Bible tab: full storybook treatment for the Bible
+landing screen, book collections, Notes, Highlights, Bookmarks and Bible Scroll ("the Bible discovery
+experience"), while explicitly preserving the actual Scripture reading layout and the Home Bible Reels feed
+("the reading experience") with only shared visual-consistency touches to buttons/colors/icons/navigation.
+
+**New shared file:** `src/scripture/world/BibleWorld.tsx` — `BibleHero` (a compact worldkit Sky/Hills banner
+with a small illustrated open-scroll glyph and a perched dove reacting to real state: `greet` on a fresh
+visit, `curious` once there's a real "continue reading" position, `nuzzle`/`think` in Notes based on whether
+any notes exist yet) and `LibraryFrame` (the same "themed destination frame" pattern as everywhere else —
+a colored border wrapping real content, never replacing it). A warm gold/parchment tint keeps the Bible's
+own "place" visually distinct from Daily Faith's path, Discover's trail, etc.
+
+- **Bible landing screen** (`BibleScreen.tsx`'s `HomeView`): gained the `BibleHero` banner; the Continue
+  Reading / Start Here card and the Old Testament / New Testament book groups are now wrapped in gold/olive
+  `LibraryFrame`s with a hand-drawn `StorybookBanner` underline on each shelf title — the 66 real books stay
+  exactly the same tappable `Pill` grid (individually illustrating 66 destinations was rejected as
+  impractical and against "do not sacrifice usability for decoration").
+- **Book collections** (`BookView`): gained a testament-tinted `LibraryFrame` around the chapter-number grid
+  and a `StorybookBanner` under the book title; the chapter pills themselves are unchanged (some books have
+  150 chapters — individual 3D buttons there would be a real performance and scanability risk).
+- **Notes, Highlights, Bookmarks** (`NotesScreen.tsx`, `BibleHub.tsx`'s `Marks`): `NotesScreen` gained the
+  `BibleHero` banner above "My Bible Notes"; every note/highlight/bookmark card is now a `LibraryFrame`
+  tinted gold (passage notes, bookmarks) or olive (story notes) or by its own real highlight hue, with a
+  small corner badge icon (passage/story glyph, star, or bookmark) — search, filters, export/restore, edit
+  and delete are completely unchanged.
+- **Bible Scroll** (`ScriptureScroll.tsx`, the swipe-through-verses mode): given a deliberately light touch
+  given how delicate its existing animation system is (scroll-linked card motion, the morphing action tray,
+  the bookmark ribbon) — a quiet worldkit `Sky` wash reflecting the real time of day sits behind the top bar
+  only, under a scrim holding the bar's text to the exact same contrast it always had against `colors.bg`;
+  zero changes to `VerseCard`/`ActionTray`'s interaction logic.
+- **Deliberately untouched:** `ChapterView`'s normal read mode (the actual Scripture reading layout) was not
+  edited at all — it already shares the same `Pill`/`Icon`/`Button` component library as everything else, so
+  "shared visual consistency" was already satisfied without risking its verse-selection/highlight/bookmark/
+  note logic. The Home Bible Reels feed was likewise not touched.
+
+**Verification:** `npx tsc --noEmit` clean. Full `npx jest` — 1449/1453 individual tests passing; the 4
+"failed" were the long-documented `shell.test.tsx` timeout flakiness, confirmed via `git stash` to reproduce
+identically on the clean pre-Round-L commit, so unrelated to this round's files. `node scripts/
+build-web.mjs` production-bundle isolation check passing. Live iOS Simulator verification: the Bible landing
+screen's hero scene and gold/olive book shelves; Joshua's book/chapter picker; a real highlight (gold,
+Joshua 11:1) and a real bookmark on the same verse, each showing in their own themed `Highlights`/
+`Bookmarks` card with the right badge; My Bible Notes' empty state with its hero banner; Bible Scroll's sky
+wash behind the bar with the verse card, bookmark ribbon and action tray all confirmed still fully
+functional; the actual Scripture reading layout confirmed pixel-for-pixel unchanged.

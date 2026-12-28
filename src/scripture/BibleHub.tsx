@@ -16,6 +16,8 @@ import { session, type BibleSeg } from '../state/session';
 import { Empty, Eyebrow, StateCard } from '../ui/kit';
 import { FadeIn, PressableScale, useSlidingIndicator } from '../ui/motion';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
+import { Icon } from '../ui/Icon';
+import { LibraryFrame } from './world/BibleWorld';
 
 const SEGS: [BibleSeg, string][] = [['read', 'Read'], ['notes', 'Notes'], ['highlights', 'Highlights'], ['bookmarks', 'Bookmarks']];
 const HUE_COLOR: Record<Hue, string> = { gold: '#C7A65E', olive: '#A4AF74', rose: '#D98E86', sky: '#86B4CF' };
@@ -101,18 +103,22 @@ function Marks({ kind, onOpen, onBrowse }: { kind: 'highlights' | 'bookmarks'; o
           ? <StateCard icon="star" title="Let His Word stay with you." text="Highlight verses that speak to your heart." action={{ label: 'Read Scripture', onPress: onBrowse }} />
           : <StateCard icon="save" title="Words worth remembering." text="Bookmark meaningful verses and return to them anytime." action={{ label: 'Explore the Bible', onPress: onBrowse }} />
       )}
-      {items.map((it) => (
-        <View key={it.ref} style={st.card}>
-          <Pressable onPress={() => onOpen(it.ref)} accessibilityRole="button" accessibilityLabel={`Open ${it.ref}`}>
-            <View style={st.refRow}>
-              {it.hue && <View style={[st.dot, { backgroundColor: HUE_COLOR[it.hue] }]} />}
-              <Text style={st.ref}>{it.ref}</Text>
-            </View>
-            {!!text[it.ref] && <Text style={st.verse} numberOfLines={4}>{text[it.ref]}</Text>}
-          </Pressable>
-          <Pressable onPress={() => void remove(it.ref)} accessibilityRole="button" accessibilityLabel={`Remove ${kind === 'highlights' ? 'highlight' : 'bookmark'} ${it.ref}`} hitSlop={8}><Text style={st.rm}>Remove</Text></Pressable>
-        </View>
-      ))}
+      {items.map((it) => {
+        const tint = it.hue ? HUE_COLOR[it.hue] : colors.gold;
+        return (
+          <LibraryFrame key={it.ref} color={tint} style={st.card}>
+            <View pointerEvents="none" style={[st.badge, { backgroundColor: tint }]}><Icon name={kind === 'highlights' ? 'star' : 'save'} size={12} color={colors.onGold} filled /></View>
+            <Pressable onPress={() => onOpen(it.ref)} accessibilityRole="button" accessibilityLabel={`Open ${it.ref}`}>
+              <View style={st.refRow}>
+                {it.hue && <View style={[st.dot, { backgroundColor: HUE_COLOR[it.hue] }]} />}
+                <Text style={st.ref}>{it.ref}</Text>
+              </View>
+              {!!text[it.ref] && <Text style={st.verse} numberOfLines={4}>{text[it.ref]}</Text>}
+            </Pressable>
+            <Pressable onPress={() => void remove(it.ref)} accessibilityRole="button" accessibilityLabel={`Remove ${kind === 'highlights' ? 'highlight' : 'bookmark'} ${it.ref}`} hitSlop={8}><Text style={st.rm}>Remove</Text></Pressable>
+          </LibraryFrame>
+        );
+      })}
       <Text style={st.fine}>Tap a verse to open it in the reader. Notes on verses are in Notes.</Text>
     </ScrollView>
   );
@@ -126,7 +132,8 @@ const st = lazyStyles(() => StyleSheet.create({
   segIndicator: { position: 'absolute', left: 0, bottom: 0, height: 2, backgroundColor: colors.gold },
   segText: { color: colors.textDim, fontSize: type.body, fontWeight: '700' },
   segTextOn: { color: colors.text },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, marginBottom: space.sm },
+  card: { backgroundColor: colors.surface, marginBottom: space.sm, position: 'relative' },
+  badge: { position: 'absolute', top: -8, right: space.md, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   refRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dot: { width: 12, height: 12, borderRadius: 6 },
   ref: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.1, textTransform: 'uppercase' },
