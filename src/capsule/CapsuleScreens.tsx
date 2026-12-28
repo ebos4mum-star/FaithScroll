@@ -9,6 +9,7 @@ import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { FadeIn, haptic, useReducedMotion } from '../ui/motion';
 import { EnvelopeFace, FlapArt, GlowBurst, Starfield, capsuleAccent } from './CapsuleArt';
+import { TimeKeeperScene } from './world/TimeKeeperScene';
 import { cancelCapsuleReminder, expoCapsuleReminderAdapter, scheduleCapsuleReminder, type CapsuleReminderAdapter } from './reminders';
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
@@ -122,6 +123,7 @@ function CapsuleHero({ onWrite }: { onWrite: () => void }) {
   const translateY = floatY.interpolate({ inputRange: [0, 1], outputRange: [0, -7] });
   return (
     <View style={h.wrap} accessibilityLabel="Spiritual Time Capsule">
+      <TimeKeeperScene />
       <Starfield />
       <Text style={h.title}>Spiritual Time Capsule</Text>
       <Text style={h.sub}>Write something to your future self -- a prayer, an encouragement, a hope for where you are headed. It stays sealed, unread even by you, until the date you choose.</Text>
@@ -336,6 +338,7 @@ function SealSequence({ accent, onDone }: { accent: string; onDone: () => void }
 
   return (
     <View style={h.sealWrap} accessibilityViewIsModal accessibilityLiveRegion="polite">
+      <TimeKeeperScene moonGlow={false} />
       <Starfield count={8} />
       <GlowBurst opacity={burst} size={260} color={accent} />
       <View style={h.sealStage}>
@@ -425,6 +428,8 @@ function OpenSequence({ accent, onDone }: { accent: string; onDone: () => void }
 
   return (
     <View style={h.sealWrap} accessibilityViewIsModal accessibilityLiveRegion="polite">
+      <TimeKeeperScene moonGlow={false} />
+      <Starfield count={8} />
       <View style={h.sealStage}>
         <Animated.View style={{ transform: [{ perspective: 700 }, { scale }, { rotateY: rotateY.interpolate({ inputRange: [-18, 0], outputRange: ['-18deg', '0deg'] }) }], opacity }}>
           <View>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Banner } from '../ui/kit';
-import { FeaturePreviewCard, MembershipCard, PricingOption, plusPalette } from '../plus/PlusArt';
+import { FeaturePreviewCard, MembershipCard, PlusHero, PricingOption, plusPalette } from '../plus/PlusArt';
 import { lazyStyles, serif, space, type } from '../theme';
 
 type TierId = 'monthly' | 'annual' | 'lifetime';
@@ -33,6 +33,9 @@ export function PlusScreen() {
     <View>
       <Banner title="Design preview -- not for sale" text="FaithScroll remains completely free. This is an unfinished visual preview of a possible future membership; nothing on this screen can be bought, and no entitlement or purchase exists in this build." />
       <View style={{ marginTop: space.md, marginBottom: space.lg }}>
+        <PlusHero />
+      </View>
+      <View style={{ marginBottom: space.lg }}>
         <MembershipCard />
       </View>
       <Text style={[st.section, { color: pal.text }]}>A closer look</Text>

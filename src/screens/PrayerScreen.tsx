@@ -8,7 +8,8 @@ import { Banner, Button, Card, Page, Pill, ScreenTitle, StateCard, Skeleton } fr
 import { usePinnedNav } from '../nav/scrollNav';
 import { ActionRow, PrayAction, PrayerCard, QuietAction, Quote } from '../prayer/PrayerCard';
 import { Column } from '../feed/Publication';
-import { FadeIn } from '../ui/motion';
+import { FadeIn, useReducedMotion } from '../ui/motion';
+import { SanctumScene } from '../sanctum/SanctumScene';
 import { useCommunity } from '../community/context';
 import { CommunityWall, AnsweredPrayersWall } from './CommunityWall';
 import { HAS_DEV_CONTENT, POSTS } from '../data/posts';
@@ -113,6 +114,8 @@ function LocalList() {
   const [cat, setCat] = useState<string>(PRAYER_CATEGORIES[0]);
   const [enc, setEnc] = useState<{ id: string; text: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [bodyFocused, setBodyFocused] = useState(false);
+  const reduced = useReducedMotion();
   // "Active prayer entry" keeps the nav visible the whole time the compose card is open -- not just the instant
   // the text field itself has focus (the keyboard-driven lock already covers that moment on every screen) --
   // while the rest of Prayer (the Wall, Answered Prayers, and this own list before/after composing) keeps the
@@ -137,8 +140,10 @@ function LocalList() {
       ) : (
         <FadeIn>
           <Card style={st.journal}>
+            {/* Calm the moment the person is actually writing -- never competing with their own words. */}
+            <SanctumScene reduced={reduced} calm={bodyFocused || body.length > 0} />
             <Text style={st.journalLead}>Saved only on this device. This is your private prayer list; to ask the community, post on the Prayer Wall.</Text>
-            <TextInput value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.journalInput} accessibilityLabel="Prayer request text" />
+            <TextInput value={body} onChangeText={setBody} onFocus={() => setBodyFocused(true)} onBlur={() => setBodyFocused(false)} multiline maxLength={1000} placeholder="How can we pray with you?" placeholderTextColor={colors.textFaint} style={st.journalInput} accessibilityLabel="Prayer request text" />
             <View style={st.row}>{PRAYER_CATEGORIES.map((c) => <Pill key={c} label={c} on={cat === c} onPress={() => setCat(c)} />)}</View>
             <View style={st.row}>
               <Button label="Save request" onPress={() => run(async () => { await wall!.create({ body, category: cat, anonymous: false }); setBody(''); setComposing(false); })} />

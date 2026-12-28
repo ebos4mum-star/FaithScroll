@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { BackBar, BottomSheet } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { FadeIn, PressableScale, useReducedMotion } from '../ui/motion';
 import { LIFE_TOPICS, type LifeTopic } from './topics';
 import { TopicDetail } from './TopicDetail';
+import { CultureScene } from './world/CultureScene';
 
 /** One of four quiet tonal backdrops for a topic card, picked from its own title (stable across renders,
  * like `Cover`'s own tone selection in src/ui/kit.tsx) -- never a photograph: these 20 topics are original,
@@ -65,15 +65,7 @@ export function LifeHome({ onBack, onOpenScripture }: { onBack: () => void; onOp
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} testID="life-home">
           <FadeIn style={st.hero}>
             <View style={{ flex: 1 }}>
-              <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
-                <Defs>
-                  <LinearGradient id="lifeHero" x1="1" y1="0" x2="0" y2="1">
-                    <Stop offset="0" stopColor={colors.oliveSoft} stopOpacity={1} />
-                    <Stop offset="1" stopColor={colors.surfaceHi} stopOpacity={1} />
-                  </LinearGradient>
-                </Defs>
-                <Rect x={0} y={0} width="100%" height="100%" fill="url(#lifeHero)" />
-              </Svg>
+              <CultureScene />
               <View style={st.heroInner}>
                 <View style={st.heroBadge}><Icon name="teaching" size={20} color={colors.gold} /></View>
                 <Text style={st.heroTitle} accessibilityRole="header">Life in Bible Times</Text>

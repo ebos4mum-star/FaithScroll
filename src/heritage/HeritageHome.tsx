@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { BackBar, BottomSheet, Pill } from '../ui/kit';
 import { Icon } from '../ui/Icon';
@@ -10,6 +9,7 @@ import { HERITAGE_SITES, type HeritageSite } from './sites';
 import { SiteDetail } from './SiteDetail';
 import { assetsForGeo } from '../geo/registry';
 import { AssetImage } from '../footprints/AssetImage';
+import { GlobeScene } from './world/GlobeScene';
 
 const SOURCING_NOTE =
   'This collection grows over time, like Footprints of History. Some entries already have a matched, ' +
@@ -142,15 +142,7 @@ export function HeritageHome({ onBack, onOpenScripture }: { onBack: () => void; 
               <AssetImage uri={heroShown.uri} alt={heroShown.alt} height={HERO_HEIGHT} rounded={false} />
             </Animated.View>
           ) : (
-            <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-              <Defs>
-                <LinearGradient id="heritageHero" x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0" stopColor={colors.oliveSoft} stopOpacity={1} />
-                  <Stop offset="1" stopColor={colors.bannerBg} stopOpacity={1} />
-                </LinearGradient>
-              </Defs>
-              <Rect x={0} y={0} width="100%" height="100%" fill="url(#heritageHero)" />
-            </Svg>
+            <GlobeScene />
           )}
           <View pointerEvents="none" style={st.heroScrim} />
           <View style={st.heroInner} pointerEvents="none">

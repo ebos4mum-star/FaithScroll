@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Platform, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import type { Post } from '../types';
 import type { Stores } from '../db/open';
 import { parseRef } from '../scripture/ref';
@@ -27,7 +27,10 @@ import { Icon, type IconName } from '../ui/Icon';
 import { AnimatedTopicArt, TOPIC_ART_IDS } from './TopicArt';
 import { ScriptureCard, exportAndShareCard, cardSize, type CardFormat, type CardShape } from './shareCard';
 import type Svg from 'react-native-svg';
-import { colors, lazyStyles, radius, serif, space, type } from '../theme';
+import { colors, getScheme, lazyStyles, radius, serif, space, type } from '../theme';
+import { EnvironmentScene } from './world/EnvironmentScene';
+import { TopicTile } from './world/TopicTile';
+import { familyForCategory, familyPalette } from './world/families';
 
 /** Topic illustration in its circular field, tinted with the topic's own category color (§ "distinctive visual
  *  character per category"). Falls back to the plain Lucide glyph only for an id without original art (should
@@ -174,10 +177,7 @@ export function FeaturedHeart({ stores, onOpenTopic, onExploreAll }: { stores: S
           const t = topicById(id); if (!t) return null;
           return (
             <FadeIn key={id} delay={80 + i * 30} style={s.gridCell}>
-              <PressableScale onPress={() => onOpenTopic(id)} accessibilityRole="button" accessibilityLabel={t.title} haptic={null}>
-                <TopicBadge icon={t.icon} topicId={t.id} />
-                <Text style={s.gridLabel} numberOfLines={1}>{t.title}</Text>
-              </PressableScale>
+              <TopicTile topic={t} onPress={() => onOpenTopic(id)} size={92} />
             </FadeIn>
           );
         })}
@@ -221,6 +221,13 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
       <Icon name="next" size={16} color={colors.textFaint} />
     </PressableScale>
   );
+  // The browsable library reads as a grid of small illustrated scenes, one per topic, keyed to its category's
+  // environment family (storybook redesign §"For Your Heart") rather than a plain row — search results stay
+  // `row` above for fast scanning once someone has typed something specific.
+  const tileMeta = (t: Topic) => (cardsForTopic(t.id).length ? `${cardsForTopic(t.id).length} ${cardsForTopic(t.id).length === 1 ? 'card' : 'cards'}` : 'Soon');
+  const tileGrid = (list: Topic[]) => (
+    <View style={s.tileGrid}>{list.map((t) => <TopicTile key={t.id} topic={t} onPress={() => onOpenTopic(t.id)} meta={tileMeta(t)} />)}</View>
+  );
   const categoryHeading = (cat: (typeof CATEGORIES)[number]) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
       <View style={[s.categoryDot, { backgroundColor: colors[CATEGORY_TOKEN[cat]] }]} />
@@ -242,9 +249,9 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
           </Section>
         ) : (
           <>
-            {favorites.length > 0 && <Section title="Your favorites">{favorites.map(row)}</Section>}
+            {favorites.length > 0 && <Section title="Your favorites">{tileGrid(favorites)}</Section>}
             <Section title="Featured today">
-              {featured.map(row)}
+              {tileGrid(featured)}
               <Button label={customizing ? 'Done customizing' : 'Customize featured topics'} kind="ghost" onPress={() => setCustomizing((c) => !c)} />
               {customizing && (
                 <View style={s.featuredPicker}>
@@ -257,11 +264,11 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
                 </View>
               )}
             </Section>
-            {recent.length > 0 && <Section title="Recently explored">{recent.map(row)}</Section>}
+            {recent.length > 0 && <Section title="Recently explored">{tileGrid(recent)}</Section>}
             {CATEGORIES.map((cat) => (
               <View key={cat} style={{ marginTop: space.lg }}>
                 {categoryHeading(cat)}
-                {TOPICS.filter((t) => t.category === cat).map(row)}
+                {tileGrid(TOPICS.filter((t) => t.category === cat))}
               </View>
             ))}
             <Section title="Settings">
@@ -301,15 +308,22 @@ export function TopicLanding({ stores, posts, topicId, onBegin, onGuided, onMult
   const resumeCardId = state?.lastTopicId === t.id ? state.lastCardId : null;
   const toggleFav = () => void toggleFavoriteTopic(stores.repo, t.id).then(setState);
   const tint = colors[CATEGORY_TOKEN[t.category]];
+  const family = familyForCategory(t.category);
+  const { width: winW } = useWindowDimensions();
+  const bannerW = Math.min(winW - space.xl * 2, 640);
   return (
     <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
       <View key={topicId} style={s.landing}>
-        {/* Coordinated topic-opening transition (Animation 2.0 § "For Your Heart"): badge, then title, then
-         *  category/intro, then body, then action buttons each settle in a beat after the one before, instead of
-         *  the whole landing fading in as one block. `key={topicId}` above restarts every FadeIn on topic change. */}
-        <FadeIn delay={0}><TopicBadge icon={t.icon} topicId={t.id} size={72} /></FadeIn>
-        <FadeIn delay={60}><Text style={s.landingTitle}>{t.title}</Text></FadeIn>
-        <FadeIn delay={110}>
+        {/* Coordinated topic-opening transition (Animation 2.0 § "For Your Heart"): the illustrated world
+         *  "page" opens first, then the badge, then title, then category/intro, then body, then action buttons
+         *  each settle in a beat after the one before, instead of the whole landing fading in as one block.
+         *  `key={topicId}` above restarts every FadeIn on topic change, so each topic opens its own chapter. */}
+        <FadeIn delay={0} style={s.landingScene}>
+          <EnvironmentScene family={family} variant="backdrop" width={bannerW} height={132} showDove style={{ borderRadius: radius.lg }} />
+        </FadeIn>
+        <FadeIn delay={40}><TopicBadge icon={t.icon} topicId={t.id} size={72} /></FadeIn>
+        <FadeIn delay={80}><Text style={s.landingTitle}>{t.title}</Text></FadeIn>
+        <FadeIn delay={120}>
           <>
             <Text style={[s.landingCategory, { color: tint }]}>{t.category.toUpperCase()}</Text>
             {t.intro && <Text style={s.landingIntro}>{t.intro}</Text>}
@@ -381,6 +395,7 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
   const [shareBusy, setShareBusy] = useState(false);
   const shareSvgRef = useRef<Svg>(null);
   const directionRef = useRef<1 | -1>(1);
+  const { width: winW } = useWindowDimensions();
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 1800); };
 
   useEffect(() => { let alive = true; loadHeart(stores.repo).then((h) => alive && setState(h)).catch(() => {}); return () => { alive = false; }; }, [stores]);
@@ -436,9 +451,14 @@ export function EncouragementDeck({ stores, posts, topicId, startCardId, onWatch
   const saved = isSaved(state ?? { favoriteTopicIds: [], featuredTopicIds: [], savedCards: [], lastTopicId: null, lastCardId: null, recentTopicIds: [], lastMomentFinishedOn: null }, card.id);
   const post = card.relatedLocationId ? posts.find((p) => p.pack.id === card.relatedLocationId) ?? null : null;
   const journey = card.relatedJourneyId ? journeyById(card.relatedJourneyId) : null;
+  const family = familyForCategory(t.category);
 
   return (
     <View style={{ flex: 1 }}>
+      {/* A quiet "storybook chapter" strip in the topic's own world colors — purely decorative, never behind
+       *  the reading surface itself, so nothing here ever competes with Scripture, encouragement or prayer
+       *  for attention (brief: "do not animate excessively while reading or praying" / "prioritize readability"). */}
+      <EnvironmentScene family={family} variant="backdrop" width={winW} height={56} />
       <View style={s.deckBar}>
         <PressableScale haptic={null} onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${t.title}`} style={s.deckBarBtn}><Icon name="back" size={20} color={colors.text} /></PressableScale>
         <Text style={s.deckBarTitle} numberOfLines={1}>{t.title} · {index + 1}/{cards.length}</Text>
@@ -563,6 +583,7 @@ export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, 
   const [step, setStep] = useState<GuidedStep>('scripture');
   const [prayerText, setPrayerText] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
+  const { width: winW } = useWindowDimensions();
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 1800); };
 
   useEffect(() => { if (card) void recordOpened(stores.repo, topicId, card.id); }, [card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -570,6 +591,7 @@ export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, 
 
   if (!t || !card) return <Empty text="This topic has no cards yet." />;
 
+  const family = familyForCategory(t.category);
   const idx = steps.indexOf(step);
   const savePrayer = async () => {
     if (!prayerText.trim()) return;
@@ -582,6 +604,7 @@ export function GuidedExperience({ stores, topicId, startCardId, onReadChapter, 
 
   return (
     <View style={{ flex: 1 }}>
+      <EnvironmentScene family={family} variant="backdrop" width={winW} height={56} />
       <View style={s.deckBar}>
         <PressableScale haptic={null} onPress={back} accessibilityRole="button" accessibilityLabel={`Back to ${t.title}`} style={s.deckBarBtn}><Icon name="back" size={20} color={colors.text} /></PressableScale>
         <Text style={s.deckBarTitle} numberOfLines={1}>{t.title} · Guided</Text>
@@ -645,6 +668,7 @@ export function MultiDayJourney({ stores, topicId, onReadChapter, back }: {
   const [activeDay, setActiveDay] = useState<number | null>(null);
   const refresh = () => void stores.library.getMultiDay(topicId).then(setProgress);
   useEffect(() => { refresh(); }, [stores, topicId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { width: winW } = useWindowDimensions();
 
   if (!t) return <Empty text="That topic could not be found." />;
   if (days.length === 0) return <Empty text="This journey is being prepared." />;
@@ -666,10 +690,15 @@ export function MultiDayJourney({ stores, topicId, onReadChapter, back }: {
   const done = new Set(progress?.completedDays ?? []);
   const next = nextUnstartedDay(days, progress);
   const complete = isMultiDayComplete(days, progress);
+  const family = familyForCategory(t.category);
+  const bannerW = Math.min(winW - space.xl * 2, 640);
 
   return (
     <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
       <View style={s.landing}>
+        <View style={s.landingScene}>
+          <EnvironmentScene family={family} variant="backdrop" width={bannerW} height={132} showDove style={{ borderRadius: radius.lg }} />
+        </View>
         <TopicBadge icon={t.icon} topicId={t.id} size={72} />
         <Text style={s.landingTitle}>{t.title}</Text>
         <Text style={s.landingBody}>
@@ -763,11 +792,15 @@ export function SavedEncouragementList({ stores, onOpenCard }: { stores: Stores;
   const saved = (state?.savedCards ?? []).map((s_) => ({ s: s_, c: cardById(s_.cardId) })).filter((x): x is { s: SavedEncouragement; c: EncouragementCard } => !!x.c);
   if (!saved.length) return <StateCard icon="save" title="Keep what speaks to you." text="Tap Save under any encouragement card in For Your Heart and it will appear here." />;
   const clearAll = () => Alert.alert('Clear all saved encouragement?', 'This removes every card you saved. It does not affect your favorites or history.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Clear all', style: 'destructive', onPress: () => void clearSavedEncouragement(stores.repo).then(setState) }]);
+  // A light "shelf" touch (brief §"saved encouragement"): a thin strip in the topic's own world color across
+  // the top of each card, like a spine on a shelf of keepsakes — simple and scannable, never a full scene,
+  // since this is a personal list people return to, not a storybook chapter.
+  const shelfColor = (topicId: string) => { const topic = topicById(topicId); return topic ? familyPalette(familyForCategory(topic.category), getScheme()).accent : colors.gold; };
   return (
     <>
       {saved.map(({ s: sv, c }) => (
         <PressableScale haptic={null} key={c.id} onPress={() => onOpenCard(c.topicIds[0], c.id)} accessibilityRole="button">
-          <Card>
+          <Card style={{ borderTopWidth: 3, borderTopColor: shelfColor(c.topicIds[0]) }}>
             <Text style={s.savedTopic}>{topicById(c.topicIds[0])?.title ?? ''}</Text>
             <Text style={s.savedTitle}>{c.title}</Text>
             <Text style={s.savedRef}>{c.scriptureRef}</Text>
@@ -795,6 +828,8 @@ const s = lazyStyles(() => StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs },
   gridCell: { width: '33.333%', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: space.xs, gap: space.xs },
   gridLabel: { color: colors.text, fontSize: type.small, fontWeight: '600', textAlign: 'center' },
+  tileGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginBottom: space.sm },
+  landingScene: { marginBottom: space.md },
   exploreAll: { alignSelf: 'center', marginTop: space.sm, minHeight: 40, justifyContent: 'center' },
   exploreAllText: { color: colors.gold, fontWeight: '700', fontSize: type.small },
   featuredPicker: { marginTop: space.sm },

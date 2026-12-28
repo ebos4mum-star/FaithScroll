@@ -3882,3 +3882,75 @@ of `expo-local-authentication` to exercise for real (today's dev client has no l
 so both correctly fail closed rather than silently bypassing authentication); the app-switcher privacy cover
 (`AppLockCover`) needs a physical device to confirm the OS actually snapshots the cover view and not the
 screen underneath. No subscriptions, no merge to main, no deploy, no TestFlight — none attempted.
+
+## Round H: Storybook redesign, full app (2026-12-27)
+
+Three design-direction rounds, each a checkpoint of its own, finishing with the master "complete every
+remaining experience" handoff executed as six parallel batches plus a final integration review.
+
+**Round H.1 (pilot, commit `089a0d3`):** Daily Faith's hero chrome rebuilt as an illustrated winding path with
+the recurring dove (`src/daily/path/`), shown live in the Simulator before anything else was touched, per the
+owner's "show me the flagship before applying this app-wide" instruction.
+
+**Round H.2 (commit `b5c2143`):** Onboarding rebuilt as a book-opening cover + four illustrated day-to-night
+chapters (`src/onboarding/`), and the Spiritual Companion (`JourneyTab`'s home view) rebuilt as an illustrated
+garden sanctuary with seven real-state-driven landmarks (`src/companion/`). Both verified live and pushed as
+a checkpoint before the next, larger round.
+
+**Round H.3 — master handoff, commit (this round):** every remaining named experience redesigned in one
+autonomous pass, using parallel subagents per the owner's explicit authorization, each scoped to disjoint
+files (or disjoint functions within a shared file, serialized where two batches touched the same file):
+
+- **Discover** (`src/screens/DiscoverScreen.tsx`, `src/discover/world/`): the old "Explore" grid replaced by
+  an illustrated expedition-tent/map-table scene with four tappable landmarks routed to the same four
+  existing sub-screens; search, filters, featured carousel, collections grid and all destination links
+  unchanged.
+- **Biblical Journeys** (`src/pilgrimage/WalkThrough.tsx`, `src/pilgrimage/world/`): a 7-family reusable
+  illustrated-environment system (olive-hills, desert-wilderness, mountains, coastal-sailing, starry-tents,
+  Egyptian, pastures-shepherd) mapped across all 13 real journeys by theme; illustrated covers, a windowed
+  real-progress adventure path with the dove, a completion scene, and (second pass) an illustrated passport
+  cover/page and achievement medallions — all real stops/Scripture/progress/stamps untouched.
+- **For Your Heart** (`src/heart/HeartScreens.tsx`, `src/heart/world/`): 7 emotional-environment families
+  mapped 1:1 to the real `TopicCategory` values, each with its own palette and an emotional-weight "tone"
+  (hushed/calm/warm/bright) so grief/difficult-seasons content stays calm while encouragement content can be
+  brighter; all 42 topics, Scripture, journaling and multi-day progress untouched.
+- **Prayer & Reflection, Time Capsule** (`ProfileScreen.tsx`'s `Reflections`/`SavedPrayers`, `PrayerScreen.tsx`,
+  `src/capsule/`, new `src/sanctum/`): a shared calm "reading nook" scene (freezes while composing/reading,
+  distinct from Reduce Motion) behind private prayer/reflection lists; Time Capsule got a dusk/night backdrop
+  behind its existing envelope/seal/open sequence, otherwise untouched. PIN gating (`ProtectedGate`) untouched.
+- **Personal Library** (`ProfileScreen.tsx`'s `SavedScreen`, `src/library/LibraryArt.tsx`, new
+  `src/library/world/`): an illustrated reading-room shelf backdrop behind the existing `CollectionCover`
+  tiles and a calm open-book backdrop behind the saved-stories list; all saved records/functionality untouched.
+- **Bible Geography, Footprints of History, Life in Bible Times, Christianity Around the World** (`src/geo/`,
+  `src/footprints/`, `src/life/`, `src/heritage/`, each with its own new `world/` folder): a distinct
+  decorative entrance/hero per screen (explorer's map corner, museum facade, village, schematic globe) —
+  real coordinates, certainty labels, photographs, artifacts and source/licensing lines all confirmed
+  unchanged, with every decorative element visually distinct from the real-data presentation per the
+  non-negotiable historical-authenticity requirement.
+- **Settings** (`ProfileScreen.tsx`'s `SettingsScreen`, new `src/settings/world/`): one small illustrated
+  header banner only — kept deliberately a fast, scannable real-settings list, not a scene, per its own
+  "without compromising usability" instruction. PIN architecture untouched.
+- **Plus** (`src/screens/PlusScreen.tsx`, `src/plus/PlusArt.tsx`): a small illustrated hero with the dove added
+  to the existing dev-only preview; confirmed its `__DEV__`-gated, 5-tap-to-reveal gate is unchanged and still
+  unreachable in production; no purchase/billing logic added.
+
+Every batch reused the one recurring `Dove` character (`DovePalette`) and the established
+`Svg`+`Animated` pattern; every batch's illustrated elements are driven only by real already-loaded app
+state (streaks, counts, stamps, completion), never invented progress. One subagent's report was flagged by
+an automated content check (misreading sensitive vocabulary describing the For Your Heart grief/anxiety
+tone-handling as potentially concerning); the full diff was read line-by-line and found to be exactly what
+was reported — a false positive, logged here for the record.
+
+**Final integration review:** `npx tsc --noEmit` clean across the whole repo; full `npx jest` — 87/87 suites,
+1453/1453 tests passing; `node scripts/build-web.mjs` production-bundle isolation check passing (0 markers
+flagged). Live iOS Simulator verification: Discover's expedition scene and all four doorways (confirmed via
+Christianity Around the World), the Spiritual Companion sanctuary's landmarks routing correctly to Journey
+history/Passport/Achievements/Walk Through the Bible, a full 13-journey list with illustrated covers, a real
+41-stop journey detail with the adventure path and real Scripture stop content, Passport/Achievements'
+illustrated medallions, For Your Heart's illustrated topic tiles on Daily Faith, and Settings' new header
+banner with its settings list fully intact.
+
+**Not done, by design:** PIN security architecture (untouched, confirmed), Home Reels layout, traditional
+Bible Reader, community backend/moderation, subscriptions/billing/entitlements, any merge to main, deployment
+or TestFlight submission. Physical-device-only PIN checks (biometric, device-auth reset, app-switcher cover)
+remain outstanding from Round G, unchanged by this round.

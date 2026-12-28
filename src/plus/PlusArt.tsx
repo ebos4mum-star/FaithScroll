@@ -6,7 +6,8 @@
  */
 import { useEffect, useReducer, useRef } from 'react';
 import { AppState, Animated, Easing, LayoutAnimation, PanResponder, Platform, Pressable, Text, UIManager, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { Dove, type DovePalette } from '../pin/garden/Dove';
 import { Icon, type IconName } from '../ui/Icon';
 import { PressableScale, haptic, useReducedMotion } from '../ui/motion';
 import { getScheme, lazyStyles, radius, serif, space, type } from '../theme';
@@ -21,6 +22,14 @@ function plusPalette() {
   return light
     ? { bgA: '#EDE9F7', bgB: '#F8F5FB', metal: '#5B5470', metalBright: '#8A81A6', star: '#6B7FB3', text: '#2A2540', textDim: '#6A6480', line: 'rgba(91,84,112,0.22)' }
     : { bgA: '#2A2048', bgB: '#140F22', metal: '#C7D0DC', metalBright: '#F3EFE6', star: '#8FA6D9', text: '#F1EAD9', textDim: '#B7AFC9', line: 'rgba(199,208,220,0.22)' };
+}
+
+/** The recurring dove, re-skinned in this screen's own plum/platinum field rather than any other chapter's
+ *  colors (brief: this screen keeps its own distinct palette) -- same `Dove` component, same four-color
+ *  `DovePalette` contract, so the character stays instantly recognizable while never looking borrowed. */
+function plusDovePalette(): DovePalette {
+  const pal = plusPalette();
+  return { dove: pal.metalBright, doveWing: pal.metal, doveBeak: '#E3A94F', key: pal.star };
 }
 
 function useAppIsActive(): boolean {
@@ -45,6 +54,60 @@ function Glint({ x, y, r, delay, color, running }: { x: number; y: number; r: nu
     return () => loop.stop();
   }, [running, v, delay]);
   return <Animated.View style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: color, opacity: running ? v : 0.35 }} />;
+}
+
+/** A small illustrated backdrop (brief: "warm illustrated backdrop... the recurring Dove character welcome
+ *  if it fits naturally") -- a dusk hillside under this screen's own plum/indigo sky, with the same
+ *  recurring dove settling in to look things over. Purely decorative scenery: it carries no membership
+ *  state and makes no claim about what exists yet. */
+export function PlusHero() {
+  const reduced = useReducedMotion();
+  const pal = plusPalette();
+  const dovePal = plusDovePalette();
+  const enter = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  const bob = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(enter, { toValue: 1, friction: 7, tension: 36, useNativeDriver: true }).start();
+  }, [enter]);
+  useEffect(() => {
+    if (reduced) return;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(bob, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
+      Animated.timing(bob, { toValue: 0, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [bob, reduced]);
+  const doveY = reduced ? 86 : bob.interpolate({ inputRange: [0, 1], outputRange: [86, 80] });
+  const stars = [
+    { x: 12, y: 16, r: 1.4, delay: 0 }, { x: 86, y: 22, r: 1.1, delay: 650 }, { x: 46, y: 10, r: 1.3, delay: 1300 },
+  ];
+  return (
+    <Animated.View
+      style={{ opacity: enter, transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }] }}
+      accessibilityRole="image"
+      accessibilityLabel="An illustrated dusk hillside, with the FaithScroll dove settling in to look things over"
+    >
+      <View style={[h.hero, { backgroundColor: pal.bgB }]}>
+        <Svg width="100%" height="100%" style={{ position: 'absolute', top: 0, left: 0 }} viewBox="0 0 320 140" preserveAspectRatio="xMidYMax slice">
+          <Defs>
+            <LinearGradient id="plusHeroSky" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={pal.bgB} />
+              <Stop offset="1" stopColor={pal.bgA} />
+            </LinearGradient>
+          </Defs>
+          <Rect x={0} y={0} width={320} height={140} fill="url(#plusHeroSky)" />
+          <Path d="M0 108 Q70 70 150 100 T320 90 L320 140 L0 140 Z" fill={pal.metal} opacity={0.22} />
+          <Path d="M0 124 Q90 96 190 118 T320 112 L320 140 L0 140 Z" fill={pal.metal} opacity={0.34} />
+        </Svg>
+        {stars.map((s, i) => <Glint key={i} x={s.x} y={s.y} r={s.r} delay={s.delay} color={pal.star} running={!reduced} />)}
+        <Animated.View style={{ position: 'absolute', left: '50%', top: 0, transform: [{ translateX: -32 }, { translateY: doveY }] }}>
+          <Dove palette={dovePal} pose="curious" x={0} y={0} reduced={reduced} />
+        </Animated.View>
+        <Text style={[h.heroCaption, { color: pal.textDim }]}>Even here, the dove stays close</Text>
+      </View>
+    </Animated.View>
+  );
 }
 
 /** The animated membership card (brief §1A): 3D perspective, gesture-responsive tilt that springs level on
@@ -184,6 +247,8 @@ export function PricingOption({ label, price, period, badge, selected, onPress }
 export { plusPalette };
 
 const h = lazyStyles(() => ({
+  hero: { height: 140, borderRadius: radius.lg, overflow: 'hidden' as const, alignItems: 'center' as const, justifyContent: 'flex-end' as const },
+  heroCaption: { fontSize: type.small, marginBottom: space.sm, fontWeight: '600' as const },
   card: { height: 190, borderRadius: radius.lg, padding: space.lg, overflow: 'hidden' as const, justifyContent: 'flex-end' as const },
   cardGlow: { position: 'absolute' as const, top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.lg, borderWidth: 1.5 },
   cardTop: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.xs, position: 'absolute' as const, top: space.lg, left: space.lg },

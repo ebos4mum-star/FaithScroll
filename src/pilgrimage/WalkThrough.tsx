@@ -13,7 +13,7 @@ import { ClaimBlock, Para, PrayerBlock, PubSection, ScriptureEntry } from '../fe
 import { BottomSheet, Button, Cover, Empty } from '../ui/kit';
 import { usableCoverImage } from '../content/coverImage';
 import { Icon } from '../ui/Icon';
-import { colors, lazyStyles, radius, serif, space, type } from '../theme';
+import { colors, getScheme, lazyStyles, radius, serif, space, type } from '../theme';
 import { NoteSheet } from '../notes/NoteSheet';
 import { FadeIn, PressableScale, useReducedMotion } from '../ui/motion';
 import { assetsForGeo, GEO_PLACES, topicsForGeo, type GeoCertainty } from '../geo/registry';
@@ -22,6 +22,10 @@ import { AssetDetail } from '../footprints/AssetDetail';
 import { TopicDetail } from '../life/TopicDetail';
 import type { HistoricalAsset } from '../types';
 import type { LifeTopic } from '../life/topics';
+import { AdventureScene, type AdventureStop } from './world/AdventureScene';
+import { CompletionScene } from './world/CompletionScene';
+import { JourneyCover } from './world/JourneyCover';
+import { AchievementMedallion, PassportCoverArt, PassportPageArt } from './world/PassportScene';
 
 const STATUS_LABEL = { documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain' } as const;
 const STATUS_NOTE = {
@@ -154,12 +158,14 @@ function NewStampReveal({ name, onDone }: { name: string; onDone: () => void }) 
 
 /** Shown once, on a journey's last stop, right after it is completed. */
 function JourneyCompletion({ journey, posts }: { journey: JourneyDef; posts: Post[] }) {
+  const reduced = useReducedMotion();
   const { placeCount, byCertainty, textOnly } = journeyDiscoverySummary(journey, posts);
   const certaintyParts = (Object.keys(byCertainty) as GeoCertainty[])
     .filter((c) => byCertainty[c] > 0)
     .map((c) => `${byCertainty[c]} ${CERTAINTY_LABEL[c].toLowerCase()}`);
   return (
     <FadeIn style={s.completion}>
+      <CompletionScene journeyId={journey.id} scheme={getScheme()} reduced={reduced} />
       <CelebrationSeal />
       <Text style={s.completionTitle}>You have completed every stop in {journey.title}.</Text>
       {placeCount > 0 && (
@@ -178,11 +184,12 @@ function JourneyCompletion({ journey, posts }: { journey: JourneyDef; posts: Pos
  * stop has one, a clearly-decorative tonal cover otherwise) with its own progress bar and a Continue/Start action. */
 export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; posts: Post[]; onOpenJourney: (id: string) => void }) {
   const [state, setState] = useState<PilgrimageState | null>(null);
+  const scheme = getScheme();
   useEffect(() => { loadPilgrimage(stores.repo).then(setState).catch(() => {}); }, [stores]);
   if (!state) return <Empty text="Opening your journeys…" />;
   return (
     <View>
-      <Text style={s.lede}>Real present-day footage of biblical places, in a meaningful order — Scripture, the place, and the history behind it, one stop at a time.</Text>
+      <Text style={s.lede}>Real present-day footage of biblical places, in a meaningful order — Scripture, the place, and the history behind it, one stop at a time. Each journey below opens in its own illustrated world.</Text>
       {PUBLISHED_JOURNEYS.map((j, i) => {
         const { done, total, finished } = journeyCompletion(state, j);
         const started = !!state.progress[j.id];
@@ -195,7 +202,7 @@ export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; 
         return (
           <FadeIn key={j.id} delay={Math.min(i, 8) * 45} style={s.journeyCardWrap}>
             <PressableScale onPress={() => onOpenJourney(j.id)} accessibilityRole="button" accessibilityLabel={`${j.title}, ${stopsLabel}, ${actionLabel}`} haptic={null}>
-              <Cover title={j.title} eyebrow={j.geographicalOverview.split(/[,.;]/)[0].toUpperCase()} image={journeyCoverImage(j, posts)} height={168} />
+              <JourneyCover journeyId={j.id} scheme={scheme} title={j.title} eyebrow={j.geographicalOverview.split(/[,.;]/)[0].toUpperCase()} finished={finished} height={168} />
               <View style={s.journeyCardBody}>
                 <Text style={s.jIntro}>{j.intro}</Text>
                 <Text style={s.jMeta}>{stopsLabel} · about {j.estMinutes} min{finished ? ' · Completed' : started ? ` · ${done}/${total} done` : ''}</Text>
@@ -284,6 +291,8 @@ function StopMarkerRow({ name, meta, a11yLabel, available, done, current, wind, 
 export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { stores: Stores; posts: Post[]; journeyId: string; onOpenStop: (index: number) => void; back: () => void }) {
   const journey = journeyById(journeyId);
   const [state, setState] = useState<PilgrimageState | null>(null);
+  const reduced = useReducedMotion();
+  const scheme = getScheme();
   useEffect(() => { if (journey) void startJourney(stores.repo, journey.id).then(setState); }, [stores, journey?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!journey) return <Empty text="This journey could not be opened." />;
   const completed = new Set(state?.progress[journey.id]?.completedStopIds ?? []);
@@ -293,11 +302,34 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
   const firstUpcoming = views.findIndex((v) => v.available && !completed.has(stopId(v.stop)));
   const total = journey.stops.length;
   const progressFrac = total > 0 ? Math.min(1, completed.size / total) : 0;
+  const finished = state ? journeyCompletion(state, journey).finished : false;
+  // Computed once and shared by both the illustrated adventure-path hero (a real-data-only windowed view,
+  // AdventureScene.tsx) and the complete, authoritative stop list below it (StopMarkerRow) — the same real
+  // name/availability/done state, never derived twice or differently between the two.
+  const rows = views.map(({ stop: st_, index: i, available }) => {
+    const done = completed.has(stopId(st_));
+    const current = i === firstUpcoming;
+    // When a stop is one specific sub-event (not just "the whole location"), show ITS title/reference —
+    // otherwise every sub-event at the same place would look identical in this list (same name, same verse).
+    const ev = eventById(stopId(st_));
+    const locName = stopName(posts, st_.locationId);
+    const name = !locName ? ev?.title ?? stopId(st_) : (ev && ev.id !== st_.locationId ? `${locName}: ${ev.title}` : locName);
+    const ref = ev?.scriptureRefs[0] ?? stopPack(posts, st_.locationId)?.scripture[0]?.reference ?? '';
+    // Item 1 — a planned-but-unreviewed stop is shown, in its real chronological place, as "Coming soon" and
+    // is not opened: "do not expose unreviewed content in production" (production only; a dev build has no
+    // unavailable stops at all, so this never fires there).
+    const status = !available ? 'Coming soon' : done ? 'Completed' : current ? 'Current' : '';
+    return { key: `${stopId(st_)}-${i}`, index: i, name, ref, status, available, done, current };
+  });
+  const adventureStops: AdventureStop[] = rows.map((r) => ({
+    key: r.key, index: r.index, name: r.name, done: r.done, available: r.available,
+    a11yLabel: `${r.name}, stop ${r.index + 1}${r.status ? `, ${r.status.toLowerCase()}` : ''}`,
+  }));
   return (
     <View>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to Walk Through the Bible" style={s.backRow}><Icon name="back" size={18} color={colors.text} /><Text style={s.backText}>Walk Through the Bible</Text></Pressable>
       <FadeIn>
-        <Cover title={journey.title} eyebrow={journey.geographicalOverview.split(/[,.;]/)[0].toUpperCase()} image={journeyCoverImage(journey, posts)} height={200} style={{ marginBottom: space.md }} />
+        <JourneyCover journeyId={journey.id} scheme={scheme} title={journey.title} eyebrow={journey.geographicalOverview.split(/[,.;]/)[0].toUpperCase()} finished={finished} height={200} style={{ marginBottom: space.md }} />
       </FadeIn>
       <Text style={s.jIntro}>{journey.intro}</Text>
       <Text style={s.jMeta}>{journey.geographicalOverview}</Text>
@@ -308,36 +340,28 @@ export function JourneyDetail({ stores, posts, journeyId, onOpenStop, back }: { 
         </View>
       )}
 
+      <View style={s.adventureWrap}>
+        <AdventureScene journeyId={journey.id} scheme={scheme} reduced={reduced} finished={finished} stops={adventureStops} onSelect={onOpenStop} />
+      </View>
+
       <Text style={s.mapNote}>Stops shown in a meaningful reading order, not a verified historical route.</Text>
       <View style={s.map}>
-        {views.map(({ stop: st_, index: i, available }) => {
-          const done = completed.has(stopId(st_));
-          const current = i === firstUpcoming;
-          // When a stop is one specific sub-event (not just "the whole location"), show ITS title/reference —
-          // otherwise every sub-event at the same place would look identical in this list (same name, same verse).
-          const ev = eventById(stopId(st_));
-          const locName = stopName(posts, st_.locationId);
-          const name = !locName ? ev?.title ?? stopId(st_) : (ev && ev.id !== st_.locationId ? `${locName}: ${ev.title}` : locName);
-          const ref = ev?.scriptureRefs[0] ?? stopPack(posts, st_.locationId)?.scripture[0]?.reference ?? '';
-          // Item 1 — a planned-but-unreviewed stop is shown, in its real chronological place, as "Coming soon" and
-          // is not opened: "do not expose unreviewed content in production" (production only; a dev build has no
-          // unavailable stops at all, so this never fires there).
-          const status = !available ? 'Coming soon' : done ? 'Completed' : current ? 'Current' : '';
+        {rows.map((r) => {
           // A gentle sine-wave horizontal drift per row -- a cheap, purely cosmetic way to make the straight
           // stop list read as a winding trail rather than a rigid timeline, with no per-row animation cost.
-          const wind = Math.round(Math.sin(i * 0.55) * 9);
+          const wind = Math.round(Math.sin(r.index * 0.55) * 9);
           return (
             <StopMarkerRow
-              key={`${stopId(st_)}-${i}`}
-              name={name}
-              meta={`${available ? ref : ''}${status ? ` · ${status}` : ''}`}
-              a11yLabel={`${name}, stop ${i + 1}${status ? `, ${status.toLowerCase()}` : ''}`}
-              available={available}
-              done={done}
-              current={current}
+              key={r.key}
+              name={r.name}
+              meta={`${r.available ? r.ref : ''}${r.status ? ` · ${r.status}` : ''}`}
+              a11yLabel={`${r.name}, stop ${r.index + 1}${r.status ? `, ${r.status.toLowerCase()}` : ''}`}
+              available={r.available}
+              done={r.done}
+              current={r.current}
               wind={wind}
-              isLast={i === journey.stops.length - 1}
-              onPress={() => onOpenStop(i)}
+              isLast={r.index === journey.stops.length - 1}
+              onPress={() => onOpenStop(r.index)}
             />
           );
         })}
@@ -508,6 +532,7 @@ export function StopView({ stores, posts, journeyId, stopIndex, onOpenPost, onCh
  */
 function PassportCoverReveal({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion();
+  const scheme = getScheme();
   const open = useRef(new Animated.Value(reduced ? 1 : 0)).current;
   const [showCover, setShowCover] = useState(!reduced);
   useEffect(() => {
@@ -518,12 +543,16 @@ function PassportCoverReveal({ children }: { children: React.ReactNode }) {
   }, [reduced, open]);
   const rotateY = open.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-115deg'] });
   const coverOpacity = open.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 1, 0] });
+  // The revealed page itself also settles in with a small rise + fade (rather than only a flat opacity
+  // fade), so the cover's open feels like it is turning onto a real page underneath, not just unmasking it.
   const contentOpacity = open.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 0.3, 1] });
+  const contentRise = open.interpolate({ inputRange: [0, 1], outputRange: [reduced ? 0 : 14, 0] });
   return (
     <View>
-      <Animated.View style={{ opacity: contentOpacity }}>{children}</Animated.View>
+      <Animated.View style={{ opacity: contentOpacity, transform: [{ translateY: contentRise }] }}>{children}</Animated.View>
       {showCover && (
         <Animated.View pointerEvents="none" style={[s.passportCover, { opacity: coverOpacity, transform: [{ perspective: 900 }, { rotateY }] }]}>
+          <PassportCoverArt scheme={scheme} />
           <View style={s.passportCoverBadge}><Icon name="stamp" size={26} color={colors.gold} /></View>
           <Text style={s.passportCoverTitle}>My Biblical{'\n'}Passport</Text>
         </Animated.View>
@@ -552,26 +581,31 @@ export function Passport({ stores, posts, onOpenPost }: { stores: Stores; posts:
   if (!state) return <Empty text="Opening your passport…" />;
   return (
     <PassportCoverReveal>
-      <Text style={s.lede}>A record of the real places you have virtually explored — not a record of physical travel.</Text>
-      <Text style={s.jMeta}>{stamped.length} of {total} locations explored</Text>
-      <View style={s.progressTrack}>
-        <Animated.View style={[s.progressFill, { width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
-      </View>
-      {!stamped.length && <Empty text="Complete a stop in Walk Through the Bible to earn your first stamp." />}
-      <View style={s.stampGrid}>
-        {stamped.map(([id, at], i) => {
-          const pack = stopPack(posts, id);
-          const post = posts.find((p) => p.pack.id === id);
-          if (!pack) return null;
-          return (
-            <FadeIn key={id} delay={Math.min(i, 12) * 30} style={s.stampItem}>
-              <PressableScale onPress={() => post && onOpenPost(post.id)} accessibilityRole="button" accessibilityLabel={`${pack.name}, explored ${new Date(at).toLocaleDateString()}`} haptic={null}>
-                <Cover title={pack.name} image={usableCoverImage(pack)} height={92} meta={new Date(at).toLocaleDateString()} />
-                <View pointerEvents="none" style={s.stampSeal}><Icon name="check" size={11} color={colors.onGold} /></View>
-              </PressableScale>
-            </FadeIn>
-          );
-        })}
+      {/* The stamp page: a real parchment backdrop (`PassportPageArt`) behind the exact same real
+          stamped/total data as before -- decoration only, never a new count or source of truth. */}
+      <View style={s.passportPage}>
+        <PassportPageArt />
+        <Text style={s.lede}>A record of the real places you have virtually explored — not a record of physical travel.</Text>
+        <Text style={s.jMeta}>{stamped.length} of {total} locations explored</Text>
+        <View style={s.progressTrack}>
+          <Animated.View style={[s.progressFill, { width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
+        </View>
+        {!stamped.length && <Empty text="Complete a stop in Walk Through the Bible to earn your first stamp." />}
+        <View style={s.stampGrid}>
+          {stamped.map(([id, at], i) => {
+            const pack = stopPack(posts, id);
+            const post = posts.find((p) => p.pack.id === id);
+            if (!pack) return null;
+            return (
+              <FadeIn key={id} delay={Math.min(i, 12) * 30} style={s.stampItem}>
+                <PressableScale onPress={() => post && onOpenPost(post.id)} accessibilityRole="button" accessibilityLabel={`${pack.name}, explored ${new Date(at).toLocaleDateString()}`} haptic={null}>
+                  <Cover title={pack.name} image={usableCoverImage(pack)} height={92} meta={new Date(at).toLocaleDateString()} />
+                  <View pointerEvents="none" style={s.stampSeal}><Icon name="check" size={11} color={colors.onGold} /></View>
+                </PressableScale>
+              </FadeIn>
+            );
+          })}
+        </View>
       </View>
     </PassportCoverReveal>
   );
@@ -586,7 +620,7 @@ export function Passport({ stores, posts, onOpenPost }: { stores: Stores; posts:
  * `computeAchievements` alone does that, always from real, durable progress, so this can never show a
  * reveal for something not actually earned ("never award fake stamps or achievements").
  */
-function AchievementReveal({ title, description }: { title: string; description: string }) {
+function AchievementReveal({ id, title, description }: { id: string; title: string; description: string }) {
   const reduced = useReducedMotion();
   const v = useRef(new Animated.Value(reduced ? 1 : 0)).current;
   useEffect(() => {
@@ -596,7 +630,7 @@ function AchievementReveal({ title, description }: { title: string; description:
   return (
     <>
       <Animated.View style={[s.achBadge, s.achBadgeOn, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-35deg', '0deg'] }) }] }]}>
-        <Icon name="award" size={16} color={colors.onGold} />
+        <AchievementMedallion id={id} earned />
       </Animated.View>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
@@ -629,15 +663,20 @@ export function Achievements({ stores }: { stores: Stores }) {
         const isNewReveal = a.earned && !seenBefore.has(a.id);
         return (
           <FadeIn key={a.id} delay={i * 30} style={[s.achRow, i > 0 && s.achSep]}>
-            {isNewReveal ? <AchievementReveal title={a.title} description={a.description} /> : (
-              <>
-                <View style={[s.achBadge, a.earned && s.achBadgeOn]}><Icon name={a.earned ? 'award' : 'pin'} size={16} color={a.earned ? colors.onGold : colors.textFaint} /></View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[s.achTitle, !a.earned && { color: colors.textDim }]}>{a.title}</Text>
-                  <Text style={s.achDesc}>{a.description}</Text>
-                </View>
-              </>
-            )}
+            {/* One real accessible label per milestone -- its real name, real description and real earned
+                state -- so a screen reader hears the same fact the gold/muted medallion finish shows sighted
+                users, instead of relying on color alone. */}
+            <View accessible accessibilityLabel={`${a.title}. ${a.description} ${a.earned ? 'Earned.' : 'Not yet earned.'}`} style={s.achRowInner}>
+              {isNewReveal ? <AchievementReveal id={a.id} title={a.title} description={a.description} /> : (
+                <>
+                  <View style={[s.achBadge, a.earned && s.achBadgeOn]}><AchievementMedallion id={a.id} earned={a.earned} /></View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[s.achTitle, !a.earned && { color: colors.textDim }]}>{a.title}</Text>
+                    <Text style={s.achDesc}>{a.description}</Text>
+                  </View>
+                </>
+              )}
+            </View>
           </FadeIn>
         );
       })}
@@ -669,6 +708,7 @@ const s = lazyStyles(() => StyleSheet.create({
   journeyCardWrap: { marginBottom: space.lg },
   journeyCardBody: { backgroundColor: colors.surface, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, padding: space.lg, marginTop: -space.xs },
   journeyAction: { color: colors.gold, fontWeight: '700', fontSize: type.small, marginTop: space.sm },
+  adventureWrap: { marginTop: space.md, marginBottom: space.sm },
   progressTrack: { height: 5, borderRadius: radius.pill, backgroundColor: colors.line, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.gold },
   progressLabel: { color: colors.textDim, fontSize: type.caption, marginTop: space.xs },
@@ -705,12 +745,14 @@ const s = lazyStyles(() => StyleSheet.create({
   completionTitle: { color: colors.text, fontWeight: '700', fontSize: type.body },
   completionLine: { color: colors.textDim, fontSize: type.small, lineHeight: 19 },
   stampGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  passportCover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.oliveSoft, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: space.sm, backfaceVisibility: 'hidden' },
+  passportCover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.oliveSoft, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: space.sm, backfaceVisibility: 'hidden', overflow: 'hidden' },
   passportCoverBadge: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   passportCoverTitle: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '700', textAlign: 'center' },
   stampItem: { width: '31%' },
+  passportPage: { borderRadius: radius.lg, overflow: 'hidden', padding: space.lg },
   group: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
-  achRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.lg },
+  achRow: { paddingVertical: space.md, paddingHorizontal: space.lg },
+  achRowInner: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   achSep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   achBadge: { width: 36, height: 36, borderRadius: radius.lg, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
   achBadgeOn: { backgroundColor: colors.gold },

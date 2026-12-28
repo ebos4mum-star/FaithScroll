@@ -18,7 +18,9 @@ import { Animated, Easing, LayoutAnimation, Platform, Pressable, StyleSheet, Tex
 import { SanctuaryScene } from '../companion/SanctuaryScene';
 import { ritualPhase } from '../companion/timeOfDay';
 import { useReducedMotion } from '../ui/motion';
-import { CollectionCover, CollectionOpen, EmptyBookshelf, EmptyHeartGlow, EmptyRibbon } from '../library/LibraryArt';
+import { CollectionCover, CollectionOpen, EmptyBookshelf, EmptyHeartGlow, EmptyRibbon, OpenBookPage } from '../library/LibraryArt';
+import { ReadingRoom } from '../library/world/ReadingRoom';
+import { SanctumScene } from '../sanctum/SanctumScene';
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { Alert } from '../ui/alert';
@@ -42,6 +44,7 @@ import { AboutScreen } from './AboutScreen';
 import { SupportScreen } from './SupportScreen';
 import { PlusScreen } from './PlusScreen';
 import { AppearancePicker, ResultNotice, ToggleRow } from '../settings/SettingsArt';
+import { SettingsHeader } from '../settings/world/SettingsHeader';
 import { GuidelinesScreen } from './GuidelinesScreen';
 import { LegalScreen } from './LegalScreen';
 import { LEGAL_DOCS } from '../legal/content';
@@ -103,6 +106,7 @@ export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPraye
       <Page pinned>
         <Column>
         <ScreenTitle title="Settings" subtitle="Private by design" />
+        <SettingsHeader />
         <View style={st.private} accessibilityLabel="Private by design">
           <Icon name="save" size={18} color={colors.olive} />
           <View style={{ flex: 1 }}>
@@ -201,6 +205,8 @@ function SavedPrayers({ stores, posts, onOpenPost, back }: { stores: Stores; pos
   return (
     <Sub title="Saved prayers" back={back}>
       {loadErr}
+      {/* A reading list, not a writing surface -- kept calm (no ambient motion) so it never competes with reading. */}
+      <SanctumScene reduced={reduced} calm />
       {!list.length && <LibraryEmpty art={<EmptyRibbon />} title="Keep the prayers that matter." text="Open Prayer under any post and tap “Save this prayer”." />}
       {list.map((sp, i) => {
         const pack = posts.find((p) => p.pack.id === sp.packId)?.pack ?? LOCATIONS[sp.packId];
@@ -250,11 +256,16 @@ function Reflections({ stores, name, posts, onOpenPost, back }: { stores: Stores
   const [list, reload, loadErr] = useLoad(() => stores.library.listReflections(), [] as ReflectionRecord[]);
   const [text, setText] = useState('');
   const [edit, setEdit] = useState<{ uid: string; body: string } | null>(null);
+  const [focused, setFocused] = useState(false);
+  const reduced = useReducedMotion();
   return (
     <Sub title="Personal reflections" back={back}>
       {loadErr}
+      {/* Calm the whole time a reflection is being written or edited -- the brief's "do not animate excessively
+          while users are typing, reading or praying" -- not just while a field literally has focus. */}
+      <SanctumScene reduced={reduced} calm={focused || !!edit || text.length > 0} />
       <Text style={st.journalLead}>A private page for your own words. Never shared, never uploaded — only on this device.</Text>
-      <TextInput value={text} onChangeText={setText} multiline placeholder="What is God showing you today?" placeholderTextColor={colors.textFaint} style={st.journalInput} accessibilityLabel="New reflection" />
+      <TextInput value={text} onChangeText={setText} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} multiline placeholder="What is God showing you today?" placeholderTextColor={colors.textFaint} style={st.journalInput} accessibilityLabel="New reflection" />
       <Button label="Save reflection" disabled={!text.trim()} onPress={async () => { await stores.library.createReflection({ kind: 'free', prompt: 'Free reflection', body: text }); setText(''); reload(); }} />
       {list.length === 0 && <StateCard icon="reflect" title="Your reflections will gather here." text="Whatever you write stays private to this device." />}
       {list.map((r, i) => (
@@ -439,6 +450,7 @@ const LIBRARY_TITLE: Record<'stories' | 'prayers' | 'encouragement', string> = {
  *  unchanged -- this only redesigns how it is browsed. */
 export function SavedScreen({ active = true, onClose, onOpenPost, onOpenEncouragement, version = 0 }: { active?: boolean; onClose: () => void; onOpenPost: (id: string) => void; onOpenEncouragement?: (topicId: string, cardId: string) => void; version?: number }) {
   const { stores, posts } = useLibrary();
+  const reduced = useReducedMotion();
   const [seg, setSeg] = useState<'shelf' | 'stories' | 'prayers' | 'encouragement'>('shelf');
   const [counts, setCounts] = useState<[number, number, number]>([0, 0, 0]);
   const goBack = useCallback(() => { if (seg === 'shelf') onClose(); else setSeg('shelf'); }, [seg, onClose]);
@@ -451,15 +463,18 @@ export function SavedScreen({ active = true, onClose, onOpenPost, onOpenEncourag
     <SubCtx.Provider value={{ label: seg === 'shelf' ? 'Home' : 'Library', bare: false }}>
       <Sub title={seg === 'shelf' ? 'Personal Library' : LIBRARY_TITLE[seg]} back={goBack}>
         {!stores ? <Empty text="Opening your library…" /> : seg === 'shelf' ? (
-          <View style={st.shelfGrid} accessibilityRole="menu">
-            <CollectionCover kind="stories" count={counts[0]} onPress={() => setSeg('stories')} />
-            <CollectionCover kind="prayers" count={counts[1]} onPress={() => setSeg('prayers')} />
-            <CollectionCover kind="heart" count={counts[2]} onPress={() => setSeg('encouragement')} />
+          <View>
+            <ReadingRoom savedTotal={counts[0] + counts[1] + counts[2]} reduced={reduced} />
+            <View style={st.shelfGrid} accessibilityRole="menu">
+              <CollectionCover kind="stories" count={counts[0]} onPress={() => setSeg('stories')} />
+              <CollectionCover kind="prayers" count={counts[1]} onPress={() => setSeg('prayers')} />
+              <CollectionCover kind="heart" count={counts[2]} onPress={() => setSeg('encouragement')} />
+            </View>
           </View>
         ) : (
           <CollectionOpen>
             <SubCtx.Provider value={{ label: 'Library', bare: true }}>
-              {seg === 'stories' && <Saved key="s" stores={stores} posts={posts} onOpenPost={onOpenPost} back={goBack} />}
+              {seg === 'stories' && <><OpenBookPage /><Saved key="s" stores={stores} posts={posts} onOpenPost={onOpenPost} back={goBack} /></>}
               {seg === 'prayers' && <ProtectedGate><SavedPrayers key="p" stores={stores} posts={posts} onOpenPost={onOpenPost} back={goBack} /></ProtectedGate>}
               {seg === 'encouragement' && (counts[2] === 0
                 ? <LibraryEmpty art={<EmptyHeartGlow />} title="Keep what lifts you." text="Tap Save under any encouragement card in For Your Heart and it will appear here." />

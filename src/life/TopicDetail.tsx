@@ -10,6 +10,7 @@ import { Pill } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { FadeIn } from '../ui/motion';
 import type { LifeTopic } from './topics';
+import { CultureBand } from './world/CultureScene';
 
 function assetsFor(topic: LifeTopic): HistoricalAsset[] {
   if (!topic.relatedHistoricalAssetIds?.length) return [];
@@ -25,6 +26,7 @@ export function TopicDetail({ topic, onOpenScripture }: { topic: LifeTopic; onOp
       {/* Coordinated topic-opening transition: the icon settles first, the italic summary just after --
           a quick, layered reveal. The body paragraphs below are left to the outer `FadeIn` only (no extra
           per-paragraph motion), so once the reading content is on screen it stays still. */}
+      <View style={st.band}><CultureBand /></View>
       <FadeIn k={topic.id} duration={240}>
         <View style={st.header}>
           <View style={st.iconWrap}><Icon name={topic.icon} size={22} color={colors.gold} /></View>
@@ -71,6 +73,7 @@ export function TopicDetail({ topic, onOpenScripture }: { topic: LifeTopic; onOp
 }
 
 const st = lazyStyles(() => StyleSheet.create({
+  band: { borderRadius: radius.md, overflow: 'hidden', marginBottom: space.sm },
   header: { flexDirection: 'row', marginBottom: space.sm },
   iconWrap: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surfaceHi, alignItems: 'center', justifyContent: 'center' },
   summary: { color: colors.textDim, fontSize: type.body, fontStyle: 'italic', marginBottom: space.md },

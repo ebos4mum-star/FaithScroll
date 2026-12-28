@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Animated, FlatList, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { HistoricalAsset } from '../types';
 import { HISTORICAL_ASSETS } from '../data/historicalAssets';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
@@ -11,6 +10,7 @@ import { AssetImage, listThumbnailUrl } from './AssetImage';
 import { AssetDetail } from './AssetDetail';
 import { isProductionEligible } from './rights';
 import { CATEGORY_ICON, CATEGORY_LABEL, CATEGORY_ORDER, byRegion, countByCategory, type FootprintsCategory } from './categories';
+import { MuseumScene } from './world/MuseumScene';
 
 /**
  * A larger, "gesture-responsive" press feedback for the full-bleed featured strip cards -- a touch deeper
@@ -88,15 +88,7 @@ export function FootprintsHome({ onBack, onOpenScripture, onOpenJourney }: { onB
     <>
       <FadeIn style={st.hero}>
         <View style={{ flex: 1 }}>
-          <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Defs>
-              <LinearGradient id="footprintsHero" x1="0" y1="1" x2="1" y2="0">
-                <Stop offset="0" stopColor={colors.surfaceHi} stopOpacity={1} />
-                <Stop offset="1" stopColor={colors.bannerBg} stopOpacity={1} />
-              </LinearGradient>
-            </Defs>
-            <Rect x={0} y={0} width="100%" height="100%" fill="url(#footprintsHero)" />
-          </Svg>
+          <MuseumScene />
           <View style={st.heroInner}>
             <View style={st.heroBadge}><Icon name="history" size={20} color={colors.gold} /></View>
             <Text style={st.heroTitle} accessibilityRole="header">Footprints of History</Text>

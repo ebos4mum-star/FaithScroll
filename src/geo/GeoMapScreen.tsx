@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { BottomSheet, Empty, Pill } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { FadeIn, PressableScale } from '../ui/motion';
 import { BibleMap, CERTAINTY_COLOR, CERTAINTY_ICON, CERTAINTY_LABEL, MapLegend } from './Map';
+import { ExplorerScene } from './world/ExplorerScene';
 import { allGeoNodes, assetsForGeo, journeysForGeo, mappableGeoNodes, topicsForGeo, type GeoNode } from './registry';
 import { ClaimBlock, Para, PrayerBlock, PubSection, ScriptureEntry } from '../feed/Publication';
 import { AssetDetail } from '../footprints/AssetDetail';
@@ -35,15 +35,7 @@ export function GeoMapScreen({ onBack, onOpenScripture, onOpenJourney }: { onBac
         </Pressable>
         <FadeIn style={st.hero}>
           <View style={{ flex: 1 }}>
-            <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
-              <Defs>
-                <LinearGradient id="geoHero" x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0" stopColor={colors.bannerBg} stopOpacity={1} />
-                  <Stop offset="1" stopColor={colors.oliveSoft} stopOpacity={1} />
-                </LinearGradient>
-              </Defs>
-              <Rect x={0} y={0} width="100%" height="100%" fill="url(#geoHero)" />
-            </Svg>
+            <ExplorerScene />
             <View style={st.heroInner}>
               <View style={st.heroBadge}><Icon name="discover" size={20} color={colors.gold} /></View>
               <Text style={st.heroTitle} accessibilityRole="header">Interactive Bible Geography</Text>

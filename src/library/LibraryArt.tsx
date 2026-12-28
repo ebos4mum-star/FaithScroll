@@ -68,6 +68,30 @@ export function CollectionOpen({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** A quiet open-book backdrop for the Saved Stories list -- the stories collection's own illustrated
+ *  personality, matching the SanctumScene/Reflections scenes the prayers and reflections lists already
+ *  sit in front of (brief: "opening a collection feels like opening a personal storybook"). Purely
+ *  decorative and calm (no ambient motion at all, reduced-motion or not), so it never competes with
+ *  reading or scrolling a long saved list. */
+export function OpenBookPage({ height = 72 }: { height?: number }) {
+  return (
+    <View style={[h.bookWrap, { height }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width="100%" height={height} viewBox={`0 0 320 ${height}`} preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id="bookSpine" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor={colors.text} stopOpacity={0.05} />
+            <Stop offset="0.5" stopColor={colors.text} stopOpacity={0} />
+            <Stop offset="1" stopColor={colors.text} stopOpacity={0.05} />
+          </LinearGradient>
+        </Defs>
+        <Rect x={0} y={0} width={320} height={height} fill={colors.surfaceHi} opacity={0.35} />
+        <Rect x={0} y={0} width={320} height={height} fill="url(#bookSpine)" />
+        <Path d={`M160 2 V${height - 2}`} stroke={colors.line} strokeWidth={2} opacity={0.6} />
+      </Svg>
+    </View>
+  );
+}
+
 function Twinkle({ x, y, r, delay, reduced }: { x: number; y: number; r: number; delay: number; reduced: boolean }) {
   const v = useRef(new Animated.Value(reduced ? 0.5 : 0.18)).current;
   useEffect(() => {
@@ -157,4 +181,5 @@ const h = lazyStyles(() => ({
   coverTitle: { fontFamily: serif, fontSize: type.bodyLg, fontWeight: '700' as const },
   coverCount: { fontSize: type.caption, color: colors.textDim, marginTop: 2 },
   emptyArt: { alignItems: 'center' as const, justifyContent: 'center' as const, height: 100, marginBottom: space.sm },
+  bookWrap: { width: '100%' as const, borderRadius: radius.lg, overflow: 'hidden' as const, marginBottom: space.sm },
 }));

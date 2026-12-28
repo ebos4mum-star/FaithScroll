@@ -25,6 +25,7 @@ import { AssetDetail } from '../footprints/AssetDetail';
 import { LifeHome } from '../life/LifeHome';
 import { HeritageHome } from '../heritage/HeritageHome';
 import { GeoMapScreen } from '../geo/GeoMapScreen';
+import { ExpeditionScene } from '../discover/world/ExpeditionScene';
 
 const FORMAT = { video: 'Video', short: 'Short', reel: 'Reel', photo: 'Photo', carousel: 'Slideshow' } as const;
 
@@ -178,18 +179,20 @@ export function DiscoverScreen({ onOpenPost, initial, onInitialConsumed, active 
         {!passage && !q.trim() && (
           <View style={{ marginTop: space.lg }}>
             <Text style={st.sectionLabel}>Explore</Text>
-            <View style={st.exploreGrid}>
-              {[
-                { key: 'footprints', icon: 'history' as const, decor: 'layers' as const, title: 'Footprints of History', body: 'Authentic photographs, artifacts, manuscripts and maps', bg: colors.gold, fg: colors.onGold, fgDim: colors.onGold, onPress: () => setFootprints(true), a11y: 'Open Footprints of History: authentic photographs, artifacts, manuscripts and maps' },
-                { key: 'life', icon: 'scripture' as const, decor: 'reveal' as const, title: 'Life in Bible Times', body: 'Marriage, food, work, worship and 16 more everyday topics', bg: colors.oliveSoft, fg: colors.text, fgDim: colors.olive, onPress: () => setLifeTimes(true), a11y: 'Open Life in Bible Times: what everyday life looked like' },
-                { key: 'heritage', icon: 'globe' as const, decor: 'spin' as const, title: 'Christianity Around the World', body: 'How the church spread across Africa, Asia, Europe and the Americas', bg: colors.bannerBg, fg: colors.text, fgDim: colors.dawn, onPress: () => setHeritageWorld(true), a11y: 'Open Christianity Around the World' },
-                { key: 'geo', icon: 'pin' as const, decor: 'rings' as const, title: 'Interactive Bible Geography', body: 'A map of real places, confirmed, traditional and disputed alike', bg: colors.surfaceHi, fg: colors.text, fgDim: colors.gold, onPress: () => setGeoMap(true), a11y: 'Open Interactive Bible Geography: a map of real biblical places' },
-              ].map(({ key, ...t }, i) => (
-                <FadeIn key={key} delay={i * 50} style={{ width: '50%', padding: space.xs }}>
-                  <ExploreTile {...t} running={appActive && active && !reducedMotion} />
-                </FadeIn>
-              ))}
-            </View>
+            <FadeIn k="expedition-scene">
+              <ExpeditionScene
+                width={width - space.lg * 2}
+                height={230}
+                reduced={reducedMotion}
+                running={appActive && active}
+                destinations={[
+                  { id: 'footprints', icon: 'footprints', title: 'Footprints of History', onPress: () => setFootprints(true), a11y: 'Open Footprints of History: authentic photographs, artifacts, manuscripts and maps' },
+                  { id: 'life', icon: 'life', title: 'Life in Bible Times', onPress: () => setLifeTimes(true), a11y: 'Open Life in Bible Times: what everyday life looked like' },
+                  { id: 'heritage', icon: 'heritage', title: 'Christianity Around the World', onPress: () => setHeritageWorld(true), a11y: 'Open Christianity Around the World' },
+                  { id: 'geo', icon: 'geo', title: 'Interactive Bible Geography', onPress: () => setGeoMap(true), a11y: 'Open Interactive Bible Geography: a map of real biblical places' },
+                ]}
+              />
+            </FadeIn>
           </View>
         )}
 
@@ -437,52 +440,6 @@ function DestinationCarousel({ items, width, reduced, onCenterChange, onOpen }: 
   );
 }
 
-/** Each exploration category's own small, distinctive decorative treatment (brief §1D), scoped to exactly the
- *  four categories that actually exist in Discover's own Explore grid (Biblical Journeys, For Your Heart, Time
- *  Capsule and Passport live in Daily Faith, a different tab, not here -- the brief's own "only use categories
- *  that actually exist within Discover" rules them out). Purely decorative, paused together whenever `running`
- *  is false (inactive screen, backgrounded app, or Reduce Motion). */
-function ExploreTile({ icon, decor, title, body, bg, fg, fgDim, onPress, a11y, running }: { icon: React.ComponentProps<typeof Icon>['name']; decor: 'layers' | 'reveal' | 'spin' | 'rings'; title: string; body: string; bg: string; fg: string; fgDim: string; onPress: () => void; a11y: string; running: boolean }) {
-  const spin = useRef(new Animated.Value(0)).current;
-  const ring = useRef(new Animated.Value(0)).current;
-  const reveal = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (decor === 'spin' && running) {
-      const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 9000, easing: Easing.linear, useNativeDriver: true }));
-      loop.start();
-      return () => loop.stop();
-    }
-  }, [decor, running, spin]);
-  useEffect(() => {
-    if (decor === 'rings' && running) {
-      const loop = Animated.loop(Animated.timing(ring, { toValue: 1, duration: 2600, easing: Easing.out(Easing.cubic), useNativeDriver: true }));
-      loop.start();
-      return () => loop.stop();
-    }
-  }, [decor, running, ring]);
-  const spinDeg = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
-  const ringScale = ring.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.6] });
-  const ringOpacity = ring.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] });
-  return (
-    <PressableScale
-      onPress={onPress}
-      onPressIn={() => { if (decor === 'reveal') { reveal.setValue(0); Animated.timing(reveal, { toValue: 1, duration: 420, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); } }}
-      accessibilityRole="button" accessibilityLabel={a11y} style={[st.tile, { backgroundColor: bg }]}
-    >
-      <View style={st.tileIconWrap}>
-        {decor === 'rings' && running && <Animated.View pointerEvents="none" style={[st.tileRing, { borderColor: fgDim, opacity: ringOpacity, transform: [{ scale: ringScale }] }]} />}
-        {decor === 'layers' && <View pointerEvents="none" style={[st.tileLayer, { backgroundColor: fgDim, opacity: 0.18 }]} />}
-        {decor === 'reveal' && <Animated.View pointerEvents="none" style={[st.tileReveal, { backgroundColor: fgDim, opacity: reveal.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 0.22, 0] }), transform: [{ scale: reveal.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.8] }) }] }]} />}
-        <Animated.View style={decor === 'spin' ? { transform: [{ rotate: spinDeg }] } : undefined}>
-          <Icon name={icon} size={22} color={fgDim} />
-        </Animated.View>
-      </View>
-      <Text style={[st.tileTitle, { color: fg }]}>{title}</Text>
-      <Text style={[st.tileBody, { color: fg, opacity: 0.8 }]} numberOfLines={3}>{body}</Text>
-    </PressableScale>
-  );
-}
-
 /** The Locations/Characters/Scripture/… facet row, with a gold indicator that glides to the selected facet
  *  instead of snapping -- the same shared primitive the Heritage/Scripture/Prayer sheet's tabs use. */
 function FacetTabs({ kind, onKind }: { kind: FacetKind; onKind: (f: FacetKind) => void }) {
@@ -533,14 +490,6 @@ const st = lazyStyles(() => StyleSheet.create({
   carouselDots: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm, marginTop: space.sm, height: 6 },
   carouselDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold },
   sectionLabel: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '700', marginBottom: space.sm },
-  exploreGrid: { flexDirection: 'row', flexWrap: 'wrap', margin: -space.xs },
-  tileIconWrap: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  tileRing: { position: 'absolute', width: 36, height: 36, borderRadius: radius.lg, borderWidth: 1.5 },
-  tileLayer: { position: 'absolute', width: 26, height: 26, borderRadius: 6, transform: [{ translateX: 5 }, { translateY: -4 }] },
-  tileReveal: { position: 'absolute', width: 20, height: 20, borderRadius: 10 },
-  tile: { borderRadius: radius.lg, minHeight: 132, padding: space.lg, justifyContent: 'space-between' },
-  tileTitle: { fontWeight: '700', fontSize: type.body, marginTop: space.md },
-  tileBody: { fontSize: type.caption, marginTop: 2, lineHeight: 16 },
   storyCta: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.gold, borderRadius: radius.pill, minHeight: 48, paddingHorizontal: space.lg, marginVertical: space.sm },
   storyCtaText: { flex: 1, color: colors.onGold, fontWeight: '700', fontSize: type.body },
   searchWrap: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surfaceHi, borderRadius: radius.pill, paddingHorizontal: space.lg, marginTop: space.lg, marginBottom: space.md },
