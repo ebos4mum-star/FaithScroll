@@ -1,70 +1,79 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { colors } from '../../theme';
+import React, { useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { Dove, type DovePalette } from '../../pin/garden/Dove';
+import { colors, getScheme, lazyStyles, space, type } from '../../theme';
+import { worldPalette } from '../../worldkit/palette';
+import { ChapterCurtain, DestinationMark, Hills, Sky, StorybookBanner, WindingPath } from '../../worldkit/scenery';
 import { useReducedMotion } from '../../ui/motion';
 
 /**
- * Purely decorative "village" chrome for Life in Bible Times: illustrated flat-roofed homes, a well and a
- * palm tree -- a thematic daily-life backdrop, not a depiction of any one real place, family or artifact.
- * Deliberately generic/schematic (no claimed town, no claimed century) since the 20 real topics below (and
- * their own authentic Footprints of History photographs, where matched) carry the actual historical content;
- * this only sets a storybook mood behind the chapter grid.
+ * Life in Bible Times' own illustrated "daily-life village-world" -- the same shared worldkit atlas as every
+ * other flagship world (Sky/Hills/WindingPath/DestinationMark), tinted warm and earthen so it reads as its
+ * own place (a lived-in village street) rather than a reskin of the olive-hills/desert/museum worlds next to
+ * it. The two glowing doorway markers carry the one real, honest distinction this content actually has --
+ * `sourced`/`textOnly`, the real count of topics with vs. without a matched Footprints of History photograph
+ * (`LifeTopic.relatedHistoricalAssetIds`, see topics.ts's own header) -- never a claim about any one real
+ * place, family or century. The dove simply greets the street; `CultureBand`'s thin accent strip on
+ * `TopicDetail` is unchanged in spirit, just redrawn with the shared squiggle primitive.
  */
-export function CultureScene() {
+const DOVE_LIGHT: DovePalette = { dove: '#FFFFFF', doveWing: '#E9EDF1', doveBeak: '#F0B45A', key: '#D9A74A' };
+const DOVE_DARK: DovePalette = { dove: '#EFEAF4', doveWing: '#CFC7DE', doveBeak: '#E3A94F', key: '#D9A74A' };
+
+const VB_W = 400, VB_H = 140;
+let curtainPlayed = false;
+
+function DoorGlyph({ color, size }: { color: string; size: number }) {
+  return <Path d={`M${-size * 0.3} ${size * 0.4} v${-size * 0.6} a${size * 0.3} ${size * 0.3} 0 0 1 ${size * 0.6} 0 v${size * 0.6} Z`} fill={color} />;
+}
+
+export function CultureScene({ sourced, textOnly }: { sourced: number; textOnly: number }) {
   const reduced = useReducedMotion();
-  const sway = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (reduced) return;
-    const a = Animated.loop(Animated.sequence([
-      Animated.timing(sway, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
-      Animated.timing(sway, { toValue: 0, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
-    ]));
-    a.start();
-    return () => a.stop();
-  }, [sway, reduced]);
-
-  const frondTilt = sway.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '4deg'] });
+  const dovePalette = getScheme() === 'dark' ? DOVE_DARK : DOVE_LIGHT;
+  const palette = useMemo(() => worldPalette('morning', {
+    path: '#D8C79C', pathEdge: '#B59E6E', ground: '#C9B380', groundShadow: '#4A3C24', accent: '#D9A74A', accentGlow: 'rgba(217,167,74,0.45)',
+  }), []);
+  const groundY = VB_H * 0.64;
+  const pathD = `M10 ${VB_H} L${VB_W * 0.3} ${groundY + 6} Q${VB_W * 0.5} ${groundY - 10} ${VB_W * 0.7} ${groundY + 4} L${VB_W - 10} ${VB_H}`;
+  const shouldPlayCurtain = !reduced && !curtainPlayed;
+  if (shouldPlayCurtain) curtainPlayed = true;
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Svg width="100%" height="100%" viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice">
-        <Defs>
-          <LinearGradient id="cultureSky" x1="1" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.oliveSoft} stopOpacity={1} />
-            <Stop offset="1" stopColor={colors.surfaceHi} stopOpacity={1} />
-          </LinearGradient>
-        </Defs>
-        <Rect x={0} y={0} width={400} height={140} fill="url(#cultureSky)" />
-        <Circle cx={340} cy={32} r={16} fill={colors.gold} opacity={0.35} />
-        <Rect x={0} y={108} width={400} height={32} fill={colors.line} opacity={0.3} />
-        {/* two simple flat-roofed homes */}
+      <Svg width="100%" height="100%" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid slice">
+        <Sky w={VB_W} h={VB_H} palette={palette} phase="morning" reduced={reduced} />
+        <Hills w={VB_W} h={VB_H} palette={palette} />
+        <WindingPath d={pathD} palette={palette} />
+        {/* two simple flat-roofed homes, a well and a palm -- a thematic village mood, no claimed place */}
         <Rect x={30} y={78} width={64} height={32} fill={colors.surface} opacity={0.85} />
-        <Rect x={30} y={78} width={64} height={6} fill={colors.gold} opacity={0.5} />
-        <Rect x={52} y={92} width={16} height={18} fill={colors.oliveSoft} opacity={0.9} />
-        <Rect x={110} y={66} width={50} height={44} fill={colors.surface} opacity={0.8} />
-        <Rect x={110} y={66} width={50} height={6} fill={colors.gold} opacity={0.45} />
-        {/* a well */}
-        <Ellipse cx={226} cy={104} rx={18} ry={7} fill={colors.surfaceHi} opacity={0.9} />
-        <Rect x={208} y={92} width={36} height={14} fill={colors.line} opacity={0.6} />
-        <Path d="M212 92 L218 72 M240 92 L234 72 M218 72 H234" stroke={colors.textFaint} strokeWidth={2} fill="none" opacity={0.6} />
-        {/* a palm tree trunk; its fronds are the separate animated overlay below, swaying gently */}
-        <Path d="M306 110 V70" stroke={colors.textFaint} strokeWidth={3} opacity={0.7} />
+        <Rect x={30} y={78} width={64} height={6} fill={palette.accent} opacity={0.55} />
+        <Rect x={302} y={64} width={50} height={46} fill={colors.surface} opacity={0.82} />
+        <Rect x={302} y={64} width={50} height={6} fill={palette.accent} opacity={0.5} />
+        <Ellipse cx={200} cy={110} rx={16} ry={6} fill={colors.surfaceHi} opacity={0.9} />
+        <Rect x={185} y={98} width={30} height={13} fill={colors.line} opacity={0.6} />
+        <Path d="M189 98 L195 80 M211 98 L205 80 M195 80 H205" stroke={colors.textFaint} strokeWidth={2} fill="none" opacity={0.6} />
       </Svg>
-      <Animated.View style={{ position: 'absolute', left: '72%', top: '40%', transform: [{ rotate: frondTilt }] }}>
-        <Svg width={60} height={40} viewBox="0 0 60 40">
-          <Path d="M10 30 Q0 14 18 6" stroke={colors.olive} strokeWidth={3.5} strokeLinecap="round" fill="none" opacity={0.85} />
-          <Path d="M10 30 Q18 12 36 10" stroke={colors.olive} strokeWidth={3.5} strokeLinecap="round" fill="none" opacity={0.85} />
-          <Path d="M10 30 Q24 24 44 26" stroke={colors.olive} strokeWidth={3.5} strokeLinecap="round" fill="none" opacity={0.85} />
-        </Svg>
-      </Animated.View>
+      <View style={[st.door, { left: VB_W * 0.2 }]}>
+        <DestinationMark size={30} done active={false} glowColor="rgba(217,167,74,0.5)" baseColor={palette.accent} ringColor={palette.accent} glyph={<DoorGlyph color="#FFFFFF" size={12} />} uid="life-sourced" />
+        <Text style={st.doorCount}>{sourced}</Text>
+      </View>
+      <View style={[st.door, { left: VB_W * 0.82 }]}>
+        <DestinationMark size={30} done={false} active={false} glowColor="rgba(143,163,122,0.45)" baseColor={colors.olive} ringColor={colors.olive} glyph={<DoorGlyph color="#FFFFFF" size={12} />} uid="life-textonly" />
+        <Text style={st.doorCount}>{textOnly}</Text>
+      </View>
+      <Dove palette={dovePalette} pose="greet" x={VB_W * 0.5 - 18} y={VB_H * 0.3} scale={0.78} reduced={reduced} />
+      <View style={st.bannerWrap}>
+        <StorybookBanner color={palette.accent}>
+          <Text style={st.bannerLabel}>Walk the village street</Text>
+        </StorybookBanner>
+      </View>
+      <ChapterCurtain play={shouldPlayCurtain} color={palette.skyTop} />
     </View>
   );
 }
 
-/** A slimmer strip of the same village motif, used as a quiet decorative header band on `TopicDetail` --
- * never covering or replacing the topic's own icon/summary/body, just a thin illustrated accent above it. */
+/** A slimmer strip of the same village motif, redrawn with the shared worldkit squiggle primitive --
+ *  still just a quiet decorative accent above `TopicDetail`'s real content, never replacing it. */
 export function CultureBand() {
   return (
     <View pointerEvents="none">
@@ -81,3 +90,10 @@ export function CultureBand() {
     </View>
   );
 }
+
+const st = lazyStyles(() => StyleSheet.create({
+  door: { position: 'absolute', top: space.sm, alignItems: 'center', width: 40, marginLeft: -20 },
+  doorCount: { color: colors.text, fontWeight: '700', fontSize: type.caption, marginTop: 1, backgroundColor: colors.surface, paddingHorizontal: space.xs, borderRadius: space.xs, overflow: 'hidden' },
+  bannerWrap: { position: 'absolute', left: space.lg, bottom: space.sm },
+  bannerLabel: { color: colors.text, fontWeight: '700', fontSize: type.small },
+}));

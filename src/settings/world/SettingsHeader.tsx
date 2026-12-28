@@ -18,11 +18,15 @@ import { useReducedMotion } from '../../ui/motion';
 const W = 300;
 const H = 96;
 
-export function SettingsHeader() {
+export function SettingsHeader({ needsAttention = false }: { needsAttention?: boolean }) {
   const reduced = useReducedMotion();
   const scheme = getScheme();
   const p = gardenPalette(scheme);
   const night = scheme === 'dark';
+  // Reacts to one real signal (an unread notification/community item waiting below), not a decorative
+  // loop: `point` only ever appears when there is something real to point at, and never at night, when
+  // the dove is settled for `sleep` regardless.
+  const pose = night ? 'sleep' : needsAttention ? 'point' : 'idle';
   return (
     <View style={h.wrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
@@ -46,7 +50,7 @@ export function SettingsHeader() {
         <Path d={`M${W * 0.53} ${H - 28} H${W * 0.63} V${H - 10} H${W * 0.53} Z`} fill={p.archShadow} />
       </Svg>
       <View style={h.dovePerch} pointerEvents="none">
-        <Dove palette={p} pose={night ? 'sleep' : 'idle'} x={0} y={0} scale={0.62} reduced={reduced} />
+        <Dove palette={p} pose={pose} x={0} y={0} scale={0.62} reduced={reduced} />
       </View>
     </View>
   );

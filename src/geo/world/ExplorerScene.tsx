@@ -1,87 +1,79 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { colors } from '../../theme';
+import React, { useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { Dove, type DovePalette } from '../../pin/garden/Dove';
+import { getScheme, lazyStyles, radius, space, type } from '../../theme';
+import { worldPalette } from '../../worldkit/palette';
+import { ChapterCurtain, DestinationMark, Hills, Mist, Sky, StorybookBanner, WindingPath } from '../../worldkit/scenery';
 import { useReducedMotion } from '../../ui/motion';
-
-const AnimatedPath = Animated.createAnimatedComponent(Path);
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+import { CERTAINTY_COLOR, CERTAINTY_LABEL } from '../Map';
+import type { GeoCertainty } from '../registry';
 
 /**
- * Purely decorative "explorer's map corner" chrome for the Interactive Bible Geography hero banner.
- *
- * This is navigational storytelling dressing ONLY: a hand-drawn compass rose, a dotted "exploration trail"
- * and two small scouting flags, none of which plot a real coordinate, a real place name or a real certainty
- * label. Every actual geographic fact -- real latitude/longitude, real pin positions, real certainty
- * colors/icons/labels -- lives exclusively in `BibleMap` and `GeoPlaceDetail` further down `GeoMapScreen`,
- * which this component never touches. Nothing here is captioned, scaled or styled to resemble a surveyed
- * route or an authentic historical map, so it can never be mistaken for the real schematic position plot
- * below it (the brief's "decorative adventure maps must remain clearly distinct from real geography").
- *
- * Self-contained in a fixed `viewBox` (not measured via `onLayout` like the stateful PIN/Daily Faith scenes)
- * because this is a one-shot ambient backdrop with no state to drive it -- it simply stretches to fill
- * whatever hero box the caller gives it.
+ * Interactive Bible Geography's own illustrated "map-world" -- same shared worldkit atlas (Sky/Hills/Mist/
+ * WindingPath/DestinationMark) every other flagship world composes from, tinted like an explorer's parchment
+ * rather than olive-hills green/desert sand, so this reads as its own distinct destination within one shared
+ * visual world. The four small pennants planted along the trail are NOT a second map: they carry the real,
+ * live count of places at each certainty tier (`counts`, straight from `GeoMapScreen`'s own `mappableGeoNodes`)
+ * as an illustrated tally, never a plotted coordinate -- the only real position data stays exclusively in
+ * `BibleMap`/`GeoPlaceDetail` below, untouched by this component. The dove reacts to real state only: `point`
+ * once a real place is actually open (`exploring`), `curious` otherwise.
  */
-export function ExplorerScene() {
+const DOVE_LIGHT: DovePalette = { dove: '#FFFFFF', doveWing: '#E9EDF1', doveBeak: '#F0B45A', key: '#E3C25B' };
+const DOVE_DARK: DovePalette = { dove: '#EFEAF4', doveWing: '#CFC7DE', doveBeak: '#E3A94F', key: '#E3C25B' };
+
+const VB_W = 400, VB_H = 140;
+let curtainPlayed = false;
+
+function Pennant({ color, size }: { color: string; size: number }) {
+  return <Path d={`M${-size * 0.3} ${-size * 0.4} v${size * 0.8} M${-size * 0.3} ${-size * 0.4} l${size * 0.5} ${size * 0.17} l${-size * 0.5} ${size * 0.17} Z`} fill={color} stroke={color} strokeWidth={size * 0.06} strokeLinejoin="round" />;
+}
+
+export function ExplorerScene({ counts, exploring }: { counts: Record<GeoCertainty, number>; exploring: boolean }) {
   const reduced = useReducedMotion();
-  const dash = useRef(new Animated.Value(0)).current;
-  const twinkle = useRef(new Animated.Value(0)).current;
+  const palette = useMemo(() => worldPalette('afternoon', {
+    path: '#E9D9B8', pathEdge: '#CBB889', ground: '#D7C79C', groundShadow: '#5A4A2E', accent: '#E3C25B', accentGlow: 'rgba(227,194,91,0.5)',
+  }), []);
+  const dovePalette = getScheme() === 'dark' ? DOVE_DARK : DOVE_LIGHT;
+  const groundY = VB_H * 0.6;
+  const pathD = `M20 ${groundY + 12} Q130 ${groundY - 26} 220 ${groundY - 4} T380 ${groundY - 30}`;
 
-  useEffect(() => {
-    if (reduced) return;
-    const a = Animated.loop(Animated.timing(dash, { toValue: 1, duration: 2600, easing: Easing.linear, useNativeDriver: false }));
-    a.start();
-    return () => a.stop();
-  }, [dash, reduced]);
+  const tiers = (Object.keys(CERTAINTY_LABEL) as GeoCertainty[]).filter((c) => (counts[c] ?? 0) > 0);
+  const slots = [60, 150, 250, 340];
 
-  useEffect(() => {
-    if (reduced) return;
-    const a = Animated.loop(Animated.sequence([
-      Animated.timing(twinkle, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
-      Animated.timing(twinkle, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
-    ]));
-    a.start();
-    return () => a.stop();
-  }, [twinkle, reduced]);
+  const shouldPlayCurtain = !reduced && !curtainPlayed;
+  if (shouldPlayCurtain) curtainPlayed = true;
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Svg width="100%" height="100%" viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice">
-        <Defs>
-          <LinearGradient id="explorerSky" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={colors.bannerBg} stopOpacity={1} />
-            <Stop offset="1" stopColor={colors.oliveSoft} stopOpacity={1} />
-          </LinearGradient>
-        </Defs>
-        <Rect x={0} y={0} width={400} height={140} fill="url(#explorerSky)" />
-        {/* faint parchment grid, deliberately coarser than the real map's own lat/long grid below */}
-        {[28, 56, 84, 112].map((y) => (
-          <Line key={`h${y}`} x1={0} y1={y} x2={400} y2={y} stroke={colors.line} strokeWidth={1} opacity={0.18} />
-        ))}
-        {[80, 160, 240, 320].map((x) => (
-          <Line key={`v${x}`} x1={x} y1={0} x2={x} y2={140} stroke={colors.line} strokeWidth={1} opacity={0.14} />
-        ))}
-        {/* dotted exploration trail -- an illustrated invitation to explore, never a real route */}
-        <AnimatedPath
-          d="M24 108 Q112 70 200 86 T376 42"
-          stroke={colors.gold}
-          strokeWidth={2}
-          strokeDasharray="1,10"
-          strokeLinecap="round"
-          fill="none"
-          opacity={0.75}
-          strokeDashoffset={reduced ? 0 : dash.interpolate({ inputRange: [0, 1], outputRange: [0, -22] })}
-        />
-        {/* two small scouting flags marking stops along the illustrated trail */}
-        <Path d="M112 70 v-20" stroke={colors.text} strokeWidth={1.5} opacity={0.55} />
-        <Path d="M112 50 l13 5.5 l-13 5.5 Z" fill={colors.gold} opacity={0.9} />
-        <Path d="M300 58 v-18" stroke={colors.text} strokeWidth={1.5} opacity={0.55} />
-        <Path d="M300 40 l12 5 l-12 5 Z" fill={colors.olive} opacity={0.9} />
-        {/* compass rose, a storybook instrument rather than a real bearing indicator */}
-        <Circle cx={344} cy={96} r={22} fill="none" stroke={colors.gold} strokeWidth={1.5} opacity={0.85} />
-        <Path d="M344 78 L349 96 L344 114 L339 96 Z" fill={colors.gold} opacity={0.9} />
-        <AnimatedCircle cx={344} cy={96} r={2.6} fill={colors.text} opacity={twinkle.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] })} />
+      <Svg width="100%" height="100%" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid slice">
+        <Sky w={VB_W} h={VB_H} palette={palette} phase="afternoon" reduced={reduced} />
+        <Hills w={VB_W} h={VB_H} palette={palette} />
+        <WindingPath d={pathD} palette={palette} />
       </Svg>
+      <Svg width="100%" height="100%" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
+        <Mist w={VB_W} baseY={groundY + 20} palette={palette} reduced={reduced} />
+      </Svg>
+      {tiers.map((c, i) => (
+        <View key={c} style={[st.tierWrap, { left: slots[i % slots.length], top: VB_H * 0.3 }]}>
+          <DestinationMark size={30} done active={false} glowColor={`${CERTAINTY_COLOR[c]}80`} baseColor={CERTAINTY_COLOR[c]} ringColor={CERTAINTY_COLOR[c]} glyph={<Pennant color="#FFFFFF" size={11} />} uid={`geo-${c}`} />
+          <Text style={st.tierCount}>{counts[c]}</Text>
+        </View>
+      ))}
+      <Dove palette={dovePalette} pose={exploring ? 'point' : 'curious'} x={VB_W * 0.74} y={VB_H * 0.26} scale={0.8} reduced={reduced} />
+      <View style={st.bannerWrap}>
+        <StorybookBanner color={palette.accent}>
+          <Text style={st.bannerLabel}>Every real place, honestly marked</Text>
+        </StorybookBanner>
+      </View>
+      <ChapterCurtain play={shouldPlayCurtain} color={palette.skyTop} />
     </View>
   );
 }
+
+const st = lazyStyles(() => StyleSheet.create({
+  tierWrap: { position: 'absolute', alignItems: 'center', width: 40, marginLeft: -20 },
+  tierCount: { color: '#FFFFFF', fontSize: type.caption, fontWeight: '700', marginTop: 1, textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 2 },
+  bannerWrap: { position: 'absolute', left: space.lg, bottom: space.sm },
+  bannerLabel: { color: '#FFFFFF', fontWeight: '700', fontSize: type.small, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 3 },
+}));

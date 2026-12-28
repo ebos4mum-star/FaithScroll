@@ -59,13 +59,14 @@ function TopicCard({ topic: t, tone: tn, delay, onPress }: { topic: LifeTopic; t
  * of History -- no new bottom tab, same pattern. */
 export function LifeHome({ onBack, onOpenScripture }: { onBack: () => void; onOpenScripture?: (reference: string) => void }) {
   const [open, setOpen] = useState<LifeTopic | null>(null);
+  const sourcedCount = LIFE_TOPICS.filter((t) => (t.relatedHistoricalAssetIds?.length ?? 0) > 0).length;
   return (
     <View style={{ flex: 1 }}>
       <BackBar label="Discover" onPress={onBack} />
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }} testID="life-home">
           <FadeIn style={st.hero}>
             <View style={{ flex: 1 }}>
-              <CultureScene />
+              <CultureScene sourced={sourcedCount} textOnly={LIFE_TOPICS.length - sourcedCount} />
               <View style={st.heroInner}>
                 <View style={st.heroBadge}><Icon name="teaching" size={20} color={colors.gold} /></View>
                 <Text style={st.heroTitle} accessibilityRole="header">Life in Bible Times</Text>

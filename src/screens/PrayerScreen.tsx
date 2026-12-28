@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Alert } from '../ui/alert';
 import { getStores } from '../db/open';
 import type { LocalPrayerWall } from '../prayer/store';
@@ -7,6 +7,7 @@ import { PRAYER_CATEGORIES, sourceLabel, type PrayerFilter, type PrayerRequest }
 import { Banner, Button, Card, Page, Pill, ScreenTitle, StateCard, Skeleton } from '../ui/kit';
 import { usePinnedNav } from '../nav/scrollNav';
 import { ActionRow, PrayAction, PrayerCard, QuietAction, Quote } from '../prayer/PrayerCard';
+import { PrayerHeaven } from '../prayer/world/PrayerHeaven';
 import { Column } from '../feed/Publication';
 import { FadeIn, useReducedMotion } from '../ui/motion';
 import { SanctumScene } from '../sanctum/SanctumScene';
@@ -116,6 +117,23 @@ function LocalList() {
   const [err, setErr] = useState<string | null>(null);
   const [bodyFocused, setBodyFocused] = useState(false);
   const reduced = useReducedMotion();
+  const { width: winW } = useWindowDimensions();
+  // A real answered-prayer transition (the real count rising while the list is already loaded, not merely
+  // finishing its first real fetch) is the one moment loud enough for the heaven scene's one-shot celebration —
+  // same guarded-ref idiom as the Spiritual Companion's `earnedRef` in SanctuaryScene.tsx.
+  const answeredRef = useRef<number | null>(null);
+  const [justAnswered, setJustAnswered] = useState(false);
+  useEffect(() => {
+    const answered = list.filter((r) => r.status === 'answered').length;
+    if (answeredRef.current === null) { answeredRef.current = answered; return; }
+    if (answered > answeredRef.current) {
+      answeredRef.current = answered;
+      setJustAnswered(true);
+      const t = setTimeout(() => setJustAnswered(false), 1800);
+      return () => clearTimeout(t);
+    }
+    answeredRef.current = answered;
+  }, [list]);
   // "Active prayer entry" keeps the nav visible the whole time the compose card is open -- not just the instant
   // the text field itself has focus (the keyboard-driven lock already covers that moment on every screen) --
   // while the rest of Prayer (the Wall, Answered Prayers, and this own list before/after composing) keeps the
@@ -132,6 +150,16 @@ function LocalList() {
 
   return (
     <View>
+      <View style={st.heaven}>
+        <PrayerHeaven
+          hasOpen={list.some((r) => r.status === 'open')}
+          hasAnswered={list.some((r) => r.status === 'answered')}
+          empty={list.length === 0}
+          justAnswered={justAnswered}
+          reduced={reduced}
+          width={Math.min(winW - space.lg * 2, 560)}
+        />
+      </View>
       <View style={st.row}>
         {FILTERS.map(([f, l]) => <Pill key={f} label={l} on={filter === f} onPress={() => { setFilter(f); void reload(wall, f); }} />)}
       </View>
@@ -179,6 +207,7 @@ function LocalList() {
 
 const st = lazyStyles(() => StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: space.xs },
+  heaven: { alignItems: 'center', marginTop: space.sm, marginBottom: space.sm },
   switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: space.sm },
   section: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: space.lg, marginBottom: space.xs },
   lead: { color: colors.textDim, fontSize: type.small },

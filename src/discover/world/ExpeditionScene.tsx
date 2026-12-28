@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { Dove } from '../../pin/garden/Dove';
-import { expeditionPalette } from './palette';
+import React, { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { Dove, type DovePose } from '../../pin/garden/Dove';
 import { radius } from '../../theme';
+import { ChapterCurtain, DestinationMark, Hills, Mist, Sky, WindingPath } from '../../worldkit/scenery';
+import { discoverDovePalette, discoverPhase, discoverWorldPalette } from './palette';
 
 export type ExpeditionMarkerIcon = 'footprints' | 'life' | 'heritage' | 'geo';
 
@@ -15,201 +16,126 @@ export interface ExpeditionDestination {
   onPress: () => void;
 }
 
-/** A hand-drawn silhouette per real Discover destination — never a generic icon glyph swapped in per category,
- *  so each of the four doorways reads as its own small landmark on the map (brief §1D's "recognizable
- *  interactive landmarks for existing destinations"). */
-function MarkerGlyph({ icon, fg }: { icon: ExpeditionMarkerIcon; fg: string }) {
+/** Each real Discover destination's own signature color -- consistent with how every other flagship world
+ *  (`STEP_TINT`, `LANDMARK_TINT`) gives every real place a recognizable identity rather than one repeated
+ *  accent color for every marker. */
+const ICON_TINT: Record<ExpeditionMarkerIcon, string> = {
+  footprints: '#C27B4A', life: '#B08D3E', heritage: '#4C86A0', geo: '#6E8F56',
+};
+
+/** One original hand-drawn glyph per real destination (a fanned stack of old photographs, an hourglass, a
+ *  globe with two meridians, a map pin) -- carried over from this screen's previous `MarkerGlyph`, just
+ *  re-parameterized by a `size` the caller controls (the same convention every other world's glyph function,
+ *  e.g. `WaypointGlyph`/`LandmarkGlyph`, already follows) instead of fixed pixel coordinates. */
+function DestinationGlyph({ icon, color, size }: { icon: ExpeditionMarkerIcon; color: string; size: number }) {
+  const s = size;
   switch (icon) {
     case 'footprints':
-      // A small fanned stack of old photographs.
       return (
         <>
-          <Rect x={-9} y={-5} width={16} height={12} rx={2} fill={fg} opacity={0.55} transform="rotate(-10)" />
-          <Rect x={-7} y={-7} width={16} height={12} rx={2} fill={fg} opacity={0.8} transform="rotate(6)" />
-          <Rect x={-8} y={-6} width={16} height={12} rx={2} fill={fg} />
+          <Path d={`M${-s * 0.46} ${-s * 0.3} h${s * 0.92} v${s * 0.62} h${-s * 0.92} Z`} fill={color} opacity={0.5} transform="rotate(-9)" />
+          <Path d={`M${-s * 0.4} ${-s * 0.36} h${s * 0.92} v${s * 0.62} h${-s * 0.92} Z`} fill={color} opacity={0.75} transform="rotate(6)" />
+          <Path d={`M${-s * 0.44} ${-s * 0.32} h${s * 0.92} v${s * 0.62} h${-s * 0.92} Z`} fill={color} />
         </>
       );
     case 'life':
-      // An hourglass: everyday life, measured in ordinary hours.
-      return (
-        <Path d="M-7 -9 H7 L1 0 L7 9 H-7 L-1 0 Z" fill={fg} />
-      );
+      return <Path d={`M${-s * 0.38} ${-s * 0.48} h${s * 0.76} L${s * 0.08} 0 L${s * 0.38} ${s * 0.48} h${-s * 0.76} L${-s * 0.08} 0 Z`} fill={color} />;
     case 'heritage':
-      // A small globe with two meridians, the faith that spread across continents.
       return (
         <>
-          <Circle cx={0} cy={0} r={9} fill={fg} />
-          <Ellipse cx={0} cy={0} rx={4} ry={9} fill="none" stroke="rgba(0,0,0,0.18)" strokeWidth={1.4} />
-          <Path d="M-9 0 H9" stroke="rgba(0,0,0,0.18)" strokeWidth={1.4} />
+          <Path d={`M0 ${-s * 0.46} A${s * 0.46} ${s * 0.46} 0 1 1 0 ${s * 0.46} A${s * 0.46} ${s * 0.46} 0 1 1 0 ${-s * 0.46} Z`} fill={color} />
+          <Path d={`M0 ${-s * 0.46} A${s * 0.2} ${s * 0.46} 0 0 1 0 ${s * 0.46}`} stroke="rgba(0,0,0,0.2)" strokeWidth={s * 0.07} fill="none" />
+          <Path d={`M${-s * 0.46} 0 H${s * 0.46}`} stroke="rgba(0,0,0,0.2)" strokeWidth={s * 0.07} />
         </>
       );
     case 'geo':
-      // A map pin: real places, plotted.
-      return (
-        <Path d="M0 -10 C6 -10 9 -6 9 -2 C9 4 0 11 0 11 C0 11 -9 4 -9 -2 C-9 -6 -6 -10 0 -10 Z" fill={fg} />
-      );
+      return <Path d={`M0 ${-s * 0.48} C${s * 0.3} ${-s * 0.48} ${s * 0.44} ${-s * 0.24} ${s * 0.44} ${-s * 0.04} C${s * 0.44} ${s * 0.22} 0 ${s * 0.54} 0 ${s * 0.54} C0 ${s * 0.54} ${-s * 0.44} ${s * 0.22} ${-s * 0.44} ${-s * 0.04} C${-s * 0.44} ${-s * 0.24} ${-s * 0.3} ${-s * 0.48} 0 ${-s * 0.48} Z`} fill={color} />;
   }
 }
 
-/** One tappable landmark on the map, with its own small "discovery" ripple burst on touch — a meaningful,
- *  immediate reaction before the real navigation it triggers (`onPress`, the same handler Discover's own
- *  state setters already used), never a generic press opacity change. */
-function ExpeditionMarker({
-  x, y, size, icon, title, a11y, onPress, bg, fg, glow, reduced,
-}: {
-  x: number; y: number; size: number; icon: ExpeditionMarkerIcon; title: string; a11y: string; onPress: () => void;
-  bg: string; fg: string; glow: string; reduced: boolean;
-}) {
-  const ripple = useRef(new Animated.Value(0)).current;
-  const onPressIn = () => {
-    if (reduced) return;
-    ripple.setValue(0);
-    Animated.timing(ripple, { toValue: 1, duration: 480, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  };
-  const rippleScale = ripple.interpolate({ inputRange: [0, 1], outputRange: [0.5, 2.1] });
-  const rippleOpacity = ripple.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] });
-  const r = size / 2;
-  return (
-    <View style={{ position: 'absolute', left: x - size, top: y - size, width: size * 2, height: size * 2, alignItems: 'center', justifyContent: 'center' }}>
-      <Animated.View pointerEvents="none" style={{ position: 'absolute', width: size * 1.6, height: size * 1.6, borderRadius: radius.pill, backgroundColor: glow, opacity: rippleOpacity, transform: [{ scale: rippleScale }] }} />
-      <Pressable
-        onPress={onPress}
-        onPressIn={onPressIn}
-        accessibilityRole="button"
-        accessibilityLabel={a11y}
-        hitSlop={12}
-        style={({ pressed }) => [{ width: size * 1.5, height: size * 1.5, borderRadius: radius.pill, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.85 }]}
-      >
-        <Svg width={r * 1.4} height={r * 1.4} viewBox="-12 -12 24 24">
-          <MarkerGlyph icon={icon} fg={fg} />
-        </Svg>
-      </Pressable>
-    </View>
-  );
-}
-
-/** Builds a gently scalloped tent-canvas edge instead of a straight line, so the canopy reads as draped fabric
- *  rather than a flat rectangle. Purely a static decorative path (no animation), kept out of the main render
- *  function so it isn't recomputed on every frame of the lanterns' own glow loop below. */
-function scallopPath(w: number, topY: number, bottomY: number, bumps: number): string {
-  const step = w / bumps;
-  let d = `M0 ${topY} L${w} ${topY} L${w} ${bottomY}`;
-  for (let i = bumps; i >= 1; i--) {
-    const x1 = i * step;
-    const x0 = x1 - step;
-    const midX = (x0 + x1) / 2;
-    d += ` Q${midX} ${bottomY + 10} ${x0} ${bottomY}`;
-  }
-  return `${d} Z`;
-}
+/** Discover's own illustrated world has already opened once this app session -- a one-shot "the land opens
+ *  before you" curtain reveal, guarded module-scope exactly like every other world's own session flag
+ *  (`sanctuaryGreetedThisSession`, `curtainPlayedJourneys`), never replayed on returning to the Discover tab
+ *  a second time this session. */
+let discoverOpenedThisSession = false;
 
 /**
- * Discover's illustrated landing environment: an expedition tent over a map table — the "map-table /
- * exploration-tent" world the final-review brief asks for, distinct from the garden (PIN), the winding path
- * (Daily Faith) and the sanctuary (Spiritual Companion). It frames the four real destinations Discover's
- * landing view already routed to (Footprints of History, Life in Bible Times, Christianity Around the World,
- * Interactive Bible Geography) as landmarks plotted on a hand-drawn map, connected by a dotted trail, instead
- * of a plain two-column card grid. Every destination shown is one already passed in by the caller — this
- * component invents nothing and calls nothing but the exact `onPress` it was given.
+ * Discover's flagship illustrated world -- a winding exploration trail across the land of Scripture, built
+ * from the same shared `worldkit` primitives (Sky/Hills/Mist/WindingPath/DestinationMark/ChapterCurtain)
+ * every other flagship experience's hero scene composes from, replacing the earlier tent-and-map-table set
+ * piece. The four real destinations this tab already routed to (Footprints of History, Life in Bible Times,
+ * Christianity Around the World, Interactive Bible Geography) are each their own illustrated, dimensional
+ * `DestinationMark` with an original hand-drawn glyph -- never a flat rectangular card -- strung along the
+ * trail instead of sitting in a two-column grid. `destinations` is exactly what the caller already builds
+ * (DiscoverScreen.tsx) and invents nothing of its own; there is no fabricated "progress" here (these four
+ * destinations have no real visited/done state in this app), so every `DestinationMark` below is honestly
+ * drawn `done={false}` rather than faking a checkmark.
  */
-export function ExpeditionScene({ width, height, destinations, reduced, running }: { width: number; height: number; destinations: ExpeditionDestination[]; reduced: boolean; running: boolean }) {
-  const palette = useMemo(() => expeditionPalette(), []);
+export function ExpeditionScene({ width, height, destinations, reduced }: {
+  width: number; height: number; destinations: ExpeditionDestination[]; reduced: boolean; running?: boolean;
+}) {
+  const phase = useMemo(() => discoverPhase(), []);
+  const palette = useMemo(() => discoverWorldPalette(phase), [phase]);
+  const dovePalette = useMemo(() => discoverDovePalette(), []);
   const w = Math.max(width, 1), h = Math.max(height, 1);
-  const canopyTopY = 0;
-  const canopyBottomY = h * 0.32;
-  const tableTopY = canopyBottomY + h * 0.06;
-  const compassCx = w * 0.5, compassCy = tableTopY + h * 0.08;
-  const compassR = Math.min(w, h) * 0.1;
-  const markerY = h * 0.82;
-  const markerXs = [0.13, 0.38, 0.63, 0.88].map((f) => w * f);
+  const groundY = h * 0.6;
+  const n = Math.max(1, destinations.length);
 
-  const [needleDeg, setNeedleDeg] = useState(0);
-  const needle = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (reduced || !running) return;
-    const sub = needle.addListener(({ value }) => setNeedleDeg(value * 360));
-    const loop = Animated.loop(Animated.timing(needle, { toValue: 1, duration: 42000, easing: Easing.linear, useNativeDriver: false }));
-    loop.start();
-    return () => { loop.stop(); needle.removeListener(sub); };
-  }, [reduced, running, needle]);
+  const points = useMemo(() => destinations.map((_, i) => ({
+    x: w * 0.13 + i * ((w * 0.74) / Math.max(1, n - 1)),
+    y: groundY + Math.sin(i * 1.9) * (h * 0.07),
+  })), [w, groundY, h, n, destinations.length]);
+  const pathD = points.reduce((d, pt, i) => (i === 0 ? `M${pt.x} ${pt.y}` : `${d} Q${(points[i - 1].x + pt.x) / 2} ${pt.y + (i % 2 === 0 ? 14 : -14)} ${pt.x} ${pt.y}`), '');
 
-  const glow = useRef(new Animated.Value(0.65)).current;
-  useEffect(() => {
-    if (!running || reduced) return;
-    const loop = Animated.loop(Animated.sequence([
-      Animated.timing(glow, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
-      Animated.timing(glow, { toValue: 0.65, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
-    ]));
-    loop.start();
-    return () => loop.stop();
-  }, [running, reduced, glow]);
-  const [glowOpacity, setGlowOpacity] = useState(0.65);
-  useEffect(() => {
-    const sub = glow.addListener(({ value }) => setGlowOpacity(value));
-    return () => glow.removeListener(sub);
-  }, [glow]);
+  const [shouldPlayCurtain] = useState(() => {
+    if (reduced || discoverOpenedThisSession) return false;
+    discoverOpenedThisSession = true;
+    return true;
+  });
 
-  const canopyPath = useMemo(() => scallopPath(w, canopyTopY, canopyBottomY, 8), [w, canopyTopY, canopyBottomY]);
-  const trailD = markerXs.reduce((d, x, i) => (i === 0 ? `M${x} ${markerY}` : `${d} Q${(markerXs[i - 1] + x) / 2} ${markerY + (i % 2 === 0 ? 10 : -10)} ${x} ${markerY}`), '');
-  const lanternXs = [w * 0.15, w * 0.85];
+  const doveTarget = points[Math.floor((points.length - 1) / 2)] ?? { x: w * 0.5, y: groundY };
+  const pose: DovePose = 'greet';
 
   return (
-    <View style={{ width: w, height: h }} accessibilityLabel="Discover, an illustrated expedition map">
+    <View style={{ width: w, height: h, borderRadius: radius.lg, overflow: 'hidden' }} accessibilityLabel="Discover, an illustrated exploration trail">
       <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-        <Defs>
-          <LinearGradient id="expeditionCanopy" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={palette.canopyTop} />
-            <Stop offset="1" stopColor={palette.canopyBottom} />
-          </LinearGradient>
-        </Defs>
-        <Rect x={0} y={0} width={w} height={h} rx={22} fill={palette.tableTop} />
-        <Path d={canopyPath} fill="url(#expeditionCanopy)" />
-        {Array.from({ length: 8 }, (_, i) => (
-          <Rect key={i} x={(i * w) / 8} y={canopyTopY} width={w / 16} height={canopyBottomY - canopyTopY} fill={i % 2 === 0 ? palette.canopyTrim : palette.canopyTrimAlt} opacity={0.16} />
-        ))}
-        <Rect x={0} y={canopyBottomY - 2} width={w} height={4} fill={palette.canopyTrim} opacity={0.5} />
-
-        {lanternXs.map((lx, i) => (
-          <React.Fragment key={i}>
-            <Path d={`M${lx} ${canopyBottomY} v${h * 0.1}`} stroke={palette.canopyTrimAlt} strokeWidth={2} />
-            <Circle cx={lx} cy={canopyBottomY + h * 0.1} r={14} fill={palette.lanternGlow} opacity={glowOpacity} />
-            <Ellipse cx={lx} cy={canopyBottomY + h * 0.1} rx={6} ry={8} fill={palette.lanternLit} />
-          </React.Fragment>
-        ))}
-
-        {/* map table and parchment */}
-        <Rect x={w * 0.04} y={tableTopY} width={w * 0.92} height={h - tableTopY - 10} rx={14} fill={palette.tableEdge} opacity={0.6} />
-        <Rect x={w * 0.06} y={tableTopY + 6} width={w * 0.88} height={h - tableTopY - 24} rx={12} fill={palette.parchment} />
-        <Path d={`M${w * 0.1} ${tableTopY + 24} H${w * 0.9}`} stroke={palette.parchmentLine} strokeWidth={1} opacity={0.4} />
-        <Path d={`M${w * 0.1} ${h - 30} H${w * 0.9}`} stroke={palette.parchmentLine} strokeWidth={1} opacity={0.4} />
-
-        {/* compass rose */}
-        <Circle cx={compassCx} cy={compassCy} r={compassR} fill={palette.compassFace} stroke={palette.compassRing} strokeWidth={1.5} />
-        <Circle cx={compassCx} cy={compassCy} r={compassR * 0.6} fill="none" stroke={palette.compassRing} strokeWidth={1} opacity={0.6} />
-        <Path d={`M${compassCx} ${compassCy - compassR} L${compassCx + 4} ${compassCy} L${compassCx} ${compassCy + compassR} L${compassCx - 4} ${compassCy} Z`} fill={palette.compassNeedle} transform={`rotate(${needleDeg} ${compassCx} ${compassCy})`} />
-
-        {/* dotted exploration trail linking every real destination below */}
-        <Path d={trailD} stroke={palette.trailDot} strokeWidth={2} strokeDasharray="1 7" fill="none" strokeLinecap="round" opacity={0.7} />
+        <Sky w={w} h={h} palette={palette} phase={phase} reduced={reduced} />
+        <Hills w={w} h={h} palette={palette} />
+        <WindingPath d={pathD} palette={palette} />
+      </Svg>
+      <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={StyleSheet.absoluteFill}>
+        <Mist w={w} baseY={groundY + h * 0.16} palette={palette} reduced={reduced} />
       </Svg>
 
-      {destinations.map((dest, i) => (
-        <ExpeditionMarker
-          key={dest.id}
-          x={markerXs[i]}
-          y={markerY}
-          size={Math.min(w, h) * 0.11}
-          icon={dest.icon}
-          title={dest.title}
-          a11y={dest.a11y}
-          onPress={dest.onPress}
-          bg={palette.markerBg}
-          fg={palette.markerFg}
-          glow={palette.markerGlow}
-          reduced={reduced}
-        />
-      ))}
+      <View style={StyleSheet.absoluteFill} pointerEvents="box-none" accessibilityRole="tablist">
+        {points.map((pt, i) => {
+          const dest = destinations[i];
+          const size = Math.min(w, h) * 0.3;
+          return (
+            <Pressable
+              key={dest.id}
+              onPress={dest.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={`${dest.title}. ${dest.a11y}`}
+              hitSlop={10}
+              style={[st.hit, { left: pt.x - size / 2, top: pt.y - size / 2, width: size, height: size }]}
+            >
+              <DestinationMark
+                size={size} done={false} active={false}
+                glowColor={palette.accentGlow} baseColor={ICON_TINT[dest.icon]} ringColor={ICON_TINT[dest.icon]}
+                glyph={<DestinationGlyph icon={dest.icon} color="#FFFFFF" size={size * 0.34} />}
+              />
+            </Pressable>
+          );
+        })}
+      </View>
 
-      <Dove palette={palette} pose="idle" x={w * 0.5 - 20} y={canopyTopY + h * 0.02} scale={0.78} reduced={reduced} />
+      <Dove palette={dovePalette} pose={pose} x={doveTarget.x} y={doveTarget.y - 30} scale={0.82} reduced={reduced} />
+      <ChapterCurtain play={shouldPlayCurtain} color={palette.skyTop} />
     </View>
   );
 }
+
+const st = StyleSheet.create({
+  hit: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+});

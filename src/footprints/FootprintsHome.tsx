@@ -88,7 +88,7 @@ export function FootprintsHome({ onBack, onOpenScripture, onOpenJourney }: { onB
     <>
       <FadeIn style={st.hero}>
         <View style={{ flex: 1 }}>
-          <MuseumScene />
+          <MuseumScene totalAssets={eligible.length} categoriesCount={CATEGORY_ORDER.filter((c) => counts[c] > 0).length} />
           <View style={st.heroInner}>
             <View style={st.heroBadge}><Icon name="history" size={20} color={colors.gold} /></View>
             <Text style={st.heroTitle} accessibilityRole="header">Footprints of History</Text>

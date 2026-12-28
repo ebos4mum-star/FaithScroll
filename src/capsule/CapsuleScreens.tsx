@@ -73,7 +73,7 @@ export function CapsuleHome({ stores, onOpenScripture, reminderAdapter }: { stor
 
   return (
     <View>
-      <CapsuleHero onWrite={() => setView('compose')} />
+      <CapsuleHero onWrite={() => setView('compose')} doveState={list.length === 0 ? 'empty' : ready.length > 0 ? 'ready' : opened.length > 0 && sealed.length === 0 ? 'opened' : 'sealed'} />
       {!loaded ? null : list.length === 0 ? (
         <Empty text="No time capsules yet. Write one above and seal it for a future date." />
       ) : (
@@ -92,7 +92,7 @@ export function CapsuleHome({ stores, onOpenScripture, reminderAdapter }: { stor
  *  Ambient motion is subtle, skipped under Reduce Motion, and paused whenever the component is not mounted
  *  (this screen is only ever mounted while visible -- see the conditional-render navigation pattern used
  *  throughout the app -- so unmount cleanup already satisfies "pause when the screen is not visible"). */
-function CapsuleHero({ onWrite }: { onWrite: () => void }) {
+function CapsuleHero({ onWrite, doveState }: { onWrite: () => void; doveState: 'empty' | 'sealed' | 'ready' | 'opened' }) {
   const reduced = useReducedMotion();
   const tiltX = useRef(new Animated.Value(0)).current;
   const tiltY = useRef(new Animated.Value(0)).current;
@@ -123,7 +123,7 @@ function CapsuleHero({ onWrite }: { onWrite: () => void }) {
   const translateY = floatY.interpolate({ inputRange: [0, 1], outputRange: [0, -7] });
   return (
     <View style={h.wrap} accessibilityLabel="Spiritual Time Capsule">
-      <TimeKeeperScene />
+      <TimeKeeperScene doveState={doveState} />
       <Starfield />
       <Text style={h.title}>Spiritual Time Capsule</Text>
       <Text style={h.sub}>Write something to your future self -- a prayer, an encouragement, a hope for where you are headed. It stays sealed, unread even by you, until the date you choose.</Text>

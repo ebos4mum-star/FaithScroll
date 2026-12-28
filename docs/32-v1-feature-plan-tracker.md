@@ -4136,3 +4136,61 @@ Settings, Plus all remain on Round H's visual system, unchanged this round, pend
 this new direction before any further screens are touched). No content changes. No PIN security changes. No
 subscription/entitlement code. No merge to main. No deployment or TestFlight. **Stopping here for owner
 visual approval, per explicit instruction, before any further screens are redesigned.**
+
+## Round K: "Final Creative Direction" — worldkit extended across all remaining experiences (2026-12-28)
+
+Owner approved continuing with the existing hand-coded SVG/illustration system (no external image
+generation, no paid tools, no new integrations) and gave explicit creative freedom to extend Round J's
+worldkit foundation across every remaining experience, working autonomously without per-screen approval
+and pausing only for one final comprehensive review.
+
+**Shared worldkit upgrade (my own direct work, standalone checkpoint `d8c1a79`):** `DestinationMark` gained
+real dimensionality — a ground-shadow ellipse in its own `Svg`, an inner bevel highlight, and a `done`
+checkmark badge that springs in only on a genuine `false→true` transition (never replayed on re-render).
+Two new shared primitives: `StorybookBanner` (hand-drawn squiggle underline) and `StorybookButtonFace`
+(chunky Duolingo-style 3D press button — a darker base offset under a lighter top that translates down on
+press). Both use `theme.ts` tokens throughout.
+
+**Four parallel agents extended the pattern across 11 remaining experiences**, each with disjoint file
+scope, the same hard constraints (preserve real data/functionality/navigation/accessibility/Light-Dark/
+Reduce-Motion; never fabricate progress; theme tokens only), and self-verification (`tsc --noEmit` clean +
+targeted jest, no full suite, no git commands):
+
+- **Discover + Personal Library:** `ExpeditionScene.tsx` rebuilt on Sky/Hills/WindingPath/Mist with the 4
+  real Discover destinations as glyphed `DestinationMark`s strung along a winding trail. `ReadingRoom.tsx`
+  rebuilt so the 3 real collections (Saved Stories, Saved Prayers, For Your Heart) are illustrated shelf
+  destinations, `done` lit only when a collection's real count > 0.
+- **For Your Heart, Prayer & Reflection, Time Capsule:** new `TopicLandscape.tsx` renders Heart's topics as
+  destinations through each category's own real environment sky/hills; new `PrayerGlyphs.tsx` +
+  `PrayerHeaven.tsx` give Prayer a themed card treatment and a Sky/Hills/dove banner reacting to real
+  answered-prayer transitions; Time Capsule's hand-rolled gradient replaced by the shared Sky/Hills/Mist,
+  dove posed from real sealed/ready/opened counts.
+- **Bible Geography, Footprints of History, Life in Bible Times, Christianity Around the World:** each
+  rebuilt on Sky/Hills/Mist/WindingPath with `DestinationMark`s showing real live counts (certainty tiers,
+  asset/category totals, sourced-topic counts, heritage site counts) — never a depicted artifact standing
+  in for real historical evidence; Footprints' real photo grid/attribution/`rights.ts` kept completely
+  separate from the illustrated banner, by design.
+- **Settings + Plus:** Settings' header dove now reacts to one more real signal (unread/needs-attention),
+  with no new illustrated section headers added to the dense practical list, protecting "practical first."
+  `PlusArt.tsx`'s feature-preview cards now use `DestinationMark` with 4 original glyphs, and the selected
+  pricing tier uses `StorybookButtonFace`.
+
+**A real pre-existing Dark-mode bug found and fixed (my own direct work, independent of any agent):**
+`ReadingRoom.tsx`'s `dovePalette()` used `colors.surface` (near-black in Dark mode) for the dove's body,
+rendering it as an invisible black silhouette — confirmed via a live Dark-mode Simulator screenshot and
+`app_zoom`. Fixed to hardcode `#FFFFFF`/`#E9EDF1` to match the pattern used everywhere else; re-verified
+live (`03-library.png` before, `03b-library-fixed.png` after).
+
+**Verification:** `npx tsc --noEmit` clean, repo-wide, run at multiple checkpoints. Full `npx jest` —
+1453/1453 individual tests passing, 86/87 suites clean (the one "failed" suite is the long-documented
+`Easing.js` post-teardown timer flake, non-deterministic across runs, confirmed to pass fully in isolation,
+unrelated to any file changed this round). `node scripts/build-web.mjs` production-bundle isolation check
+passing (85 files, 0 of 834+ markers flagged). Live iOS Simulator verification (Light and Dark): Discover's
+full trail; Personal Library before/after the dove-color fix; For Your Heart's section entry; Prayer &
+Reflection's "My Prayers" segment with the new `PrayerHeaven` banner; the Spiritual Companion sanctuary with
+a visible done-checkmark badge; a Biblical Journeys night-phase scene; Settings' header banner and full
+practical list; FaithScroll Plus's full hero scene (dove, tilting membership card) and pricing tiers with
+the new 3D button treatment. Screenshots saved to `docs/round-j-screenshots/`.
+
+**Not done, by design:** no content expansion. No PIN architecture changes. No subscription implementation.
+No external paid tools. No merge to main. No deployment or TestFlight.

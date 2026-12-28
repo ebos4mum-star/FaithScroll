@@ -1,8 +1,10 @@
 import { haptic, PressableScale } from '../ui/motion';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Svg from 'react-native-svg';
 import { Icon, type IconName } from '../ui/Icon';
 import { colors, lazyStyles, radius, reading, serif, space, type } from '../theme';
+import { categoryTint, PrayerGlyph } from './world/PrayerGlyphs';
 
 /**
  * A prayer request, presented as a letter rather than a post: who is asking (or "Anonymous"), the words in serif,
@@ -20,8 +22,19 @@ export function PrayerCard(p: { who: string; anonymous?: boolean; category: stri
       </View>
     );
   }
+  // A quiet "kept letter" frame, in the request's own category color — a corner seal plus a faint background
+  // watermark of its original glyph — the same "themed frame around real content" pattern Daily Faith uses
+  // around its own reading/writing steps, so each category reads as its own small, recognizable place on the
+  // page without ever touching the real words, the writing surface, or the actions below them.
+  const tint = categoryTint(p.category);
   return (
-    <View style={[st.card, p.answered && st.cardAnswered]} accessibilityLabel={`${p.anonymous ? 'Anonymous' : p.who} prayer request, ${p.category}${p.answered ? ', answered' : ''}`}>
+    <View style={[st.card, p.answered && st.cardAnswered, { borderColor: tint + '40' }]} accessibilityLabel={`${p.anonymous ? 'Anonymous' : p.who} prayer request, ${p.category}${p.answered ? ', answered' : ''}`}>
+      <View pointerEvents="none" style={st.watermark}>
+        <Svg width={56} height={56} viewBox="-28 -28 56 56"><PrayerGlyph category={p.category} color={tint} size={48} /></Svg>
+      </View>
+      <View style={[st.seal, { backgroundColor: tint }]}>
+        <Svg width={14} height={14} viewBox="-9 -9 18 18"><PrayerGlyph category={p.category} color="#FFFFFF" size={14} /></Svg>
+      </View>
       {p.tag ? <Text style={st.tag}>{p.tag}</Text> : null}
       <View style={st.head}>
         <View style={[st.avatar, p.anonymous && st.avatarAnon]}>
@@ -74,7 +87,9 @@ export function Quote({ children, by }: { children: React.ReactNode; by?: string
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.xl, marginBottom: space.lg },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.xl, marginBottom: space.lg, borderWidth: 2, position: 'relative', overflow: 'hidden' },
+  watermark: { position: 'absolute', right: -6, bottom: -6, opacity: 0.1 },
+  seal: { position: 'absolute', left: -space.sm, top: -space.sm, width: 28, height: 28, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 3, shadowOffset: { width: 0, height: 2 }, elevation: 3, zIndex: 2 },
   still: { paddingVertical: space.xxl, alignItems: 'center' },
   stillPlace: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.6, textTransform: 'uppercase', textAlign: 'center' },
   stillRule: { width: 36, height: 1, backgroundColor: colors.goldDim, marginVertical: space.lg },

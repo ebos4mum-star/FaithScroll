@@ -18,7 +18,7 @@ import { Animated, Easing, LayoutAnimation, Platform, Pressable, StyleSheet, Tex
 import { SanctuaryScene } from '../companion/SanctuaryScene';
 import { ritualPhase } from '../companion/timeOfDay';
 import { useReducedMotion } from '../ui/motion';
-import { CollectionCover, CollectionOpen, EmptyBookshelf, EmptyHeartGlow, EmptyRibbon, OpenBookPage } from '../library/LibraryArt';
+import { CollectionOpen, EmptyBookshelf, EmptyHeartGlow, EmptyRibbon, OpenBookPage } from '../library/LibraryArt';
 import { ReadingRoom } from '../library/world/ReadingRoom';
 import { SanctumScene } from '../sanctum/SanctumScene';
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
@@ -106,7 +106,7 @@ export function SettingsScreen({ active = true, onClose, onOpenPost, onOpenPraye
       <Page pinned>
         <Column>
         <ScreenTitle title="Settings" subtitle="Private by design" />
-        <SettingsHeader />
+        <SettingsHeader needsAttention={unread > 0} />
         <View style={st.private} accessibilityLabel="Private by design">
           <Icon name="save" size={18} color={colors.olive} />
           <View style={{ flex: 1 }}>
@@ -464,12 +464,13 @@ export function SavedScreen({ active = true, onClose, onOpenPost, onOpenEncourag
       <Sub title={seg === 'shelf' ? 'Personal Library' : LIBRARY_TITLE[seg]} back={goBack}>
         {!stores ? <Empty text="Opening your library…" /> : seg === 'shelf' ? (
           <View>
-            <ReadingRoom savedTotal={counts[0] + counts[1] + counts[2]} reduced={reduced} />
-            <View style={st.shelfGrid} accessibilityRole="menu">
-              <CollectionCover kind="stories" count={counts[0]} onPress={() => setSeg('stories')} />
-              <CollectionCover kind="prayers" count={counts[1]} onPress={() => setSeg('prayers')} />
-              <CollectionCover kind="heart" count={counts[2]} onPress={() => setSeg('encouragement')} />
-            </View>
+            <ReadingRoom
+              counts={{ stories: counts[0], prayers: counts[1], heart: counts[2] }}
+              reduced={reduced}
+              onOpenStories={() => setSeg('stories')}
+              onOpenPrayers={() => setSeg('prayers')}
+              onOpenHeart={() => setSeg('encouragement')}
+            />
           </View>
         ) : (
           <CollectionOpen>
@@ -588,7 +589,6 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
 }
 
 const st = lazyStyles(() => StyleSheet.create({
-  shelfGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   menuT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '600' },
   menuD: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginTop: 3 },
   prayer: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 25, marginTop: space.sm },

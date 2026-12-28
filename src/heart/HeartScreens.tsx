@@ -29,8 +29,8 @@ import { ScriptureCard, exportAndShareCard, cardSize, type CardFormat, type Card
 import type Svg from 'react-native-svg';
 import { colors, getScheme, lazyStyles, radius, serif, space, type } from '../theme';
 import { EnvironmentScene } from './world/EnvironmentScene';
-import { TopicTile } from './world/TopicTile';
-import { familyForCategory, familyPalette } from './world/families';
+import { TopicLandscape } from './world/TopicLandscape';
+import { familyForCategory, familyPalette, type EnvironmentFamily } from './world/families';
 
 /** Topic illustration in its circular field, tinted with the topic's own category color (§ "distinctive visual
  *  character per category"). Falls back to the plain Lucide glyph only for an id without original art (should
@@ -149,6 +149,9 @@ export function FeaturedHeart({ stores, onOpenTopic, onExploreAll }: { stores: S
   const featured = featuredTopics(state ?? { favoriteTopicIds: [], featuredTopicIds: [], savedCards: [], lastTopicId: null, lastCardId: null, recentTopicIds: [], lastMomentFinishedOn: null });
   const sub = ROTATING_SUBS[dayIndex(ROTATING_SUBS.length, 'sub')];
   const daily = todaysCard();
+  const { width: winW } = useWindowDimensions();
+  const featuredTopicsList = featured.map(topicById).filter((t): t is Topic => !!t);
+  const favoriteIds = new Set(state?.favoriteTopicIds ?? []);
   return (
     <View style={s.heartSection}>
       <FadeIn>
@@ -172,16 +175,9 @@ export function FeaturedHeart({ stores, onOpenTopic, onExploreAll }: { stores: S
           </PressableScale>
         </FadeIn>
       )}
-      <View style={s.grid}>
-        {featured.map((id, i) => {
-          const t = topicById(id); if (!t) return null;
-          return (
-            <FadeIn key={id} delay={80 + i * 30} style={s.gridCell}>
-              <TopicTile topic={t} onPress={() => onOpenTopic(id)} size={92} />
-            </FadeIn>
-          );
-        })}
-      </View>
+      <FadeIn delay={80} style={s.landscapeWrap}>
+        <TopicLandscape family="sunlitMeadow" topics={featuredTopicsList} onOpenTopic={onOpenTopic} favoriteIds={favoriteIds} width={Math.min(winW - space.lg * 2, 560)} height={158} />
+      </FadeIn>
       <PressableScale onPress={onExploreAll} accessibilityRole="button" style={s.exploreAll} haptic={null}><Text style={s.exploreAllText}>Explore All Topics ›</Text></PressableScale>
     </View>
   );
@@ -195,6 +191,7 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reminderTime, setReminderTime] = useState('');
   const [reminderMsg, setReminderMsg] = useState<string | null>(null);
+  const { width: winW } = useWindowDimensions();
   useEffect(() => { let alive = true; loadHeart(stores.repo).then((h) => alive && setState(h)).catch(() => {}); return () => { alive = false; }; }, [stores]);
   useEffect(() => { let alive = true; loadPrefs(stores.repo).then((p) => alive && setReminderTime(p.heartReminder ?? '')).catch(() => {}); return () => { alive = false; }; }, [stores]);
   const hits = query.trim().length >= 2 ? searchTopics(query) : null;
@@ -221,12 +218,13 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
       <Icon name="next" size={16} color={colors.textFaint} />
     </PressableScale>
   );
-  // The browsable library reads as a grid of small illustrated scenes, one per topic, keyed to its category's
-  // environment family (storybook redesign §"For Your Heart") rather than a plain row — search results stay
-  // `row` above for fast scanning once someone has typed something specific.
-  const tileMeta = (t: Topic) => (cardsForTopic(t.id).length ? `${cardsForTopic(t.id).length} ${cardsForTopic(t.id).length === 1 ? 'card' : 'cards'}` : 'Soon');
-  const tileGrid = (list: Topic[]) => (
-    <View style={s.tileGrid}>{list.map((t) => <TopicTile key={t.id} topic={t} onPress={() => onOpenTopic(t.id)} meta={tileMeta(t)} />)}</View>
+  // The browsable library reads as an illustrated landscape, one per topic, strung along a winding path
+  // through its category's own world (never a grid of identical cards) — search results stay the fast,
+  // scannable `row` above once someone has typed something specific.
+  const favoriteIds = new Set(state?.favoriteTopicIds ?? []);
+  const landscapeW = Math.min(winW - space.lg * 2, 640);
+  const landscape = (list: Topic[], fam: EnvironmentFamily) => (
+    <TopicLandscape family={fam} topics={list} onOpenTopic={onOpenTopic} favoriteIds={favoriteIds} width={landscapeW} />
   );
   const categoryHeading = (cat: (typeof CATEGORIES)[number]) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
@@ -249,9 +247,9 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
           </Section>
         ) : (
           <>
-            {favorites.length > 0 && <Section title="Your favorites">{tileGrid(favorites)}</Section>}
+            {favorites.length > 0 && <Section title="Your favorites">{landscape(favorites, 'sunlitMeadow')}</Section>}
             <Section title="Featured today">
-              {tileGrid(featured)}
+              {landscape(featured, 'sunlitMeadow')}
               <Button label={customizing ? 'Done customizing' : 'Customize featured topics'} kind="ghost" onPress={() => setCustomizing((c) => !c)} />
               {customizing && (
                 <View style={s.featuredPicker}>
@@ -264,11 +262,11 @@ export function ExploreTopics({ stores, onOpenTopic, back }: { stores: Stores; o
                 </View>
               )}
             </Section>
-            {recent.length > 0 && <Section title="Recently explored">{tileGrid(recent)}</Section>}
+            {recent.length > 0 && <Section title="Recently explored">{landscape(recent, 'sunlitMeadow')}</Section>}
             {CATEGORIES.map((cat) => (
               <View key={cat} style={{ marginTop: space.lg }}>
                 {categoryHeading(cat)}
-                {tileGrid(TOPICS.filter((t) => t.category === cat))}
+                {landscape(TOPICS.filter((t) => t.category === cat), familyForCategory(cat))}
               </View>
             ))}
             <Section title="Settings">
@@ -825,10 +823,7 @@ const s = lazyStyles(() => StyleSheet.create({
   dailyRef: { color: colors.textFaint, fontSize: type.caption, marginTop: 2 },
   continueRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: space.sm, paddingHorizontal: space.md, marginBottom: space.md },
   continueText: { color: colors.text, fontWeight: '700', fontSize: type.small, flexShrink: 1 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs },
-  gridCell: { width: '33.333%', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: space.xs, gap: space.xs },
-  gridLabel: { color: colors.text, fontSize: type.small, fontWeight: '600', textAlign: 'center' },
-  tileGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginBottom: space.sm },
+  landscapeWrap: { alignItems: 'center', marginBottom: space.sm, marginTop: space.xs },
   landingScene: { marginBottom: space.md },
   exploreAll: { alignSelf: 'center', marginTop: space.sm, minHeight: 40, justifyContent: 'center' },
   exploreAllText: { color: colors.gold, fontWeight: '700', fontSize: type.small },

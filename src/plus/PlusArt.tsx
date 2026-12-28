@@ -4,9 +4,10 @@
  * dependency). This is a visual preview only -- see src/screens/PlusScreen.tsx for the prominent "design
  * preview, nothing here is active" banner required by the brief's subscription restriction.
  */
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { AppState, Animated, Easing, LayoutAnimation, PanResponder, Platform, Pressable, Text, UIManager, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { DestinationMark, StorybookButtonFace } from '../worldkit/scenery';
 import { Dove, type DovePalette } from '../pin/garden/Dove';
 import { Icon, type IconName } from '../ui/Icon';
 import { PressableScale, haptic, useReducedMotion } from '../ui/motion';
@@ -199,6 +200,45 @@ export function MembershipCard() {
   );
 }
 
+/** An original, hand-drawn mark for each real Plus benefit (brief: "using DestinationMark for each real
+ *  benefit currently listed, not invented ones") -- a scroll for the Bible, a sealed letter for the Time
+ *  Capsule, stacked books for the Personal Library, a compass for Biblical Journeys. Purely illustration,
+ *  drawn in the metallic/plum field this screen already owns rather than borrowing `worldkit`'s sky palette. */
+function featureGlyph(icon: IconName, r: number, color: string) {
+  switch (icon) {
+    case 'mail':
+      return (
+        <>
+          <Rect x={-r * 0.42} y={-r * 0.3} width={r * 0.84} height={r * 0.6} rx={r * 0.08} fill="none" stroke={color} strokeWidth={r * 0.1} />
+          <Path d={`M${-r * 0.4} ${-r * 0.26} L0 ${r * 0.06} L${r * 0.4} ${-r * 0.26}`} fill="none" stroke={color} strokeWidth={r * 0.1} strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      );
+    case 'library':
+      return (
+        <>
+          <Path d={`M${-r * 0.4} ${r * 0.28} H${r * 0.4}`} stroke={color} strokeWidth={r * 0.12} strokeLinecap="round" />
+          <Path d={`M${-r * 0.34} ${r * 0.04} H${r * 0.3}`} stroke={color} strokeWidth={r * 0.12} strokeLinecap="round" />
+          <Path d={`M${-r * 0.26} ${-r * 0.2} H${r * 0.18}`} stroke={color} strokeWidth={r * 0.12} strokeLinecap="round" />
+        </>
+      );
+    case 'pin':
+      return (
+        <>
+          <Circle cx={0} cy={0} r={r * 0.42} fill="none" stroke={color} strokeWidth={r * 0.08} />
+          <Path d={`M0 ${-r * 0.42} L${r * 0.1} 0 L0 ${r * 0.1} L${-r * 0.1} 0 Z`} fill={color} />
+        </>
+      );
+    default: // 'scripture' -- an open scroll
+      return (
+        <>
+          <Path d={`M${-r * 0.4} ${-r * 0.3} Q${-r * 0.5} ${-r * 0.3} ${-r * 0.5} ${-r * 0.14} V${r * 0.14} Q${-r * 0.5} ${r * 0.3} ${-r * 0.4} ${r * 0.3}`} fill="none" stroke={color} strokeWidth={r * 0.09} strokeLinecap="round" />
+          <Path d={`M${r * 0.4} ${-r * 0.3} Q${r * 0.5} ${-r * 0.3} ${r * 0.5} ${-r * 0.14} V${r * 0.14} Q${r * 0.5} ${r * 0.3} ${r * 0.4} ${r * 0.3}`} fill="none" stroke={color} strokeWidth={r * 0.09} strokeLinecap="round" />
+          <Path d={`M${-r * 0.4} ${-r * 0.3} H${r * 0.4} M${-r * 0.4} ${r * 0.3} H${r * 0.4}`} stroke={color} strokeWidth={r * 0.07} strokeLinecap="round" />
+        </>
+      );
+  }
+}
+
 /** One feature highlight that expands in place to a fuller description (brief §1B: "cards that expand
  *  into previews"), via the same LayoutAnimation spring used by the Time Capsule's own stack groups. */
 export function FeaturePreviewCard({ icon, title, blurb, detail, expanded, onToggle }: { icon: IconName; title: string; blurb: string; detail: string; expanded: boolean; onToggle: () => void }) {
@@ -209,9 +249,20 @@ export function FeaturePreviewCard({ icon, title, blurb, detail, expanded, onTog
     haptic('tap');
     onToggle();
   };
+  const markSize = 36;
   return (
     <Pressable onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={`${title}${expanded ? ', expanded' : ''}`} style={[h.feature, { borderColor: pal.line }]}>
-      <View style={[h.featureIcon, { borderColor: pal.metal }]}><Icon name={icon} size={18} color={pal.metal} strokeWidth={1.75} /></View>
+      <View style={{ width: markSize, height: markSize, marginTop: 2 }}>
+        <DestinationMark
+          size={markSize}
+          done={expanded}
+          active={expanded}
+          glowColor={pal.star}
+          baseColor={pal.metal}
+          ringColor={pal.metalBright}
+          glyph={featureGlyph(icon, markSize / 2, '#FFFFFF')}
+        />
+      </View>
       <View style={{ flex: 1 }}>
         <Text style={[h.featureTitle, { color: pal.text }]}>{title}</Text>
         <Text style={[h.featureBlurb, { color: pal.textDim }]}>{blurb}</Text>
@@ -227,8 +278,9 @@ export function FeaturePreviewCard({ icon, title, blurb, detail, expanded, onTog
  *  purchase button on this screen at all; see PlusScreen). */
 export function PricingOption({ label, price, period, badge, selected, onPress }: { label: string; price: string; period: string; badge?: string; selected: boolean; onPress: () => void }) {
   const pal = plusPalette();
-  return (
-    <PressableScale onPress={onPress} haptic="tap" accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={`${label}, ${price} ${period}`} style={[h.price, { borderColor: selected ? pal.metalBright : pal.line, backgroundColor: selected ? pal.bgA : 'transparent' }]}>
+  const [pressedIn, setPressedIn] = useState(false);
+  const body = (
+    <View style={[h.priceInner, !selected && { borderColor: pal.line, borderWidth: 1.5, backgroundColor: 'transparent' }]}>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
           <Text style={[h.priceLabel, { color: pal.text }]}>{label}</Text>
@@ -240,6 +292,29 @@ export function PricingOption({ label, price, period, badge, selected, onPress }
       <View style={[h.priceCheck, { borderColor: selected ? pal.metalBright : pal.line, backgroundColor: selected ? pal.metalBright : 'transparent' }]}>
         {selected && <Icon name="check" size={13} color={pal.bgB} strokeWidth={2.5} />}
       </View>
+    </View>
+  );
+  return (
+    <PressableScale
+      onPress={onPress}
+      onPressIn={() => setPressedIn(true)}
+      onPressOut={() => setPressedIn(false)}
+      haptic="tap"
+      scale={1}
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      accessibilityLabel={`${label}, ${price} ${period}`}
+      style={h.price}
+    >
+      {/* The chosen tier gets the chunky, dimensional "chosen" feel (brief: a satisfying, premium CTA feel);
+          the other two stay flat cards so the one real choice reads clearly -- this never starts a purchase,
+          it only picks which inert price preview is shown as selected (see PlusScreen's own "not for sale"
+          banner and footer). */}
+      {selected ? (
+        <StorybookButtonFace pressed={pressedIn} color={pal.bgA} colorDark={pal.metal}>
+          {body}
+        </StorybookButtonFace>
+      ) : body}
     </PressableScale>
   );
 }
@@ -261,7 +336,8 @@ const h = lazyStyles(() => ({
   featureTitle: { fontFamily: serif, fontSize: type.bodyLg, fontWeight: '700' as const },
   featureBlurb: { fontSize: type.small, marginTop: 2, lineHeight: 18 },
   featureDetail: { fontSize: type.small, marginTop: space.xs, lineHeight: 19 },
-  price: { flexDirection: 'row' as const, alignItems: 'center' as const, padding: space.md, borderRadius: radius.lg, borderWidth: 1.5, marginBottom: space.sm, gap: space.sm },
+  price: { marginBottom: space.sm },
+  priceInner: { flexDirection: 'row' as const, alignItems: 'center' as const, padding: space.md, borderRadius: radius.lg, gap: space.sm },
   priceLabel: { fontSize: type.bodyLg, fontWeight: '700' as const },
   priceSub: { fontSize: type.caption, marginTop: 1 },
   priceAmount: { fontFamily: serif, fontSize: type.title, fontWeight: '600' as const, marginRight: space.sm },

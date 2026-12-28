@@ -1,45 +1,39 @@
-import { colors } from '../../theme';
+import type { RitualPhase } from '../../daily/path/types';
+import type { DovePalette } from '../../pin/garden/Dove';
+import { worldPalette } from '../../worldkit/palette';
+import type { WorldPalette } from '../../worldkit/scenery';
 
 /**
- * Discover's own illustrated world: an explorer's map-table beneath a canvas canopy, not a garden, a winding
- * path or a lantern-lit sanctuary (the three worlds already built — src/pin/garden, src/daily/path,
- * src/companion). Every color is read from the app's existing adaptive `colors` proxy (src/theme.ts) rather
- * than hard-coded, so the scene re-paints correctly for Light and Dark exactly like every other screen — no
- * separate day/night phase of its own, since nothing about Discover's landing view depends on time of day.
+ * Discover's own illustrated world: an explorer's trail across the land of Scripture, built from the same
+ * shared `worldkit` Sky/Hills/WindingPath/DestinationMark atlas every other flagship experience now draws
+ * from (src/worldkit/scenery.tsx), rather than the tent-and-map-table set piece this screen used before.
+ * Sharing the atlas is what makes Discover read as one more place in the same illustrated world as Daily
+ * Faith's path and the Spiritual Companion's sanctuary, instead of a fourth unrelated art direction. Its own
+ * personality comes from `DISCOVER_TINT`'s warm sandy trail and teal explorer accent (map-ink teal), kept
+ * constant across the four phases on purpose -- Discover's own landing view has never depended on time of
+ * day, same reasoning the original `expeditionPalette()` documented for reading straight off the adaptive
+ * `colors` proxy; the difference here is only that the *sky above the trail* still changes with the real
+ * device clock (reusing the one shared time-of-day taxonomy, `RitualPhase`), so Discover's own weather is
+ * never frozen mid-scene while every other world's sky moves with the hour.
  */
-export interface ExpeditionPalette {
-  canopyTop: string; canopyBottom: string; canopyTrim: string; canopyTrimAlt: string;
-  tableTop: string; tableEdge: string;
-  parchment: string; parchmentLine: string;
-  compassRing: string; compassNeedle: string; compassFace: string;
-  lanternGlow: string; lanternLit: string; lanternUnlit: string;
-  trailDot: string;
-  markerBg: string; markerFg: string; markerGlow: string;
-  dove: string; doveWing: string; doveBeak: string; key: string;
+export function discoverPhase(): RitualPhase {
+  const hour = new Date().getHours();
+  return hour < 5 ? 'night' : hour < 11 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
 }
 
-export function expeditionPalette(): ExpeditionPalette {
-  return {
-    canopyTop: colors.sky,
-    canopyBottom: colors.bannerBg,
-    canopyTrim: colors.gold,
-    canopyTrimAlt: colors.goldDim,
-    tableTop: colors.surfaceHi,
-    tableEdge: colors.line,
-    parchment: colors.surface,
-    parchmentLine: colors.goldDim,
-    compassRing: colors.gold,
-    compassNeedle: colors.danger,
-    compassFace: colors.surface,
-    lanternGlow: 'rgba(199,166,94,0.35)',
-    lanternLit: colors.gold,
-    lanternUnlit: colors.textFaint,
-    trailDot: colors.goldDim,
-    markerBg: colors.gold,
-    markerFg: colors.onGold,
-    markerGlow: 'rgba(199,166,94,0.4)',
-    // The dove stays a bright, warm white here like its first appearance in the PIN garden's morning/afternoon
-    // palettes — Discover's own personality doesn't center on it, so it's a quiet visiting guest, not restyled.
-    dove: '#FFFFFF', doveWing: '#E9EDF1', doveBeak: colors.gold, key: colors.gold,
-  };
+const DISCOVER_TINT = {
+  path: '#DEC78E', pathEdge: '#B99A5C', ground: '#C7AC78', groundShadow: '#473824',
+  accent: '#3F7C94', accentGlow: 'rgba(63,124,148,0.45)',
+};
+
+export function discoverWorldPalette(phase: RitualPhase): WorldPalette {
+  return worldPalette(phase, DISCOVER_TINT);
+}
+
+/** The dove stays a bright, warm visiting-guest white here, like its very first garden appearance -- the
+ *  same honest "no fake world-specific recolor" reasoning the original `expeditionPalette()` documented --
+ *  with its beak/key tinted to this world's own teal accent instead of gold, so it still reads as *this*
+ *  world's dove, not a copy-pasted one. */
+export function discoverDovePalette(): DovePalette {
+  return { dove: '#FFFFFF', doveWing: '#E9EDF1', doveBeak: DISCOVER_TINT.accent, key: DISCOVER_TINT.accent };
 }

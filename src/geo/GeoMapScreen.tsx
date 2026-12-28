@@ -6,7 +6,7 @@ import { colors, lazyStyles, radius, serif, space, type } from '../theme';
 import { FadeIn, PressableScale } from '../ui/motion';
 import { BibleMap, CERTAINTY_COLOR, CERTAINTY_ICON, CERTAINTY_LABEL, MapLegend } from './Map';
 import { ExplorerScene } from './world/ExplorerScene';
-import { allGeoNodes, assetsForGeo, journeysForGeo, mappableGeoNodes, topicsForGeo, type GeoNode } from './registry';
+import { allGeoNodes, assetsForGeo, journeysForGeo, mappableGeoNodes, topicsForGeo, type GeoCertainty, type GeoNode } from './registry';
 import { ClaimBlock, Para, PrayerBlock, PubSection, ScriptureEntry } from '../feed/Publication';
 import { AssetDetail } from '../footprints/AssetDetail';
 import { TopicDetail } from '../life/TopicDetail';
@@ -26,6 +26,7 @@ export function GeoMapScreen({ onBack, onOpenScripture, onOpenJourney }: { onBac
   const [listView, setListView] = useState(false);
   const nodes = mappableGeoNodes();
   const mapWidth = Math.min(winWidth - space.lg * 2, 700);
+  const certaintyCounts = nodes.reduce((acc, n) => { acc[n.certainty] = (acc[n.certainty] ?? 0) + 1; return acc; }, {} as Record<GeoCertainty, number>);
 
   return (
     <View style={{ flex: 1 }}>
@@ -35,7 +36,7 @@ export function GeoMapScreen({ onBack, onOpenScripture, onOpenJourney }: { onBac
         </Pressable>
         <FadeIn style={st.hero}>
           <View style={{ flex: 1 }}>
-            <ExplorerScene />
+            <ExplorerScene counts={certaintyCounts} exploring={!!selected} />
             <View style={st.heroInner}>
               <View style={st.heroBadge}><Icon name="discover" size={20} color={colors.gold} /></View>
               <Text style={st.heroTitle} accessibilityRole="header">Interactive Bible Geography</Text>

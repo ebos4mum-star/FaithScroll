@@ -142,7 +142,7 @@ export function HeritageHome({ onBack, onOpenScripture }: { onBack: () => void; 
               <AssetImage uri={heroShown.uri} alt={heroShown.alt} height={HERO_HEIGHT} rounded={false} />
             </Animated.View>
           ) : (
-            <GlobeScene />
+            <GlobeScene regionId={region} counts={counts} />
           )}
           <View pointerEvents="none" style={st.heroScrim} />
           <View style={st.heroInner} pointerEvents="none">
