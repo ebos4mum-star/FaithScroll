@@ -35,7 +35,7 @@ export function PassportCoverArt({ scheme }: { scheme: Scheme }) {
         <Circle cx={COVER_VB_W / 2} cy={COVER_VB_H * 0.42} r={58} fill="none" stroke={colors.gold} strokeWidth={2} opacity={0.45} />
         <Circle cx={COVER_VB_W / 2} cy={COVER_VB_H * 0.42} r={70} fill="none" stroke={colors.gold} strokeWidth={1} opacity={0.25} />
       </Svg>
-      <Dove palette={dove} pose="idle" x={COVER_VB_W / 2 - 32} y={COVER_VB_H * 0.42 - 28} scale={1.1} reduced={false} />
+      <Dove palette={dove} pose="greet" x={COVER_VB_W / 2 - 32} y={COVER_VB_H * 0.42 - 28} scale={1.1} reduced={false} />
     </View>
   );
 }
@@ -68,42 +68,32 @@ export function PassportPageArt() {
   );
 }
 
-/** Which illustrated medallion shape an achievement gets, grouped by what kind of real progress it tracks --
- *  never a new category of its own, just a visual grouping of the ids `computeAchievements` already defines. */
-function medallionKind(id: string): 'compass' | 'flame' | 'wing' {
-  if (id === 'faithful-explorer' || id === 'month-of-faith' || id === 'year-of-faith') return 'flame';
-  if (id === 'in-his-footsteps' || id === 'following-paul') return 'wing';
-  return 'compass';
-}
-
 /**
  * One collectible illustrated milestone badge (docs: "collectible illustrated milestones"): a small laurel
- * medallion whose glyph and finish (bright gold ring + warm fill vs. a flat, muted outline) are driven
- * entirely by the real `earned` flag `computeAchievements` already returns -- never a decorative "locked"
- * placeholder invented for screens that were never actually earned.
+ * ring (bright gold + warm fill when earned, a flat muted outline otherwise -- driven entirely by the real
+ * `earned` flag `computeAchievements` already returns, never a decorative "locked" placeholder invented for
+ * something never actually earned) with the recurring dove companion resting at its center, reacting with one
+ * of its own real poses -- `cheer` once genuinely earned, `curious` while it is not yet -- in place of a flat
+ * earned/unearned color difference alone. The dove's four body colors are constant across every environment
+ * family (see `EnvironmentPalette`'s own doc comment), so this medallion -- which, like the passport cover,
+ * is never any one journey's own world -- borrows the same `olive-hills` family dove colors every other
+ * illustrated world in this app already uses for the character.
  */
-export function AchievementMedallion({ id, earned }: { id: string; earned: boolean }) {
-  const kind = medallionKind(id);
+export function AchievementMedallion({ id, earned, scheme }: { id: string; earned: boolean; scheme: Scheme }) {
   const ring = earned ? colors.gold : colors.line;
   const fill = earned ? colors.gold : colors.surfaceHi;
-  const glyph = earned ? colors.onGold : colors.textFaint;
+  const dove = environmentPaletteFor('olive-hills', scheme);
   return (
-    <Svg width={36} height={36} viewBox="0 0 36 36">
-      {[0, 1, 2, 3, 4, 5].map((i) => {
-        const angle = (i / 6) * Math.PI * 2;
-        const cx = 18 + Math.cos(angle) * 15.5, cy = 18 + Math.sin(angle) * 15.5;
-        return <Ellipse key={i} cx={cx} cy={cy} rx={2.4} ry={1.5} fill={ring} opacity={earned ? 0.55 : 0.35} transform={`rotate(${(angle * 180) / Math.PI} ${cx} ${cy})`} />;
-      })}
-      <Circle cx={18} cy={18} r={12.5} fill={fill} stroke={ring} strokeWidth={1.5} />
-      {kind === 'compass' && (
-        <Path d="M18 10 L21 18 L18 26 L15 18 Z" fill={glyph} />
-      )}
-      {kind === 'flame' && (
-        <Path d="M18 9 Q23 16 19 20 Q22 21 19 26 Q13 25 14 19 Q15 21 16 19 Q14 13 18 9 Z" fill={glyph} />
-      )}
-      {kind === 'wing' && (
-        <Path d="M9 20 Q16 11 18 18 Q20 11 27 20 Q20 18 18 24 Q16 18 9 20 Z" fill={glyph} />
-      )}
-    </Svg>
+    <View style={{ width: 36, height: 36 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={36} height={36} viewBox="0 0 36 36">
+        {[0, 1, 2, 3, 4, 5].map((i) => {
+          const angle = (i / 6) * Math.PI * 2;
+          const cx = 18 + Math.cos(angle) * 15.5, cy = 18 + Math.sin(angle) * 15.5;
+          return <Ellipse key={`${id}-${i}`} cx={cx} cy={cy} rx={2.4} ry={1.5} fill={ring} opacity={earned ? 0.55 : 0.35} transform={`rotate(${(angle * 180) / Math.PI} ${cx} ${cy})`} />;
+        })}
+        <Circle cx={18} cy={18} r={12.5} fill={fill} stroke={ring} strokeWidth={1.5} />
+      </Svg>
+      <Dove palette={dove} pose={earned ? 'cheer' : 'curious'} x={-15} y={-14} scale={0.46} reduced={false} />
+    </View>
   );
 }

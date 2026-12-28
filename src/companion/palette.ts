@@ -1,4 +1,6 @@
 import type { RitualPhase } from '../daily/path/types';
+import { worldPalette } from '../worldkit/palette';
+import type { WorldPalette } from '../worldkit/scenery';
 
 /**
  * The Spiritual Companion's own illustrated world — a personal garden sanctuary, a distinct place from both
@@ -75,3 +77,17 @@ const NIGHT: SanctuaryPalette = {
 
 export const SANCTUARY_PALETTES: Record<RitualPhase, SanctuaryPalette> = { morning: MORNING, afternoon: AFTERNOON, evening: EVENING, night: NIGHT };
 export const sanctuaryPalette = (phase: RitualPhase): SanctuaryPalette => SANCTUARY_PALETTES[phase];
+
+/**
+ * The sanctuary's own worldkit tint — a warm garden path over soft moss ground, with a golden-lantern accent
+ * glow — composed on top of the shared `worldPalette` sky/hills every flagship world draws from. This is what
+ * lets the Spiritual Companion's garden share the same atlas of light as Daily Faith's journey path and a
+ * Biblical Journey's route while still reading as its own distinct place (warmer, mossier, lantern-gold).
+ */
+export function sanctuaryWorldPalette(phase: RitualPhase): WorldPalette {
+  const p = sanctuaryPalette(phase);
+  return worldPalette(phase, {
+    path: p.path, pathEdge: p.pathEdge, ground: p.groundNear, groundShadow: p.groundFar,
+    accent: p.lanternLit, accentGlow: p.lanternGlow,
+  });
+}

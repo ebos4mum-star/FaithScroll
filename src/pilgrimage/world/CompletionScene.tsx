@@ -1,48 +1,56 @@
-import React, { useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Svg from 'react-native-svg';
 import { Dove } from '../../pin/garden/Dove';
 import type { Scheme } from '../../theme';
 import { radius, space } from '../../theme';
-import { environmentFamilyFor, environmentPaletteFor } from './environments';
-import { FamilySilhouettes } from './Silhouettes';
+import { worldPalette } from '../../worldkit/palette';
+import { CelebrationBurst, ChapterCurtain, Hills, Mist, Sky } from '../../worldkit/scenery';
+import { environmentFamilyFor, environmentPaletteFor, environmentWorldTint, phaseFor } from './environments';
 
-const VB_W = 400, VB_H = 150;
+const VB_W = 400, VB_H = 170;
+
+/** Journeys whose completion curtain + burst have already played this app session -- guarded module-scope
+ *  exactly like `AdventureScene`'s own `curtainPlayedJourneys`, so navigating back/forward within an already-
+ *  finished journey's last stop never replays the "journey complete" moment more than once. */
+const completionPlayed = new Set<string>();
 
 /**
- * A journey's own illustrated completion backdrop (docs: "journey completion scenes") -- the same environment
- * family that journey's cover and adventure path already used, with the recurring dove resting in its
- * `celebrate` pose. Purely decorative chrome around the real, unchanged completion text in
- * `WalkThrough.tsx`'s `JourneyCompletion` (place/certainty counts, never re-derived here).
+ * A journey's own illustrated completion moment (docs: "meaningful... completion celebrations" / "environments
+ * must be the interface") -- the same `EnvironmentFamily` world that journey's portal and adventure path
+ * already used, now with a genuine one-shot `ChapterCurtain` opening onto it and a `CelebrationBurst` behind
+ * the dove's real `cheer` pose, rather than a static backdrop. Guarded so it only ever plays once per journey
+ * per session, on the real first arrival at this completion. Purely decorative chrome around the real,
+ * unchanged completion text in `WalkThrough.tsx`'s `JourneyCompletion` (place/certainty counts, never
+ * re-derived here).
  */
 export function CompletionScene({ journeyId, scheme, reduced }: { journeyId: string; scheme: Scheme; reduced: boolean }) {
   const family = environmentFamilyFor(journeyId);
-  const p = environmentPaletteFor(family, scheme);
-  const groundY = VB_H * 0.68;
-  const doveX = useRef(new Animated.Value(VB_W * 0.5)).current;
-  const doveY = useRef(new Animated.Value(groundY - 50)).current;
-  const gradId = `compSky-${journeyId}-${scheme}`;
+  const envP = environmentPaletteFor(family, scheme);
+  const phase = phaseFor(scheme);
+  const palette = worldPalette(phase, environmentWorldTint(family, scheme));
+  const groundY = VB_H * 0.66;
+  const [playOnce] = useState(() => !completionPlayed.has(journeyId));
+  useEffect(() => { completionPlayed.add(journeyId); }, [journeyId]);
+  const doveFx = 0.5, doveFy = (groundY - 52) / VB_H;
   return (
     <View style={st.wrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Svg width="100%" height="100%" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={p.skyTop} />
-            <Stop offset="1" stopColor={p.skyBottom} />
-          </LinearGradient>
-        </Defs>
-        <Rect x={0} y={0} width={VB_W} height={VB_H} fill={`url(#${gradId})`} />
-        <Circle cx={VB_W * 0.5} cy={VB_H * 0.22} r={20} fill={p.accentGlow} />
-        <Circle cx={VB_W * 0.5} cy={VB_H * 0.22} r={12} fill={p.sunMoon} />
-        <Path d={`M0 ${VB_H * 0.62} Q${VB_W * 0.3} ${VB_H * 0.5} ${VB_W * 0.6} ${VB_H * 0.56} T${VB_W} ${VB_H * 0.52} V${VB_H} H0 Z`} fill={p.groundFar} opacity={0.9} />
-        <Path d={`M0 ${VB_H * 0.74} Q${VB_W * 0.3} ${VB_H * 0.64} ${VB_W * 0.6} ${VB_H * 0.7} T${VB_W} ${VB_H * 0.66} V${VB_H} H0 Z`} fill={p.groundNear} />
-        <FamilySilhouettes family={family} p={p} w={VB_W} h={VB_H} groundY={groundY} />
+        <Sky w={VB_W} h={VB_H} palette={palette} phase={phase} reduced={reduced} />
+        <Hills w={VB_W} h={VB_H} palette={palette} />
       </Svg>
-      <Dove palette={p} pose="celebrate" x={doveX} y={doveY} reduced={reduced} />
+      <Svg width="100%" height="100%" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none" style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Mist w={VB_W} baseY={groundY + VB_H * 0.14} palette={palette} reduced={reduced} />
+      </Svg>
+      <View pointerEvents="none" style={{ position: 'absolute', left: `${doveFx * 100}%`, top: `${doveFy * 100}%` }}>
+        <CelebrationBurst play={playOnce && !reduced} color={palette.accent} size={170} />
+      </View>
+      <Dove palette={envP} pose="cheer" x={VB_W * doveFx - 34} y={groundY - 52} reduced={reduced} />
+      <ChapterCurtain play={playOnce && !reduced} color={palette.skyTop} />
     </View>
   );
 }
 
 const st = StyleSheet.create({
-  wrap: { height: 110, borderRadius: radius.lg, overflow: 'hidden', marginBottom: space.sm },
+  wrap: { height: 130, borderRadius: radius.lg, overflow: 'hidden', marginBottom: space.sm },
 });

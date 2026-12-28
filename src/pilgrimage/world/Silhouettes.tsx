@@ -71,3 +71,68 @@ export function FamilySilhouettes({ family, p, w, h, groundY }: { family: Enviro
       );
   }
 }
+
+/**
+ * One small, original, hand-drawn glyph per environment family -- the thing that makes each family's
+ * illustrated destinations (`DestinationMark`, worldkit/scenery.tsx) and journey portals read as their own
+ * place rather than a reskinned generic marker, same intent as Daily Faith's own `WaypointGlyph`
+ * (src/daily/path/JourneyScene.tsx). Every path is centered on (0,0) at the given `size`, the same contract
+ * `DestinationMark`'s own `glyph` render prop expects, so callers can drop this straight into one without any
+ * extra transform.
+ */
+export function FamilyGlyph({ family, color, size }: { family: EnvironmentFamily; color: string; size: number }) {
+  const s = size;
+  switch (family) {
+    case 'olive-hills': // a single olive branch, two leaves either side of a short stem
+      return (
+        <>
+          <Path d={`M0 ${s * 0.32} V${-s * 0.3}`} stroke={color} strokeWidth={s * 0.08} strokeLinecap="round" />
+          <Path d={`M0 ${-s * 0.06} C${s * 0.3} ${-s * 0.2} ${s * 0.3} ${s * 0.1} 0 ${s * 0.14} C${-s * 0.3} ${s * 0.1} ${-s * 0.3} ${-s * 0.2} 0 ${-s * 0.06} Z`} fill={color} />
+          <Path d={`M0 ${-s * 0.32} C${s * 0.22} ${-s * 0.42} ${s * 0.2} ${-s * 0.14} 0 ${-s * 0.1} C${-s * 0.2} ${-s * 0.14} ${-s * 0.22} ${-s * 0.42} 0 ${-s * 0.32} Z`} fill={color} opacity={0.85} />
+        </>
+      );
+    case 'desert-wilderness': // a low dune curve beneath a small rising sun
+      return (
+        <>
+          <Circle cx={0} cy={-s * 0.28} r={s * 0.14} fill={color} />
+          <Path d={`M${-s * 0.38} ${s * 0.2} Q0 ${-s * 0.1} ${s * 0.38} ${s * 0.2}`} stroke={color} strokeWidth={s * 0.1} strokeLinecap="round" fill="none" />
+        </>
+      );
+    case 'mountains': // a jagged twin peak with a snow cap
+      return (
+        <>
+          <Path d={`M${-s * 0.36} ${s * 0.3} L${-s * 0.06} ${-s * 0.34} L${s * 0.14} ${-s * 0.04} L${s * 0.36} ${s * 0.3} Z`} fill={color} />
+          <Path d={`M${-s * 0.14} ${-s * 0.14} L${-s * 0.06} ${-s * 0.34} L${s * 0.02} ${-s * 0.16} Z`} fill={color} opacity={0.5} />
+        </>
+      );
+    case 'coastal-sailing': // a single sail over a hull line
+      return (
+        <>
+          <Path d={`M${-s * 0.02} ${-s * 0.36} L${-s * 0.02} ${s * 0.2} L${s * 0.3} ${s * 0.12} Z`} fill={color} />
+          <Path d={`M${-s * 0.34} ${s * 0.26} Q0 ${s * 0.4} ${s * 0.34} ${s * 0.26}`} stroke={color} strokeWidth={s * 0.09} strokeLinecap="round" fill="none" />
+        </>
+      );
+    case 'starry-tents': // a nomad tent beneath a single star
+      return (
+        <>
+          <Path d={`M${-s * 0.3} ${s * 0.3} L0 ${-s * 0.3} L${s * 0.3} ${s * 0.3} Z`} fill={color} />
+          <Path d={`M0 ${-s * 0.3} V${s * 0.3}`} stroke={color} strokeWidth={s * 0.04} opacity={0.6} />
+          <Path d={`M${s * 0.3} ${-s * 0.42} l${s * 0.07} ${s * 0.16} ${s * 0.16} ${s * 0.07} -${s * 0.16} ${s * 0.07} -${s * 0.07} ${s * 0.16} -${s * 0.07} -${s * 0.16} -${s * 0.16} -${s * 0.07} ${s * 0.16} -${s * 0.07} Z`} fill={color} opacity={0.9} />
+        </>
+      );
+    case 'egyptian': // a small pyramid beside an ankh loop
+      return (
+        <>
+          <Path d={`M${-s * 0.08} ${s * 0.3} L${s * 0.22} ${s * 0.3} L${s * 0.07} ${-s * 0.3} Z`} fill={color} />
+          <Path d={`M${-s * 0.3} ${-s * 0.04} V${s * 0.26}`} stroke={color} strokeWidth={s * 0.08} strokeLinecap="round" />
+          <Path d={`M${-s * 0.3} ${-s * 0.16} h0`} stroke={color} strokeWidth={s * 0.08} />
+          <Path d={`M${-s * 0.4} ${-s * 0.06} h${s * 0.2}`} stroke={color} strokeWidth={s * 0.07} strokeLinecap="round" />
+          <Circle cx={-s * 0.3} cy={-s * 0.2} r={s * 0.12} fill="none" stroke={color} strokeWidth={s * 0.07} />
+        </>
+      );
+    case 'pastures-shepherd': // a shepherd's crook
+      return (
+        <Path d={`M${s * 0.1} ${s * 0.34} V${-s * 0.14} Q${s * 0.1} ${-s * 0.38} ${-s * 0.14} ${-s * 0.34} Q${-s * 0.3} ${-s * 0.3} ${-s * 0.18} ${-s * 0.14} Q${-s * 0.08} ${-s * 0.02} ${s * 0.1} ${-s * 0.14}`} stroke={color} strokeWidth={s * 0.09} strokeLinecap="round" fill="none" />
+      );
+  }
+}

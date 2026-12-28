@@ -25,6 +25,7 @@ import type { LifeTopic } from '../life/topics';
 import { AdventureScene, type AdventureStop } from './world/AdventureScene';
 import { CompletionScene } from './world/CompletionScene';
 import { JourneyCover } from './world/JourneyCover';
+import { JourneyPortal } from './world/JourneyPortal';
 import { AchievementMedallion, PassportCoverArt, PassportPageArt } from './world/PassportScene';
 
 const STATUS_LABEL = { documented: 'Documented location', traditional: 'Traditional site', disputed: 'Disputed identification', unknown: 'Location uncertain' } as const;
@@ -185,6 +186,7 @@ function JourneyCompletion({ journey, posts }: { journey: JourneyDef; posts: Pos
 export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; posts: Post[]; onOpenJourney: (id: string) => void }) {
   const [state, setState] = useState<PilgrimageState | null>(null);
   const scheme = getScheme();
+  const reduced = useReducedMotion();
   useEffect(() => { loadPilgrimage(stores.repo).then(setState).catch(() => {}); }, [stores]);
   if (!state) return <Empty text="Opening your journeys…" />;
   return (
@@ -202,7 +204,7 @@ export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; 
         return (
           <FadeIn key={j.id} delay={Math.min(i, 8) * 45} style={s.journeyCardWrap}>
             <PressableScale onPress={() => onOpenJourney(j.id)} accessibilityRole="button" accessibilityLabel={`${j.title}, ${stopsLabel}, ${actionLabel}`} haptic={null}>
-              <JourneyCover journeyId={j.id} scheme={scheme} title={j.title} eyebrow={j.geographicalOverview.split(/[,.;]/)[0].toUpperCase()} finished={finished} height={168} />
+              <JourneyPortal journeyId={j.id} scheme={scheme} title={j.title} eyebrow={j.geographicalOverview.split(/[,.;]/)[0].toUpperCase()} finished={finished} progressFrac={progressFrac} reduced={reduced} height={180} />
               <View style={s.journeyCardBody}>
                 <Text style={s.jIntro}>{j.intro}</Text>
                 <Text style={s.jMeta}>{stopsLabel} · about {j.estMinutes} min{finished ? ' · Completed' : started ? ` · ${done}/${total} done` : ''}</Text>
@@ -622,6 +624,7 @@ export function Passport({ stores, posts, onOpenPost }: { stores: Stores; posts:
  */
 function AchievementReveal({ id, title, description }: { id: string; title: string; description: string }) {
   const reduced = useReducedMotion();
+  const scheme = getScheme();
   const v = useRef(new Animated.Value(reduced ? 1 : 0)).current;
   useEffect(() => {
     if (reduced) { v.setValue(1); return; }
@@ -630,7 +633,7 @@ function AchievementReveal({ id, title, description }: { id: string; title: stri
   return (
     <>
       <Animated.View style={[s.achBadge, s.achBadgeOn, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-35deg', '0deg'] }) }] }]}>
-        <AchievementMedallion id={id} earned />
+        <AchievementMedallion id={id} earned scheme={scheme} />
       </Animated.View>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
@@ -644,6 +647,7 @@ function AchievementReveal({ id, title, description }: { id: string; title: stri
 }
 
 export function Achievements({ stores }: { stores: Stores }) {
+  const scheme = getScheme();
   const [rows, setRows] = useState<ReturnType<typeof computeAchievements> | null>(null);
   const [seenBefore, setSeenBefore] = useState<Set<string> | null>(null);
   useEffect(() => {
@@ -669,7 +673,7 @@ export function Achievements({ stores }: { stores: Stores }) {
             <View accessible accessibilityLabel={`${a.title}. ${a.description} ${a.earned ? 'Earned.' : 'Not yet earned.'}`} style={s.achRowInner}>
               {isNewReveal ? <AchievementReveal id={a.id} title={a.title} description={a.description} /> : (
                 <>
-                  <View style={[s.achBadge, a.earned && s.achBadgeOn]}><AchievementMedallion id={a.id} earned={a.earned} /></View>
+                  <View style={[s.achBadge, a.earned && s.achBadgeOn]}><AchievementMedallion id={a.id} earned={a.earned} scheme={scheme} /></View>
                   <View style={{ flex: 1 }}>
                     <Text style={[s.achTitle, !a.earned && { color: colors.textDim }]}>{a.title}</Text>
                     <Text style={s.achDesc}>{a.description}</Text>

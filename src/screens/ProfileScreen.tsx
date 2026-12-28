@@ -502,7 +502,9 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
   const [streak, setStreak] = useState({ current: 0, doneToday: false, total: 0 });
   const [counts, setCounts] = useState({ reflections: 0, prayers: 0, history: 0, capsules: 0 });
   const [stamps, setStamps] = useState(0);
-  const [earned, setEarned] = useState(0);
+  // `null` means "not loaded yet" — SanctuaryScene relies on this to tell a real achievement just being
+  // earned apart from the real count simply finishing its first fetch (see SanctuaryScene.tsx's doc comment).
+  const [earned, setEarned] = useState<number | null>(null);
   const [continueJourneyId, setContinueJourneyId] = useState<string | null>(null);
   useEffect(() => {
     if (!stores || view !== 'home') return;
@@ -546,7 +548,7 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
   const continueJourneyTitle = continueJourneyId ? (journeyById(continueJourneyId)?.title ?? null) : null;
   const phase = ritualPhase();
   const sceneWidth = Math.min(dims.width - space.lg * 2, 640);
-  const sceneHeight = Math.round(Math.min(sceneWidth * 0.72, 460));
+  const sceneHeight = Math.max(320, Math.round(Math.min(sceneWidth * 0.82, 460)));
   return (
     <Page>
       <Column>

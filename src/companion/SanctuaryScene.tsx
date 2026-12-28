@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Ellipse } from 'react-native-svg';
 import { Dove, type DovePose } from '../pin/garden/Dove';
+import { Sky, Hills, Mist, WindingPath, DestinationMark, ChapterCurtain, CelebrationBurst } from '../worldkit/scenery';
+import { LandmarkGlyph, LANDMARK_TINT, type LandmarkId } from './world/glyphs';
 import type { RitualPhase } from '../daily/path/types';
-import { sanctuaryPalette } from './palette';
+import { sanctuaryPalette, sanctuaryWorldPalette } from './palette';
 import { colors, serif, space, type } from '../theme';
 
 /** A real number's reveal: counts up only when the already-loaded real value actually changes (never on first
@@ -28,16 +30,28 @@ function useRealCount(value: number, reduced: boolean): number {
   return display;
 }
 
-type LandmarkId = 'capsule' | 'reflections' | 'prayers' | 'daily' | 'scripture' | 'history' | 'passport' | 'achievements';
+const LANDMARK_ORDER: LandmarkId[] = ['capsule', 'prayers', 'reflections', 'daily', 'scripture', 'history', 'passport', 'achievements'];
 
 interface LandmarkPoint { id: LandmarkId; x: number; y: number }
 
+/** Entering the sanctuary and a real new achievement being earned are both one-shot, session-scoped moments —
+ *  module scope exactly like `curtainPlayedDates` in `src/daily/path/JourneyScene.tsx`, reset only on relaunch,
+ *  never replayed on re-render or on navigating back into the sanctuary a second time this session. */
+let sanctuaryGreetedThisSession = false;
+
 /**
- * The Spiritual Companion's "home" view: a single illustrated garden sanctuary (path, pond, lanterns, a
- * shrine, a stone archway, a signpost, a tree and a sealed chest) standing in for the real destinations this
- * tab already routes to — every glow and every number shown is read straight from already-loaded real state
- * (`streak`/`counts`/`stamps`/`earned`/`continueJourneyId`), never a decorative or invented value. Tapping a
- * landmark calls exactly the same real navigation this tab already performed from its old dashboard layout.
+ * The Spiritual Companion's flagship illustrated world — a personal garden sanctuary built from the same
+ * shared `worldkit` primitives (Sky/Hills/Mist/WindingPath/DestinationMark/ChapterCurtain/CelebrationBurst)
+ * every flagship experience now draws from, so this reads as the same illustrated atlas as Daily Faith's
+ * journey path rather than a second, unrelated art direction. The eight real destinations this tab already
+ * routes to (`onDailyFaith`/`onScripture`/`onPrayers`/`onReflections`/`onHistory`/`onPassport`/
+ * `onAchievements`/`onCapsule`) are each their own illustrated `DestinationMark` with an original hand-drawn
+ * glyph — never the app's generic icon set — walking the recurring dove between them with pose logic tied to
+ * real state. Every glow, every number shown and every navigation target is read straight from already-loaded
+ * real state (`streak`/`counts`/`stamps`/`earned`/`continueJourneyTitle`); nothing here is decorative or
+ * invented. `earned` is nullable on purpose — `null` means "not loaded yet", which is what lets the one real
+ * achievement-earned celebration below tell "the real count just increased" apart from "the real count just
+ * finished loading on a cold start" (see the `earnedRef` effect).
  */
 export function SanctuaryScene({
   phase, reduced, width, height,
@@ -47,38 +61,79 @@ export function SanctuaryScene({
   phase: RitualPhase; reduced: boolean; width: number; height: number;
   streak: { current: number; doneToday: boolean; total: number };
   counts: { reflections: number; prayers: number; history: number; capsules: number };
-  stamps: number; earned: number; continueJourneyTitle: string | null;
+  stamps: number; earned: number | null; continueJourneyTitle: string | null;
   onDailyFaith: () => void; onScripture: () => void; onPrayers: () => void; onReflections: () => void;
   onHistory: () => void; onPassport: () => void; onAchievements: () => void; onCapsule: () => void;
 }) {
-  const palette = sanctuaryPalette(phase);
+  const dovePalette = sanctuaryPalette(phase);
+  const world = sanctuaryWorldPalette(phase);
   const w = Math.max(width, 1), h = Math.max(height, 1);
-  const groundY = h * 0.74;
+  const groundY = h * 0.66;
 
-  const points: LandmarkPoint[] = [
-    { id: 'capsule', x: w * 0.06, y: groundY + 10 },
-    { id: 'prayers', x: w * 0.17, y: groundY - 30 },
-    { id: 'reflections', x: w * 0.26, y: groundY - 6 },
-    { id: 'daily', x: w * 0.4, y: groundY - 44 },
-    { id: 'scripture', x: w * 0.55, y: groundY - 4 },
-    { id: 'history', x: w * 0.68, y: groundY - 24 },
-    { id: 'passport', x: w * 0.82, y: groundY - 4 },
-    { id: 'achievements', x: w * 0.95, y: groundY + 8 },
-  ];
+  const points: LandmarkPoint[] = useMemo(() => LANDMARK_ORDER.map((id, i) => ({
+    id,
+    x: w * 0.08 + i * ((w * 0.84) / (LANDMARK_ORDER.length - 1)),
+    y: groundY + Math.sin(i * 1.9) * (h * 0.07),
+  })), [w, groundY, h]);
   const by = (id: LandmarkId) => points.find((p) => p.id === id)!;
+  const pathD = points.reduce((d, pt, i) => (i === 0 ? `M${pt.x} ${pt.y}` : `${d} Q${(points[i - 1].x + pt.x) / 2} ${pt.y + (i % 2 === 0 ? 16 : -16)} ${pt.x} ${pt.y}`), '');
 
   const stampsDisplay = useRealCount(stamps, reduced);
-  const earnedDisplay = useRealCount(earned, reduced);
+  const earnedDisplay = useRealCount(earned ?? 0, reduced);
   const historyDisplay = useRealCount(counts.history, reduced);
 
-  // The dove sits wherever today's real state makes most relevant, and never anywhere decorative:
-  // finished today's Five Minutes -> resting at the shrine, celebrating; a journey in progress -> curious at
-  // the archway; otherwise idle at the shrine, inviting today's visit.
+  const dailyLit = streak.doneToday;
+  const scriptureLit = !!continueJourneyTitle;
+  const prayersLit = counts.prayers > 0;
+  const reflectionsLit = counts.reflections > 0;
+  const capsuleLit = counts.capsules > 0;
+  const historyLit = historyDisplay > 0;
+  const passportLit = stampsDisplay > 0;
+  const achievementsLit = earnedDisplay > 0;
+  const lit: Record<LandmarkId, boolean> = {
+    capsule: capsuleLit, prayers: prayersLit, reflections: reflectionsLit, daily: dailyLit,
+    scripture: scriptureLit, history: historyLit, passport: passportLit, achievements: achievementsLit,
+  };
+
+  // A real achievement just being earned (the real count rising while the sanctuary is already loaded, not
+  // merely finishing its first real fetch) is the one moment loud enough for `cheer` — see this component's
+  // doc comment for why `earned` is nullable. Resets itself once the one-shot burst below has played out, so
+  // the dove settles back into its ordinary cascade rather than celebrating forever.
+  const earnedRef = useRef<number | null>(null);
+  const [justEarned, setJustEarned] = useState(false);
+  useEffect(() => {
+    if (earned === null) return;
+    if (earnedRef.current === null) { earnedRef.current = earned; return; }
+    if (earned > earnedRef.current) {
+      earnedRef.current = earned;
+      setJustEarned(true);
+      const t = setTimeout(() => setJustEarned(false), 1800);
+      return () => clearTimeout(t);
+    }
+    earnedRef.current = earned;
+  }, [earned]);
+
+  // First real entry into the sanctuary this app session: a one-shot `ChapterCurtain` reveal and a `greet`
+  // from the dove, exactly once, never replayed on navigating back in from a sub-screen a second time.
+  const [justOpened] = useState(() => {
+    const first = !sanctuaryGreetedThisSession;
+    sanctuaryGreetedThisSession = true;
+    return first;
+  });
+
+  // The dove always sits wherever today's real state makes most relevant, never anywhere decorative: a fresh
+  // achievement outranks everything (`cheer`); the day's own shrine visit is the next loudest (`celebrate`);
+  // an in-progress journey earns a gentle `point` toward it; an untouched destination earns `curious`; and
+  // once everything has been visited at least once, the dove simply `nuzzle`s in for a quiet, settled return.
   let dovePose: DovePose = 'idle';
   let doveTarget = by('daily');
-  if (streak.doneToday) { dovePose = 'celebrate'; doveTarget = by('daily'); }
-  else if (continueJourneyTitle) { dovePose = 'curious'; doveTarget = by('scripture'); }
-  else if (streak.current > 0) { dovePose = 'flutter'; doveTarget = by('daily'); }
+  const untouched = LANDMARK_ORDER.find((id) => !lit[id] && id !== 'daily');
+  if (justEarned) { dovePose = 'cheer'; doveTarget = by('achievements'); }
+  else if (justOpened) { dovePose = 'greet'; doveTarget = by('daily'); }
+  else if (dailyLit) { dovePose = 'celebrate'; doveTarget = by('daily'); }
+  else if (continueJourneyTitle) { dovePose = 'point'; doveTarget = by('scripture'); }
+  else if (untouched) { dovePose = 'curious'; doveTarget = by(untouched); }
+  else if (streak.current > 0) { dovePose = 'nuzzle'; doveTarget = by('daily'); }
 
   const doveX = useRef(new Animated.Value(doveTarget.x)).current;
   const doveY = useRef(new Animated.Value(doveTarget.y - 30)).current;
@@ -90,15 +145,6 @@ export function SanctuaryScene({
     ]).start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doveTarget.x, doveTarget.y, reduced]);
-
-  const pathD = points.reduce((d, pt, i) => (i === 0 ? `M${pt.x} ${groundY}` : `${d} Q${(points[i - 1].x + pt.x) / 2} ${groundY + (i % 2 === 0 ? 12 : -12)} ${pt.x} ${groundY}`), '');
-
-  const dailyLit = streak.doneToday;
-  const dailyWarm = streak.current > 0;
-  const scriptureLit = !!continueJourneyTitle;
-  const prayersLit = counts.prayers > 0;
-  const reflectionsLit = counts.reflections > 0;
-  const capsuleLit = counts.capsules > 0;
 
   const label = (id: LandmarkId): string => {
     switch (id) {
@@ -129,144 +175,48 @@ export function SanctuaryScene({
   return (
     <View style={{ width: w, height: h }} accessibilityLabel="Your spiritual companion, a personal garden sanctuary">
       <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-        <Defs>
-          <LinearGradient id="sanctuarySky" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={palette.skyTop} />
-            <Stop offset="1" stopColor={palette.skyBottom} />
-          </LinearGradient>
-        </Defs>
-        <Rect x={0} y={0} width={w} height={h} rx={22} fill="url(#sanctuarySky)" />
-        <Circle cx={w * 0.12} cy={h * 0.18} r={15} fill={palette.sunMoon} opacity={0.95} />
-        <Circle cx={w * 0.12} cy={h * 0.18} r={26} fill={palette.sunMoonGlow} />
-        {(phase === 'evening' || phase === 'night') && Array.from({ length: 12 }, (_, i) => (
-          <Circle key={i} cx={(i * 47 + 20) % w} cy={(i * 19 + 6) % (h * 0.4)} r={1.1} fill={palette.star} opacity={0.85} />
+        <Sky w={w} h={h} palette={world} phase={phase} reduced={reduced} />
+        <Hills w={w} h={h} palette={world} />
+        <WindingPath d={pathD} palette={world} />
+      </Svg>
+      <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={StyleSheet.absoluteFill}>
+        <Mist w={w} baseY={groundY + h * 0.14} palette={world} reduced={reduced} />
+      </Svg>
+      <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={StyleSheet.absoluteFill} pointerEvents="none">
+        {points.map((pt, i) => (
+          <Ellipse key={i} cx={pt.x} cy={pt.y + 16} rx={22} ry={7} fill={world.groundShadow} opacity={0.18} />
         ))}
-        <Path d={`M0 ${h * 0.58} Q${w * 0.25} ${h * 0.46} ${w * 0.55} ${h * 0.52} T${w} ${h * 0.48} V${h} H0 Z`} fill={palette.groundFar} opacity={0.9} />
-        <Path d={`M0 ${h * 0.68} Q${w * 0.3} ${h * 0.58} ${w * 0.6} ${h * 0.64} T${w} ${h * 0.6} V${h} H0 Z`} fill={palette.groundNear} />
-
-        {/* pond, between the lanterns and the shrine */}
-        <Ellipse cx={w * 0.4} cy={groundY + 18} rx={w * 0.08} ry={8} fill={palette.water} />
-        <Ellipse cx={w * 0.38} cy={groundY + 15} rx={w * 0.03} ry={2.4} fill={palette.waterHighlight} opacity={0.8} />
-
-        <Path d={pathD} stroke={palette.pathEdge} strokeWidth={10} fill="none" strokeLinecap="round" opacity={0.5} />
-        <Path d={pathD} stroke={palette.path} strokeWidth={5} fill="none" strokeLinecap="round" />
-
-        {/* flowers scattered along the near ground */}
-        {[0.15, 0.28, 0.46, 0.6, 0.76, 0.9].map((fx, i) => (
-          <Circle key={i} cx={w * fx} cy={groundY + 20 + (i % 2) * 6} r={2.6} fill={[palette.flowerA, palette.flowerB, palette.flowerC][i % 3]} opacity={0.85} />
-        ))}
-
-        {/* capsule: a small sealed chest */}
-        {(() => { const p = by('capsule');
-          return (
-            <React.Fragment>
-              <Rect x={p.x - 12} y={p.y - 8} width={24} height={14} rx={3} fill={palette.woodDark} />
-              <Rect x={p.x - 12} y={p.y - 12} width={24} height={6} rx={3} fill={palette.woodLight} />
-              <Circle cx={p.x} cy={p.y - 6} r={capsuleLit ? 3.4 : 2.4} fill={capsuleLit ? palette.lanternLit : palette.stone} opacity={capsuleLit ? 1 : 0.6} />
-            </React.Fragment>
-          );
-        })()}
-
-        {/* twin lanterns: prayer and reflection */}
-        {(() => { const p = by('prayers');
-          return (
-            <React.Fragment>
-              <Path d={`M${p.x} ${p.y - 20} v20`} stroke={palette.woodDark} strokeWidth={2} />
-              {prayersLit && <Circle cx={p.x} cy={p.y - 20} r={10} fill={palette.lanternGlow} />}
-              <Ellipse cx={p.x} cy={p.y - 20} rx={6} ry={8} fill={prayersLit ? palette.lanternLit : palette.lanternUnlit} />
-            </React.Fragment>
-          );
-        })()}
-        {(() => { const p = by('reflections');
-          return (
-            <React.Fragment>
-              <Path d={`M${p.x} ${p.y - 16} v16`} stroke={palette.woodDark} strokeWidth={2} />
-              {reflectionsLit && <Circle cx={p.x} cy={p.y - 16} r={9} fill={palette.lanternGlow} />}
-              <Ellipse cx={p.x} cy={p.y - 16} rx={5.5} ry={7} fill={reflectionsLit ? palette.lanternLit : palette.lanternUnlit} />
-            </React.Fragment>
-          );
-        })()}
-
-        {/* daily faith: a small stone shrine with a flame that warms as the real streak grows */}
-        {(() => { const p = by('daily');
-          const flame = dailyLit ? palette.shrineFlame : dailyWarm ? palette.shrineFlameDim : palette.shrineEmber;
-          return (
-            <React.Fragment>
-              {dailyLit && <Circle cx={p.x} cy={p.y - 18} r={18} fill={palette.stoneGlow} />}
-              <Rect x={p.x - 14} y={p.y} width={28} height={16} rx={3} fill={palette.stone} />
-              <Path d={`M${p.x} ${p.y - 24} C${p.x + 7} ${p.y - 10} ${p.x + 5} ${p.y - 2} ${p.x} ${p.y} C${p.x - 5} ${p.y - 2} ${p.x - 7} ${p.y - 10} ${p.x} ${p.y - 24} Z`} fill={flame} />
-            </React.Fragment>
-          );
-        })()}
-
-        {/* scripture: a stone archway into Walk Through the Bible */}
-        {(() => { const p = by('scripture');
-          return (
-            <React.Fragment>
-              {scriptureLit && <Circle cx={p.x} cy={p.y - 16} r={20} fill={palette.stoneGlow} />}
-              <Rect x={p.x - 16} y={p.y - 28} width={8} height={28} rx={2} fill={palette.stone} />
-              <Rect x={p.x + 8} y={p.y - 28} width={8} height={28} rx={2} fill={palette.stone} />
-              <Path d={`M${p.x - 16} ${p.y - 28} Q${p.x} ${p.y - 44} ${p.x + 16} ${p.y - 28}`} stroke={palette.stone} strokeWidth={8} fill="none" strokeLinecap="round" />
-              {scriptureLit && <Ellipse cx={p.x} cy={p.y - 16} rx={7} ry={11} fill={palette.lanternGlow} />}
-            </React.Fragment>
-          );
-        })()}
-
-        {/* journey history: a small cairn of stacked stones, one layer glowing warm per real past session (capped) */}
-        {(() => { const p = by('history');
-          const lit = Math.min(historyDisplay, 3);
-          return (
-            <React.Fragment>
-              <Ellipse cx={p.x} cy={p.y + 6} rx={13} ry={5} fill={lit > 0 ? palette.stoneGlow : 'transparent'} />
-              <Ellipse cx={p.x} cy={p.y + 2} rx={11} ry={6} fill={lit >= 1 ? palette.lanternLit : palette.stone} opacity={lit >= 1 ? 0.95 : 0.8} />
-              <Ellipse cx={p.x} cy={p.y - 7} rx={8} ry={5} fill={lit >= 2 ? palette.lanternLit : palette.stone} opacity={lit >= 2 ? 0.95 : 0.7} />
-              <Ellipse cx={p.x} cy={p.y - 14} rx={5} ry={4} fill={lit >= 3 ? palette.lanternLit : palette.stone} opacity={lit >= 3 ? 0.95 : 0.6} />
-            </React.Fragment>
-          );
-        })()}
-
-        {/* passport: a signpost whose real stamp count becomes small flags */}
-        {(() => { const p = by('passport');
-          return (
-            <React.Fragment>
-              <Path d={`M${p.x} ${p.y - 26} v26`} stroke={palette.woodDark} strokeWidth={2.4} />
-              {Array.from({ length: Math.min(stampsDisplay, 4) }, (_, i) => (
-                <Rect key={i} x={p.x + 2} y={p.y - 26 + i * 7} width={10} height={5} fill={palette.lanternLit} opacity={0.9} />
-              ))}
-              {stampsDisplay === 0 && <Rect x={p.x + 2} y={p.y - 26} width={10} height={5} fill={palette.stone} opacity={0.7} />}
-            </React.Fragment>
-          );
-        })()}
-
-        {/* achievements + personal record: a tree whose fireflies are the real earned count */}
-        {(() => { const p = by('achievements');
-          return (
-            <React.Fragment>
-              <Path d={`M${p.x} ${p.y - 6} v18`} stroke={palette.treeTrunk} strokeWidth={4} />
-              <Circle cx={p.x} cy={p.y - 20} r={16} fill={palette.treeLeaf} />
-              <Circle cx={p.x - 10} cy={p.y - 12} r={10} fill={palette.treeLeafDark} />
-              {Array.from({ length: Math.min(earnedDisplay, 6) }, (_, i) => (
-                <Circle key={i} cx={p.x - 14 + (i % 3) * 14} cy={p.y - 28 + Math.floor(i / 3) * 14} r={2} fill={palette.lanternLit} opacity={0.95} />
-              ))}
-            </React.Fragment>
-          );
-        })()}
       </Svg>
 
-      <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        {points.map((p) => (
-          <Pressable
-            key={p.id}
-            onPress={() => onPress(p.id)}
-            accessibilityRole="button"
-            accessibilityLabel={label(p.id)}
-            hitSlop={12}
-            style={[st.hit, { left: p.x - 26, top: p.y - 32 }]}
-          />
-        ))}
+      <View style={StyleSheet.absoluteFill} pointerEvents="box-none" accessibilityRole="tablist">
+        {points.map((p) => {
+          const done = lit[p.id];
+          const active = p.id === doveTarget.id;
+          const size = active ? 54 : 46;
+          return (
+            <Pressable
+              key={p.id}
+              onPress={() => onPress(p.id)}
+              accessibilityRole="button"
+              accessibilityLabel={label(p.id)}
+              hitSlop={12}
+              style={[st.hit, { left: p.x - size / 2, top: p.y - size / 2, width: size, height: size }]}
+            >
+              <DestinationMark
+                size={size} done={done} active={active}
+                glowColor={world.accentGlow} baseColor={done ? LANDMARK_TINT[p.id] : world.pathEdge} ringColor={LANDMARK_TINT[p.id]}
+                glyph={<LandmarkGlyph id={p.id} color={done ? '#FFFFFF' : world.hillNear} size={size * 0.38} />}
+              />
+            </Pressable>
+          );
+        })}
       </View>
 
-      <Dove palette={palette} pose={dovePose} x={doveX} y={doveY} reduced={reduced} />
+      <Dove palette={dovePalette} pose={dovePose} x={doveX} y={doveY} reduced={reduced} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: by('achievements').x, top: by('achievements').y - 30 }}>
+        <CelebrationBurst play={!reduced && justEarned} color={world.accent} size={170} />
+      </View>
+      <ChapterCurtain play={!reduced && justOpened} color={world.skyMid} />
 
       <View style={st.sloganWrap} pointerEvents="none">
         <Text style={[st.slogan, phase === 'evening' || phase === 'night' ? st.sloganLight : st.sloganDark]}>You never walk alone.</Text>
@@ -276,7 +226,7 @@ export function SanctuaryScene({
 }
 
 const st = StyleSheet.create({
-  hit: { position: 'absolute', width: 52, height: 64 },
+  hit: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   sloganWrap: { position: 'absolute', left: space.md, bottom: space.sm },
   slogan: { fontFamily: serif, fontStyle: 'italic', fontSize: type.body },
   sloganDark: { color: colors.text },

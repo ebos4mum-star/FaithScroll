@@ -1,4 +1,6 @@
 import type { Scheme } from '../../theme';
+import type { WorldTint } from '../../worldkit/palette';
+import type { TimeOfDay } from '../../worldkit/scenery';
 
 /**
  * Biblical Journeys' own small "environment family" system (docs: "Transform all 13 existing journeys into
@@ -138,4 +140,21 @@ export function environmentPalette(journeyId: string, scheme: Scheme): Environme
 
 export function environmentPaletteFor(family: EnvironmentFamily, scheme: Scheme): EnvironmentPalette {
   return FAMILIES[family][scheme];
+}
+
+/** Biblical Journeys only ever distinguishes day/night (`Scheme`), not the four-way `RitualPhase` Daily Faith's
+ *  device-clock-driven worlds use -- so light always maps to the shared worldkit's "afternoon" sky/hills and dark
+ *  always maps to its "night" sky/hills. This is what lets every flagship world's `Sky`/`Hills` read as the same
+ *  illustrated atlas (worldkit/palette.ts's own stated goal) while each journey still keeps its own `path`/
+ *  `ground`/`accent` identity via `environmentWorldTint` below. */
+export function phaseFor(scheme: Scheme): TimeOfDay {
+  return scheme === 'dark' ? 'night' : 'afternoon';
+}
+
+/** This family's own `path`/`ground`/`accent` colors, reshaped into the `WorldTint` the shared worldkit's
+ *  `worldPalette()` expects -- the one seam that keeps a Biblical Journey's world visually its own place
+ *  (desert sand underfoot, not olive-hills sand) while sharing every other flagship world's sky/hills palette. */
+export function environmentWorldTint(family: EnvironmentFamily, scheme: Scheme): WorldTint {
+  const p = FAMILIES[family][scheme];
+  return { path: p.path, pathEdge: p.pathEdge, ground: p.groundNear, groundShadow: p.silhouetteDark, accent: p.accent, accentGlow: p.accentGlow };
 }

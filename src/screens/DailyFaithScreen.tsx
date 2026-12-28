@@ -23,7 +23,8 @@ import { journeyCompletion, loadPilgrimage } from '../pilgrimage/progress';
 import { FeaturedHeart, ExploreTopics, TopicLanding, EncouragementDeck, GuidedExperience, MultiDayJourney } from '../heart/HeartScreens';
 import { session } from '../state/session';
 import type { RitualPhase } from '../daily/path/types';
-import { JourneyPath } from '../daily/path/JourneyScene';
+import { JourneyPath, STEP_TINT, WaypointGlyph } from '../daily/path/JourneyScene';
+import Svg from 'react-native-svg';
 
 type HeartView = 'none' | 'explore' | 'topic' | 'deck' | 'guided' | 'journey';
 
@@ -206,6 +207,7 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
       </FadeIn>
       <View style={st.sceneWrap}>
         <JourneyPath
+          date={today}
           phase={phase}
           steps={day.steps}
           activeStep={step}
@@ -214,13 +216,19 @@ export function DailyFaithScreen({ active, muted, onMutedChange, onOpenPost, onC
           allDone={done}
           reduced={reduced}
           width={Math.min(width - space.lg * 2, 560)}
-          height={168}
+          height={260}
         />
       </View>
       <Text style={st.stepLabel} accessibilityElementsHidden>{labels[step]}</Text>
       {stores && <FeaturedHeart stores={stores} onOpenTopic={(id) => openHeartTopic(id)} onExploreAll={() => setHeartView('explore')} />}
 
-      <FadeIn k={step} style={st.stage}>
+      <FadeIn k={step} style={[st.stage, { borderColor: STEP_TINT[step] + '55' }]}>
+        <View pointerEvents="none" style={[st.stageWatermark, { opacity: 0.08 }]}>
+          <Svg width={72} height={72} viewBox="-36 -36 72 72"><WaypointGlyph step={step} color={STEP_TINT[step]} size={60} /></Svg>
+        </View>
+        <View style={[st.stageBadge, { backgroundColor: STEP_TINT[step] }]}>
+          <Svg width={18} height={18} viewBox="-10 -10 20 20"><WaypointGlyph step={step} color="#FFFFFF" size={15} /></Svg>
+        </View>
         {step === 'scripture' && (
           <PubSection title={journey.scripture.reference} first>
             {journey.scripture.summary ? <Para lede>{journey.scripture.summary}</Para> : null}
@@ -397,7 +405,9 @@ const st = lazyStyles(() => StyleSheet.create({
   continueJourneyT: { color: colors.text, fontWeight: '700', fontSize: type.small, flexShrink: 1 },
   sceneWrap: { alignItems: 'center', marginBottom: space.sm },
   stepLabel: { color: colors.textDim, fontSize: type.small, fontWeight: '700', textAlign: 'center', marginBottom: space.lg },
-  stage: { marginTop: space.lg, minHeight: 280 },
+  stage: { marginTop: space.lg, minHeight: 280, position: 'relative', borderWidth: 2, borderRadius: radius.lg, padding: space.lg, backgroundColor: colors.surface },
+  stageWatermark: { position: 'absolute', right: space.sm, top: space.sm, zIndex: 2 },
+  stageBadge: { position: 'absolute', left: -space.sm, top: -space.sm, width: 32, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3, zIndex: 2 },
   nav: { flexDirection: 'row', justifyContent: 'center', marginTop: space.xl },
   h: { color: colors.text, fontFamily: serif, fontSize: type.title, marginTop: space.xs, lineHeight: 28 },
   body: { color: colors.text, fontSize: type.bodyLg, lineHeight: 24, marginTop: space.sm },

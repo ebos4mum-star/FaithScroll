@@ -4056,3 +4056,83 @@ flagged).
 security changes. No subscription/entitlement code (documentation only, see item 9). No merge to main. No
 deployment or TestFlight. Remaining real content gap: Footprints of History at 92/220 — continuing this
 authentically, one verified source at a time, is the natural next content round whenever the owner wants it.
+
+## Round J: "Environments ARE the interface" — architecture pivot, 3 flagship experiences (2026-12-28)
+
+The owner reviewed Round H's storybook redesign and rejected it: "Adding illustrations, animated headers,
+decorative backgrounds and a dove to conventional screens is NOT the intended storybook transformation...
+Environments must be the interface, not decorations above the interface." Design references given: Duolingo,
+Finch, Animal Crossing, Monument Valley — matching that level of ambition with FaithScroll's own original
+visual identity, not their art. This session has no image-generation tool; everything below is
+`react-native-svg` + `Animated` vector illustration, deliberately pushed far beyond the previous round's
+flat geometric shapes (painterly layered gradients, organic bezier silhouettes, original hand-drawn glyphs),
+per the owner's explicit choice of that approach over supplying external artwork.
+
+**Shared architecture built first, reused by all three flagships:**
+- `src/pin/garden/Dove.tsx` rebuilt: organic bezier body (not ellipses), layered feather wing/tail,
+  expressive brow+eye. `DovePose` grew from 7 to 12 values — the five new ones (`greet`, `think`, `cheer`,
+  `nuzzle`, `point`) are real reactions each flagship ties to real state, not decoration. This one change
+  improves the dove everywhere it already appears (12 files), with no caller changes required.
+- `src/worldkit/scenery.tsx` + `palette.ts` (new): `Sky`/`Hills`/`Mist`/`WindingPath` (painterly, organic,
+  never straight-edged), `DestinationMark` (an illustrated tappable "place" — glow + base + original glyph —
+  replacing plain circles/cards as the destination marker everywhere), `ChapterCurtain` (one-shot chapter-
+  opening reveal), `CelebrationBurst` (one-shot completion spark burst), `worldPalette(phase, tint)` (one
+  shared sky/hill atlas per real time-of-day, `RitualPhase`-driven, each world supplying its own accent/
+  ground tint for its own identity). All reduced-motion-aware; a worker-mid-development fix during this
+  round switched `Sky`'s star-twinkle to `useNativeDriver: true` (was hanging RNTL's `act()` queue on any
+  night-phase world under test — caught via Biblical Journeys' test run, fixed, verified via bisection, a
+  strict fix with no visual change, benefiting all three flagships' test reliability).
+
+**1. Daily Faith** (my own direct work, not delegated): `JourneyPath` rebuilt on the shared worldkit — the
+scene grew from a 168px decorative strip to a 260px dominant immersive element; the five real steps
+(scripture/watch/teaching/prayer/reflect) are now illustrated `DestinationMark` destinations with original
+hand-drawn glyphs and a fixed per-step color identity (`STEP_TINT`, time-of-day-independent, like a skill-
+path color key); the dove's pose now reflects real state (`greet` on a fresh day, `think` during prayer/
+reflect, `cheer` on full completion, `carry` once a step is done); a `ChapterCurtain` plays once per real
+new day; a `CelebrationBurst` plays on real full completion. The step content below (PassageReader, video
+player, prayer/reflection `TextInput`, all unchanged and fully functional) is now wrapped in a themed frame
+(colored border + corner glyph badge + faint watermark) so opening a step reads as entering that step's own
+place, never sacrificing the reading/writing surfaces' usability for decoration.
+
+**2. Spiritual Companion** (parallel agent): `SanctuaryScene.tsx` fully rebuilt on the same worldkit —
+8 real destinations (Time Capsule, saved prayers, reflections, Daily Faith, Scripture/journey-in-progress,
+daily history, Passport, Achievements) as `DestinationMark`s with 8 original glyphs (`src/companion/world/
+glyphs.tsx`, new), each destination's lit/visited state driven by the exact same real booleans as before (no
+invented progress). Scene raised to a minimum 320px. Dove reactions tied to real state: `greet` on first real
+sanctuary entry this session, `cheer` on a genuine new achievement (guarded against false-positive cold-start
+cheers — only a live increase while mounted triggers it), `point` toward an in-progress journey, `curious`
+toward an unvisited destination, `nuzzle` once everything's been visited. A `ChapterCurtain` plays on real
+first entry. Every real navigation target preserved byte-for-byte (verified live: tapping into the sanctuary
+correctly opened "Walk Through the Bible" → "In the Footsteps of Jesus" with all 41 real stops intact).
+
+**3. Biblical Journeys** (parallel agent): `AdventureScene.tsx` rebuilt on the worldkit — scene raised to
+300px, each visible stop an illustrated `DestinationMark` with a new per-environment-family glyph
+(`FamilyGlyph` in `Silhouettes.tsx`: olive branch, dune+sun, twin peak, sail, tent+star, pyramid+ankh,
+shepherd's crook), reusing the 7 existing environment-family palettes reshaped into the worldkit's tint
+system so every journey shares one sky/hills atlas while keeping its own ground/path identity. `JourneyList`
+replaced flat `JourneyCover` cards with new `JourneyPortal.tsx` — an illustrated gate whose ring fills with
+REAL progress (`progressFrac`, not a decorative animation) and a perched dove reacting to real started/
+finished state. `JourneyCompletion` gained a real one-shot `ChapterCurtain`+`CelebrationBurst`, with the
+exact completion text kept byte-for-byte (asserted by an existing UI test). `AchievementMedallion` rebuilt to
+embed the real `Dove` component (`cheer` earned / `curious` not yet) instead of a flat color difference. The
+full, authoritative scrollable stop list (verified live: all 41 real stops of "In the Footsteps of Jesus"
+with real titles/Scripture refs) is completely unchanged below the new scene — still the practical reading
+list it always was, per "do not sacrifice usability for decorative animation." `journeys.ts`/`events.ts`/
+`progress.ts` untouched; no stop content, Scripture, or progress value changed.
+
+**Verification:** `npx tsc --noEmit` clean, repo-wide. Full `npx jest` — 86/87 suites clean on the first run,
+1453/1453 individual tests passing both times; the one "failed" suite each run was a different file each
+time (`community.ui.test.tsx` once, `multiDayJourney.ui.test.tsx` once) — confirmed non-deterministic
+teardown flakiness from `Animated` timers racing Jest's environment teardown (both pass fully in isolation,
+neither touches a file this round changed), consistent with the same pattern documented in Round H.
+`node scripts/build-web.mjs` production-bundle isolation check passing (85 files, 0 of 834+ markers
+flagged). Live iOS Simulator verification, Light and Dark: Daily Faith's full scene + scripture/watch
+destinations + themed step frames; the Spiritual Companion sanctuary opening into real navigation targets;
+Biblical Journeys' illustrated journey portal, adventure scene, and full real stop list.
+
+**Not done, by design, per the owner's explicit scope:** no redesign beyond these three flagship experiences
+(Discover, For Your Heart, Prayer/Reflection, Time Capsule, Personal Library, Geography/History/Culture,
+Settings, Plus all remain on Round H's visual system, unchanged this round, pending the owner's approval of
+this new direction before any further screens are touched). No content changes. No PIN security changes. No
+subscription/entitlement code. No merge to main. No deployment or TestFlight. **Stopping here for owner
+visual approval, per explicit instruction, before any further screens are redesigned.**
