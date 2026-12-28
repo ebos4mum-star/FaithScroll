@@ -19,9 +19,10 @@ export const DRAFT_CARDS: EncouragementCard[] = [
   // Fear
   {
     id: 'fear-courage-for-the-road-ahead', topicIds: ['fear'], title: 'Courage for the road ahead', scriptureRef: 'Psalm 56:3',
-    encouragement: 'Feeling afraid does not mean you have failed. You can acknowledge your fear and still take the next step with courage. Scripture invites us to bring our fears before God rather than pretending they do not exist.',
-    prayer: 'Lord, give me strength for what is ahead and peace for this moment. Amen.',
-    reflection: 'What is one fear you would like to bring before God?',
+    context: 'David wrote this while fleeing for his life among the Philistines, naming his fear openly in the very next breath before naming his trust.',
+    encouragement: "David does not claim to feel fearless \u2014 he says plainly, \"when I am afraid,\" and then chooses where to place his trust anyway. The verse does not ask you to stop feeling afraid before you trust God; it assumes the fear is real and puts trust right alongside it.",
+    prayer: 'Lord, I am afraid of what is ahead. I place my trust in you in the middle of that fear, not after it ends. Amen.',
+    reflection: 'What is one fear you are carrying right now that you could name honestly to God, rather than trying to feel brave first?',
   },
   {
     id: 'fear-perfect-love-casts-out-fear', topicIds: ['fear', 'love'], title: 'Love that pushes fear out', scriptureRef: '1 John 4:18',
@@ -54,14 +55,17 @@ export const DRAFT_CARDS: EncouragementCard[] = [
   // Anxiety
   {
     id: 'anxiety-carrying-alone', topicIds: ['anxiety'], title: 'You are not carrying this alone', scriptureRef: '1 Peter 5:7',
-    encouragement: 'You do not have to carry every worry at once. This passage reminds us that we can bring our concerns before God. Take a moment to acknowledge what is weighing on you without feeling that you must solve everything immediately.',
-    prayer: 'Lord, help me bring my worries before you. Give me peace for this moment, wisdom for the decisions ahead and courage to ask for help when I need it. Amen.',
-    reflection: 'What is one concern you would like to bring before God today?',
+    context: "Peter writes this to a scattered, suffering church, immediately after telling them to humble themselves under God's hand \u2014 casting anxiety is linked here to trusting someone else's care, not your own strength.",
+    encouragement: "Peter's instruction assumes a reason behind it: cast your anxiety on him, because he cares for you. The casting is not a technique for calming down \u2014 it rests on a specific claim about God's actual care for you, not just a coping method.",
+    prayer: 'Lord, I cast this anxiety on you now, trusting that you actually care, not just that you can fix it. Amen.',
+    reflection: 'Does it change how you hold this worry to remember the reason given \u2014 that he genuinely cares for you?',
   },
   {
     id: 'anxiety-peace-in-the-storm', topicIds: ['anxiety', 'peace'], title: 'Peace in the middle of the storm', scriptureRef: 'Mark 4:35-41',
     context: 'Jesus and his disciples encountered a storm while crossing the Sea of Galilee. The disciples were frightened, and the passage describes Jesus calming the wind and the sea.',
     encouragement: 'The disciples experienced fear even while Jesus was with them. Their experience reminds us that fear and faith can exist together. Difficult circumstances do not mean that you have failed spiritually.',
+    prayer: 'Lord, be present in the middle of my storm the way you were in the boat. Speak peace, and grow my trust even while the wind is still blowing. Amen.',
+    reflection: 'What is one "storm" right now where you feel afraid even though you know God is present with you?',
     relatedLocationId: 'galilee',
     relatedJourneyId: 'footsteps-of-jesus',
   },
@@ -220,9 +224,10 @@ export const DRAFT_CARDS: EncouragementCard[] = [
   // Grief
   {
     id: 'grief-comfort-in-your-sorrow', topicIds: ['grief'], title: 'Comfort in your sorrow', scriptureRef: 'Matthew 5:4',
-    encouragement: 'There is no deadline for grief. Give yourself permission to remember, mourn and receive support from those around you. Your sorrow deserves compassion.',
-    prayer: 'Lord, be near to me in my sorrow and help me receive comfort. Amen.',
-    reflection: 'What memory would you like to hold close today?',
+    context: "This is one of the Beatitudes \u2014 Jesus' list of who is actually blessed, which pointedly includes those who mourn, not just those who have moved past mourning.",
+    encouragement: "Jesus calls those who mourn blessed, which is a strange thing to say about grief unless comfort is genuinely coming to meet it, not just comfort owed to people who grieve well or quickly. Mourning itself, here, is not a detour from blessing \u2014 it is named as one of the places blessing actually reaches.",
+    prayer: 'Lord, I am mourning. Meet me here with the comfort you promised, on your timeline, not a deadline I set for myself. Amen.',
+    reflection: 'Where have you felt pressure to grieve on a schedule, rather than trusting this promise has no deadline attached?',
   },
   {
     id: 'grief-near-the-brokenhearted', topicIds: ['grief'], title: 'Near to the brokenhearted', scriptureRef: 'Psalm 34:18',
@@ -756,9 +761,9 @@ export const DRAFT_CARDS: EncouragementCard[] = [
   // Love
   {
     id: 'love-beyond-your-circumstances', topicIds: ['love'], title: 'Loved beyond your circumstances', scriptureRef: 'Romans 8:38-39',
-    encouragement: "Your worth is not determined by another person's approval or by the difficulties you are experiencing. Reflect on the enduring love described in this passage.",
-    prayer: 'Lord, help me receive your love and show compassion to myself and others. Amen.',
-    reflection: 'How could you express love to someone today?',
+    encouragement: "Paul lists an almost exhaustive set of threats \u2014 death, life, angels, powers, height, depth, anything else in creation \u2014 and says none of it can separate you from God's love. The list is specific on purpose: whatever circumstance currently has you doubting you're loved, it was already named and already ruled out.",
+    prayer: 'Lord, thank you that nothing in my circumstances, however hard, can separate me from your love. Help me believe that today. Amen.',
+    reflection: 'Which circumstance on your mind right now feels like it might be the exception to this promise?',
   },
   {
     id: 'love-god-so-loved-the-world', topicIds: ['love'], title: 'God so loved the world', scriptureRef: 'John 3:16',
@@ -1222,9 +1227,9 @@ export const DRAFT_CARDS: EncouragementCard[] = [
   // Hope
   {
     id: 'hope-there-is-room-for-hope', topicIds: ['hope'], title: 'There is room for hope', scriptureRef: 'Romans 12:12',
-    encouragement: "A difficult season does not have to define your entire story. Take today one step at a time, leaving room for hope even when the future is uncertain.",
-    prayer: 'Lord, renew my hope and give me patience for the journey ahead. Amen.',
-    reflection: 'What is one thing you are looking forward to?',
+    encouragement: "Paul puts three things side by side without apology: rejoice in hope, be patient in tribulation, be constant in prayer. Hope is not pictured as something that waits for tribulation to end \u2014 it is held at the very same time as the hard thing, patiently, not instead of it.",
+    prayer: 'Lord, grow hope in me right alongside whatever is hard right now, not only after it passes. Give me patience to hold both. Amen.',
+    reflection: 'What would it look like to actually hold hope and your present difficulty together today, rather than waiting for one to end before the other begins?',
   },
   {
     id: 'hope-anchor-for-the-soul', topicIds: ['hope'], title: 'An anchor for the soul', scriptureRef: 'Hebrews 6:18-19',
@@ -1255,9 +1260,10 @@ export const DRAFT_CARDS: EncouragementCard[] = [
   // Peace
   {
     id: 'peace-a-moment-of-stillness', topicIds: ['peace'], title: 'A moment of stillness', scriptureRef: 'John 14:27',
-    encouragement: 'Even when life feels unsettled, you can make room for a quiet moment. You do not need to have every answer before allowing yourself to rest.',
-    prayer: 'Lord, help me find stillness and peace today. Amen.',
-    reflection: 'Where could you make a little room for peace today?',
+    context: "Jesus says this to his disciples the same night he is betrayed and arrested \u2014 he gives them peace, and then immediately distinguishes it from any peace the world gives.",
+    encouragement: "Jesus is careful to name the difference: \"not as the world gives.\" The peace he leaves is not the world's version \u2014 circumstances resolving, answers arriving \u2014 which is why he can hand it to frightened disciples the very night everything is about to fall apart.",
+    prayer: 'Lord, give me your peace tonight, the kind that does not wait for circumstances to resolve first. Amen.',
+    reflection: 'What would it mean for you to receive a peace that is genuinely not the world\u2019s kind \u2014 one that doesn\u2019t depend on your circumstances settling first?',
   },
   {
     id: 'peace-great-peace-have-those-who-love-your-law', topicIds: ['peace'], title: 'Great peace', scriptureRef: 'Psalm 119:165',
@@ -1288,9 +1294,10 @@ export const DRAFT_CARDS: EncouragementCard[] = [
   // Strength
   {
     id: 'strength-for-today', topicIds: ['strength'], title: 'Strength for today', scriptureRef: 'Psalm 46:1',
-    encouragement: 'Strength does not always mean pushing harder. Sometimes it means resting, accepting help and choosing to continue when you are ready.',
-    prayer: 'Lord, give me strength, wisdom and patience for today. Amen.',
-    reflection: 'What kind of support would help you today?',
+    context: "This psalm was likely written during a time of real national upheaval, which is why its opening claim \u2014 refuge and strength, a very present help in trouble \u2014 carries weight rather than sounding like a slogan.",
+    encouragement: "The psalm does not say God removes trouble \u2014 it says he is a help \"in trouble,\" present inside it, not just before or after. Strength here is described as something available right now, in the middle of whatever today actually holds, not a reward for getting through it first.",
+    prayer: 'Lord, be my refuge and strength today, specifically in whatever trouble today actually holds. Amen.',
+    reflection: 'What is the "trouble" you need God to be a very present help in today, rather than waiting for it to pass first?',
   },
   {
     id: 'strength-my-grace-is-sufficient', topicIds: ['strength'], title: 'Made perfect in weakness', scriptureRef: '2 Corinthians 12:9-10',

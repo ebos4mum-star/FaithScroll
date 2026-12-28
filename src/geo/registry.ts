@@ -100,6 +100,37 @@ const EXTRA_PLACES: ExtraPlace[] = [
   { id: 'thessalonica', name: 'Thessalonica', region: 'Thessalonica, Macedonia', modernSetting: 'Thessaloniki, Central Macedonia, Greece', coordinates: { lat: 40.6401, lng: 22.9444 } },
   { id: 'cappadocia', name: 'Cappadocia', region: 'Cappadocia', modernSetting: 'Göreme, Nevşehir Province, Turkey', coordinates: { lat: 38.6431, lng: 34.8287 } },
   { id: 'troas', name: 'Alexandria Troas', region: 'Alexandria Troas', modernSetting: 'Dalyan, Çanakkale Province, Turkey', coordinates: { lat: 39.7556, lng: 26.1600 } },
+  // The following entries reuse the exact `modernLocation`/`ancientRegion` text already recorded on a
+  // historical asset in `src/data/historicalAssets.ts` for a real, named place that asset's own data
+  // identifies but does not yet carry a `relatedLocationIds` entry for (see that asset's own `id` for the
+  // source record) -- same sourcing discipline as every entry above, just reached from the asset's text
+  // directly rather than from an already-unresolved id.
+  { id: 'hebron', name: 'Hebron', region: 'Judea', modernSetting: 'Hebron, West Bank', coordinates: { lat: 31.5293, lng: 35.0938 } },
+  { id: 'caesarea', name: 'Caesarea Maritima', region: 'Roman Judea', modernSetting: 'Caesarea National Park, Israel', coordinates: { lat: 32.5011, lng: 34.8923 } },
+  { id: 'samaria', name: 'Samaria (Sebastiyeh)', region: 'Samaria', modernSetting: 'Sebastia, West Bank', coordinates: { lat: 32.2767, lng: 35.1958 } },
+  { id: 'bethany', name: 'Bethany', region: 'Judea', modernSetting: 'Al-Eizariya, West Bank', coordinates: { lat: 31.7700, lng: 35.2644 } },
+  { id: 'pasargadae', name: 'Pasargadae', region: 'Persia (Pasargadae)', modernSetting: 'Fars Province, Iran (findspot: Pasargadae)', coordinates: { lat: 30.2000, lng: 53.1794 } },
+  { id: 'dan', name: 'Dan', region: 'Israel (Dan)', modernSetting: 'Tel Dan, Israel', coordinates: { lat: 33.2486, lng: 35.6524 } },
+  { id: 'byblos', name: 'Byblos', region: 'Phoenicia', modernSetting: 'Jbeil, Lebanon', coordinates: { lat: 34.1236, lng: 35.6519 } },
+  { id: 'sidon', name: 'Sidon', region: 'Phoenicia (Sidon)', modernSetting: 'Sidon (Saida), Lebanon', coordinates: { lat: 33.5606, lng: 35.3758 } },
+  { id: 'susa', name: 'Susa (Shushan)', region: 'Susa (Shushan), Persia', modernSetting: 'Shush, Khuzestan Province, Iran', coordinates: { lat: 32.1906, lng: 48.2578 } },
+  { id: 'jacobs-well', name: "Jacob's Well", region: 'Samaria', modernSetting: 'Nablus area, West Bank', coordinates: { lat: 32.2095, lng: 35.2852 }, certainty: 'traditional' },
+  { id: 'meroe', name: 'Meroë', region: 'Kingdom of Kush (biblical Cush)', modernSetting: 'Meroe, River Nile State, Sudan', coordinates: { lat: 16.9383, lng: 33.7492 } },
+  // The following entries are genuinely new to this registry (docs/32 "Identify meaningful missing
+  // biblical places"): real, independently verified places with clear narrative/historical significance,
+  // not sourced from any single historical asset's own text. Coordinates were checked against public
+  // reference sources (Wikipedia/Wikidata, GeoNames, UNESCO World Heritage listings) per this file's own
+  // coordinate-sourcing rule above.
+  { id: 'shiloh', name: 'Shiloh', region: 'Ephraim (hill country)', modernSetting: 'Tel Shiloh (Khirbet Seilun), West Bank', coordinates: { lat: 32.0556, lng: 35.2895 } },
+  { id: 'shechem', name: 'Shechem', region: 'Samaria (Shechem)', modernSetting: 'Tell Balata, Nablus, West Bank', coordinates: { lat: 32.2136, lng: 35.2820 } },
+  { id: 'beersheba', name: 'Beersheba', region: 'Negev (Judah)', modernSetting: "Tel Be'er Sheva, Israel", coordinates: { lat: 31.2448, lng: 34.8408 } },
+  { id: 'megiddo', name: 'Megiddo', region: 'Jezreel Valley', modernSetting: 'Tel Megiddo, Israel', coordinates: { lat: 32.5853, lng: 35.1844 } },
+  { id: 'hazor', name: 'Hazor', region: 'Upper Galilee', modernSetting: 'Tel Hazor, Israel', coordinates: { lat: 33.0167, lng: 35.5669 } },
+  { id: 'caesarea-philippi', name: 'Caesarea Philippi', region: 'Iturea (foot of Mount Hermon)', modernSetting: 'Banias, Golan Heights', coordinates: { lat: 33.2486, lng: 35.6944 } },
+  { id: 'mount-sinai', name: 'Mount Sinai', region: 'Sinai Peninsula', modernSetting: 'Jebel Musa, South Sinai Governorate, Egypt', coordinates: { lat: 28.5391, lng: 33.9750 }, certainty: 'disputed' },
+  { id: 'mount-nebo', name: 'Mount Nebo', region: 'Moab (opposite Jericho)', modernSetting: 'Siyagha, Mount Nebo, Jordan', coordinates: { lat: 31.7667, lng: 35.7250 }, certainty: 'traditional' },
+  { id: 'sepphoris', name: 'Sepphoris (Tzippori)', region: 'Galilee', modernSetting: 'Tzippori, Israel', coordinates: { lat: 32.7456, lng: 35.2786 } },
+  { id: 'chorazin', name: 'Chorazin', region: 'Galilee (north of Capernaum)', modernSetting: 'Korazim National Park, Israel', coordinates: { lat: 32.9111, lng: 35.5628 } },
 ];
 
 export interface GeoNode {

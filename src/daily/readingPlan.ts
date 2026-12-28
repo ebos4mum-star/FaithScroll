@@ -13,6 +13,6 @@ export const READING_PLAN: string[] = [
   'Acts 2:1-13', 'Acts 2:42-47', 'Acts 9:1-19', 'Acts 16:25-34',
   'Romans 5:1-11', 'Romans 8:1-17', 'Romans 8:18-39', 'Romans 12:1-13', '1 Corinthians 13', '2 Corinthians 4:7-18', 'Galatians 5:16-26', 'Ephesians 2:1-10', 'Ephesians 3:14-21', 'Ephesians 6:10-18',
   'Philippians 2:1-11', 'Philippians 4:4-13', 'Colossians 3:1-17', 'Hebrews 11:1-16', 'Hebrews 12:1-13', 'James 1:2-18', 'James 3:1-12', '1 Peter 1:3-9', '1 John 4:7-21', 'Revelation 21:1-7',
-  'Genesis 1:1-2:3', 'Genesis 12:1-9', 'Exodus 3:1-15', 'Exodus 14:10-31', 'Deuteronomy 6:1-9', 'Joshua 1:1-9', 'Ruth 1:1-18', '1 Samuel 17:32-50', '1 Kings 19:1-18',
-  'Isaiah 6:1-8', 'Isaiah 40:1-11', 'Isaiah 53:1-12', 'Isaiah 55:1-13', 'Jeremiah 29:4-14', 'Lamentations 3:19-33', 'Micah 6:6-8', 'Habakkuk 3:17-19', 'Nehemiah 8:1-12',
+  'Genesis 1:1-2:3', 'Genesis 12:1-9', 'Exodus 3:1-15', 'Exodus 14:10-31', 'Numbers 6:22-27', 'Deuteronomy 6:1-9', 'Joshua 1:1-9', 'Ruth 1:1-18', '1 Samuel 3:1-10', '1 Samuel 17:32-50', '1 Kings 19:1-18',
+  'Job 38:1-11', 'Isaiah 6:1-8', 'Isaiah 40:1-11', 'Isaiah 53:1-12', 'Isaiah 55:1-13', 'Jeremiah 29:4-14', 'Lamentations 3:19-33', 'Ecclesiastes 3:1-15', 'Jonah 3:1-10', 'Micah 6:6-8', 'Habakkuk 3:17-19', 'Nehemiah 8:1-12', 'Esther 4:10-17', 'Daniel 6:10-23',
 ];

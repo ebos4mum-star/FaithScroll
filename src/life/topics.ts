@@ -5,7 +5,7 @@ import type { IconName } from '../ui/Icon';
  * original educational text plus related Scripture, built to stand on its own without a photograph.
  * Where a genuine, already-sourced Footprints of History asset matches a topic, it is linked via
  * `relatedHistoricalAssetIds` -- hand-picked, not auto-matched by keyword, so each link reflects an
- * actual, checkable connection (e.g. a Roman coin for "Money and trade", not a loose guess). 8 of the 20
+ * actual, checkable connection (e.g. a Roman coin for "Money and trade", not a loose guess). 7 of the 20
  * topics have no matching asset today and are text-first by design, per the owner's own instruction not
  * to delay the whole feature because one topic lacks a photo -- more links can be added as sourcing
  * continues, without changing this file's shape.
@@ -71,8 +71,9 @@ export const LIFE_TOPICS: LifeTopic[] = [
     body: [
       'Shepherding was demanding, lower-status work -- often done by the youngest son (as with David, 1 Samuel 16:11) or hired hands (John 10:12-13) -- that meant living with the flock, defending it from predators, finding water and grazing by season, and being personally answerable for losses.',
       'That ordinary reality is exactly what gives "The Lord is my shepherd" (Psalm 23) and Jesus calling himself the Good Shepherd who "lays down his life for the sheep" (John 10:11) their force: the image only works because the audience knew firsthand how costly real shepherding was.',
+      'Flocks were rarely sheep alone -- goats were kept alongside them for milk, meat and hair used in cloth and tent-making, the very trade Paul practiced (Acts 18:3) -- which is the backdrop to Jesus\u2019s image of a shepherd separating "sheep from goats" at the final judgment (Matthew 25:32-33), a distinction any first listener would have pictured instantly. Oxen and donkeys did the heavier work of plowing, threshing and hauling; the law\u2019s instruction not to muzzle an ox while it threshed grain, so it could eat as it worked (Deuteronomy 25:4), is cited directly by Paul as a principle for supporting those who labor (1 Corinthians 9:9-10).',
     ],
-    relatedScripture: ['Psalm 23', 'John 10:1-18', 'Luke 2:8-20'],
+    relatedScripture: ['Psalm 23', 'John 10:1-18', 'Luke 2:8-20', 'Matthew 25:31-33', 'Deuteronomy 25:4', '1 Corinthians 9:9-10'],
   },
   {
     id: 'homes-families', title: 'Homes and families', icon: 'usersRound' as IconName,
@@ -90,8 +91,9 @@ export const LIFE_TOPICS: LifeTopic[] = [
     body: [
       'Everyday clothing was a simple tunic, usually wool or linen, belted at the waist, worn under an outer cloak -- which doubled as a blanket at night, which is why the law required a cloak taken as collateral to be returned by sunset (Exodus 22:26-27).',
       'That detail is the backdrop to Jesus\u2019s teaching "if anyone wants to sue you and take your tunic, let him have your cloak as well" (Matthew 5:40): giving up the one piece of clothing the law protected you from losing.',
+      'Jewelry was worn as well, not just clothing: nose rings, rings and bracelets were valuable enough to serve as real gifts and dowry pieces, as when Abraham\u2019s servant gives Rebekah a gold nose ring and two gold bracelets at the well (Genesis 24:22, 47), and Isaiah 3:18-23 catalogs an entire list of fine jewelry and garments as what Jerusalem\u2019s wealthy women stood to lose in judgment. That same impulse to display wealth through jewelry and elaborate hairstyles is what 1 Peter 3:3-4 and 1 Timothy 2:9 push back against, urging inner character over outward adornment rather than banning jewelry outright.',
     ],
-    relatedScripture: ['Exodus 22:26-27', 'Matthew 5:40'],
+    relatedScripture: ['Exodus 22:26-27', 'Matthew 5:40', 'Genesis 24:22-47', 'Isaiah 3:18-23', '1 Peter 3:3-4'],
   },
   {
     id: 'money-trade', title: 'Money and trade', icon: 'coins' as IconName,
@@ -139,8 +141,9 @@ export const LIFE_TOPICS: LifeTopic[] = [
     body: [
       'Childhood in this period was comparatively short: children began helping with household work, herding or a family trade from a young age, and a bar mitzvah-type transition to adult religious responsibility (reflected in the twelve-year-old Jesus engaging the teachers in the Temple, Luke 2:41-49) came earlier than modern expectations of adolescence.',
       'Children held little social status on their own, which is part of what makes Jesus\u2019s "let the little children come to me... for the kingdom of heaven belongs to such as these" (Matthew 19:14) a real reversal of the era\u2019s assumptions, not a generic sentiment about childhood innocence.',
+      'Birth and early infancy had their own customs: a newborn was wrapped tightly in strips of cloth, or swaddled -- the detail Luke notes twice about the infant Jesus (Luke 2:7, 12) -- and Jewish boys were circumcised and formally named on the eighth day (Luke 1:59, 2:21). Weaning came later than in many modern cultures, sometimes as late as age two or three, and was itself often marked with its own family celebration, as when Abraham "held a great feast on the day Isaac was weaned" (Genesis 21:8).',
     ],
-    relatedScripture: ['Luke 2:41-52', 'Matthew 19:13-15', 'Deuteronomy 6:6-7'],
+    relatedScripture: ['Luke 2:41-52', 'Matthew 19:13-15', 'Deuteronomy 6:6-7', 'Luke 1:59-2:21', 'Genesis 21:8'],
   },
   {
     id: 'markets-occupations', title: 'Markets and occupations', icon: 'briefcase' as IconName,
@@ -150,6 +153,7 @@ export const LIFE_TOPICS: LifeTopic[] = [
       'Named occupations across the New Testament reflect a real range of trades: Joseph and Jesus as carpenters/builders (Mark 6:3), Matthew and Zacchaeus as tax collectors working for Rome (Matthew 9:9, Luke 19:1-10), Luke described as a physician (Colossians 4:14), and Paul supporting himself as a tentmaker alongside his ministry (Acts 18:3).',
     ],
     relatedScripture: ['Mark 6:3', 'Acts 18:1-3', 'Luke 19:1-10'],
+    relatedHistoricalAssetIds: ['hist-commons-thessaloniki-ancient-agora'],
   },
   {
     id: 'worship-sacrifices', title: 'Worship and sacrifices', icon: 'scripture' as IconName,
@@ -207,8 +211,9 @@ export const LIFE_TOPICS: LifeTopic[] = [
     body: [
       'Jewish life ran on a calendar of pilgrimage feasts: Passover (commemorating the Exodus), the Feast of Weeks/Pentecost, and the Feast of Tabernacles/Booths among them, each bringing crowds of pilgrims to Jerusalem -- the setting for the boy Jesus staying behind in the Temple (Luke 2:41-50) and for the Last Supper itself, a Passover meal (Luke 22:7-8).',
       'Pentecost, fifty days after Passover, was already a major pilgrimage feast that filled Jerusalem with visitors from across the Mediterranean world well before Acts 2 -- which is part of why the crowd described there could hear the apostles "each in our own language" (Acts 2:5-11): the audience, not just the miracle, was already international.',
+      'Not every observance required a Jerusalem pilgrimage, and not every one was festive. The Day of Atonement (Yom Kippur), the one day a year the high priest entered the Most Holy Place to make atonement for the nation (Leviticus 16), was marked by fasting and solemn assembly rather than celebration. Centuries later, the Maccabean rededication of the Temple after its desecration came to be commemorated each winter at the Feast of Dedication -- the very feast John names as the setting when Jesus walks in the Temple\u2019s Solomon\u2019s Colonnade (John 10:22-23).',
     ],
-    relatedScripture: ['Luke 22:7-20', 'Acts 2:1-13', 'Leviticus 23:1-44'],
+    relatedScripture: ['Luke 22:7-20', 'Acts 2:1-13', 'Leviticus 23:1-44', 'Leviticus 16', 'John 10:22-23'],
   },
   {
     id: 'hospitality', title: 'Hospitality', icon: 'handshake' as IconName,

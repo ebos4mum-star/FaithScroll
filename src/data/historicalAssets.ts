@@ -1894,4 +1894,595 @@ export const HISTORICAL_ASSETS: HistoricalAsset[] = [
       'now in the Istanbul Archaeology Museums, not in Jerusalem.',
     imageAlt: 'A cast or replica of an ancient Hebrew inscription, carved in paleo-Hebrew script across a rectangular stone panel.',
   },
+  {
+    id: 'hist-met-324434',
+    title: 'Assyrian relief: battle scene storming a citadel',
+    description:
+      'A carved gypsum alabaster wall panel from the Southwest Palace at Nineveh, from the reign of Sennacherib, showing ' +
+      'Assyrian soldiers storming a fortified citadel with a siege engine -- part of the same body of Nineveh palace ' +
+      'reliefs, from the same reign, as the Museum\u2019s other Sennacherib-era siege panels.',
+    category: 'artifact',
+    period: 'ca. 704\u2013681 BCE (Neo-Assyrian, reign of Sennacherib)',
+    modernLocation: 'Mosul Governorate, Iraq (findspot: Nineveh)',
+    ancientRegion: 'Assyria (Nineveh)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/324434',
+    accessionId: '55.121.4a, b',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/DP-13006-003.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Purchase, Joseph Pulitzer Bequest, 1955 (55.121.4a, b)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'Carved for Sennacherib\u2019s own palace during the same reign in which he invaded Judah and besieged Jerusalem ' +
+      '(2 Kings 18\u201319, Isaiah 36\u201337), this relief shows the Assyrian siege tactics of that era first-hand, ' +
+      'even though neither the Museum\u2019s record nor the surviving fragment identifies which city is depicted.',
+    relatedScripture: ['2 Kings 18', '2 Kings 19', 'Isaiah 36', 'Isaiah 37'],
+    relatedLocationIds: ['nineveh'],
+    uncertainties: 'The specific city under siege is not identified by the surviving fragment or the Museum\u2019s own record; ' +
+      'it is not confirmed to depict Lachish or Jerusalem specifically.',
+    imageAlt: 'Carved stone relief fragment showing armored Assyrian soldiers storming a fortified citadel with a siege engine.',
+  },
+  {
+    id: 'hist-met-323112',
+    title: 'Bronze pin from Lachish',
+    description:
+      'A bronze dress or hair pin excavated at Tell ed-Duweir, the site identified as biblical Lachish, from the Hyksos-era ' +
+      'Middle Bronze Age -- centuries before the city\u2019s best-known biblical appearances.',
+    category: 'artifact',
+    period: 'ca. 1780\u20131580 BCE (Middle Bronze Age / Hyksos period)',
+    modernLocation: 'Tel Lachish, Israel (Tell ed-Duweir)',
+    ancientRegion: 'Canaan (Lachish)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/323112',
+    accessionId: '34.126.2',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/DP-37922-001.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Gift of Harris D. and H. Dunscombe Colt, 1934 (34.126.2)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'Lachish is named repeatedly in Scripture -- Joshua 10:31\u201332, 2 Kings 18:14, 2 Chronicles 32:9, Micah 1:13 and ' +
+      'Jeremiah 34:7 -- but this everyday personal object predates every one of those events by many centuries, showing ' +
+      'how long the site itself was already inhabited before the biblical narratives set there take place.',
+    relatedScripture: ['Joshua 10:31-32', '2 Kings 18:14'],
+    relatedLocationIds: ['lachish'],
+    uncertainties: 'This object has no connection to any biblical event at Lachish; it only establishes the site\u2019s much ' +
+      'earlier occupation.',
+    imageAlt: 'Small slender bronze pin with a rounded head, corroded green-brown with age.',
+  },
+  {
+    id: 'hist-met-323117',
+    title: 'Scarab stamp seal from Lachish',
+    description:
+      'A white steatite scarab-shaped stamp seal excavated at Tell ed-Duweir (Lachish), in the Egyptian-influenced style ' +
+      'common across Canaan during the Hyksos period, when Egyptian and Canaanite culture were closely intertwined.',
+    category: 'artifact',
+    period: 'ca. 1700\u20131560 BCE (Middle Bronze Age / Hyksos period)',
+    modernLocation: 'Tel Lachish, Israel (Tell ed-Duweir)',
+    ancientRegion: 'Canaan (Lachish)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/323117',
+    accessionId: '34.126.7',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/ss34_126_7.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Gift of Harris D. and H. Dunscombe Colt, 1934 (34.126.7)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'A small personal seal, used to mark ownership or authenticate documents, from the same site Scripture later names ' +
+      'as Lachish (Joshua 10, 2 Kings 18\u201319) -- material evidence of the administrative and trade culture of Canaan ' +
+      'long before the Israelite period.',
+    relatedLocationIds: ['lachish'],
+    uncertainties: 'This seal predates the Israelite period at Lachish by many centuries and has no connection to any ' +
+      'biblical figure or event.',
+    imageAlt: 'Small oval scarab-shaped seal carved from pale stone, with an engraved design on its flat underside.',
+  },
+  {
+    id: 'hist-met-323121',
+    title: 'Canaanite jug from Lachish',
+    description:
+      'A ceramic jug excavated at Tell ed-Duweir (Lachish), typical of Canaanite pottery of the Middle Bronze Age, from ' +
+      'the Harris D. and H. Dunscombe Colt excavations at the site.',
+    category: 'pottery',
+    period: 'ca. 1780\u20131580 BCE (Middle Bronze Age II)',
+    modernLocation: 'Tel Lachish, Israel (Tell ed-Duweir)',
+    ancientRegion: 'Canaan (Lachish)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/323121',
+    accessionId: '34.126.11',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/me34_126_11.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Gift of Harris D. and H. Dunscombe Colt, 1934 (34.126.11)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'An ordinary household vessel from Lachish, the fortified Canaanite and later Judahite city named in Joshua 10 and ' +
+      'besieged by Sennacherib (2 Kings 18:14) -- grounding those narratives in the real, long-inhabited site archaeology ' +
+      'has excavated.',
+    relatedScripture: ['Joshua 10:31-32'],
+    relatedLocationIds: ['lachish'],
+    uncertainties: 'This vessel is centuries earlier than the Israelite-period city described in Joshua and Kings; it ' +
+      'documents the site\u2019s Canaanite-era occupation, not those later events.',
+    imageAlt: 'Small ceramic jug with a rounded body and narrow neck, excavated and weathered with age.',
+  },
+  {
+    id: 'hist-met-323122',
+    title: 'Canaanite painted bowl from Lachish',
+    description:
+      'A ceramic bowl with painted decoration excavated at Tell ed-Duweir (Lachish), from the Harris D. and H. Dunscombe ' +
+      'Colt excavations, typical of Middle Bronze Age Canaanite pottery.',
+    category: 'pottery',
+    period: 'ca. 1780\u20131580 BCE (Middle Bronze Age II)',
+    modernLocation: 'Tel Lachish, Israel (Tell ed-Duweir)',
+    ancientRegion: 'Canaan (Lachish)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/323122',
+    accessionId: '34.126.12',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/me34_126_12.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Gift of Harris D. and H. Dunscombe Colt, 1934 (34.126.12)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'Everyday painted tableware from the same tell Scripture names as Lachish (2 Chronicles 32:9, Micah 1:13) -- a ' +
+      'tangible sense of daily life at the site many centuries before its best-known biblical siege.',
+    relatedScripture: ['Micah 1:13'],
+    relatedLocationIds: ['lachish'],
+    uncertainties: 'This bowl predates the biblical-era city at Lachish by many centuries and is not connected to any ' +
+      'specific biblical event.',
+    imageAlt: 'Shallow ceramic bowl with reddish painted decoration, excavated and weathered with age.',
+  },
+  {
+    id: 'hist-met-325352',
+    title: 'Carved ivory head, Nimrud',
+    description:
+      'A small carved ivory head of a male or female figure from Nimrud (ancient Kalhu), part of the large corpus of ' +
+      'decorative ivories -- many originally from Phoenicia and the Levant -- that furnished the Assyrian royal palaces.',
+    category: 'artifact',
+    period: 'ca. 9th\u20138th century BCE (Neo-Assyrian)',
+    modernLocation: 'Nineveh Governorate, Iraq (findspot: Nimrud)',
+    ancientRegion: 'Assyria (Kalhu/Nimrud)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/325352',
+    accessionId: '61.197.9',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/DP110681.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Rogers Fund, 1961 (61.197.9)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'Fine decorative ivories like this, many carved in Phoenician or Syrian workshops and brought to Assyria as ' +
+      'tribute or plunder, illustrate the wealth and reach of the empire a century before it conquered the northern ' +
+      'kingdom of Israel (2 Kings 17).',
+    relatedScripture: ['2 Kings 17'],
+    relatedLocationIds: ['nineveh'],
+    uncertainties: 'The exact workshop and original owner are not recorded by the Museum; this object has no direct ' +
+      'connection to Israel.',
+    imageAlt: 'Small carved ivory fragment showing a finely detailed human head.',
+  },
+  {
+    id: 'hist-met-326388',
+    title: 'Clay bulla from Pasargadae',
+    description:
+      'A lump of unbaked clay used to seal a document or container, excavated at Pasargadae in Iran -- the city Cyrus ' +
+      'the Great founded as the first capital of the Persian Empire and where he was buried.',
+    category: 'artifact',
+    period: '5th\u2013early 2nd century BCE (Achaemenid or Seleucid)',
+    modernLocation: 'Fars Province, Iran (findspot: Pasargadae)',
+    ancientRegion: 'Persia (Pasargadae)',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/326388',
+    accessionId: '1978.93.14',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/an/original/DP-40306-001.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Purchase, H. Dunscombe Colt Gift, 1978 (1978.93.14)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'Pasargadae was Cyrus the Great\u2019s own capital, and the Persian policy associated with his reign -- freeing exiled ' +
+      'peoples to return home and rebuild their temples -- is credited in 2 Chronicles 36:22\u201323, Ezra 1:1\u20134 and ' +
+      'Isaiah 45:1 with ending the Babylonian exile of Judah; this everyday administrative object comes from that same ' +
+      'capital, under the empire Cyrus founded.',
+    relatedScripture: ['Ezra 1:1-4', '2 Chronicles 36:22-23'],
+    uncertainties: 'The Museum\u2019s own dating range (5th century\u2013early 2nd century BCE) falls after Cyrus\u2019s own reign ' +
+      '(559\u2013530 BCE), so this specific object was made by a later Achaemenid or Seleucid administration at ' +
+      'Pasargadae, not by Cyrus\u2019s own government.',
+    imageAlt: 'Small irregular lump of pale unbaked clay bearing a faint seal impression.',
+  },
+  {
+    id: 'hist-met-256728',
+    title: 'Roman glass beaker, Syro-Palestinian',
+    description:
+      'A mold-blown glass beaker signed by the glassmaker Neikais, made in the Syro-Palestinian region of the eastern ' +
+      'Roman Empire in the mid-1st century CE -- the same era and region as the Gospels and the earliest years of the ' +
+      'church.',
+    category: 'artifact',
+    period: 'mid\u20131st century CE (Early Imperial)',
+    ancientRegion: 'Roman Syria-Palestina',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/256728',
+    accessionId: 'X.21.186',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/gr/original/DP155057.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Museum Accession (X.21.186)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'A finely made, everyday luxury object from the same region and decade as Jesus\u2019s ministry and the earliest ' +
+      'church -- useful background for the material culture of 1st-century Roman Judea and Galilee, even though it has ' +
+      'no connection to any specific biblical figure or event.',
+    uncertainties: 'No specific findspot is recorded by the Museum; the glassmaker Neikais is known only from his ' +
+      'signature on surviving vessels, not from any other historical record.',
+    imageAlt: 'Pale greenish mold-blown glass beaker with a ribbed surface pattern.',
+  },
+  {
+    id: 'hist-met-256777',
+    title: 'Limestone ossuary with lid',
+    description:
+      'A carved and painted limestone ossuary (bone box) with its lid, of the type used across Roman-era Judea to ' +
+      're-inter a body\u2019s bones about a year after an initial burial -- the same regional burial custom the Gospels\u2019 ' +
+      'own burial and tomb narratives take place within.',
+    category: 'artifact',
+    period: 'ca. 1st century BCE\u20131st century CE (Late Hellenistic or Early Imperial)',
+    ancientRegion: 'Roman Judea',
+    institution: 'The Metropolitan Museum of Art',
+    collectionUrl: 'https://www.metmuseum.org/art/collection/search/256777',
+    accessionId: 'X.248.11a, b',
+    originalAssetUrl: 'https://images.metmuseum.org/CRDImages/gr/original/DP-15733-005.jpg',
+    license: 'CC0',
+    attribution: 'The Metropolitan Museum of Art, Museum Accession (X.248.11a, b)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'Ossuaries of exactly this kind were in common use in and around Jerusalem in the generation of Jesus\u2019s ministry, ' +
+      'the same burial culture behind the Gospel tomb narratives (e.g. John 11:38, John 19:40\u201342) -- though the ' +
+      'Museum does not record this specific box\u2019s findspot or any occupant\u2019s identity.',
+    uncertainties: 'No findspot is recorded by the Museum, so this box is not confirmed to be from Judea itself rather ' +
+      'than elsewhere in the Roman world, and it has no known connection to any biblical person.',
+    imageAlt: 'Rectangular carved limestone box with a gabled lid, decorated with incised geometric rosette patterns.',
+  },
+  {
+    id: 'hist-loc-2019705447',
+    title: "Jerusalem's Western (Wailing) Wall, ca. 1950\u20131977",
+    description:
+      'A color photograph of worshippers at the Western Wall in Jerusalem\u2019s Old City, taken by the Matson Photo ' +
+      'Service -- a retaining wall of the Second Temple\u2019s own temple mount platform, built up under Herod the Great.',
+    category: 'photograph',
+    period: 'ca. 1950\u20131977',
+    modernLocation: 'Jerusalem, Israel/Palestinian territories (Old City)',
+    ancientRegion: 'Judea',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019705447/',
+    accessionId: 'LC-DIG-matpc-22786',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/22700/22786v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-22786)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'The Western Wall is part of the retaining structure Herod the Great built up around the Second Temple platform ' +
+      'Jesus himself would have known -- the temple whose destruction he foretold in Mark 13:1\u20132 and Matthew 24:1\u20132.',
+    relatedScripture: ['Mark 13:1-2', 'Matthew 24:1-2'],
+    relatedLocationIds: ['jerusalem'],
+    uncertainties: 'The wall itself is Herodian-era retaining masonry, not the temple building destroyed in 70 CE, which ' +
+      'did not survive.',
+    imageAlt: 'Black-and-white and sepia-toned photograph of people standing and praying at the foot of a massive ancient stone wall.',
+  },
+  {
+    id: 'hist-loc-2019692441',
+    title: 'Mount of Olives from the city wall, ca. 1900\u20131920',
+    description:
+      'A photograph of the Mount of Olives seen from Jerusalem\u2019s city wall, taken by the American Colony Photo ' +
+      'Department -- the ridge east of the Old City that the Gospels place at the center of several events in Jesus\u2019s ' +
+      'final days.',
+    category: 'photograph',
+    period: 'ca. 1900\u20131920',
+    modernLocation: 'Jerusalem, Israel/Palestinian territories',
+    ancientRegion: 'Judea',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019692441/',
+    accessionId: 'LC-DIG-matpc-00944',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/00900/00944v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-00944)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'The Gospels place Jesus\u2019s triumphal entry (Luke 19:29), his Olivet Discourse (Matthew 24:3) and his ascension ' +
+      '(Acts 1:9\u201312) on or near this ridge; this early photograph shows it much closer to its undeveloped historic ' +
+      'state than the built-up slope that exists there today.',
+    relatedScripture: ['Luke 19:29', 'Matthew 24:3', 'Acts 1:9-12'],
+    relatedLocationIds: ['jerusalem'],
+    uncertainties: 'No specific site on the mount tied to any single Gospel event is identified in this photograph.',
+    imageAlt: 'Black-and-white photograph of a terraced hillside with olive trees, seen across a valley from a city wall, early 20th century.',
+  },
+  {
+    id: 'hist-loc-2019705531',
+    title: 'Hebron, ca. 1950\u20131977',
+    description:
+      'A color photograph of the town of Hebron, taken by the Matson Photo Service and captioned by the collection with ' +
+      'a reference to 2 Samuel 2:3\u20134, where David is first anointed king over Judah at Hebron.',
+    category: 'photograph',
+    period: 'ca. 1950\u20131977',
+    modernLocation: 'Hebron, West Bank',
+    ancientRegion: 'Judea',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019705531/',
+    accessionId: 'LC-DIG-matpc-22871',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/22800/22871v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-22871)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'Hebron is one of the oldest continuously inhabited cities named in Scripture, the burial place of Abraham and ' +
+      'Sarah (Genesis 23) and the city where David was first anointed king (2 Samuel 2:3\u20134) before later ruling from ' +
+      'Jerusalem.',
+    relatedScripture: ['2 Samuel 2:3-4', 'Genesis 23'],
+    uncertainties: 'The modern town has been continuously rebuilt for millennia; the photograph shows mid-20th-century ' +
+      'Hebron, not any specific ancient structure.',
+    imageAlt: 'Color photograph of a hillside town of stone buildings, mid-20th century.',
+  },
+  {
+    id: 'hist-loc-2019705533',
+    title: 'Hebron, entrance to the Machpelah Mosque/Sanctuary, ca. 1950\u20131977',
+    description:
+      'A color photograph of the entrance to the Ibrahimi Mosque/Sanctuary of Abraham, built over the traditional site ' +
+      'of the Cave of Machpelah, taken by the Matson Photo Service.',
+    category: 'architecture',
+    period: 'ca. 1950\u20131977 (photograph); structure substantially Herodian-era and later',
+    modernLocation: 'Hebron, West Bank',
+    ancientRegion: 'Judea',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019705533/',
+    accessionId: 'LC-DIG-matpc-22873',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/22800/22873v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-22873)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'Genesis 23 describes Abraham purchasing the cave of Machpelah from Ephron the Hittite as a burial place for ' +
+      'Sarah; this site has been venerated as that cave since antiquity, and the massive enclosure wall around it dates ' +
+      'to the Herodian period, the same building era as the Jerusalem temple platform.',
+    relatedScripture: ['Genesis 23'],
+    uncertainties: 'The identification of this specific cave with the one Genesis 23 describes rests on a long, ' +
+      'continuous tradition rather than independent archaeological proof, since the cave itself has not been fully ' +
+      'excavated.',
+    imageAlt: 'Color photograph of a large arched stone gateway entrance to a walled religious sanctuary.',
+  },
+  {
+    id: 'hist-loc-2019701811',
+    title: "Jacob's Well, ca. 1898\u20131914",
+    description:
+      'A photograph of the site traditionally identified as Jacob\u2019s Well, near Nablus (biblical Shechem), taken by ' +
+      'the American Colony Photo Department.',
+    category: 'photograph',
+    period: 'ca. 1898\u20131914',
+    modernLocation: 'Nablus area, West Bank',
+    ancientRegion: 'Samaria',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019701811/',
+    accessionId: 'LC-DIG-matpc-11382',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/11300/11382v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-11382)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'John 4:5\u20136 sets Jesus\u2019s conversation with the Samaritan woman at "Jacob\u2019s well," near a parcel of ground ' +
+      'Jacob gave to Joseph; this well has been shown to pilgrims under that name since at least the early centuries of ' +
+      'the church.',
+    relatedScripture: ['John 4:5-6'],
+    uncertainties: 'The well\u2019s identification with the one named in John 4 rests on a continuous but not independently ' +
+      'provable tradition going back to at least the 4th century CE.',
+    imageAlt: 'Black-and-white photograph of a stone well structure, early 20th century.',
+  },
+  {
+    id: 'hist-loc-2019694298',
+    title: 'Roman aqueduct at Caesarea, 1938',
+    description:
+      'A photograph of the ruined Roman aqueduct that once carried water to Caesarea Maritima, taken by the American ' +
+      'Colony Photo Department/Matson Photo Service in June 1938.',
+    category: 'archaeological-photograph',
+    period: '1938-06',
+    modernLocation: 'Caesarea National Park, Israel',
+    ancientRegion: 'Roman Judea',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019694298/',
+    accessionId: 'LC-DIG-matpc-04007',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/04000/04007v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-04007)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'Caesarea Maritima, built by Herod the Great as a Roman port city, is where Peter preached to the centurion ' +
+      'Cornelius (Acts 10) and where Paul was imprisoned and tried before Felix, Festus and Agrippa (Acts 23\u201326); ' +
+      'this aqueduct is part of the Roman-era infrastructure that supplied that same city.',
+    relatedScripture: ['Acts 10:1', 'Acts 23:33'],
+    uncertainties: 'The aqueduct was extended in more than one building phase; this photograph does not distinguish ' +
+      'which section dates to Herod\u2019s original construction versus later Roman expansion.',
+    imageAlt: 'Black-and-white photograph of a row of ruined stone arches running along a sandy coastline, 1938.',
+  },
+  {
+    id: 'hist-loc-2019692557',
+    title: 'Distant view of Samaria (Sebastiyeh), ca. 1900\u20131920',
+    description:
+      'A photograph of the hill town of Sebastiyeh, built over the site of ancient Samaria, taken by the American ' +
+      'Colony Photo Department.',
+    category: 'photograph',
+    period: 'ca. 1900\u20131920',
+    modernLocation: 'Sebastia, West Bank',
+    ancientRegion: 'Samaria',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019692557/',
+    accessionId: 'LC-DIG-matpc-01061',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/01000/01061v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-01061)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'Samaria was founded as the northern kingdom\u2019s capital by King Omri (1 Kings 16:24) and later fell to Assyria ' +
+      '(2 Kings 17:5\u20136); this hilltop site is the same place, later rebuilt by Herod the Great as Sebaste, that ' +
+      'Scripture names through both the Omride and the New Testament eras.',
+    relatedScripture: ['1 Kings 16:24', '2 Kings 17:5-6'],
+    uncertainties: 'The photograph shows the general hill and modern village, not any specific excavated structure from ' +
+      'the Israelite, Herodian or any other period.',
+    imageAlt: 'Black-and-white photograph of a village on a rounded hilltop seen from a distance, early 20th century.',
+  },
+  {
+    id: 'hist-loc-2019705406',
+    title: 'Pool of Siloam, ca. 1950\u20131977',
+    description:
+      'A color photograph of the Pool of Siloam in Jerusalem, captioned by the collection with a reference to John 9:7, ' +
+      'taken by the Matson Photo Service.',
+    category: 'archaeological-photograph',
+    period: 'ca. 1950\u20131977',
+    modernLocation: 'Silwan, East Jerusalem',
+    ancientRegion: 'Judea',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019705406/',
+    accessionId: 'LC-DIG-matpc-22745',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/22700/22745v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-22745)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'John 9:7 records Jesus sending a man born blind to wash in the Pool of Siloam, fed by Hezekiah\u2019s tunnel from ' +
+      'the Gihon Spring; a Second Temple-period pool matching this description was excavated nearby in 2004, after this ' +
+      'photograph was taken.',
+    relatedScripture: ['John 9:7'],
+    relatedLocationIds: ['jerusalem'],
+    uncertainties: 'This photograph shows the traditional, Byzantine-era pool site; the Second Temple-period pool most ' +
+      'scholars now associate with John 9:7 is a separate, more recently excavated location nearby.',
+    imageAlt: 'Color photograph of a rectangular stone-lined pool of water in a walled enclosure.',
+  },
+  {
+    id: 'hist-loc-2019705557',
+    title: 'Qumran caves where the Dead Sea Scrolls were found, ca. 1947\u20131961',
+    description:
+      'A color photograph of the Qumran cliffs and caves above the Dead Sea, captioned by the collection as the caves ' +
+      'where the Dead Sea Scrolls were found, taken by the Matson Photo Service in the years immediately following the ' +
+      'scrolls\u2019 1947 discovery.',
+    category: 'archaeological-photograph',
+    period: 'ca. 1947\u20131961',
+    modernLocation: 'Qumran, West Bank',
+    ancientRegion: 'Judean Desert',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019705557/',
+    accessionId: 'LC-DIG-matpc-22897',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/22800/22897v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-22897)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'The Dead Sea Scrolls found in these caves, beginning in 1947, include the oldest known copies of most Hebrew ' +
+      'Bible books, centuries older than any manuscript previously available -- a landmark confirmation of how ' +
+      'faithfully the biblical text had been copied across a thousand years, photographed within about a decade of the ' +
+      'discovery itself.',
+    relatedLocationIds: ['qumran'],
+    uncertainties: 'The photograph shows the caves\u2019 cliffside setting, not the scrolls themselves, and not every cave ' +
+      'in view necessarily yielded manuscripts.',
+    imageAlt: 'Color photograph of pale desert cliffs with dark cave openings above the Dead Sea.',
+  },
+  {
+    id: 'hist-loc-2019705486',
+    title: 'Bethany, Tomb of Lazarus, ca. 1950\u20131977',
+    description:
+      'A color photograph of the site traditionally venerated as the Tomb of Lazarus in Bethany, captioned by the ' +
+      'collection with a reference to John 11:38, taken by the Matson Photo Service.',
+    category: 'archaeological-photograph',
+    period: 'ca. 1950\u20131977',
+    modernLocation: 'Al-Eizariya, West Bank',
+    ancientRegion: 'Judea',
+    institution: 'Library of Congress (G. Eric and Edith Matson Photograph Collection)',
+    collectionUrl: 'https://www.loc.gov/item/2019705486/',
+    accessionId: 'LC-DIG-matpc-22825',
+    originalAssetUrl: 'https://tile.loc.gov/storage-services/service/pnp/matpc/22800/22825v.jpg',
+    license: 'No Known Restrictions',
+    attribution: 'Library of Congress, Prints & Photographs Division, G. Eric and Edith Matson Photograph Collection (LC-DIG-matpc-22825)',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'John 11 records Jesus raising Lazarus from the dead at Bethany, "a cave, and a stone lay upon it" (John 11:38); ' +
+      'this site has been shown to pilgrims as that tomb since at least the 4th century CE, and the modern Arabic name ' +
+      'of the village, al-Eizariya, itself preserves "Lazarus."',
+    relatedScripture: ['John 11:38'],
+    uncertainties: 'The identification of this specific tomb with the one John 11 describes rests on a long church ' +
+      'tradition, not independent archaeological proof.',
+    imageAlt: 'Color photograph of a stone building entrance with steps leading down toward a rock-cut tomb.',
+  },
+  {
+    id: 'hist-commons-cyrus-cylinder',
+    title: 'The Cyrus Cylinder',
+    description:
+      'A clay cylinder inscribed in Babylonian cuneiform in 539 BCE by order of the Persian king Cyrus the Great, ' +
+      'recording his conquest of Babylon and policies toward the peoples and temples of the former Neo-Babylonian ' +
+      'Empire. Found in the ruins of Babylon in 1879; now in the British Museum.',
+    category: 'inscription',
+    period: '539 BCE (reign of Cyrus the Great)',
+    modernLocation: 'British Museum, London, United Kingdom (findspot: Babylon, Iraq)',
+    ancientRegion: 'Babylonia',
+    institution: 'Wikimedia Commons (object: British Museum)',
+    creator: 'Photograph by Mike Peel',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Cyrus_Cylinder.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/35/Cyrus_Cylinder.jpg',
+    license: 'CC BY-SA 4.0',
+    attribution: 'Photograph \u00a9 Mike Peel (www.mikepeel.net), licensed CC BY-SA 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      '2 Chronicles 36:22\u201323, Ezra 1:1\u20134 and Isaiah 45:1 credit a decree of Cyrus the Great with ending the ' +
+      'Babylonian exile and permitting Judah\u2019s return and temple rebuilding; while the cylinder\u2019s own text addresses ' +
+      'Babylonian religious policy broadly rather than quoting any biblical decree, it is authentic, contemporary ' +
+      'evidence of exactly the kind of restoration policy those passages describe.',
+    relatedScripture: ['Ezra 1:1-4', '2 Chronicles 36:22-23', 'Isaiah 45:1'],
+    relatedLocationIds: ['babylon'],
+    uncertainties: 'The cylinder does not mention Judah, Jerusalem or the Jewish people by name; its relevance is to the ' +
+      'general Persian restoration policy Ezra attributes to Cyrus, not a specific decree about Judah documented ' +
+      'outside the Bible itself.',
+    imageAlt: 'Small barrel-shaped clay cylinder densely covered in cuneiform writing, displayed on a museum stand.',
+  },
+  {
+    id: 'hist-commons-tel-dan-stele',
+    title: 'The Tel Dan Stele',
+    description:
+      'A basalt stele fragment inscribed in Aramaic, discovered at Tel Dan in northern Israel in 1993\u20131994, recording ' +
+      'a 9th-century BCE Aramean king\u2019s victory over kings of Israel and of the "House of David" (bytdwd). Photographed ' +
+      'on display at the Israel Museum, Jerusalem.',
+    category: 'inscription',
+    period: 'ca. 9th century BCE',
+    modernLocation: 'Israel Museum, Jerusalem (findspot: Tel Dan, Israel)',
+    ancientRegion: 'Israel (Dan)',
+    institution: 'Wikimedia Commons (object: Israel Museum, Jerusalem)',
+    creator: 'Oren Rozen',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:JRSLM_300116_Tel_Dan_Stele_01.jpg',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/4/40/JRSLM_300116_Tel_Dan_Stele_01.jpg',
+    license: 'CC BY-SA 4.0',
+    attribution: 'Photograph \u00a9 Oren Rozen, licensed CC BY-SA 4.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'This is the earliest known inscription outside the Bible to use the phrase "House of David," widely regarded by ' +
+      'scholars as independent confirmation that David was a real historical founder of a royal dynasty, not only a ' +
+      'figure of later tradition -- directly relevant to every narrative in 1\u20132 Samuel and 1\u2013 Kings about David\u2019s ' +
+      'house.',
+    relatedScripture: ['2 Samuel 7:16'],
+    uncertainties: 'The stele does not name which king of the "House of David" it defeated, and scholars continue to ' +
+      'debate exactly which 9th-century conflicts it describes; the reading "House of David" for "bytdwd," while now ' +
+      'the mainstream view, was also disputed by some scholars when first proposed.',
+    imageAlt: 'Fragment of a dark basalt stone slab inscribed with ancient Aramaic lettering, displayed in a museum case.',
+  },
+  {
+    id: 'hist-commons-pilate-inscription-caesarea',
+    title: 'The Pilate Inscription (replica, Caesarea)',
+    description:
+      'A photograph of a replica of the "Pilate Stone," a dedicatory inscription naming Pontius Pilate as prefect of ' +
+      'Judea, displayed on-site at Caesarea Maritima where the original was discovered in 1961 built into theater steps. ' +
+      'The original is held by the Israel Museum, Jerusalem.',
+    category: 'inscription',
+    period: '26\u201336 CE (original inscription, reign of Tiberius); photograph of a modern replica',
+    modernLocation: 'Caesarea National Park, Israel (original: Israel Museum, Jerusalem)',
+    ancientRegion: 'Roman Judea',
+    institution: 'Wikimedia Commons',
+    creator: 'Marion Doss',
+    collectionUrl: 'https://commons.wikimedia.org/wiki/File:Pilate_Inscription.JPG',
+    originalAssetUrl: 'https://upload.wikimedia.org/wikipedia/commons/e/e1/Pilate_Inscription.JPG',
+    license: 'CC BY-SA 2.0',
+    attribution: 'Photograph \u00a9 Marion Doss, licensed CC BY-SA 2.0. Source: Wikimedia Commons.',
+    licenseVerifiedOn: '2026-12-28',
+    relevance:
+      'This is the only known inscription naming Pontius Pilate from his own lifetime, confirming his title and that he ' +
+      'governed Judea in this period -- directly relevant to every Gospel account of Pilate\u2019s role in Jesus\u2019s trial ' +
+      '(e.g. Luke 3:1, Matthew 27:2, John 19:19).',
+    relatedScripture: ['Luke 3:1', 'Matthew 27:2'],
+    uncertainties: 'This photograph is of a replica displayed at Caesarea, not the original stone, which is held by the ' +
+      'Israel Museum; the inscription\u2019s surviving text is partial and its full original wording is reconstructed by ' +
+      'scholars.',
+    imageAlt: 'Weathered stone slab inscribed with incomplete Latin lettering, mounted on a display wall.',
+  },
 ];

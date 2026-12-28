@@ -25,8 +25,24 @@ export const READING_PROMPTS = [
   'What does this passage show you about God? What does it show you about people?',
   'Is there something here to thank God for, to ask God about, or to do today?',
   'Read the passage once more slowly. What do you notice that you missed the first time?',
+  'What question would you want to ask the person speaking or writing in this passage?',
+  'Where do you picture yourself in this scene, and what do you notice from there?',
+  'What is one part of this passage that is hard to understand or sits uneasily with you? What might it mean to simply sit with that, rather than resolve it right away?',
+  'If you had to describe this passage in a single sentence to someone who had never heard it, what would you say?',
+  'What would change about your day if you carried one sentence from this passage with you?',
+  'Does this passage read more like a promise, an instruction, or an example to you today? What difference does that make?',
 ];
-export const READING_PRAYER_STEPS = ['Be still for a moment and ask God to speak to you through what you read.', 'Thank God for something in this passage.', 'Bring to God what is on your heart today, in your own words.', 'Finish by listening quietly for a minute.'];
+export const READING_PRAYER_STEPS = [
+  'Be still for a moment and ask God to speak to you through what you read.',
+  'Thank God for something in this passage.',
+  'Bring to God what is on your heart today, in your own words.',
+  'Finish by listening quietly for a minute.',
+  'Name one person you want to hold before God right now.',
+  'If anything you read today is hard to carry alone, say that honestly, in your own words.',
+  'Ask for whatever you need most right now, whether that is clarity, peace, strength, or simply company.',
+  'Offer God what you are looking forward to today, and what you are dreading.',
+  'Close by simply saying thank you, for whatever comes to mind.',
+];
 
 /** YYYY-MM-DD in the device's local time zone. */
 export function localDate(d = new Date()): string {

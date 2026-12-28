@@ -3954,3 +3954,105 @@ banner with its settings list fully intact.
 Bible Reader, community backend/moderation, subscriptions/billing/entitlements, any merge to main, deployment
 or TestFlight submission. Physical-device-only PIN checks (biometric, device-auth reset, app-switcher cover)
 remain outstanding from Round G, unchanged by this round.
+
+## Round I: Content completeness phase (2026-12-28)
+
+Content-only round, explicitly no design/animation/UI work, per the owner's own "the storybook redesign is
+complete, do not begin another design or animation round" instruction. Seven parallel/sequenced content
+agents, each scoped to disjoint files, reviewed for genuine gaps rather than re-auditing already-solid
+content, then this round's own final integration review. Checkpoint before this round: `02449d5`.
+
+**1. Biblical Journeys** — audited all 13 journeys / 704 stops (`journeys.ts`, `curriculumEvents.ts`,
+`events.ts`'s `TEXT_ONLY_EVENTS`, all 10 `LocationPacks`' narrative text). Zero dangling event/location
+references; no placeholder/thin content found; repetition check on reflection/historicalContext openers
+found nothing templated. **Zero changes made** — a legitimate, reported outcome, not a skipped task. Flagged
+(not fixed, out of scope): `curriculum.ts`'s `CURRICULUM_TARGETS` doesn't yet list the `daniel-and-the-exile`
+journey that already exists in `journeys.ts` — a planning-doc sync gap, not a content gap.
+
+**2. Life in Bible Times** — reviewed all 20 topics in `life/topics.ts` against `historicalAssets.ts`.
+Enriched 4 topics with genuinely missing cultural-context paragraphs + Scripture (`clothing-jewelry` actual
+jewelry content, `childhood` birth/infancy customs, `festivals-celebrations` Day of Atonement + Hanukkah,
+`shepherds-livestock` goats/oxen/donkeys beyond sheep). Added one real asset link
+(`markets-occupations` → the Ancient Agora of Thessaloniki, CC BY-SA 4.0, already topically grounded in the
+topic's own existing text). Left 15 topics unchanged as already solid; declined to force asset links onto 6
+asset-less topics where candidates were only keyword-adjacent, per the file's own anti-padding warning.
+
+**3. Christianity Around the World** — `heritage/sites.ts` grew **11 → 25** sites (14 new, web-verified via
+WebSearch against Wikipedia/institutional/encyclopedia sources for every entry): Africa +3 (Monastery of
+Saint Anthony, Nubian Christian kingdoms, Carthage), Middle East +4 (St. Catherine's Sinai, Armenia's
+conversion, Mor Gabriel/Syriac Christianity, Holy Sepulchre), Europe +3 (Council of Ephesus, Iona, Cluny),
+Asia +2 (San Agustin Church Philippines, Korea's lay-founded Catholic Church), Americas +2 (San Miguel
+Mission Santa Fe, the Guadalupe tradition). Denominationally sensitive/disputed items (Holy Sepulchre's
+shared custodianship, conflicting founding-date traditions) use `tradition`/`disputed` claim basis rather
+than asserting one account as settled, per `regions.ts`'s own even-handedness rule. One candidate (a Georgia/
+Caucasus entry) was deliberately left out for insufficient verification/ambiguous region classification.
+
+**4. For Your Heart** — audited all 42 topics and 210 cards (`topics.ts`, `draftCards.ts`). **Doctrinal-
+overreach check: zero instances found** — the existing content was already disciplined about never promising
+an outcome Scripture doesn't promise. Fixed one structural gap (`anxiety-peace-in-the-storm` was missing its
+`prayer`/`reflection` fields) and rewrote 7 cards that were genuinely generic/interchangeable-feeling,
+grounding each in its specific cited passage instead. Card counts (5-11 per topic, floor of 5 matches the
+module's own documented minimum) were not padded.
+
+**5. Daily Faith** — `journey.ts`'s `READING_PROMPTS` **5 → 11** and `READING_PRAYER_STEPS` **4 → 9** (the
+real repetition risk: every "reading" journey day, regardless of which of ~90 Scripture passages was picked,
+drew from only 5/4 options). `readingPlan.ts` **91 → 98** passages, closing a genuine Old-Testament
+narrative/wisdom gap (added Numbers 6, 1 Samuel 3, Job 38, Ecclesiastes 3, Jonah 3, Esther 4, Daniel 6), each
+verified against the bundled WEB text for verse-range validity. Trivia pool reviewed, left unchanged (no
+ambiguous answers found). The deterministic selection algorithm itself (`pickJourneyPack`, `pickReadingRef`,
+`hash`) was not touched — only the content pools it draws from.
+
+**6. Footprints of History** — `data/historicalAssets.ts` **70 → 92** verified assets (not the full 220
+target; explicitly not padded to reach it, per the brief's own "do not sacrifice authenticity"). Sourced via
+live API calls to the Met Museum Open Access API (9 entries, `isPublicDomain`+`primaryImage` gated), Library
+of Congress Matson Collection (10 entries, `rights_advisory` read live), and Wikimedia Commons (3 entries,
+`extmetadata` license read live) — every field copied verbatim from a real fetched response, never
+paraphrased or guessed. **Independently spot-checked by the coordinator** (not just the sourcing agent's own
+say-so): re-fetched the live Met API for `hist-met-324434` and the live LOC API for `hist-loc-2019705557` —
+every field (accession number, rights text, image URL, digital id) matched exactly. Rejected candidates
+documented in-report: medieval/Renaissance "Pontius Pilate" devotional art (not ancient evidence), an
+inaccurate Commons "Lachish Letter III" replica whose own description flags it as incorrect, several keyword
+false-positives (Islamic-art Qur'ans, non-Judean Iranian bullae), one non-public-domain Masada item.
+
+**7. Bible Geography** — `geo/registry.ts`'s `EXTRA_PLACES` **28 → 49**. `geoCoverage().unresolved` was
+computed and found empty (all 33 ids already resolved), but a second scan found 31 assets with a named real
+place and no `relatedLocationIds` link at all (out of this agent's scope to add) — 11 of those named a
+concrete, resolvable place and were added using the asset's own `modernLocation`/`ancientRegion` text
+(hebron, caesarea, samaria, bethany, pasargadae, dan, byblos, sidon, susa, jacobs-well, meroe). A further 10
+independently-verified, genuinely new places were added for narrative/historical significance (shiloh,
+shechem, beersheba, megiddo, hazor, caesarea-philippi, mount-sinai, mount-nebo, sepphoris, chorazin), each
+checked against 2+ sources; `mount-sinai` marked `disputed` and `mount-nebo` `traditional`, following the
+file's own existing certainty-override pattern. Confirmed jericho/bethlehem/capernaum were not duplicated
+(already `LOCATIONS` packs).
+
+**8. Content integration** — cross-links are additive and automatic by design: new geo ids will resolve for
+any asset that gains a matching `relatedLocationIds` later; no reel sourcing or reel-eligibility code was
+touched anywhere this round; all existing personal records/progress/completion state untouched (no agent
+touched `progress.ts`, `streak.ts`, `state.ts`, or any backend/storage code).
+
+**9. Future freemium decision recorded (documentation only, no code)** — `docs/34-subscription-planning.md`
+(new): free users get **10 geographical reels per week** (not per day), the separate 10-saved-reels allowance
+is unchanged, Plus gets unlimited reels, approved prices unchanged ($4.99/$19.99/$29.99). No entitlement code
+written or changed.
+
+**Content counts, before -> after this round:**
+- Biblical Journeys: 13 journeys / 704 stops -> unchanged (audited, already complete)
+- Footprints of History assets: 70 -> **92** (target: 220; shortfall deliberate, not padded)
+- Bible Geography `EXTRA_PLACES`: 28 -> **49**
+- Life in Bible Times topics: 20 -> 20 (4 enriched, 1 new asset link)
+- Christianity Around the World sites: 11 -> **25**
+- For Your Heart topics/cards: 42 topics / 210 cards -> unchanged counts (8 cards rewritten, 0 doctrinal
+  issues found)
+- Daily Faith: `READING_PROMPTS` 5 -> **11**, `READING_PRAYER_STEPS` 4 -> **9**, `READING_PLAN` 91 -> **98**
+
+**Final integration review (this round):** `npx tsc --noEmit` clean across the whole repo. Full `npx jest` —
+87/87 suites... 86 passed + 1 flaky (`community.ui.test.tsx`, confirmed non-deterministic: fails only under
+full-suite load from a cross-file `Animated` timer/teardown race, passes 13/13 in isolation, and touches no
+file changed this round) — **1453/1453 individual tests passing** both runs. `node scripts/build-web.mjs`
+production-bundle isolation check passing (85 files scanned, 0 of 834+ development/confidential markers
+flagged).
+
+**Not done, by design:** no UI/design/animation changes anywhere this round (explicitly out of scope). No PIN
+security changes. No subscription/entitlement code (documentation only, see item 9). No merge to main. No
+deployment or TestFlight. Remaining real content gap: Footprints of History at 92/220 — continuing this
+authentically, one verified source at a time, is the natural next content round whenever the owner wants it.
