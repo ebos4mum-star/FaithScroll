@@ -12,7 +12,15 @@ import type { GardenPalette } from './palette';
  */
 export type DovePose = 'idle' | 'curious' | 'flutter' | 'carry' | 'celebrate' | 'sleep' | 'tilt';
 
-function Body({ p, wingUp, eyesClosed, headTilt, holdingKey, sparkle }: { p: GardenPalette; wingUp: boolean; eyesClosed: boolean; headTilt: number; holdingKey: boolean; sparkle: boolean }) {
+/** The dove is FaithScroll's one recurring companion character ("You never walk alone"), meant to reappear
+ *  across unrelated chapters/worlds (the PIN storybook, Daily Faith's journey path, and onward) — each with
+ *  its own illustrated environment and its own palette shape. Typing this as a `Pick` of just the four colors
+ *  the dove's own body actually uses (not the full `GardenPalette`, which also carries PIN-world-specific
+ *  colors like `gateDoor`/`flower` that make no sense in another chapter's world) is what makes that reuse
+ *  honest: any other chapter's palette object can pass itself here directly, with no PIN-shaped filler. */
+export type DovePalette = Pick<GardenPalette, 'dove' | 'doveWing' | 'doveBeak' | 'key'>;
+
+function Body({ p, wingUp, eyesClosed, headTilt, holdingKey, sparkle }: { p: DovePalette; wingUp: boolean; eyesClosed: boolean; headTilt: number; holdingKey: boolean; sparkle: boolean }) {
   return (
     <Svg width={64} height={56} viewBox="0 0 64 56">
       {sparkle && [0, 1, 2].map((i) => (
@@ -37,7 +45,7 @@ type AnimNum = number | Animated.Value | ReturnType<typeof Animated.add> | Retur
 
 export function Dove({
   palette, pose, x, y, scale = 1, reduced = false,
-}: { palette: GardenPalette; pose: DovePose; x: AnimNum; y: AnimNum; scale?: AnimNum; reduced?: boolean }) {
+}: { palette: DovePalette; pose: DovePose; x: AnimNum; y: AnimNum; scale?: AnimNum; reduced?: boolean }) {
   const blink = useRef(new Animated.Value(0)).current;
   const flutter = useRef(new Animated.Value(0)).current;
   const breathe = useRef(new Animated.Value(0)).current;
