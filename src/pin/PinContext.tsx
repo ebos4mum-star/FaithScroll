@@ -61,12 +61,16 @@ export function PinProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [has, l, bio, bioOn] = await Promise.all([store.hasPin(), store.lockout(), biometricAvailable(), store.biometricEnabled()]);
+      // Biometric detection is best-effort and isolated from the PIN-critical reads below: a failure there
+      // (e.g. an unexpected native-module error on a build that hasn't been rebuilt for expo-local-authentication)
+      // must never prevent the app from knowing whether a PIN exists and must be enforced.
+      const bioResult = await biometricAvailable().catch(() => ({ available: false, kind: 'none' as const }));
+      const [has, l, bioOn] = await Promise.all([store.hasPin(), store.lockout(), store.biometricEnabled()]);
       if (!alive) return;
       setHasPin(has);
       setLocked(has); // a PIN that exists starts locked every cold launch
       setLockoutState(l);
-      setBioAvail(bio);
+      setBioAvail(bioResult);
       setBiometricEnabled(bioOn);
       setReady(true);
     })();

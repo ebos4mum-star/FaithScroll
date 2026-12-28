@@ -78,9 +78,16 @@ export function Dove({
 
   useEffect(() => {
     if (reduced) return;
+    // useNativeDriver: false here (not true) is required, not just a style choice: this value's scale shares
+    // one Animated.View's `transform` array with `translateX`/`translateY` below, which are derived from the
+    // scene's `progress` value — and that value must stay JS-driven because it ALSO feeds interpolated SVG
+    // props elsewhere (Scene.tsx), which the native driver cannot animate at all. Mixing a native-driven and
+    // a JS-driven value in one View's transform throws "Attempting to run JS driven animation on animated
+    // node that has been moved to 'native'" at runtime (caught in simulator testing) — every value feeding
+    // this transform must agree on the same driver.
     const a = Animated.loop(Animated.sequence([
-      Animated.timing(breathe, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      Animated.timing(breathe, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(breathe, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
+      Animated.timing(breathe, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
     ]));
     a.start();
     return () => a.stop();

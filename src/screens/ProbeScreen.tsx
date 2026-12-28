@@ -8,9 +8,11 @@ import type { PlayerStatus } from '../media/playerState';
 import { PROBES, NATIVE_VIDEO_PROBE } from '../data/posts';
 import { record } from '../diagnostics';
 import { colors, lazyStyles, radius, space, type } from '../theme';
-import { PINPreview, type PINVariant } from '../pin/PINPreview';
+import { GardenStoryScreen, type PinFlowMode } from '../pin/GardenStoryScreen';
 
-const PIN_VARIANTS: PINVariant[] = ['create', 'confirm', 'unlock', 'incorrect', 'mismatch', 'attemptLimit', 'recovery', 'reset', 'change', 'disable'];
+// Dev-only exercise of the REAL PIN flow (src/pin/GardenStoryScreen.tsx + PinContext) against whatever PIN
+// state already exists on this device \u2014 there is no separate mockup to keep in sync with it anymore.
+const PIN_MODES: PinFlowMode[] = ['create', 'unlock', 'change', 'disable', 'reset'];
 
 /**
  * Device test bench: paste any public YouTube / TikTok / Instagram / Facebook URL and see exactly
@@ -24,7 +26,7 @@ export function ProbeScreen({ muted, onMutedChange }: { muted: boolean; onMutedC
   const [nativeOn, setNativeOn] = useState(false);
   const [nativeActive, setNativeActive] = useState(true);
   const [reelOpen, setReelOpen] = useState(false);
-  const [pinVariant, setPinVariant] = useState<PINVariant | null>(null);
+  const [pinMode, setPinMode] = useState<PinFlowMode | null>(null);
   const { width } = useWindowDimensions();
 
   const ref = url ? parseMediaUrl(url) : null;
@@ -32,7 +34,7 @@ export function ProbeScreen({ muted, onMutedChange }: { muted: boolean; onMutedC
   const mw = Math.min(width, 360);
   const mh = ref && adapter ? Math.min(560, mw / adapter.aspectRatio(ref)) : 0;
 
-  if (pinVariant) return <PINPreview variant={pinVariant} onBack={() => setPinVariant(null)} onSkip={() => setPinVariant(null)} />;
+  if (pinMode) return <GardenStoryScreen mode={pinMode} onBack={() => setPinMode(null)} onDone={() => setPinMode(null)} />;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: space.lg, gap: space.md }} keyboardShouldPersistTaps="handled">
@@ -91,13 +93,14 @@ export function ProbeScreen({ muted, onMutedChange }: { muted: boolean; onMutedC
           <ReelProbeScreen visible={reelOpen} onClose={() => setReelOpen(false)} muted={muted} onMutedChange={onMutedChange} />
         </>
       )}
-      <Text style={styles.h2}>PIN experience \u2014 design previews only (not wired to real security)</Text>
+      <Text style={styles.h2}>PIN experience \u2014 the real storybook, this device's real PIN state</Text>
       <Text style={styles.dim}>
-        Visual references for review (brief §6). Tapping these opens a purely cosmetic preview \u2014 no PIN is
-        stored, verified or enforced anywhere in the app yet. See docs/PIN_SECURITY_PROPOSAL.md.
+        Exercises the actual My Secret Garden flow (src/pin/GardenStoryScreen.tsx) against whatever PIN
+        already exists on this device via Settings \u2192 Privacy &amp; PIN. "create" only succeeds with no PIN
+        set; "unlock"/"change"/"disable" need one. "reset" triggers the real device biometric/passcode check.
       </Text>
       <View style={[styles.row, { flexWrap: 'wrap' }]}>
-        {PIN_VARIANTS.map((v) => <Btn key={v} label={v} onPress={() => setPinVariant(v)} />)}
+        {PIN_MODES.map((m) => <Btn key={m} label={m} onPress={() => setPinMode(m)} />)}
       </View>
     </ScrollView>
   );

@@ -1,5 +1,7 @@
-import { deriveHash, isValidPin, lockoutRemainingMs, lockoutWindowForFailure, FREE_ATTEMPTS, LOCKOUT_SCHEDULE_MS, PIN_LENGTH } from '../src/pin/security';
+import { constantTimeEqual, deriveHashLegacyV1, deriveHashV2, HASH_VERSION, isValidPin, lockoutRemainingMs, lockoutWindowForFailure, FREE_ATTEMPTS, LOCKOUT_SCHEDULE_MS, PIN_LENGTH, PBKDF2_ITERATIONS } from '../src/pin/security';
 import { PinStore, type PinBackend, type LockoutInfo } from '../src/pin/store';
+
+jest.setTimeout(40000); // real PBKDF2 per setPin/verify call (plus this file's own fixed-iteration-count vectors up to 120,000); the default 5s budget is tight under full-suite worker contention
 
 const sha256ish: PinBackend['digest'] = async (s) => {
   let h = 0;
@@ -30,14 +32,32 @@ describe('PIN hashing and lockout — pure logic', () => {
     expect(isValidPin('12345a')).toBe(false);
   });
 
-  it('deriveHash is deterministic for the same pin+salt, and differs for a different pin or salt', async () => {
-    const h1 = await deriveHash('123456', 'saltA', sha256ish);
-    const h2 = await deriveHash('123456', 'saltA', sha256ish);
-    const h3 = await deriveHash('654321', 'saltA', sha256ish);
-    const h4 = await deriveHash('123456', 'saltB', sha256ish);
+  it('deriveHashLegacyV1 (v1, migration-only) is deterministic for the same pin+salt, and differs otherwise', async () => {
+    const h1 = await deriveHashLegacyV1('123456', 'saltA', sha256ish);
+    const h2 = await deriveHashLegacyV1('123456', 'saltA', sha256ish);
+    const h3 = await deriveHashLegacyV1('654321', 'saltA', sha256ish);
+    const h4 = await deriveHashLegacyV1('123456', 'saltB', sha256ish);
     expect(h1).toBe(h2);
     expect(h1).not.toBe(h3);
     expect(h1).not.toBe(h4);
+  });
+
+  it('deriveHashV2 (current, real PBKDF2-HMAC-SHA256) is deterministic for the same pin+salt, and differs otherwise', async () => {
+    const h1 = await deriveHashV2('123456', 'saltA');
+    const h2 = await deriveHashV2('123456', 'saltA');
+    const h3 = await deriveHashV2('654321', 'saltA');
+    const h4 = await deriveHashV2('123456', 'saltB');
+    expect(h1).toBe(h2);
+    expect(h1).not.toBe(h3);
+    expect(h1).not.toBe(h4);
+    expect(h1).toHaveLength(64); // 32 bytes, hex-encoded
+  });
+
+  it('constantTimeEqual compares correctly regardless of timing path (length mismatch, then byte mismatch)', () => {
+    expect(constantTimeEqual('abcd', 'abcd')).toBe(true);
+    expect(constantTimeEqual('abcd', 'abce')).toBe(false);
+    expect(constantTimeEqual('abcd', 'abcde')).toBe(false);
+    expect(constantTimeEqual('', '')).toBe(true);
   });
 
   it('lockoutRemainingMs is 0 within the free-attempt budget', () => {
@@ -131,5 +151,65 @@ describe('PinStore — against an injected in-memory backend (no device needed)'
     expect(await store.biometricEnabled()).toBe(false);
     await store.setBiometricEnabled(true);
     expect(await store.biometricEnabled()).toBe(true);
+  });
+
+  it('a fresh PIN is stored under the current hash version', async () => {
+    const b = memBackend();
+    const store = new PinStore(b);
+    await store.setPin('777777');
+    expect(await b.store.get('pin.hashVer')).toBe(String(HASH_VERSION));
+  });
+
+  it('migrates a pre-existing legacy (v1) hash to v2 on a successful verify, without ever invalidating the PIN', async () => {
+    const b = memBackend();
+    const store = new PinStore(b);
+    // Simulate an install from before hash versioning existed: a legacy hash with no "pin.hashVer" key at all.
+    const salt = b.randomHex(16);
+    const legacyHash = await deriveHashLegacyV1('248163', salt, b.digest);
+    await b.store.set('pin.salt', salt);
+    await b.store.set('pin.hash', legacyHash);
+    expect(await b.store.get('pin.hashVer')).toBeNull();
+
+    await expect(store.verify('248163')).resolves.toEqual({ ok: true }); // same PIN still works, unchanged
+    expect(await b.store.get('pin.hashVer')).toBe(String(HASH_VERSION)); // and is now silently upgraded to v2
+    const migratedHash = await b.store.get('pin.hash');
+    expect(migratedHash).not.toBe(legacyHash);
+    expect(migratedHash).toBe(await deriveHashV2('248163', await b.store.get('pin.salt') as string));
+
+    // the PIN itself still works after migration, exactly as before
+    await expect(store.verify('248163')).resolves.toEqual({ ok: true });
+    await expect(store.verify('000000')).resolves.toMatchObject({ ok: false });
+  });
+
+  it('migrates a v2 hash created under an OLD PBKDF2_ITERATIONS value when that constant is later lowered, without invalidating the PIN (regression: found via real simulator testing when PBKDF2_ITERATIONS was tuned down from 120,000 to 2,000 after real-hardware benchmarking — a hash\'s iteration count was not recorded anywhere, so verify() re-derived with the NEW count and never matched the OLD stored hash)', async () => {
+    const b = memBackend();
+    const store = new PinStore(b);
+    // Simulate an install whose PIN was hashed under an old iteration count, with no "pin.iterations" key at
+    // all (as every real v2 hash created before this field existed looks today).
+    const salt = b.randomHex(16);
+    const oldIterationsHash = await deriveHashV2('905214', salt, 120_000);
+    await b.store.set('pin.salt', salt);
+    await b.store.set('pin.hash', oldIterationsHash);
+    await b.store.set('pin.hashVer', String(HASH_VERSION));
+    expect(await b.store.get('pin.iterations')).toBeNull();
+
+    await expect(store.verify('905214')).resolves.toEqual({ ok: true }); // must not fail just because PBKDF2_ITERATIONS changed
+    expect(await b.store.get('pin.iterations')).toBe(String(PBKDF2_ITERATIONS)); // silently migrated to the current count
+    const migratedHash = await b.store.get('pin.hash');
+    expect(migratedHash).not.toBe(oldIterationsHash);
+    expect(migratedHash).toBe(await deriveHashV2('905214', await b.store.get('pin.salt') as string, PBKDF2_ITERATIONS));
+
+    await expect(store.verify('905214')).resolves.toEqual({ ok: true });
+    await expect(store.verify('000000')).resolves.toMatchObject({ ok: false });
+  });
+
+  it('two concurrent wrong attempts never lose a failure to a race (serialized, not just "eventually correct")', async () => {
+    const b = memBackend();
+    const store = new PinStore(b);
+    await store.setPin('135791');
+    const [r1, r2] = await Promise.all([store.verify('000000'), store.verify('111111')]);
+    expect(r1.ok).toBe(false);
+    expect(r2.ok).toBe(false);
+    expect(await b.store.get('pin.fails')).toBe('2'); // not '1' — a lost update would undercount this
   });
 });

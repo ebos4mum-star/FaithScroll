@@ -404,6 +404,11 @@ function Data({ stores, back }: { stores: Stores; back: () => void }) {
   return (
     <Sub title="Export & restore" back={back} pinned>
       <Text style={st.menuD}>One JSON file with your notes, reflections, saved posts and prayers, Daily Faith progress, time capsules and your own prayer requests. Viewing history is not included. Nothing is uploaded: you choose where it goes.</Text>
+      <Text style={[st.menuD, { color: colors.danger, fontWeight: '700' }]} accessibilityRole="alert">
+        This file is plain, unencrypted text — anyone who opens it can read everything in it, even with a
+        PIN set on FaithScroll itself. Your PIN protects access inside the app, not this exported copy.
+        Store or send it somewhere only you can reach.
+      </Text>
       <Button label="Export my library" onPress={exportAll} />
       {exportMsg && <ResultNotice text={exportMsg} tone={exportOk ? 'success' : 'error'} />}
       {Platform.OS !== 'web' && <Section title="Delete my data"><Text style={st.menuD}>Removes everything you have saved in FaithScroll from this device. This cannot be undone.</Text><Button label="Delete all my data on this device" kind="danger" onPress={eraseAll} /></Section>}
