@@ -1,8 +1,20 @@
-# PIN protection — proposed secure implementation
+# PIN protection — secure implementation
 
-Status: **proposal only, not approved, not implemented.** `src/pin/PINPreview.tsx` renders the visual design
-only (brief §6) and is wired to nothing described below. This document is what would need to be built, and
-approved, before the PIN flow is ever activated for real users.
+Status: **implemented and live** (`src/pin/`). All eight numbered points below are built and covered by
+`__tests__/pinSecurity.test.ts`, `__tests__/pbkdf2Vectors.test.ts` and `__tests__/pin.ui.test.tsx`; the visual
+design (the My Secret Garden animated storybook, `src/pin/GardenStoryScreen.tsx` + `src/pin/garden/`) is wired
+to the real logic below, not a standalone mockup (the earlier `PINPreview.tsx` mockup this doc originally
+referred to has been deleted).
+
+Point 1's derivation is PBKDF2-HMAC-SHA256 via `@noble/hashes` (a maintained, audited, pure-JS, zero-dependency
+package — no native module, no native rebuild) rather than a bespoke scheme; see `src/pin/security.ts`'s own
+header comment for why the iteration count is deliberately far below server-side password-hashing guidance,
+and why that is the right tradeoff for a 6-digit, on-device, every-unlock check rather than a weakening of it.
+
+**Explicitly out of scope, by design, for this threat model** (a spiritual-lifestyle app's "reasonable local
+privacy against casual unauthorized access," not a high-security encrypted vault): no database/record
+encryption, no cloud-backed recovery, no custom native security module. See "What PIN protection may claim"
+below — this was true when first written and remains the honest, current description.
 
 ## Why this is separate from the visual work
 

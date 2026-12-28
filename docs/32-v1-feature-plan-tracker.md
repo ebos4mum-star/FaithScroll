@@ -3840,3 +3840,45 @@ Postgres 17.12, `ACTIVE_HEALTHY`):
 confirmed the development build's client code matches it exactly; an actual on-device check is a separate,
 manual step for the owner). No subscriptions, no merge to main, no deploy, no TestFlight submission -- none
 attempted.
+
+## Round G: PIN protection — real implementation, hardening, and a simplification review (2026-12-27)
+
+Two back-to-back phases, both against the real `PinProvider`/`PinStore`/My Secret Garden storybook (not mocks
+alone), finishing with a deliberate simplification review rather than further redesign.
+
+**Phase 1** built real PIN security behind the previously-mockup-only storybook: `expo-secure-store`
+(Keychain/Keystore) storage, hashed+salted verification, a persisted escalating-lockout schedule, `AppState`-
+driven background relocking, optional biometric convenience unlock, device-authenticated "Forgot PIN" reset,
+and a single `ProtectedGate` chokepoint wrapping every private screen (Reflections, Saved prayers, Time
+Capsule). Committed as `e141420`.
+
+**Phase 2** (this round, commit `a9fa1dc`) switched hashing to standards-based PBKDF2-HMAC-SHA256 via
+`@noble/hashes` (pinned, audited, pure JS — no native rebuild) with versioned, migrating hashes, constant-time
+comparison, and a serialized verify/setPin queue against concurrent attempts. Live iOS Simulator testing (not
+just Jest) found and fixed three real bugs no mock had caught: a crash from mixing native- and JS-driven
+`Animated` values on the storybook's first mount; a native-module-missing crash in the biometric wrapper; and
+— found after the PBKDF2 iteration count itself had to be corrected from a desktop-only guess (120,000, ~15s
+on real Hermes) down to a measured 2,000 — that the iteration count wasn't itself versioned, so that very
+correction would have silently broken every existing PIN; fixed by recording it per-hash, the same way the
+hash-version scheme already protects against a v1-to-v2 change. Also found that `ProtectedGate` was skipping
+the gate-opening success animation on every real unlock (it swapped to real content the instant the PIN
+verified, before the animation finished); fixed to wait for the storybook's own completion instead. Full
+regression (1453/1453 tests, clean `tsc`, clean production-bundle isolation check) after each fix.
+
+**Simplification review** (same day, no code changes needed): re-checked the full feature list against the
+owner's stated threat model — "reasonable local privacy against casual unauthorized access, not a
+high-security encrypted vault" — optional 6-digit PIN, OS-backed secure storage, create/confirm/verify/
+change/disable, persisted failed-attempt lockout, automatic background locking, optional biometric, device-
+authenticated reset, and protection of existing private screens. All eight were already built, already
+covered by tests, and none needed simplifying or weakening — no new cryptographic dependency, custom native
+module, cloud recovery, or database-encryption architecture was ever added or is needed. Updated
+`docs/PIN_SECURITY_PROPOSAL.md`'s status from "proposal only" (stale — it predated both phases and referenced
+the now-deleted `PINPreview.tsx` mockup) to "implemented and live," and made explicit that record-level
+database encryption is out of scope by design for this threat model, not an oversight.
+
+**Still outstanding** (unchanged, and explicitly deferred to physical-device testing by this round's own
+instructions, not skipped): biometric unlock and the "Forgot PIN" device-auth reset both need a native rebuild
+of `expo-local-authentication` to exercise for real (today's dev client has no linked native module for it,
+so both correctly fail closed rather than silently bypassing authentication); the app-switcher privacy cover
+(`AppLockCover`) needs a physical device to confirm the OS actually snapshots the cover view and not the
+screen underneath. No subscriptions, no merge to main, no deploy, no TestFlight — none attempted.
