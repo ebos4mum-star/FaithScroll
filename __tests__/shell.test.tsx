@@ -157,8 +157,8 @@ describe('App shell', () => {
     await fireEvent.press(screen.getByLabelText('Back to Home'));
     await fireEvent.press(screen.getByLabelText(/^Daily Faith/));
     await fireEvent.press(await screen.findByLabelText('Daily Faith Journey'));
-    for (const l of ['Personal reflections', 'Prayer history', 'Journey history']) expect(await screen.findByLabelText(l)).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Personal reflections'));
+    for (const l of [/^Personal reflections/, /^Prayer history/, /^Journey history/]) expect(await screen.findByLabelText(l)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(/^Personal reflections/));
     await fireEvent.changeText(await screen.findByLabelText('New reflection'), 'Grateful today');
     await fireEvent.press(screen.getByLabelText('Save reflection'));
     await screen.findByText('Grateful today', {}, { timeout: 2000 });

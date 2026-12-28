@@ -14,7 +14,9 @@ import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { APP_VERSION } from '../appInfo';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, LayoutAnimation, Platform, Pressable, StyleSheet, Text, TextInput, UIManager, View } from 'react-native';
+import { Animated, Easing, LayoutAnimation, Platform, Pressable, StyleSheet, Text, TextInput, UIManager, View, useWindowDimensions } from 'react-native';
+import { SanctuaryScene } from '../companion/SanctuaryScene';
+import { ritualPhase } from '../companion/timeOfDay';
 import { useReducedMotion } from '../ui/motion';
 import { CollectionCover, CollectionOpen, EmptyBookshelf, EmptyHeartGlow, EmptyRibbon } from '../library/LibraryArt';
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
@@ -470,80 +472,6 @@ export function SavedScreen({ active = true, onClose, onOpenPost, onOpenEncourag
   );
 }
 
-/** Count-up reveal for a real, already-computed number (Animation 2.0 Round 4, Spiritual Companion "actual milestone
- *  reveals"). No animation on first mount (so an initial 0 placeholder never visibly "counts up from nothing"
- *  before real data has loaded) -- only when the real value changes, which for these callers means once, when the
- *  loaded data first replaces the placeholder, or again on a later genuine change (e.g. a new stamp or achievement).
- *  `justChanged` stays true for the duration of that reveal so a caller can pair it with its own pop/spring. */
-function useCountUp(value: number, reduced: boolean): { display: number; justChanged: boolean } {
-  const [display, setDisplay] = useState(value);
-  const [justChanged, setJustChanged] = useState(false);
-  const prev = useRef<number | null>(null);
-  const anim = useRef(new Animated.Value(value)).current;
-  useEffect(() => {
-    if (prev.current === null) { prev.current = value; setDisplay(value); return; }
-    if (value === prev.current) return;
-    const from = prev.current;
-    prev.current = value;
-    if (reduced) { setDisplay(value); return; }
-    anim.setValue(from);
-    setJustChanged(true);
-    const id = anim.addListener(({ value: v }) => setDisplay(Math.round(v)));
-    Animated.timing(anim, { toValue: value, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: false })
-      .start(() => { anim.removeListener(id); setJustChanged(false); });
-    return () => anim.removeListener(id);
-  }, [value, reduced, anim]);
-  return { display, justChanged };
-}
-
-/** Subtle decorative "spiritual landscape" behind the companion hero (Round 4 "beautiful animated spiritual
- *  landscape" / "interactive journey-path artwork") -- a quiet, symbolic winding line with waypoints, never
- *  photographic and never claiming to be a real place. Lit waypoints reflect the real current streak only (capped
- *  to the number of waypoints drawn): no new score, just the same number already shown in the card below. */
-function SpiritualPath({ lit }: { lit: number }) {
-  const WAYPOINTS = 7;
-  const pts = Array.from({ length: WAYPOINTS }, (_, i) => ({ x: 24 + i * 58, y: 68 + (i % 2 === 0 ? -24 : 24) }));
-  const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
-  const litCount = Math.max(0, Math.min(lit, WAYPOINTS));
-  return (
-    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none" viewBox="0 0 400 136" accessibilityElementsHidden>
-      <Path d={d} stroke={colors.surface} strokeOpacity={0.3} strokeWidth={2} fill="none" />
-      {pts.map((p, i) => (
-        <Circle key={i} cx={p.x} cy={p.y} r={i < litCount ? 5 : 3.5} fill={i < litCount ? colors.gold : colors.surface} fillOpacity={i < litCount ? 0.85 : 0.28} />
-      ))}
-    </Svg>
-  );
-}
-
-/** One milestone tile (Passport / Achievements): a staggered entrance plus a brief spring-pop reveal the moment
- *  its real count changes (Round 4 "actual milestone reveals" / "animated existing achievement indicators") --
- *  never a steady-state animation, only the gained transition. Extracted to its own component because it needs
- *  its own hook state per item, which an inline `.map()` body cannot hold. */
-function MilestoneTile({ view, title, desc, icon, value, delay, reduced, onPress }: { view: JView; title: string; desc: string; icon: IconName; value: number; delay: number; reduced: boolean; onPress: (v: JView) => void }) {
-  const { display, justChanged } = useCountUp(value, reduced);
-  const pop = useRef(new Animated.Value(1)).current;
-  useEffect(() => {
-    if (!justChanged || reduced) return;
-    pop.setValue(1);
-    Animated.sequence([
-      Animated.timing(pop, { toValue: 1.14, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      Animated.spring(pop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }),
-    ]).start();
-  }, [justChanged, reduced, pop]);
-  return (
-    <FadeIn key={view} delay={delay} style={{ flex: 1 }}>
-      <PressableScale onPress={() => onPress(view)} accessibilityRole="button" accessibilityLabel={`${title}, ${display}`} style={st.milestoneTile} haptic={null}>
-        <Animated.View style={{ transform: [{ scale: pop }], alignItems: 'flex-start' }}>
-          <View style={st.milestoneIcon}><Icon name={icon} size={20} color={colors.gold} /></View>
-          <Text style={st.milestoneCount}>{display}</Text>
-        </Animated.View>
-        <Text style={st.menuT}>{title}</Text>
-        <Text style={st.menuD}>{desc}</Text>
-      </PressableScale>
-    </FadeIn>
-  );
-}
-
 type JView = 'home' | 'reflections' | 'prayers' | 'history' | 'walkthrough' | 'journey' | 'stop' | 'passport' | 'achievements' | 'capsule';
 /** Daily Faith → Journey: the streak plus your reflections, saved prayers, past journeys, Walk Through the Bible, your passport and achievements. */
 export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, onChanged }: { active?: boolean; onToday: () => void; onOpenPost: (id: string) => void; version?: number; onChanged?: () => void }) {
@@ -585,6 +513,7 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
   const openJourney = (id: string) => { setJourneyId(id); setView('journey'); };
   const openStop = (i: number) => { setStopIndex(i); setView('stop'); };
   const reduced = useReducedMotion();
+  const dims = useWindowDimensions();
   if (view !== 'home' && !stores) return <Empty text="Opening your library…" />;
   if (view === 'reflections' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><ProtectedGate><Reflections stores={stores} name={name} posts={posts} onOpenPost={onOpenPost} back={back} /></ProtectedGate></SubCtx.Provider>;
   if (view === 'prayers' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><ProtectedGate><SavedPrayers stores={stores} posts={posts} onOpenPost={onOpenPost} back={back} /></ProtectedGate></SubCtx.Provider>;
@@ -599,81 +528,43 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
   if (view === 'passport' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="My Biblical Passport" back={back}><Passport stores={stores} posts={posts} onOpenPost={onOpenPost} /></Sub></SubCtx.Provider>;
   if (view === 'achievements' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Achievements" back={back}><Achievements stores={stores} /></Sub></SubCtx.Provider>;
   if (view === 'capsule' && stores) return <SubCtx.Provider value={{ label: 'Journey', bare: false }}><Sub title="Spiritual Time Capsule" back={back}><ProtectedGate><CapsuleHome stores={stores} /></ProtectedGate></Sub></SubCtx.Provider>;
-  const rows: [JView, string, string, IconName, number][] = [
-    ['reflections', 'Personal reflections', 'Your own words, only on this device', 'reflect', counts.reflections],
-    ['prayers', 'Prayer history', 'Prayers you kept and wrote', 'prayer', counts.prayers],
-    ['history', 'Journey history', 'Past Five Minutes sessions', 'daily', counts.history],
-    ['capsule', 'Spiritual Time Capsule', 'Write to your future self, sealed until a date you choose', 'hourglass', counts.capsules],
-  ];
-  const greeting = streak.total === 0
-    ? 'Welcome. Let’s begin this together.'
-    : streak.current > 0
-      ? `${streak.current} ${streak.current === 1 ? 'day' : 'days'} walking together`
-      : 'Welcome back — pick up right where you left off.';
-  const milestones: [JView, string, string, IconName, number][] = [
-    ['passport', 'My Biblical Passport', 'Places explored', 'pin', stamps],
-    ['achievements', 'Achievements', 'Earned, no leaderboards', 'sparkle', earned],
-  ];
+  const continueJourneyTitle = continueJourneyId ? (journeyById(continueJourneyId)?.title ?? null) : null;
+  const phase = ritualPhase();
+  const sceneWidth = Math.min(dims.width - space.lg * 2, 640);
+  const sceneHeight = Math.round(Math.min(sceneWidth * 0.72, 460));
   return (
     <Page>
       <Column>
-        <FadeIn style={st.hero}>
-          <View style={{ flex: 1 }} accessibilityLabel="Your spiritual companion">
-            <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
-              <Defs>
-                <LinearGradient id="companionHero" x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0" stopColor={colors.bannerBg} stopOpacity={1} />
-                  <Stop offset="1" stopColor={colors.oliveSoft} stopOpacity={1} />
-                </LinearGradient>
-              </Defs>
-              <Rect x={0} y={0} width="100%" height="100%" fill="url(#companionHero)" />
-            </Svg>
-            <SpiritualPath lit={streak.current} />
-            <View style={st.heroInner}>
-              <View style={st.heroBadge}><Icon name="daily" size={20} color={colors.gold} /></View>
-              <Text style={st.heroGreeting} accessibilityRole="header">{greeting}</Text>
-              <Text style={st.heroSlogan}>You never walk alone.</Text>
-            </View>
-          </View>
+        <FadeIn style={st.sanctuaryWrap}>
+          <SanctuaryScene
+            phase={phase}
+            reduced={reduced}
+            width={sceneWidth}
+            height={sceneHeight}
+            streak={streak}
+            counts={counts}
+            stamps={stamps}
+            earned={earned}
+            continueJourneyTitle={continueJourneyTitle}
+            onDailyFaith={onToday}
+            onScripture={() => (continueJourneyId ? openJourney(continueJourneyId) : setView('walkthrough'))}
+            onPrayers={() => setView('prayers')}
+            onReflections={() => setView('reflections')}
+            onHistory={() => setView('history')}
+            onPassport={() => setView('passport')}
+            onAchievements={() => setView('achievements')}
+            onCapsule={() => setView('capsule')}
+          />
         </FadeIn>
-        <FadeIn delay={40}>
-          <View style={[st.journeyCard, st.journeyCardGold]} accessibilityLabel="Five Minutes with God">
-            <Text style={st.journeyEyebrow}>DAILY FAITH</Text>
-            <Text style={st.journeyBig}>{streak.current > 0 ? `${streak.current}-day streak` : 'Start your streak today'}</Text>
-            <Text style={st.privateD}>{streak.total} {streak.total === 1 ? 'journey' : 'journeys'} completed with Five Minutes with God. A missed day never loses anything.</Text>
-            <Button label={streak.doneToday ? 'Revisit today’s journey' : 'Continue today’s Five Minutes'} onPress={onToday} />
-          </View>
+        <FadeIn delay={60}>
+          <Text style={st.sanctuaryHint} accessibilityRole="header">
+            {streak.total === 0
+              ? 'Welcome. Tap the shrine to begin this together.'
+              : streak.doneToday
+                ? `You visited the shrine today. ${streak.current} ${streak.current === 1 ? 'day' : 'days'} walking together.`
+                : 'Welcome back — your sanctuary remembers where you left off.'}
+          </Text>
         </FadeIn>
-        <FadeIn delay={80}>
-          <View style={[st.journeyCard, st.journeyCardOlive]} accessibilityLabel="Walk Through the Bible">
-            <Text style={[st.journeyEyebrow, { color: colors.olive }]}>SCRIPTURE &amp; ENCOURAGEMENT</Text>
-            <Text style={st.journeyBig}>{continueJourneyId ? `Continue: ${journeyById(continueJourneyId)?.title}` : 'See the real places of Scripture'}</Text>
-            <Text style={st.privateD}>Real present-day footage of biblical places, Scripture and history, one stop at a time. {stamps} {stamps === 1 ? 'location' : 'locations'} explored so far.</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-              <Button label={continueJourneyId ? 'Continue journey' : 'Start walking'} onPress={() => (continueJourneyId ? openJourney(continueJourneyId) : setView('walkthrough'))} />
-              <Button label="All journeys" kind="ghost" onPress={() => setView('walkthrough')} />
-            </View>
-          </View>
-        </FadeIn>
-        <Text style={k.section} accessibilityRole="header">Milestones</Text>
-        <View style={st.milestoneRow}>
-          {milestones.map(([v, t, d, ic, n], i) => (
-            <MilestoneTile key={v} view={v} title={t} desc={d} icon={ic} value={n} delay={120 + i * 40} reduced={reduced} onPress={setView} />
-          ))}
-        </View>
-        <Text style={k.section} accessibilityRole="header">Your record</Text>
-        <View style={st.group}>
-          {rows.map(([v, t, d, ic, n], i) => (
-            <FadeIn key={v} delay={160 + i * 30}>
-            <PressableScale onPress={() => setView(v)} accessibilityRole="button" accessibilityLabel={t} style={[st.item, i > 0 && st.itemSep]} haptic={null}>
-              <View style={st.menuIcon}><Icon name={ic} size={18} color={colors.gold} /></View>
-              <View style={{ flex: 1 }}><Text style={st.menuT}>{t}</Text><Text style={st.menuD}>{d}</Text></View>
-              {n ? <Text style={st.count} accessibilityLabel={`${n} items`}>{n}</Text> : null}
-              <Icon name="next" size={18} color={colors.textFaint} />
-            </PressableScale>
-            </FadeIn>
-          ))}
-        </View>
       </Column>
     </Page>
   );
@@ -681,26 +572,11 @@ export function JourneyTab({ active = true, onToday, onOpenPost, version = 0, on
 
 const st = lazyStyles(() => StyleSheet.create({
   shelfGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  hero: { height: 136, borderRadius: radius.lg, overflow: 'hidden', marginBottom: space.lg },
-  heroInner: { flex: 1, padding: space.lg, justifyContent: 'center' },
-  heroBadge: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
-  heroGreeting: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '700' },
-  heroSlogan: { color: colors.olive, fontFamily: serif, fontStyle: 'italic', fontSize: type.body, marginTop: space.xs },
-  journeyCard: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.lg, marginBottom: space.lg },
-  journeyCardGold: { borderLeftWidth: 3, borderLeftColor: colors.gold },
-  journeyCardOlive: { borderLeftWidth: 3, borderLeftColor: colors.olive },
-  journeyEyebrow: { color: colors.gold, fontSize: type.caption, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: space.xs },
-  journeyBig: { color: colors.text, fontFamily: serif, fontSize: type.title, fontWeight: '600', marginBottom: space.xs },
-  count: { color: colors.gold, fontFamily: serif, fontSize: type.bodyLg, fontWeight: '600', marginRight: space.sm },
   menuT: { color: colors.text, fontSize: type.bodyLg, fontWeight: '600' },
   menuD: { color: colors.textDim, fontSize: type.small, lineHeight: 19, marginTop: 3 },
   prayer: { color: colors.text, fontFamily: serif, fontSize: type.bodyLg, lineHeight: 25, marginTop: space.sm },
   back: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: 2 },
   group: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
-  milestoneRow: { flexDirection: 'row', gap: space.md, marginBottom: space.lg },
-  milestoneTile: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.lg, minHeight: 130 },
-  milestoneIcon: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.oliveSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
-  milestoneCount: { color: colors.gold, fontFamily: serif, fontSize: type.display, fontWeight: '700', marginBottom: 2 },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.lg, minHeight: 64 },
   itemSep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   private: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start', backgroundColor: colors.oliveSoft, borderRadius: radius.lg, padding: space.lg, marginTop: space.sm },
@@ -713,4 +589,6 @@ const st = lazyStyles(() => StyleSheet.create({
   journalInput: { backgroundColor: colors.surfaceHi, color: colors.text, fontFamily: serif, borderRadius: radius.md, padding: space.lg, minHeight: 120, marginVertical: space.sm, fontSize: type.bodyLg, lineHeight: 25, textAlignVertical: 'top' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
   sw: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sanctuaryWrap: { alignItems: 'center', marginBottom: space.md },
+  sanctuaryHint: { color: colors.textDim, fontSize: type.small, textAlign: 'center', marginBottom: space.lg },
 }));
