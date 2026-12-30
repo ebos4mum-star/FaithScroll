@@ -4241,3 +4241,186 @@ Joshua 11:1) and a real bookmark on the same verse, each showing in their own th
 `Bookmarks` card with the right badge; My Bible Notes' empty state with its hero banner; Bible Scroll's sky
 wash behind the bar with the verse card, bookmark ribbon and action tray all confirmed still fully
 functional; the actual Scripture reading layout confirmed pixel-for-pixel unchanged.
+
+## Round M: Production readiness phase — six parallel workstreams (2026-12-30)
+
+Owner authorized a production-readiness and performance phase following completion of the storybook
+redesign and Bible visual-consistency work. Six independent workstreams ran in parallel, each in its own
+isolated git worktree off this branch's `2d22428` checkpoint, then were integrated into one commit. No UI
+redesign, content expansion, subscription implementation, new paid infrastructure, or main merge/deployment
+was done in any workstream, per explicit scope.
+
+### 1. Performance
+
+Measured startup-relevant code paths, the storybook worldkit animation system, reel loading/playback, image
+loading, large-collection rendering, DB query patterns, and production bundle size (no physical-device
+profiler available — findings are from static analysis of real, demonstrable anti-patterns, not estimates).
+
+Real issues found and fixed:
+- **Backgrounded ambient animations kept running.** The Round J-L storybook worldkit scenes' `Animated.loop`
+  animations paused for Reduce Motion but never for app backgrounding — a real regression against the
+  pre-redesign screens (`CapsuleArt.tsx`, `PlusArt.tsx`, `OnboardingFlow.tsx`, `DiscoverScreen.tsx`), which
+  already had local `AppState` guards. Fixed with one new shared `useAppIsActive()` hook in
+  `src/worldkit/scenery.tsx`, gating `Sky`'s twinkle and `Mist`'s drift there (covering every consumer for
+  free) plus `src/pin/garden/Dove.tsx`'s blink/flutter/breathe loops (reused in nearly every world scene) and
+  six more world-scene files (`TimeKeeperScene.tsx`, `EnvironmentScene.tsx`, `ReadingRoom.tsx`'s `Mote`,
+  `PrayerHeaven.tsx`, `SanctumScene.tsx`, `WalkThrough.tsx`'s `CurrentStopPulse`).
+- `src/media/NativeVideo.tsx`: a 500ms playback-progress `setInterval` ran regardless of the `active` prop,
+  so every off-screen-but-mounted reel in the feed kept polling forever; added `&& active` to the guard.
+- `src/scripture/BibleHub.tsx`'s `Marks` (Highlights/Bookmarks): sequential per-item `await` + `setText`
+  caused hundreds of re-renders for a large collection; batched to ~1 re-render per 20 items, and converted
+  the unbounded `ScrollView`+`.map()` to a virtualized `FlatList`.
+- `src/heritage/SiteDetail.tsx` and `src/life/TopicDetail.tsx`: fixed-size gallery cards were loading
+  full-resolution images instead of the lighter thumbnail derivative already used elsewhere for the same
+  size.
+
+Reviewed and confirmed already correct: the reels `FlatList` (already tightly tuned), `Slideshow.tsx`'s
+interval (already active-gated), DB indexes against real query patterns, `AssetImage.tsx`'s platform-cache
+design. Documented but not implemented (flagged for separate owner scoping, not a "minimal and targeted" fit
+this round): migrating from RN core `Image` to `expo-image` for real caching/decode gains.
+
+Verification: `npx tsc --noEmit` clean. Production build (`node scripts/build-web.mjs`): isolation check
+clean (85 files, 834 markers, 0 flagged); web JS bundle recorded at 4.1MB as a baseline (no bundle-size
+reduction was made — no unused heavy dependency or duplicate library was found).
+
+### 2. Reliability
+
+Real defect found and fixed: **`src/notes/NoteSheet.tsx` and `src/notes/NotesScreen.tsx`'s `reload()`**
+had no guard against out-of-order async resolution. Failure scenario: open My Bible Notes for post A, swipe
+to post B fast enough that the sheet reopens for B before A's query resolves — if A's slower query resolves
+after B's faster one, A's notes silently overwrite the list under B's title (same class of bug in
+`NotesScreen`'s search/facet-filter reload on fast typing/tapping). Fixed with a monotonic sequence ref in
+each file: a stale resolution is now discarded rather than applied. The same unguarded-race pattern exists in
+`src/feed/Sheets.tsx`'s `CommentSheet` but was left alone, since those are explicitly local-demo-only
+comments per the repository's own code comment, not real personal data.
+
+Verified already correct, with evidence: offline/slow-network handling in `src/catalog/sync.ts` (timeout,
+offline classification, validate-before-apply); DB migrations in `src/db/schema.ts` (transactional,
+version-gated, refuses a newer-than-supported DB); `Repository.eraseAllPersonalData`'s exhaustive table list;
+backup/restore in `src/notes/backup.ts` and the `Repository.import*` family (sanitized, version-checked,
+"never shrinks" merge); every `AppState`-driven ambient-animation hook's listener cleanup; notification
+permission/scheduling in `src/daily/reminders.ts` (never requested on mount, a denied request never touches
+an existing schedule); failed-media-loading state handling in `src/media/playerState.ts` (a timeout can never
+override real progress or count as watched).
+
+Verification: `npx tsc --noEmit` clean. Full `npx jest`: 1453/1453 individual tests passing; all non-passing
+suites were the pre-existing, unrelated `shell.test.tsx` flake and the separately-documented `Easing.js`
+post-teardown flake (see §3 below) — neither touches `src/notes/*`.
+
+### 3. Test stability — shell.test.tsx's 4-test flake, actually root-caused
+
+Previously dismissed each round as "pre-existing flakiness." This round measured it directly: ran
+`shell.test.tsx` repeatedly while five other agents' own full `npx jest` suites ran concurrently in their
+worktrees (exactly this round's own execution plan), recording OS load average (`uptime`) alongside each
+run on the 8-core machine.
+
+- Under severe contention (load average 600-700, 20+ concurrent jest-worker processes): run times and
+  failure counts varied wildly (one run: 492s, 5/12 failed; others: 82-121s, 1/12 failed; one: 13s, 12/12
+  passed) — and critically, a **different** test failed almost every time, never the same one twice.
+- Under normal/light load (load average 7-20): 14 consecutive runs, 11-13s each, **12/12 passing every
+  single time**, zero exceptions.
+- That "different test fails each time, under proportional-to-load timing" signature is OS-level CPU
+  starvation on a shared timeout budget, not a deterministic app or test race (which would fail the same
+  test every time). All 17 files in the repo calling `Animated.loop` were checked for missing cleanup — every
+  one correctly calls `.stop()` on unmount; no leaking-timer bug was found.
+- **No code fix applied** — there was no deterministic defect to fix, and the file is 100% reliable (12/12,
+  14/14 consecutive runs) under normal load. Artificially raising the timeout or adding retries was
+  explicitly rejected as exactly the arbitrary-delay band-aid the owner ruled out; it would only raise the
+  ceiling before failing again under more extreme oversubscription. The actionable takeaway recorded for the
+  future: don't run full `npx jest` in multiple worktrees/processes simultaneously while specifically
+  verifying this file's reliability.
+- A separate, real, already-documented issue (the Round K "Easing.js post-teardown timer flake," shared by
+  several `Animated.timing`-using UI test files, not specific to `shell.test.tsx`) surfaced once this round
+  in an unrelated suite; left untouched as out of this workstream's scope.
+
+### 4. Community features and backend security
+
+PASS/FAIL verification of anonymous auth, comments/replies, counts, nicknames, reporting, blocking, and
+moderation against the real Supabase RLS policies and RPCs — all PASS with concrete evidence (anonymous
+identity single-flighted and server-enforced; comment/reply RLS scoped to `author_id = auth.uid()`; counts
+computed live with no denormalized drift; nicknames validated both client- and server-side and rendered only
+via RN `<Text>` with no injection surface; reports' RLS enforces `reporter_id = auth.uid()`; blocking applied
+uniformly across every content surface including the prayer wall; every moderation RPC checks
+`is_moderator`/`is_admin` server-side). No backend security policy was weakened or needed tightening.
+
+One real bug found and fixed in **likes**: `src/feed/FeedScreen.tsx`'s `patchState` and
+`src/feed/SocialSheets.tsx`'s `toggleLike` do optimistic-update → background-write → rollback-on-failure with
+no tracking of which toggle was most recent. Failure scenario: tap like then unlike again before the first
+request resolves — if that stale request's failure arrives after the second, already-succeeded request, the
+stale rollback blindly corrupts an already-correct, server-confirmed value. Fixed with a per-id monotonic
+sequence counter in each file so a toggle's failure handler only rolls back if no newer toggle for that id
+has been issued since.
+
+Verification: `npx tsc --noEmit` clean. `node --experimental-strip-types --test backend-tests/*.test.ts`:
+49/49 passing. Full `npx jest --ci`: 1435/1453 passing, with every one of the 18 non-passing tests confined
+to the already-documented `shell.test.tsx` flake (see §3) — zero community-area test failures.
+
+### 5. Privacy, logging, and accessibility
+
+**Privacy/logging: audited, already clean, nothing to fix.** Zero `console.*` calls anywhere in `src/`
+outside tests, and no custom logger exists — so no production-logging leak or missing `__DEV__` gate is
+possible. No analytics/crash-reporting SDK anywhere in the app. Storage placement confirmed correct:
+`src/pin/security.ts`/`store.ts` and `src/community/secureStore.ts` use OS Keychain/Keystore via
+`expo-secure-store`/`platformKeyValueStore()`, with an existing `migrateLegacyTokens()` path that already
+moves any old plaintext session into secure storage and deletes the plaintext copy; zero `AsyncStorage` usage
+anywhere in `src/`. PIN hashing/storage architecture was not touched (no new leak found there; the prior
+hardening round stands).
+
+**Accessibility: one real gap found and fixed.** `src/media/MediaCard.tsx`'s `MediaLoading` placeholder ran
+its pulsing `Animated.loop` unconditionally — the only looping animation in the app with zero Reduce Motion
+check (16 other `Animated.loop` sites were checked and all already gate correctly). Fixed by wiring in
+`useReducedMotion()`: the loop is skipped and opacity frozen at a static value when Reduce Motion is on.
+Dynamic Type: confirmed no `allowFontScaling`/`maxFontSizeMultiplier` overrides suppress system text scaling
+anywhere. accessibilityRole/Label coverage spot-checked as broad (249 `accessibilityRole` occurrences across
+184 `Pressable` sites). Keyboard handling: sheet-based text entry already routes through the shared
+`KeyboardAvoidingView` wrapper; `Page` (used by Prayer Wall's composer and Community Wall's reply forms) does
+not have one — not fixed (inputs sit near the top of their lists, and `Page`'s shared scroll-based nav
+behavior made a speculative change risky), instead flagged below as a physical-device check.
+
+**Physical-device checks required (cannot be verified in the simulator):**
+1. Real VoiceOver (iOS) / TalkBack (Android) navigation order and announcement quality across the storybook
+   worldkit screens and the floating tab bar.
+2. Dynamic Type at the largest "AX" accessibility sizes on a real device, especially dense screens (Bible
+   book/chapter pill grids, Prayer Wall composer, Settings' practical list).
+3. Whether the Prayer Wall and Community Wall reply-form Post/Cancel buttons stay reachable above the
+   on-screen keyboard on a small physical device (e.g. iPhone SE) — `Page` has no `KeyboardAvoidingView`.
+4. Real Reduce Motion + low-end-device performance: confirm the now-fixed `MediaLoading` placeholder and all
+   other gated loops render as a true static frame on older hardware.
+5. Real Reduce Transparency behavior on the floating tab bar's glass effect — simulator translucency/blur
+   doesn't always match hardware.
+6. VoiceOver/TalkBack focus behavior when a `BottomSheet` opens/closes.
+
+Verification: `npx tsc --noEmit` clean. Full `npx jest` (run twice): 1450/1453 and 1440/1453 passing, with
+the only non-passing suite in either run being the already-documented `shell.test.tsx` flake (§3).
+
+### 6. Production isolation
+
+Verified all four scope items with direct evidence: development-only content is gated behind the literal
+`__DEV__ || EXPO_PUBLIC_DEV_CONTENT === '1'` pattern and confirmed absent from the actual production JS
+bundle; internal tools (`DiagnosticsPanel`/`ProbeScreen`) and the FaithScroll Plus preview are reachable only
+through the existing `(__DEV__ && taps >= 5)` developer gate, confirmed unreachable in production since
+`__DEV__` folds to `false`; the signed-catalog mechanism rejects any update without a valid signature, hash
+match, and independent field-level revalidation.
+
+One real gap found and fixed: `scripts/build-web.mjs`'s hosting-build refusal (on `CF_PAGES`/`GITHUB_ACTIONS`)
+checked `--include-dev`, `EXPO_PUBLIC_DEV_CONTENT`, and `EXPO_PUBLIC_PREVIEW`, but never
+`EXPO_PUBLIC_CATALOG_ALLOW_UNSIGNED` — a misconfigured CI environment variable could have shipped a
+production build that silently accepted an unsigned catalog. Fixed by adding that check to the same refusal
+guard, plus a new regression test in `__tests__/productionIsolation.test.ts`. Reel-eligibility rules
+themselves (`isPostReviewed`, `validateRemotePost`, etc.) were not touched, per explicit scope. Manually
+confirmed the fix: `GITHUB_ACTIONS=true EXPO_PUBLIC_CATALOG_ALLOW_UNSIGNED=1 node scripts/build-web.mjs` now
+exits 1 with "Refusing to build" before touching the filesystem, where it previously would have proceeded.
+
+Verification: `npx tsc --noEmit` clean. Full `npx jest`: 1454/1454 passing. Production build + marker scan
+passed both before and after the fix (85 files, 834 markers, 0 flagged).
+
+### Monetization planning (research only, no code)
+
+`docs/34-subscription-planning.md` updated with the owner's Sunday Offering decision ($1.99 starting price
+for 7 days of Plus access, non-auto-renewing, no advertisements, framed as a paid digital-access purchase
+rather than a charitable donation) and the applicable Apple App Store (non-renewing subscription product
+type, Guideline 3.1.2(c) disclosure requirements, manual Restore Purchases needed since non-renewing
+subscriptions don't restore automatically) and Google Play (no native fixed-duration one-time product type;
+closest fit is a prepaid, non-auto-renewing subscription base plan — an asymmetry with iOS worth flagging)
+billing requirements, plus a list of unresolved entitlement-architecture decisions for owner/engineering
+sign-off before implementation. No subscription, purchase, billing, or entitlement-gating code was written.

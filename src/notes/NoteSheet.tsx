@@ -1,5 +1,5 @@
 import { BottomSheet } from '../ui/kit';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../types';
 import type { Repository } from '../db/repository';
@@ -16,11 +16,17 @@ const when = (t: number) => new Date(t).toLocaleDateString(undefined, { year: 'n
 export function NoteSheet({ post, passage, repo, onClose, onChanged }: { post: Post | null; passage?: { reference: string; post?: Post | null } | null; repo: Repository | null; onClose: () => void; onChanged: () => void }) {
   const [notes, setNotes] = useState<NoteRecord[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
+  // Guards against a stale load winning a race: if the viewer rapidly swipes between posts/passages (or the
+  // sheet reopens) while an earlier repo.searchNotes/listNotesForPost is still in flight, only the result for
+  // the CURRENT post/passage is ever applied -- an out-of-order resolution can no longer show post A's notes
+  // mislabelled under post B's sheet.
+  const seq = useRef(0);
 
   const reload = useCallback(async () => {
     if (!repo) return;
-    if (passage) setNotes(await repo.searchNotes({ scripture: passage.reference }));
-    else if (post) setNotes(await repo.listNotesForPost(post.id));
+    const mySeq = ++seq.current;
+    const list = passage ? await repo.searchNotes({ scripture: passage.reference }) : post ? await repo.listNotesForPost(post.id) : [];
+    if (seq.current === mySeq) setNotes(list);
   }, [post, passage, repo]);
   useEffect(() => {
     setEditing(null);

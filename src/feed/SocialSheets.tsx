@@ -1,5 +1,5 @@
 import { BottomSheet } from '../ui/kit';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Alert } from '../ui/alert';
 import type { Post } from '../types';
@@ -78,6 +78,10 @@ export function RemoteCommentSheet({ post, community, onClose, onChanged }: { po
   const [info, setInfo] = useState<string | null>(null);
   const [next, setNext] = useState<string | null>(null);
   const [more, setMore] = useState(false);
+  // Which comment-like toggle is the latest in flight per comment, so a late failure from a SUPERSEDED
+  // request (user tapped like/unlike again before the first settled) can't roll back a state that a newer,
+  // already-resolved request already made correct -- see the identical guard for Reel likes in FeedScreen.tsx.
+  const commentLikeSeq = useRef(new Map<string, number>());
   const load = async (id: string, append = false) => {
     try {
       setErr(null);
@@ -118,7 +122,13 @@ export function RemoteCommentSheet({ post, community, onClose, onChanged }: { po
   const toggleLike = (c: CommentNode) => {
     const liked = !c.likedByMe;
     patch(c.id, (x) => ({ ...x, likedByMe: liked, likeCount: Math.max(0, x.likeCount + (liked ? 1 : -1)) }));
-    community.setCommentLike(c.id, liked).catch(() => { patch(c.id, (x) => ({ ...x, likedByMe: !liked, likeCount: Math.max(0, x.likeCount + (liked ? -1 : 1)) })); setErr("Couldn't save your like. Check your connection and try again."); });
+    const mySeq = (commentLikeSeq.current.get(c.id) ?? 0) + 1;
+    commentLikeSeq.current.set(c.id, mySeq);
+    community.setCommentLike(c.id, liked).catch(() => {
+      if (commentLikeSeq.current.get(c.id) !== mySeq) return;
+      patch(c.id, (x) => ({ ...x, likedByMe: !liked, likeCount: Math.max(0, x.likeCount + (liked ? -1 : 1)) }));
+      setErr("Couldn't save your like. Check your connection and try again.");
+    });
   };
   const one = (c: CommentNode, reply = false) => (
     <View key={c.id} style={[s.comment, reply && { marginLeft: space.lg }]}>

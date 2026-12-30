@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg from 'react-native-svg';
 import { Dove, type DovePose } from '../../pin/garden/Dove';
-import { Sky, Hills, Mist, CelebrationBurst, type WorldPalette } from '../../worldkit/scenery';
+import { Sky, Hills, Mist, CelebrationBurst, useAppIsActive, type WorldPalette } from '../../worldkit/scenery';
 import { worldPalette } from '../../worldkit/palette';
 import { ritualPhase } from '../../companion/timeOfDay';
 import { colors, radius } from '../../theme';
@@ -33,15 +33,16 @@ export function PrayerHeaven({ hasOpen, hasAnswered, empty, justAnswered, reduce
   else if (hasAnswered) pose = 'nuzzle';
 
   const bob = useRef(new Animated.Value(0)).current;
+  const appActive = useAppIsActive();
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !appActive) return;
     const a = Animated.loop(Animated.sequence([
       Animated.timing(bob, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
       Animated.timing(bob, { toValue: 0, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
     ]));
     a.start();
     return () => a.stop();
-  }, [bob, reduced]);
+  }, [bob, reduced, appActive]);
   const doveY = reduced ? h * 0.42 : bob.interpolate({ inputRange: [0, 1], outputRange: [h * 0.4, h * 0.46] });
 
   return (

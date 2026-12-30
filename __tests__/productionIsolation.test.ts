@@ -107,6 +107,7 @@ describe('production isolation', () => {
     ['--include-dev', { CF_PAGES: '1' }, ['--include-dev']],
     ['EXPO_PUBLIC_DEV_CONTENT', { GITHUB_ACTIONS: 'true', EXPO_PUBLIC_DEV_CONTENT: '1' }, []],
     ['EXPO_PUBLIC_PREVIEW', { CF_PAGES: '1', EXPO_PUBLIC_PREVIEW: '1' }, []],
+    ['EXPO_PUBLIC_CATALOG_ALLOW_UNSIGNED', { GITHUB_ACTIONS: 'true', EXPO_PUBLIC_CATALOG_ALLOW_UNSIGNED: '1' }, []],
   ])('the build script refuses %s on a hosting build, before building anything', (_n, env, args) => {
     const r = spawnSync(process.execPath, [join(__dirname, '..', 'scripts', 'build-web.mjs'), '--skip-export', '--out', 'dist-guard-test', ...args], { env: { ...process.env, ...env }, encoding: 'utf8' });
     expect(r.status).toBe(1);

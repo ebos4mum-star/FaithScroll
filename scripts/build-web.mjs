@@ -6,7 +6,8 @@
 //   --origin https://your.domain  --out dir  --skip-export (reuse an existing export in --out)
 //
 // Production isolation: without --include-dev the app bundle contains NO sample videos, unreviewed packs or owner draft records; the feed fills only from the
-// signed catalog. --include-dev is refused on a hosting build (CF_PAGES / GITHUB_ACTIONS) and every non-dev build is scanned for development markers.
+// signed catalog. --include-dev, EXPO_PUBLIC_PREVIEW and EXPO_PUBLIC_CATALOG_ALLOW_UNSIGNED are all refused on a hosting build (CF_PAGES / GITHUB_ACTIONS),
+// and every non-dev build is scanned for development markers.
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -22,8 +23,8 @@ const includeDev = process.argv.includes('--include-dev');
 const launched = process.argv.includes('--launch');
 const prelaunch = !launched;
 const onHost = !!(process.env.CF_PAGES || process.env.GITHUB_ACTIONS);
-if (onHost && (includeDev || process.env.EXPO_PUBLIC_DEV_CONTENT === '1' || process.env.EXPO_PUBLIC_PREVIEW === '1')) {
-  console.error('Refusing to build: development content (--include-dev, EXPO_PUBLIC_DEV_CONTENT, EXPO_PUBLIC_PREVIEW) must never be enabled on a hosting build.');
+if (onHost && (includeDev || process.env.EXPO_PUBLIC_DEV_CONTENT === '1' || process.env.EXPO_PUBLIC_PREVIEW === '1' || process.env.EXPO_PUBLIC_CATALOG_ALLOW_UNSIGNED === '1')) {
+  console.error('Refusing to build: development content (--include-dev, EXPO_PUBLIC_DEV_CONTENT, EXPO_PUBLIC_PREVIEW) or an unsigned catalog (EXPO_PUBLIC_CATALOG_ALLOW_UNSIGNED) must never be enabled on a hosting build.');
   process.exit(1);
 }
 if (!includeDev && process.env.EXPO_PUBLIC_DEV_CONTENT) console.warn('Ignoring EXPO_PUBLIC_DEV_CONTENT: it only applies together with --include-dev.');

@@ -4,6 +4,7 @@ import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 're
 import { getScheme } from '../../theme';
 import { useReducedMotion } from '../../ui/motion';
 import { Dove } from '../../pin/garden/Dove';
+import { useAppIsActive } from '../../worldkit/scenery';
 import { familyPalette, FAMILY_TONE, type EnvironmentFamily } from './families';
 
 /**
@@ -29,8 +30,9 @@ export function EnvironmentScene({ family, variant = 'tile', width, height, show
   const ampScale = tone === 'hushed' ? 0.4 : tone === 'calm' ? 0.7 : 1;
 
   const drift = useRef(new Animated.Value(0)).current;
+  const appActive = useAppIsActive();
   useEffect(() => {
-    if (reduced || variant === 'tile') { drift.setValue(0); return; }
+    if (reduced || !appActive || variant === 'tile') { drift.setValue(0); return; }
     const period = 5200;
     const a = Animated.loop(Animated.sequence([
       Animated.timing(drift, { toValue: 1, duration: period, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
@@ -38,7 +40,7 @@ export function EnvironmentScene({ family, variant = 'tile', width, height, show
     ]));
     a.start();
     return () => a.stop();
-  }, [reduced, variant, drift]);
+  }, [reduced, variant, drift, appActive]);
   const driftX = drift.interpolate({ inputRange: [0, 1], outputRange: [0, 6 * ampScale] });
 
   const gradId = `heartSky-${family}-${variant}`;

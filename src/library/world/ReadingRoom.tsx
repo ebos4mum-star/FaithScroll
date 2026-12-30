@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { Dove, type DovePalette, type DovePose } from '../../pin/garden/Dove';
-import { ChapterCurtain, DestinationMark } from '../../worldkit/scenery';
+import { ChapterCurtain, DestinationMark, useAppIsActive } from '../../worldkit/scenery';
 import { colors, radius, space } from '../../theme';
 
 export interface LibraryCounts { stories: number; prayers: number; heart: number }
@@ -49,8 +49,9 @@ function ShelfGlyph({ kind, color, size }: { kind: ShelfKind; color: string; siz
 /** Slow, reduced-motion-safe dust motes drifting through the window light -- the room's only ambient movement. */
 function Mote({ x, y, r, delay, reduced }: { x: number; y: number; r: number; delay: number; reduced: boolean }) {
   const v = useRef(new Animated.Value(reduced ? 0.35 : 0)).current;
+  const appActive = useAppIsActive();
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !appActive) return;
     const loop = Animated.loop(Animated.sequence([
       Animated.delay(delay),
       Animated.timing(v, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
@@ -58,7 +59,7 @@ function Mote({ x, y, r, delay, reduced }: { x: number; y: number; r: number; de
     ]));
     loop.start();
     return () => loop.stop();
-  }, [v, reduced, delay]);
+  }, [v, reduced, delay, appActive]);
   return (
     <Animated.View style={{ position: 'absolute', left: x, top: y, width: r, height: r, borderRadius: radius.pill, backgroundColor: colors.gold, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.4] }) }} />
   );

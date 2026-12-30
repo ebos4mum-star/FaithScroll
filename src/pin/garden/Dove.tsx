@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import type { GardenPalette } from './palette';
+import { useAppIsActive } from '../../worldkit/scenery';
 
 /**
  * The dove's "personality" is a small flipbook of hand-built SVG poses, crossfaded and transformed by the
@@ -128,9 +129,15 @@ export function Dove({
   const uid = useRef(String(uidSeq++)).current;
   const [eyesClosed, setEyesClosed] = React.useState(false);
   const [wingFlap, setWingFlap] = React.useState(false);
+  // The dove is reused across nearly every storybook world (PIN garden, Time Capsule, For Your Heart, the
+  // reading room, prayer, the sanctum, onboarding...), so unlike a one-off ambient loop, letting its blink/
+  // flutter/breathe cycles keep recursing (these use their own `.start(callback)` chains, not `Animated.loop`,
+  // so stopping them needs the same `alive` guard, gated on real app visibility too) is the single biggest
+  // backgrounded-CPU leak in the whole worldkit: it is "always running" by construction.
+  const appActive = useAppIsActive();
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !appActive) return;
     let alive = true;
     const blinkLoop = () => {
       if (!alive) return;
@@ -143,11 +150,11 @@ export function Dove({
     const sub = blink.addListener(({ value }) => setEyesClosed(value > 0.5));
     blinkLoop();
     return () => { alive = false; blink.removeListener(sub); };
-  }, [blink, reduced]);
+  }, [blink, reduced, appActive]);
 
   useEffect(() => {
     const active = pose === 'flutter' || pose === 'celebrate' || pose === 'greet' || pose === 'cheer';
-    if (reduced || !active) { setWingFlap(false); return; }
+    if (reduced || !appActive || !active) { setWingFlap(false); return; }
     let alive = true;
     const speed = pose === 'cheer' ? 100 : 140;
     const loop = () => {
@@ -160,10 +167,10 @@ export function Dove({
     const sub = flutter.addListener(({ value }) => setWingFlap(value > 0.5));
     loop();
     return () => { alive = false; flutter.removeListener(sub); };
-  }, [flutter, pose, reduced]);
+  }, [flutter, pose, reduced, appActive]);
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !appActive) return;
     // useNativeDriver: false here (not true) is required, not just a style choice: this value's scale shares
     // one Animated.View's `transform` array with `translateX`/`translateY` below, which are derived from the
     // scene's `progress` value — and that value must stay JS-driven because it ALSO feeds interpolated SVG
@@ -177,7 +184,7 @@ export function Dove({
     ]));
     a.start();
     return () => a.stop();
-  }, [breathe, reduced]);
+  }, [breathe, reduced, appActive]);
 
   const breatheScale = reduced ? 1 : breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] });
   const shape = POSE[pose];

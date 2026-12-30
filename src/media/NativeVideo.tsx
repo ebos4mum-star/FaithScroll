@@ -71,13 +71,17 @@ export function NativeVideo({ video, width, height, active, muted, loop = true, 
   }, [player, onStatus]);
 
   useEffect(() => {
-    if (!onProgress) return;
+    // Only the active (>50% visible, actually playing) instance needs its progress polled. Without this
+    // guard, every other mounted-but-paused reel in the feed (this player is paused, not unmounted, while
+    // off-screen) kept ticking a 500ms `setInterval` forever just to report a progress fraction nothing was
+    // reading, for as long as the post stayed in the virtualized window.
+    if (!onProgress || !active) return;
     const id = setInterval(() => {
       const d = player.duration;
       if (d > 0) onProgress(Math.max(0, Math.min(1, player.currentTime / d)));
     }, 500);
     return () => clearInterval(id);
-  }, [player, onProgress]);
+  }, [player, onProgress, active]);
 
   useEffect(() => {
     if (active) player.play();

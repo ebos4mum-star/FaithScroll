@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { assetsForGeo } from '../geo/registry';
 import { attributionLine } from '../footprints/rights';
-import { AssetImage, AttributionLine } from '../footprints/AssetImage';
+import { AssetImage, AttributionLine, listThumbnailUrl } from '../footprints/AssetImage';
 import { ClaimBlock } from '../feed/Publication';
 import { colors, lazyStyles, space, type } from '../theme';
 import { Pill } from '../ui/kit';
@@ -76,7 +76,10 @@ export function SiteDetail({ site, onOpenScripture }: { site: HeritageSite; onOp
         <View style={st.block}>
           {assets.slice(1).map((a) => (
             <View key={a.id} style={st.assetCard}>
-              <AssetImage uri={a.originalAssetUrl} alt={a.imageAlt} height={150} />
+              {/* A small gallery card (150px), not the hero asset above it: the lighter institutional
+                  derivative (same helper FootprintsHome's grid already uses) is plenty of resolution here
+                  and avoids pulling the full original image over the network for a thumbnail-sized card. */}
+              <AssetImage uri={listThumbnailUrl(a.originalAssetUrl)} alt={a.imageAlt} height={150} />
               <Text style={st.assetTitle}>{a.title}</Text>
               <AttributionLine text={attributionLine(a).text} />
             </View>

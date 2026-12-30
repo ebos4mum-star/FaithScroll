@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { colors } from '../../theme';
 import { useReducedMotion } from '../../ui/motion';
-import { Sky, Hills, Mist } from '../../worldkit/scenery';
+import { Sky, Hills, Mist, useAppIsActive } from '../../worldkit/scenery';
 import { worldPalette } from '../../worldkit/palette';
 import { ritualPhase } from '../../companion/timeOfDay';
 import { Dove, type DovePose } from '../../pin/garden/Dove';
@@ -28,15 +28,16 @@ export function TimeKeeperScene({ moonGlow = true, doveState }: { moonGlow?: boo
   const phase = ritualPhase();
   const palette = worldPalette(phase, { accent: colors.gold, accentGlow: 'rgba(199,166,94,0.5)' });
   const breathe = useRef(new Animated.Value(0)).current;
+  const appActive = useAppIsActive();
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !appActive) return;
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(breathe, { toValue: 1, duration: 3400, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
       Animated.timing(breathe, { toValue: 0, duration: 3400, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
     ]));
     loop.start();
     return () => loop.stop();
-  }, [reduced, breathe]);
+  }, [reduced, breathe, appActive]);
   const glowOpacity = reduced ? 0.55 : breathe.interpolate({ inputRange: [0, 1], outputRange: [0.4, 0.65] });
 
   let pose: DovePose = 'idle';

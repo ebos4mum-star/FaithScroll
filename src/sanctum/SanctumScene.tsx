@@ -4,6 +4,7 @@ import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 're
 import { Dove } from '../pin/garden/Dove';
 import { getScheme, radius } from '../theme';
 import { sanctumPalette } from './palette';
+import { useAppIsActive } from '../worldkit/scenery';
 
 /**
  * A small illustrated "reading nook" banner shared by every private writing/reading surface (Personal
@@ -19,7 +20,8 @@ import { sanctumPalette } from './palette';
 export function SanctumScene({ reduced, calm = false, height = 112 }: { reduced: boolean; calm?: boolean; height?: number }) {
   const scheme = getScheme();
   const p = sanctumPalette(scheme);
-  const running = !reduced && !calm;
+  const appActive = useAppIsActive();
+  const running = !reduced && !calm && appActive;
   const w = 320, h = height;
 
   const flicker = useRef(new Animated.Value(0)).current;

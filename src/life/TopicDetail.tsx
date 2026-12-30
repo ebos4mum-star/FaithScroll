@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { HistoricalAsset } from '../types';
 import { HISTORICAL_ASSETS } from '../data/historicalAssets';
 import { isProductionEligible, attributionLine } from '../footprints/rights';
-import { AssetImage, AttributionLine } from '../footprints/AssetImage';
+import { AssetImage, AttributionLine, listThumbnailUrl } from '../footprints/AssetImage';
 import { CATEGORY_ICON } from '../footprints/categories';
 import { colors, lazyStyles, radius, space, type } from '../theme';
 import { Pill } from '../ui/kit';
@@ -53,7 +53,9 @@ export function TopicDetail({ topic, onOpenScripture }: { topic: LifeTopic; onOp
           <Text style={st.blockTitle}>Footprints of History</Text>
           {assets.map((a, i) => (
             <FadeIn key={a.id} delay={i * 40} style={st.assetCard}>
-              <AssetImage uri={a.originalAssetUrl} alt={a.imageAlt} height={150} />
+              {/* Same thumbnail-derivative helper FootprintsHome's grid uses: this is a 150px stacked card,
+                  not a full-resolution detail view, so the institution's lighter derivative is enough. */}
+              <AssetImage uri={listThumbnailUrl(a.originalAssetUrl)} alt={a.imageAlt} height={150} />
               <View style={st.assetEyebrowRow}><Icon name={CATEGORY_ICON[a.category]} size={11} color={colors.textDim} /><Text style={st.assetTitle}>{a.title}</Text></View>
               <AttributionLine text={attributionLine(a).text} />
             </FadeIn>

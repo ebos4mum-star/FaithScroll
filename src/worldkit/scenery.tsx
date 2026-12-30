@@ -1,8 +1,27 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import React, { useEffect, useReducer, useRef } from 'react';
+import { Animated, AppState, Easing, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import type { RitualPhase } from '../daily/path/types';
 import { radius } from '../theme';
+
+/**
+ * Shared "is the app actually on screen right now" flag for every ambient `Animated.loop` in the storybook
+ * worldkit (twinkle, mist drift, dove blink/flutter/breathe, candle flicker, pulsing rings, ...). Backgrounding
+ * the app used to leave these JS-driven loops ticking indefinitely (battery/CPU drain for no visible effect,
+ * and for the `useNativeDriver: false` ones — required because several share a transform with JS-interpolated
+ * SVG props — real main-thread work even while backgrounded). Same `AppState` pattern already used ad hoc in
+ * `CapsuleArt.tsx`/`PlusArt.tsx`/`OnboardingFlow.tsx`/`DiscoverScreen.tsx`, now shared so every world scene gets
+ * it for free instead of re-deriving (or, as most of these did, omitting) it per file.
+ */
+export function useAppIsActive(): boolean {
+  const activeRef = useRef(AppState.currentState === 'active');
+  const [, bump] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => { activeRef.current = s === 'active'; bump(); });
+    return () => sub.remove();
+  }, []);
+  return activeRef.current;
+}
 
 /**
  * Shared "storybook world" illustration kit (Phase 3 — "environments must be the interface, not decoration
@@ -49,15 +68,16 @@ function organicBand(w: number, baseY: number, amplitude: number, seed = 0): str
 
 export function Sky({ w, h, palette, phase, reduced }: { w: number; h: number; palette: WorldPalette; phase: TimeOfDay; reduced: boolean }) {
   const twinkle = useRef(new Animated.Value(0)).current;
+  const appActive = useAppIsActive();
   useEffect(() => {
-    if (reduced || (phase !== 'evening' && phase !== 'night')) return;
+    if (reduced || !appActive || (phase !== 'evening' && phase !== 'night')) return;
     const a = Animated.loop(Animated.sequence([
       Animated.timing(twinkle, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       Animated.timing(twinkle, { toValue: 0, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
     ]));
     a.start();
     return () => a.stop();
-  }, [twinkle, phase, reduced]);
+  }, [twinkle, phase, reduced, appActive]);
   const AnimatedCircle = Animated.createAnimatedComponent(Circle);
   const stars = phase === 'evening' || phase === 'night';
   return (
@@ -114,12 +134,13 @@ export function WindingPath({ d, palette }: { d: string; palette: WorldPalette }
  *  a static backdrop. Frozen under Reduce Motion. */
 export function Mist({ w, baseY, palette, reduced }: { w: number; baseY: number; palette: WorldPalette; reduced: boolean }) {
   const drift = useRef(new Animated.Value(0)).current;
+  const appActive = useAppIsActive();
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !appActive) return;
     const a = Animated.loop(Animated.timing(drift, { toValue: 1, duration: 9000, easing: Easing.linear, useNativeDriver: false }));
     a.start();
     return () => a.stop();
-  }, [drift, reduced]);
+  }, [drift, reduced, appActive]);
   const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
   const tx = reduced ? 0 : drift.interpolate({ inputRange: [0, 1], outputRange: [0, w * 0.18] });
   return (

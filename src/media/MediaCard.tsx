@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '../ui/Icon';
+import { useReducedMotion } from '../ui/motion';
 import { lazyStyles, radius, serif, space, stage, type } from '../theme';
 
 /**
@@ -37,17 +38,19 @@ export function MediaCard(p: { width: number; height: number; icon?: IconName; e
   );
 }
 
-/** Calm pulsing placeholder shown BEHIND a loading player (never drawn over provider UI). */
+/** Calm pulsing placeholder shown BEHIND a loading player (never drawn over provider UI). Static under Reduce Motion. */
 export function MediaLoading({ label }: { label: string }) {
-  const v = useRef(new Animated.Value(0.35)).current;
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(reduced ? 0.6 : 0.35)).current;
   useEffect(() => {
+    if (reduced) { v.setValue(0.6); return; }
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(v, { toValue: 0.8, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
       Animated.timing(v, { toValue: 0.35, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
     ]));
     loop.start();
     return () => loop.stop();
-  }, [v]);
+  }, [v, reduced]);
   return (
     <View style={[StyleSheet.absoluteFill, st.loading]} accessibilityLabel={label} accessibilityRole="progressbar">
       <Animated.View style={[st.pulse, { opacity: v }]} />

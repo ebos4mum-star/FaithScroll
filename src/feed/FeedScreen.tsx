@@ -142,6 +142,10 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
   const { community, session: account } = useCommunity();
   const [noteCounts, setNoteCounts] = useState<Record<string, number>>({});
   const engagementAt = useRef(new Map<string, number>());
+  // Counts which like toggle is the latest in flight for a given post, so that if a user taps like/unlike
+  // again before the first request settles, a late-arriving failure from the SUPERSEDED request cannot roll
+  // back state that a newer, already-resolved request made correct (out-of-order network responses).
+  const likeSeq = useRef(new Map<string, number>());
   const [dbError, setDbError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [reload, setReload] = useState(0);
@@ -371,9 +375,14 @@ export function FeedScreen({ muted, onMutedChange, paused, jumpTo, onJumpConsume
     if (patch.liked !== undefined && community.status === 'ready') {
       const liked = !!patch.liked;
       setEngagement((e) => { const cur = e[post.id]; return cur ? { ...e, [post.id]: { ...cur, likedByMe: liked, likes: Math.max(0, cur.likes + (liked ? 1 : -1)) } } : e; });
+      const mySeq = (likeSeq.current.get(post.id) ?? 0) + 1;
+      likeSeq.current.set(post.id, mySeq);
       community.setLike(post.id, liked).catch(() => {
         // The backend write failed (offline, rejected, etc.): undo the optimistic count/flag so the displayed
-        // total never claims a like that was not actually saved, and tell the person so they can retry.
+        // total never claims a like that was not actually saved, and tell the person so they can retry. But
+        // only if no newer toggle on this same post has been issued since -- otherwise a late failure from
+        // THIS superseded request would corrupt the state a more recent, already-resolved request made correct.
+        if (likeSeq.current.get(post.id) !== mySeq) return;
         setEngagement((e) => { const cur = e[post.id]; return cur ? { ...e, [post.id]: { ...cur, likedByMe: !liked, likes: Math.max(0, cur.likes + (liked ? -1 : 1)) } } : e; });
         setShareNote("Couldn't save your like. Check your connection and try again.");
         setTimeout(() => setShareNote(null), 2500);

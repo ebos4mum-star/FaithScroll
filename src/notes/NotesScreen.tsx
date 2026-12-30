@@ -3,7 +3,7 @@ import { Column } from '../feed/Publication';
 import { shareText } from '../web/download';
 import { pickBackupText } from '../web/pickFile';
 import { openExternal } from '../web/openExternal';
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { capsuleClearance } from '../ui/FloatingTabBar';
@@ -52,8 +52,15 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
     getRepository().then(setRepo).catch(() => setFailed(true));
   }, []);
 
+  // Guards against a stale search winning a race: typing in the search box or tapping a facet chip fires a new
+  // reload() on every change, with no debounce. Without this, a slower earlier query (e.g. a broad, unfiltered
+  // search) resolving AFTER a faster later one (e.g. the next keystroke's narrower search) would overwrite the
+  // list/facets/total with results that no longer match what is on screen. Only the most recently started
+  // query is ever applied.
+  const reloadSeq = useRef(0);
   const reload = useCallback(async () => {
     if (!repo) return;
+    const mySeq = ++reloadSeq.current;
     const [list, f, all] = await Promise.all([
       repo.searchNotes({
         text,
@@ -64,6 +71,7 @@ export function NotesScreen({ onOpenPost, refreshKey, onExperience }: { onOpenPo
       repo.getNoteFacets(),
       repo.exportNotes(),
     ]);
+    if (reloadSeq.current !== mySeq) return;
     setNotes(list);
     setFacets(f);
     setTotal(all.length);

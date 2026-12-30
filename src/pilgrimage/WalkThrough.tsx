@@ -16,6 +16,7 @@ import { Icon } from '../ui/Icon';
 import { colors, getScheme, lazyStyles, radius, serif, space, type } from '../theme';
 import { NoteSheet } from '../notes/NoteSheet';
 import { FadeIn, PressableScale, useReducedMotion } from '../ui/motion';
+import { useAppIsActive } from '../worldkit/scenery';
 import { assetsForGeo, GEO_PLACES, topicsForGeo, type GeoCertainty } from '../geo/registry';
 import { CERTAINTY_COLOR, CERTAINTY_ICON, CERTAINTY_LABEL } from '../geo/Map';
 import { AssetDetail } from '../footprints/AssetDetail';
@@ -229,16 +230,17 @@ export function JourneyList({ stores, posts, onOpenJourney }: { stores: Stores; 
  * Skipped entirely under Reduce Motion, same convention as every other animation in this file. */
 function CurrentStopPulse() {
   const reduced = useReducedMotion();
+  const appActive = useAppIsActive();
   const v = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !appActive) return;
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(v, { toValue: 1.4, duration: 700, easing: Easing.out(Easing.quad), useNativeDriver: true }),
       Animated.timing(v, { toValue: 1, duration: 700, easing: Easing.in(Easing.quad), useNativeDriver: true }),
     ]));
     loop.start();
     return () => loop.stop();
-  }, [reduced, v]);
+  }, [reduced, v, appActive]);
   return <Animated.View pointerEvents="none" style={[s.mapDotRing, reduced ? null : { transform: [{ scale: v }] }]} />;
 }
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { capsuleClearance } from '../ui/FloatingTabBar';
 import { BibleScreen } from './BibleScreen';
@@ -80,13 +80,24 @@ function Marks({ kind, onOpen, onBrowse }: { kind: 'highlights' | 'bookmarks'; o
   useEffect(() => {
     let alive = true;
     (async () => {
+      // Flushed in small batches rather than one `setText` per verse: with a large highlight/bookmark
+      // collection (hundreds of saved verses), one state update per item meant hundreds of re-renders of
+      // this whole screen in a row for one mount. Batching keeps the same progressive "text fills in as it
+      // loads" feel (still visibly incremental) while cutting re-render count by ~10x.
+      let batch: Record<string, string> = {};
+      let sinceFlush = 0;
+      const flush = () => { if (!alive || !sinceFlush) return; setText((t) => ({ ...t, ...batch })); batch = {}; sinceFlush = 0; };
       for (const it of items.slice(0, 200)) {
         if (!alive) return;
         if (text[it.ref] !== undefined) continue;
         const p = parseRef(it.ref);
         const pt = p ? await getPassage(p).catch(() => null) : null;
-        if (alive) setText((t) => ({ ...t, [it.ref]: pt ? pt.verses.map((v) => v.text).join(' ') : '' }));
+        if (!alive) return;
+        batch[it.ref] = pt ? pt.verses.map((v) => v.text).join(' ') : '';
+        sinceFlush += 1;
+        if (sinceFlush >= 20) flush();
       }
+      flush();
     })();
     return () => { alive = false; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -95,32 +106,44 @@ function Marks({ kind, onOpen, onBrowse }: { kind: 'highlights' | 'bookmarks'; o
     if (kind === 'highlights') { const next = { ...state.highlights }; delete next[ref]; await saveHighlights(repo, next); setState({ ...state, highlights: next }); }
     else { const next = state.bookmarks.filter((b) => b.ref !== ref); await saveBookmarks(repo, next); setState({ ...state, bookmarks: next }); }
   };
+  const renderItem = ({ item: it }: { item: Item }) => {
+    const tint = it.hue ? HUE_COLOR[it.hue] : colors.gold;
+    return (
+      <LibraryFrame color={tint} style={st.card}>
+        <View pointerEvents="none" style={[st.badge, { backgroundColor: tint }]}><Icon name={kind === 'highlights' ? 'star' : 'save'} size={12} color={colors.onGold} filled /></View>
+        <Pressable onPress={() => onOpen(it.ref)} accessibilityRole="button" accessibilityLabel={`Open ${it.ref}`}>
+          <View style={st.refRow}>
+            {it.hue && <View style={[st.dot, { backgroundColor: HUE_COLOR[it.hue] }]} />}
+            <Text style={st.ref}>{it.ref}</Text>
+          </View>
+          {!!text[it.ref] && <Text style={st.verse} numberOfLines={4}>{text[it.ref]}</Text>}
+        </Pressable>
+        <Pressable onPress={() => void remove(it.ref)} accessibilityRole="button" accessibilityLabel={`Remove ${kind === 'highlights' ? 'highlight' : 'bookmark'} ${it.ref}`} hitSlop={8}><Text style={st.rm}>Remove</Text></Pressable>
+      </LibraryFrame>
+    );
+  };
   return (
-    <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: bottomClearance }}>
-      {failed && <Empty text="Your reading marks could not be opened. Nothing was deleted." />}
-      {state && !items.length && (
-        kind === 'highlights'
-          ? <StateCard icon="star" title="Let His Word stay with you." text="Highlight verses that speak to your heart." action={{ label: 'Read Scripture', onPress: onBrowse }} />
-          : <StateCard icon="save" title="Words worth remembering." text="Bookmark meaningful verses and return to them anytime." action={{ label: 'Explore the Bible', onPress: onBrowse }} />
-      )}
-      {items.map((it) => {
-        const tint = it.hue ? HUE_COLOR[it.hue] : colors.gold;
-        return (
-          <LibraryFrame key={it.ref} color={tint} style={st.card}>
-            <View pointerEvents="none" style={[st.badge, { backgroundColor: tint }]}><Icon name={kind === 'highlights' ? 'star' : 'save'} size={12} color={colors.onGold} filled /></View>
-            <Pressable onPress={() => onOpen(it.ref)} accessibilityRole="button" accessibilityLabel={`Open ${it.ref}`}>
-              <View style={st.refRow}>
-                {it.hue && <View style={[st.dot, { backgroundColor: HUE_COLOR[it.hue] }]} />}
-                <Text style={st.ref}>{it.ref}</Text>
-              </View>
-              {!!text[it.ref] && <Text style={st.verse} numberOfLines={4}>{text[it.ref]}</Text>}
-            </Pressable>
-            <Pressable onPress={() => void remove(it.ref)} accessibilityRole="button" accessibilityLabel={`Remove ${kind === 'highlights' ? 'highlight' : 'bookmark'} ${it.ref}`} hitSlop={8}><Text style={st.rm}>Remove</Text></Pressable>
-          </LibraryFrame>
-        );
-      })}
-      <Text style={st.fine}>Tap a verse to open it in the reader. Notes on verses are in Notes.</Text>
-    </ScrollView>
+    // A FlatList, not a `ScrollView`+`.map()`: highlights/bookmarks can grow into the hundreds over time, and
+    // an unbounded ScrollView mounts every single row (every `LibraryFrame`/`Pressable`/animated value inside
+    // it) up front, whether on screen or not. FlatList only mounts what's near the viewport.
+    <FlatList
+      data={items}
+      keyExtractor={(it) => it.ref}
+      renderItem={renderItem}
+      contentContainerStyle={{ padding: space.lg, paddingBottom: bottomClearance }}
+      ListHeaderComponent={<>
+        {failed && <Empty text="Your reading marks could not be opened. Nothing was deleted." />}
+        {state && !items.length && (
+          kind === 'highlights'
+            ? <StateCard icon="star" title="Let His Word stay with you." text="Highlight verses that speak to your heart." action={{ label: 'Read Scripture', onPress: onBrowse }} />
+            : <StateCard icon="save" title="Words worth remembering." text="Bookmark meaningful verses and return to them anytime." action={{ label: 'Explore the Bible', onPress: onBrowse }} />
+        )}
+      </>}
+      ListFooterComponent={<Text style={st.fine}>Tap a verse to open it in the reader. Notes on verses are in Notes.</Text>}
+      initialNumToRender={12}
+      windowSize={7}
+      removeClippedSubviews
+    />
   );
 }
 
