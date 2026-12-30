@@ -39,6 +39,10 @@ describe('player state machine', () => {
     s = r(s, { type: 'EVENT', event: { type: 'imageIndex', index: 4 } });
     expect(s.imageIndex).toBe(4);
   });
+  it('a progress event leaves player status untouched (EmbedPlayer forwards it directly to the caller)', () => {
+    const playing = r(start, { type: 'EVENT', event: { type: 'state', state: 'playing' } });
+    expect(r(playing, { type: 'EVENT', event: { type: 'progress', fraction: 0.5 } })).toEqual(playing);
+  });
   it('reveals provider UI only after load', () => {
     expect(['idle', 'loading', 'error', 'unavailable'].some((x) => isRevealed(x as never))).toBe(false);
     expect(isRevealed('playing')).toBe(true);

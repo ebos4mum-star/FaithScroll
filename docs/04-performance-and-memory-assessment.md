@@ -3,10 +3,13 @@
 ## What was measured
 | Item | Result | How |
 |---|---|---|
-| Android JS bundle | **1.7 MB Hermes bytecode**, builds clean | `npx expo export --platform android` |
+| Android and iOS JS bundles | **1.8 MB Hermes bytecode each**, build clean | `npx expo export --platform android --platform ios` |
 | Type check | passes (`tsc --noEmit`, strict) | CI-style |
-| Logic tests | 127 passing (state machine, windowing, adapters, SQLite, lifecycle with mocked WebView) | `npm test` |
+| Automated tests | **199 passing** in 8 suites: provider adapters, state machine, windowing, layout, catalog/depth, SQLite (catalog, notes, migration, backup), UI with mocked WebView | `npm test` |
 | SQLite seed + read | correct and idempotent (real SQL, in-memory) | `repository.test.ts` |
+
+## Notes performance (SQL, in-memory, not on-device)
+Search uses `LIKE` over a handful of columns with no index; fine for thousands of notes, and untested beyond a few. Large backups are shared as text through the OS share sheet; very large exports (hundreds of KB) may be truncated by some share targets (📱 to check).
 
 ## What was **not** measured (no device, no emulator in the build container)
 Native memory per WebView, frame rate while paging, time-to-first-frame per provider, battery, thermals, cold-start time, behaviour under low-memory kill. **I make no numeric memory claims.**
@@ -21,7 +24,7 @@ Header 📊 button shows: players mounted now, **peak mounted** (should be 1), t
 
 ## Procedure for the real assessment
 1. Android release-like build (`npx expo run:android --variant release`) on a mid-range device; iPhone equivalent.
-2. Baseline: `adb shell dumpsys meminfo app.faithscroll.prototype` (note TOTAL PSS, "WebViews" and Native Heap) at launch.
+2. Baseline: `adb shell dumpsys meminfo app.faithscroll.mobile` (note TOTAL PSS, "WebViews" and Native Heap) at launch.
 3. Swipe through all 13 posts, 3 full passes; sample `dumpsys meminfo` after each pass and after 2 min idle. Expected shape if healthy: PSS plateaus; growth per pass ≈ 0.
 4. Repeat with `DEFAULT_WINDOW = { preloadAhead: 1, preloadBehind: 0 }`; compare PSS peak and ms-to-ready.
 5. `adb shell dumpsys gfxinfo` (janky frames) while paging; Xcode Instruments (Allocations, Core Animation FPS) on iOS.

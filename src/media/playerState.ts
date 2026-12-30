@@ -53,6 +53,8 @@ export function playerReducer(s: PlayerState, a: PlayerAction): PlayerState {
           return { ...s, muted: e.muted };
         case 'imageIndex':
           return { ...s, imageIndex: e.index };
+        case 'progress':
+          return s; // forwarded directly to the caller by EmbedPlayer; not part of player status
         case 'error':
           return {
             ...s,

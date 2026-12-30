@@ -39,3 +39,13 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+admin/.build/
+content/.backup/
+dist-web/
+dist-preview/
+dist-dashboard/
+dist-prod/
+
+# local Xcode archive/export output (build/FaithScroll.xcarchive, build/ipa/*)
+/build/

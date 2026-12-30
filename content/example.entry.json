@@ -1,0 +1,11 @@
+{
+  "_readme": "Template only: NOT loaded by the app. Copy one object into content/entries.json 'entries'. Every TODO must be replaced; wording must be your own (not copied from the creator's caption or a Bible translation).",
+  "id": "my-sea-of-galilee-reel",
+  "status": "ready",
+  "url": "https://www.instagram.com/reel/XXXXXXXXXXX/",
+  "title": "Evening light on the Sea of Galilee",
+  "creator": { "name": "Creator name", "profileUrl": "https://www.instagram.com/creator/" },
+  "ownerConfirmedEmbedRights": true,
+  "pack": "galilee",
+  "notes": "Option A: reuse an existing pack with \"pack\". Option B: replace \"pack\" with a full \"newPack\" object (see docs/10)."
+}

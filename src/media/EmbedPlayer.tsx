@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { MediaCard, MediaLoading } from './MediaCard';
+import { colors, lazyStyles, radius } from '../theme';
+import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { Icon } from '../ui/Icon';
 import type { MediaRef, PlayerEvent } from '../types';
 import { adapterFor } from './registry';
 import { initialPlayerState, isRevealed, playerReducer, type PlayerStatus } from './playerState';
@@ -29,17 +32,27 @@ interface Props {
   onMutedChange?: (muted: boolean) => void;
   onStatus?: (s: PlayerStatus) => void;
   onMetric?: (m: PlayerMetric) => void;
+  /** 0..1 playback position, only called by a provider whose embed actually reports it. */
+  onProgress?: (fraction: number) => void;
+  /** Advances to the next post in the feed. Only passed by callers where a next post genuinely exists
+   *  (src/feed/FeedScreen.tsx), so "Continue to the next video" only ever appears where it is supported. */
+  onSkipNext?: () => void;
 }
 
 /**
  * Provider-agnostic player. The WebView fills the media rectangle exactly; nothing in this
  * component or its parents may be drawn over it (provider terms forbid obscuring controls/attribution).
  */
-export function EmbedPlayer({ media, width, height, active, muted, loop = true, onMutedChange, onStatus, onMetric }: Props) {
+export function EmbedPlayer({ media, width, height, active, muted, loop = true, onMutedChange, onStatus, onMetric, onProgress, onSkipNext }: Props) {
   const adapter = adapterFor(media);
   const caps = adapter.capabilities;
   const [state, dispatch] = useReducer(playerReducer, muted, initialPlayerState);
   const [attempt, setAttempt] = useState(0);
+  // Providers with no thumbnailUrl keep today's behaviour exactly: the embed loads immediately and `started`
+  // is true from the first render, so every branch below that checks it is a no-op for them.
+  const thumbnailUrl = adapter.thumbnailUrl?.(media) ?? null;
+  const hasFacade = !!thumbnailUrl;
+  const [started, setStarted] = useState(() => !hasFacade);
   // react-native-webview 14 typings reject a typed ref under React 19 types; only injectJavaScript is needed.
   const webRef = useRef<{ injectJavaScript(js: string): void } | null>(null);
   const t0 = useRef(Date.now());
@@ -48,10 +61,12 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
   activeRef.current = active;
   mutedRef.current = muted;
 
-  // Build source once per media; autoplay is host-driven after `ready`.
+  // Build source once per media; autoplay is host-driven after `ready` for a provider with no facade. A
+  // facade provider instead requests autoplay directly in the first build, since by the time this ever runs
+  // (`started` can only become true from the viewer's own tap below) that tap IS the user gesture requesting it.
   const source = useMemo(
-    () => adapter.buildSource(media, { autoplay: false, muted: true, loop }),
-    [adapter, media, loop],
+    () => adapter.buildSource(media, { autoplay: hasFacade && started, muted: true, loop }),
+    [adapter, media, loop, hasFacade, started],
   );
 
   const run = useCallback(
@@ -62,8 +77,10 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
     [adapter],
   );
 
-  // Lifecycle: mount -> loading, with a hard timeout.
+  // Lifecycle: mount -> loading, with a hard timeout. Held off until `started` so a facade still awaiting a
+  // tap is never counted as "loading" and never times out while the viewer simply hasn't tapped yet.
   useEffect(() => {
+    if (!started) return;
     t0.current = Date.now();
     dispatch({ type: 'LOAD' });
     onMetric?.({ kind: 'mount', provider: media.provider, id: media.id });
@@ -73,7 +90,7 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
       onMetric?.({ kind: 'unmount', provider: media.provider, id: media.id, ms: Date.now() - t0.current });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [media.provider, media.id, attempt]);
+  }, [media.provider, media.id, attempt, started]);
 
   useEffect(() => onStatus?.(state.status), [state.status, onStatus]);
 
@@ -90,8 +107,9 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
       if (e.type === 'ready') onMetric?.({ kind: 'ready', provider: media.provider, id: media.id, ms: Date.now() - t0.current });
       if (e.type === 'error') onMetric?.({ kind: 'error', provider: media.provider, id: media.id, detail: e.code });
       if (e.type === 'muted' && e.muted !== mutedRef.current) onMutedChange?.(e.muted);
+      if (e.type === 'progress') onProgress?.(e.fraction);
     },
-    [media.provider, media.id, onMetric, onMutedChange],
+    [media.provider, media.id, onMetric, onMutedChange, onProgress],
   );
 
   const onMessage = useCallback(
@@ -107,8 +125,8 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
       if (req.url === 'about:blank' || req.url.startsWith(APP_ORIGIN)) return true;
       const u = safeParseUrl(req.url);
       if (u && u.protocol === 'https:' && adapter.allowedHosts.some((h) => hostMatches(u.hostname, h))) return true;
-      // Anything else (ad click-throughs, profile links) leaves the app's WebView.
-      if (u && (u.protocol === 'https:' || u.protocol === 'http:')) Linking.openURL(req.url).catch(() => {});
+      // Audit SEC-13: nothing outside the provider is loaded, and the embed can never open the user's browser by itself
+      // (ad redirects, tracking URLs). Opening a link is always the user's own tap on the app's "Open in …" button.
       return false;
     },
     [adapter],
@@ -116,40 +134,46 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
 
   if (state.status === 'unavailable') {
     return (
-      <Fallback
-        width={width}
-        height={height}
-        title="This post is no longer available"
-        body={state.errorMessage ?? 'It may have been removed, made private, or its owner disabled embedding.'}
-        cta={`Open on ${adapter.displayName}`}
-        onPress={() => Linking.openURL(media.url).catch(() => {})}
-      />
+      <MediaCard width={width} height={height} icon="close" title="This video is unavailable"
+        body={state.errorMessage ?? 'It may have been removed, made private, or its owner disabled embedding. You can continue your journey.'}
+        cta={onSkipNext ? 'Continue to the next video' : undefined} onPress={onSkipNext}
+        secondary={{ label: `Open on ${adapter.displayName}`, onPress: () => Linking.openURL(media.url).catch(() => {}) }} />
     );
   }
   if (state.status === 'error') {
     return (
-      <Fallback
-        width={width}
-        height={height}
-        title="Couldn't load this post"
-        body={`${adapter.displayName} player error${state.errorCode ? ` (${state.errorCode})` : ''}.`}
-        cta="Try again"
-        onPress={() => setAttempt((n) => n + 1)}
-        secondary={{ label: `Open on ${adapter.displayName}`, onPress: () => Linking.openURL(media.url).catch(() => {}) }}
-      />
+      <MediaCard width={width} height={height} icon="help" title="This video is unavailable"
+        body={state.errorMessage ?? `You can try again or continue your journey. (${adapter.displayName}${state.errorCode ? ` \u00b7 ${state.errorCode}` : ''})`}
+        cta="Try again" onPress={() => setAttempt((n) => n + 1)}
+        tertiary={onSkipNext ? { label: 'Continue to the next video', onPress: onSkipNext } : undefined}
+        secondary={{ label: `Open on ${adapter.displayName}`, onPress: () => Linking.openURL(media.url).catch(() => {}) }} />
+    );
+  }
+
+  // A facade not yet tapped never mounts the WebView at all: there is no third-party player yet to overlay,
+  // modify or obstruct \u2014 this stage is entirely FaithScroll's own UI, over the provider's own public thumbnail.
+  if (hasFacade && !started) {
+    return (
+      <Pressable
+        onPress={() => setStarted(true)}
+        style={[fs.wrap, { width, height }]}
+        accessibilityRole="button"
+        accessibilityLabel={`Play video from ${adapter.displayName}`}
+      >
+        <Image source={{ uri: thumbnailUrl! }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <View style={fs.scrim} />
+        <View style={fs.playButton}>
+          <Icon name="play" size={30} color={BRAND_FOREST} filled strokeWidth={0} />
+        </View>
+      </Pressable>
     );
   }
 
   const revealed = isRevealed(state.status);
   return (
-    <View style={{ width, height, backgroundColor: '#000' }}>
+    <View style={{ width, height, backgroundColor: colors.mediaBg }}>
       {/* Skeleton sits BEHIND the WebView and is never drawn over provider UI. */}
-      {!revealed && (
-        <View style={[StyleSheet.absoluteFill, styles.center]}>
-          <ActivityIndicator color="#C9A24B" />
-          <Text style={styles.loadingText}>Loading from {adapter.displayName}…</Text>
-        </View>
-      )}
+      {!revealed && <MediaLoading label={`Loading from ${adapter.displayName}…`} />}
       <WebView
         key={`${media.provider}:${media.id}:${attempt}`}
         ref={webRef as never}
@@ -162,12 +186,14 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
         allowsInlineMediaPlayback
         allowsFullscreenVideo
         setSupportMultipleWindows={false}
-        scrollEnabled={media.provider === 'instagram' || media.provider === 'facebook'}
+        scrollEnabled={false}
         nestedScrollEnabled
         bounces={false}
         overScrollMode="never"
         showsVerticalScrollIndicator={false}
-        thirdPartyCookiesEnabled
+        // YouTube is embedded on its privacy-enhanced domain and needs no third-party cookies. Meta and TikTok players may need them to load (verify on device).
+        thirdPartyCookiesEnabled={media.provider !== 'youtube'}
+        incognito={media.provider === 'youtube'}
         onMessage={onMessage}
         onShouldStartLoadWithRequest={allowNavigation}
         onError={() => dispatch({ type: 'EVENT', event: { type: 'error', code: 'webview-error', unavailable: false } })}
@@ -182,38 +208,31 @@ export function EmbedPlayer({ media, width, height, active, muted, loop = true, 
   );
 }
 
-function Fallback(p: {
-  width: number;
-  height: number;
-  title: string;
-  body: string;
-  cta: string;
-  onPress: () => void;
-  secondary?: { label: string; onPress: () => void };
-}) {
-  return (
-    <View style={[styles.fallback, { width: p.width, height: p.height }]}>
-      <Text style={styles.fbTitle}>{p.title}</Text>
-      <Text style={styles.fbBody}>{p.body}</Text>
-      <Pressable style={styles.fbBtn} onPress={p.onPress} accessibilityRole="button">
-        <Text style={styles.fbBtnText}>{p.cta}</Text>
-      </Pressable>
-      {p.secondary && (
-        <Pressable onPress={p.secondary.onPress} accessibilityRole="link">
-          <Text style={styles.fbLink}>{p.secondary.label}</Text>
-        </Pressable>
-      )}
-    </View>
-  );
-}
+// FaithScroll's brand forest green (matches src/ui/FloatingTabBar.tsx's FOREST constant): used only for the
+// play triangle on FaithScroll's own pre-player facade, never anywhere near the provider's actual embed.
+const BRAND_FOREST = '#2B3C33';
 
-const styles = StyleSheet.create({
-  center: { alignItems: 'center', justifyContent: 'center', gap: 8 },
-  loadingText: { color: '#8C8678', fontSize: 12 },
-  fallback: { backgroundColor: '#14120F', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
-  fbTitle: { color: '#F3EBD8', fontSize: 16, fontWeight: '600', textAlign: 'center' },
-  fbBody: { color: '#A39B87', fontSize: 13, textAlign: 'center' },
-  fbBtn: { backgroundColor: '#C9A24B', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, marginTop: 6 },
-  fbBtnText: { color: '#1A1408', fontWeight: '700' },
-  fbLink: { color: '#C9A24B', fontSize: 13, marginTop: 4 },
-});
+// lazyStyles (not a plain StyleSheet.create): this reads colors.gold, which differs per appearance, and must
+// be re-evaluated on a scheme change rather than frozen at import time (see src/ui/FloatingTabBar.tsx's own
+// "READABILITY FIX" note for the bug this exact mistake caused there).
+const fs = lazyStyles(() => StyleSheet.create({
+  wrap: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#000' },
+  // A soft, even darkening \u2014 not a provider control, just lift for the button and any attribution text
+  // the caller draws over this stage \u2014 so the official thumbnail itself still reads as the background.
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.18)' },
+  playButton: {
+    width: 76,
+    height: 76,
+    borderRadius: radius.pill,
+    backgroundColor: colors.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+    // The triangle glyph optically sits left-of-centre inside a circle; nudge it right to look centred.
+    paddingLeft: 4,
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+}));

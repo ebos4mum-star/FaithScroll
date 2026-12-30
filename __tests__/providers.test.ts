@@ -14,6 +14,7 @@ describe('URL parsing', () => {
     ['https://www.instagram.com/someuser/reel/Cabc123XYZ/', 'instagram', 'reel', 'Cabc123XYZ'],
     ['https://www.facebook.com/FacebookDevelopers/videos/10152454700553553/', 'facebook', 'video', ''],
     ['https://www.facebook.com/watch/?v=123456789', 'facebook', 'video', ''],
+    ['https://www.facebook.com/reel/1234567890123', 'facebook', 'reel', ''],
     ['https://www.facebook.com/FacebookDevelopers/posts/10151471074398553', 'facebook', 'photo', ''],
   ];
   it.each(ok)('parses %s', (url, provider, format, id) => {
@@ -45,15 +46,18 @@ describe('embed sources', () => {
     expect(src.baseUrl).toMatch(/^https:\/\//);
     expect(src.html).toContain('"videoId":"5t6EEYsx81E"');
     expect(src.html).toContain('https://www.youtube.com/iframe_api');
+    expect(src.html).toContain('youtube-nocookie.com');
     expect(src.html).toContain('playsinline');
   });
-  it('TikTok: uses documented player/v1 with attribution params on', () => {
+  it('TikTok: points the WebView at the hosted embed page, not inline HTML', () => {
     const ref = parseMediaUrl('https://www.tiktok.com/@a/video/7161876003571191083')!;
-    const html = providers.tiktok.buildSource(ref, { autoplay: false, muted: true, loop: true }).html!;
-    expect(html).toContain('https://www.tiktok.com/player/v1/7161876003571191083?');
-    expect(html).toContain('music_info=1');
-    expect(html).toContain('description=1');
-    expect(html).toContain('loop=1');
+    const source = providers.tiktok.buildSource(ref, { autoplay: false, muted: true, loop: true });
+    expect(source.html).toBeUndefined();
+    expect(source.uri).toMatch(/^https:\/\//);
+    expect(source.baseUrl).toBe(source.uri!.split('/embed/')[0]);
+    expect(source.uri).toContain('/embed/tiktok?');
+    expect(source.uri).toContain('id=7161876003571191083');
+    expect(source.uri).toContain('loop=1');
   });
   it('Instagram: documented blockquote + embed.js, attribute-escaped', () => {
     const ref = parseMediaUrl('https://www.instagram.com/reel/Cabc123XYZ/')!;
@@ -67,6 +71,7 @@ describe('embed sources', () => {
     const p = providers.facebook.buildSource(parseMediaUrl('https://www.facebook.com/FacebookDevelopers/posts/10151471074398553')!, { autoplay: false, muted: true, loop: false }).html!;
     expect(v).toContain('class="fb-video"');
     expect(p).toContain('class="fb-post"');
+    expect(v).toContain('version=v27.0');
   });
 });
 
@@ -99,6 +104,18 @@ describe('message parsing', () => {
   it.each([[100, true], [101, true], [150, true], [153, false], [5, false], [2, false]])('YouTube error %i unavailable=%s', (code, unavailable) => {
     const e = yt(JSON.stringify({ p: 'yt', t: 'error', c: code }));
     expect(e).toMatchObject({ type: 'error', unavailable });
+  });
+  it('maps YouTube playback progress to a 0..1 fraction', () => {
+    expect(yt(JSON.stringify({ p: 'yt', t: 'progress', f: 0.42 }))).toEqual({ type: 'progress', fraction: 0.42 });
+    expect(yt(JSON.stringify({ p: 'yt', t: 'progress' }))).toBeNull(); // malformed: no fraction
+  });
+  it('the native bridge polls getCurrentTime/getDuration and posts a clamped progress fraction', () => {
+    const ref = parseMediaUrl('https://www.youtube.com/watch?v=5t6EEYsx81E')!;
+    const src = providers.youtube.buildSource(ref, { autoplay: false, muted: true, loop: true });
+    expect(src.html).toContain("t:'progress'");
+    expect(src.html).toContain('getCurrentTime');
+    expect(src.html).toContain('getDuration');
+    expect(src.html).toContain('Math.min(1,'); // never reports past 100%
   });
   it('maps TikTok events', () => {
     const tt = providers.tiktok.parseMessage;

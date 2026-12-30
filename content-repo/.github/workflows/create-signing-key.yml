@@ -1,0 +1,50 @@
+# ONE-TIME setup, started from your phone. Creates the catalog signing key INSIDE GitHub and stores the private half as the repository
+# secret CATALOG_SIGNING_KEY. The private key is never printed, never written to the repository, never shown to the dashboard, a browser,
+# an app, or any person or assistant. Only the public key is shown (job summary) and saved to content/signing-public-key.txt.
+#
+# Before running it, add ONE temporary repository secret named BOOTSTRAP_TOKEN: a fine-grained token limited to this repository with
+# "Secrets: Read and write" and "Contents: Read and write". After the run, DELETE both the BOOTSTRAP_TOKEN secret and the token itself.
+# (GitHub's built-in token is not allowed to create secrets, which is why this temporary token is needed.)
+name: Create signing key
+on:
+  workflow_dispatch:
+    inputs:
+      replace:
+        description: 'Type REPLACE to create a new key even if one exists (apps must then be rebuilt with the new public key)'
+        required: false
+        default: ''
+permissions:
+  contents: write
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: ebos4mum-star/FaithScroll, ref: main, path: code }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Create the key and store it as a secret
+        env:
+          GH_TOKEN: ${{ secrets.BOOTSTRAP_TOKEN }}
+          REPLACE: ${{ inputs.replace }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then echo "::error::Add the temporary secret BOOTSTRAP_TOKEN first (see the header of this workflow)."; exit 1; fi
+          if [ -f content/signing-public-key.txt ] && [ "$REPLACE" != "REPLACE" ]; then echo "::error::A signing key already exists. Run again with REPLACE only if you really want a new one."; exit 1; fi
+          umask 077
+          node code/scripts/gen-signing-key.mjs "$RUNNER_TEMP/priv.pem" > content/signing-public-key.txt
+          gh secret set CATALOG_SIGNING_KEY --repo "$GITHUB_REPOSITORY" < "$RUNNER_TEMP/priv.pem"
+          shred -u "$RUNNER_TEMP/priv.pem" 2>/dev/null || rm -f "$RUNNER_TEMP/priv.pem"
+          {
+            echo "### Signing key created"
+            echo "Private key stored as the secret CATALOG_SIGNING_KEY (not shown anywhere)."
+            echo "Public key (safe to share): \`$(cat content/signing-public-key.txt)\`"
+            echo "Now delete the BOOTSTRAP_TOKEN secret and its token."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the public key
+        run: |
+          git config user.name "faithscroll-publisher"; git config user.email "publisher@users.noreply.github.com"
+          git add content/signing-public-key.txt
+          git commit -m "Record the catalog public key" || true
+          git push

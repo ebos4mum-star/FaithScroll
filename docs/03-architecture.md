@@ -1,14 +1,30 @@
 # 03 · Reusable media provider architecture
 
 ```
-App.tsx ─ header (mute, Feed/Probe, diagnostics)
- ├─ FeedScreen            vertical FlatList, 1 page = 1 screen, windowing, local state
- │    └─ PostPage         player rect + native attribution/actions beneath (never overlapping)
+App.tsx ─ header (Feed | Notes | Probe, mute, diagnostics)
+ ├─ FeedScreen            vertical FlatList, 1 page = 1 screen, windowing, jump-to-post
+ │    ├─ PostPage         media fills the area above a compact native bar; 8 actions
+ │    ├─ InfoSheet        story · heritage · context · meaning · application · Scripture · prayer
+ │    ├─ CommentSheet     DEMO comments (not notes)
+ │    └─ NoteSheet        per-post My Bible Notes
+ ├─ NotesScreen           search · filter · edit · delete · go to post · backup/restore
  │         └─ EmbedPlayer provider-agnostic WebView host, state machine, lifecycle
  │              └─ ProviderAdapter  (youtube | tiktok | instagram | facebook)
  ├─ ProbeScreen           paste any URL, see adapter + capabilities + live status
  └─ db/Repository         SQLite (expo-sqlite): catalog, local demo state, notes, prefs
 ```
+
+## My Bible Notes
+- **Separate from comments.** Comments are a demo (`demo_comments` table, labelled demo, never counted or shown as engagement). Notes live in `bible_notes`.
+- **Self-contained records.** On creation, `snapshotFromPost` copies: catalog `postId`, `mediaKey` (`provider:id`), title, original media URL, creator name/URL, biblical location, Scripture references, default topics, plus `createdAt`/`updatedAt`. Editing changes only body/topics/`updatedAt`.
+- **No foreign key to `posts`.** A note outlives its post, a catalog release that removes it, or media that has become unavailable. The Notes screen shows "no longer in the app" and still offers *Open original*.
+- **Privacy:** no account, no sync, no network. Export goes through the OS share sheet (`Share.share`), so no file-system dependency was added.
+- **Backup format** `faithscroll-notes` v1 (JSON, tolerant, sanitised on import, merge by `uid`, newest edit wins). A readable Markdown export is also provided.
+- **Migrations:** `PRAGMA user_version`; v1→v2 renames `local_notes` → `demo_comments` and adds `bible_notes` (tested on a real v1 database).
+- **Search:** SQL `LIKE` with escaping across body, title, creator, location, Scripture and topics; Scripture/location/topic filters are exact. (FTS5 is a Phase 2 option.)
+
+## Page layout (Reels refinement)
+The player rectangle is `screenWidth × (pageHeight − 152)`: **≥ 68 % of the page on every tested phone size**, edge-to-edge. The same rectangle is used for videos, images and slideshows; each provider letterboxes or scrolls inside it. The 152 px native bar holds attribution (platform chip → original, creator → profile, location), a 2-line title and the eight actions (Like, Comment, Save, Share, **Note**, | Heritage, Scripture, Prayer). Nothing overlaps the player.
 
 ## Adding a provider
 Implement `ProviderAdapter` (`src/types.ts`):

@@ -44,7 +44,7 @@ export const instagram: ProviderAdapter = {
 
   buildSource(ref) {
     const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>${PAGE_CSS}body{overflow:auto;background:#111}.instagram-media{margin:0 auto!important;min-width:0!important;width:100%!important;max-width:100%!important}</style></head><body>
+<style>${PAGE_CSS}body{overflow:auto;background:#111;display:flex}.instagram-media{margin:auto!important;min-width:0!important;width:100%!important;max-width:100%!important}</style></head><body>
 <blockquote class="instagram-media" data-instgrm-permalink="${attr(ref.url)}" data-instgrm-version="14" data-instgrm-captioned
  style="background:#FFF;border:0;margin:0;padding:0;width:100%"></blockquote>
 <script async src="https://www.instagram.com/embed.js"></script>
